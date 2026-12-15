@@ -1,0 +1,190 @@
+版本	编译器特性	样例	源码
+CSharp2	IDS_FeatureGenerics	Types.cs:16	public sealed class LabelAttribute<T> : Attribute;
+CSharp2	IDS_FeatureAnonDelegates	Functions.cs:38	Func<int, int> old = delegate(int n) { return n - 1; };
+CSharp1	IDS_FeatureModuleAttrLoc	Types.cs:5	[module: SyntaxCases.Tag("module")]
+CSharp2	IDS_FeatureGlobalNamespace	Variants.cs:161	string handler = string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{x:D2}");
+CSharp2	IDS_FeatureFixedBuffer	References.cs:12	public fixed byte Bytes[4];
+CSharp2	IDS_FeaturePragma	Strings.cs:5	#pragma warning disable CS0168
+CSharp2	IDS_FeatureStaticClasses	Expressions.cs:6	public static class Expressions
+CSharp2	IDS_FeaturePartialTypes	Types.cs:46	public sealed partial class Meter : Basis, ISource<int>
+CSharp2	IDS_FeatureSwitchOnBool	Variants.cs:180	switch (flag)
+CSharp2	IDS_FeaturePropertyAccessorMods	Types.cs:60	public int Code { get; private set; }
+CSharp2	IDS_FeatureExternAlias	Program.cs:1	extern alias samples;
+CSharp2	IDS_FeatureIterators	Streams.cs:7	yield return 12;
+CSharp2	IDS_FeatureDefault	Expressions.cs:49	int zero = default(int);
+CSharp2	IDS_FeatureNullable	Expressions.cs:47	int? number = default;
+CSharp7	IDS_FeaturePatternMatching	Patterns.cs:11	case int n when n > 0:
+CSharp7	IDS_FeatureThrowExpression	Functions.cs:31	(text ?? throw new ArgumentNullException(nameof(text))).Length;
+CSharp3	IDS_FeatureImplicitArray	Expressions.cs:43	int[][] jagged = new int[1][] { new[] { 4, 5 } };
+CSharp3	IDS_FeatureImplicitLocal	Expressions.cs:50	var a = new { Total = number ?? zero };
+CSharp3	IDS_FeatureAnonymousTypes	Expressions.cs:50	var a = new { Total = number ?? zero };
+CSharp3	IDS_FeatureAutoImplementedProperties	Types.cs:60	public int Code { get; private set; }
+CSharp3	IDS_FeatureObjectInitializer	Types.cs:144	Meter meter = new(21) { Name = "sample", [0] = 12, [1] = 30 };
+CSharp3	IDS_FeatureCollectionInitializer	Expressions.cs:52	Dictionary<int, int> map = new() { { 0, 12 }, { 1, 30 } };
+CSharp3	IDS_FeatureLambda	Functions.cs:37	Map<int, int> next = n => n + 1;
+CSharp3	IDS_FeatureQueryExpression	Functions.cs:50	var query = from x in values
+CSharp3	IDS_FeatureExtensionMethod	Variants.cs:69	public static int Twice(this int value) => value * 2;
+CSharp3	IDS_FeaturePartialMethod	Types.cs:73	partial void OnChanged();
+CSharp4	IDS_FeatureDynamic	Functions.cs:47	dynamic number = 41;
+CSharp4	IDS_FeatureTypeVariance	Types.cs:24	public interface ISource<out T>
+CSharp4	IDS_FeatureNamedArgument	Functions.cs:46	Expression<Func<int, int>> expression = n => Add(x: n);
+CSharp4	IDS_FeatureOptionalParameter	Functions.cs:18	public static int Add([param: Tag("first")] int x, int y = 1) => x + y;
+CSharp6	IDS_FeatureExceptionFilter	Statements.cs:73	catch (FormatException error) when (error.Message.Length > 0)
+CSharp6	IDS_FeatureAutoPropertyInitializer	Version15.cs:11	public int[] Values { get; } = new int[size];
+CSharp5	IDS_FeatureAsync	Streams.cs:12	private static async IAsyncEnumerable<int> Values()
+CSharp9	IDS_FeatureStaticAnonymousFunction	Functions.cs:39	var lambda = [Tag("lambda")] static int (int n = 21) => n + n;
+CSharp7	IDS_FeatureDiscards	Functions.cs:59	var (_, retained) = (1, n);
+CSharp9	IDS_FeatureDefaultTypeParameterConstraint	Types.cs:76	public override T? Echo<T>(T? value) where T : default => value;
+CSharp6	IDS_FeatureNullPropagatingOperator	Types.cs:81	Changed?.Invoke();
+CSharp6	IDS_FeatureExpressionBodiedMethod	Functions.cs:18	public static int Add([param: Tag("first")] int x, int y = 1) => x + y;
+CSharp6	IDS_FeatureExpressionBodiedProperty	Types.cs:62	public override int Value => base.Value;
+CSharp6	IDS_FeatureExpressionBodiedIndexer	Variants.cs:190	public int this[int index] => index;
+CSharp6	IDS_FeatureNameof	Strings.cs:29	const string name = nameof(Strings);
+CSharp6	IDS_FeatureDictionaryInitializer	Expressions.cs:53	var more = new Dictionary<int, int> { [0] = 42 };
+CSharp6	IDS_FeatureUsingStatic	Expressions.cs:1	using static System.Math;
+CSharp6	IDS_FeatureInterpolatedStrings	Strings.cs:31	string regular = $"{n,2:D2}";
+CSharp6	IDS_AwaitInCatchAndFinally	Variants.cs:112	await Task.Yield();
+CSharp6	IDS_FeatureReadonlyAutoImplementedProperties	Types.cs:12	public string Name { get; } = name;
+CSharp7	IDS_FeatureBinaryLiteral	Strings.cs:28	const int n = 0b_0010_1010;
+CSharp7	IDS_FeatureDigitSeparator	Strings.cs:28	const int n = 0b_0010_1010;
+CSharp7	IDS_FeatureLocalFunctions	Functions.cs:36	static int Multiply(int x) => x * 2;
+CSharp8	IDS_FeatureNullableReferenceTypes	Functions.cs:30	public static int LengthOf([NotNull] string? text) =>
+CSharp7	IDS_FeatureRefLocalsReturns	References.cs:20	public static ref int Select(bool first, ref int x, ref int y) =>
+CSharp7	IDS_FeatureTuples	Expressions.cs:46	Coordinate p = (X: slice[0], Y: terms[^1]);
+CSharp7	IDS_FeatureOutVar	Functions.cs:68	int.TryParse("42", out var answer) && answer == 42;
+CSharp7	IDS_FeatureExpressionBodiedAccessor	Types.cs:65	get => items[index];
+CSharp7	IDS_FeatureExpressionBodiedDeOrConstructor	Types.cs:38	protected Basis(int start) => Value = start;
+CSharp7_1	IDS_FeatureDefaultLiteral	Expressions.cs:47	int? number = default;
+CSharp7_1	IDS_FeatureInferredTupleNames	Variants.cs:155	var tuple = (x, flag);
+CSharp7_1	IDS_FeatureGenericPatternMatching	Variants.cs:72	public static bool IsString<T>(T value) => value is string s && s.Length > 0;
+CSharp7_1	IDS_FeatureAsyncMain	Program.cs:11	!MoreForms.SpanBinding([12, 30]) || !Variants.Run(true) || !Variants.Run(false) || await Variants.ReadAsync() != 42 ||
+CSharp7_2	IDS_FeatureLeadingDigitSeparator	Strings.cs:28	const int n = 0b_0010_1010;
+CSharp7_2	IDS_FeatureNonTrailingNamedArguments	Variants.cs:173	Pick("x") == 42 && Functions.Add(x: 20, 22) == 42 && increment(41) == view.Read() &&
+CSharp7_2	IDS_FeatureReadOnlyReferences	References.cs:17	public static int Read(in int n) => n;
+CSharp7_2	IDS_FeatureRefStructs	References.cs:5	public ref struct Slot(ref int value)
+CSharp7_2	IDS_FeatureReadOnlyStructs	Variants.cs:7	public readonly struct Point<T>(T value)
+CSharp7_2	IDS_FeatureRefExtensionMethods	Variants.cs:70	public static void Increment(this ref int value) => value++;
+CSharp7_2	IDS_FeaturePrivateProtected	Types.cs:42	private protected int Read() => Value;
+CSharp7_2	IDS_FeatureRefConditional	References.cs:21	ref (first ? ref x : ref y);
+CSharp7_3	IDS_FeatureAttributesOnBackingFields	Types.cs:59	[field: Tag("value")]
+CSharp7_3	IDS_FeatureImprovedOverloadCandidates	Variants.cs:173	Pick("x") == 42 && Functions.Add(x: 20, 22) == 42 && increment(41) == view.Read() &&
+CSharp7_3	IDS_FeatureRefReassignment	References.cs:48	selected = ref y;
+CSharp7_3	IDS_FeatureRefFor	Variants.cs:138	for (ref int i = ref start; i < 1; i++) { }
+CSharp7_3	IDS_FeatureRefForEach	References.cs:53	foreach (ref int item in data)
+CSharp7_3	IDS_FeatureEnumGenericTypeConstraint	Types.cs:136	public static bool Has<T>(T value) where T : struct, Enum => value.ToString().Length > 0;
+CSharp7_3	IDS_FeatureDelegateGenericTypeConstraint	Types.cs:138	public static T Method<T>(T value) where T : Delegate => value;
+CSharp7_3	IDS_FeatureUnmanagedGenericTypeConstraint	Types.cs:139	public static int Size<T>() where T : unmanaged => Unsafe.SizeOf<T>();
+CSharp7_3	IDS_FeatureStackAllocInitializer	References.cs:51	Span<int> data = stackalloc int[] { 10, 20 };
+CSharp7_3	IDS_FeatureTupleEquality	Expressions.cs:60	(p.X, p.Y) == (12, 30) && jagged[0][1] == 5 && Abs(map.Values.Sum()) == more[0] &&
+CSharp7_3	IDS_FeatureExpressionVariablesInQueriesAndInitializers	Variants.cs:167	where int.TryParse(s, out int result) && result > 0
+CSharp7_3	IDS_FeatureExtensibleFixedStatement	Variants.cs:129	fixed (int* p = data)
+CSharp7_3	IDS_FeatureIndexingMovableFixedBuffers	Variants.cs:128	buffers[0].Bytes[0] = 42;
+CSharp8	IDS_FeatureAltInterpolatedVerbatimStrings	Variants.cs:157	string alt = @$"{tuple.x}";
+CSharp8	IDS_FeatureCoalesceAssignmentExpression	Expressions.cs:48	number ??= p.X + p.Y;
+CSharp8	IDS_FeatureUnconstrainedTypeParameterInNullCoalescingOperator	Variants.cs:71	public static T Or<T>(T a, T b) => a ?? b;
+CSharp8	IDS_FeatureNotNullGenericTypeConstraint	Types.cs:137	public static T Identity<T>(T value) where T : notnull => value;
+CSharp8	IDS_FeatureIndexOperator	Expressions.cs:45	int[] slice = terms[0..^1];
+CSharp8	IDS_FeatureRangeOperator	Expressions.cs:45	int[] slice = terms[0..^1];
+CSharp8	IDS_FeatureAsyncStreams	Streams.cs:25	await foreach (var n in Values())
+CSharp8	IDS_FeatureRecursivePatterns	Patterns.cs:13	case Full { Value: >= 0 and < 50 } f:
+CSharp8	IDS_FeatureUsingDeclarations	Statements.cs:53	using var data = new System.IO.MemoryStream();
+CSharp8	IDS_FeatureStaticLocalFunctions	Functions.cs:36	static int Multiply(int x) => x * 2;
+CSharp8	IDS_FeatureNameShadowingInNestedFunctions	Variants.cs:75	Func<int, int> identity = x => x;
+CSharp8	IDS_FeatureUnmanagedConstructedTypes	Variants.cs:140	return data[0] + Length(stackalloc int[1]) - sizeof(Point<int>) / 4 + point.Value - start;
+CSharp8	IDS_FeatureObsoleteOnPropertyAccessor	Variants.cs:46	public int Value { [Obsolete] get; set; }
+CSharp8	IDS_FeatureReadOnlyMembers	Types.cs:111	public readonly int Read() => Value;
+CSharp8	IDS_DefaultInterfaceImplementation	Types.cs:27	int Double(int value) => 2 * value;
+CSharp8	IDS_OverrideWithConstraints	Variants.cs:63	public override T? Optional<T>(T? arg) where T : class => arg;
+CSharp8	IDS_FeatureNestedStackalloc	Variants.cs:140	return data[0] + Length(stackalloc int[1]) - sizeof(Point<int>) / 4 + point.Value - start;
+CSharp8	IDS_FeatureSwitchExpression	Patterns.cs:30	(data.Length switch { 0 => false, _ => true });
+CSharp8	IDS_FeatureAsyncUsing	Streams.cs:23	await using var stream = new System.IO.MemoryStream();
+CSharp9	IDS_FeatureLambdaDiscardParameters	Functions.cs:41	Func<int, int, int> discard = (_, _) => 42;
+CSharp9	IDS_FeatureLocalFunctionAttributes	Functions.cs:35	[Tag("local")]
+CSharp9	IDS_FeatureExternLocalFunctions	Variants.cs:146	static extern int NeverCalled();
+CSharp9	IDS_FeatureMemberNotNull	Variants.cs:44	[MemberNotNull(nameof(text))]
+CSharp9	IDS_FeatureNativeInt	Expressions.cs:10	float g, double h, decimal i, nint j, nuint k)
+CSharp9	IDS_FeatureImplicitObjectCreation	Types.cs:144	Meter meter = new(21) { Name = "sample", [0] = 12, [1] = 30 };
+CSharp9	IDS_FeatureTypePattern	Patterns.cs:25	return int.TryParse("42", out _) && pair is not (string or int) &&
+CSharp9	IDS_FeatureParenthesizedPattern	Patterns.cs:27	pair is (int n, _) && n is not (0 or 1) && row is { Values.Length: 2 } &&
+CSharp9	IDS_FeatureOrPattern	Patterns.cs:25	return int.TryParse("42", out _) && pair is not (string or int) &&
+CSharp9	IDS_FeatureAndPattern	Patterns.cs:13	case Full { Value: >= 0 and < 50 } f:
+CSharp9	IDS_FeatureNotPattern	Patterns.cs:25	return int.TryParse("42", out _) && pair is not (string or int) &&
+CSharp9	IDS_FeatureRelationalPattern	Patterns.cs:13	case Full { Value: >= 0 and < 50 } f:
+CSharp9	IDS_FeatureExtendedPartialMethods	Variants.cs:48	public partial int Read();
+CSharp9	IDS_TopLevelStatements	Program.cs:8	if (!await SyntaxCases.Forms.Forms.Run() || samples::CycleCase.Run() != 42 || ILegacy.Answer() != 42 ||
+CSharp9	IDS_FeatureFunctionPointers	References.cs:67	delegate* managed<int, int> twice = &Twice;
+CSharp9	IDS_FeatureInitOnlySetters	Types.cs:53	public required string Name { get; init; }
+CSharp9	IDS_FeatureRecords	Types.cs:114	public record Entry(string Name);
+CSharp8	IDS_FeatureNullPointerConstantPattern	Variants.cs:131	if (p is null)
+CSharp9	IDS_FeatureModuleInitializers	Functions.cs:12	[ModuleInitializer]
+CSharp9	IDS_FeatureTargetTypedConditional	Variants.cs:156	object choice = flag ? 42 : "42";
+CSharp9	IDS_FeatureCovariantReturnsForOverrides	Types.cs:75	public override string Copy() => Name;
+CSharp9	IDS_FeatureExtensionGetEnumerator	Variants.cs:79	public static IEnumerator<int> GetEnumerator(this RangeSource source) =>
+CSharp9	IDS_FeatureExtensionGetAsyncEnumerator	Variants.cs:82	public static async IAsyncEnumerator<int> GetAsyncEnumerator(this RangeSource source)
+CSharp9	IDS_FeatureVarianceSafetyForStaticInterfaceMembers	Variants.cs:25	static void Consume(T value) { }
+CSharp10	IDS_FeatureConstantInterpolatedStrings	Strings.cs:30	const string title = $"[{name}]";
+CSharp10	IDS_FeatureMixedDeclarationsAndExpressionsInDeconstruction	Functions.cs:60	(n, var other) = (count, 0);
+CSharp10	IDS_FeatureSealedToStringInRecord	Variants.cs:31	public sealed override string ToString() => Id.ToString();
+CSharp10	IDS_FeatureRecordStructs	Types.cs:98	public readonly record struct Number(int Value) : IAdd<Number>
+CSharp10	IDS_FeatureWithOnStructs	Variants.cs:165	var parts = new PartialInit(12) with { B = 30 };
+CSharp10	IDS_FeaturePositionalFieldsInRecords	Variants.cs:30	public readonly int Id = Id;
+CSharp10	IDS_FeatureGlobalUsing	Program.cs:2	global using System;
+CSharp10	IDS_FeatureInferredDelegateType	Functions.cs:45	var twice = Multiply;
+CSharp10	IDS_FeatureLambdaAttributes	Functions.cs:39	var lambda = [Tag("lambda")] static int (int n = 21) => n + n;
+CSharp10	IDS_FeatureWithOnAnonymousTypes	Expressions.cs:51	var b = a with { Total = a.Total + 1 };
+CSharp10	IDS_FeatureExtendedPropertyPatterns	Patterns.cs:27	pair is (int n, _) && n is not (0 or 1) && row is { Values.Length: 2 } &&
+CSharp11	IDS_FeatureStaticAbstractMembersInInterfaces	Types.cs:32	static abstract T operator +(T left, T right);
+CSharp10	IDS_FeatureLambdaReturnType	Functions.cs:39	var lambda = [Tag("lambda")] static int (int n = 21) => n + n;
+CSharp10	IDS_AsyncMethodBuilderOverride	Variants.cs:94	[AsyncMethodBuilder(typeof(AsyncValueTaskMethodBuilder<>))]
+CSharp10	IDS_FeatureImplicitImplementationOfNonPublicMembers	Variants.cs:19	public int Read() => 42;
+CSharp10	IDS_FeatureImprovedInterpolatedStrings	Variants.cs:161	string handler = string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{x:D2}");
+CSharp10	IDS_FeatureFileScopedNamespace	Streams.cs:1	namespace SyntaxCases;
+CSharp10	IDS_FeatureParameterlessStructConstructors	Types.cs:109	public Counter() { }
+CSharp10	IDS_FeatureStructFieldInitializers	Types.cs:108	public int Value = 0;
+CSharp11	IDS_FeatureGenericAttributes	Types.cs:45	[type: Label<int>]
+CSharp11	IDS_FeatureNewLinesInInterpolations	Variants.cs:158	string interpolated = $"{
+CSharp11	IDS_FeatureListPattern	Patterns.cs:26	data is [10, .. var middle, 12] && middle[0] == 20 &&
+CSharp11	IDS_FeatureCacheStaticMethodGroupConversion	Variants.cs:169	Func<int, int> increment = AddOne;
+CSharp11	IDS_FeatureRawStringLiterals	Strings.cs:33	string raw = """quote " and backslash \""";
+CSharp11	IDS_FeatureSpanCharConstantPattern	Variants.cs:171	chars is "42" && References.First(data) == 21 && row[1] == 42 &&
+CSharp8	IDS_FeatureDisposalPattern	Variants.cs:152	using View view = new();
+CSharp11	IDS_FeatureAutoDefaultStructs	Variants.cs:37	public PartialInit(int a) => A = a;
+CSharp11	IDS_FeatureCheckedUserDefinedOperators	Types.cs:101	public static Number operator checked +(Number a, Number b) => new(checked(a.Value + b.Value));
+CSharp11	IDS_FeatureUtf8StringLiterals	Strings.cs:42	ReadOnlySpan<byte> utf8 = "42"u8;
+CSharp11	IDS_FeatureUnsignedRightShift	Expressions.cs:35	return ((n << 2) >> 1) >>> 1;
+CSharp11	IDS_FeatureRelaxedShiftOperator	Variants.cs:38	public static PartialInit operator <<(PartialInit value, byte shift) => new(value.A << shift);
+CSharp11	IDS_FeatureRequiredMembers	Types.cs:53	public required string Name { get; init; }
+CSharp11	IDS_FeatureRefFields	References.cs:7	public ref int Value = ref value;
+CSharp11	IDS_FeatureFileTypes	Types.cs:128	file static class Local
+CSharp12	IDS_FeatureLambdaOptionalParameters	Functions.cs:39	var lambda = [Tag("lambda")] static int (int n = 21) => n + n;
+CSharp12	IDS_FeatureLambdaParamsArray	Functions.cs:40	var combine = (params int[] values) => values.Sum();
+CSharp12	IDS_FeaturePrimaryConstructors	Version15.cs:9	public sealed class Row(int size)
+CSharp12	IDS_FeatureUsingTypeAlias	Expressions.cs:2	using Coordinate = (int X, int Y);
+CSharp12	IDS_FeatureInstanceMemberInNameof	Variants.cs:47	public static string Key => nameof(Value);
+CSharp12	IDS_FeatureInlineArrays	Types.cs:117	[InlineArray(2)]
+CSharp12	IDS_FeatureCollectionExpressions	Version15.cs:62	int[] values = [12, 30];
+CSharp12	IDS_FeatureRefReadonlyParameters	References.cs:18	public static int ReadAgain(ref readonly int n) => n;
+CSharp13	IDS_FeatureStringEscapeCharacter	Strings.cs:50	utf8.SequenceEqual(utf8Block) && '\e' == (char)27;
+CSharp13	IDS_FeatureImplicitIndexerInitializer	Variants.cs:164	var row = new Row(2) { [^1] = 42 };
+CSharp13	IDS_FeatureLockObject	Statements.cs:60	lock (new System.Threading.Lock())
+CSharp13	IDS_FeatureParamsCollections	Functions.cs:20	public static int Sum(params ReadOnlySpan<int> values)
+CSharp13	IDS_FeatureRefUnsafeInIteratorAsync	Variants.cs:119	ReadOnlySpan<int> values = [sum];
+CSharp13	IDS_FeatureRefStructInterfaces	Variants.cs:17	public readonly ref struct View : IView
+CSharp13	IDS_FeaturePartialProperties	Types.cs:61	public partial int Total { get; }
+CSharp14	IDS_FeatureFieldKeyword	Types.cs:57	set => field = Math.Max(0, value);
+CSharp13	IDS_FeatureAllowsRefStructConstraint	References.cs:23	public static int Size<T>(T value) where T : allows ref struct => 42;
+CSharp13	IDS_FeatureOverloadResolutionPriority	Variants.cs:88	[OverloadResolutionPriority(1)]
+CSharp14	IDS_FeatureFirstClassSpan	Variants.cs:193	public static bool SpanBinding(int[] values) => values.IsPair();
+CSharp14	IDS_FeatureUnboundGenericTypesInNameof	Expressions.cs:63	nameof(Dictionary<,>) == "Dictionary";
+CSharp14	IDS_FeatureSimpleLambdaParameterModifiers	Functions.cs:42	Change change = (ref n) => n++;
+CSharp14	IDS_FeaturePartialEventsAndConstructors	Types.cs:72	public partial Meter(int start);
+CSharp14	IDS_FeatureExtensions	Version15.cs:16	extension(Row row)
+CSharp14	IDS_FeatureNullConditionalAssignment	Expressions.cs:57	item?[0] = 42;
+CSharp14	IDS_FeatureExpressionOptionalAndNamedArguments	Functions.cs:46	Expression<Func<int, int>> expression = n => Add(x: n);
+CSharp14	IDS_FeatureUserDefinedCompoundAssignmentOperators	Types.cs:110	public void operator +=(int n) => Value += n;
+CSharp15	IDS_FeatureCollectionExpressionArguments	Version15.cs:63	List<int> list = [with(capacity: 8), .. values];
+CSharp15	IDS_FeatureUnions	Version15.cs:3	public union Outcome(int, string);
+CSharp15	IDS_FeatureStaticMembersInInterfaces	../LegacyInterface/Legacy.cs:3	public static int Answer() => 42;
+CSharp15	IDS_FeatureClosedClasses	Version15.cs:5	public closed record State;
+CSharp15	IDS_FeatureExtensionIndexers	Version15.cs:18	public int this[int index]
+CSharp15	IDS_FeatureLabeledBreakContinue	Version15.cs:48	continue outer;

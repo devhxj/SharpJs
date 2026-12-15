@@ -1,0 +1,10 @@
+alloc a 16
+root local a
+edge a Next a
+root saved a
+root local -
+check 0
+read a
+root saved -
+free exit a
+end
