@@ -149,6 +149,96 @@ theorem noChainCut {n i : Nat} {batch : Nat → Prop}
     (cut : Cut chain (fun x => x = n) batch) (member : i ≤ n) : ¬batch i :=
   cutSafe cut (chainReach member)
 
+-- A loop iteration either skips allocation, commits a new allocation to the
+-- rotating window, or throws after allocating before updating the caller slot.
+inductive Action where
+  | skip
+  | commit (id : Nat)
+  | abort (id : Nat)
+
+def step (width : Nat) (window : List Nat) : Action → List Nat
+  | .skip => window
+  | .commit id => List.take width (id :: window)
+  | .abort _ => List.take (width - 1) window
+
+def runSteps (width : Nat) (window : List Nat) : List Action → List Nat
+  | [] => window
+  | action :: rest => runSteps width (step width window action) rest
+
+def compact : List Action → List Action
+  | [] => []
+  | .skip :: rest => compact rest
+  | .commit id :: rest => .commit id :: compact rest
+  | .abort id :: rest => .abort id :: compact rest
+
+theorem skipPreserves (width : Nat) (window : List Nat) (count : Nat) :
+    runSteps width window (List.replicate count Action.skip) = window := by
+  induction count with
+  | zero => rfl
+  | succ _ ih => exact ih
+
+theorem sparseEquiv (width : Nat) (events : List Action) (window : List Nat) :
+    runSteps width window (compact events) = runSteps width window events := by
+  induction events generalizing window with
+  | nil => rfl
+  | cons action rest ih =>
+    cases action with
+    | skip => exact ih window
+    | commit id => exact ih (step width window (.commit id))
+    | abort id => exact ih (step width window (.abort id))
+
+theorem stepBound (width : Nat) (window : List Nat) (action : Action)
+    (bound : window.length ≤ width) :
+    (step width window action).length ≤ width := by
+  cases action with
+  | skip => exact bound
+  | commit id => exact prefixBound width (id :: window)
+  | abort _ =>
+    cases width with
+    | zero => exact prefixBound 0 window
+    | succ k => exact Nat.le_trans (prefixBound k window) (Nat.le_succ k)
+
+theorem scheduleBound (width : Nat) (events : List Action) :
+    (runSteps width [] events).length ≤ width := by
+  have go : ∀ window, window.length ≤ width → (runSteps width window events).length ≤ width := by
+    induction events with
+    | nil => exact fun _ h => h
+    | cons action rest ih =>
+      exact fun window h => ih (step width window action) (stepBound width window action h)
+  exact go [] (Nat.zero_le width)
+
+def bogusStep (width : Nat) (window : List Nat) : Action → List Nat
+  | .skip => List.take width (0 :: window)
+  | action => step width window action
+
+def runBogus (width : Nat) (window : List Nat) : List Action → List Nat
+  | [] => window
+  | action :: rest => runBogus width (bogusStep width window action) rest
+
+def inWindow : List Nat → Nat → Bool
+  | [], _ => false
+  | y :: ys, x => Nat.beq x y || inWindow ys x
+
+-- Advancing slots on a skipped round evicts 1 before round 3 reads it.
+theorem bogusSkipEvicts :
+    let trace := [Action.commit 1, Action.skip, Action.commit 2]
+    inWindow (runSteps 2 [] trace) 1 = true ∧
+    ¬Cut (fun x y : Nat => x = y) (fun x => x = 1)
+      (fun x => inWindow (runBogus 2 [] trace) x = false) :=
+  ⟨rfl, fun cut => cut.1 1 rfl rfl⟩
+
+-- An allocation that throws before returning is unrooted, so freeing it
+-- together with all self-cycles outside the caller's kept window is a valid cut.
+theorem abortCut {edge : V → Prop} {root kept : V → Prop} (fresh : V)
+    (unrooted : ¬root fresh) (retainedRoots : ∀ v, root v → kept v) :
+    Cut (fun x y => edge x ∧ x = y) root (fun v => v = fresh ∨ ¬kept v) := by
+  refine ⟨?_, fun _ _ e batch => e.2.symm ▸ batch⟩
+  intro v isRoot batch
+  rcases batch with eq | expired
+  · rw [eq] at isRoot
+    exact unrooted isRoot
+  · exact expired (retainedRoots v isRoot)
+
 #print axioms readsCovered
 #print axioms intersectWrites
 #print axioms resumeCut
@@ -161,4 +251,10 @@ theorem noChainCut {n i : Nat} {batch : Nat → Prop}
 #print axioms pairBatch
 #print axioms chainReach
 #print axioms noChainCut
+#print axioms skipPreserves
+#print axioms sparseEquiv
+#print axioms stepBound
+#print axioms scheduleBound
+#print axioms bogusSkipEvicts
+#print axioms abortCut
 end Resume

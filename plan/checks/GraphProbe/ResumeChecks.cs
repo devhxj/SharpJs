@@ -4,36 +4,62 @@ internal static partial class Checks
 {
     private static void CheckPair(Func<string, Report> probe)
     {
-        foreach (string name in new[] { "Temporary", "Window", "Growth" })
+        foreach (string name in new[] { "Temporary", "Window", "Growth", "SparseWindow", "EarlyWindow", "FaultWindow", "RecoverWindow" })
         {
             var report = probe("ResumeCases." + name);
-            var entry = report.ResumeCleanups.Single().Cleanup.Graph;
+            var entry = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Return").Cleanup.Graph;
             var exit = report.Normal();
             var latest = entry.Roots.Single(r => r.Via == "pending return").To;
             string previous = latest + "#previous", older = latest + "#older";
             Fact Next(string from, string to) => new(from, "Node.Next", to);
+            if (name == "RecoverWindow")
+            {
+                var fault = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Throw").Cleanup.Graph;
+                string seed = entry.Nodes.Single(id => !id.Contains('>'));
+                var kept = entry.Roots.Where(r => r.Via.StartsWith("suspended previous@", StringComparison.Ordinal))
+                    .Select(r => r.To).ToHashSet();
+                if (!kept.SetEquals([seed, previous, older]) || entry.Candidates.Contains(older) ||
+                    fault.Candidates.Contains(older) || !fault.Candidates.Contains(latest) ||
+                    exit.Candidates.SequenceEqual(exit.Nodes))
+                {
+                    throw new InvalidOperationException("In-loop recovery failed to retain older committed instance");
+                }
+                continue;
+            }
             bool valid = name switch
             {
                 "Temporary" => entry.Candidates.ToHashSet().SetEquals([previous, older]) &&
                     entry.Roots.Length == 1 && entry.Edges.Contains(Next(previous, previous)),
-                "Window" => entry.Candidates.SequenceEqual([older]) && entry.Roots.Length == 3 &&
+                "Window" or "SparseWindow" or "EarlyWindow" or "FaultWindow" =>
+                    entry.Candidates.SequenceEqual([older]) && entry.Roots.Length == 3 &&
                     entry.Roots.Where(r => r.Via.StartsWith("suspended previous@", StringComparison.Ordinal))
                         .Select(r => r.To).ToHashSet().SetEquals([previous, entry.Nodes.Single(id => !id.Contains('>'))]) &&
-                    entry.Edges.Contains(Next(previous, previous)),
+                    entry.Edges.Contains(Next(previous, previous)) &&
+                    (name != "EarlyWindow" || report.Exits.Length == 2 &&
+                        report.Exits.All(e => e.Roots.Length == 0 && e.Nodes.SequenceEqual(e.Candidates))),
                 "Growth" => entry.Candidates.Length == 0 && exit.Candidates.Length == 0 &&
                     entry.Roots.Contains(new Fact("root", "static ResumeCases.Seen", previous)) &&
                     entry.Edges.Contains(Next(previous, older)) &&
                     exit.Edges.ToHashSet().SetEquals([Next(latest, previous), Next(previous, older), Next(older, older)]),
                 _ => false
             };
+            if (name == "FaultWindow")
+            {
+                var fault = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Throw").Cleanup.Graph;
+                valid &= report.Exits.Length == 2 && fault.Roots.Length == 3 &&
+                    fault.Roots.Any(r => r.Via == "exception" && r.To.StartsWith("InvalidOperationException@", StringComparison.Ordinal)) &&
+                    fault.Candidates.ToHashSet().SetEquals([latest, older]) &&
+                    exit.Nodes.SequenceEqual(fault.Nodes) && exit.Nodes.SequenceEqual(exit.Candidates);
+            }
             if (!valid || entry.Edges.Length != 3 || !entry.Edges.Contains(Next(older, older)) ||
-                !entry.Edges.Contains(Next(latest, latest)) || !entry.Nodes.SequenceEqual(exit.Nodes) ||
+                !entry.Edges.Contains(Next(latest, latest)) ||
+                name != "FaultWindow" && !entry.Nodes.SequenceEqual(exit.Nodes) ||
                 name != "Growth" && !exit.Nodes.SequenceEqual(exit.Candidates))
             {
                 throw new InvalidOperationException($"Previous instance regression in {name}");
             }
         }
-        Console.WriteLine("Pair PASS: older cycles eligible in Temporary and Window, growing chain retained");
+        Console.WriteLine("Pair PASS: older cycles eligible in Temporary, Window and sparse/early/fault variants, growing and in-loop recovery retained");
     }
 
     // Every partition refines exactly one baseline point. A baseline candidate
@@ -198,15 +224,37 @@ internal static partial class Checks
             Check(back.Roots.Length == 2 && Suspended(back, "counter@") != Pending(back) &&
                 back.Candidates.SequenceEqual(recent ? [Pending(back) + "#older"] : Array.Empty<string>()), "BackEdge");
 
-            foreach (string name in new[] { "Temporary", "Window", "Growth" })
+            foreach (string name in new[] { "Temporary", "Window", "Growth", "SparseWindow", "EarlyWindow", "FaultWindow", "RecoverWindow" })
             {
                 var report = Run(name);
-                var entry = During(report);
+                var entry = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Return").Cleanup.Graph;
                 var exit = report.Normal();
                 var latest = Pending(entry);
                 var earlier = recent ? latest + "#older" : latest;
                 Check(entry.Edges.ToHashSet().SetEquals([Next(latest, latest), Next(earlier, earlier)]) &&
-                    exit.Nodes.SequenceEqual(entry.Nodes) && report.Throws.Length == 0, name + " cycles");
+                    report.Throws.Length == 0, name + " cycles");
+                if (name == "RecoverWindow")
+                {
+                    var fault = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Throw").Cleanup.Graph;
+                    Check(!entry.Candidates.Contains(earlier) && !fault.Candidates.Contains(earlier) &&
+                        fault.Candidates.Contains(latest) == recent && !exit.Candidates.SequenceEqual(exit.Nodes),
+                        "RecoverWindow");
+                    continue;
+                }
+                if (name == "FaultWindow")
+                {
+                    var fault = report.ResumeCleanups.Single(p => p.Cleanup.Reason == "Throw").Cleanup.Graph;
+                    var seed = entry.Nodes.Single(id => !id.Contains('>'));
+                    Check(entry.Candidates.Length == 0 && entry.Roots.Length == 3 &&
+                        fault.Roots.Length == 3 &&
+                        fault.Candidates.SequenceEqual(recent ? [latest] : Array.Empty<string>()) &&
+                        fault.Roots.Where(r => r.Via.StartsWith("suspended previous@", StringComparison.Ordinal))
+                            .Select(r => r.To).ToHashSet().SetEquals([seed, earlier]) &&
+                        exit.Roots.Length == 0 && exit.Candidates.SequenceEqual(exit.Nodes) &&
+                        exit.Nodes.SequenceEqual(fault.Nodes), "FaultWindow");
+                    continue;
+                }
+                Check(exit.Nodes.SequenceEqual(entry.Nodes), name + " exit nodes");
                 if (name == "Growth")
                 {
                     Check(Via(entry, "static ResumeCases.Seen") == earlier &&
@@ -215,13 +263,14 @@ internal static partial class Checks
                             [Next(latest, earlier), Next(earlier, earlier)]), "Growth");
                     continue;
                 }
-                Check(exit.Roots.Length == 0 && exit.Candidates.SequenceEqual(exit.Nodes), name + " exit");
-                if (name == "Window")
+                Check(exit.Roots.Length == 0 && exit.Candidates.SequenceEqual(exit.Nodes) &&
+                    (name != "EarlyWindow" || report.Exits.Length == 2), name + " exit");
+                if (name is "Window" or "SparseWindow" or "EarlyWindow")
                 {
                     var seed = entry.Nodes.Single(id => !id.Contains('>'));
                     Check(entry.Candidates.Length == 0 && entry.Roots.Length == 3 &&
                         entry.Roots.Where(r => r.Via.StartsWith("suspended previous@", StringComparison.Ordinal))
-                            .Select(r => r.To).ToHashSet().SetEquals([seed, earlier]), "Window");
+                            .Select(r => r.To).ToHashSet().SetEquals([seed, earlier]), name);
                 }
                 else
                 {

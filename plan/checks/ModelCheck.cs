@@ -9,6 +9,7 @@
 #:include GraphCases/RethrowCases.cs
 #:include GraphCases/ImplicitCases.cs
 #:include GraphCases/ResumeCases.cs
+#:include GraphCases/InstanceCases.cs
 #nullable enable
 using System;
 
@@ -232,7 +233,9 @@ Console.WriteLine("C# PASS: bound exception, rebind, rethrow, nested catch, filt
 CheckImplicit();
 Console.WriteLine("C# PASS: null access order, cast identity, filter faults, summary effects, suspended frames");
 CheckResume();
-Console.WriteLine("C# PASS: resume paths, filters, saved operand, back edge, temporary cycles, window, growth");
+Console.WriteLine("C# PASS: resume paths, filters, saved operand, back edge, temporary cycles, window, growth, sparse/early/fault");
+CheckInstances();
+Console.WriteLine("C# PASS: reference-free values, user constructors, ctor faults, properties, receiver order, instance aliases");
 
 // Each row is a bit set of outgoing targets. Include loops and empty sets.
 const int size = 4;
@@ -418,7 +421,127 @@ static void CheckResume()
             throw new InvalidOperationException($"Unexpected chain tail or cleanup count for rounds={count}");
         }
         ResumeCases.Seen = null;
+
+        ResumeCases.Ticks = 0;
+        int expectedSparse = 0;
+        for (int i = 1; i < count; i++)
+        {
+            expectedSparse += i % 2 == 1 ? i : i - 1;
+        }
+        if (ResumeCases.SparseWindow(count) != expectedSparse || ResumeCases.Ticks != (count + 1) / 2)
+        {
+            throw new InvalidOperationException($"Sparse window mismatch for rounds={count}");
+        }
+        foreach (int stop in new[] { 0, 1, 2, 3, 5 })
+        {
+            ResumeCases.Ticks = 0;
+            bool stopped = stop >= 1 && stop <= count;
+            int executed = stopped ? stop : count;
+            int expectedEarly = executed == 0 ? 0 : (executed - 1) * executed / 2;
+            if (ResumeCases.EarlyWindow(count, stop) != expectedEarly || ResumeCases.Ticks != executed)
+            {
+                throw new InvalidOperationException($"Early window mismatch for rounds={count}, stop={stop}");
+            }
+
+            ResumeCases.Ticks = 0;
+            int expectedFault = stopped
+                ? -1 - ((stop - 1) * stop / 2)
+                : (count == 0 ? 0 : (count - 1) * count / 2);
+            if (ResumeCases.FaultWindow(count, stop) != expectedFault || ResumeCases.Ticks != executed)
+            {
+                throw new InvalidOperationException($"Fault window mismatch for rounds={count}, failAt={stop}");
+            }
+        }
     }
+
+    foreach (var (rounds, failAt, expectedValue, sameAsSeen, seenValue) in new[]
+    {
+        (1, 1, 0, true, 0),
+        (2, 2, 1, true, 1),
+        (3, 2, 4, false, 1),
+        (4, 3, 7, false, 3)
+    })
+    {
+        ResumeCases.Ticks = 0;
+        ResumeCases.Seen = null;
+        ResumeCases.Error = null;
+        Node recovered = ResumeCases.RecoverWindow(rounds, failAt);
+        if (ResumeCases.Ticks != rounds || ResumeCases.Error is not InvalidOperationException ||
+            ResumeCases.Seen == null || ResumeCases.Seen.Value != seenValue ||
+            (failAt == 1 ? ResumeCases.Seen.Next != null : !ReferenceEquals(ResumeCases.Seen.Next, ResumeCases.Seen)) ||
+            recovered.Value != expectedValue ||
+            (rounds == 1 && failAt == 1 ? recovered.Next != null : !ReferenceEquals(recovered.Next, recovered)) ||
+            ReferenceEquals(recovered, ResumeCases.Seen) != sameAsSeen)
+        {
+            throw new InvalidOperationException($"Recovered window lost last committed allocation for ({rounds}, {failAt})");
+        }
+    }
+    ResumeCases.Seen = null;
+    ResumeCases.Error = null;
+}
+
+static void CheckInstances()
+{
+    static void Reset()
+    {
+        Parcel.Observed = Parcel.LastAttempt = null;
+        Parcel.Cleanups = 0;
+    }
+
+    Reset();
+    if (InstanceCases.ConstructAndRead() is not { Value: 42, Next: null })
+    {
+        throw new InvalidOperationException("User constructor or property unwrap failed");
+    }
+
+    Reset();
+    var built = InstanceCases.ConstructorFault(false);
+    if (built.Meta.Kind != Stamp.Ready || built.Payload?.Value != 99 ||
+        !ReferenceEquals(built.Payload, Parcel.Observed) || !ReferenceEquals(built.Payload, Parcel.LastAttempt))
+    {
+        throw new InvalidOperationException("Successful constructor replacement mismatch");
+    }
+    Reset();
+    Catch<InvalidOperationException>(() => InstanceCases.ConstructorFault(true));
+    if (Parcel.Observed?.Value != 21 || Parcel.LastAttempt?.Value != 99 ||
+        ReferenceEquals(Parcel.Observed, Parcel.LastAttempt))
+    {
+        throw new InvalidOperationException("Failed constructor overwrote target or lost partial prefix");
+    }
+
+    Reset();
+    Catch<InvalidOperationException>(() => InstanceCases.InstanceOrder(true, true));
+    if (Parcel.Observed?.Value != 42)
+    {
+        throw new InvalidOperationException("Null receiver check ran before evaluating instance call arguments");
+    }
+    Reset();
+    Catch<NullReferenceException>(() => InstanceCases.InstanceOrder(true, false));
+    if (Parcel.Observed?.Value != 42)
+    {
+        throw new InvalidOperationException("Argument side effect lost before null receiver fault");
+    }
+    Reset();
+    var attached = InstanceCases.InstanceOrder(false, false);
+    if (!ReferenceEquals(attached.Payload, Parcel.Observed) || attached.Payload?.Value != 42)
+    {
+        throw new InvalidOperationException("Instance call failed to attach payload");
+    }
+
+    Reset();
+    var payload = InstanceCases.SuspendedReceiver();
+    if (payload?.Value != 42 || Parcel.Cleanups != 1)
+    {
+        throw new InvalidOperationException("Rebound receiver local corrupted saved instance call target");
+    }
+    if (InstanceCases.SameReceiverAndArgument(true).Payload != null ||
+        InstanceCases.SameReceiverAndArgument(false).Payload != null ||
+        InstanceCases.ScalarDomain(10L, 4U, 2.0, Stamp.Ready) != 46 ||
+        InstanceCases.RejectCarrier(new Carrier { Tag = 42 }) != 42)
+    {
+        throw new InvalidOperationException("Instance alias overwrite or reference-free value evaluation mismatch");
+    }
+    Reset();
 }
 
 static void CheckImplicit()

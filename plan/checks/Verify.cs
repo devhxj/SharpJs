@@ -39,7 +39,7 @@ try
 
     int total = 0;
     foreach (var (name, count) in new[] { ("HeapCut", 6), ("PointsTo", 5), ("CallSummary", 6),
-        ("Cleanup", 6), ("Filter", 4), ("Rethrow", 8), ("Implicit", 7), ("Resume", 12) })
+        ("Cleanup", 6), ("Filter", 4), ("Rethrow", 8), ("Implicit", 7), ("Resume", 18), ("Instance", 6) })
     {
         string source = $"{checks}/{name}.lean";
         var declarations = Regex.Matches(File.ReadAllText(source), @"(?m)^theorem (\w+)")

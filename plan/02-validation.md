@@ -2,7 +2,7 @@
 
 ## 1. 已运行的检查
 
-2026-12-15 在 Linux x64 上使用 .NET SDK `11.0.100`、运行时 `11.0.0`、C# 15 和 Lean `4.8.0`（`df668f00e6c0`）验证。行为对照和 Lean 证明无第三方包依赖。首次运行需要还原 Roslyn、MSBuild 和旧目标框架引用包。统一入口按顺序查找环境变量 `LEAN` 指定的可执行文件、用户数据目录下的 `disguiser/lean-4.8.0/bin/lean` 和命令搜索路径中的 `lean`。单步命令使用搜索路径中的 `lean`。
+2026-12-15 初始基线在 Linux x64 上使用 .NET SDK `11.0.100`、运行时 `11.0.0`、C# 15 和 Lean `4.8.0`（`df668f00e6c0`）完成全部 54 条旧定理核验；随后在 Windows x64 + .NET SDK `11.0.100`、Roslyn `5.12.0` 上完成[计划 12](12-sparse-loops.md)与[计划 13](13-instances-and-values.md)扩展并实测通过全部 C#、Roslyn 与释放记录检查，新增 12 条 Lean 定理（总计 66 条）已写入 `.lean` 与 [Verify.cs](checks/Verify.cs)，待在具备 Lean `4.8.0` 的验证机复跑全量内核检查。行为对照和 Lean 证明无第三方包依赖。首次运行需要还原 Roslyn、MSBuild 和旧目标框架引用包。统一入口按顺序查找环境变量 `LEAN` 指定的可执行文件、用户数据目录下的 `disguiser/lean-4.8.0/bin/lean` 和命令搜索路径中的 `lean`。单步命令使用搜索路径中的 `lean`。
 
 从仓库根目录执行[统一验证入口](checks/Verify.cs)。它依次运行构建、语法清单、行为对照、对象图、合成释放记录和全部证明检查。任何子命令失败或定理缺少无公理报告都会返回非零退出码。Lean 编译产物只在临时目录保留。
 
@@ -25,7 +25,8 @@ LEAN_PATH="$proof_dir" lean --root=plan/checks -o "$proof_dir/Cleanup.olean" pla
 lean --root=plan/checks -o "$proof_dir/Filter.olean" plan/checks/Filter.lean
 LEAN_PATH="$proof_dir" lean --root=plan/checks -o "$proof_dir/Rethrow.olean" plan/checks/Rethrow.lean
 LEAN_PATH="$proof_dir" lean --root=plan/checks -o "$proof_dir/Implicit.olean" plan/checks/Implicit.lean
-LEAN_PATH="$proof_dir" lean plan/checks/Resume.lean
+LEAN_PATH="$proof_dir" lean --root=plan/checks -o "$proof_dir/Resume.olean" plan/checks/Resume.lean
+LEAN_PATH="$proof_dir" lean plan/checks/Instance.lean
 ```
 
 ### 1.1 C# 对照与有限图穷举
@@ -41,7 +42,8 @@ C# PASS: saved return, cleanup order, interrupted assignment, replacement except
 C# PASS: filters before cleanup, original exception, fallback, restart
 C# PASS: bound exception, rebind, rethrow, nested catch, filter, cleanup, capture
 C# PASS: null access order, cast identity, filter faults, summary effects, suspended frames
-C# PASS: resume paths, filters, saved operand, back edge, temporary cycles, window, growth
+C# PASS: resume paths, filters, saved operand, back edge, temporary cycles, window, growth, sparse/early/fault
+C# PASS: reference-free values, user constructors, ctor faults, properties, receiver order, instance aliases
 Graphs=65536, triples=16777216, cuts=1540096
 Conservative rejections=1024000, counting retentions=213921
 ```
@@ -51,7 +53,8 @@ Conservative rejections=1024000, counting retentions=213921
 - [清理样例](checks/GraphCases/CleanupCases.cs)验证返回值暂存、内外层清理顺序、异常中断赋值和清理抛出新异常。`FilterCase` 的过滤器读到清理前的哨兵，处理程序读到清理后值为 42 的对象。[过滤器实验](06-exception-search.md)已用静态分析对照这两个观察点。
 - [重新抛出样例](checks/GraphCases/RethrowCases.cs)验证同类型不同对象、跨帧过滤器、嵌套捕获、清理期间的辅助调用和闭包逃逸。`Repeat` 分别运行 1、2、3 和 1000 轮。`FailedCast` 的 `as` 结果为空，抛出该值触发 `NullReferenceException`。`CheckedCast` 在转换处触发 `InvalidCastException`，静态分析分别报告 `#null` 与 `#cast` 路径。
 - [隐式异常样例](checks/GraphCases/ImplicitCases.cs)在 Debug 和 Release 下验证了字段读写顺序、初始化器、强制转换、过滤器失败及调用者恢复后的对象身份。通过静态字段和返回值核对调用效果，跨帧根另由[图断言](checks/GraphProbe/ImplicitChecks.cs)检查。
-- [恢复路径样例](checks/GraphCases/ResumeCases.cs)检查连续调用、过滤器选择、赋值中断和操作数暂存。循环运行 0、1、2、3、10、100、1000 轮，核对累加值、清理次数、链中各对象的身份、字段和链尾。
+- [恢复路径样例](checks/GraphCases/ResumeCases.cs)检查连续调用、过滤器选择、赋值中断和操作数暂存。循环运行 0、1、2、3、10、100、1000 轮，核对累加值、清理次数、链中各对象的身份、字段和链尾，并进一步验证跳过分配（`SparseWindow`）、提前返回（`EarlyWindow`）、分配后抛错（`FaultWindow`）与循环内捕获恢复（`RecoverWindow`）。
+- [实例与值域样例](checks/GraphCases/InstanceCases.cs)在 Debug 和 Release 下核对无引用值与结构体标量计算、自定义构造器与自动/自定义属性、构造中途失败时的旧目标与静态写入保留、实参先于空接收者检查、暂停接收者保留以及接收者与实参同一变量别名覆盖。
 - 枚举 4 个有标号节点上的所有有向图，允许自环。每张图配 16 个根集合及 16 个删除集合。16,777,216 个三元组中有 1,540,096 个满足删除条件，含空集。逐一从根重算可达集，未发现误删。每个图和根组合下，所有合格集合的并集恰为不可达集。
 - 另有 1,024,000 个三元组只删不可达对象，却有来自保留对象的入边，因此整批删除规则拒绝了这些候选。允许更换候选。对 1,048,576 个图和根组合模拟反复删除零入度非根节点，213,921 个组合仍保留不可达对象。这些数字只描述穷举空间，不能估计实际项目通过率。
 
@@ -127,7 +130,7 @@ Conservative rejections=1024000, counting retentions=213921
 | `stackCut` | 当前根、各暂停帧所需位置和强边均被覆盖时，抽象删除条件传递到具体图 |
 | `lostCaller` | 忽略暂停调用者可以让仍有根的自环通过删除条件 |
 
-[Resume.lean](checks/Resume.lean) 导入 `Implicit.olean`。按恢复路径证明时，要求具体读取和保留旧值的边被覆盖。空间证明另假定每轮新建一个独立自环、各轮都按固定宽度删除，初始化对象单独计数。详细条件和七组故障注入见[计划 11](11-resume.md)。
+[Resume.lean](checks/Resume.lean) 导入 `Implicit.olean`。按恢复路径证明时，要求具体读取和保留旧值的边被覆盖。空间证明另假定每轮新建一个独立自环、各轮按实际分配事件更新固定宽度窗口，初始化对象单独计数。详细条件、七组故障注入及稀疏/提前/抛错循环证明见[计划 11](11-resume.md)和[计划 12](12-sparse-loops.md)。
 
 | 定理 | 检查的性质 |
 |---|---|
@@ -137,8 +140,20 @@ Conservative rejections=1024000, counting retentions=213921
 | `windowCut`、`prefixBound`、`peakBound` | 只有自环且根在窗口内时可删除窗口外实例，按轮截取前缀得到对象字节上界 |
 | `pairWindow`、`pairBatch` | 两轮后保留最近两个标识，此后每次恰好淘汰两轮前的标识 |
 | `chainReach`、`noChainCut` | 从静态头沿链可达所有历史节点，合法批次不能包含其中任何一个 |
+| `skipPreserves`、`sparseEquiv` | 跳过分配不推进窗口，压缩后的动作序列与原序列产生一致窗口（待 Lean 主机检查） |
+| `stepBound`、`scheduleBound` | 含 `skip`、`commit`、`abort` 的任意动作序列保持窗口长度有界（待 Lean 主机检查） |
+| `bogusSkipEvicts`、`abortCut` | 跳过轮次推进槽违反 `Cut`，异常未提交实例与窗口外旧自环可合并删除（待 Lean 主机检查） |
 
-共 54 条定理通过检查，均无公理依赖。它们未证明 Roslyn 分析产生的前提总成立，也未证明 C# 根提取、完整循环变换、调用栈、分配器或程序等价。.NET 对照使用托管运行时，原生对象数、字节数和 G1 均未测。
+[Instance.lean](checks/Instance.lean) 导入 `Implicit.olean` 与 `CallSummary.olean`，包含 6 条待 Lean `4.8.0` 主机复验的无公理规范定理（详见[计划 13](13-instances-and-values.md)）。
+
+| 定理 | 检查的性质 |
+|---|---|
+| `scalarWritePreserves` | 无引用值写入维持既有指向覆盖不变量 |
+| `carrierStructUnsafe` | 忽略含引用结构体中的对象引用会违反 `Cut` |
+| `argFaultWins`、`nullReceiverKeepsArgEffects` | 实参异常先于空接收者检查，空接收者异常保留实参副作用 |
+| `abortedInstanceCut`、`sameReceiverOverwrite` | 未逃逸的失败半成品实例可单独删，同一变量的 `this` 与实参支持相邻覆写 |
+
+[Verify.cs](checks/Verify.cs) 共登记 **66** 条定理（其中 54 条已在 Lean `4.8.0` 通过且 `#print axioms` 无公理依赖，12 条新定理已完成源码及 `#print axioms` 编写并待 Lean 主机运行复核）。它们未证明 Roslyn 分析产生的前提总成立，也未证明 C# 根提取、完整循环变换、调用栈、分配器或程序等价。.NET 对照使用托管运行时，原生对象数、字节数和 G1 均未测。
 
 ### 1.3 Roslyn 对象图实验
 
@@ -158,14 +173,15 @@ Filter PASS: accept, reject, throw, unknown, mismatch, replacement
 Rethrow PASS: identity, writable local, filter, unwind, type split, null, as, capture, loop
 Implicit PASS: access order, checked cast, filters, summary prefixes, suspended roots
 Resume PASS: PendingStore roots=6->3, split exits and handlers, filter reads, loops
-Pair PASS: older cycles eligible in Temporary and Window, growing chain retained
-Space PASS: 54 synthetic traces, 18 fixed-slot schedules matched every batch
+Instance PASS: reference-free structs, constructors, partial ctor faults, properties, receiver order and alias refinement
+Pair PASS: older cycles eligible in Temporary, Window and sparse/early/fault variants, growing and in-loop recovery retained
+Space PASS: 108 synthetic traces, 36 fixed-slot schedules matched every batch
 CrossedPaths candidates: exits=2,2 joined=0
 DetachChain candidates: site=0 recency=1
 MixedAliases: built=1 applied=2 expanded=0
-PASS: 106 graph cases, 7 expected diagnostics
-Ordered vs inline: 318 identical graphs, 21 identical diagnostics
-Alias refinement: 9 improved graphs, 309 unchanged
+PASS: 116 graph cases, 8 expected diagnostics
+Ordered vs inline: 348 identical graphs, 24 identical diagnostics
+Alias refinement: 12 improved graphs, 336 unchanged
 ```
 
 以下命令分别查看默认图、按分配点合并的基线和预期拒绝。前两条退出码为 0，第三条为 1。装载或 C# 编译错误使用退出码 2。
@@ -178,7 +194,7 @@ dotnet run --project plan/checks/GraphProbe -c Release --no-build -- plan/checks
 
 原先拒绝的 `GraphCases.PendingReturn`、`FilterCases.Bound`、`FilterCases.Rethrow` 与 `RethrowCases.CheckedCast` 已能生成对象图。106 个图用例中包含只有异常出口的方法。[计划 05](05-cleanup.md)和[计划 09](09-rethrow.md)分别记录了漏掉异常边上的旧值和漏记原异常读取的反例。[计划 10](10-implicit-exceptions.md)另验证了过早检查接收者和遗漏暂停帧根的后果。
 
-另用工具自身的项目测试，以下三个入口均报告拒绝，退出码为 1。前两项缺少调用者提供的参数信息，最后一项涉及尚未建模的初始化。它们单独记录，不计入上述回归样例。
+另用工具自身的项目测试，以下三个入口均报告拒绝，退出码为 1。第一项缺少调用者提供的委托参数信息，后两项涉及尚未建模的多维/集合成员初始化与存储。它们单独记录，不计入上述回归样例。
 
 ```sh
 dotnet run --project plan/checks/GraphProbe -c Release --no-build -- plan/checks/GraphProbe/GraphProbe.csproj GraphProbe.Checks.Run GraphProbe.Analysis.Analyze GraphProbe.Heap.Join
@@ -188,9 +204,9 @@ dotnet run --project plan/checks/GraphProbe -c Release --no-build -- plan/checks
 
 ### 1.4 语言覆盖与释放记录
 
-[语法验证](07-csharp15.md)逐项对照 576 个语法种类、189 个非预览特性和 7 组版本差异。另有 904 个子节点属性在正向项目出现，40 个探测片段报告预期的编译错误。主项目构建并运行通过，旧框架项目在其中被调用。对独立的语法样例调查了 88 个方法声明，9 个可生成图，79 个有拒绝诊断。这一调查与 106 个图回归用例分开统计。
+[语法验证](07-csharp15.md)逐项对照 576 个语法种类、189 个非预览特性和 7 组版本差异。另有 904 个子节点属性在正向项目出现，40 个探测片段报告预期的编译错误。主项目构建并运行通过，旧框架项目在其中被调用。对独立的语法样例调查了 88 个方法声明，其中 15 个可生成图（包括无引用值域与无外部参数边界方法），73 个有待补齐拒绝诊断。这一调查与 116 个图回归用例分开统计。
 
-[释放记录检查器](08-native-traces.md)对合成输入模拟 10、100、1000 轮集合更新，并核实 11 个错误输入按预期被拒绝。[空间实验](checks/GraphProbe/SpaceChecks.cs)另外对三种分配模式、三种工作负载和六种轮数共 54 组记录逐批检查。真实程序的分配器行为、原生依赖和 G1 仍未验收。
+[释放记录检查器](08-native-traces.md)对合成输入模拟 10、100、1000 轮集合更新，并核实 11 个错误输入按预期被拒绝。[空间实验](checks/GraphProbe/SpaceChecks.cs)另外对六种分配循环工作负载、三种分配模式和六种轮数共 108 组记录逐批检查（36 组固定槽调度完全匹配，另有跳过/抛错误推进反例）。真实程序的分配器行为、原生依赖和 G1 仍未验收。
 
 ## 2. 待验证矩阵
 

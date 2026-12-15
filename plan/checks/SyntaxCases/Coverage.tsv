@@ -1520,8 +1520,8 @@
 变体	YieldStatement.SemicolonToken	项目	Forms.cs:112
 变体	YieldStatement.YieldKeyword	项目	Forms.cs:112
 方法	SyntaxCases.Documentation.Echo(int)	图 1 正常 0 异常	Documentation.cs:15
-方法	SyntaxCases.Expressions.Numbers(sbyte, short, ushort, uint, long, ulong, float, double, decimal, nint, nuint)	拒绝 Expressions.cs:9:5 unknown caller value a	Expressions.cs:9
-方法	SyntaxCases.Expressions.Arithmetic(int, int)	拒绝 Expressions.cs:19:14 operation Unary	Expressions.cs:16
+方法	SyntaxCases.Expressions.Numbers(sbyte, short, ushort, uint, long, ulong, float, double, decimal, nint, nuint)	图 1 正常 0 异常	Expressions.cs:9
+方法	SyntaxCases.Expressions.Arithmetic(int, int)	图 1 正常 0 异常	Expressions.cs:16
 方法	SyntaxCases.Expressions.Run()	拒绝 Expressions.cs:42:23 operation ArrayCreation	Expressions.cs:38
 方法	SyntaxCases.Forms.Result<T>.Dispose()	拒绝 Forms.cs:28:9 unmodelled call SyntaxCases.Forms.Result<T>.Dispose()	Forms.cs:28
 方法	SyntaxCases.Forms.Item<T>.Dispose()	拒绝 Forms.cs:84:9 unmodelled call SyntaxCases.Forms.Item<T>.Dispose()	Forms.cs:84
@@ -1529,11 +1529,11 @@
 方法	SyntaxCases.Forms.Forms.Read(ref int)	拒绝 Forms.cs:107:9 unmodelled call SyntaxCases.Forms.Forms.Read(ref int)	Forms.cs:107
 方法	SyntaxCases.Forms.Forms.Entries()	拒绝 Forms.cs:109:9 unmodelled call SyntaxCases.Forms.Forms.Entries()	Forms.cs:109
 方法	SyntaxCases.Forms.Forms.Run()	拒绝 Forms.cs:115:9 unmodelled call SyntaxCases.Forms.Forms.Run()	Forms.cs:115
-方法	SyntaxCases.Functions.Init()	拒绝 Functions.cs:12:5 unmodelled storage or initialization of SyntaxCases.Functions	Functions.cs:12
-方法	SyntaxCases.Functions.Add(int, int)	拒绝 Functions.cs:16:5 unmodelled storage or initialization of SyntaxCases.Functions	Functions.cs:16
+方法	SyntaxCases.Functions.Init()	图 1 正常 0 异常	Functions.cs:12
+方法	SyntaxCases.Functions.Add(int, int)	图 1 正常 0 异常	Functions.cs:16
 方法	SyntaxCases.Functions.Sum(params System.ReadOnlySpan<int>)	拒绝 Functions.cs:20:5 unknown caller value values	Functions.cs:20
 方法	SyntaxCases.Functions.LengthOf(string?)	拒绝 Functions.cs:30:5 unknown caller value text	Functions.cs:30
-方法	SyntaxCases.Functions.Run()	拒绝 Functions.cs:33:5 unmodelled storage or initialization of SyntaxCases.Functions	Functions.cs:33
+方法	SyntaxCases.Functions.Run()	拒绝 Functions.cs:37:30 unknown capture	Functions.cs:33
 方法	SyntaxCases.Patterns.Match(object?)	拒绝 Patterns.cs:5:5 unknown caller value input	Patterns.cs:5
 方法	SyntaxCases.Patterns.Run()	拒绝 Patterns.cs:22:22 operation CollectionExpression	Patterns.cs:20
 方法	SyntaxCases.References.Read(in int)	拒绝 References.cs:17:5 unmodelled call SyntaxCases.References.Read(in int)	References.cs:17
@@ -1541,17 +1541,17 @@
 方法	SyntaxCases.References.First(scoped System.ReadOnlySpan<int>)	拒绝 References.cs:19:5 unknown caller value data	References.cs:19
 方法	SyntaxCases.References.Select(bool, ref int, ref int)	拒绝 References.cs:20:5 unmodelled call SyntaxCases.References.Select(bool, ref int, ref int)	References.cs:20
 方法	SyntaxCases.References.Size<T>(T)	拒绝 References.cs:23:5 unknown caller value value	References.cs:23
-方法	SyntaxCases.References.Arguments(__arglist)	拒绝 References.cs:26:48 assignment target Discard	References.cs:26
+方法	SyntaxCases.References.Arguments(__arglist)	拒绝 References.cs:26:52 operation None	References.cs:26
 方法	SyntaxCases.References.Typed(ref int)	拒绝 References.cs:28:5 unmodelled call SyntaxCases.References.Typed(ref int)	References.cs:28
 方法	SyntaxCases.References.Native(int)	拒绝 References.cs:35:5 unmodelled call SyntaxCases.References.Native(int)	References.cs:35
 方法	SyntaxCases.References.Twice(int)	图 1 正常 0 异常	References.cs:38
 方法	SyntaxCases.References.Run()	拒绝 References.cs:47:24 operation SimpleAssignment	References.cs:44
 方法	SyntaxCases.Statements.Route(int)	图 1 正常 0 异常	Statements.cs:5
-方法	SyntaxCases.Statements.Run()	拒绝 Statements.cs:53:26 operation ObjectCreation	Statements.cs:51
+方法	SyntaxCases.Statements.Run()	拒绝 Statements.cs:53:26 unmodelled storage or initialization of System.IO.MemoryStream	Statements.cs:51
 方法	SyntaxCases.Streams.Terms()	拒绝 Streams.cs:7:9 operation YieldReturn	Streams.cs:5
 方法	SyntaxCases.Streams.Values()	拒绝 Streams.cs:12:5 unmodelled call SyntaxCases.Streams.Values()	Streams.cs:12
 方法	SyntaxCases.Streams.Run()	拒绝 Streams.cs:21:5 unmodelled call SyntaxCases.Streams.Run()	Streams.cs:21
-方法	SyntaxCases.Strings.Run()	拒绝 Strings.cs:27:18 operation Literal	Strings.cs:25
+方法	SyntaxCases.Strings.Run()	拒绝 Strings.cs:29:29 operation Literal	Strings.cs:25
 方法	SyntaxCases.ISource<T>.Get()	拒绝 Types.cs:26:9 unmodelled call SyntaxCases.ISource<T>.Get()	Types.cs:26
 方法	SyntaxCases.ISource<T>.Double(int)	拒绝 Types.cs:27:9 unmodelled call SyntaxCases.ISource<T>.Double(int)	Types.cs:27
 方法	SyntaxCases.Basis.Copy()	拒绝 Types.cs:40:9 unmodelled call SyntaxCases.Basis.Copy()	Types.cs:40
@@ -1563,14 +1563,14 @@
 方法	SyntaxCases.Meter.Echo<T>(T?)	拒绝 Types.cs:76:9 unknown caller value value	Types.cs:76
 方法	SyntaxCases.Meter.Notify()	拒绝 Types.cs:77:9 unmodelled call SyntaxCases.Meter.Notify()	Types.cs:77
 方法	SyntaxCases.Meter.OnChanged()	拒绝 Types.cs:95:9 unmodelled call SyntaxCases.Meter.OnChanged()	Types.cs:95
-方法	SyntaxCases.Counter.Read()	拒绝 Types.cs:111:9 unmodelled call SyntaxCases.Counter.Read()	Types.cs:111
+方法	SyntaxCases.Counter.Read()	拒绝 Types.cs:111:9 unmodelled storage or initialization of SyntaxCases.Counter	Types.cs:111
 方法	SyntaxCases.Types.Make<T>()	拒绝 Types.cs:135:9 unmodelled call SyntaxCases.Types.Make<T>()	Types.cs:135
 方法	SyntaxCases.Types.Has<T>(T)	拒绝 Types.cs:136:9 unknown caller value value	Types.cs:136
 方法	SyntaxCases.Types.Identity<T>(T)	拒绝 Types.cs:137:9 unknown caller value value	Types.cs:137
 方法	SyntaxCases.Types.Method<T>(T)	拒绝 Types.cs:138:9 unknown caller value value	Types.cs:138
 方法	SyntaxCases.Types.Size<T>()	拒绝 Types.cs:139:9 unmodelled call SyntaxCases.Types.Size<T>()	Types.cs:139
 方法	SyntaxCases.Types.Add<T>(T, T)	拒绝 Types.cs:140:9 unknown caller value x	Types.cs:140
-方法	SyntaxCases.Types.Run()	拒绝 Types.cs:144:27 operation ObjectCreation	Types.cs:142
+方法	SyntaxCases.Types.Run()	拒绝 Types.cs:144:27 unmodelled storage or initialization of SyntaxCases.Meter	Types.cs:142
 方法	SyntaxCases.IView.Read()	拒绝 Variants.cs:14:5 unmodelled call SyntaxCases.IView.Read()	Variants.cs:14
 方法	SyntaxCases.View.Read()	拒绝 Variants.cs:19:5 unmodelled call SyntaxCases.View.Read()	Variants.cs:19
 方法	SyntaxCases.View.Dispose()	拒绝 Variants.cs:20:5 unmodelled call SyntaxCases.View.Dispose()	Variants.cs:20
@@ -1588,7 +1588,7 @@
 方法	SyntaxCases.Variants.Shadow(int)	拒绝 Variants.cs:75:35 unknown capture	Variants.cs:73
 方法	SyntaxCases.Variants.GetEnumerator(SyntaxCases.RangeSource)	拒绝 Variants.cs:80:9 unmodelled call System.Collections.Generic.IEnumerable<int>.GetEnumerator()	Variants.cs:79
 方法	SyntaxCases.Variants.GetAsyncEnumerator(SyntaxCases.RangeSource)	拒绝 Variants.cs:82:5 unmodelled call SyntaxCases.Variants.GetAsyncEnumerator(SyntaxCases.RangeSource)	Variants.cs:82
-方法	SyntaxCases.Variants.Choose(long)	拒绝 Variants.cs:88:5 unknown caller value n	Variants.cs:88
+方法	SyntaxCases.Variants.Choose(long)	图 1 正常 0 异常	Variants.cs:88
 方法	SyntaxCases.Variants.Choose(int)	图 1 正常 0 异常	Variants.cs:90
 方法	SyntaxCases.Variants.Pick<T>(T)	拒绝 Variants.cs:91:5 unknown caller value x	Variants.cs:91
 方法	SyntaxCases.Variants.Pick(object)	拒绝 Variants.cs:92:5 unknown caller value x	Variants.cs:92
@@ -1606,4 +1606,4 @@
 方法	SyntaxCases.Version15.Count(SyntaxCases.State)	拒绝 Version15.cs:33:5 unknown caller value state	Version15.cs:33
 方法	SyntaxCases.Version15.Jump()	图 1 正常 0 异常	Version15.cs:39
 方法	SyntaxCases.Version15.Run()	拒绝 Version15.cs:62:24 operation CollectionExpression	Version15.cs:60
-方法	ILegacy.Answer()	拒绝 ../LegacyInterface/Legacy.cs:3:5 unmodelled storage or initialization of ILegacy	../LegacyInterface/Legacy.cs:3
+方法	ILegacy.Answer()	图 1 正常 0 异常	../LegacyInterface/Legacy.cs:3

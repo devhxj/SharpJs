@@ -40,12 +40,12 @@ internal static partial class Checks
         static bool OnlyTransientEdgeRemoved(Snapshot actual, Snapshot before)
         {
             var added = actual.Candidates.Except(before.Candidates).ToArray();
-            return added is [var child] && child.Contains(">GraphCases.cs:", StringComparison.Ordinal) &&
+            return added is [var child] && child.Contains('>') &&
                 before.Candidates.All(actual.Candidates.Contains) &&
                 actual.Block == before.Block && actual.Nodes.SequenceEqual(before.Nodes) &&
                 actual.Roots.SequenceEqual(before.Roots) &&
-                before.Edges.Any(e => e.To == child && e.Via == "Node.Next") &&
-                actual.Edges.SequenceEqual(before.Edges.Where(e => e.To != child || e.Via != "Node.Next"));
+                before.Edges.Any(e => e.To == child) &&
+                actual.Edges.SequenceEqual(before.Edges.Where(e => e.To != child));
         }
 
         Dictionary<(string, AllocationMode), Report> compared = [];
@@ -65,7 +65,7 @@ internal static partial class Checks
             Require(Compare(ordered, baseline, Same), $"summary vs expansion for {method} ({allocation})");
             Require(baseline.Calls.Applied == 0 && baseline.Calls.Built == 0, "inline mode");
             bool improves = method is "SummaryCases.SameChoice" or "SummaryCases.SameExternal"
-                or "SummaryCases.PreserveOther";
+                or "SummaryCases.PreserveOther" or "InstanceCases.SameReceiverAndArgument";
             bool Expected(Snapshot a, Snapshot b) => improves ? OnlyTransientEdgeRemoved(a, b) : Same(a, b);
             Require(Compare(actual, ordered, Expected), $"alias refinement for {method} ({allocation})");
             CheckProjection(method, actual);
@@ -170,6 +170,7 @@ internal static partial class Checks
         Reject("SummaryCases.Recursive", "recursive call");
         Reject("SummaryCases.CallsUnknown", "unmodelled call");
         Reject("SummaryCases.RepeatReader", "repeated closure creation");
+        Reject("InstanceCases.RejectCarrier", "unknown caller value");
 
         var mixed = Probe("SummaryCases.MixedAliases");
         Require(mixed.Calls == new CallStats(1, 2, 0) && mixed.Normal().Candidates.Length == 2 &&
@@ -249,6 +250,7 @@ internal static partial class Checks
         CheckRethrows(Probe);
         CheckImplicit(name => Probe(name));
         CheckResume(Probe);
+        CheckInstances(Probe);
         CheckPair(name => CompareModes(name, AllocationMode.Pair));
         CheckSpace(CompareModes);
         var methods = compared.Keys.Select(key => key.Item1).Distinct().ToArray();

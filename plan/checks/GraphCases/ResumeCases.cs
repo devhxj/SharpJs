@@ -165,4 +165,99 @@ public static class ResumeCases
             Seen = next;
         }
     }
+
+    public static int SparseWindow(int rounds)
+    {
+        Node previous = new();
+        int sum = 0;
+        for (int i = 0; i < rounds; i++)
+        {
+            if (i % 2 == 0)
+            {
+                Node next = Cycle(i + 1);
+                sum += previous.Value;
+                previous = next;
+            }
+            else if (ReferenceEquals(previous.Next, previous))
+            {
+                sum += previous.Value;
+            }
+        }
+        return sum;
+    }
+
+    public static int EarlyWindow(int rounds, int stop)
+    {
+        Node previous = new();
+        int sum = 0;
+        for (int i = 0; i < rounds; i++)
+        {
+            Node next = Cycle(i + 1);
+            if (i + 1 == stop)
+            {
+                return sum + previous.Value;
+            }
+            sum += previous.Value;
+            previous = next;
+        }
+        return sum;
+    }
+
+    private static Node FaultCycle(int value, bool fail)
+    {
+        Node item = new() { Value = value };
+        item.Next = item;
+        try
+        {
+            if (fail)
+            {
+                throw new InvalidOperationException();
+            }
+            return item;
+        }
+        finally
+        {
+            Ticks++;
+        }
+    }
+
+    public static int FaultWindow(int rounds, int failAt)
+    {
+        Node previous = new();
+        int sum = 0;
+        try
+        {
+            for (int i = 0; i < rounds; i++)
+            {
+                Node next = FaultCycle(i + 1, i + 1 == failAt);
+                sum += previous.Value;
+                previous = next;
+            }
+            return sum;
+        }
+        catch (InvalidOperationException)
+        {
+            return 0 - 1 - sum - previous.Value;
+        }
+    }
+
+    public static Node RecoverWindow(int rounds, int failAt)
+    {
+        Node previous = new();
+        for (int i = 0; i < rounds; i++)
+        {
+            try
+            {
+                Node next = FaultCycle(i + 1, i + 1 == failAt);
+                next.Value += previous.Value;
+                previous = next;
+            }
+            catch (InvalidOperationException error)
+            {
+                Error = error;
+                Seen = previous;
+            }
+        }
+        return previous;
+    }
 }
