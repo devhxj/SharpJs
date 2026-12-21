@@ -1,130 +1,110 @@
 # Disguiser
 
-Disguiser is a research project concerning C# object graph semantics and compile-time memory release. This project explores how to determine the reachability of object graphs through static analysis techniques at compile time, thereby achieving safe and automatic memory management.
+The current goal of this repository is to add a **CIL→JavaScript backend** to [Jazor](https://github.com/devhxj/Jazor) (working name Jazor.Cil, to be decided). After `dotnet build` produces the implementation assembly, the compiler reads CIL metadata and IL method bodies directly, treats static classes marked with `[ECMAScriptModule]` as module units, performs closed-world compilation, and emits **ES2022 ES Modules (`.js`) with companion type declarations (`.d.ts`)**. The full design is in [GOAL.md](GOAL.md) (v0.3).
 
-## Project Goals
+The repository's earlier research on C# object graphs and compile-time memory release has been discarded, except for a C# 15 syntax corpus now kept as the input for IL reader comparison.
 
-This project aims to solve the core problem of object lifecycle management in C#:
+## Goals
 
-1. **Object Graph Analysis**: Derive reference relationships between objects from C# source code
-2. **Compile-time Release**: Determine when objects can be safely released at compile time
-3. **Cycle Detection**: Verify whether cycles within the object graph are bounded
-4. **Exception Handling**: Correctly handle cleanup logic under exceptional conditions
+1. Compile implementation assemblies (DLLs) into semantically correct, differentially verifiable ES2022 modules.
+2. The module unit is an `[ECMAScriptModule]` static class; the export surface follows C# visibility.
+3. Closed world: only reachable code enters the output; generics are monomorphized.
+4. Unchanged SDK experience: an MSBuild task hooks after build and writes output to the paths given by the attribute.
+5. Deterministic output: the same input yields byte-identical output; incremental builds are supported.
+6. Artifacts are `.js` plus a companion `.d.ts`: TypeScript consumers get full types, JavaScript consumers import directly with zero build step.
 
-## Core Features
+## Non-Goals
 
-- **Roslyn-based Static Analysis**: Leverage Microsoft Roslyn Compiler API for deep code analysis
-- **Formal Verification**: Utilize Lean theorem prover for mathematical verification
-- **Complete Syntax Coverage**: Support comprehensive analysis of the C# 15 language specification
-- **Multiple Analysis Modes**:
-  - Call Summary Analysis
-  - Cleanup Path Analysis
-  - Exception Filter Analysis
-  - Resume Path Analysis
+- Runtime assembly loading and `Reflection.Emit`.
+- Arbitrary reflection beyond the reachable descriptor set.
+- Shared-memory managed threads; blocking-over-async.
+- Unverifiable IL and raw pointers outside the supported patterns.
+- Full desktop .NET compatibility. APIs that are neither mapped nor IL-compilable fail loudly.
 
-## Project Structure
+Member-level reflection, `dynamic`, and expression-tree compilation are **not excluded across the board**; they are partially supported through the binding mechanism. See GOAL §2 and §8.
 
-```
-disguiser/
-├── plan/                    # Research Plan Documents
-│   ├── 00-memory-model.md   # C# Object Graphs and Compile-time Release
-│   ├── 01-dotnet-ecosystem.md
-│   ├── 02-validation.md
-│   ├── 03-points-to.md      # Deriving Object Graphs from C#
-│   ├── 04-call-summaries.md # Call Summaries
-│   ├── 05-cleanup.md        # Object Graphs During Cleanup
-│   ├── 06-exception-search.md
-│   ├── 07-csharp15.md       # C# 15 Verification Baseline
-│   ├── 08-native-traces.md
-│   ├── 09-rethrow.md        # Rethrowing Exceptions
-│   ├── 10-implicit-exceptions.md
-│   ├── 11-resume.md         # Suspended Frame Resume
-│   └── checks/              # Verification Code
-│       ├── GraphCases/      # Test Cases
-│       ├── GraphProbe/      # Analysis Engine
-│       └── *.lean           # Lean Formal Proofs
-└── AGENTS.md                # Project Guidelines
-├── GOAL.md                  # Project Goals
-└── HANDOFF.md               # Handoff Documentation
-```
+## Core Design Decisions
 
-## Main Components
+| ID | Decision |
+|---|---|
+| D1 | Class as module: the entry is a static class with `[ECMAScriptModule(path)]` |
+| D2 | Reject `[JSExport]`/`[JSImport]` as the contract |
+| D3 | Attributes outside the vocabulary are inert; failures must be loud |
+| D4 | Output standard is ES2022 ESM |
+| D5 | Marshalling contract is owned here, correctness-first (for example `long` defaults to BigInt) |
+| D6 | The binding mechanism is the boundary extension point |
+| D7 | Closed world plus generic monomorphization |
+| D8 | Metadata layer: S.R.M plus a lightweight type system is recommended (final choice is O2) |
+| D9 | Artifacts are `.js` + `.d.ts`, not TS |
 
-### GraphProbe Analysis Engine
+## Milestones
 
-Located in `plan/checks/GraphProbe/`, this is the project's core static analysis engine:
+| Milestone | Scope |
+|---|---|
+| M0 | Metadata layer + IL reader + root scan |
+| M1 | Vertical slice one: single class `Create(string)` from DLL to `.js` + `.d.ts` |
+| M2 | Vertical slice two: two mutually referencing module classes |
+| M3 | Full numeric coverage |
+| M4 | struct copies + internal instance types/classes + property export |
+| M5 | Exception regions + filters + `Error.cause` |
+| M6 | async phase one + delegates + generic monomorphization |
+| M7 | Binding extensions + `import()` splitting + optimization |
+| M7+ | Reflection / expression / dynamic bindings |
 
-- **Analysis.cs**: Main analysis class, responsible for coordinating modules
-- **Heap.cs**: Heap memory model, managing object vertices
-- **ControlFlow.cs**: Control flow analysis, handling exception propagation
-- **CallSummary.cs**: Call summary construction and replay
-- **ExceptionSearch.cs**: Exception search algorithm
-- **Liveness.java**: Liveness analysis
+Acceptance criteria are in GOAL §12; the plans behind each milestone are indexed in [plan/README.md](plan/README.md) (Chinese).
 
-### Test Cases
+## Example
 
-`plan/checks/GraphCases/` contains rich test scenarios:
-
-- **GraphCases.cs**: Basic object graph tests
-- **CycleCases.cs**: Circular reference detection
-- **FilterCases.cs**: Exception filter tests
-- **CleanupCases.cs**: Cleanup path tests
-- **RethrowCases.cs**: Exception re-throw tests
-- **ImplicitCases.cs**: Implicit exception tests
-- **ResumeCases.cs**: Resume path tests
-- **SummaryCases.cs**: Call summary tests
-
-## Technical Principles
-
-### Object Graph Semantics
-
-The project establishes a complete theory of object graphs:
-
-1. **Vertex**: Represents object instances on the heap
-2. **Slot**: Represents locations for local variable or field references
-3. **References**: Mappings from slots to vertices
-4. **Snapshot**: State of the object graph at a specific point in the program
-
-### Safety Invariants
-
-- Compile-time analysis must prove: All reachable objects are no longer accessed after release
-- Cycles must have a clear upper bound to prevent infinite growth
-- Exception paths must correctly clean up resources
-
-## Usage Instructions
-
-### Environment Requirements
-
-- .NET 8.0 SDK or higher
-- Visual Studio 2022 or VS Code (with C# extension)
-- Lean 4 (for formal proof verification)
-
-### Build Project
-
-```bash
-cd plan/checks
-dotnet build
+```csharp
+using ECMAScript;
+[ECMAScriptModule("features/greetings.js")]
+public static class Greetings {
+    public static string Create(string name) => $"Hello, {name}";
+}
 ```
 
-### Run Tests
+Output `features/greetings.js` with its companion `features/greetings.d.ts`:
 
-```bash
-dotnet test
+```js
+import { String_Concat2 } from "../runtime.mjs";
+export function Create(name) {
+  return String_Concat2("Hello, ", name);
+}
 ```
 
-### Run Analysis
-
-```bash
-cd plan/checks/GraphProbe
-dotnet run --project GraphProbe.csproj
+```ts
+export function Create(name: string): string;
 ```
 
-## Related Documents
+See GOAL Appendices A and B for more.
 
-- [Detailed Project Goals](./GOAL.md)
-- [Handoff Documentation](./HANDOFF.md)
-- [Research Plan Index](./plan/README.md)
+## Repository Layout
+
+```
+Disguiser/
+├── GOAL.md                  # Design document v0.3 (the single design authority)
+├── HANDOFF.md               # Handoff: current state and next steps
+├── AGENTS.md                # Repository guidelines
+├── plan/                    # Research and implementation plans, ordered by milestone
+│   ├── README.md            # Plan index, open items, execution order
+│   └── 00–13                # Verification harness, metadata layer, IR, numerics, modules, bindings, Lean…
+├── tests/                   # Verification directory; layout per GOAL §10
+│   └── conformance/il-reader/corpus/   # IL reader corpus (three C# projects)
+└── LICENSE
+```
+
+## Status
+
+Design phase. The design has converged on v0.3; open items O1–O10 are pending; there is no compiler source or verification code yet. Start with [HANDOFF.md](HANDOFF.md).
+
+## Environment
+
+| Tool | Purpose | Baseline |
+|---|---|---|
+| .NET SDK | Build corpora and the compiler | TFM baseline pending O8 (GOAL tentatively notes `net10.0`) |
+| Node | Run the emitted ESM | LTS 22+ |
+| Lean 4 | Formal proofs (optional) | Pin a version before starting L0 |
 
 ## License
 
-This project is of a research nature, and the code follows the MIT License.
+MIT. See [LICENSE](LICENSE).

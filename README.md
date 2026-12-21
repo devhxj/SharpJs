@@ -1,130 +1,110 @@
 # Disguiser
 
-Disguiser 是一个关于 C# 对象图语义与编译期内存释放的研究项目。该项目探索如何通过静态分析技术，在编译期确定对象图的可达性，从而实现安全自动的内存管理。
+本仓库当前的目标是为 [Jazor](https://github.com/devhxj/Jazor) 新增一条 **CIL→JavaScript 后端**（工作代号 Jazor.Cil，待定）。`dotnet build` 产出实现程序集后，编译器直接读取 CIL 元数据与 IL 方法体，以 `[ECMAScriptModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。完整方案见 [GOAL.md](GOAL.md)（v0.3）。
 
-## 项目目标
+本仓库此前围绕 C# 对象图与编译期内存释放的研究已废弃，只保留了其中一套 C# 15 语法语料，现用作 IL reader 对照的输入。
 
-本项目旨在解决 C# 中对象生命周期管理的核心问题：
+## 目标
 
-1. **对象图分析**：从 C# 源码推导对象之间的引用关系
-2. **编译期释放**：在编译期确定对象何时可以安全释放
-3. **循环检测**：验证对象图中的循环是否有界
-4. **异常处理**：正确处理异常情况下的清理逻辑
+1. 从实现程序集（DLL）编译出语义正确、可差分验证的 ES2022 模块。
+2. 模块单元是 `[ECMAScriptModule]` 静态类，导出面由 C# 可见性决定。
+3. 封闭世界：只有可达代码进产物；泛型单态化。
+4. SDK 体验不变：MSBuild task 挂在 build 之后，按特性路径落盘。
+5. 确定性输出：同输入逐字节同输出，支持增量构建。
+6. 产物 `.js` + 伴随 `.d.ts`：TS 消费者获得完整类型，JS 消费者零构建直接 import。
 
-## 核心特性
+## 非目标
 
-- **基于 Roslyn 的静态分析**：利用 Microsoft Roslyn 编译器 API 进行深度代码分析
-- **形式化验证**：使用 Lean 定理证明器进行数学验证
-- **完整语法覆盖**：支持 C# 15 语言规范的全面分析
-- **多种分析模式**：
-  - 调用摘要分析（Call Summary）
-  - 清理路径分析（Cleanup）
-  - 异常过滤器分析（Filter）
-  - 恢复路径分析（Resume）
+- 运行时加载程序集、`Reflection.Emit`。
+- 超出可达描述符集的任意反射。
+- 共享内存语义的托管线程；blocking-over-async。
+- 不可验证 IL 与超出支持模式的裸指针。
+- 桌面 .NET 全量兼容。未映射且 IL 不可编译的 API 响亮失败。
 
-## 项目结构
+成员级反射、`dynamic`、表达式树编译**不是一律排除**，经绑定机制部分支持。详见 GOAL §2、§8。
 
-```
-disguiser/
-├── plan/                    # 研究计划文档
-│   ├── 00-memory-model.md   # C# 对象图与编译期释放
-│   ├── 01-dotnet-ecosystem.md
-│   ├── 02-validation.md
-│   ├── 03-points-to.md      # 从 C# 推导对象图
-│   ├── 04-call-summaries.md # 调用摘要
-│   ├── 05-cleanup.md        # 清理期间的对象图
-│   ├── 06-exception-search.md
-│   ├── 07-csharp15.md       # C# 15 验证基线
-│   ├── 08-native-traces.md
-│   ├── 09-rethrow.md        # 重新抛出异常
-│   ├── 10-implicit-exceptions.md
-│   ├── 11-resume.md         # 暂停帧恢复
-│   └── checks/              # 验证代码
-│       ├── GraphCases/      # 测试用例
-│       ├── GraphProbe/      # 分析引擎
-│       └── *.lean           # Lean 形式化证明
-└── AGENTS.md                # 项目指南
-├── GOAL.md                  # 项目目标
-└── HANDOFF.md               # 工作交接文档
-```
+## 核心设计决策
 
-## 主要组件
+| 编号 | 决策 |
+|---|---|
+| D1 | 类即模块：入口是静态类加 `[ECMAScriptModule(path)]` |
+| D2 | 拒绝 `[JSExport]`/`[JSImport]` 作为契约 |
+| D3 | 词汇表外的特性一律惰性，失败必须响亮 |
+| D4 | 输出标准 ES2022 ESM |
+| D5 | 编组契约自主，correctness-first（如 `long` 默认 BigInt） |
+| D6 | 绑定机制是边界扩展点 |
+| D7 | 封闭世界加泛型单态化 |
+| D8 | 元数据层推荐 S.R.M 加自建轻量类型系统（终选见 O2） |
+| D9 | 产物是 `.js` + `.d.ts`，不是 TS |
 
-### GraphProbe 分析引擎
+## 里程碑
 
-位于 `plan/checks/GraphProbe/`，是项目的核心静态分析引擎：
+| 里程碑 | 内容 |
+|---|---|
+| M0 | 元数据层 + IL reader + 根扫描 |
+| M1 | 纵切片一：单类 `Create(string)` 从 DLL 到 `.js` + `.d.ts` |
+| M2 | 纵切片二：两个互相引用的模块类 |
+| M3 | 数值全量 |
+| M4 | struct 拷贝 + 内部实例/类 + 属性导出 |
+| M5 | 异常区域 + filter + `Error.cause` |
+| M6 | async 阶段一 + 委托 + 泛型单态化 |
+| M7 | 绑定扩展 + `import()` 分割 + 优化 |
+| M7+ | 反射/表达式/dynamic 绑定 |
 
-- **Analysis.cs**: 主分析类，负责协调各模块
-- **Heap.cs**: 堆内存模型，管理对象顶点
-- **ControlFlow.cs**: 控制流分析，处理异常传播
-- **CallSummary.cs**: 调用摘要构建与重放
-- **ExceptionSearch.cs**: 异常搜索算法
-- **Liveness.java**: 活跃性分析
+验收标准见 GOAL §12；每项里程碑拆成的计划见 [plan/README.md](plan/README.md)。
 
-### 测试用例
+## 示例
 
-`plan/checks/GraphCases/` 包含丰富的测试场景：
-
-- **GraphCases.cs**: 基本对象图测试
-- **CycleCases.cs**: 循环引用检测
-- **FilterCases.cs**: 异常过滤器测试
-- **CleanupCases.cs**: 清理路径测试
-- **RethrowCases.cs**: 异常重新抛出测试
-- **ImplicitCases.cs**: 隐式异常测试
-- **ResumeCases.cs**: 恢复路径测试
-- **SummaryCases.cs**: 调用摘要测试
-
-## 技术原理
-
-### 对象图语义
-
-项目建立了一套完整的对象图理论：
-
-1. **顶点（Vertex）**：表示堆上的对象实例
-2. **槽（Slot）**：表示局部变量或字段引用的位置
-3. **引用（References）**：从槽到顶点的映射
-4. **快照（Snapshot）**：程序某一点的对象图状态
-
-### 安全不变量
-
-- 编译期分析必须证明：所有可达对象在释放后都不再被访问
-- 循环必须有明确的上界，防止无限增长
-- 异常路径必须正确清理资源
-
-## 使用说明
-
-### 环境要求
-
-- .NET 8.0 SDK 或更高版本
-- Visual Studio 2022 或 VS Code（带 C# 扩展）
-- Lean 4（用于形式化证明验证）
-
-### 构建项目
-
-```bash
-cd plan/checks
-dotnet build
+```csharp
+using ECMAScript;
+[ECMAScriptModule("features/greetings.js")]
+public static class Greetings {
+    public static string Create(string name) => $"Hello, {name}";
+}
 ```
 
-### 运行测试
+编译产物 `features/greetings.js` 与伴随 `features/greetings.d.ts`：
 
-```bash
-dotnet test
+```js
+import { String_Concat2 } from "../runtime.mjs";
+export function Create(name) {
+  return String_Concat2("Hello, ", name);
+}
 ```
 
-### 运行分析
-
-```bash
-cd plan/checks/GraphProbe
-dotnet run --project GraphProbe.csproj
+```ts
+export function Create(name: string): string;
 ```
 
-## 相关文档
+更多见 GOAL 附录 A、B。
 
-- [项目目标详细说明](./GOAL.md)
-- [工作交接文档](./HANDOFF.md)
-- [研究计划索引](./plan/README.md)
+## 仓库结构
+
+```
+Disguiser/
+├── GOAL.md                  # 方案文档 v0.3（唯一设计依据）
+├── HANDOFF.md               # 工作交接：当前状态与下一步
+├── AGENTS.md                # 仓库指南
+├── plan/                    # 研究与实现计划，按里程碑排序
+│   ├── README.md            # 计划索引、开放项与执行顺序
+│   └── 00–13                # 验证骨架、元数据层、IR、数值、模块、绑定、Lean……
+├── tests/                   # 验证目录，布局见 GOAL §10
+│   └── conformance/il-reader/corpus/   # IL reader 对照语料（三个 C# 项目）
+└── LICENSE
+```
+
+## 状态
+
+设计阶段。方案收敛到 v0.3，开放项 O1–O10 待关闭；尚无编译器源码与验证代码。接手请先读 [HANDOFF.md](HANDOFF.md)。
+
+## 环境
+
+| 工具 | 用途 | 基线 |
+|---|---|---|
+| .NET SDK | 构建语料与编译器 | 待 O8 确定 TFM 基线（GOAL 暂记 `net10.0`） |
+| Node | 运行产出的 ESM | LTS 22+ |
+| Lean 4 | 形式化证明（可选） | 启动 L0 前钉版 |
 
 ## 许可证
 
-本项目为研究性质，代码遵循 MIT 许可证。
+MIT，见 [LICENSE](LICENSE)。
