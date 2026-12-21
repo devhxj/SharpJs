@@ -36,3 +36,15 @@ call LinqPipeline(3)
 call LinqFirstEmpty(false)
 call LinqFirstEmpty(true)
 call LinqToList
+module: Arrays
+call IntArraySum(5)
+call IntArrayOutOfRange(3)
+call IntArrayNegativeLength(-1)
+call ByteArrayWrap
+call LongArrayRoundTrip
+call StringArrayRoundTrip
+call CovariantArrayValid
+call CovariantArrayMismatch
+call StructArrayElemMutate
+call IntArrayElemRefSwap
+call NullArrayLenThrows

@@ -99,9 +99,10 @@
   - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/Disguiser.Cil.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `DSG0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 14 项目 0 警告 0 错误）：
   - `dotnet test Disguiser.slnx -c Release --no-build`：52 通过 / 0 失败 / 0 跳过（`5 s`）。
-  - `IlReaderConformance`（9 个 DLL）：782 方法、11565 指令、164 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
-  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（34/34），共 145 步全绿：`cases=6 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
-  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；数组指令（`newarr`/`ldelem`/`stelem`）、`decimal`、`ValueTask`、`ConfiguredTaskAwaitable` 与 NuGet 打包留待按需扩展。
+  - `IlReaderConformance`（9 个 DLL）：799 方法、11820 指令、164 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
+  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（45/45，含 11 步数组与协变用例），共 156 步全绿：`cases=6 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
+  - **已补齐的后续项**：数组指令（`newarr`/`ldlen`/`ldelem*`/`stelem*`/`ldelema`，基元 `TypedArray`、引用 `Array`、边界检查 `IndexOutOfRangeException`、负长度 `OverflowException`、引用数组协变检查 `ArrayTypeMismatchException`、`struct[]` 按元素 `byref` 修改与 `__dsg_isInst` 对 JS `string` 原语的识别）及 GitHub Actions CI 工作流（`.github/workflows/ci.yml`）。
+  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；`decimal`、`ValueTask`、`ConfiguredTaskAwaitable` 与 NuGet 打包留待按需扩展。
 
 ## 复现与验证命令
 

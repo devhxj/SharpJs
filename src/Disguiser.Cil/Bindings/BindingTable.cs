@@ -294,6 +294,8 @@ public sealed class BindingTable
         "System.DivideByZeroException" or
         "System.InvalidCastException" or
         "System.NullReferenceException" or
+        "System.IndexOutOfRangeException" or
+        "System.ArrayTypeMismatchException" or
         "System.Collections.Generic.KeyNotFoundException";
 
     public static bool IsAsyncRuntimeType(string fullTypeName)

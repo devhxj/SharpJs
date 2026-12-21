@@ -667,6 +667,22 @@ public static class JsEmitter
                         UseHelper("__dsg_nullCheck");
                         if (id.CloneReturn) UseHelper("__dsg_clone");
                         break;
+                    case IrNewArray na:
+                        UseHelper("__dsg_newArr");
+                        if (na.StructTypeJs is { } nast) typeImports.Add(nast);
+                        break;
+                    case IrArrayLength:
+                        UseHelper("__dsg_arrLen");
+                        break;
+                    case IrLoadElem:
+                        UseHelper("__dsg_arrGet");
+                        break;
+                    case IrStoreElem:
+                        UseHelper("__dsg_arrSet");
+                        break;
+                    case IrArrayElemRef:
+                        UseHelper("__dsg_arrElemRef");
+                        break;
                 }
             }
         }
@@ -1198,6 +1214,42 @@ public static class JsEmitter
                 sb.Append(expr).Append(";\n");
                 break;
             }
+            case IrNewArray na:
+            {
+                var ctor = na.TypedArrayCtor ?? "null";
+                var factory = na.StructTypeJs is { } sj ? $"() => new {sj}()" : "null";
+                sb.Append(indent).Append('s').Append(na.Slot).Append(" = __dsg_newArr(").Append(ctor).Append(", s").Append(na.LengthSlot).Append(", ").Append(JsQuote(na.ElemTypeTag)).Append(", ").Append(factory).Append(");\n");
+                break;
+            }
+            case IrArrayLength al:
+                sb.Append(indent).Append('s').Append(al.Slot).Append(" = __dsg_arrLen(s").Append(al.ArraySlot).Append(");\n");
+                break;
+            case IrLoadElem le:
+            {
+                var raw = $"__dsg_arrGet(s{le.ArraySlot}, s{le.IndexSlot}, {(le.CloneStruct ? "true" : "false")})";
+                var wrapped = le.CoerceKind switch
+                {
+                    "i1" => $"(({raw}) << 24) >> 24",
+                    "u1" => $"({raw}) & 255",
+                    "i2" => $"(({raw}) << 16) >> 16",
+                    "u2" => $"({raw}) & 65535",
+                    "i4" => $"({raw}) | 0",
+                    "i64" => $"BigInt.asIntN(64, {raw})",
+                    "f32" => $"Math.fround({raw})",
+                    _ => raw,
+                };
+                sb.Append(indent).Append('s').Append(le.Slot).Append(" = ").Append(wrapped).Append(";\n");
+                break;
+            }
+            case IrStoreElem se:
+            {
+                var valExpr = se.CloneStruct ? $"s{se.ValueSlot}" : MarshallingTable.CoerceForField("s" + se.ValueSlot, se.Marshal);
+                sb.Append(indent).Append("__dsg_arrSet(s").Append(se.ArraySlot).Append(", s").Append(se.IndexSlot).Append(", ").Append(valExpr).Append(", ").Append(se.CloneStruct ? "true" : "false").Append(");\n");
+                break;
+            }
+            case IrArrayElemRef ae:
+                sb.Append(indent).Append('s').Append(ae.Slot).Append(" = __dsg_arrElemRef(s").Append(ae.ArraySlot).Append(", s").Append(ae.IndexSlot).Append(", ").Append(ae.CloneStruct ? "true" : "false").Append(");\n");
+                break;
         }
     }
 

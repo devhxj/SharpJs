@@ -102,7 +102,7 @@ Disguiser/
 
 ## 状态
 
-**M0–M5 核心主干已全部完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`IlReaderConformance`（9 DLL 双 oracle，164 异常区域）以及 `Differential`（6 语料 145 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M5 核心主干、数组指令与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（9 DLL 双 oracle，799 方法，164 异常区域）以及 `Differential`（6 语料 156 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

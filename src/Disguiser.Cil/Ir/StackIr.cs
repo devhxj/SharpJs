@@ -158,6 +158,16 @@ public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string 
 
 public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
+public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp;
+
+public sealed record IrArrayLength(int Slot, int ArraySlot) : IrOp;
+
+public sealed record IrLoadElem(int Slot, StackType Type, int ArraySlot, int IndexSlot, bool CloneStruct, string CoerceKind) : IrOp;
+
+public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp;
+
+public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrOp;
+
 public sealed record IrExceptionRegion(
     int Index,
     ExceptionRegionKind Kind,
@@ -267,6 +277,11 @@ public sealed class IrMethod
         IrLoadFunction lf => $"s{lf.Slot}:NativeInt = {(lf.IsVirtual ? "ldvirtftn" : "ldftn")} {lf.MethodKey}",
         IrNewDelegate nd => $"s{nd.Slot}:Object = newdel (s{nd.TargetSlot}, s{nd.FnSlot})",
         IrInvokeDelegate id => id.ResultSlot is { } ids ? $"s{ids} = invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})" : $"invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})",
+        IrNewArray na => $"s{na.Slot}:Object = newarr {na.ElemTypeTag}[s{na.LengthSlot}]",
+        IrArrayLength al => $"s{al.Slot}:NativeInt = ldlen s{al.ArraySlot}",
+        IrLoadElem le => $"s{le.Slot}:{le.Type} = ldelem s{le.ArraySlot}[s{le.IndexSlot}]",
+        IrStoreElem se => $"stelem s{se.ArraySlot}[s{se.IndexSlot}] = s{se.ValueSlot}",
+        IrArrayElemRef ae => $"s{ae.Slot}:ManagedRef = ldelema s{ae.ArraySlot}[s{ae.IndexSlot}]",
         IrThrow t => $"throw s{t.ExceptionSlot}",
         IrLoadException le => $"s{le.Slot}:Object = ldex",
         IrNewException ne => $"s{ne.Slot}:Object = newex {ne.TypeName}",

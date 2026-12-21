@@ -301,6 +301,7 @@ public static class RuntimeHelpers
         ["__dsg_isInst"] = """
             export function __dsg_isInst(obj, typeName) {
               if (obj === null || obj === undefined) return null;
+              if (typeof obj === "string") return (typeName === "System.String" || typeName === "System.Object") ? obj : null;
               if (obj.$types && obj.$types.includes(typeName)) return obj;
               if (obj.$type === typeName) return obj;
               return null;
@@ -531,6 +532,72 @@ public static class RuntimeHelpers
             }
 
             """,
+        ["__dsg_newArr"] = """
+            export function __dsg_newArr(ctor, len, elemTag, structFactory) {
+              const n = len | 0;
+              if (n < 0) __dsg_throw("System.OverflowException", "Arithmetic operation resulted in an overflow.");
+              if (ctor) {
+                const a = new ctor(n);
+                a.$type = elemTag + "[]";
+                return a;
+              }
+              if (structFactory) {
+                const a = Array.from({ length: n }, () => structFactory());
+                a.$type = elemTag + "[]";
+                a.$elemIsStruct = true;
+                return a;
+              }
+              const a = new Array(n).fill(null);
+              a.$type = elemTag + "[]";
+              a.$elemType = elemTag;
+              a.$isRefArray = true;
+              return a;
+            }
+
+            """,
+        ["__dsg_arrLen"] = """
+            export function __dsg_arrLen(arr) {
+              return BigInt(__dsg_nullCheck(arr).length >>> 0);
+            }
+
+            """,
+        ["__dsg_arrCheckIdx"] = """
+            export function __dsg_arrCheckIdx(arr, idx) {
+              __dsg_nullCheck(arr);
+              const i = Number(idx);
+              if (!Number.isInteger(i) || i < 0 || i >= arr.length) __dsg_throw("System.IndexOutOfRangeException", "Index was outside the bounds of the array.");
+              return i;
+            }
+
+            """,
+        ["__dsg_arrGet"] = """
+            export function __dsg_arrGet(arr, idx, cloneStruct) {
+              const i = __dsg_arrCheckIdx(arr, idx);
+              const v = arr[i];
+              return cloneStruct ? __dsg_clone(v) : v;
+            }
+
+            """,
+        ["__dsg_arrSet"] = """
+            export function __dsg_arrSet(arr, idx, val, cloneStruct) {
+              const i = __dsg_arrCheckIdx(arr, idx);
+              if (arr.$isRefArray && val !== null && val !== undefined && arr.$elemType !== "System.Object") {
+                if (__dsg_isInst(val, arr.$elemType) === null) __dsg_throw("System.ArrayTypeMismatchException", "Attempted to access an element as a type incompatible with the array.");
+              }
+              arr[i] = cloneStruct ? __dsg_clone(val) : val;
+            }
+
+            """,
+        ["__dsg_arrElemRef"] = """
+            export function __dsg_arrElemRef(arr, idx, cloneStruct) {
+              const i = __dsg_arrCheckIdx(arr, idx);
+              return __dsg_ref(
+                () => arr[i],
+                v => { __dsg_arrSet(arr, i, v, cloneStruct); }
+              );
+            }
+
+            """,
     };
 
     /// <summary>Transitive dependencies between built-in helpers.</summary>
@@ -573,6 +640,12 @@ public static class RuntimeHelpers
         ["__dsg_asyncSetException"] = ["__dsg_taskReject"],
         ["__dsg_getAwaiter"] = ["__dsg_throw", "__dsg_taskNew", "__dsg_taskResolve", "__dsg_taskReject"],
         ["__dsg_awaiterGetResult"] = ["__dsg_throw"],
+        ["__dsg_newArr"] = ["__dsg_throw"],
+        ["__dsg_arrLen"] = ["__dsg_nullCheck"],
+        ["__dsg_arrCheckIdx"] = ["__dsg_nullCheck", "__dsg_throw"],
+        ["__dsg_arrGet"] = ["__dsg_arrCheckIdx", "__dsg_clone"],
+        ["__dsg_arrSet"] = ["__dsg_arrCheckIdx", "__dsg_isInst", "__dsg_throw", "__dsg_clone"],
+        ["__dsg_arrElemRef"] = ["__dsg_arrCheckIdx", "__dsg_ref", "__dsg_arrSet"],
     };
 
     public static bool IsHelper(string name) => Definitions.ContainsKey(name);

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build solution
+        run: dotnet build Disguiser.slnx -c Release
+
+      - name: Run unit, CI hard rules, and MSBuild incremental tests
+        run: dotnet test Disguiser.slnx -c Release --no-build
+
+      - name: Run two-way differential tests (CoreCLR vs Disguiser/Node)
+        run: dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
+
+      - name: Check IL reader conformance (when ildasm is available)
+        shell: pwsh
+        run: |
+          $ildasm = Get-ChildItem "C:\Program Files (x86)\Microsoft SDKs\Windows" -Recurse -Filter ildasm.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $ildasm) {
+            Write-Host "ildasm.exe not installed on runner; skipping dual-oracle step."
+            exit 0
+          }
+          dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- `
+            --ildasm=$($ildasm.FullName) `
+            tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll `
+            tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll `
+            tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll `
+            tests/corpus/greetings/bin/Release/net11.0/Greetings.dll `
+            tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll `
+            tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll `
+            tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll `
+            tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll `
+            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll

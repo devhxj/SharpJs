@@ -112,3 +112,122 @@ public static class Collections
         return doubled.Count * 1000 + doubled[0] + doubled[1] + doubled[2];
     }
 }
+
+internal class Animal
+{
+    public virtual string Kind() => "animal";
+}
+
+internal sealed class Dog : Animal
+{
+    public override string Kind() => "dog";
+}
+
+internal struct ArrPoint
+{
+    public int X;
+    public int Y;
+    public void Shift(int dx, int dy)
+    {
+        X += dx;
+        Y += dy;
+    }
+}
+
+[ECMAScriptModule("arrays.js")]
+public static class Arrays
+{
+    public static int IntArraySum(int len)
+    {
+        var arr = new int[len];
+        for (var i = 0; i < arr.Length; i++) arr[i] = i + 1;
+        var sum = 0;
+        for (var i = 0; i < arr.Length; i++) sum += arr[i];
+        return sum;
+    }
+
+    public static int IntArrayOutOfRange(int index)
+    {
+        var arr = new int[2];
+        arr[0] = 10;
+        arr[1] = 20;
+        return arr[index];
+    }
+
+    public static int IntArrayNegativeLength(int len)
+    {
+        var arr = new int[len];
+        return arr.Length;
+    }
+
+    public static int ByteArrayWrap()
+    {
+        var arr = new byte[2];
+        arr[0] = unchecked((byte)300);
+        arr[1] = 7;
+        return arr[0] * 10 + arr[1];
+    }
+
+    public static long LongArrayRoundTrip()
+    {
+        var arr = new long[2];
+        arr[0] = long.MaxValue;
+        arr[1] = -5L;
+        return unchecked(arr[0] + arr[1]);
+    }
+
+    public static string StringArrayRoundTrip()
+    {
+        var arr = new string?[3];
+        arr[0] = "alpha";
+        arr[1] = null;
+        arr[2] = "omega";
+        return string.Concat(string.Concat(arr[0], "|", arr[1]), "|", arr[2]);
+    }
+
+    public static string CovariantArrayValid()
+    {
+        Animal[] arr = new Dog[2];
+        arr[0] = new Dog();
+        return arr[0].Kind();
+    }
+
+    public static void CovariantArrayMismatch()
+    {
+        Animal[] arr = new Dog[2];
+        arr[0] = new Animal();
+    }
+
+    public static int StructArrayElemMutate()
+    {
+        var arr = new ArrPoint[2];
+        arr[0].X = 10;
+        arr[0].Y = 20;
+        arr[0].Shift(3, 4);
+        var copy = arr[0];
+        copy.X = 999;
+        return arr[0].X * 100 + arr[0].Y;
+    }
+
+    private static void Swap(ref int a, ref int b)
+    {
+        var tmp = a;
+        a = b;
+        b = tmp;
+    }
+
+    public static int IntArrayElemRefSwap()
+    {
+        var arr = new int[2];
+        arr[0] = 3;
+        arr[1] = 8;
+        Swap(ref arr[0], ref arr[1]);
+        return arr[0] * 10 + arr[1];
+    }
+
+    public static int NullArrayLenThrows()
+    {
+        int[]? arr = null;
+        return arr!.Length;
+    }
+}

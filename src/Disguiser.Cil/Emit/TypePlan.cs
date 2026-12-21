@@ -29,7 +29,13 @@ public static class TypePlan
     }
 
     public static bool IsPrimitiveValueType(TypeInfo type)
-        => type.Display is "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" or "int64" or "uint64" or "float32" or "float64" or "native int" or "native uint";
+        => type.Display is
+            "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" or
+            "int64" or "uint64" or "float32" or "float64" or "native int" or "native uint" or
+            "System.Boolean" or "System.Char" or "System.SByte" or "System.Byte" or
+            "System.Int16" or "System.UInt16" or "System.Int32" or "System.UInt32" or
+            "System.Int64" or "System.UInt64" or "System.Single" or "System.Double" or
+            "System.IntPtr" or "System.UIntPtr";
 
     public static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
         => !IsPrimitiveValueType(type) &&

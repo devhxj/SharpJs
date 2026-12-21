@@ -671,6 +671,83 @@ public static class IrBuilder
                 return LowerNewObj(ref ctx, insn);
             case "initobj":
                 return LowerInitObj(ref ctx, insn);
+            case "newarr":
+                return LowerNewArr(ref ctx, insn);
+            case "ldlen":
+            {
+                if (!ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                ctx.Ops.Add(new IrArrayLength(ctx.Push(StackType.NativeInt), arrSlot));
+                return true;
+            }
+            case "ldelem.i1" or "ldelem.u1" or "ldelem.i2" or "ldelem.u2" or "ldelem.i4" or "ldelem.u4" or
+                 "ldelem.i8" or "ldelem.i" or "ldelem.r4" or "ldelem.r8" or "ldelem.ref":
+            {
+                if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                var (st, isF32, coerce) = m switch
+                {
+                    "ldelem.i1" => (StackType.Int32, false, "i1"),
+                    "ldelem.u1" => (StackType.Int32, false, "u1"),
+                    "ldelem.i2" => (StackType.Int32, false, "i2"),
+                    "ldelem.u2" => (StackType.Int32, false, "u2"),
+                    "ldelem.i4" or "ldelem.u4" => (StackType.Int32, false, "i4"),
+                    "ldelem.i8" => (StackType.Int64, false, "i64"),
+                    "ldelem.i" => (StackType.NativeInt, false, "i64"),
+                    "ldelem.r4" => (StackType.Float64, true, "f32"),
+                    "ldelem.r8" => (StackType.Float64, false, "f64"),
+                    _ => (StackType.Object, false, "ref"),
+                };
+                ctx.Ops.Add(new IrLoadElem(ctx.Push(st, isF32), st, arrSlot, idxSlot, CloneStruct: false, coerce));
+                return true;
+            }
+            case "ldelem":
+            {
+                var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+                if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+                var st = isStruct ? StackType.ValueType : StackTypeOf(typeInfo);
+                var elemTag = TypePlan.RuntimeTypeTag(typeInfo);
+                var coerce = elemTag switch
+                {
+                    "System.SByte" => "i1", "System.Byte" or "System.Boolean" => "u1",
+                    "System.Int16" => "i2", "System.UInt16" or "System.Char" => "u2",
+                    "System.Int32" or "System.UInt32" => "i4",
+                    "System.Int64" or "System.UInt64" or "System.IntPtr" or "System.UIntPtr" => "i64",
+                    "System.Single" => "f32", "System.Double" => "f64", _ => "ref",
+                };
+                ctx.Ops.Add(new IrLoadElem(ctx.Push(st, elemTag == "System.Single", isStruct, exactType: typeInfo), st, arrSlot, idxSlot, isStruct, coerce));
+                return true;
+            }
+            case "stelem.i1" or "stelem.i2" or "stelem.i4" or "stelem.i8" or "stelem.i" or "stelem.r4" or "stelem.r8" or "stelem.ref":
+            {
+                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                var marshal = m switch
+                {
+                    "stelem.i8" => new MarshalSpec(ValueKind.Int64, "bigint", "0n"),
+                    "stelem.i" => new MarshalSpec(ValueKind.NativeInt, "bigint", "0n"),
+                    "stelem.r4" => new MarshalSpec(ValueKind.Float32, "number", "0"),
+                    "stelem.r8" => new MarshalSpec(ValueKind.Float64, "number", "0"),
+                    "stelem.ref" => new MarshalSpec(ValueKind.Object, "unknown", "null"),
+                    _ => new MarshalSpec(ValueKind.Int32, "number", "0"),
+                };
+                ctx.Ops.Add(new IrStoreElem(arrSlot, idxSlot, valSlot, CloneStruct: false, marshal));
+                return true;
+            }
+            case "stelem":
+            {
+                var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+                ctx.Ops.Add(new IrStoreElem(arrSlot, idxSlot, valSlot, isStruct, MarshallingTable.For(typeInfo)));
+                return true;
+            }
+            case "ldelema":
+            {
+                var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+                if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+                ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct));
+                return true;
+            }
             case "box":
             {
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
@@ -1162,6 +1239,40 @@ public static class IrBuilder
         }
         ctx.Ops.Add(new IrNewException(ctx.Push(StackType.Object), typeFullName, msgSlot, innerSlot));
         ok = true;
+        return true;
+    }
+
+    private static bool LowerNewArr(ref LowerContext ctx, IlInstruction insn)
+    {
+        var elemType = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+        if (!ctx.TryPop(insn, out var lenSlot, out _)) return false;
+
+        var elemTag = TypePlan.RuntimeTypeTag(elemType);
+        string? typedCtor = elemTag switch
+        {
+            "System.SByte" => "Int8Array",
+            "System.Byte" or "System.Boolean" => "Uint8Array",
+            "System.Int16" => "Int16Array",
+            "System.UInt16" or "System.Char" => "Uint16Array",
+            "System.Int32" => "Int32Array",
+            "System.UInt32" => "Uint32Array",
+            "System.Int64" or "System.IntPtr" => "BigInt64Array",
+            "System.UInt64" or "System.UIntPtr" => "BigUint64Array",
+            "System.Single" => "Float32Array",
+            "System.Double" => "Float64Array",
+            _ => null,
+        };
+        var isStruct = typedCtor is null && TypePlan.IsStructType(ctx.Set, elemType, ctx.Formatter);
+        string? structTypeJs = null;
+        if (isStruct)
+        {
+            if (!TypePlan.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var sAsm, out var sDef))
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} newarr 未解析值类型：{elemType.Display}。");
+            structTypeJs = TypePlan.InternalTypeJsName(sAsm, sDef, elemType.Args);
+        }
+
+        var arrTypeInfo = new TypeInfo(elemType.Display + "[]", TypeSource.Other, null, null, [elemType]);
+        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: arrTypeInfo), lenSlot, typedCtor, elemTag, structTypeJs));
         return true;
     }
 

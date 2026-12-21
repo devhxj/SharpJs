@@ -102,7 +102,7 @@ Disguiser/
 
 ## Status
 
-**Core milestones M0–M5 are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `IlReaderConformance` (9-DLL dual oracles, 164 exception regions), and `Differential` (6 corpora, 145 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+**Core milestones M0–M5, array instructions, and the CI workflow are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (9-DLL dual oracles, 799 methods, 164 exception regions), and `Differential` (6 corpora, 156 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Environment
 
