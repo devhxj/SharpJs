@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>disguiser</AssemblyName>
+    <RootNamespace>Disguiser.Cil.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Disguiser.Cil/Disguiser.Cil.csproj" />
+  </ItemGroup>
+</Project>

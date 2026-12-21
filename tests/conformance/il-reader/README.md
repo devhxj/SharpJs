@@ -1,12 +1,12 @@
 # IL reader 对照
 
-**断言什么**　编译器的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
+**断言什么**　Disguiser 的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
 
-**由谁填充**　[计划 01](../../../plan/01-metadata-and-il-reader.md)。对照工具与期望输出尚未建立，现在只有输入语料。
+**状态**　M0 已完成。对照工具 `IlReaderConformance/`（`ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle）与输入语料均已就绪。
 
 ## 语料 `corpus/`
 
-三个 C# 项目，来自 2026-12-21 废弃的旧目标（GOAL v0.10）。保留它们是因为编译产物覆盖大量 C# 降级形态。名称沿用旧目标。
+三个 C# 项目，来自 2026-12-21 废弃的旧目标（GOAL v0.10）。保留它们是因为编译产物覆盖大量 C# 降级形态，名称沿用旧目标。
 
 | 项目 | 目标框架 | 说明 |
 |---|---|---|
@@ -16,22 +16,32 @@
 
 三个项目须保持同级目录：`SyntaxCases.csproj` 用相对路径引用另外两个。
 
-`SyntaxCases/Features.tsv` 是语言特性到样例行与源码的索引，用于按特性定位 IL 形态。它原先由已删除的 Roslyn 检查器核对，此后不再自动核对；改动语料源码后须手动更新行号。
+`SyntaxCases/Features.tsv` 是语言特性到样例行与源码的索引，用于按特性定位 IL 形态。改动语料源码后须手动更新行号。
 
 ## 构建与运行
 
-需要 .NET SDK `11.0.100`（实测）与 NuGet 还原。从仓库根目录运行。
+需要 .NET SDK `11.0.100`（`global.json` 钉定）与 NuGet 还原；运行对照还需可定位的 `ildasm.exe`（或传 `--ildasm=<path>` / 设置 `ILDASM` 环境变量）。从仓库根目录运行：
 
 ```sh
-dotnet build tests/conformance/il-reader/corpus/SyntaxCases -c Release
+dotnet build Disguiser.slnx -c Release
+
+# 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
+
+# 双 oracle 对照（ildasm + ILSpy）
+dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
+  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
+  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/GraphCases.dll \
+  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/LegacyInterface.dll \
+  tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
+  tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
 ```
 
-2026-12-21 实测：构建 0 警告 0 错误（项目启用 `TreatWarningsAsErrors`）；运行输出 `C# 15 PASS: expressions, statements, patterns, types, refs, strings, functions, streams, version 15, legacy interface`，退出码 0。产物在 `SyntaxCases/bin/Release/net11.0/`：`SyntaxCases.dll`、`GraphCases.dll`、`LegacyInterface.dll`。
+2026-12-21 实测记录（5 个 DLL）：596 个方法、8838 条指令、112 个异常区域，`ildasm` 与 `ILSpy` 两条腿均 0 差异 0 未核对。
 
 ## 用途与限制
 
-- **用途**：IL reader 对照的输入（[计划 01](../../../plan/01-metadata-and-il-reader.md)）；栈类型校验的方法体来源（[计划 03](../../../plan/03-ir-and-control-flow.md)）；异常区域形状的枚举对象（[计划 09](../../../plan/09-exceptions.md)）。
-- **不能当差分语料**：这些类没有 `[ECMAScriptModule]`，也调用了大量尚无绑定的 BCL API。三方差分语料另建，见[计划 00](../../../plan/00-verification-baseline.md)。
-- **目标框架是历史取值**：`net11.0` 与 `netstandard2.0` 来自旧目标，与 O8 的 TFM 基线决策无关。O8 关闭后是否调整待定。
-- **自检不是验收证据**：运行通过只说明语料在 CoreCLR 上可构建、行为自洽，不对应任何里程碑的验收项。
+- **用途**：IL reader 对照的输入（M0）；异常区域形状参考（M3）。
+- **不能当差分语料**：这些类没有 `[ECMAScriptModule]`，也调用了大量尚无绑定的 BCL API。差分语料放在 `tests/corpus/`。
+- **目标框架**：`SyntaxCases` / `GraphCases` 为 `net11.0`（与 O8 基线一致），`LegacyInterface` 保持 `netstandard2.0` 以覆盖跨框架接口元数据形态。
+- **自检不是验收证据**：运行通过只说明语料在 CoreCLR 上可构建、行为自洽。

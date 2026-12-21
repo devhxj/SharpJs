@@ -1,15 +1,11 @@
 # 验证目录
 
-布局按 [GOAL §10](../GOAL.md)：
+遵循 YAGNI：按里程碑需要建立子目录与测试，不提前创建空目录。
 
-```
-tests/
-  corpus/          # Jazor 现有测试集（三方差分语料）
-  differential/    # 三方管线
-  fuzz/            # 子集生成器
-  conformance/
-    il-reader/  module-graph/  loud-failure/  dts-consistency/  tla-cycle/
-  bindings/        # 逐 API 差分
-```
+当前已有内容：
+- [`Disguiser.Cil.Tests/`](Disguiser.Cil.Tests/)：`xUnit v3` 回归测试（覆盖 `ModuleScanner`、`AttributeDecoder`、`ReachabilityAnalyzer` 与 `AssemblySet`）；
+- [`corpus/`](corpus/)：`greetings` 与 `two-modules` 两条最小差分语料（M1 验收对象）；
+- [`differential/`](differential/README.md)：二方差分运行器 `Differential`（CoreCLR vs Disguiser/Node；当前已实现 CoreCLR 参考腿与逐行比对，Disguiser 腿待 M1 接入）；
+- [`conformance/il-reader/`](conformance/il-reader/README.md)：`IlReaderConformance`（`ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle）与 `corpus/`（三个 C# 项目）。
 
-目前只有 [`conformance/il-reader/`](conformance/il-reader/README.md) 有内容，其余目录由[计划 00](../plan/00-verification-baseline.md)建立。`bin/` 与 `obj/` 已忽略。
+`bin/`、`obj/` 与差分输出 `out/` 已在 `.gitignore` 中忽略。

@@ -1,0 +1,13 @@
+assembly: TwoModules.dll
+module: B
+field Counter
+call Peek
+call Big(9223372036854775807)
+call Echo("x")
+call Echo(42)
+module: A
+call Bump
+call Twice(21)
+module: B
+field Counter
+call Peek

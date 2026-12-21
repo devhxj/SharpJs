@@ -1,0 +1,6 @@
+# 每行一个调用；格式见 tests/differential/README.md。默认程序集为 <目录名>.dll，这里显式写出。
+assembly: Greetings.dll
+module: Greetings
+call Create("World")
+call Create("")
+call Create("Jazor")
