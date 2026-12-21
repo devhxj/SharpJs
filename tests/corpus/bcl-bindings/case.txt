@@ -1,0 +1,38 @@
+assembly: BclBindings.dll
+module: Strings
+call Concat3("a", null, "c")
+call Concat4("a", "b", null, "d")
+call Length("hello")
+call Contains("disguiser", "guis")
+call Contains("disguiser", "xyz")
+call StartsWith("disguiser", "dis")
+call EndsWith("disguiser", "ser")
+call Substring("disguiser", 3, 4)
+call Substring("abc", 2, 5)
+call UpperLower("AbC")
+call Trim("  hi\t ")
+call Replace("a-b-a", "a", "X")
+call Replace("a-b-a", "-", null)
+call NullChecks(null)
+call NullChecks("")
+call NullChecks("   ")
+call NullChecks("x")
+call CompareEq("a", "a")
+call CompareEq("a", "b")
+call CompareEq(null, null)
+module: MathOps
+call AbsI32(-42)
+call AbsI32(17)
+call AbsI32(-2147483648)
+call MinMax(3, 9)
+module: Collections
+call ListOps
+call ListOutOfRange(5)
+call DictOps
+call DictMissing("nope")
+call DictTryGet("hit")
+call DictTryGet("miss")
+call LinqPipeline(3)
+call LinqFirstEmpty(false)
+call LinqFirstEmpty(true)
+call LinqToList

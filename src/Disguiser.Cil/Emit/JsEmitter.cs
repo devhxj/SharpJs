@@ -631,6 +631,9 @@ public static class JsEmitter
                     case IrCall { Target: IrBoundCallTarget { Binding: var binding } }:
                         runtimeImports.Add(binding.RuntimeExport);
                         usedBindings.TryAdd(binding.RuntimeExport, binding);
+                        if (binding.HelperDependencies is { Length: > 0 } deps)
+                            foreach (var expanded in RuntimeHelpers.ExpandWithDependencies(deps))
+                                usedHelpers.Add(expanded);
                         break;
                     case IrCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                         AddModuleImport(fromModulePath, target, name, moduleImports);

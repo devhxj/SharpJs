@@ -14,6 +14,7 @@
     <Project Path="tests/corpus/numerics-and-objects/NumericsAndObjects.csproj" />
     <Project Path="tests/corpus/exceptions/Exceptions.csproj" />
     <Project Path="tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.csproj" />
+    <Project Path="tests/corpus/bcl-bindings/BclBindings.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/SyntaxCases/SyntaxCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/GraphCases/GraphCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/LegacyInterface/LegacyInterface.csproj" />

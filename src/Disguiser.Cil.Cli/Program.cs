@@ -22,7 +22,8 @@ internal static class Program
         var command = args[0];
         var options = new Options(args[1..], command switch
         {
-            "scan" or "emit" => new HashSet<string>(["framework", "verbose"], StringComparer.OrdinalIgnoreCase),
+            "scan" => new HashSet<string>(["framework", "verbose"], StringComparer.OrdinalIgnoreCase),
+            "emit" => new HashSet<string>(["framework", "verbose", "incremental"], StringComparer.OrdinalIgnoreCase),
             _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase),
         });
         try
@@ -132,17 +133,34 @@ internal static class Program
     {
         var path = options.Positional.FirstOrDefault() ?? throw new InvalidOperationException("emit needs the path of a managed DLL.");
         var outDir = options.Value("out") ?? throw new InvalidOperationException("emit needs --out <dir>.");
+        var assets = options.Value("assets");
+        var incremental = options.Flag("incremental");
         var searchDirectories = new List<string> { Path.GetDirectoryName(Path.GetFullPath(path))! };
         searchDirectories.AddRange(options.Values("ref"));
+        if (!string.IsNullOrWhiteSpace(assets))
+            searchDirectories.AddRange(ProjectAssetsReader.GetRuntimeSearchDirectories(assets));
         if (options.Flag("framework")) searchDirectories.Add(AssemblySet.FrameworkDirectory);
 
         using var set = AssemblySet.Open(path, searchDirectories);
+        string? inputHash = null;
+        if (incremental)
+        {
+            inputHash = IncrementalCache.ComputeInputHash(set, assets);
+            if (IncrementalCache.IsUpToDate(outDir, inputHash))
+            {
+                Console.Out.WriteLine($"skipped (up-to-date, hash={inputHash})");
+                return 0;
+            }
+        }
+
         var result = DisguiserCompiler.Compile(set);
         foreach (var diagnostic in result.Diagnostics)
             Console.Error.WriteLine("  " + diagnostic);
         if (!result.Success) return 1;
 
         result.WriteTo(outDir);
+        if (incremental && inputHash is not null)
+            IncrementalCache.WriteStamp(outDir, inputHash, result.Files.Select(static f => f.RelativePath));
         Console.Out.WriteLine($"emitted {result.Files.Length.ToString(CultureInfo.InvariantCulture)} file(s) to {Path.GetFullPath(outDir)}");
         return 0;
     }
@@ -156,7 +174,7 @@ internal static class Program
               disguiser scan <dll> [--ref <dir>]... [--framework] [--verbose] [--out <file>]
                   Find [ECMAScriptModule] classes and compute the reachability closure.
                   --framework resolves references into the shared framework's IL; without it they are external.
-              disguiser emit <dll> --out <dir> [--ref <dir>]... [--framework]
+              disguiser emit <dll> --out <dir> [--ref <dir>]... [--assets <project.assets.json>] [--framework] [--incremental]
                   Compile [ECMAScriptModule] classes to ES2022 .js modules, .d.ts declarations, and runtime.mjs.
             """);
         return 2;

@@ -11,7 +11,7 @@
 | **M2** | **已完成** | 数值全量（`i32`/`i64` `BigInt.asIntN(64)`/`nint` 64 位/`f32`/ovf/unsigned/`conv.*`）+ `struct` 全量 clone 与 `byref` 两级降级 + 装箱 `{ $type, value }` + 最小 RTA/`constrained.`/非模块 `.cctor` + 内部类（ES2022）+ 属性导出（`get_Prop`/`set_Prop`）+ 同步循环 TDZ 警告（`DSG0012`） | 数值与 struct 定向向量 + fuzz 二方差分绿 |
 | **M3** | **已完成** | 异常区域结构化（两遍 ECMA-335 状态机）+ `filter` + `fault` + `rethrow` + `leave` + `InnerException → Error.cause` | 异常语料 27 步 + `fault`/ES2022 `Error.cause` 单测 + `GraphCases` 异常方法降级全绿 |
 | **M4** | **已完成** | `async` 状态机（`Promise` builder）+ 委托（静态/实例/虚/捕获/多播/null 检查）+ 泛型单态化 + TLA×循环编译期诊断（`DSG0013`） | 27 步 `async`/委托/泛型差分 + `DSG0013` 硬规则/阻塞式调用 `DSG0009` 单测全绿 |
-| **M5** | **下一步** | 高频 BCL 绑定活表（`String`/常用集合/LINQ 子集）+ 响亮失败 + MSBuild 增量任务 | 逐 API 绑定差分绿；`dotnet build` 自动落盘且增量确定性 |
+| **M5** | **已完成** | 高频 BCL 绑定活表（36 项：`String`/`Math`/`List<T>`/`Dictionary<K,V>`/`Enumerable`）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `Disguiser.targets` MSBuild 增量任务 | 34 步绑定差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
 
 > **移出主干的内容**（详见 GOAL §2）：Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化/`import()` 分割/双 word 逃逸分析、`dynamic`/表达式树 `Compile()`/任意成员反射。
 
@@ -90,16 +90,25 @@
   - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27），共 111 步全绿：`cases=5 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
   - 偏差登记：`.cctor` 维持同步 eager 求值（O5），TLA 模块通过显式 `topLevelAwaitModules` 集合验证；`Task.Wait` / `Task<T>.Result` 阻塞式等待按 GOAL §6.8 拒绝（`DSG0009`）；`ValueTask` / `ConfiguredTaskAwaitable` / `Task.WhenAll` 留待按需补齐。
 
-### M5 关键检查点
+### M5：高频 BCL 绑定活表、响亮失败与 MSBuild 增量任务（已完成）
 
-- **M5**：绑定活表与**CI 硬规则**（逐 API 差分证据才进活表）；未映射 API 响亮失败（含 `[JSImport]` 可达测试）；`AfterTargets="Build"` MSBuild 任务、依赖闭包读取（`project.assets.json`）、输入哈希增量跳过。
+- **已落地组件**：
+  - `src/Disguiser.Cil/Bindings/BindingTable.cs`：扩展 `BindingEntry`（`DifferentialCase`、`BindingStatus`、`HelperDependencies`），纳入 36 项高频 BCL 绑定（`String` 16 项、`Math` 3 项、`List<T>` 5 项、`Dictionary<K, V>` 6 项、`Enumerable` 6 项；`Where`/`Select` 采用惰性生成器，匹配 CoreCLR 延迟求值；`Sum` 为 checked `OverflowException`；`TryGetValue` 经 M2 `byref` 槽回写；支持泛型集合/LINQ 归一化查找）；新增 `System.Collections.Generic.KeyNotFoundException` 至 `IsStandardExceptionType`。
+  - `src/Disguiser.Cil/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
+  - `src/Disguiser.Cil/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/Disguiser.Cil/build/Disguiser.targets` 与 `src/Disguiser.Cil.Cli/Program.cs`：新增 `disguiser emit --assets <project.assets.json> --incremental`（基于编译器自身、输出目录非框架 DLL、`project.assets.json` 计算 SHA-256，命中且产物完好即跳过重写），以及 `AfterTargets="Build"` MSBuild 集成（修复 Windows 尾斜杠转义与评估时机，改在 `<Target>` 内按 `$(TargetDir)` 计算）。
+  - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/Disguiser.Cil.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `DSG0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
+- **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 14 项目 0 警告 0 错误）：
+  - `dotnet test Disguiser.slnx -c Release --no-build`：52 通过 / 0 失败 / 0 跳过（`5 s`）。
+  - `IlReaderConformance`（9 个 DLL）：782 方法、11565 指令、164 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
+  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（34/34），共 145 步全绿：`cases=6 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
+  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；数组指令（`newarr`/`ldelem`/`stelem`）、`decimal`、`ValueTask`、`ConfiguredTaskAwaitable` 与 NuGet 打包留待按需扩展。
 
 ## 复现与验证命令
 
 前置条件：.NET SDK `11.0.100`（`global.json`）、Node `22+`（本机 `v26.13.1`）、可定位的 `ildasm.exe`（`--ildasm=<path>` 或 `ILDASM`）。从仓库根目录运行：
 
 ```sh
-# 构建全部 13 个项目
+# 构建全部 14 个项目
 dotnet build Disguiser.slnx -c Release
 
 # 运行回归、单元与 fuzz 测试（xUnit v3）
@@ -117,7 +126,8 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
   tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
   tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
-  tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll
+  tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
+  tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll
 
 # 二方差分（CoreCLR vs Disguiser/Node；预期退出码 0：status=PASS）
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build

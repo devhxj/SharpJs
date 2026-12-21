@@ -1086,6 +1086,14 @@ public static class IrBuilder
                     ctx.Ops.Add(new IrNewDelegate(ctx.Push(StackType.Object, exactType: pType), targetSlot, fnSlot, TypePlan.RuntimeTypeTag(pType)));
                     return true;
                 }
+                if (ctx.Bindings.TryGet(mFull, out var ctorBinding))
+                {
+                    var cArgs = new int[mSig.ParameterTypes.Length];
+                    for (var i = cArgs.Length - 1; i >= 0; i--)
+                        if (!ctx.TryPop(insn, out cArgs[i], out _)) return false;
+                    ctx.Ops.Add(new IrCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, new IrBoundCallTarget(ctorBinding), [.. cArgs]));
+                    return true;
+                }
                 if (TryLowerStandardExceptionCtor(ref ctx, insn, pType.Display, mSig, out var exOk))
                     return exOk;
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的外部类型：{mFull}。");
@@ -1103,6 +1111,15 @@ public static class IrBuilder
 
         if (TypePlan.IsFrameworkAssembly(targetAsm.Name))
         {
+            if (ctx.Bindings.TryGet(fullSig, out var fwCtorBinding))
+            {
+                var cArgs = new int[sig.ParameterTypes.Length];
+                for (var i = cArgs.Length - 1; i >= 0; i--)
+                    if (!ctx.TryPop(insn, out cArgs[i], out _)) return false;
+                var fwType = new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
+                ctx.Ops.Add(new IrCall(ctx.Push(StackType.Object, exactType: fwType), StackType.Object, new IrBoundCallTarget(fwCtorBinding), [.. cArgs]));
+                return true;
+            }
             var typeFullName = targetAsm.TypeName(declaringType);
             if (TryLowerStandardExceptionCtor(ref ctx, insn, typeFullName, sig, out var exOk))
                 return exOk;
@@ -1203,7 +1220,8 @@ public static class IrBuilder
                 var mFull = Naming.MethodSignatureText(mSig, pType.Display + "::" + mName);
                 if (ctx.Bindings.TryGet(mFull, out var extBinding))
                 {
-                    var extArgs = new int[mSig.ParameterTypes.Length];
+                    var extArgCount = mSig.ParameterTypes.Length + (mSig.Header.IsInstance ? 1 : 0);
+                    var extArgs = new int[extArgCount];
                     for (var i = extArgs.Length - 1; i >= 0; i--)
                         if (!ctx.TryPop(insn, out extArgs[i], out _)) return false;
                     if (mSig.ReturnType.Display == "void")
@@ -1243,7 +1261,8 @@ public static class IrBuilder
 
         if (ctx.Bindings.TryGet(fullSig, out var bound))
         {
-            var bArgs = new int[sig.ParameterTypes.Length];
+            var bArgCount = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
+            var bArgs = new int[bArgCount];
             for (var i = bArgs.Length - 1; i >= 0; i--)
                 if (!ctx.TryPop(insn, out bArgs[i], out _)) return false;
             if (sig.ReturnType.Display == "void")

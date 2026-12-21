@@ -1,0 +1,18 @@
+<Project>
+  <!-- AfterTargets="Build" MSBuild integration for Disguiser (GOAL §9). -->
+  <PropertyGroup>
+    <DisguiserEnabled Condition="'$(DisguiserEnabled)' == ''">true</DisguiserEnabled>
+    <DisguiserConfiguration Condition="'$(DisguiserConfiguration)' == ''">$(Configuration)</DisguiserConfiguration>
+    <DisguiserCliDll Condition="'$(DisguiserCliDll)' == ''">$(MSBuildThisFileDirectory)..\..\Disguiser.Cil.Cli\bin\$(DisguiserConfiguration)\net11.0\disguiser.dll</DisguiserCliDll>
+    <DisguiserAssetsFile Condition="'$(DisguiserAssetsFile)' == ''">$(ProjectAssetsFile)</DisguiserAssetsFile>
+  </PropertyGroup>
+
+  <Target Name="DisguiserEmit" AfterTargets="Build" Condition="'$(DisguiserEnabled)' == 'true'">
+    <PropertyGroup>
+      <_DisguiserOutDir Condition="'$(DisguiserEmitOutDir)' != ''">$([System.String]::Copy('$(DisguiserEmitOutDir)').TrimEnd('\', '/'))</_DisguiserOutDir>
+      <_DisguiserOutDir Condition="'$(_DisguiserOutDir)' == ''">$([System.IO.Path]::Combine('$(TargetDir)', 'disguiser'))</_DisguiserOutDir>
+      <_DisguiserAssetsArg Condition="'$(DisguiserAssetsFile)' != '' and Exists('$(DisguiserAssetsFile)')">--assets &quot;$(DisguiserAssetsFile)&quot;</_DisguiserAssetsArg>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(DisguiserCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_DisguiserOutDir)&quot; $(_DisguiserAssetsArg) --incremental" />
+  </Target>
+</Project>

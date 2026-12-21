@@ -45,7 +45,7 @@ The repository's earlier research on C# object graphs and compile-time memory re
 | M2 | Done | Full numeric coverage + `struct` cloning/`byref` + minimal RTA + internal classes + property export |
 | M3 | Done | Exception regions (two-pass ECMA-335 state machine) + `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
 | M4 | Done | `async` state machine + delegates + generic monomorphization + TLA-in-cycle diagnostics (`DSG0013`) |
-| M5 | Next | High-frequency BCL binding table + loud failure + incremental MSBuild task |
+| M5 | Done | High-frequency BCL binding table (36 rows) + per-API diff hard rule + loud failure + incremental MSBuild task |
 
 See [ROADMAP.md](ROADMAP.md) for acceptance criteria and commands.
 
@@ -80,7 +80,7 @@ See [GOAL.md](GOAL.md) Appendices A and B for more.
 
 ```
 Disguiser/
-├── Disguiser.slnx           # Solution (Compiler / Verification / Corpus, 13 projects)
+├── Disguiser.slnx           # Solution (Compiler / Verification / Corpus, 14 projects)
 ├── global.json              # Pins .NET SDK 11.0.100
 ├── GOAL.md                  # Design document v0.5 (O1–O8 closed, 7 boundary contracts pinned)
 ├── ROADMAP.md               # Streamlined roadmap (M0–M5, acceptance, commands)
@@ -91,8 +91,8 @@ Disguiser/
 │   ├── Disguiser.Cil/       # Compiler library: metadata, IL reader, reachability, IR, JS/.d.ts emit
 │   └── Disguiser.Cil.Cli/   # CLI tool disguiser (il / scan / emit)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
-│   ├── Disguiser.Cil.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 46 cases)
-│   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics)
+│   ├── Disguiser.Cil.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 52 cases)
+│   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics, bcl-bindings)
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node green)
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # Dual-oracle conformance runner (ildasm + ILSpy)
@@ -102,7 +102,7 @@ Disguiser/
 
 ## Status
 
-**M0–M4 are complete** and ready to start M5. `Disguiser.Cil`, the `disguiser` CLI (`il` / `scan` / `emit`), `Disguiser.Cil.Tests` (46 passing cases incl. numeric fuzz, `fault`, `Error.cause`, `GraphCases` exception lowering, `DSG0013` TLA-in-cycle hard rule, monomorphization, and `DSG0009` blocking-call rejection), `IlReaderConformance` (8-DLL dual oracles, 164 exception regions), and `Differential` (5 corpora, 111 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+**Core milestones M0–M5 are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `IlReaderConformance` (9-DLL dual oracles, 164 exception regions), and `Differential` (6 corpora, 145 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Environment
 
