@@ -261,6 +261,10 @@ public static class ReachabilityAnalyzer
                 case HandleKind.MethodDefinition:
                 {
                     var methodHandle = (MethodDefinitionHandle)handle;
+                    var mDef = metadata.GetMethodDefinition(methodHandle);
+                    var mName = metadata.GetString(mDef.Name);
+                    if (bindings is not null && mName is "InlineArrayElementRef" or "InlineArrayAsReadOnlySpan")
+                        return null;
                     if (bindings is not null)
                     {
                         var fullSignature = from.MethodDisplayName(methodHandle, _formatter, context);
@@ -270,7 +274,7 @@ public static class ReachabilityAnalyzer
                             return null;
                         }
                     }
-                    var declaringType = metadata.GetMethodDefinition(methodHandle).GetDeclaringType();
+                    var declaringType = mDef.GetDeclaringType();
                     return new ResolvedMethod(from, methodHandle, new Instantiation(EnclosingTypeArgs(metadata, declaringType, caller, context.TypeArgs), ImmutableArray<TypeInfo>.Empty), declaringType);
                 }
                 case HandleKind.MethodSpecification:
@@ -296,7 +300,7 @@ public static class ReachabilityAnalyzer
                         return null;
                     }
 
-                    if (bindings is not null && IsRuntimeInterceptedType(parentType.Display))
+                    if (bindings is not null && (IsRuntimeInterceptedType(parentType.Display) || IsTargetedRuntimeMethod(parentType.Display, name, parentFullSignature)))
                         return null;
 
                     if (DefinitionOf(parentType, metadata) is not { } definition)
@@ -306,7 +310,7 @@ public static class ReachabilityAnalyzer
                     }
                     var (assembly, typeHandle) = definition;
                     var resolvedFullSignature = Naming.MethodSignatureText(signature, assembly.TypeName(typeHandle) + "::" + name);
-                    if (bindings is not null && IsRuntimeInterceptedType(assembly.TypeName(typeHandle)))
+                    if (bindings is not null && (IsRuntimeInterceptedType(assembly.TypeName(typeHandle)) || IsTargetedRuntimeMethod(assembly.TypeName(typeHandle), name, resolvedFullSignature)))
                         return null;
                     if (bindings is not null && IsDelegateType(assembly, typeHandle))
                         return null;
@@ -466,7 +470,14 @@ public static class ReachabilityAnalyzer
             => BindingTable.IsStandardExceptionType(fullTypeName) ||
                BindingTable.IsAsyncRuntimeType(fullTypeName) ||
                BindingTable.IsDelegateRuntimeType(fullTypeName) ||
-               BindingTable.IsDecimalRuntimeType(fullTypeName);
+               BindingTable.IsDecimalRuntimeType(fullTypeName) ||
+               BindingTable.IsSpanRuntimeType(fullTypeName) ||
+               BindingTable.IsRangeRuntimeType(fullTypeName);
+
+        private static bool IsTargetedRuntimeMethod(string fullTypeName, string methodName, string fullSignature)
+            => (fullTypeName == "System.MemoryExtensions" && methodName == "AsSpan") ||
+               (fullTypeName == "System.Runtime.CompilerServices.RuntimeHelpers" && methodName == "GetSubArray") ||
+               (fullTypeName == "System.String" && methodName == ".ctor" && fullSignature.EndsWith("::.ctor(System.ReadOnlySpan<char>)", StringComparison.Ordinal));
 
         private bool IsDelegateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle)
         {

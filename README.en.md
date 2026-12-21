@@ -45,7 +45,7 @@ The repository's earlier research on C# object graphs and compile-time memory re
 | M2 | Done | Full numeric coverage + `struct` cloning/`byref` + minimal RTA + internal classes + property export |
 | M3 | Done | Exception regions (two-pass ECMA-335 state machine) + `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
 | M4 | Done | `async` state machine + delegates + generic monomorphization + TLA-in-cycle diagnostics (`DSG0013`) |
-| M5 | Done | High-frequency BCL binding table (36 rows) + per-API diff hard rule + loud failure + incremental MSBuild task |
+| M5 | Done | High-frequency BCL binding table (41 rows) + per-API diff hard rule + loud failure + incremental MSBuild task |
 
 See [ROADMAP.md](ROADMAP.md) for acceptance criteria and commands.
 
@@ -102,7 +102,7 @@ Disguiser/
 
 ## Status
 
-**Core milestones M0–M5, array instructions, `decimal`/async extensions, and the CI workflow are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (10-DLL dual oracles, 839 methods, 173 exception regions), and `Differential` (7 corpora, 183 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+**Core milestones M0–M5, array instructions, `decimal`/async extensions, `Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`, and the CI workflow are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (10-DLL dual oracles, 868 methods, 13442 instructions, 173 exception regions), and `Differential` (7 corpora, 213 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Environment
 

@@ -815,6 +815,254 @@ public static class RuntimeHelpers
             }
 
             """,
+        ["__dsg_inlineArrNew"] = """
+            export function __dsg_inlineArrNew() {
+              return [];
+            }
+
+            """,
+        ["__dsg_inlineArrElemRef"] = """
+            export function __dsg_inlineArrElemRef(buf, idx) {
+              const arr = buf && buf.get ? buf.get() : buf;
+              const i = idx | 0;
+              return __dsg_ref(() => arr[i], v => { arr[i] = v; });
+            }
+
+            """,
+        ["__dsg_inlineArrAsReadOnlySpan"] = """
+            export function __dsg_inlineArrAsReadOnlySpan(buf, len) {
+              const arr = buf && buf.get ? buf.get() : buf;
+              return __dsg_spanFromSlice(arr, 0, len | 0);
+            }
+
+            """,
+        ["__dsg_spanEmpty"] = """
+            export function __dsg_spanEmpty() {
+              return { $type: "System.ReadOnlySpan", $arr: [], $start: 0, $len: 0 };
+            }
+
+            """,
+        ["__dsg_spanFromArray"] = """
+            export function __dsg_spanFromArray(arr) {
+              if (arr === null || arr === undefined) return __dsg_spanEmpty();
+              return { $type: "System.ReadOnlySpan", $arr: arr, $start: 0, $len: arr.length | 0 };
+            }
+
+            """,
+        ["__dsg_spanFromSlice"] = """
+            export function __dsg_spanFromSlice(arr, start, length) {
+              if (arr === null || arr === undefined) {
+                if ((start | 0) !== 0 || (length | 0) !== 0) __dsg_throw("System.ArgumentOutOfRangeException", "start");
+                return __dsg_spanEmpty();
+              }
+              const st = start | 0, len = length | 0;
+              if (st < 0 || len < 0 || st + len > arr.length) __dsg_throw("System.ArgumentOutOfRangeException", "length");
+              return { $type: "System.ReadOnlySpan", $arr: arr, $start: st, $len: len };
+            }
+
+            """,
+        ["__dsg_spanLen"] = """
+            export function __dsg_spanLen(span) {
+              const s = span && span.get ? span.get() : span;
+              return s ? (s.$len | 0) : 0;
+            }
+
+            """,
+        ["__dsg_spanIsEmpty"] = """
+            export function __dsg_spanIsEmpty(span) {
+              const s = span && span.get ? span.get() : span;
+              return !s || s.$len === 0;
+            }
+
+            """,
+        ["__dsg_spanSlice1"] = """
+            export function __dsg_spanSlice1(span, start) {
+              const s = span && span.get ? span.get() : span;
+              const st = start | 0;
+              if (!s || st < 0 || st > s.$len) __dsg_throw("System.ArgumentOutOfRangeException", "start");
+              const r = { $type: "System.ReadOnlySpan", $arr: s.$arr, $start: s.$start + st, $len: s.$len - st };
+              if (s.$str) r.$str = true;
+              return r;
+            }
+
+            """,
+        ["__dsg_spanSlice2"] = """
+            export function __dsg_spanSlice2(span, start, length) {
+              const s = span && span.get ? span.get() : span;
+              const st = start | 0, len = length | 0;
+              if (!s || st < 0 || len < 0 || st + len > s.$len) __dsg_throw("System.ArgumentOutOfRangeException", "length");
+              const r = { $type: "System.ReadOnlySpan", $arr: s.$arr, $start: s.$start + st, $len: len };
+              if (s.$str) r.$str = true;
+              return r;
+            }
+
+            """,
+        ["__dsg_spanItemRef"] = """
+            export function __dsg_spanItemRef(span, index) {
+              const s = span && span.get ? span.get() : span;
+              const i = index | 0;
+              if (!s || i < 0 || i >= s.$len) __dsg_throw("System.IndexOutOfRangeException", "Index was outside the bounds of the array.");
+              const pos = s.$start + i;
+              if (s.$str) return __dsg_ref(() => s.$arr.charCodeAt(pos), () => { __dsg_throw("System.NotSupportedException", "ReadOnlySpan<char> is read-only."); });
+              return __dsg_ref(() => s.$arr[pos], v => { s.$arr[pos] = v; });
+            }
+
+            """,
+        ["__dsg_spanToArray"] = """
+            export function __dsg_spanToArray(span) {
+              const s = span && span.get ? span.get() : span;
+              if (!s || s.$len === 0) return [];
+              if (s.$str) {
+                const a = new Uint16Array(s.$len);
+                for (let i = 0; i < s.$len; i++) a[i] = s.$arr.charCodeAt(s.$start + i);
+                a.$type = "System.Char[]";
+                return a;
+              }
+              return s.$arr.$elemIsStruct ? s.$arr.slice(s.$start, s.$start + s.$len).map(__dsg_clone) : s.$arr.slice(s.$start, s.$start + s.$len);
+            }
+
+            """,
+        ["__dsg_strAsSpan"] = """
+            export function __dsg_strAsSpan(str) {
+              if (str === null || str === undefined) return __dsg_spanEmpty();
+              return { $type: "System.ReadOnlySpan", $arr: str, $start: 0, $len: str.length | 0, $str: true };
+            }
+
+            """,
+        ["__dsg_strAsSpan1"] = """
+            export function __dsg_strAsSpan1(str, start) {
+              const st = start | 0;
+              if (str === null || str === undefined) {
+                if (st !== 0) __dsg_throw("System.ArgumentOutOfRangeException", "start");
+                return __dsg_spanEmpty();
+              }
+              if (st < 0 || st > str.length) __dsg_throw("System.ArgumentOutOfRangeException", "start");
+              return { $type: "System.ReadOnlySpan", $arr: str, $start: st, $len: (str.length - st) | 0, $str: true };
+            }
+
+            """,
+        ["__dsg_strAsSpan2"] = """
+            export function __dsg_strAsSpan2(str, start, length) {
+              const st = start | 0, len = length | 0;
+              if (str === null || str === undefined) {
+                if (st !== 0 || len !== 0) __dsg_throw("System.ArgumentOutOfRangeException", "start");
+                return __dsg_spanEmpty();
+              }
+              if (st < 0 || len < 0 || st + len > str.length) __dsg_throw("System.ArgumentOutOfRangeException", "length");
+              return { $type: "System.ReadOnlySpan", $arr: str, $start: st, $len: len, $str: true };
+            }
+
+            """,
+        ["__dsg_spanToString"] = """
+            export function __dsg_spanToString(span) {
+              const s = span && span.get ? span.get() : span;
+              if (!s || s.$len === 0) return "";
+              if (s.$str) return s.$arr.slice(s.$start, s.$start + s.$len);
+              let out = "";
+              for (let i = 0; i < s.$len; i++) out += String.fromCharCode(s.$arr[s.$start + i] & 65535);
+              return out;
+            }
+
+            """,
+        ["__dsg_indexDefault"] = """
+            export function __dsg_indexDefault() {
+              return { $type: "System.Index", $val: 0, $fromEnd: false };
+            }
+
+            """,
+        ["__dsg_indexEnd"] = """
+            export function __dsg_indexEnd() {
+              return { $type: "System.Index", $val: 0, $fromEnd: true };
+            }
+
+            """,
+        ["__dsg_indexNew"] = """
+            export function __dsg_indexNew(value, fromEnd) {
+              const v = value | 0;
+              if (v < 0) __dsg_throw("System.ArgumentOutOfRangeException", "value");
+              return { $type: "System.Index", $val: v, $fromEnd: !!fromEnd };
+            }
+
+            """,
+        ["__dsg_indexFromStart"] = """
+            export function __dsg_indexFromStart(value) {
+              const v = value | 0;
+              if (v < 0) __dsg_throw("System.ArgumentOutOfRangeException", "value");
+              return { $type: "System.Index", $val: v, $fromEnd: false };
+            }
+
+            """,
+        ["__dsg_indexValue"] = """
+            export function __dsg_indexValue(idx) {
+              const x = idx && idx.get ? idx.get() : idx;
+              return x ? (x.$val | 0) : 0;
+            }
+
+            """,
+        ["__dsg_indexIsFromEnd"] = """
+            export function __dsg_indexIsFromEnd(idx) {
+              const x = idx && idx.get ? idx.get() : idx;
+              return !!(x && x.$fromEnd);
+            }
+
+            """,
+        ["__dsg_indexGetOffset"] = """
+            export function __dsg_indexGetOffset(idx, length) {
+              const x = idx && idx.get ? idx.get() : idx;
+              if (!x) return 0;
+              const off = x.$fromEnd ? (length | 0) - x.$val : x.$val;
+              return off | 0;
+            }
+
+            """,
+        ["__dsg_rangeDefault"] = """
+            export function __dsg_rangeDefault() {
+              return { $type: "System.Range", $start: __dsg_indexDefault(), $end: __dsg_indexDefault() };
+            }
+
+            """,
+        ["__dsg_rangeAll"] = """
+            export function __dsg_rangeAll() {
+              return { $type: "System.Range", $start: __dsg_indexDefault(), $end: __dsg_indexEnd() };
+            }
+
+            """,
+        ["__dsg_rangeNew"] = """
+            export function __dsg_rangeNew(start, end) {
+              return { $type: "System.Range", $start: start, $end: end };
+            }
+
+            """,
+        ["__dsg_rangeStart"] = """
+            export function __dsg_rangeStart(range) {
+              const r = range && range.get ? range.get() : range;
+              return r ? r.$start : __dsg_indexDefault();
+            }
+
+            """,
+        ["__dsg_rangeEnd"] = """
+            export function __dsg_rangeEnd(range) {
+              const r = range && range.get ? range.get() : range;
+              return r ? r.$end : __dsg_indexDefault();
+            }
+
+            """,
+        ["__dsg_getSubArray"] = """
+            export function __dsg_getSubArray(arr, range) {
+              if (arr === null || arr === undefined) __dsg_throw("System.ArgumentNullException", "array");
+              const r = range && range.get ? range.get() : range;
+              const len = arr.length | 0;
+              const s = __dsg_indexGetOffset(r.$start, len);
+              const e = __dsg_indexGetOffset(r.$end, len);
+              if (s < 0 || e < s || e > len) __dsg_throw("System.ArgumentOutOfRangeException", "length");
+              const out = arr.$elemIsStruct ? arr.slice(s, e).map(__dsg_clone) : arr.slice(s, e);
+              if (arr.$type) out.$type = arr.$type;
+              if (arr.$isRefArray) { out.$isRefArray = true; out.$elemType = arr.$elemType; }
+              if (arr.$elemIsStruct) out.$elemIsStruct = true;
+              return out;
+            }
+
+            """,
         ["__dsg_decToI32"] = """
             export function __dsg_decToI32(d) {
               const t = d.v / (10n ** BigInt(d.s));
@@ -904,6 +1152,24 @@ public static class RuntimeHelpers
         ["__dsg_decFromU64"] = ["__dsg_decMake"],
         ["__dsg_valueTaskFromResult"] = ["__dsg_taskFromResult"],
         ["__dsg_valueTaskWrap"] = ["__dsg_taskFromResult"],
+        ["__dsg_inlineArrElemRef"] = ["__dsg_ref"],
+        ["__dsg_inlineArrAsReadOnlySpan"] = ["__dsg_spanFromSlice"],
+        ["__dsg_spanFromArray"] = ["__dsg_spanEmpty"],
+        ["__dsg_spanFromSlice"] = ["__dsg_spanEmpty", "__dsg_throw"],
+        ["__dsg_spanSlice1"] = ["__dsg_throw"],
+        ["__dsg_spanSlice2"] = ["__dsg_throw"],
+        ["__dsg_spanItemRef"] = ["__dsg_ref", "__dsg_throw"],
+        ["__dsg_spanToArray"] = ["__dsg_clone"],
+        ["__dsg_strAsSpan"] = ["__dsg_spanEmpty"],
+        ["__dsg_strAsSpan1"] = ["__dsg_spanEmpty", "__dsg_throw"],
+        ["__dsg_strAsSpan2"] = ["__dsg_spanEmpty", "__dsg_throw"],
+        ["__dsg_indexNew"] = ["__dsg_throw"],
+        ["__dsg_indexFromStart"] = ["__dsg_throw"],
+        ["__dsg_rangeDefault"] = ["__dsg_indexDefault"],
+        ["__dsg_rangeAll"] = ["__dsg_indexDefault", "__dsg_indexEnd"],
+        ["__dsg_rangeStart"] = ["__dsg_indexDefault"],
+        ["__dsg_rangeEnd"] = ["__dsg_indexDefault"],
+        ["__dsg_getSubArray"] = ["__dsg_throw", "__dsg_indexGetOffset", "__dsg_clone"],
         ["__dsg_decToI32"] = ["__dsg_throw"],
         ["__dsg_decToI64"] = ["__dsg_throw"],
         ["__dsg_decToF64"] = ["__dsg_decStr"],

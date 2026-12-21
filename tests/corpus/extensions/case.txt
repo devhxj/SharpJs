@@ -28,3 +28,20 @@ call ValueTaskFromTask(77)
 call ConfigureAwaitFalse(10)
 call WhenAllSum(19, 23)
 call WhenAllRejects
+module: Ranges
+call StringFromEnd("disguiser")
+call StringCharAt("abc", 5)
+call StringRange("disguiser")
+call CharFromStringSpan("hello", 1)
+call SliceStringSpan("disguiser", 3, 4)
+call SliceStringSpan1("disguiser", 5)
+call CharSpanSliceAndToArray("abcde")
+call CharSpanNullEmpty
+call ArrayFromEnd
+call ArrayRange
+call ArrayRangeOutOfRange
+call StructArrayRangeIsolated
+call SpanRangeSum
+call RangeWithVars("disguiser", 2, 2)
+call IndexNegativeThrows(-1)
+call IndexAndRangeProps

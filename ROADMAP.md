@@ -11,7 +11,7 @@
 | **M2** | **已完成** | 数值全量（`i32`/`i64` `BigInt.asIntN(64)`/`nint` 64 位/`f32`/ovf/unsigned/`conv.*`）+ `struct` 全量 clone 与 `byref` 两级降级 + 装箱 `{ $type, value }` + 最小 RTA/`constrained.`/非模块 `.cctor` + 内部类（ES2022）+ 属性导出（`get_Prop`/`set_Prop`）+ 同步循环 TDZ 警告（`DSG0012`） | 数值与 struct 定向向量 + fuzz 二方差分绿 |
 | **M3** | **已完成** | 异常区域结构化（两遍 ECMA-335 状态机）+ `filter` + `fault` + `rethrow` + `leave` + `InnerException → Error.cause` | 异常语料 27 步 + `fault`/ES2022 `Error.cause` 单测 + `GraphCases` 异常方法降级全绿 |
 | **M4** | **已完成** | `async` 状态机（`Promise` builder）+ 委托（静态/实例/虚/捕获/多播/null 检查）+ 泛型单态化 + TLA×循环编译期诊断（`DSG0013`） | 27 步 `async`/委托/泛型差分 + `DSG0013` 硬规则/阻塞式调用 `DSG0009` 单测全绿 |
-| **M5** | **已完成** | 高频 BCL 绑定活表（36 项：`String`/`Math`/`List<T>`/`Dictionary<K,V>`/`Enumerable`）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `Disguiser.targets` MSBuild 增量任务 | 34 步绑定差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
+| **M5** | **已完成** | 高频 BCL 绑定活表（41 项：`String`/`Math`/`List<T>`/`Dictionary<K,V>`/`StringComparer`/`Enumerable`）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `Disguiser.targets` MSBuild 增量任务 | 59 步 `bcl-bindings` 差分 + 43 步 `extensions` 差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
 
 > **移出主干的内容**（详见 GOAL §2）：Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化/`import()` 分割/双 word 逃逸分析、`dynamic`/表达式树 `Compile()`/任意成员反射。
 
@@ -97,15 +97,17 @@
   - `src/Disguiser.Cil/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
   - `src/Disguiser.Cil/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/Disguiser.Cil/build/Disguiser.targets` 与 `src/Disguiser.Cil.Cli/Program.cs`：新增 `disguiser emit --assets <project.assets.json> --incremental`（基于编译器自身、输出目录非框架 DLL、`project.assets.json` 计算 SHA-256，命中且产物完好即跳过重写），以及 `AfterTargets="Build"` MSBuild 集成（修复 Windows 尾斜杠转义与评估时机，改在 `<Target>` 内按 `$(TargetDir)` 计算）。
   - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/Disguiser.Cil.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `DSG0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
-- **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 14 项目 0 警告 0 错误）：
-  - `dotnet test Disguiser.slnx -c Release --no-build`：52 通过 / 0 失败 / 0 跳过（`5 s`）。
-  - `IlReaderConformance`（10 个 DLL）：839 方法、12764 指令、173 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
-  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（45/45，含 11 步数组与协变用例）、`extensions`（27/27，含 20 步 `decimal` 与 7 步 `ValueTask`/`ConfigureAwait`/`Task.WhenAll`），共 183 步全绿：`cases=7 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
+- **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 15 项目 0 警告 0 错误）：
+  - `dotnet test Disguiser.slnx -c Release --no-build`：52 通过 / 0 失败 / 0 跳过（`9 s`）。
+  - `IlReaderConformance`（10 个 DLL）：868 方法、13442 指令、173 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
+  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（59/59，含 11 步数组与协变用例、8 步 `Span`/`ReadOnlySpan` 用例、`Concat5` 与 `StringComparer.Ordinal*`）、`extensions`（43/43，含 20 步 `decimal`、7 步 `ValueTask`/`ConfigureAwait`/`Task.WhenAll` 与 16 步 `ReadOnlySpan<char>`/`Index`/`Range`），共 213 步全绿：`cases=7 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
   - **已补齐的后续项**：
     - 数组指令（`newarr`/`ldlen`/`ldelem*`/`stelem*`/`ldelema`，基元 `TypedArray`、引用 `Array`、边界检查 `IndexOutOfRangeException`、负长度 `OverflowException`、引用数组协变检查 `ArrayTypeMismatchException`、`struct[]` 按元素 `byref` 修改）与 GitHub Actions CI 工作流（`.github/workflows/ci.yml`）。
     - **`decimal` 精确 96 位尾数/scale(0..28) 运行时**（基于 `BigInt`，Banker's rounding 四舍六入五成双，保真小数尾零与 `OverflowException`/`DivideByZeroException`，覆盖 `0.1m + 0.2m`、字面量 `Decimal::.ctor` 调用形式、比较与转换）。
     - **异步扩展**：`ValueTask`/`ValueTask<T>`（含 `default(ValueTask)` `initobj`）、`ConfigureAwait(bool)` / `ConfiguredTaskAwaitable` / `ConfiguredValueTaskAwaitable` 与 `Task.WhenAll(Task[])`/`Task.WhenAll<T>(Task<T>[])`（含异常传播）。
-  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；`params ReadOnlySpan<string>` 与 NuGet 打包留待按需扩展。
+    - **`Span<T>` / `ReadOnlySpan<T>`、`InlineArray` 与 `StringComparer`**：零拷贝切片运行时（`Slice`/`get_Length`/`get_IsEmpty`/`get_Item` `byref` 读写/`ToArray` 保真 `TypedArray` 并克隆 `struct[]` 元素/构造函数与 `Span→ReadOnlySpan`、`T[]→Span/ReadOnlySpan` 隐式转换，越界抛 `ArgumentOutOfRangeException`/`IndexOutOfRangeException`）、.NET 11 `params ReadOnlySpan<string>` 降级（5+ 参 `string.Concat` 经 `InlineArray*` 与 `<PrivateImplementationDetails>::InlineArrayElementRef`/`InlineArrayAsReadOnlySpan` 拦截，不爬进 `Unsafe`/`MemoryMarshal`），以及 `Dictionary<K, V>(IEqualityComparer<K>)` 支持 `StringComparer.Ordinal` / `StringComparer.OrdinalIgnoreCase`。
+    - **`ReadOnlySpan<char>`、`System.Index`、`System.Range` 与 `RuntimeHelpers.GetSubArray<T>`**：支持 `string.AsSpan(0/1/2)`（`$str` 只读字符串切片，经 `Slice` 保真，`ToArray` 输出 `Uint16Array`）、`new string(ReadOnlySpan<char>)`、`constrained. ReadOnlySpan<char>` `ToString()`、`String.get_Chars(int32)` 绑定（绑定活表现共 41 项）、`^i` / `a..b` 语法（含 `byref` 构造、`Index.Start`/`End`/`Value`/`IsFromEnd`/`GetOffset`、`Range.All`/`Start`/`End`、负值 `ArgumentOutOfRangeException`），以及 `arr[range]` 保真 `$type`/`$elemType` 协变元数据与 `struct[]` 元素隔离拷贝。
+  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 自定义 `IEqualityComparer`（除 `StringComparer.Ordinal`/`OrdinalIgnoreCase` 外）尚未映射；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；NuGet 打包与 `.github/workflows/ci.yml` 远端实跑留待按需扩展。
 
 ## 复现与验证命令
 

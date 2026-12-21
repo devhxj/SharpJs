@@ -2,6 +2,7 @@ assembly: BclBindings.dll
 module: Strings
 call Concat3("a", null, "c")
 call Concat4("a", "b", null, "d")
+call Concat5("a", null, "c", "d", "e")
 call Length("hello")
 call Contains("disguiser", "guis")
 call Contains("disguiser", "xyz")
@@ -32,6 +33,11 @@ call DictOps
 call DictMissing("nope")
 call DictTryGet("hit")
 call DictTryGet("miss")
+call DictOrdinal("Abc")
+call DictOrdinal("abc")
+call DictIgnoreCase("Abc")
+call DictIgnoreCase("abc")
+call DictIgnoreCase("MISSING")
 call LinqPipeline(3)
 call LinqFirstEmpty(false)
 call LinqFirstEmpty(true)
@@ -48,3 +54,12 @@ call CovariantArrayMismatch
 call StructArrayElemMutate
 call IntArrayElemRefSwap
 call NullArrayLenThrows
+module: Spans
+call SliceSum(5, 1, 3)
+call SliceFromStart
+call SliceOutOfRange
+call ItemOutOfRange
+call SpanMutateBackingArray
+call EmptySpanChecks
+call SpanToArraySum
+call SpanFromCtor

@@ -57,12 +57,25 @@ public sealed class BindingTable
             "null operands coerce to empty string, matching System.String.Concat.",
             "Strings.Concat4"),
         new BindingEntry(
+            "string System.String::Concat(System.ReadOnlySpan<string>)",
+            "String_ConcatSpan",
+            "export function String_ConcatSpan(span) {\n  const s = span && span.get ? span.get() : span;\n  if (!s || s.$len === 0) return \"\";\n  let out = \"\";\n  for (let i = 0; i < s.$len; i++) {\n    const v = s.$arr[s.$start + i];\n    if (v !== null && v !== undefined) out += v;\n  }\n  return out;\n}\n",
+            "Handles C# 13+ / .NET 11 params ReadOnlySpan<string> lowering; null elements coerce to empty string.",
+            "Strings.Concat5"),
+        new BindingEntry(
             "instance int32 System.String::get_Length()",
             "String_Length",
             "export function String_Length(s) {\n  return __dsg_nullCheck(s).length | 0;\n}\n",
             "Matches UTF-16 code unit length; throws NullReferenceException on null.",
             "Strings.Length",
             HelperDependencies: ["__dsg_nullCheck"]),
+        new BindingEntry(
+            "instance char System.String::get_Chars(int32)",
+            "String_GetChars",
+            "export function String_GetChars(s, index) {\n  __dsg_nullCheck(s);\n  const i = index | 0;\n  if (i < 0 || i >= s.length) __dsg_throw(\"System.IndexOutOfRangeException\", \"Index was outside the bounds of the array.\");\n  return s.charCodeAt(i);\n}\n",
+            "Returns UTF-16 code unit; throws NullReferenceException on null or IndexOutOfRangeException when out of bounds.",
+            "Ranges.StringFromEnd",
+            HelperDependencies: ["__dsg_nullCheck", "__dsg_throw"]),
         new BindingEntry(
             "instance bool System.String::Contains(string)",
             "String_Contains",
@@ -203,6 +216,24 @@ public sealed class BindingTable
             "Backed by ES Map; reference/primitive equality matches default comparer for primitives and strings.",
             "Collections.DictOps"),
         new BindingEntry(
+            "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
+            "Dict_NewWithComparer",
+            "export function Dict_NewWithComparer(comparer) {\n  const m = new Map();\n  if (comparer && comparer.$norm) m.$norm = comparer.$norm;\n  return m;\n}\n",
+            "Supports StringComparer.Ordinal and StringComparer.OrdinalIgnoreCase; other custom comparers not yet mapped.",
+            "Collections.DictIgnoreCase"),
+        new BindingEntry(
+            "System.StringComparer System.StringComparer::get_Ordinal()",
+            "StringComparer_Ordinal",
+            "export function StringComparer_Ordinal() {\n  return { $kind: \"ordinal\", $norm: null };\n}\n",
+            "Ordinal key equality matching JS Map string equality.",
+            "Collections.DictOrdinal"),
+        new BindingEntry(
+            "System.StringComparer System.StringComparer::get_OrdinalIgnoreCase()",
+            "StringComparer_OrdinalIgnoreCase",
+            "export function StringComparer_OrdinalIgnoreCase() {\n  return { $kind: \"ordinalIgnoreCase\", $norm: k => typeof k === \"string\" ? k.toLowerCase() : k };\n}\n",
+            "Uses JS toLowerCase() normalization for case-insensitive lookup.",
+            "Collections.DictIgnoreCase"),
+        new BindingEntry(
             "instance int32 System.Collections.Generic.Dictionary<K, V>::get_Count()",
             "Dict_Count",
             "export function Dict_Count(map) {\n  return __dsg_nullCheck(map).size | 0;\n}\n",
@@ -212,29 +243,29 @@ public sealed class BindingTable
         new BindingEntry(
             "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)",
             "Dict_Set",
-            "export function Dict_Set(map, key, value) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  map.set(key, value);\n}\n",
-            "Rejects null keys with ArgumentNullException.",
+            "export function Dict_Set(map, key, value) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  const k = map.$norm ? map.$norm(key) : key;\n  map.set(k, value);\n}\n",
+            "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
             "Collections.DictOps",
             HelperDependencies: ["__dsg_nullCheck", "__dsg_throw"]),
         new BindingEntry(
             "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)",
             "Dict_Get",
-            "export function Dict_Get(map, key) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  if (!map.has(key)) __dsg_throw(\"System.Collections.Generic.KeyNotFoundException\", \"The given key was not present in the dictionary.\");\n  return map.get(key);\n}\n",
-            "Throws KeyNotFoundException on missing key.",
+            "export function Dict_Get(map, key) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  const k = map.$norm ? map.$norm(key) : key;\n  if (!map.has(k)) __dsg_throw(\"System.Collections.Generic.KeyNotFoundException\", \"The given key was not present in the dictionary.\");\n  return map.get(k);\n}\n",
+            "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
             "Collections.DictMissing",
             HelperDependencies: ["__dsg_nullCheck", "__dsg_throw"]),
         new BindingEntry(
             "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)",
             "Dict_ContainsKey",
-            "export function Dict_ContainsKey(map, key) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  return map.has(key);\n}\n",
-            "Rejects null keys with ArgumentNullException.",
+            "export function Dict_ContainsKey(map, key) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  const k = map.$norm ? map.$norm(key) : key;\n  return map.has(k);\n}\n",
+            "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
             "Collections.DictOps",
             HelperDependencies: ["__dsg_nullCheck", "__dsg_throw"]),
         new BindingEntry(
             "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)",
             "Dict_TryGetValue",
-            "export function Dict_TryGetValue(map, key, outRef) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  if (map.has(key)) { outRef.set(map.get(key)); return true; }\n  const cur = outRef.get();\n  outRef.set(typeof cur === \"bigint\" ? 0n : (typeof cur === \"number\" ? 0 : (typeof cur === \"boolean\" ? false : null)));\n  return false;\n}\n",
-            "Writes through M2 byref cell; resets default on miss.",
+            "export function Dict_TryGetValue(map, key, outRef) {\n  __dsg_nullCheck(map);\n  if (key === null || key === undefined) __dsg_throw(\"System.ArgumentNullException\", \"key\");\n  const k = map.$norm ? map.$norm(key) : key;\n  if (map.has(k)) { outRef.set(map.get(k)); return true; }\n  const cur = outRef.get();\n  outRef.set(typeof cur === \"bigint\" ? 0n : (typeof cur === \"number\" ? 0 : (typeof cur === \"boolean\" ? false : null)));\n  return false;\n}\n",
+            "Writes through M2 byref cell; resets default on miss; applies optional comparer normalization.",
             "Collections.DictTryGet",
             HelperDependencies: ["__dsg_nullCheck", "__dsg_throw"]),
         new BindingEntry(
@@ -324,6 +355,19 @@ public sealed class BindingTable
     public static bool IsDecimalRuntimeType(string fullTypeName)
         => fullTypeName is "System.Decimal" or "decimal";
 
+    public static bool IsSpanRuntimeType(string fullTypeName)
+    {
+        var genericTick = fullTypeName.IndexOf('<');
+        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
+        var tick = baseName.IndexOf('`');
+        if (tick >= 0) baseName = baseName[..tick];
+        return baseName is "System.Span" or "System.ReadOnlySpan" or "System.StringComparer" ||
+               baseName.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal);
+    }
+
+    public static bool IsRangeRuntimeType(string fullTypeName)
+        => fullTypeName is "System.Index" or "System.Range";
+
     public static bool IsDelegateRuntimeType(string fullTypeName)
     {
         var genericTick = fullTypeName.IndexOf('<');
@@ -397,6 +441,7 @@ public sealed class BindingTable
             return (methodName, argCount) switch
             {
                 (".ctor", 0) => "instance void System.Collections.Generic.Dictionary<K, V>::.ctor()",
+                (".ctor", 1) => "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
                 ("get_Count", 0) => "instance int32 System.Collections.Generic.Dictionary<K, V>::get_Count()",
                 ("set_Item", 2) => "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)",
                 ("get_Item", 1) => "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)",

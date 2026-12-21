@@ -1201,6 +1201,10 @@ public static class IrBuilder
                     return decOk;
                 if (TryLowerValueTaskCtor(ref ctx, insn, pType, mSig, out var vtOk))
                     return vtOk;
+                if (TryLowerSpanCtor(ref ctx, insn, pType, mSig, out var spanOk))
+                    return spanOk;
+                if (TryLowerRangeCtor(ref ctx, insn, pType, mSig, out var rangeOk))
+                    return rangeOk;
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的外部类型：{mFull}。");
             }
             return false;
@@ -1233,6 +1237,10 @@ public static class IrBuilder
                 return decOk;
             if (TryLowerValueTaskCtor(ref ctx, insn, fwTypeInfo, sig, out var vtOk))
                 return vtOk;
+            if (TryLowerSpanCtor(ref ctx, insn, fwTypeInfo, sig, out var spanOk))
+                return spanOk;
+            if (TryLowerRangeCtor(ref ctx, insn, fwTypeInfo, sig, out var rangeOk))
+                return rangeOk;
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的框架类型：{fullSig}。");
         }
 
@@ -1325,11 +1333,19 @@ public static class IrBuilder
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             return true;
         }
-        if (BindingTable.IsAsyncRuntimeType(typeInfo.Display) || BindingTable.IsDecimalRuntimeType(typeInfo.Display))
+        if (BindingTable.IsAsyncRuntimeType(typeInfo.Display) || BindingTable.IsDecimalRuntimeType(typeInfo.Display) || BindingTable.IsSpanRuntimeType(typeInfo.Display) || BindingTable.IsRangeRuntimeType(typeInfo.Display))
         {
             var tmpSlot = ctx.Push(StackType.Object);
             if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal))
                 ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_taskCompleted", []));
+            else if (typeInfo.Display.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal))
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_inlineArrNew", []));
+            else if (IsSpanType(typeInfo.Display))
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_spanEmpty", []));
+            else if (typeInfo.Display == "System.Index")
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_indexDefault", []));
+            else if (typeInfo.Display == "System.Range")
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_rangeDefault", []));
             else
                 ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, "null"));
             ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
@@ -1388,6 +1404,10 @@ public static class IrBuilder
                     return asyncOk;
                 if (TryLowerDecimalCall(ref ctx, insn, pType.Display, mName, mSig, out var decOk))
                     return decOk;
+                if (TryLowerSpanOrInlineArrayCall(ref ctx, insn, pType.Display, mName, mSig, out var spanOk))
+                    return spanOk;
+                if (TryLowerRangeCall(ref ctx, insn, pType.Display, mName, mSig, out var rangeOk))
+                    return rangeOk;
                 if (mSig.Header.IsInstance && mSig.ParameterTypes.Length == 0 && BindingTable.IsStandardExceptionType(pType.Display))
                 {
                     if (mName == "get_Message" && mSig.ReturnType.Display == "string")
@@ -1431,6 +1451,10 @@ public static class IrBuilder
             return asyncResolvedOk;
         if (TryLowerDecimalCall(ref ctx, insn, declInfo.Display, methodName, sig, out var decResolvedOk))
             return decResolvedOk;
+        if (TryLowerSpanOrInlineArrayCall(ref ctx, insn, declInfo.Display, methodName, sig, out var spanResolvedOk))
+            return spanResolvedOk;
+        if (TryLowerRangeCall(ref ctx, insn, declInfo.Display, methodName, sig, out var rangeResolvedOk))
+            return rangeResolvedOk;
 
         var isInstanceCall = sig.Header.IsInstance;
         var totalArgs = sig.ParameterTypes.Length + (isInstanceCall ? 1 : 0);
@@ -1634,6 +1658,266 @@ public static class IrBuilder
            typeDisplay.EndsWith("ConfiguredTaskAwaiter", StringComparison.Ordinal) ||
            typeDisplay.EndsWith("ConfiguredValueTaskAwaiter", StringComparison.Ordinal) ||
            typeDisplay.EndsWith("YieldAwaiter", StringComparison.Ordinal);
+
+    private static bool IsSpanType(string fullTypeName)
+    {
+        var genericIdx = fullTypeName.IndexOf('<');
+        var baseName = genericIdx >= 0 ? fullTypeName[..genericIdx] : fullTypeName;
+        var tick = baseName.IndexOf('`');
+        if (tick >= 0) baseName = baseName[..tick];
+        return baseName is "System.Span" or "System.ReadOnlySpan";
+    }
+
+    private static bool TryLowerSpanCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (pType.Display is "System.String" or "string" &&
+            sig.ParameterTypes.Length == 1 &&
+            IsCharSpanType(sig.ParameterTypes[0]))
+        {
+            if (!ctx.TryPop(insn, out var spanSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_spanToString", [spanSlot]));
+            ok = true;
+            return true;
+        }
+        if (!IsSpanType(pType.Display)) return false;
+        if (sig.ParameterTypes.Length == 0)
+        {
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_spanEmpty", []));
+            ok = true;
+            return true;
+        }
+        if (sig.ParameterTypes.Length == 1 && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal))
+        {
+            if (!ctx.TryPop(insn, out var arrSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_spanFromArray", [arrSlot]));
+            ok = true;
+            return true;
+        }
+        if (sig.ParameterTypes.Length == 3 &&
+            sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) &&
+            sig.ParameterTypes[1].Display == "int32" &&
+            sig.ParameterTypes[2].Display == "int32")
+        {
+            if (!ctx.TryPop(insn, out var lenSlot, out _) || !ctx.TryPop(insn, out var startSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _))
+                return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_spanFromSlice", [arrSlot, startSlot, lenSlot]));
+            ok = true;
+            return true;
+        }
+        return false;
+    }
+
+    private static bool IsCharSpanType(TypeInfo type)
+        => IsSpanType(type.Display) && type.Args.Length == 1 && type.Args[0].Display is "char" or "System.Char";
+
+    private static bool IsCharSpanType(string fullTypeName)
+        => IsSpanType(fullTypeName) && (fullTypeName.EndsWith("<char>", StringComparison.Ordinal) || fullTypeName.EndsWith("<System.Char>", StringComparison.Ordinal));
+
+    private static bool TryLowerRangeCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (pType.Display == "System.Index" &&
+            sig.ParameterTypes.Length == 2 &&
+            sig.ParameterTypes[0].Display == "int32" &&
+            sig.ParameterTypes[1].Display == "bool")
+        {
+            if (!ctx.TryPop(insn, out var fromEndSlot, out _) || !ctx.TryPop(insn, out var valSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_indexNew", [valSlot, fromEndSlot]));
+            ok = true;
+            return true;
+        }
+        if (pType.Display == "System.Range" &&
+            sig.ParameterTypes.Length == 2 &&
+            sig.ParameterTypes[0].Display == "System.Index" &&
+            sig.ParameterTypes[1].Display == "System.Index")
+        {
+            if (!ctx.TryPop(insn, out var endSlot, out _) || !ctx.TryPop(insn, out var startSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_rangeNew", [startSlot, endSlot]));
+            ok = true;
+            return true;
+        }
+        return false;
+    }
+
+    private static bool TryLowerRangeCall(ref LowerContext ctx, IlInstruction insn, string typeDisplay, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (typeDisplay == "System.Runtime.CompilerServices.RuntimeHelpers" &&
+            !sig.Header.IsInstance &&
+            methodName == "GetSubArray" &&
+            sig.ParameterTypes.Length == 2 &&
+            sig.ParameterTypes[1].Display == "System.Range")
+        {
+            if (!ctx.TryPop(insn, out var rangeSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, "__dsg_getSubArray", [arrSlot, rangeSlot]));
+            ok = true;
+            return true;
+        }
+
+        if (!BindingTable.IsRangeRuntimeType(typeDisplay)) return false;
+
+        if (sig.Header.IsInstance && methodName == ".ctor")
+        {
+            string? ctorHelper = (typeDisplay, sig.ParameterTypes.Length) switch
+            {
+                ("System.Index", 2) when sig.ParameterTypes[0].Display == "int32" && sig.ParameterTypes[1].Display == "bool" => "__dsg_indexNew",
+                ("System.Range", 2) when sig.ParameterTypes[0].Display == "System.Index" && sig.ParameterTypes[1].Display == "System.Index" => "__dsg_rangeNew",
+                _ => null,
+            };
+            if (ctorHelper is null) return false;
+            var argSlots = new int[2];
+            if (!ctx.TryPop(insn, out argSlots[1], out _) || !ctx.TryPop(insn, out argSlots[0], out _)) return true;
+            if (ctx.Stack.Count == 0) return !ctx.TryPop(insn, out _, out _);
+            var thisRefSlot = ctx.Stack.Count - 1;
+            var tmpSlot = ctx.Push(StackType.Object);
+            ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, ctorHelper, [.. argSlots]));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ok = true;
+            return true;
+        }
+
+        var helper = (typeDisplay, methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
+        {
+            ("System.Index", "op_Implicit", false, 1) when sig.ParameterTypes[0].Display == "int32" => ("__dsg_indexFromStart", StackType.Object),
+            ("System.Index", "get_Start", false, 0) => ("__dsg_indexDefault", StackType.Object),
+            ("System.Index", "get_End", false, 0) => ("__dsg_indexEnd", StackType.Object),
+            ("System.Index", "get_Value", true, 0) => ("__dsg_indexValue", StackType.Int32),
+            ("System.Index", "get_IsFromEnd", true, 0) => ("__dsg_indexIsFromEnd", StackType.Int32),
+            ("System.Index", "GetOffset", true, 1) when sig.ParameterTypes[0].Display == "int32" => ("__dsg_indexGetOffset", StackType.Int32),
+            ("System.Range", "get_All", false, 0) => ("__dsg_rangeAll", StackType.Object),
+            ("System.Range", "get_Start", true, 0) => ("__dsg_rangeStart", StackType.Object),
+            ("System.Range", "get_End", true, 0) => ("__dsg_rangeEnd", StackType.Object),
+            _ => ((string?)null, StackType.Object),
+        };
+        if (helper.Item1 is null) return false;
+
+        var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
+        var slots = new int[totalArgs];
+        for (var i = totalArgs - 1; i >= 0; i--)
+            if (!ctx.TryPop(insn, out slots[i], out _)) return true;
+        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(helper.Item2, exactType: sig.ReturnType), helper.Item2, helper.Item1, [.. slots]));
+        ok = true;
+        return true;
+    }
+
+    private static bool TryLowerSpanOrInlineArrayCall(ref LowerContext ctx, IlInstruction insn, string typeDisplay, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (sig.Header.IsInstance && methodName == "ToString" && sig.ParameterTypes.Length == 0 &&
+            (IsCharSpanType(typeDisplay) || (ctx.ConstrainedType is { } ct && IsCharSpanType(ct.Display))))
+        {
+            if (!ctx.TryPop(insn, out var spanSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, "__dsg_spanToString", [spanSlot]));
+            ok = true;
+            return true;
+        }
+        if (typeDisplay == "System.MemoryExtensions" && !sig.Header.IsInstance && methodName == "AsSpan" &&
+            sig.ParameterTypes.Length >= 1 && sig.ParameterTypes[0].Display == "string")
+        {
+            string? asSpanHelper = sig.ParameterTypes.Length switch
+            {
+                1 => "__dsg_strAsSpan",
+                2 when sig.ParameterTypes[1].Display == "int32" => "__dsg_strAsSpan1",
+                3 when sig.ParameterTypes[1].Display == "int32" && sig.ParameterTypes[2].Display == "int32" => "__dsg_strAsSpan2",
+                _ => null,
+            };
+            if (asSpanHelper is not null)
+            {
+                var asSpanSlots = new int[sig.ParameterTypes.Length];
+                for (var i = asSpanSlots.Length - 1; i >= 0; i--)
+                    if (!ctx.TryPop(insn, out asSpanSlots[i], out _)) return true;
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, asSpanHelper, [.. asSpanSlots]));
+                ok = true;
+                return true;
+            }
+        }
+        if (!sig.Header.IsInstance && methodName is "InlineArrayElementRef" or "InlineArrayAsReadOnlySpan" && sig.ParameterTypes.Length == 2)
+        {
+            if (!ctx.TryPop(insn, out var secondSlot, out _) || !ctx.TryPop(insn, out var bufSlot, out _)) return true;
+            if (methodName == "InlineArrayElementRef")
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ManagedRef, exactType: sig.ReturnType), StackType.ManagedRef, "__dsg_inlineArrElemRef", [bufSlot, secondSlot]));
+            else
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, "__dsg_inlineArrAsReadOnlySpan", [bufSlot, secondSlot]));
+            ok = true;
+            return true;
+        }
+
+        if (!IsSpanType(typeDisplay)) return false;
+
+        if (sig.Header.IsInstance && methodName == ".ctor")
+        {
+            string? helper;
+            if (sig.ParameterTypes.Length == 0)
+                helper = "__dsg_spanEmpty";
+            else if (sig.ParameterTypes.Length == 1 && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal))
+                helper = "__dsg_spanFromArray";
+            else if (sig.ParameterTypes.Length == 3 &&
+                     sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) &&
+                     sig.ParameterTypes[1].Display == "int32" &&
+                     sig.ParameterTypes[2].Display == "int32")
+                helper = "__dsg_spanFromSlice";
+            else
+                return false;
+
+            var argSlots = new int[sig.ParameterTypes.Length];
+            for (var i = argSlots.Length - 1; i >= 0; i--)
+                if (!ctx.TryPop(insn, out argSlots[i], out _)) return true;
+            if (ctx.Stack.Count == 0) return !ctx.TryPop(insn, out _, out _);
+            var thisRefSlot = ctx.Stack.Count - 1;
+            var tmpSlot = ctx.Push(StackType.Object);
+            ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, helper, [.. argSlots]));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ok = true;
+            return true;
+        }
+
+        if (!sig.Header.IsInstance && methodName == "op_Implicit" && sig.ParameterTypes.Length == 1)
+        {
+            var paramDisplay = sig.ParameterTypes[0].Display;
+            if (paramDisplay.EndsWith("[]", StringComparison.Ordinal))
+            {
+                if (!ctx.TryPop(insn, out var arrSlot, out _)) return true;
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, "__dsg_spanFromArray", [arrSlot]));
+                ok = true;
+                return true;
+            }
+            if (paramDisplay.StartsWith("System.Span", StringComparison.Ordinal))
+            {
+                if (!ctx.TryPop(insn, out var srcSlot, out _)) return true;
+                var dstSlot = ctx.Push(StackType.Object, exactType: sig.ReturnType);
+                if (dstSlot != srcSlot)
+                    ctx.Ops.Add(new IrCopy(dstSlot, StackType.Object, srcSlot));
+                ok = true;
+                return true;
+            }
+            return false;
+        }
+
+        var spanHelper = (methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
+        {
+            ("get_Length", true, 0) => ("__dsg_spanLen", StackType.Int32),
+            ("get_IsEmpty", true, 0) => ("__dsg_spanIsEmpty", StackType.Int32),
+            ("Slice", true, 1) when sig.ParameterTypes[0].Display == "int32" => ("__dsg_spanSlice1", StackType.Object),
+            ("Slice", true, 2) when sig.ParameterTypes[0].Display == "int32" && sig.ParameterTypes[1].Display == "int32" => ("__dsg_spanSlice2", StackType.Object),
+            ("get_Item", true, 1) when sig.ParameterTypes[0].Display == "int32" => ("__dsg_spanItemRef", StackType.ManagedRef),
+            ("ToArray", true, 0) => ("__dsg_spanToArray", StackType.Object),
+            _ => ((string?)null, StackType.Object),
+        };
+        if (spanHelper.Item1 is null) return false;
+
+        var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
+        var slots = new int[totalArgs];
+        for (var i = totalArgs - 1; i >= 0; i--)
+            if (!ctx.TryPop(insn, out slots[i], out _)) return true;
+        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(spanHelper.Item2, exactType: sig.ReturnType), spanHelper.Item2, spanHelper.Item1, [.. slots]));
+        ok = true;
+        return true;
+    }
 
     private static bool TryLowerValueTaskCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
     {

@@ -7,6 +7,7 @@ public static class Strings
 {
     public static string Concat3(string a, string? b, string c) => string.Concat(a, b, c);
     public static string Concat4(string a, string b, string? c, string d) => string.Concat(a, b, c, d);
+    public static string Concat5(string a, string? b, string c, string? d, string e) => string.Concat(a, b, c, d, e);
     public static int Length(string s) => s.Length;
     public static bool Contains(string s, string value) => s.Contains(value);
     public static bool StartsWith(string s, string value) => s.StartsWith(value);
@@ -78,6 +79,20 @@ public static class Collections
     {
         var map = new Dictionary<string, int>();
         map["hit"] = 42;
+        return map.TryGetValue(key, out var val) ? val : -1;
+    }
+
+    public static int DictOrdinal(string key)
+    {
+        var map = new Dictionary<string, int>(StringComparer.Ordinal);
+        map["Abc"] = 11;
+        return map.TryGetValue(key, out var val) ? val : -1;
+    }
+
+    public static int DictIgnoreCase(string key)
+    {
+        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        map["Abc"] = 77;
         return map.TryGetValue(key, out var val) ? val : -1;
     }
 
@@ -229,5 +244,88 @@ public static class Arrays
     {
         int[]? arr = null;
         return arr!.Length;
+    }
+}
+
+[ECMAScriptModule("spans.js")]
+public static class Spans
+{
+    public static int SliceSum(int len, int start, int count)
+    {
+        var arr = new int[len];
+        for (var i = 0; i < arr.Length; i++) arr[i] = (i + 1) * 10;
+        ReadOnlySpan<int> span = arr;
+        var sub = span.Slice(start, count);
+        var sum = 0;
+        for (var i = 0; i < sub.Length; i++) sum += sub[i];
+        return sum;
+    }
+
+    public static int SliceFromStart()
+    {
+        var arr = new int[4];
+        arr[0] = 1;
+        arr[1] = 2;
+        arr[2] = 3;
+        arr[3] = 4;
+        ReadOnlySpan<int> span = arr;
+        var tail = span.Slice(2);
+        return tail[0] * 10 + tail[1];
+    }
+
+    public static int SliceOutOfRange()
+    {
+        var arr = new int[3];
+        ReadOnlySpan<int> span = arr;
+        return span.Slice(2, 5).Length;
+    }
+
+    public static int ItemOutOfRange()
+    {
+        var arr = new int[2];
+        ReadOnlySpan<int> span = arr;
+        return span[2];
+    }
+
+    public static int SpanMutateBackingArray()
+    {
+        var arr = new int[3];
+        arr[0] = 1;
+        arr[1] = 2;
+        arr[2] = 3;
+        Span<int> span = arr;
+        span[1] = 99;
+        ReadOnlySpan<int> ro = span;
+        return arr[1] * 10 + ro[0];
+    }
+
+    public static int EmptySpanChecks()
+    {
+        int[]? nil = null;
+        ReadOnlySpan<int> s1 = nil;
+        var emptyArr = new int[0];
+        ReadOnlySpan<int> s2 = emptyArr;
+        return (s1.IsEmpty ? 1 : 0) * 100 + s1.Length * 10 + (s2.IsEmpty ? 1 : 0);
+    }
+
+    public static int SpanToArraySum()
+    {
+        var arr = new int[4];
+        arr[0] = 5;
+        arr[1] = 6;
+        arr[2] = 7;
+        arr[3] = 8;
+        ReadOnlySpan<int> span = arr;
+        var copy = span.Slice(1, 2).ToArray();
+        copy[0] = 100;
+        return arr[1] * 1000 + copy[0] + copy[1];
+    }
+
+    public static int SpanFromCtor()
+    {
+        var arr = new int[5];
+        for (var i = 0; i < arr.Length; i++) arr[i] = i + 1;
+        var span = new ReadOnlySpan<int>(arr, 1, 3);
+        return span.Length * 100 + span[0] * 10 + span[2];
     }
 }

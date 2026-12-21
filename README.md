@@ -45,7 +45,7 @@
 | M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
 | M3 | 已完成 | 异常区域（两遍 ECMA-335 状态机）+ `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
 | M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`DSG0013`） |
-| M5 | 已完成 | 高频 BCL 绑定活表（36 项）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
+| M5 | 已完成 | 高频 BCL 绑定活表（41 项）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
 
 详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
 
@@ -102,7 +102,7 @@ Disguiser/
 
 ## 状态
 
-**M0–M5 核心主干、数组指令、`decimal`/异步扩展与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（10 DLL 双 oracle，839 方法，173 异常区域）以及 `Differential`（7 语料 183 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range` 与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（10 DLL 双 oracle，868 方法，13442 指令，173 异常区域）以及 `Differential`（7 语料 213 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

@@ -96,3 +96,120 @@ public static class AsyncExt
         throw new InvalidOperationException("whenall-fail");
     }
 }
+
+internal struct RangePoint
+{
+    public int X;
+}
+
+[ECMAScriptModule("ranges.js")]
+public static class Ranges
+{
+    public static char StringFromEnd(string s) => s[^1];
+
+    public static char StringCharAt(string s, int i) => s[i];
+
+    public static string StringRange(string s) => s[1..^1];
+
+    public static char CharFromStringSpan(string s, int i)
+    {
+        ReadOnlySpan<char> span = s;
+        return span[i];
+    }
+
+    public static string SliceStringSpan(string s, int start, int len)
+    {
+        ReadOnlySpan<char> span = s.AsSpan(start, len);
+        return span.ToString();
+    }
+
+    public static string SliceStringSpan1(string s, int start)
+    {
+        var span = s.AsSpan(start);
+        return new string(span);
+    }
+
+    public static int CharSpanSliceAndToArray(string s)
+    {
+        var arr = s.AsSpan(1, 3).Slice(1, 2).ToArray();
+        return arr[0] * 1000 + arr[1];
+    }
+
+    public static string CharSpanNullEmpty()
+    {
+        string? nil = null;
+        var sp = nil.AsSpan();
+        return sp.IsEmpty ? string.Concat("empty:", new string(sp)) : "bad";
+    }
+
+    public static int ArrayFromEnd()
+    {
+        var arr = new int[4];
+        arr[0] = 10;
+        arr[1] = 20;
+        arr[2] = 30;
+        arr[3] = 42;
+        return arr[^1];
+    }
+
+    public static int ArrayRange()
+    {
+        var arr = new int[5];
+        for (var i = 0; i < arr.Length; i++) arr[i] = (i + 1) * 10;
+        var sub = arr[1..^1];
+        return sub.Length * 1000 + sub[0] + sub[1] + sub[2];
+    }
+
+    public static int ArrayRangeOutOfRange()
+    {
+        var arr = new int[3];
+        var sub = arr[2..1];
+        return sub.Length;
+    }
+
+    public static int StructArrayRangeIsolated()
+    {
+        var arr = new RangePoint[3];
+        arr[0].X = 1;
+        arr[1].X = 2;
+        arr[2].X = 3;
+        var sub = arr[1..3];
+        sub[0].X = 99;
+        return arr[1].X * 100 + sub[0].X;
+    }
+
+    public static int SpanRangeSum()
+    {
+        var arr = new int[5];
+        for (var i = 0; i < arr.Length; i++) arr[i] = i + 1;
+        ReadOnlySpan<int> s = arr;
+        var sub = s[1..^1];
+        return sub[0] + sub[^1];
+    }
+
+    public static string RangeWithVars(string s, int start, int endFromBack)
+    {
+        Index i1 = start;
+        Index i2 = ^endFromBack;
+        Range r = i1..i2;
+        return s[r];
+    }
+
+    public static int IndexNegativeThrows(int v)
+    {
+        Index idx = v;
+        return idx.Value;
+    }
+
+    public static int IndexAndRangeProps()
+    {
+        var arr = new int[3];
+        arr[0] = 4;
+        arr[1] = 5;
+        arr[2] = 6;
+        var copy = arr[Range.All];
+        var st = Index.Start;
+        var en = Index.End;
+        return copy.Length * 100 + (st.IsFromEnd ? 10 : 0) + (en.IsFromEnd ? 1 : 0) + st.Value + en.Value;
+    }
+}
