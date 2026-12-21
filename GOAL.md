@@ -1,122 +1,481 @@
-# Disguiser 项目目标
+# Jazor CIL→JS 编译器方案文档
 
-**GOAL v0.10 · C# 15 全集目标、稀疏循环批次与实例语义 · 2026-12-15**
+| | |
+| --- | --- |
+| 版本 | 0.3（整合稿） |
+| 日期 | 2026-12-21 |
+| 状态 | 设计收敛，开放项 O1–O10 见 §13 |
+| 工作代号 | Jazor.Cil（待定，O4） |
+| 上游项目 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（Roslyn 管线，.NET SDK 形态） |
 
-Disguiser 只接受 **C#** 源程序，以 **C# 15 全集**为目标语言范围。希望开发者沿用现有代码、项目和包，生成无需托管垃圾回收器的原生程序。编译期尽量复用 .NET 生态。凡能静态证明安全的对象批次由编译器直接插入释放操作，静态无法给出编译期固定释放点的动态结构由确定性非 GC 机制兜底。接手项目时先读[工作交接](HANDOFF.md)，研究与验证步骤见[计划索引](plan/README.md)。
+**版本沿革**
 
-## 1. 目标和取舍
+| 版本 | 变更 |
+| --- | --- |
+| 0.1 | 初始收敛设计：类即模块、拒绝标准互操作特性、外来特性惰性、ES2020、closed-world |
+| 0.2 | 输出标准升 ES2022；支持边界 = IL 覆盖 ∪ 绑定覆盖，经绑定机制宽于 NetWasm |
+| 0.3 | 产物形态定为 `.js` + 伴随 `.d.ts`（非 TS）；新增 `.d.ts` 生成 pass 与一致性验证 |
 
-| 编号 | 优先级 | 目标 | 验收证据 |
-|---|---|---|---|
-| G0 | P0 | 用 Lean 4 检查核心语义与变换证明 | 无 sorry，不以目标定理作公理，能复现检查 |
-| G1 | P0 | 生成程序及其运行依赖不使用托管 GC | 依赖审计、分配释放记录、重复运行和内存增长测试 |
-| G2 | P0 | 支持 C# 15 全集语法与语义，尽可能原样保留源码和 API | 全量语法清单、按版本核实的特性样例、原样编译比例及各阶段待补齐项 |
-| G3 | P1 | 复用 .NET 构建、包和编译器生态 | .sln、.csproj、MSBuild、NuGet、Roslyn 样例 |
-| G4 | P1 | 评估既有 .NET 库的可迁移范围 | 固定版本的源码、程序集、测试及运行依赖记录 |
-| G5 | P2 | 评估多核及 GPU 编译加速 | 与正确性相同的工作负载上的端到端对照 |
+---
 
-遇到静态整批删除无法证明的路径，分析器应先指出源位置、仍可能访问对象的路径和缺失的证据，再转入确定性非 GC 回收或显式存储契约，不以永久裁剪 C# 语法结案。优先保留原有 API 和别名行为。前端与运行时按阶段逼近完整 C# 15 与常用 BCL，尚未实现的部分须在验证清单中单列。
+## 0. 摘要
 
-### 1.1 当前目标与完成条件
+在 Jazor 现有 SDK 与特性契约不变的前提下，新增一条 **CIL→JavaScript 后端**：`dotnet build` 产出实现程序集后，编译器直接读取 CIL 元数据与 IL 方法体，以 `[ECMAScriptModule]` 标记的静态类为模块单元，做封闭世界编译，产出 **ES2022 ES Module（`.js`）+ 伴随类型声明（`.d.ts`）**。前端用户体验（csproj、特性、输出路径）与现有 Jazor 完全一致；后端从"Roslyn 语法→JS"替换为"CIL→JS"。支持边界由 IL 可编译覆盖与 Jazor 绑定覆盖共同决定，经绑定机制可宽于 NetWasm。现有 Jazor 测试集成为三方差分语料。
 
-**完成所有前期验证准备，覆盖 C# 15 全部语法。** 范围包括历代保留的语法、C# 15 新功能、词法、指令和文档注释。以固定版本的正式编译器为基准，排除仅预览的语法。每项都要有可定位的样例或说明其不能作为独立源码出现的原因。
+## 1. 背景与动机
 
-1. 对照 Roslyn 的语法种类和语言版本特性两份清单，出现遗漏、新增条目或样例漂移时使检查失败。详见[计划 07](plan/07-csharp15.md)。
-2. 分别报告解析、绑定与发射、.NET 行为、对象图推导、Lean 证明和原生验收。程序编译通过只计入对应阶段。无法推导的入口也要保留可复查的诊断。
-3. 提供统一复现命令、正反例、工具链和输入记录。为原生阶段准备释放记录的核对方法与失败判据，逐项标明实际未测的部分。
+### 1.1 Roslyn 管线的局限
 
-验证命令为 `dotnet run --file plan/checks/Verify.cs -c Release`。工具链、实际结果和阶段限制见[验证记录](plan/02-validation.md)。覆盖基准包含固定 Roslyn 版本的 576 个语法种类、正向样例节点的 944 个子节点属性和 189 项非预览语言特性；当前已有 116 个对象图回归用例、8 个预期拒绝与 108 组合成空间轨迹通过验证，Lean 共登记 66 条定理（其中 54 条已完成内核验证，[计划 12](plan/12-sparse-loops.md) 与[计划 13](plan/13-instances-and-values.md) 新增的 12 条已完成源码编写与声明核对，待在 Lean `4.8.0` 主机复验）。尚未穷举文法组合，也未验证完整原生执行。
+源码级转换必须自行重建 C# 编译器已完成的降级：async 状态机、迭代器、闭包捕获、插值字符串 handler、模式匹配降级等。每处重建都是语义偏差的潜在来源，且随 C# 版本演进持续追加成本——这是"不彻底"的根源。
 
-## 2. C# 对象图语义与回收策略
+### 1.2 下沉到 CIL 的收益
 
-**首个验证方案是编译期证明一批对象没有外部引用，在相应控制流边上插入释放操作。** C# 允许多个变量指向同一实例，也允许它们通过不同别名修改字段。模型直接记录这些关系，不要求给每个对象指定唯一负责释放的变量。
+- **降级已完成**：CIL 是 Roslyn 实际发射的产物，编译器面对标准化、扁平化的指令流，无需猜测语法糖展开形态。
+- **依赖即可达**：NuGet 依赖的 IL 就在 DLL 里，纯托管库代码可直接纳入可达性编译（Roslyn 层做不到）。
+- **形式化友好**：ECMA-335 指令集有限、语义严格，是 Lean 4 建模的理想对象；与 Disguiser 共享同一 CIL 语义模型。
+- **契约在元数据层更简单**：特性即 CustomAttribute 表记录，按全名匹配，特性程序集永不加载执行。
 
-### 2.1 安全不变量
+### 1.3 历史与同期项目定位
 
-在一次释放前，`V` 是已分配对象，`E` 是对象之间的强引用，`R` 是活跃存储位置直接指向的对象。编译器必须覆盖后续可能访问的对象及其字段。保守保留集 `L = Reach(E, R)` 从根沿引用扩展，直到集合不再变化。闭包和挂起状态通过仍可达的委托、任务或调度记录保留。活跃的 `ref` 指向实例字段时，必须保留该实例的存储。
+| 项目 | 路线 | 参考价值 |
+| --- | --- | --- |
+| JSIL | CIL→JS（停维护） | opcode 映射与栈模拟先例 |
+| IL2JS（MSR） | CIL→JS（研究） | 可行性先例 |
+| Netjs | IL→JS/TS | 类型映射先例；TS 主产物路线（场景与 Jazor 不同，见 D9） |
+| NetWasm | CIL→Wasm，自研 S.R.M 风格元数据层，closed-world + 单态化 + 自定义 GC | **架构参考**：`CilDecoder`/控制流降级/后端分层；`nwc` 以 NativeAOT 发布 |
+| Fable | 源码→JS，file-as-module，BCL→JS 映射表 | **生态策略同路线**；Jazor 为 class-as-module，粒度更显式 |
 
-对候选集合 `F ⊆ V`，编译器检查两个条件。
+## 2. 目标与非目标
 
-1. `R ∩ F = ∅`。没有根直接指向这批对象。
-2. `E ∩ ((V ∖ F) × F) = ∅`。没有保留对象指向这批对象。
+**目标**
 
-任何从根进入 `F` 的路径都要违反其中一条。因此整批删除能保持可达图，内部的环和别名无需拆开。还需证明实现能准确定位这一批动态实例、每个实例只释放一次，并限制保留空间的增长。推导与反例见[计划 00](plan/00-memory-model.md)。
+1. 从实现程序集（DLL）编译出语义正确、可差分验证的 ES2022 模块。
+2. 模块单元 = `[ECMAScriptModule]` 静态类；导出面由 C# 可见性决定。
+3. 封闭世界：仅可达代码进产物；泛型单态化。
+4. SDK 体验不变：MSBuild task 挂 build 之后，按特性路径落盘。
+5. 确定性输出：同输入逐字节同输出，支持增量构建。
+6. 产物 `.js` + 伴随 `.d.ts`，TS 消费者获得完整类型，JS 消费者零构建直接 import。
 
-### 2.2 C# 循环与别名样例
+**非目标**
+
+- 运行时加载程序集 / `Reflection.Emit`（运行时无 IL）。
+- 超出可达描述符集的任意反射（私有成员全保真、运行时发现未知类型）。
+- 共享内存语义的托管线程（Workers ≠ Threads）；blocking-over-async。
+- 不可验证 IL / 超出支持模式的裸指针。
+- 桌面 .NET 全量兼容；未映射且 IL 不可编译的 API 响亮失败（编译期诊断）。
+- **入口限定是对导出面的限定，不是内部语言子集限定**：可达内部代码可自由使用实例、struct、泛型、异常、async。
+- 成员级反射、`dynamic`、表达式树编译**不是一律排除**：经绑定机制部分支持，硬拒绝项见 §8.3。
+
+### 2.1 支持边界定义
+
+**支持边界 = IL 可编译覆盖 ∪ 绑定覆盖。** NetWasm 的边界主要由编译器 IL/运行时覆盖决定，其结构性拒绝项（成员反射、dynamic、表达式树编译）在 JS 目标下不成立——JS 本身是动态、反射、可运行时构造函数的语言。Jazor 的映射绑定机制把这些 API 表面绑定到 JS 实现，在不改动编译器内核的前提下放宽边界。详见 §8。
+
+## 3. 核心设计决策（ADR）
+
+**D1 类即模块。** 入口 = 静态类 + `[ECMAScriptModule(path)]`。理由：组合单元是"模块"而非"应用"；模块身份、路径、导出面、私有状态、初始化在一个类内**局部可判定**。C# 可见性与 ESM 封装语义同构，在元数据层免费获得。
+
+**D2 拒绝 `[JSExport]`/`[JSImport]` 作为契约。** 标准特性是方法级散点互操作标记，表达不了模块身份/路径/私有状态/初始化/模块间组合五件事；采用它们等于放弃 D1。Jazor 特性是经过考量的模块声明，不是互操作标记的替代品。
+
+**D3 外来特性惰性化（全称规则）。** 词汇表之外的特性是惰性元数据，无编译语义，**不做任何处理**。后果由两个既有机制兜底：`[JSExport]` 生成物从根不可达→永不进产物；`[JSImport]` 生成体引用未映射的浏览器运行时 API→统一 unmapped-API 诊断（极端情况下字面编译 desktop 的 PNSE 体，运行时行为与 CoreCLR 一致）。维护性质：**失败必须响亮**（§10.5）。此规则覆盖 NetWasm 扩展、NodeApi 同名特性等一切外来词汇，无需识别/否认清单。
+
+**D4 输出标准 = ES2022 ESM。** BigInt（i64 语义）、top-level await（异步初始化绑定）、Error.cause（InnerException）、class fields/static blocks（内部类型）、`at()`（`^1` Index）、`Object.hasOwn`、RegExp `/d`（Group 索引）。特性用途详见 §5.5。
+
+**D5 编组契约自主，correctness-first。** 不继承标准契约的历史妥协（如 `long` 默认 number 的精度损失）。默认值选语义正确，见 §4.3。
+
+**D6 绑定机制是边界扩展点（Fable 路线强化）。** 纯托管库从 IL 编译；实现侧在 JS 的 API 由 Jazor 拥有的绑定覆盖，逐 API 二选一。绑定与 IL 编译同等受差分约束（§8.5）。
+
+**D7 封闭世界 + 泛型单态化。** 根 = 各模块导出面；边 = 跨模块引用；按实例化单态化并缓存。引用类型共享泛型（`__Canon` 式）为后期优化。
+
+**D8 元数据层：推荐 S.R.M + 自建轻量类型系统。** BCL 自带零依赖、近零分配、编译器自身 AOT/自举干净（NetWasm 路线）、语义完全自主利于 Lean 4。代价：IL 方法体需自写 reader（S.R.M 不解码 IL）、签名需实现 `ISignatureTypeProvider<T>`。备选：Cecil 起步（`Body.Instructions` 现成），metadata 层接口隔离后替换，翻译层不动。终选见 O2。
+
+**D9 产物形态 = `.js` + 伴随 `.d.ts`，非 TS。** 理由：
+- TS 不是运行时目标，是"JS + 可擦除类型 + 一道编译工序"；`.ts` 主产物强制每个消费者上 tsc/bundler，破坏 Jazor"直接 import、无运行时、无构建"卖点。
+- CIL 类型 ≠ TS 类型（i32/f64 都→`number`，无值类型语义），内联类型是有损投影，tsc 查不出 CIL 语义；正确性靠差分 + Lean 4，不靠 tsc。
+- 类型投影问题只在边界存在，而边界已有编组契约（§4.3）；`.d.ts` = 渲染编组表，近乎免费。
+- 直接发射 JS 完全确定性；经 tsc 把 TS 工具链拉进关键路径，重跑一致要连 tsc 一起钉，扩大可信基。
+- 形式化对象即 JS 语义，产物 = 证明对象；TS 多一层擦除依赖。
+- 内部 IR 保持强类型，类型用于 codegen 正确性，不发射进产物，只在边界渲染为声明。可选 `--emit-ts` escape hatch 供内联进 TS 源码树的场景，非默认、不进核心管线。
+
+## 4. 契约规范
+
+### 4.1 特性表（Jazor 词汇表，全集）
+
+| 特性 | 目标 | 语义 |
+| --- | --- | --- |
+| `[ECMAScriptModule("path.js")]` | 静态类 | 声明一个模块：输出路径、导出面、私有状态、初始化 |
+| 导入声明特性（对齐 Jazor 现有约定，O1） | extern static 方法 | 声明对既有 JS 模块函数的导入 |
+
+匹配规则：按**特性类型全名**字符串匹配（`ECMAScript.ECMAScriptModuleAttribute`）；ctor 参数从 blob 解码；特性程序集不加载、不执行。词汇表外特性一律惰性（D3）。
+
+### 4.2 可见性 → ESM 映射
+
+| CIL/元数据 | ESM 产物 |
+| --- | --- |
+| static class（abstract+sealed）+ 特性 | 一个 `.mjs`/`.js`，路径取自特性 |
+| public static 方法 | `export function` |
+| private/internal static 方法 | 模块私有函数（可达才编译） |
+| public static 可写字段 | `export let` + 导出 setter（供跨模块写，§7.2） |
+| public static readonly 字段 | `export let`（仅 cctor 内写） |
+| private static 字段 | 模块级 `let` |
+| const/literal 字段 | `export const`，调用点内联 |
+| public static 属性 | 导出 getter/setter 函数（M4+；MVP 方法优先） |
+| `.cctor` | 模块顶层初始化语句（ESM 单次求值） |
+| 对另一模块类的调用 | `import { … } from "./that.js"` |
+| partial static class 跨多文件 | 一个 TypeDef → 一个模块 |
+| default export | 可选约定，O7 |
+
+### 4.3 编组表（边界默认值，correctness-first）
+
+| C# 类型 | 内部表示 | 边界形态 |
+| --- | --- | --- |
+| bool | boolean | boolean |
+| byte/sbyte/short/ushort/int/uint | number（i32 语义） | number |
+| **long/ulong** | **BigInt** | **BigInt**（默认，不继承标准 number 妥协） |
+| float | number + `Math.fround` | number |
+| double | number | number |
+| char | number（UTF-16 code unit） | string(1)（提案，O3） |
+| string | JS string（UTF-16、不可变，天然对齐） | string |
+| Task/Task\<T\> | Promise | Promise |
+| delegate | function/绑定闭包 | function |
+| 基元数组 | TypedArray | TypedArray |
+| 引用数组 | JS array + 协变/边界检查 | array |
+| struct | 标量化或带 clone 的对象 | plain object（提案，O3） |
+| void | — | undefined |
+| 其余（DateTime 等） | 绑定决定 | 绑定决定 |
+
+**分层原则**：内部运算一律保 ECMA-335 语义（i64 全 BigInt）；编组转换只发生在边界 wrapper 内。
+
+### 4.4 `.d.ts` 生成规则
+
+- 每个 `.js` 模块伴随同名 `.d.ts`。
+- **只渲染 C# 公开面**（`ECMAScriptModule` 类的 public static 方法/字段/属性），按 §4.3 编组表投影。
+- **不暴露降级产物**：`__set_*` 等模块间内部机制不进声明。
+- public static 字段 → `export let`（live binding，外部只读；TS/ESM 语义天然对齐，跨模块写是编译器内部机制）。
+- 按构造与 JS 导出面一致；§10.6 廉价断言防漂移。
+
+```ts
+// features/greetings.d.ts
+export function Create(name: string): string;
+export function Add(a: bigint, b: bigint): bigint;        // long → BigInt
+export function LoadAsync(url: string): Promise<string>;  // Task → Promise
+export let Counter: number;                               // live binding，外部只读
+```
+
+## 5. 编译器架构
+
+### 5.1 管线
+
+```
+dotnet build（Roslyn，不变）
+   │  实现程序集 + 依赖闭包（project.assets.json；读实现 DLL 而非 ref DLL）
+   ▼
+[1] 元数据层：表/签名/blob 解码、type forwarders
+   ▼
+[2] 根扫描：ECMAScriptModule 静态类 → 模块记录（路径、导出面）
+   ▼
+[3] 可达性闭包 + 泛型单态化；跨模块引用 → 模块图边
+   ▼
+[4] IL 解码 → 类型化栈 IR → SSA/局部变量（每方法）
+   ▼
+[5] 降级 pass：值类型拷贝 / cctor / 异常区域 / 跨模块 setter / async 状态机
+   ▼
+[6] 发射前分析：TLA×循环检测（§7.7）
+   ▼
+[7] JS AST → ES2022 ESM 发射（确定性排序）+ runtime.mjs + 共享 chunk
+   ▼
+[8] .d.ts 渲染（编组表 → 公开面声明）
+   ▼
+[9] 验证钩子：三方差分 / 图同构 / 响亮失败 / .d.ts 一致性
+```
+
+### 5.2 元数据层
+
+S.R.M 路线组件清单（对照 NetWasm `Compiler.Metadata` 分层）：签名解码（`ISignatureTypeProvider`）、attribute blob 解码（`ICustomAttributeTypeProvider`）、type forwarder 解析、**自写 IL reader**（S.R.M 不解码方法体）。IL reader 是全编译器最易验证的组件：逐条对照 ILSpy/ildasm（§10.2）。
+
+### 5.3 IR 设计
+
+- **类型化栈 IR**：每条 IL 指令带栈类型（ECMA-335 III.1.5：int32/int64/native int/float64/&/O），先做栈类型推导与合并点校验。
+- **栈→SSA**：虚拟栈在基本块内摊平为局部变量；合并点用 phi/块参数。此层是 AI 辅助生成样板 + 差分验证兜底的主要工作面。
+- 控制流：显式 CFG；`switch` 降级、`leave` 链接、异常区域结构化（参考 NetWasm `CilSwitchLowerer`/`CilLeaveChainer`/`CilTryReentryLowerer` 的 pass 划分）。
+
+### 5.4 可达性与单态化
+
+根 = 各模块导出面。遍历 call/newobj/ldftn/泛型实例化；按 (method, type-args) 缓存单态化结果。未映射且 IL 不可编译的 API 在可达边上立即诊断（含程序集、类型、方法全名）。
+
+### 5.5 模块图与发射
+
+- 一个程序集可含多个模块；路径由特性显式给定，跨模块 import 路径由两路径相对计算。
+- 共享可达代码 → 共享 chunk；运行时 shim 独立 `runtime.mjs`。
+- 发射确定性：稳定排序、无时间戳、无随机名；CI 校验重跑逐字节一致。
+- 内部实例类型可用 class fields / `#private` / static blocks（M4+）；内部类 cctor → `static {}`。
+
+**ES2022 特性用途**
+
+| 特性 | 用途 |
+| --- | --- |
+| Top-level await | 异步初始化绑定模块，模块求值自身可 await；无需 NetWasm 式 `open()` 显式入口。**约束见 §7.7** |
+| Error cause | `Exception.InnerException` → `Error.cause`，标准链式追溯 |
+| Class fields / `#private` / static blocks | 内部实例类型干净发射；硬私有可选 |
+| `Array/String.at()` | C# `^1`（Index from end）→ `.at(-1)` |
+| `Object.hasOwn` | runtime shim 自有属性判断 |
+| RegExp `/d` | Regex 绑定中 `Group.Index/Length` 逐捕获组索引保真 |
+
+**运行基线**：由实际发射的最晚特性决定；若发射 static blocks，下限 Chrome 94 / Firefox 93 / Safari 16.4。测试基线取维护期 LTS **Node 22+**（ES2022 本身 Node 16.11 即可运行）。2026 年这些下限远落后于主流环境，不构成实际约束。
+
+## 6. 语义规范（必须做对的清单）
+
+### 6.1 数值
+
+| 项 | 规则 |
+| --- | --- |
+| i32 add/sub/mul | `|0` / `Math.imul`；`*.ovf` 显式溢出检查 |
+| i32 div/rem | 向零截断；**INT_MIN/-1 特判**（CIL 抛 ArithmeticException，JS 会回绕）；rem 符号与 JS `%` 一致 |
+| i32 shift | JS 天然 &31，与 CIL 一致 |
+| i64 | 全 BigInt；div 向零截断（BigInt 天然一致）+ MIN/-1 特判；**shift 显式 &63n**（BigInt 不掩码） |
+| f32 | 每个运算点与 `conv.r4` 后 `Math.fround` |
+| conv.* | 截断/符号扩展/ovf 变体逐条对照 ECMA-335 |
+| unsigned | `>>>0` 语义点显式处理 |
+
+### 6.2 值类型拷贝
+
+CIL 中 `ldloc`/`ldarg`/传参对 value type 是**副本**。规则：值类型加载点发射显式 clone；单字段 struct 标量化摊平；`ldloca`/`ldarga`（托管指针）MVP 限定场景，其余诊断。这是差分测试最易大面积红的一条，优先建 fuzz 用例。
+
+### 6.3 静态字段与 cctor 时序
+
+ESM 单次求值 ≈ `beforefieldinit` 宽松语义，MVP 采用 eager 顶层初始化。**精确 cctor 语义**（首次访问前才跑）需每访问点 lazy guard——登记为已知偏差（§6.8），是否补齐见 O5。cctor 默认同步发射；TLA 仅用于无环异步初始化绑定链（§7.7）。
+
+### 6.4 调用与委托
+
+`callvirt` 发射 null 检查（NullReferenceException 等价物）；静态/密封目标可免虚派发。`ldftn`+delegate ctor：静态目标→函数引用，实例目标→绑定闭包；多播委托后期。
+
+### 6.5 异常
+
+IL 异常区域→结构化 try/catch/finally；**filter 子句**无 JS 对应物：catch 内前置谓词，不匹配则 rethrow；嵌套/重叠区域需结构化恢复 pass。**InnerException → `Error.cause`**（ES2022 标准映射）；stack 保真注记保留。异常对象类型映射由绑定定义。
+
+### 6.6 async（两阶段）
+
+- **阶段一（正确性）**：字面编译 Roslyn 状态机 + 用 Promise 实现 `AsyncTaskMethodBuilder` 运行时；边界自然表现为原生 Promise。
+- **阶段二（优化）**：模式识别状态机，还原原生 `async/await`。
+- .NET 11 runtime-async IL（无状态机）为后期项（O8）。
+
+### 6.7 字符串与数组
+
+string 直接用 JS string（UTF-16 索引/长度天然对齐）。**注意 Roslyn 实际降级形态**：简单插值可能发射 `String.Concat`，也可能发射 `DefaultInterpolatedStringHandler`——两者均须覆盖，这正是 CIL 入口"彻底"的体现。数组：边界检查、引用数组协变检查（ArrayTypeMismatchException）；`^1` Index → `.at(-1)`。
+
+### 6.8 偏差/约束登记表
+
+| 项 | 状态 | 处置 |
+| --- | --- | --- |
+| 精确 cctor 时序 | MVP eager | 登记；O5 |
+| filter 子句 rethrow 形态 | 语义等价、栈轨迹不同 | 登记 |
+| blocking-over-async | JS 无法阻塞 | 诊断或登记 |
+| **TLA × 循环模块初始化** | 禁止 | 发射前分析，循环含 TLA → 诊断（§7.7） |
+| 反射非常量成员查找 | 按绑定契约 miss/诊断 | 登记于对应绑定行 |
+| Regex 等绑定语义差异 | 逐 API 注记 | 登记于对应绑定行 |
+
+## 7. 模块代数
+
+1. **跨模块引用 = import**：A 调 `B.Foo()` → `import { Foo } from "./b.js"`。C# 引用图 ≅ ESM 依赖图（可验证性质，§10.4）。
+2. **live binding 读 / setter 降级写**：ESM import 绑定 live 但只读。跨模块 `ldsfld` 免费（live 读）；跨模块 `stsfld` 降级为对目标模块导出 setter 的调用。setter 不进 `.d.ts`（§4.4）。
+3. **属性**：getter/setter → 导出函数（命名约定 O6）；MVP 方法优先。
+4. **partial 类**：多文件共同作者一个模块，TypeDef 天然合并。
+5. **导入声明（环境模块）**：extern static + 导入特性；可选完成形态——只含 extern static 方法的静态类声明一个既有 JS 模块（`declare module` 式），使导入侧也闭合于"类即模块"。**具体语法对齐 Jazor 现有约定（O1），本文档不另发明。**
+6. **default export**：一模块一个，类上指定方法（O7）。
+7. **TLA × 循环初始化约束（硬规则）**：C# 允许跨模块循环类型引用（A↔B）。同步 cctor 下 ESM 靠函数提升/live binding 处理循环；**带 TLA 的模块参与循环依赖会死锁**。规则：cctor 默认同步；TLA 仅用于无环异步初始化链；发射前做模块初始化顺序分析，检测到"TLA 模块 ∈ 循环"→ 编译期诊断，不静默产出死锁产物。进 §10.7 验证。
+
+## 8. 支持边界与绑定治理
+
+### 8.1 原则
+
+**支持边界 = IL 可编译覆盖 ∪ 绑定覆盖。** 绑定机制是边界扩展点：把 API 表面绑定到 JS 实现，无需编译器内核改动即可放宽边界。**更宽松 ≠ 更不严格**：每个绑定是一行契约 + 一组差分用例 + 显式保真注记。宽松是逐 API 用差分测试挣来的，不是断言出来的。绑定若"宽松但语义错"，比拒绝更糟。
+
+### 8.2 可放宽项（相对 NetWasm 结构性拒绝）
+
+| 项 | NetWasm | Jazor 经由绑定 | 保真线 |
+| --- | --- | --- | --- |
+| 成员级反射 | 拒绝 | `Type/MethodInfo/PropertyInfo` 绑定到**编译期生成的描述符表**（可达类型集） | 常量成员名可折叠；非常量查找按绑定契约 miss/诊断 |
+| `Activator.CreateInstance` | 拒绝 | 可达类型工厂表 | 仅可达类型；未知类型诊断 |
+| 表达式树 `Compile()` | 部分/路线图中 | 绑定到 JS 闭包构造函数 | 支持的表达式节点集显式登记 |
+| `dynamic` | 拒绝 | 降级为 JS 属性动态派发 | 限 JS/生成对象；CallSite binder 全保真不在范围 |
+| Regex / BigInteger / LINQ 等 | 编译托管实现 | 绑定到 RegExp(/d)/BigInt/生成器 | 逐 API 保真注记（如 Regex 回溯差异） |
+| 依赖原生代码的包 | 链接原生归档 | 对其 API 表面提供 JS 绑定（如 Skia→Canvas） | 逐 API 工作，非自动 |
+
+### 8.3 仍然硬拒绝
+
+- 运行时加载程序集 / `Reflection.Emit`（运行时无 IL）。
+- 超出可达描述符集的任意反射（私有成员全保真、运行时发现未知类型）。
+- 共享内存语义的托管线程（Workers ≠ Threads）；blocking-over-async。
+- 不可验证 IL / 超出支持模式的裸指针。
+
+绑定放宽的是 **API 表面**，不是 IL 本身的语义边界。
+
+### 8.4 映射表 schema（活表）
+
+```
+API 全名 | 策略(IL编译 / JS绑定) | 保真注记 | 差分用例集 | 状态(supported/bound/refused)
+```
+
+边界文档是一张活表（对照 NetWasm Supported-APIs 页，但经绑定更宽）。未列入表且 IL 不可编译 → 统一 unmapped-API 诊断。与 D3 一致：外来特性仍惰性，绑定以 **API 全名**为键，不认外来特性。
+
+### 8.5 绑定保真治理
+
+每个绑定行必须挂差分用例（§10.8）；反射描述符集、表达式节点集、dynamic 派发各建一致性用例。保真注记显式登记偏差（§6.8）。绑定与 IL 编译同等受 §10 差分约束。
+
+## 9. SDK 集成
+
+- MSBuild task 挂 `Build` 之后；输入 = 输出 DLL + 依赖闭包；输出按特性路径落盘（相对输出根），`.js` 与 `.d.ts` 同名伴随。
+- csproj/特性/CLI 体验与现有 Jazor 一致；后端切换对使用者透明。
+- 增量：输入哈希→跳过；确定性发射保证缓存安全。
+- 诊断（均含全名的编译期错误）：未映射 API、不支持的 IL 构造、外来互操作可达（经统一机制）、TLA-in-cycle。
+
+## 10. 验证体系
+
+1. **三方差分**：同一 C# 语料 → CoreCLR 参考输出 vs Jazor-Roslyn vs Jazor-CIL（Node 执行 ESM），逐条比对返回值/stdout。两个后端互为 oracle；现有 Jazor 测试集为起点语料。
+2. **IL reader 对照**：逐 opcode 对照 ILSpy/ildasm，覆盖语料库全部方法体。
+3. **模糊测试**：静态入口子集内的生成器，重点覆盖 §6.1 数值边角、§6.2 struct 拷贝、异常区域。
+4. **模块图同构**：生成模块 import 图 ≅ C# 跨模块引用图，独立断言。
+5. **响亮失败**：输入含 `[JSImport]` 库方法的用例，断言产出为编译期诊断或忠实 PNSE，**不存在错误的成功**。
+6. **`.d.ts` 一致性**：声明名称/元数与 JS 实际导出面一致（廉价断言，防漂移）。
+7. **TLA×循环**：循环 + 异步初始化输入，断言产出编译期诊断而非死锁产物。
+8. **绑定差分**：每个映射行挂差分用例；反射/表达式/dynamic 各建一致性用例。
+9. **可复现**：钉住 SDK 版本；重跑逐字节一致进 CI。
+
+```
+tests/
+  corpus/          # Jazor 现有测试集
+  differential/    # 三方管线
+  fuzz/            # 子集生成器
+  conformance/
+    il-reader/  module-graph/  loud-failure/  dts-consistency/  tla-cycle/
+  bindings/        # 逐 API 差分
+```
+
+## 11. Lean 4 形式化路线（与 Disguiser 共享）
+
+| 阶段 | 对象 |
+| --- | --- |
+| L0 | ECMA-335 子集栈机 small-step 语义（**Disguiser 共用**） |
+| L1 | 每 opcode 翻译引理；数值语义先行（i32/i64/f32 与 JS 语义对齐定理） |
+| L2 | 编组契约往返正确性（边界小、可完整形式化）；`.d.ts` 渲染为纯契约投影，按构造一致 |
+| L3 | 模块代数：import 图同构、setter 降级保持观测等价 |
+
+D3 全称规则在规范中即一句话，零额外证明义务。
+
+## 12. 里程碑与验收
+
+| 里程碑 | 内容 | 验收标准 |
+| --- | --- | --- |
+| M0 | 元数据层 + IL reader + 根扫描 | reader 对照 ILSpy 全语料绿；根扫描命中全部模块类 |
+| M1 | 纵切片一：单类 `Create(string)` 从 DLL→.js+.d.ts | Node 输出与 CoreCLR 差分绿；确定性重跑一致；.d.ts 一致性绿 |
+| M2 | 纵切片二：两个互相引用的模块类 | import 图生成、live 读、stsfld setter 降级三件事差分绿；图同构断言绿 |
+| M3 | 数值全量（i64/f32/conv/div/shift/ovf） | 数值 fuzz 10⁶ 例三方差分绿 |
+| M4 | struct 拷贝 + 内部实例/类 + 属性导出 | struct fuzz 绿；ES2022 class fields/static blocks 发射 |
+| M5 | 异常区域 + filter + Error.cause | 异常 fuzz 绿；偏差登记完整 |
+| M6 | async 阶段一 + 委托 + 泛型单态化 | Promise 边界差分绿；TLA×循环分析+诊断测试绿 |
+| M7 | 绑定扩展（String/集合/LINQ 子集）+ `import()` 分割 + 优化 | 逐 API 绑定差分绿；分割产物按需加载验证 |
+| M7+ | 反射/表达式/dynamic 绑定 | 逐 API 差分绿才进活表 |
+
+M1+M2 构成后端最小完备核：纵向管线 + 模块代数。
+
+## 13. 风险与开放问题
+
+**风险**
+
+| 风险 | 缓解 |
+| --- | --- |
+| 映射长尾成本 | 按可达频次排序覆盖；未映射响亮失败 |
+| BigInt 热路径性能 | 阶段二优化：i64 逃逸分析降级双 word |
+| struct 拷贝分配压力 | 标量化 + 后期逃逸分析 |
+| CoreLib 版本漂移 | 钉住 TFM 基线；漂移进差分 |
+| 精确 cctor 时序 | 偏差登记 + O5 决策 |
+| TLA×循环死锁 | 发射前分析 + 诊断 |
+| 绑定保真漂移 | 治理：宽松逐 API 用差分挣 |
+
+**开放项**
+
+- **O1** Jazor 导入侧现有特性语法（从 Jazor 源码补全 §7.5，不另发明）
+- **O2** 元数据层终选（推荐 S.R.M；Cecil 为 MVP 备选，接口隔离）
+- **O3** char/struct/数组边界默认值确认
+- **O4** 项目代号/包名
+- **O5** 精确 cctor 时序进 M3 还是长期登记
+- **O6** 属性导出命名约定
+- **O7** default export 约定
+- **O8** 目标 TFM 基线（net10.0）与 runtime-async IL 支持时点
+- **O9** 反射可达类型枚举策略（常量折叠 vs 注册提示）
+- **O10** dynamic 支持范围界定
+
+## 14. 参考
+
+- ECMA-335（CLI 标准，语义唯一权威）
+- [JSIL](https://github.com/sq/JSIL)、IL2JS、Netjs（历史 CIL→JS/TS）
+- [NetWasm](https://github.com/zion-sati/netwasm)（架构分层参考；自研 S.R.M 风格元数据层，非 Cecil）
+- Fable（绑定生态策略、file-as-module 对照）
+- dotnet/runtime `System.Runtime.InteropServices.JavaScript` 源码（外来特性语义分析依据，D3）
+- TypeScript declaration emit 约定（`.d.ts` 生成参考）
+
+---
+
+## 附录 A：端到端示例（纵切片一）
 
 ```csharp
-#nullable enable
-public sealed class Node
-{
-    public int Value;
-    public Node? Next;
-}
-
-public static class CycleCase
-{
-    public static int Run()
-    {
-        Node root = new() { Value = 21 };
-        root.Next = root;
-        Node alias = root;
-
-        return ReferenceEquals(alias, root) ? root.Value + alias.Value : 0;
-    }
+using ECMAScript;
+[ECMAScriptModule("features/greetings.js")]
+public static class Greetings {
+    public static string Create(string name) => $"Hello, {name}";
 }
 ```
 
-返回值计算完毕且没有后续读取时，`root` 和 `alias` 都不再是根。节点只剩内部自环，允许整批释放。每次调用必须返回 `42`，原生原型还需验证重复调用后未释放的节点数有界。
+IL（示意；实际可能为 `String.Concat` 或插值 handler，两者均须覆盖）：
 
-[逃逸变体](plan/checks/GraphCases/CycleCases.cs)把 `alias` 存入静态字段 `saved`，同时返回读取它的委托。方法退出时仍有两条路径。清空 `saved` 只去掉一条，委托仍须读到修改后的 `42`。只有最后一条路径消失并满足组外无入边条件，才可删除相关对象。
+```il
+ldstr "Hello, "
+ldarg.0
+call string System.String::Concat(string, string)
+ret
+```
 
-### 2.3 全集分层策略与当前实验边界
+产物 `features/greetings.js`：
 
-面向 C# 15 全集采用分层确定性回收，各层变换均受 G0 证明与 G1 无托管 GC 约束：第一层在编译期静态证明候选批次无根且无外部强入边，绑定栈槽、固定分配窗口槽或成批释放存储区，运行时不产生追踪开销；第二层面向静态无法给出固定窗口上界的长期动态容器、递归图、开放多态和挂起状态机，由编译器生成确定性引用管理、局部环解除或存储契约兜底，不在运行时引入托管追踪垃圾回收器。
+```js
+import { String_Concat2 } from "../runtime.mjs";
+export function Create(name) {
+  return String_Concat2("Hello, ", name);
+}
+```
 
-当前原型聚焦第一层静态证明并逐步消减前端未建模语法。已覆盖单线程正常出口、无引用值域与标量表达式、自定义构造器与实例方法、属性访问、显式抛出与重新抛出、单块过滤器、`finally` 入口、空接收者访问及已知异常类型的强制引用转换。静态无法证明固定窗口的路径输出阻止释放的根与边。数组、可变集合、含引用结构体、`ref` 内部指针、虚分派、终结器、弱引用、并发与异步调度按路线依次纳入。第一层实验产物只执行编译期已确定的释放动作，其他策略先作对照，再按证明接入第二层。
+伴随 `features/greetings.d.ts`：
 
-### 2.4 如何从源码推导对象图
+```ts
+export function Create(name: string): string;
+```
 
-采用**按控制流传播、区分字段和调用上下文的指向分析**。在每个程序点记录存储位置可能指向哪些对象。只有写入目标确定且对应的抽象位置在每个具体状态中至多代表一个位置时，才能直接替换旧边。其余写入合并新旧边。
+## 附录 B：跨模块写降级（纵切片二）
 
-对不同返回边分别求候选。对循环分配区分最近一次实例与较早实例的集合。[计划 03](plan/03-points-to.md)记录了这两项优化的对照实验。原型只报告候选，尚未证明能在所有退出路径上找到并释放相应的动态实例。
+```csharp
+[ECMAScriptModule("a.js")] public static class A {
+    public static void Bump() => B.Counter++;
+}
+[ECMAScriptModule("b.js")] public static class B {
+    public static int Counter;
+}
+```
 
-跨方法还要保留**实参之间的相等关系**。例如 `chosen` 可能指向两个对象，把它连续传给 `WriteInputs(chosen, chosen)` 时，方法内两次写入却必定落在同一字段。若中间无人读取且两次都成功，第一次写入的临时引用在出口已消失。用[有序调用摘要](plan/04-call-summaries.md)记录读写，在调用点检查这个条件，可以消除虚假的保留路径，同时保留其他对象的旧边。
+```js
+// b.js
+export let Counter = 0;
+export function __set_Counter(v) { Counter = v | 0; }
+// a.js
+import { Counter, __set_Counter } from "./b.js";
+export function Bump() { __set_Counter((Counter + 1) | 0); }
+```
 
-### 2.5 如何确定清理期间的根
+```ts
+// b.d.ts —— __set_Counter 不进声明
+export let Counter: number;
+// a.d.ts
+export function Bump(): void;
+```
 
-按退出原因区分同一段清理代码的执行。先保存返回表达式的值或正在传播的异常，再反向计算还有哪些位置会被读取。对 `item = Create()`，只有调用正常结束才覆盖旧值。如果调用抛出异常，外层 `finally` 仍可能读取原来的 `item`。[计划 05](plan/05-cleanup.md)给出一个反例，两个最终出口的图都正确，清理入口却可能提前丢掉活对象。因此验收还要检查中间快照。
+---
 
-[计划 06](plan/06-exception-search.md)将异常处理分成搜索和展开两个阶段。外层过滤器可以在内层清理之前读取静态字段。过滤器拒绝或抛出异常后，已完成的写入仍可能被下一个过滤器或处理程序读取。
-
-[计划 09](plan/09-rethrow.md)区分传播中的异常、每个 `catch` 保存的原异常和可改写的异常变量。即使变量已改写，后续的 `throw;` 仍可能读取原异常。实验表明，漏记这次读取会在清理入口误选活对象，最终出口却仍然正确。验收必须核对中间根、对象身份与动态类型，并分别检查空值与非空值路径。
-
-[计划 10](plan/10-implicit-exceptions.md)把接收者保存、右侧求值和字段写回分开处理。暂停中的调用者还要保留未写回的接收者、已求值的实参、待返回值及后续可能读取的局部和异常。漏掉暂停帧时，实验中的自环和中间帧对象会在最内层清理时同时被误选。
-
-[计划 11](plan/11-resume.md)沿调用、返回、异常和循环回边反向传播读取需求。对同一次抛出，按过滤器最终选中的处理程序区分根集合。`PendingStore` 的清理入口从 6 条根引用减至 3 条，仍保留写回所需的接收者。过滤器内部调用辅助方法时，暂停帧仍采用保守规则。
-
-### 2.6 怎样验证循环空间有界
-
-把抽象候选映射到尚未释放的具体分配标识，逐批核对根、入边和后续读取。每轮只分配一个独立自环、最多读取到上一轮时，分别跟踪最近两次分配即可识别更早的候选。若另有一个初始化对象保留到出口，每次分配后、清理前最多有 4 个对象。这个上界要求每轮都执行已证明的清理。[计划 12](plan/12-sparse-loops.md) 进一步验证了跳过分配（`SparseWindow`）、提前返回（`EarlyWindow`）与分配后抛错（`FaultWindow`）：窗口槽仅在实际分配提交时推进，异常中止只淘汰已过期实例与未提交的新对象（峰值 5 个对象），循环内 `catch` 长期保留旧值时（`RecoverWindow`）则保守拒绝固定槽调度。
-
-将新对象接到静态根保留的链上时，全部历史实例仍可达。两种循环的抽象图都能稳定在有限个节点上，具体峰值却不同。现有证据限于[固定窗口证明、合成记录](plan/11-resume.md)与[稀疏及异常循环证明](plan/12-sparse-loops.md)，还需验证原生地址、首轮逃逸、可变集合与分配器开销。
-
-## 3. C# 与 .NET 生态策略
-
-沿用 SDK、MSBuild、NuGet 与 Roslyn 解析项目、还原依赖、运行生成器、绑定符号和分析控制流。编译器及验证工具可以运行于 .NET。G1 审计覆盖生成程序及其全部运行依赖。
-
-优先评估可重编译的 C# 算法库、源码生成的实现和有明确存储契约的 API。分别记录编译资产、运行资产、传递依赖和本机调用。仅能装载的程序集、依赖反射或依赖 GC 的实现应单列。具体评估方法见[计划 01](plan/01-dotnet-ecosystem.md)。
-
-## 4. 语义边界与验收
-
-被接受的程序须保持表达式求值顺序、异常传播、引用身份、字段更新以及 `using`、`finally` 和 `Dispose` 的执行顺序。回收存储不额外调用 `Dispose`。每种变换都需注明假设、覆盖的编译阶段及反例。
-
-G0 分别检查图定理、C# 到图的映射和释放代码的行为。G1 分别审计运行依赖、释放记录和长期滞留。G2 按原样通过、需契约、需改写、明确拒绝和未验证分项报告。[计划 02](plan/02-validation.md)记录已运行的实验和未验证项。
-
-## 5. 路线
-
-1. 用 Lean 4 检查可达性、整批删除、抽象图推论及分层确定性回收不变量。
-2. 以 .NET 对照样例验证别名、静态逃逸、实例构造、异常清理、稀疏循环和集合增删。
-3. 用 Roslyn 逐步打通 C# 15 全量语法与语义，输出静态释放位置、固定槽调度或转入确定性运行时管理的边界。
-4. 生成无托管 GC 的原生代码，从静态释放层扩展到完整 C# 15 确定性运行时层，验证分配、释放、行为和依赖闭包。
-5. CPU 路径通过正确性验收并出现可测瓶颈后，再评估并行和 GPU。
+*0.3 整合收敛。两条硬规则进 CI 断言：TLA×循环诊断、绑定逐 API 差分挣宽松。O1–O10 关闭后升 0.4。建议存放于 Jazor 仓库 `docs/cil-backend.md`。*
