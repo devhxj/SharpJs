@@ -302,6 +302,7 @@ public static class RuntimeHelpers
             export function __dsg_isInst(obj, typeName) {
               if (obj === null || obj === undefined) return null;
               if (typeof obj === "string") return (typeName === "System.String" || typeName === "System.Object") ? obj : null;
+              if (typeof obj.$status === "string" && typeName.startsWith("System.Threading.Tasks.Task")) return obj;
               if (obj.$types && obj.$types.includes(typeName)) return obj;
               if (obj.$type === typeName) return obj;
               return null;
@@ -501,11 +502,12 @@ public static class RuntimeHelpers
             """,
         ["__dsg_getAwaiter"] = """
             export function __dsg_getAwaiter(task) {
-              if (task === null || task === undefined) __dsg_throw("System.NullReferenceException", "Object reference not set to an instance of an object.");
-              if (task.$isYield) return task;
-              if (typeof task.$status === "string") return { $task: task };
+              const t = task && task.get ? task.get() : task;
+              if (t === null || t === undefined) __dsg_throw("System.NullReferenceException", "Object reference not set to an instance of an object.");
+              if (t.$isYield) return t;
+              if (typeof t.$status === "string") return { $task: t };
               const wrapper = __dsg_taskNew();
-              Promise.resolve(task).then(
+              Promise.resolve(t).then(
                 v => __dsg_taskResolve(wrapper, v),
                 e => __dsg_taskReject(wrapper, e)
               );
@@ -598,6 +600,243 @@ public static class RuntimeHelpers
             }
 
             """,
+        ["__dsg_taskWhenAll"] = """
+            export function __dsg_taskWhenAll(tasks) {
+              __dsg_nullCheck(tasks);
+              const t = __dsg_taskNew();
+              Promise.all(tasks).then(
+                results => __dsg_taskResolve(t, results),
+                err => __dsg_taskReject(t, err)
+              );
+              return t;
+            }
+
+            """,
+        ["__dsg_decStr"] = """
+            export function __dsg_decStr(d) {
+              const x = d && d.get ? d.get() : d;
+              const neg = x.v < 0n;
+              const digits = (neg ? -x.v : x.v).toString();
+              if (x.s === 0) return (neg ? "-" : "") + digits;
+              if (digits.length <= x.s) return (neg ? "-" : "") + "0." + "0".repeat(x.s - digits.length) + digits;
+              const split = digits.length - x.s;
+              return (neg ? "-" : "") + digits.slice(0, split) + "." + digits.slice(split);
+            }
+
+            """,
+        ["__dsg_decMake"] = """
+            const __DSG_DEC_MAX = 79228162514264337593543950335n;
+            const __DSG_DEC_PROTO = { toString() { return __dsg_decStr(this); } };
+            function __dsg_decRoundDrop(v, drop) {
+              if (drop <= 0) return v;
+              const neg = v < 0n;
+              const abs = neg ? -v : v;
+              const div = 10n ** BigInt(drop);
+              let q = abs / div;
+              const r = abs % div;
+              const half = div / 2n;
+              if (r > half || (r === half && (q & 1n) === 1n)) q += 1n;
+              return neg ? -q : q;
+            }
+            export function __dsg_decMake(v, s) {
+              let val = BigInt(v);
+              let scale = s | 0;
+              if (scale > 28) {
+                val = __dsg_decRoundDrop(val, scale - 28);
+                scale = 28;
+              }
+              while (scale > 0 && (val < -__DSG_DEC_MAX || val > __DSG_DEC_MAX)) {
+                val = __dsg_decRoundDrop(val, 1);
+                scale -= 1;
+              }
+              if (val < -__DSG_DEC_MAX || val > __DSG_DEC_MAX)
+                __dsg_throw("System.OverflowException", "Value was either too large or too small for a Decimal.");
+              if (val === 0n && scale < 0) scale = 0;
+              const o = Object.create(__DSG_DEC_PROTO);
+              o.$type = "System.Decimal";
+              o.v = val;
+              o.s = scale;
+              return o;
+            }
+
+            """,
+        ["__dsg_decFromParts"] = """
+            export function __dsg_decFromParts(lo, mid, hi, isNeg, scale) {
+              const mag = (BigInt(hi >>> 0) << 64n) | (BigInt(mid >>> 0) << 32n) | BigInt(lo >>> 0);
+              return __dsg_decMake(isNeg ? -mag : mag, scale & 255);
+            }
+
+            """,
+        ["__dsg_decFromInt"] = """
+            export function __dsg_decFromInt(x) {
+              return __dsg_decMake(BigInt(x), 0);
+            }
+
+            """,
+        ["__dsg_decAdd"] = """
+            export function __dsg_decAdd(a, b) {
+              const s = a.s >= b.s ? a.s : b.s;
+              const av = a.v * (10n ** BigInt(s - a.s));
+              const bv = b.v * (10n ** BigInt(s - b.s));
+              return __dsg_decMake(av + bv, s);
+            }
+
+            """,
+        ["__dsg_decSub"] = """
+            export function __dsg_decSub(a, b) {
+              const s = a.s >= b.s ? a.s : b.s;
+              const av = a.v * (10n ** BigInt(s - a.s));
+              const bv = b.v * (10n ** BigInt(s - b.s));
+              return __dsg_decMake(av - bv, s);
+            }
+
+            """,
+        ["__dsg_decMul"] = """
+            export function __dsg_decMul(a, b) {
+              return __dsg_decMake(a.v * b.v, a.s + b.s);
+            }
+
+            """,
+        ["__dsg_decDiv"] = """
+            export function __dsg_decDiv(a, b) {
+              if (b.v === 0n) __dsg_throw("System.DivideByZeroException", "Attempted to divide by zero.");
+              if (a.v === 0n) return __dsg_decMake(0n, 0);
+              const neg = (a.v < 0n) !== (b.v < 0n);
+              const absA = a.v < 0n ? -a.v : a.v;
+              const absB = b.v < 0n ? -b.v : b.v;
+              let s = 28;
+              const shift = s + b.s - a.s;
+              let q, r;
+              if (shift >= 0) {
+                const num = absA * (10n ** BigInt(shift));
+                q = num / absB;
+                r = num % absB;
+              } else {
+                const den = absB * (10n ** BigInt(-shift));
+                q = absA / den;
+                r = absA % den;
+              }
+              const r2 = r * 2n;
+              if (r2 > absB || (r2 === absB && (q & 1n) === 1n)) q += 1n;
+              while (s > 0 && q > __DSG_DEC_MAX) {
+                q = __dsg_decRoundDrop(neg ? -q : q, 1);
+                if (q < 0n) q = -q;
+                s -= 1;
+              }
+              if (q > __DSG_DEC_MAX)
+                __dsg_throw("System.OverflowException", "Value was either too large or too small for a Decimal.");
+              while (s > 0 && q % 10n === 0n) {
+                q /= 10n;
+                s -= 1;
+              }
+              return __dsg_decMake(neg ? -q : q, s);
+            }
+
+            """,
+        ["__dsg_decNeg"] = """
+            export function __dsg_decNeg(a) {
+              return __dsg_decMake(-a.v, a.s);
+            }
+
+            """,
+        ["__dsg_decCmp"] = """
+            export function __dsg_decCmp(a, b) {
+              const s = a.s >= b.s ? a.s : b.s;
+              const av = a.v * (10n ** BigInt(s - a.s));
+              const bv = b.v * (10n ** BigInt(s - b.s));
+              return av < bv ? -1 : (av > bv ? 1 : 0);
+            }
+
+            """,
+        ["__dsg_decEq"] = """
+            export function __dsg_decEq(a, b) {
+              return __dsg_decCmp(a, b) === 0;
+            }
+
+            """,
+        ["__dsg_decNe"] = """
+            export function __dsg_decNe(a, b) {
+              return __dsg_decCmp(a, b) !== 0;
+            }
+
+            """,
+        ["__dsg_decLt"] = """
+            export function __dsg_decLt(a, b) {
+              return __dsg_decCmp(a, b) < 0;
+            }
+
+            """,
+        ["__dsg_decGt"] = """
+            export function __dsg_decGt(a, b) {
+              return __dsg_decCmp(a, b) > 0;
+            }
+
+            """,
+        ["__dsg_decLe"] = """
+            export function __dsg_decLe(a, b) {
+              return __dsg_decCmp(a, b) <= 0;
+            }
+
+            """,
+        ["__dsg_decGe"] = """
+            export function __dsg_decGe(a, b) {
+              return __dsg_decCmp(a, b) >= 0;
+            }
+
+            """,
+        ["__dsg_decFromU32"] = """
+            export function __dsg_decFromU32(x) {
+              return __dsg_decMake(BigInt(x >>> 0), 0);
+            }
+
+            """,
+        ["__dsg_decFromU64"] = """
+            export function __dsg_decFromU64(x) {
+              return __dsg_decMake(BigInt.asUintN(64, x), 0);
+            }
+
+            """,
+        ["__dsg_valueTaskFromResult"] = """
+            export function __dsg_valueTaskFromResult(value) {
+              return __dsg_taskFromResult(value);
+            }
+
+            """,
+        ["__dsg_configureAwait"] = """
+            export function __dsg_configureAwait(task, _continueOnCapturedContext) {
+              return task;
+            }
+
+            """,
+        ["__dsg_valueTaskWrap"] = """
+            export function __dsg_valueTaskWrap(value) {
+              if (value && typeof value.$status === "string") return value;
+              return __dsg_taskFromResult(value);
+            }
+
+            """,
+        ["__dsg_decToI32"] = """
+            export function __dsg_decToI32(d) {
+              const t = d.v / (10n ** BigInt(d.s));
+              if (t < -2147483648n || t > 2147483647n) __dsg_throw("System.OverflowException", "Value was either too large or too small for an Int32.");
+              return Number(t) | 0;
+            }
+
+            """,
+        ["__dsg_decToI64"] = """
+            export function __dsg_decToI64(d) {
+              const t = d.v / (10n ** BigInt(d.s));
+              if (t < -9223372036854775808n || t > 9223372036854775807n) __dsg_throw("System.OverflowException", "Value was either too large or too small for an Int64.");
+              return BigInt.asIntN(64, t);
+            }
+
+            """,
+        ["__dsg_decToF64"] = """
+            export function __dsg_decToF64(d) {
+              return Number(__dsg_decStr(d));
+            }
+
+            """,
     };
 
     /// <summary>Transitive dependencies between built-in helpers.</summary>
@@ -646,6 +885,28 @@ public static class RuntimeHelpers
         ["__dsg_arrGet"] = ["__dsg_arrCheckIdx", "__dsg_clone"],
         ["__dsg_arrSet"] = ["__dsg_arrCheckIdx", "__dsg_isInst", "__dsg_throw", "__dsg_clone"],
         ["__dsg_arrElemRef"] = ["__dsg_arrCheckIdx", "__dsg_ref", "__dsg_arrSet"],
+        ["__dsg_taskWhenAll"] = ["__dsg_nullCheck", "__dsg_taskNew", "__dsg_taskResolve", "__dsg_taskReject"],
+        ["__dsg_decMake"] = ["__dsg_decStr", "__dsg_throw"],
+        ["__dsg_decFromParts"] = ["__dsg_decMake"],
+        ["__dsg_decFromInt"] = ["__dsg_decMake"],
+        ["__dsg_decAdd"] = ["__dsg_decMake"],
+        ["__dsg_decSub"] = ["__dsg_decMake"],
+        ["__dsg_decMul"] = ["__dsg_decMake"],
+        ["__dsg_decDiv"] = ["__dsg_decMake", "__dsg_throw"],
+        ["__dsg_decNeg"] = ["__dsg_decMake"],
+        ["__dsg_decEq"] = ["__dsg_decCmp"],
+        ["__dsg_decNe"] = ["__dsg_decCmp"],
+        ["__dsg_decLt"] = ["__dsg_decCmp"],
+        ["__dsg_decGt"] = ["__dsg_decCmp"],
+        ["__dsg_decLe"] = ["__dsg_decCmp"],
+        ["__dsg_decGe"] = ["__dsg_decCmp"],
+        ["__dsg_decFromU32"] = ["__dsg_decMake"],
+        ["__dsg_decFromU64"] = ["__dsg_decMake"],
+        ["__dsg_valueTaskFromResult"] = ["__dsg_taskFromResult"],
+        ["__dsg_valueTaskWrap"] = ["__dsg_taskFromResult"],
+        ["__dsg_decToI32"] = ["__dsg_throw"],
+        ["__dsg_decToI64"] = ["__dsg_throw"],
+        ["__dsg_decToF64"] = ["__dsg_decStr"],
     };
 
     public static bool IsHelper(string name) => Definitions.ContainsKey(name);

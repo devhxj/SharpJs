@@ -465,7 +465,8 @@ public static class ReachabilityAnalyzer
         private static bool IsRuntimeInterceptedType(string fullTypeName)
             => BindingTable.IsStandardExceptionType(fullTypeName) ||
                BindingTable.IsAsyncRuntimeType(fullTypeName) ||
-               BindingTable.IsDelegateRuntimeType(fullTypeName);
+               BindingTable.IsDelegateRuntimeType(fullTypeName) ||
+               BindingTable.IsDecimalRuntimeType(fullTypeName);
 
         private bool IsDelegateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle)
         {

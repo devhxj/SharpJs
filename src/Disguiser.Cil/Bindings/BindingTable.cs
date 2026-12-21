@@ -306,13 +306,23 @@ public sealed class BindingTable
         if (tick >= 0) baseName = baseName[..tick];
         return baseName is
             "System.Threading.Tasks.Task" or
+            "System.Threading.Tasks.ValueTask" or
             "System.Runtime.CompilerServices.AsyncTaskMethodBuilder" or
+            "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder" or
             "System.Runtime.CompilerServices.TaskAwaiter" or
+            "System.Runtime.CompilerServices.ValueTaskAwaiter" or
+            "System.Runtime.CompilerServices.ConfiguredTaskAwaitable" or
+            "System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter" or
+            "System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable" or
+            "System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter" or
             "System.Runtime.CompilerServices.YieldAwaitable" or
             "System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter" or
             "System.Runtime.CompilerServices.YieldAwaiter" or
             "System.Runtime.CompilerServices.IAsyncStateMachine";
     }
+
+    public static bool IsDecimalRuntimeType(string fullTypeName)
+        => fullTypeName is "System.Decimal" or "decimal";
 
     public static bool IsDelegateRuntimeType(string fullTypeName)
     {

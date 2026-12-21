@@ -99,17 +99,20 @@
   - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/Disguiser.Cil.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `DSG0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 14 项目 0 警告 0 错误）：
   - `dotnet test Disguiser.slnx -c Release --no-build`：52 通过 / 0 失败 / 0 跳过（`5 s`）。
-  - `IlReaderConformance`（9 个 DLL）：799 方法、11820 指令、164 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
-  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（45/45，含 11 步数组与协变用例），共 156 步全绿：`cases=6 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
-  - **已补齐的后续项**：数组指令（`newarr`/`ldlen`/`ldelem*`/`stelem*`/`ldelema`，基元 `TypedArray`、引用 `Array`、边界检查 `IndexOutOfRangeException`、负长度 `OverflowException`、引用数组协变检查 `ArrayTypeMismatchException`、`struct[]` 按元素 `byref` 修改与 `__dsg_isInst` 对 JS `string` 原语的识别）及 GitHub Actions CI 工作流（`.github/workflows/ci.yml`）。
-  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；`decimal`、`ValueTask`、`ConfiguredTaskAwaitable` 与 NuGet 打包留待按需扩展。
+  - `IlReaderConformance`（10 个 DLL）：839 方法、12764 指令、173 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
+  - `Differential.exe run --no-build`：`greetings`（3/3）、`two-modules`（9/9）、`numerics-and-objects`（45/45）、`exceptions`（27/27）、`async-delegates-generics`（27/27）、`bcl-bindings`（45/45，含 11 步数组与协变用例）、`extensions`（27/27，含 20 步 `decimal` 与 7 步 `ValueTask`/`ConfigureAwait`/`Task.WhenAll`），共 183 步全绿：`cases=7 coreclr=ok disguiser=ok isomorphism=ok dts=ok determinism=ok status=PASS`，退出码 `0`。
+  - **已补齐的后续项**：
+    - 数组指令（`newarr`/`ldlen`/`ldelem*`/`stelem*`/`ldelema`，基元 `TypedArray`、引用 `Array`、边界检查 `IndexOutOfRangeException`、负长度 `OverflowException`、引用数组协变检查 `ArrayTypeMismatchException`、`struct[]` 按元素 `byref` 修改）与 GitHub Actions CI 工作流（`.github/workflows/ci.yml`）。
+    - **`decimal` 精确 96 位尾数/scale(0..28) 运行时**（基于 `BigInt`，Banker's rounding 四舍六入五成双，保真小数尾零与 `OverflowException`/`DivideByZeroException`，覆盖 `0.1m + 0.2m`、字面量 `Decimal::.ctor` 调用形式、比较与转换）。
+    - **异步扩展**：`ValueTask`/`ValueTask<T>`（含 `default(ValueTask)` `initobj`）、`ConfigureAwait(bool)` / `ConfiguredTaskAwaitable` / `ConfiguredValueTaskAwaitable` 与 `Task.WhenAll(Task[])`/`Task.WhenAll<T>(Task<T>[])`（含异常传播）。
+  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 使用 JS `Map`（基元/字符串等价，自定义 `IEqualityComparer` 尚未映射）；`String` 的 `StartsWith`/`EndsWith`/`ToUpperInvariant`/`ToLowerInvariant` 按序/Unicode 语义实现，已逐项记入 `BindingEntry.FidelityNote`；`params ReadOnlySpan<string>` 与 NuGet 打包留待按需扩展。
 
 ## 复现与验证命令
 
 前置条件：.NET SDK `11.0.100`（`global.json`）、Node `22+`（本机 `v26.13.1`）、可定位的 `ildasm.exe`（`--ildasm=<path>` 或 `ILDASM`）。从仓库根目录运行：
 
 ```sh
-# 构建全部 14 个项目
+# 构建全部 15 个项目
 dotnet build Disguiser.slnx -c Release
 
 # 运行回归、单元与 fuzz 测试（xUnit v3）
@@ -128,7 +131,8 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
   tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
   tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
-  tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll
+  tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
+  tests/corpus/extensions/bin/Release/net11.0/Extensions.dll
 
 # 二方差分（CoreCLR vs Disguiser/Node；预期退出码 0：status=PASS）
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build

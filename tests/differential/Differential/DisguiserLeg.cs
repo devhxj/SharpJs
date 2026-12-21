@@ -150,6 +150,7 @@ function fmt(tag, value) {
   if (value === null) return "null";
   if (tag === "bool") return "bool:" + (value ? "true" : "false");
   if (tag === "char") return "char:" + JSON.stringify(value);
+  if (tag === "decimal") return "decimal:" + value.toString();
   if (tag === "string") return "string:" + JSON.stringify(value);
   if (tag === "float32" || tag === "float64") {
     if (Number.isNaN(value)) return tag + ":NaN";
@@ -215,12 +216,13 @@ const out = [];
 
             var rawRetType = sig.ReturnType;
             var isAsync = false;
-            if (rawRetType.Display == "System.Threading.Tasks.Task")
+            if (rawRetType.Display is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask")
             {
                 isAsync = true;
                 rawRetType = new Disguiser.Cil.Metadata.TypeInfo("void", TypeSource.Other);
             }
-            else if (rawRetType.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) && rawRetType.Args.Length == 1)
+            else if ((rawRetType.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) ||
+                      rawRetType.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal)) && rawRetType.Args.Length == 1)
             {
                 isAsync = true;
                 rawRetType = rawRetType.Args[0];
@@ -279,6 +281,7 @@ const out = [];
         "uint64" or "native uint" => "uint64",
         "float32" => "float32",
         "float64" => "float64",
+        "decimal" or "System.Decimal" => "decimal",
         "string" => "string",
         _ => "unsupported:" + display,
     };
@@ -307,8 +310,20 @@ const out = [];
             "int64" or "uint64" => literal.TrimEnd('L', 'l', 'U', 'u') + "n",
             "float32" => $"Math.fround({literal.TrimEnd('f', 'F')})",
             "float64" => literal.TrimEnd('d', 'D'),
+            "decimal" => FormatDecimalJsObject(literal),
             _ => literal.TrimEnd('U', 'u'),
         };
+    }
+
+    private static string FormatDecimalJsObject(string literal)
+    {
+        var value = decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture);
+        var bits = decimal.GetBits(value);
+        var mag = ((System.Numerics.BigInteger)(uint)bits[2] << 64) | ((System.Numerics.BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
+        var isNeg = (bits[3] & unchecked((int)0x80000000)) != 0;
+        var scale = (bits[3] >> 16) & 0xFF;
+        var signed = isNeg ? -mag : mag;
+        return $"{{ $type: \"System.Decimal\", v: {signed.ToString(CultureInfo.InvariantCulture)}n, s: {scale.ToString(CultureInfo.InvariantCulture)} }}";
     }
 
     private static string ResolveRelativePosix(string fromFile, string specifier)

@@ -1001,6 +1001,30 @@ public static class IrBuilder
         if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out _, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
 
+        if (BindingTable.IsDecimalRuntimeType(fieldAsm.TypeName(declaringType)))
+        {
+            var decConst = fieldName switch
+            {
+                "Zero" => ("0n", "0"),
+                "One" => ("1n", "0"),
+                "MinusOne" => ("-1n", "0"),
+                "MaxValue" => ("79228162514264337593543950335n", "0"),
+                "MinValue" => ("-79228162514264337593543950335n", "0"),
+                _ => (null, null),
+            };
+            if (decConst.Item1 is not null)
+            {
+                var vSlot = ctx.Push(StackType.Int64);
+                var sSlot = ctx.Push(StackType.Int32);
+                ctx.Ops.Add(new IrLoadConst(vSlot, StackType.Int64, decConst.Item1));
+                ctx.Ops.Add(new IrLoadConst(sSlot, StackType.Int32, decConst.Item2!));
+                ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+                ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: fieldType), StackType.Object, "__dsg_decMake", [vSlot, sSlot]));
+                return true;
+            }
+        }
+
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
         var st = isStruct ? StackType.ValueType : StackTypeOf(fieldType);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
@@ -1173,6 +1197,10 @@ public static class IrBuilder
                 }
                 if (TryLowerStandardExceptionCtor(ref ctx, insn, pType.Display, mSig, out var exOk))
                     return exOk;
+                if (TryLowerDecimalCtor(ref ctx, insn, pType, mSig, out var decOk))
+                    return decOk;
+                if (TryLowerValueTaskCtor(ref ctx, insn, pType, mSig, out var vtOk))
+                    return vtOk;
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的外部类型：{mFull}。");
             }
             return false;
@@ -1198,8 +1226,13 @@ public static class IrBuilder
                 return true;
             }
             var typeFullName = targetAsm.TypeName(declaringType);
+            var fwTypeInfo = new TypeInfo(typeFullName, TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
             if (TryLowerStandardExceptionCtor(ref ctx, insn, typeFullName, sig, out var exOk))
                 return exOk;
+            if (TryLowerDecimalCtor(ref ctx, insn, fwTypeInfo, sig, out var decOk))
+                return decOk;
+            if (TryLowerValueTaskCtor(ref ctx, insn, fwTypeInfo, sig, out var vtOk))
+                return vtOk;
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的框架类型：{fullSig}。");
         }
 
@@ -1292,10 +1325,13 @@ public static class IrBuilder
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             return true;
         }
-        if (BindingTable.IsAsyncRuntimeType(typeInfo.Display))
+        if (BindingTable.IsAsyncRuntimeType(typeInfo.Display) || BindingTable.IsDecimalRuntimeType(typeInfo.Display))
         {
             var tmpSlot = ctx.Push(StackType.Object);
-            ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, "null"));
+            if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal))
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__dsg_taskCompleted", []));
+            else
+                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, "null"));
             ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
@@ -1350,6 +1386,8 @@ public static class IrBuilder
                     return delOk;
                 if (TryLowerAsyncRuntimeCall(ref ctx, insn, pType.Display, mName, mSig, out var asyncOk))
                     return asyncOk;
+                if (TryLowerDecimalCall(ref ctx, insn, pType.Display, mName, mSig, out var decOk))
+                    return decOk;
                 if (mSig.Header.IsInstance && mSig.ParameterTypes.Length == 0 && BindingTable.IsStandardExceptionType(pType.Display))
                 {
                     if (mName == "get_Message" && mSig.ReturnType.Display == "string")
@@ -1391,6 +1429,8 @@ public static class IrBuilder
             return delResolvedOk;
         if (TryLowerAsyncRuntimeCall(ref ctx, insn, declInfo.Display, methodName, sig, out var asyncResolvedOk))
             return asyncResolvedOk;
+        if (TryLowerDecimalCall(ref ctx, insn, declInfo.Display, methodName, sig, out var decResolvedOk))
+            return decResolvedOk;
 
         var isInstanceCall = sig.Header.IsInstance;
         var totalArgs = sig.ParameterTypes.Length + (isInstanceCall ? 1 : 0);
@@ -1540,23 +1580,25 @@ public static class IrBuilder
         var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
         string? helper = (methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
         {
-            ("Create", false, 0) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncCreate",
-            ("Start", true, 1) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncStart",
-            ("get_Task", true, 0) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncGetTask",
-            ("SetResult", true, 0 or 1) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncSetResult",
-            ("SetException", true, 1) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncSetException",
-            ("AwaitUnsafeOnCompleted" or "AwaitOnCompleted", true, 2) when typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) => "__dsg_asyncAwait",
-            ("get_CompletedTask", false, 0) when typeDisplay == "System.Threading.Tasks.Task" => "__dsg_taskCompleted",
-            ("FromResult", false, 1) when typeDisplay == "System.Threading.Tasks.Task" => "__dsg_taskFromResult",
+            ("Create", false, 0) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncCreate",
+            ("Start", true, 1) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncStart",
+            ("get_Task", true, 0) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncGetTask",
+            ("SetResult", true, 0 or 1) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncSetResult",
+            ("SetException", true, 1) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncSetException",
+            ("AwaitUnsafeOnCompleted" or "AwaitOnCompleted", true, 2) when IsAsyncBuilder(typeDisplay) => "__dsg_asyncAwait",
+            ("get_CompletedTask", false, 0) when typeDisplay is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" => "__dsg_taskCompleted",
+            ("FromResult", false, 1) when typeDisplay is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" => "__dsg_taskFromResult",
             ("Delay", false, 1) when typeDisplay == "System.Threading.Tasks.Task" && sig.ParameterTypes[0].Display == "int32" => "__dsg_taskDelay",
+            ("WhenAll", false, 1) when typeDisplay == "System.Threading.Tasks.Task" && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) => "__dsg_taskWhenAll",
             ("Yield", false, 0) when typeDisplay == "System.Threading.Tasks.Task" => "__dsg_yield",
-            ("GetAwaiter", true, 0) when typeDisplay.StartsWith("System.Threading.Tasks.Task", StringComparison.Ordinal) || typeDisplay == "System.Runtime.CompilerServices.YieldAwaitable" => "__dsg_getAwaiter",
-            ("get_IsCompleted", true, 0) when typeDisplay.StartsWith("System.Runtime.CompilerServices.TaskAwaiter", StringComparison.Ordinal) || typeDisplay.EndsWith("YieldAwaiter", StringComparison.Ordinal) => "__dsg_awaiterIsCompleted",
-            ("GetResult", true, 0) when typeDisplay.StartsWith("System.Runtime.CompilerServices.TaskAwaiter", StringComparison.Ordinal) || typeDisplay.EndsWith("YieldAwaiter", StringComparison.Ordinal) => "__dsg_awaiterGetResult",
+            ("ConfigureAwait", true, 1) when typeDisplay.StartsWith("System.Threading.Tasks.Task", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal) => "__dsg_configureAwait",
+            ("GetAwaiter", true, 0) when typeDisplay.StartsWith("System.Threading.Tasks.Task", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Runtime.CompilerServices.Configured", StringComparison.Ordinal) || typeDisplay == "System.Runtime.CompilerServices.YieldAwaitable" => "__dsg_getAwaiter",
+            ("get_IsCompleted", true, 0) when IsAsyncAwaiter(typeDisplay) => "__dsg_awaiterIsCompleted",
+            ("GetResult", true, 0) when IsAsyncAwaiter(typeDisplay) => "__dsg_awaiterGetResult",
             _ => null,
         };
 
-        if (methodName == "SetStateMachine" && sig.Header.IsInstance && typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal))
+        if (methodName == "SetStateMachine" && sig.Header.IsInstance && IsAsyncBuilder(typeDisplay))
         {
             for (var i = 0; i < totalArgs; i++)
                 if (!ctx.TryPop(insn, out _, out _)) return true;
@@ -1578,6 +1620,136 @@ public static class IrBuilder
         var retIsStruct = TypePlan.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
         var retSt = retIsStruct ? StackType.ValueType : StackTypeOf(sig.ReturnType);
         ctx.Ops.Add(new IrRuntimeCall(ctx.Push(retSt, sig.ReturnType.Display == "float32", retIsStruct, exactType: sig.ReturnType), retSt, helper, [.. slots], CloneReturn: retIsStruct));
+        ok = true;
+        return true;
+    }
+
+    private static bool IsAsyncBuilder(string typeDisplay)
+        => typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) ||
+           typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder", StringComparison.Ordinal);
+
+    private static bool IsAsyncAwaiter(string typeDisplay)
+        => typeDisplay.StartsWith("System.Runtime.CompilerServices.TaskAwaiter", StringComparison.Ordinal) ||
+           typeDisplay.StartsWith("System.Runtime.CompilerServices.ValueTaskAwaiter", StringComparison.Ordinal) ||
+           typeDisplay.EndsWith("ConfiguredTaskAwaiter", StringComparison.Ordinal) ||
+           typeDisplay.EndsWith("ConfiguredValueTaskAwaiter", StringComparison.Ordinal) ||
+           typeDisplay.EndsWith("YieldAwaiter", StringComparison.Ordinal);
+
+    private static bool TryLowerValueTaskCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (!pType.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal)) return false;
+        if (sig.ParameterTypes.Length == 0)
+        {
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_taskCompleted", []));
+            ok = true;
+            return true;
+        }
+        if (sig.ParameterTypes.Length == 1)
+        {
+            if (!ctx.TryPop(insn, out var argSlot, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_valueTaskWrap", [argSlot]));
+            ok = true;
+            return true;
+        }
+        return false;
+    }
+
+    private static bool TryLowerDecimalCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (!BindingTable.IsDecimalRuntimeType(pType.Display)) return false;
+        if (sig.ParameterTypes.Length == 5)
+        {
+            var slots = new int[5];
+            for (var i = 4; i >= 0; i--)
+                if (!ctx.TryPop(insn, out slots[i], out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__dsg_decFromParts", [.. slots]));
+            ok = true;
+            return true;
+        }
+        if (sig.ParameterTypes.Length == 1)
+        {
+            var helper = sig.ParameterTypes[0].Display switch
+            {
+                "int32" or "int64" => "__dsg_decFromInt",
+                "uint32" => "__dsg_decFromU32",
+                "uint64" => "__dsg_decFromU64",
+                _ => null,
+            };
+            if (helper is null) return false;
+            if (!ctx.TryPop(insn, out var s, out _)) return true;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, helper, [s]));
+            ok = true;
+            return true;
+        }
+        return false;
+    }
+
+    private static bool TryLowerDecimalCall(ref LowerContext ctx, IlInstruction insn, string typeDisplay, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
+    {
+        ok = false;
+        if (!BindingTable.IsDecimalRuntimeType(typeDisplay)) return false;
+
+        // Roslyn emits `ldloca; ...; call Decimal::.ctor(...)` for decimal literals/inits.
+        if (sig.Header.IsInstance && methodName == ".ctor")
+        {
+            string? ctorHelper = sig.ParameterTypes.Length switch
+            {
+                5 => "__dsg_decFromParts",
+                1 => sig.ParameterTypes[0].Display switch
+                {
+                    "int32" or "int64" => "__dsg_decFromInt",
+                    "uint32" => "__dsg_decFromU32",
+                    "uint64" => "__dsg_decFromU64",
+                    _ => null,
+                },
+                _ => null,
+            };
+            if (ctorHelper is null) return false;
+            var argSlots = new int[sig.ParameterTypes.Length];
+            for (var i = argSlots.Length - 1; i >= 0; i--)
+                if (!ctx.TryPop(insn, out argSlots[i], out _)) return true;
+            if (ctx.Stack.Count == 0) return !ctx.TryPop(insn, out _, out _);
+            var thisRefSlot = ctx.Stack.Count - 1;
+            var tmpSlot = ctx.Push(StackType.Object);
+            ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, ctorHelper, [.. argSlots]));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            ok = true;
+            return true;
+        }
+
+        string? helper = (methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
+        {
+            ("op_Addition", false, 2) => "__dsg_decAdd",
+            ("op_Subtraction", false, 2) => "__dsg_decSub",
+            ("op_Multiply", false, 2) => "__dsg_decMul",
+            ("op_Division", false, 2) => "__dsg_decDiv",
+            ("op_UnaryNegation", false, 1) => "__dsg_decNeg",
+            ("op_Equality", false, 2) => "__dsg_decEq",
+            ("op_Inequality", false, 2) => "__dsg_decNe",
+            ("op_LessThan", false, 2) => "__dsg_decLt",
+            ("op_GreaterThan", false, 2) => "__dsg_decGt",
+            ("op_LessThanOrEqual", false, 2) => "__dsg_decLe",
+            ("op_GreaterThanOrEqual", false, 2) => "__dsg_decGe",
+            ("op_Implicit", false, 1) when sig.ParameterTypes[0].Display is "int32" or "int64" => "__dsg_decFromInt",
+            ("op_Implicit", false, 1) when sig.ParameterTypes[0].Display == "uint32" => "__dsg_decFromU32",
+            ("op_Implicit", false, 1) when sig.ParameterTypes[0].Display == "uint64" => "__dsg_decFromU64",
+            ("op_Explicit", false, 1) when sig.ReturnType.Display == "int32" => "__dsg_decToI32",
+            ("op_Explicit", false, 1) when sig.ReturnType.Display == "int64" => "__dsg_decToI64",
+            ("op_Explicit", false, 1) when sig.ReturnType.Display == "float64" => "__dsg_decToF64",
+            ("ToString", true, 0) => "__dsg_decStr",
+            _ => null,
+        };
+        if (helper is null) return false;
+        var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
+        var slots = new int[totalArgs];
+        for (var i = totalArgs - 1; i >= 0; i--)
+            if (!ctx.TryPop(insn, out slots[i], out _)) return true;
+        var retSt = StackTypeOf(sig.ReturnType);
+        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(retSt, sig.ReturnType.Display == "float32", exactType: sig.ReturnType), retSt, helper, [.. slots]));
         ok = true;
         return true;
     }

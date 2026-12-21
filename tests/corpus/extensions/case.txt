@@ -1,0 +1,30 @@
+assembly: Extensions.dll
+module: DecimalOps
+call Add(0.1m, 0.2m)
+call Add(1.20m, 0.30m)
+call Sub(10.5m, 3.25m)
+call Mul(2.5m, 4.0m)
+call Div(1m, 3m)
+call Div(6.0m, 2.0m)
+call Div(10m, 0m)
+call Div(0m, 3m)
+call Neg(42.5m)
+call AddMaxOverflow
+call ToInt(42.9m)
+call ToInt(-42.9m)
+call ToLong(9223372036854775807m)
+call ToDouble(1.5m)
+call FromInt(-17)
+call ToText(0.050m)
+call Compare(1.0m, 1.00m)
+call Compare(1.2m, 1.5m)
+call Compare(2.0m, 1.9m)
+call LiteralExact
+module: AsyncExt
+call ValueTaskSync(41)
+call ValueTaskYield(21)
+call ValueTaskVoid
+call ValueTaskFromTask(77)
+call ConfigureAwaitFalse(10)
+call WhenAllSum(19, 23)
+call WhenAllRejects

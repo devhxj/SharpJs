@@ -80,7 +80,7 @@ See [GOAL.md](GOAL.md) Appendices A and B for more.
 
 ```
 Disguiser/
-├── Disguiser.slnx           # Solution (Compiler / Verification / Corpus, 14 projects)
+├── Disguiser.slnx           # Solution (Compiler / Verification / Corpus, 15 projects)
 ├── global.json              # Pins .NET SDK 11.0.100
 ├── GOAL.md                  # Design document v0.5 (O1–O8 closed, 7 boundary contracts pinned)
 ├── ROADMAP.md               # Streamlined roadmap (M0–M5, acceptance, commands)
@@ -92,7 +92,7 @@ Disguiser/
 │   └── Disguiser.Cil.Cli/   # CLI tool disguiser (il / scan / emit)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
 │   ├── Disguiser.Cil.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 52 cases)
-│   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics, bcl-bindings)
+│   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics, bcl-bindings, extensions)
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node green)
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # Dual-oracle conformance runner (ildasm + ILSpy)
@@ -102,7 +102,7 @@ Disguiser/
 
 ## Status
 
-**Core milestones M0–M5, array instructions, and the CI workflow are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (9-DLL dual oracles, 799 methods, 164 exception regions), and `Differential` (6 corpora, 156 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+**Core milestones M0–M5, array instructions, `decimal`/async extensions, and the CI workflow are all complete**. `Disguiser.Cil` (incl. `build/Disguiser.targets`), the `disguiser` CLI (`il` / `scan` / `emit --assets --incremental`), `Disguiser.Cil.Tests` (52 passing cases incl. both CI hard rules and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (10-DLL dual oracles, 839 methods, 173 exception regions), and `Differential` (7 corpora, 183 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Environment
 

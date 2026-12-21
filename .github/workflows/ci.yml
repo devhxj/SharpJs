@@ -48,4 +48,5 @@ jobs:
             tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll `
             tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll `
             tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll `
-            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll
+            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll `
+            tests/corpus/extensions/bin/Release/net11.0/Extensions.dll

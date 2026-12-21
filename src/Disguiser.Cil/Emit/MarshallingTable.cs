@@ -54,6 +54,10 @@ public static class MarshallingTable
             "System.Threading.Tasks.Task" => new MarshalSpec(ValueKind.Object, "Promise<void>", "null"),
             _ when type.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) && type.Args.Length == 1
                 => new MarshalSpec(ValueKind.Object, $"Promise<{For(type.Args[0]).DtsType}>", "null"),
+            "System.Threading.Tasks.ValueTask" => new MarshalSpec(ValueKind.Object, "Promise<void>", "null"),
+            _ when type.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal) && type.Args.Length == 1
+                => new MarshalSpec(ValueKind.Object, $"Promise<{For(type.Args[0]).DtsType}>", "null"),
+            "System.Decimal" or "decimal" => new MarshalSpec(ValueKind.Object, "unknown", "{ $type: \"System.Decimal\", v: 0n, s: 0 }"),
             _ when type.Display.EndsWith("[]", StringComparison.Ordinal) => MapArray(type),
             _ => new MarshalSpec(ValueKind.Other, "unknown", "null"),
         };

@@ -41,6 +41,7 @@ public static class TypePlan
         => !IsPrimitiveValueType(type) &&
            !BindingTable.IsAsyncRuntimeType(type.Display) &&
            !BindingTable.IsDelegateRuntimeType(type.Display) &&
+           !BindingTable.IsDecimalRuntimeType(type.Display) &&
            !type.Display.EndsWith('&') &&
            !type.Display.EndsWith("[]", StringComparison.Ordinal) &&
            IsValueType(set, type, formatter);

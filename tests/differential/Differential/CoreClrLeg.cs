@@ -118,6 +118,18 @@ internal static class CoreClrLeg
                             lines.Add(Line(sequence, step, "void"));
                         }
                     }
+                    else if (result is ValueTask vt)
+                    {
+                        vt.GetAwaiter().GetResult();
+                        lines.Add(Line(sequence, step, "void"));
+                    }
+                    else if (result is not null && method.ReturnType.IsGenericType && method.ReturnType.GetGenericTypeDefinition() == typeof(ValueTask<>))
+                    {
+                        var asTask = (Task)method.ReturnType.GetMethod("AsTask")!.Invoke(result, null)!;
+                        asTask.GetAwaiter().GetResult();
+                        var value = asTask.GetType().GetProperty("Result")!.GetValue(asTask);
+                        lines.Add(Line(sequence, step, Canonical.Format(value)));
+                    }
                     else
                     {
                         lines.Add(Line(sequence, step, method.ReturnType == typeof(void) ? "void" : Canonical.Format(result)));
@@ -127,7 +139,7 @@ internal static class CoreClrLeg
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception.InnerException ?? exception)));
                 }
-                catch (Exception exception) when (method.ReturnType == typeof(Task) || (method.ReturnType.IsGenericType && method.ReturnType.GetGenericTypeDefinition() == typeof(Task<>)))
+                catch (Exception exception) when (IsAsyncReturn(method.ReturnType))
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception)));
                 }
@@ -149,6 +161,10 @@ internal static class CoreClrLeg
         if (File.Exists(preferred)) return preferred;
         return Directory.GetDirectories(release).OrderBy(static d => d, StringComparer.Ordinal).Select(directory => Path.Combine(directory, assemblyName)).FirstOrDefault(File.Exists);
     }
+
+    private static bool IsAsyncReturn(Type rt)
+        => rt == typeof(Task) || rt == typeof(ValueTask) ||
+           (rt.IsGenericType && (rt.GetGenericTypeDefinition() == typeof(Task<>) || rt.GetGenericTypeDefinition() == typeof(ValueTask<>)));
 
     private static string Line(int sequence, Step step, string value) => $"{sequence}\t{step.Display} => {value}";
 
@@ -199,9 +215,10 @@ internal static class CoreClrLeg
         if (target == typeof(string)) return Unquote(literal, '"');
         if (target == typeof(char)) return Unquote(literal, '\'')[0];
         if (target == typeof(bool)) return literal is "true" or "false" ? literal == "true" : throw new FormatException($"'{literal}' is not bool.");
-        if (target == typeof(float) || target == typeof(double) || target == typeof(decimal))
+        if (target == typeof(decimal)) return decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture);
+        if (target == typeof(float) || target == typeof(double))
         {
-            var number = literal.TrimEnd('f', 'F', 'd', 'D', 'm', 'M');
+            var number = literal.TrimEnd('f', 'F', 'd', 'D');
             double value = number switch
             {
                 "NaN" => double.NaN,
@@ -209,7 +226,8 @@ internal static class CoreClrLeg
                 "-Infinity" => double.NegativeInfinity,
                 _ => double.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture),
             };
-            return target == typeof(float) ? (float)value : target == typeof(decimal) ? Convert.ToDecimal(value, CultureInfo.InvariantCulture) : value;
+            if (target == typeof(float)) return (float)value;
+            return value;
         }
 
         TypeCode code;

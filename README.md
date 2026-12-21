@@ -80,7 +80,7 @@ export function Create(name: string): string;
 
 ```
 Disguiser/
-├── Disguiser.slnx           # 解决方案（Compiler / Verification / Corpus，14 个项目）
+├── Disguiser.slnx           # 解决方案（Compiler / Verification / Corpus，15 个项目）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
 ├── ROADMAP.md               # 精简路线图（M0–M5、验收与复现命令）
@@ -92,7 +92,7 @@ Disguiser/
 │   └── Disguiser.Cil.Cli/   # 命令行工具 disguiser（il / scan / emit）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
 │   ├── Disguiser.Cil.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，52 用例）
-│   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics、bcl-bindings）
+│   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics、bcl-bindings、extensions）
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # ildasm + ILSpy 双 oracle 对照运行器
@@ -102,7 +102,7 @@ Disguiser/
 
 ## 状态
 
-**M0–M5 核心主干、数组指令与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（9 DLL 双 oracle，799 方法，164 异常区域）以及 `Differential`（6 语料 156 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M5 核心主干、数组指令、`decimal`/异步扩展与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（10 DLL 双 oracle，839 方法，173 异常区域）以及 `Differential`（7 语料 183 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 
