@@ -11,6 +11,9 @@
   <Folder Name="/Corpus/">
     <Project Path="tests/corpus/greetings/Greetings.csproj" />
     <Project Path="tests/corpus/two-modules/TwoModules.csproj" />
+    <Project Path="tests/corpus/numerics-and-objects/NumericsAndObjects.csproj" />
+    <Project Path="tests/corpus/exceptions/Exceptions.csproj" />
+    <Project Path="tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/SyntaxCases/SyntaxCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/GraphCases/GraphCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/LegacyInterface/LegacyInterface.csproj" />

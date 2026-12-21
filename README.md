@@ -41,11 +41,11 @@
 | 里程碑 | 状态 | 内容 |
 |---|---|---|
 | M0 | 已完成 | S.R.M 元数据层 + IL reader + 根扫描 + 可达性闭包 |
-| M1 | 下一步 | 类型化栈槽 IR → `.js`/`.d.ts`；打通 `Greetings` 与 `TwoModules` |
-| M2 | 未开始 | 数值全量 + `struct` 全量 clone + 内部类（ES2022）+ 属性导出 |
-| M3 | 未开始 | 异常区域 + `filter` + `Error.cause` |
-| M4 | 未开始 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断 |
-| M5 | 未开始 | 高频 BCL 绑定活表 + 响亮失败 + MSBuild 增量任务 |
+| M1 | 已完成 | 类型化栈槽 IR → `.js`/`.d.ts`；打通 `Greetings` 与 `TwoModules` |
+| M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
+| M3 | 已完成 | 异常区域（两遍 ECMA-335 状态机）+ `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
+| M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`DSG0013`） |
+| M5 | 下一步 | 高频 BCL 绑定活表 + 响亮失败 + MSBuild 增量任务 |
 
 详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
 
@@ -80,7 +80,7 @@ export function Create(name: string): string;
 
 ```
 Disguiser/
-├── Disguiser.slnx           # 解决方案（Compiler / Verification / Corpus，10 个项目）
+├── Disguiser.slnx           # 解决方案（Compiler / Verification / Corpus，13 个项目）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
 ├── ROADMAP.md               # 精简路线图（M0–M5、验收与复现命令）
@@ -88,12 +88,12 @@ Disguiser/
 ├── AGENTS.md                # 仓库指南
 ├── src/
 │   ├── Directory.Build.props # 编译器共用属性（net11.0 / C# 15 / TreatWarningsAsErrors）
-│   ├── Disguiser.Cil/       # 编译器核心库：S.R.M 元数据层、IL reader、根扫描、可达性分析
-│   └── Disguiser.Cil.Cli/   # 命令行工具 disguiser（il / scan）
+│   ├── Disguiser.Cil/       # 编译器核心库：元数据、IL reader、可达性、IR、JS/.d.ts 发射
+│   └── Disguiser.Cil.Cli/   # 命令行工具 disguiser（il / scan / emit）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── Disguiser.Cil.Tests/ # M0 回归测试（xUnit v3，16 用例）
-│   ├── corpus/              # 差分语料（greetings、two-modules）
-│   ├── differential/        # 二方差分运行器（已建 CoreCLR 腿）
+│   ├── Disguiser.Cil.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，46 用例）
+│   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics）
+│   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # ildasm + ILSpy 双 oracle 对照运行器
 │       └── corpus/               # IL reader 对照语料（三个 C# 项目）
@@ -102,7 +102,7 @@ Disguiser/
 
 ## 状态
 
-**M0 已完成**，准备进入 M1。`Disguiser.Cil`、`disguiser` CLI、`IlReaderConformance`（`ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle）以及 `Differential`（CoreCLR 参考腿）均已落地并验证；尚无 IR 与 JS/`.d.ts` 发射（M1 起）。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M4 已完成**，准备进入 M5。`Disguiser.Cil`、`disguiser` CLI（`il` / `scan` / `emit`）、`Disguiser.Cil.Tests`（46 条用例，含数值 fuzz、`fault`、`Error.cause`、`GraphCases` 异常降级、`DSG0013` TLA×循环硬规则、单态化与 `DSG0009` 阻塞调用）、`IlReaderConformance`（8 DLL 双 oracle，164 异常区域）以及 `Differential`（5 语料 111 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

@@ -8,4 +8,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Disguiser.Cil/Disguiser.Cil.csproj" />
+  </ItemGroup>
 </Project>

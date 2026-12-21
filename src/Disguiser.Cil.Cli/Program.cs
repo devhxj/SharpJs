@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reflection.Metadata;
 using System.Text;
+using Disguiser.Cil;
 using Disguiser.Cil.Diagnostics;
 using Disguiser.Cil.Il;
 using Disguiser.Cil.Metadata;
@@ -10,8 +11,8 @@ using Disguiser.Cil.Reachability;
 namespace Disguiser.Cil.Cli;
 
 /// <summary>
-/// Command line over the compiler library. Only inspection commands exist until the backend emits
-/// (M1): <c>il</c> dumps decoded method bodies, <c>scan</c> runs root scanning and reachability.
+/// Command line over the compiler library: <c>il</c> dumps decoded method bodies,
+/// <c>scan</c> runs root scanning and reachability, <c>emit</c> compiles to ES2022 modules and <c>.d.ts</c>.
 /// </summary>
 internal static class Program
 {
@@ -21,7 +22,7 @@ internal static class Program
         var command = args[0];
         var options = new Options(args[1..], command switch
         {
-            "scan" => new HashSet<string>(["framework", "verbose"], StringComparer.OrdinalIgnoreCase),
+            "scan" or "emit" => new HashSet<string>(["framework", "verbose"], StringComparer.OrdinalIgnoreCase),
             _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase),
         });
         try
@@ -30,6 +31,7 @@ internal static class Program
             {
                 "il" => Il(options),
                 "scan" => Scan(options),
+                "emit" => Emit(options),
                 _ => Usage(),
             };
         }
@@ -126,6 +128,25 @@ internal static class Program
         return 0;
     }
 
+    private static int Emit(Options options)
+    {
+        var path = options.Positional.FirstOrDefault() ?? throw new InvalidOperationException("emit needs the path of a managed DLL.");
+        var outDir = options.Value("out") ?? throw new InvalidOperationException("emit needs --out <dir>.");
+        var searchDirectories = new List<string> { Path.GetDirectoryName(Path.GetFullPath(path))! };
+        searchDirectories.AddRange(options.Values("ref"));
+        if (options.Flag("framework")) searchDirectories.Add(AssemblySet.FrameworkDirectory);
+
+        using var set = AssemblySet.Open(path, searchDirectories);
+        var result = DisguiserCompiler.Compile(set);
+        foreach (var diagnostic in result.Diagnostics)
+            Console.Error.WriteLine("  " + diagnostic);
+        if (!result.Success) return 1;
+
+        result.WriteTo(outDir);
+        Console.Out.WriteLine($"emitted {result.Files.Length.ToString(CultureInfo.InvariantCulture)} file(s) to {Path.GetFullPath(outDir)}");
+        return 0;
+    }
+
     private static int Usage()
     {
         Console.Error.WriteLine("""
@@ -135,6 +156,8 @@ internal static class Program
               disguiser scan <dll> [--ref <dir>]... [--framework] [--verbose] [--out <file>]
                   Find [ECMAScriptModule] classes and compute the reachability closure.
                   --framework resolves references into the shared framework's IL; without it they are external.
+              disguiser emit <dll> --out <dir> [--ref <dir>]... [--framework]
+                  Compile [ECMAScriptModule] classes to ES2022 .js modules, .d.ts declarations, and runtime.mjs.
             """);
         return 2;
     }

@@ -157,7 +157,8 @@ internal sealed class AssemblyBuilder
         string? modulePath = null,
         bool omitModuleArg = false,
         byte[]? rawModuleAttrBlob = null,
-        byte[]? rawOtherAttrBlob = null)
+        byte[]? rawOtherAttrBlob = null,
+        IReadOnlyList<(string Name, BlobHandle Signature)>? staticFields = null)
         => AddClass(
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
             ns,
@@ -169,7 +170,8 @@ internal sealed class AssemblyBuilder
             modulePath,
             omitModuleArg,
             rawModuleAttrBlob,
-            rawOtherAttrBlob);
+            rawOtherAttrBlob,
+            staticFields);
 
     public TypeDefinitionHandle AddClass(
         TypeAttributes attributes,
@@ -182,10 +184,20 @@ internal sealed class AssemblyBuilder
         string? modulePath = null,
         bool omitModuleArg = false,
         byte[]? rawModuleAttrBlob = null,
-        byte[]? rawOtherAttrBlob = null)
+        byte[]? rawOtherAttrBlob = null,
+        IReadOnlyList<(string Name, BlobHandle Signature)>? staticFields = null)
     {
         var firstField = MetadataTokens.FieldDefinitionHandle(_nextFieldRow);
         var firstMethod = MetadataTokens.MethodDefinitionHandle(_nextMethodRow);
+
+        if (staticFields is not null)
+        {
+            foreach (var (fname, fsig) in staticFields)
+            {
+                _metadata.AddFieldDefinition(FieldAttributes.Public | FieldAttributes.Static, _metadata.GetOrAddString(fname), fsig);
+                _nextFieldRow++;
+            }
+        }
 
         foreach (var spec in methods)
         {
@@ -193,7 +205,7 @@ internal sealed class AssemblyBuilder
             if (spec.Body is not null)
             {
                 var code = new BlobBuilder();
-                var encoder = new InstructionEncoder(code);
+                var encoder = new InstructionEncoder(code, new ControlFlowBuilder());
                 spec.Body(encoder);
                 bodyOffset = _bodies.AddMethodBody(encoder, spec.MaxStack, spec.LocalSignature);
             }

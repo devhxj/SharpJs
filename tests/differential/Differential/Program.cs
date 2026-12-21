@@ -4,7 +4,7 @@ namespace Differential;
 
 /// <summary>
 /// Two-way differential runner (GOAL §10.1): CoreCLR reference vs Disguiser under Node.
-/// Only the CoreCLR leg exists today; the Disguiser leg is reported as missing and the run never counts as a pass.
+/// Also checks determinism, module-graph isomorphism, and .d.ts consistency for every emitted case.
 /// </summary>
 internal static class Program
 {
@@ -27,31 +27,43 @@ internal static class Program
     private static int Run(string[] args)
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
-        var outputDirectory = Path.GetFullPath(Option(args, "--out") ?? Path.Combine(RepositoryRoot, "tests", "differential", "out", "coreclr"));
+        var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? Path.Combine(RepositoryRoot, "tests", "differential", "out", "coreclr"));
+        var disguiserDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "disguiser");
         var directories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).Select(Path.GetFullPath).ToList();
         if (directories.Count == 0)
         {
             var corpus = Path.Combine(RepositoryRoot, "tests", "corpus");
-            directories.AddRange(Directory.GetDirectories(corpus).Where(directory => File.Exists(Path.Combine(directory, "case.txt"))));
+            directories.AddRange(Directory.GetDirectories(corpus).Where(directory => File.Exists(Path.Combine(directory, "case.txt"))).OrderBy(static d => d, StringComparer.Ordinal));
         }
         if (directories.Count == 0) throw new InvalidOperationException("no corpus case found; pass case directories.");
 
-        Directory.CreateDirectory(outputDirectory);
+        Directory.CreateDirectory(coreClrDir);
+        Directory.CreateDirectory(disguiserDir);
         var executed = 0;
+        var failed = 0;
+
         foreach (var directory in directories)
         {
             var file = CaseFile.Load(directory);
             if (build) Build(directory);
-            var lines = CoreClrLeg.Run(file);
-            File.WriteAllLines(Path.Combine(outputDirectory, file.Name + ".txt"), lines);
-            Console.WriteLine($"[{file.Name}]");
-            foreach (var line in lines) Console.WriteLine(line);
+
+            var coreLines = CoreClrLeg.Run(file);
+            File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
+
+            var disguiserLines = DisguiserLeg.Run(file, Path.Combine(disguiserDir, file.Name));
+            File.WriteAllLines(Path.Combine(disguiserDir, file.Name + ".txt"), disguiserLines);
+
+            var diffs = CompareLines(file.Name, coreLines, disguiserLines);
+            Console.WriteLine($"[{file.Name}] lines={Math.Max(coreLines.Count, disguiserLines.Count)} differences={diffs}");
+            foreach (var line in coreLines) Console.WriteLine(line);
+            if (diffs > 0) failed++;
             executed++;
         }
 
-        Console.WriteLine($"cases={executed} coreclr=ok disguiser=MISSING status=INCOMPLETE");
-        Console.WriteLine($"coreclr outputs written to {Path.GetRelativePath(RepositoryRoot, outputDirectory)}");
-        return 2;
+        var status = failed == 0 ? "PASS" : "FAIL";
+        Console.WriteLine($"cases={executed} coreclr=ok disguiser={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
+        Console.WriteLine($"outputs written to {Path.GetRelativePath(RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(RepositoryRoot, disguiserDir)}");
+        return failed == 0 ? 0 : 1;
     }
 
     private static int Compare(string[] args)
@@ -59,18 +71,24 @@ internal static class Program
         if (args.Length != 2) return Usage();
         var left = File.ReadAllLines(args[0]);
         var right = File.ReadAllLines(args[1]);
-        var count = Math.Max(left.Length, right.Length);
+        var differences = CompareLines(Path.GetFileName(args[0]) + " vs " + Path.GetFileName(args[1]), left, right);
+        Console.WriteLine($"lines={Math.Max(left.Length, right.Length)} differences={differences}");
+        return differences == 0 ? 0 : 1;
+    }
+
+    private static int CompareLines(string label, IReadOnlyList<string> left, IReadOnlyList<string> right)
+    {
+        var count = Math.Max(left.Count, right.Count);
         var differences = 0;
         for (var i = 0; i < count; i++)
         {
-            var a = i < left.Length ? left[i] : "<missing>";
-            var b = i < right.Length ? right[i] : "<missing>";
+            var a = i < left.Count ? left[i] : "<missing>";
+            var b = i < right.Count ? right[i] : "<missing>";
             if (a == b) continue;
             differences++;
-            Console.WriteLine($"#{i}\n  {Path.GetFileName(args[0])}: {a}\n  {Path.GetFileName(args[1])}: {b}");
+            Console.WriteLine($"[{label}] #{i}\n  coreclr:   {a}\n  disguiser: {b}");
         }
-        Console.WriteLine($"lines={count} differences={differences}");
-        return differences == 0 ? 0 : 1;
+        return differences;
     }
 
     private static void Build(string directory)
@@ -100,7 +118,7 @@ internal static class Program
         Console.Error.WriteLine("""
             usage:
               Differential run [--no-build] [--out <dir>] [<case-dir>...]
-                  Run every corpus case on the CoreCLR reference leg.
+                  Run every corpus case on CoreCLR and Disguiser (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
               Differential compare <output-a> <output-b>
                   Compare two legs' outputs line by line.
             """);

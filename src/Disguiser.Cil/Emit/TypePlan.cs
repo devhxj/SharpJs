@@ -1,0 +1,221 @@
+using System.Collections.Immutable;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using Disguiser.Cil.Bindings;
+using Disguiser.Cil.Metadata;
+using TypeInfo = Disguiser.Cil.Metadata.TypeInfo;
+
+namespace Disguiser.Cil.Emit;
+
+/// <summary>
+/// Shared naming and classification helpers for internal (non-module) types, structs, value-type detection,
+/// and signature-mangled method/constructor names (GOAL §4.2, §5.3, §6.2, §6.4).
+/// </summary>
+public static class TypePlan
+{
+    public const string InternalTypesModulePath = "__types.js";
+
+    public static bool IsValueType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (type.Display is "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" or "int64" or "uint64" or "float32" or "float64" or "native int" or "native uint" or "System.IntPtr" or "System.UIntPtr" or "System.Decimal")
+            return true;
+        if (type.Source == TypeSource.Definition && type.Owner is not null && type.Handle is { Kind: HandleKind.TypeDefinition } dh)
+            return IsValueTypeDefinition(set, type.Owner, (TypeDefinitionHandle)dh, formatter);
+        if (type.Source == TypeSource.Reference && type.Owner is not null && type.Handle is { Kind: HandleKind.TypeReference } rh &&
+            set.TryResolveType(type.Owner.Metadata, (TypeReferenceHandle)rh, out var resolvedAsm, out var resolvedDef))
+            return IsValueTypeDefinition(set, resolvedAsm, resolvedDef, formatter);
+        return false;
+    }
+
+    public static bool IsPrimitiveValueType(TypeInfo type)
+        => type.Display is "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" or "int64" or "uint64" or "float32" or "float64" or "native int" or "native uint";
+
+    public static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
+        => !IsPrimitiveValueType(type) &&
+           !BindingTable.IsAsyncRuntimeType(type.Display) &&
+           !BindingTable.IsDelegateRuntimeType(type.Display) &&
+           !type.Display.EndsWith('&') &&
+           !type.Display.EndsWith("[]", StringComparison.Ordinal) &&
+           IsValueType(set, type, formatter);
+
+    public static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (BindingTable.IsDelegateRuntimeType(type.Display)) return true;
+        if (!TryResolve(set, owner, type, out var asm, out var def)) return false;
+        return IsDelegateDefinition(set, asm, def, formatter);
+    }
+
+    public static bool IsDelegateDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
+    {
+        var baseHandle = assembly.Metadata.GetTypeDefinition(handle).BaseType;
+        if (baseHandle.IsNil) return false;
+        var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, Instantiation.Empty);
+        if (baseInfo.Display is "System.MulticastDelegate" or "System.Delegate") return true;
+        if (TryResolve(set, assembly, baseInfo, out var bAsm, out var bDef))
+            return IsDelegateDefinition(set, bAsm, bDef, formatter);
+        return false;
+    }
+
+    public static bool IsOpenGeneric(ImmutableArray<TypeInfo> typeArgs)
+    {
+        if (typeArgs.IsDefaultOrEmpty) return false;
+        foreach (var arg in typeArgs)
+        {
+            if (arg.Source is TypeSource.GenericParameter or TypeSource.GenericMethodParameter) return true;
+            if (IsOpenGeneric(arg.Args)) return true;
+        }
+        return false;
+    }
+
+    public static bool IsValueTypeDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
+    {
+        var baseHandle = assembly.Metadata.GetTypeDefinition(handle).BaseType;
+        if (baseHandle.IsNil) return false;
+        var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, Instantiation.Empty);
+        if (baseInfo.Display is "System.ValueType" or "System.Enum") return true;
+        if (baseInfo.Source == TypeSource.Definition && baseInfo.Owner is not null && baseInfo.Handle is { Kind: HandleKind.TypeDefinition } bh)
+            return IsValueTypeDefinition(set, baseInfo.Owner, (TypeDefinitionHandle)bh, formatter);
+        return false;
+    }
+
+    public static bool IsInterfaceDefinition(LoadedAssembly assembly, TypeDefinitionHandle handle)
+        => assembly.Metadata.GetTypeDefinition(handle).Attributes.HasFlag(TypeAttributes.Interface);
+
+    /// <summary>Deterministic JS class name for an internal type emitted in <c>__types.js</c>.</summary>
+    public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs = default)
+    {
+        var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + assembly.TypeName(handle));
+        if (typeArgs.IsDefaultOrEmpty) return baseName;
+        return baseName + "__" + string.Join("_", typeArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
+    }
+
+    /// <summary>Canonical runtime type tag stored in <c>$type</c> / <c>$types</c> for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>
+    public static string RuntimeTypeTag(TypeInfo type) => type.Display switch
+    {
+        "bool" => "System.Boolean",
+        "char" => "System.Char",
+        "int8" => "System.SByte",
+        "uint8" => "System.Byte",
+        "int16" => "System.Int16",
+        "uint16" => "System.UInt16",
+        "int32" => "System.Int32",
+        "uint32" => "System.UInt32",
+        "int64" => "System.Int64",
+        "uint64" => "System.UInt64",
+        "native int" => "System.IntPtr",
+        "native uint" => "System.UIntPtr",
+        "float32" => "System.Single",
+        "float64" => "System.Double",
+        "string" => "System.String",
+        "object" => "System.Object",
+        _ => type.Display,
+    };
+
+    /// <summary>
+    /// Signature-mangled JS method name for internal/instance/private methods so overloads never collide while
+    /// virtual overrides share the exact same name across base and derived classes.
+    /// </summary>
+    public static string MangledMethodName(string rawName, MethodSignature<TypeInfo> signature, ImmutableArray<TypeInfo> methodArgs = default)
+    {
+        var basePart = rawName switch
+        {
+            ".ctor" => "$ctor",
+            ".cctor" => "$cctor",
+            _ => JsNaming.EscapeIdentifier(rawName),
+        };
+        var name = signature.ParameterTypes.Length == 0
+            ? basePart + "__"
+            : basePart + "__" + string.Join("_", signature.ParameterTypes.Select(static p => JsNaming.EscapeIdentifier(p.Display)));
+        if (!methodArgs.IsDefaultOrEmpty)
+            name += "__G_" + string.Join("_", methodArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
+        return name;
+    }
+
+    public static string MangledModuleGenericMethodName(string rawName, ImmutableArray<TypeInfo> methodArgs)
+    {
+        var basePart = JsNaming.EscapeIdentifier(rawName);
+        if (methodArgs.IsDefaultOrEmpty) return basePart;
+        return basePart + "__G_" + string.Join("_", methodArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
+    }
+
+    public static string MangledFactoryName(MethodSignature<TypeInfo> signature)
+    {
+        if (signature.ParameterTypes.Length == 0) return "$new__";
+        var suffix = string.Join("_", signature.ParameterTypes.Select(static p => JsNaming.EscapeIdentifier(p.Display)));
+        return "$new__" + suffix;
+    }
+
+    public static string MangledStaticFieldName(string rawName) => "$s_" + JsNaming.EscapeIdentifier(rawName);
+
+    public static string MangledInstanceFieldName(string rawName) => JsNaming.EscapeIdentifier(rawName);
+
+    public static bool IsFrameworkAssembly(string name)
+        => name is "System.Private.CoreLib" or "System.Runtime" or "mscorlib" or "netstandard";
+
+    /// <summary>Computes the full list of assignable type tags (self, bases, interfaces, System.Object) for an internal type.</summary>
+    public static List<string> CollectAssignableTypeTags(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, ImmutableArray<TypeInfo> typeArgs = default)
+    {
+        var tags = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        Walk(assembly, typeHandle, typeArgs);
+        if (seen.Add("System.Object")) tags.Add("System.Object");
+        return tags;
+
+        void Walk(LoadedAssembly asm, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
+        {
+            var inst = args.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(args, ImmutableArray<TypeInfo>.Empty);
+            var tag = args.IsDefaultOrEmpty ? asm.TypeName(handle) : asm.TypeName(handle) + "<" + string.Join(", ", args.Select(static a => a.Display)) + ">";
+            if (!seen.Add(tag)) return;
+            tags.Add(tag);
+            var def = asm.Metadata.GetTypeDefinition(handle);
+            foreach (var ifaceHandle in def.GetInterfaceImplementations())
+            {
+                var iface = TokenResolver.TypeOf(asm, asm.Metadata.GetInterfaceImplementation(ifaceHandle).Interface, formatter, inst);
+                var ifaceTag = RuntimeTypeTag(iface);
+                if (seen.Add(ifaceTag)) tags.Add(ifaceTag);
+                if (TryResolve(set, asm, iface, out var iAsm, out var iDef)) Walk(iAsm, iDef, iface.Args);
+            }
+            if (!def.BaseType.IsNil)
+            {
+                var baseInfo = TokenResolver.TypeOf(asm, def.BaseType, formatter, inst);
+                if (baseInfo.Display == "System.Object") return;
+                if (TryResolve(set, asm, baseInfo, out var bAsm, out var bDef)) Walk(bAsm, bDef, baseInfo.Args);
+                else if (seen.Add(RuntimeTypeTag(baseInfo))) tags.Add(RuntimeTypeTag(baseInfo));
+            }
+        }
+    }
+
+    public static bool TryResolve(AssemblySet set, LoadedAssembly owner, TypeInfo info, out LoadedAssembly assembly, out TypeDefinitionHandle handle)
+    {
+        if (info.Source == TypeSource.Definition && info.Owner is not null && info.Handle is { Kind: HandleKind.TypeDefinition } dh)
+        {
+            assembly = info.Owner;
+            handle = (TypeDefinitionHandle)dh;
+            return true;
+        }
+        if (info.Source == TypeSource.Reference && info.Handle is { Kind: HandleKind.TypeReference } rh)
+            return set.TryResolveType(info.Owner?.Metadata ?? owner.Metadata, (TypeReferenceHandle)rh, out assembly, out handle);
+        assembly = null!;
+        handle = default;
+        return false;
+    }
+
+    public static bool HasDirectBaseInSameSet(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, out LoadedAssembly baseAsm, out TypeDefinitionHandle baseDef, out ImmutableArray<TypeInfo> baseTypeArgs, ImmutableArray<TypeInfo> typeArgs = default)
+    {
+        baseAsm = null!;
+        baseDef = default;
+        baseTypeArgs = ImmutableArray<TypeInfo>.Empty;
+        var baseHandle = assembly.Metadata.GetTypeDefinition(typeHandle).BaseType;
+        if (baseHandle.IsNil) return false;
+        var inst = typeArgs.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(typeArgs, ImmutableArray<TypeInfo>.Empty);
+        var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, inst);
+        if (baseInfo.Display is "System.Object" or "System.ValueType" or "System.Enum") return false;
+        if (!TryResolve(set, assembly, baseInfo, out var resolvedAsm, out var resolvedDef)) return false;
+        if (IsFrameworkAssembly(resolvedAsm.Name)) return false;
+        baseAsm = resolvedAsm;
+        baseDef = resolvedDef;
+        baseTypeArgs = baseInfo.Args;
+        return true;
+    }
+}

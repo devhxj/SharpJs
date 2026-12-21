@@ -9,28 +9,28 @@
 | 项 | 状态 |
 |---|---|
 | 设计 | [GOAL.md](GOAL.md) v0.5（Disguiser 第一人称；**O1–O8 全部关闭**；已补齐 CoreLib 截断、`BigInt` 64 位截断/`nint`/`byref`/最小 RTA/CFG 兜底/重载 `DSG0008`/装箱/`null`/TDZ 七项契约） |
-| 路线图 | [ROADMAP.md](ROADMAP.md)（6 阶段 M0–M5；**M0 已完成**，下一步进入 **M1**） |
-| 编译器源码 | `src/Disguiser.Cil`（S.R.M 元数据层、自写 IL reader、`ModuleScanner`、`ReachabilityAnalyzer`、诊断 `DSG0001`–`DSG0007`、占位 `ECMAScriptModuleAttribute`）与 `src/Disguiser.Cil.Cli`（`disguiser il` / `scan`，流式输出） |
-| 验证代码 | `Disguiser.slnx`（10 个项目，手工维护）；`Disguiser.Cil.Tests`（16 条 xUnit v3 回归用例）；`IlReaderConformance`（`ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle）；`Differential`（CoreCLR vs Disguiser 二方差分运行器，已实现 CoreCLR 腿）；`tests/corpus/`（`greetings`、`two-modules`） |
+| 路线图 | [ROADMAP.md](ROADMAP.md)（6 阶段 M0–M5；**M0–M4 已完成**，下一步进入 **M5**） |
+| 编译器源码 | `src/Disguiser.Cil`（元数据层、IL reader、根扫描、可达性/RTA/绑定截断、栈槽 IR/CFG/两遍异常状态机、`async`/委托/泛型单态化、`JsEmitter`/`__types.js`/`runtime.mjs`/`.d.ts`、`DisguiserCompiler`、诊断 `DSG0001`–`DSG0013`）与 `src/Disguiser.Cil.Cli`（`disguiser il` / `scan` / `emit`） |
+| 验证代码 | `Disguiser.slnx`（13 个项目，手工维护）；`Disguiser.Cil.Tests`（46 条 xUnit v3 用例，含数值 fuzz、`fault`、`Error.cause`、`GraphCases` 异常降级、`DSG0013` TLA×循环硬规则、单态化与 `DSG0009` 阻塞调用）；`IlReaderConformance`（8 DLL 双 oracle，164 异常区域）；`Differential`（CoreCLR vs Node 5 语料 111 步全绿，退出码 `0`）；`tests/corpus/`（`greetings`、`two-modules`、`numerics-and-objects`、`exceptions`、`async-delegates-generics`） |
 | 工具链 | `global.json` 钉定 .NET SDK `11.0.100`，目标 TFM `net11.0`（C# 15 / `TreatWarningsAsErrors`）；本机 Node `v26.13.1`（基线 22+） |
 
 ## 2. 最近完成项
 
-1. **命名统一（O4 关闭）**：`src/Jazor.Cil` → `src/Disguiser.Cil`、`src/Jazor.Cil.Cli` → `src/Disguiser.Cil.Cli`、CLI `jazor-cil` → `disguiser`、诊断码 `JZC0001`–`JZC0007` → `DSG0001`–`DSG0007`。
-2. **方案与文档精简（GOAL v0.4）**：关闭 O1–O8（O1 `[ECMAScriptImport("module", "name")]`、O2 S.R.M、O3 边界默认值、O4 命名、O5 不做 lazy guard、O6 `get_<Prop>`/`set_<Prop>`、O7 无 `default export`、O8 `net11.0`）；改为 CoreCLR vs Disguiser 二方差分与类型化栈槽 IR；删除 15 份 `plan/` 文件并合并为 [ROADMAP.md](ROADMAP.md)。
-3. **M0 主体、P0/P1 修复与回归测试**：修复非泛型被调用者类型实参误传、`MethodSpec` 双上下文混用、`EnclosingTypeArgs` 嵌套泛型重复累加、`DSG0005` 文档级别对齐（`Error`）、`DSG0006` 接线与 `AttributeDecoder` 惰性过滤、CLI 布尔开关前置解析、签名解码 `DSG0004`、`AssemblySet` 嵌套失败清空 `out`、`LoadedAssembly` 改用 `File.OpenRead`、数组 `TypeSpec` 归属 `System.Runtime`、`CoreClrLeg` 卸载 `AssemblyLoadContext` 与 `net11.0` 优先定位。已于 2026-12-21 全量复验通过（10 项目 0 警告 0 错误、16 条 xUnit v3 回归测试全绿、`SyntaxCases` 自检通过、`IlReaderConformance` 双 oracle 0 差异、CLI flag 前置与双跑 SHA256 一致，详见 [ROADMAP.md](ROADMAP.md)）。
+1. **M4 `async` 状态机、委托、泛型单态化与 TLA×循环诊断（已完成，2026-12-21）**：落地 `DSG0013`（TLA×循环硬规则，拒绝发射死锁产物）、原生 `Promise` 驱动的 `AsyncTaskMethodBuilder`/`TaskAwaiter`/`YieldAwaitable`/`Task.Delay`/`FromResult`/`CompletedTask`/`Yield`、`ldftn`/`ldvirtftn`/委托构造/捕获 lambda/多播合并移除/`Invoke` null 检查、泛型类/结构体/私有泛型方法单态化（`MethodSpecification` + `TypeSpecification` + `__types.js` 内部导出通道 `export { ... }`），以及 `Differential` 异步 `await` 腿支持。修复了单态化方法误触 `DSG0011`、`__types.js` 访问模块私有成员缺导出、`LowerInitObj` 槽位覆盖与委托对象缺 `$type`/`$types` 四个真实 bug。复验全绿：13 项目 0 警告 0 错误、46 条 xUnit v3 测试全过、`IlReaderConformance` 8 DLL（754 方法、11261 指令、164 异常区域）0 差异、`Differential.exe run --no-build` 5 语料 111 步 0 差异（退出码 `0`，`status=PASS`）。
+2. **M3 异常区域结构化、`filter` 与 `Error.cause`（已完成，2026-12-21）**：落地标准异常截断（`BindingTable.IsStandardExceptionType`）、`__dsg_newEx`/`__dsg_exMessage`/`__dsg_exInner`、`IrExceptionRegion`（含 `FilterOffset`）与两遍 ECMA-335 异常状态机。
+3. **M2 数值全量、`struct`/RTA 与 ES2022 内部类（已完成，2026-12-21）**：落地 `RuntimeHelpers`、`TypePlan`（`__types.js`）、最小 RTA/`constrained.`/非模块 `.cctor`、全量数值/溢出/无符号/转换/`switch`/分支/`throw`、`struct` clone + `byref` 两级降级、`box`/`unbox.any`/`isinst`/`castclass`、模块 `.cctor`、属性 `get_Prop`/`set_Prop` 与同步循环 TDZ 警告 `DSG0012`。
+4. **M1 端到端闭环（已完成，2026-12-21）**：`BindingTable`、`JsNaming`、`MarshallingTable`、`StackIr`/`IrBuilder`、`JsEmitter`/`DisguiserCompiler`（`DSG0008`–`DSG0011`）、`disguiser emit` CLI 与 `Differential` Node 腿。
+5. **M0 基线（commit `f3bdf47`）**：O1–O8 关闭、GOAL v0.5 七项契约定稿、`Disguiser.Cil`/`disguiser`/`DSG*` 重命名与 M0 回归测试。
 
-## 3. 下一步（进入 M1）
+## 3. 下一步（进入 M5）
 
-1. 在 `src/Disguiser.Cil` 新增类型化栈槽 IR 与最小 CFG（`let s0, s1` + 预留合并点栈深度与类型校验接口，不做完整 SSA/phi）。
-2. 按 GOAL §4.3 编写单一数据源编组表，驱动边界 wrapper 与 `.d.ts` 渲染（含 `Greetings.Create`、`B.Big` 的 `BigInt` 透传、`B.Echo<T>` 的擦除泛型函数 + 泛型 `.d.ts`）。
-3. 实现模块发射、相对路径 `import`、`export let`、跨模块写 `__set_<Field>`（不进 `.d.ts`）与最小 `runtime.mjs`。
-4. 接入 `Differential` 的 Disguiser Node 腿，使 `greetings` 与 `two-modules` 二方差分返回退出码 `0`，同步断言模块图同构、`.d.ts` 一致性与重跑逐字节一致。
+1. **高频 BCL 绑定活表**：补齐 `String` / 常用集合 / LINQ 子集绑定条目，并落实**CI 硬规则**（每行放宽挂逐 API 差分证据）。
+2. **响亮失败审计**：验证未映射 API 与外来 `[JSImport]` 可达路径统一报 `DSG0009`。
+3. **MSBuild 增量任务**：`AfterTargets="Build"`、依赖闭包读取（`project.assets.json`）与输入哈希增量跳过。
 
 ## 4. 复现命令与证据边界
 
 命令见 [ROADMAP.md](ROADMAP.md)。
 
-- `Differential run` 当前仅实现 CoreCLR 参考腿，显式报告 `disguiser=MISSING status=INCOMPLETE`（退出码 `2`），不得计为二方差分通过。
-- `tests/corpus/greetings/case.txt` 中的字符串 `"Jazor"` 仅为普通测试输入值，保留未改。
 - `SyntaxCases` / `GraphCases` / `LegacyInterface` 仅作 IL reader 对照与异常形状参考，不是差分语料。
+- 高频 BCL 绑定活表、`[JSImport]` 可达测试与 MSBuild 增量任务待 M5 实现；异常堆栈保留 JS 引擎格式（不模拟 CoreCLR `StackTrace`）；`Task.Wait` / `Task<T>.Result` 阻塞调用按 GOAL §6.8 拒绝（`DSG0009`）。

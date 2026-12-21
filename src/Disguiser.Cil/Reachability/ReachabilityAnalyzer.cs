@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.Metadata;
+using Disguiser.Cil.Bindings;
 using Disguiser.Cil.Diagnostics;
 using Disguiser.Cil.Il;
 using Disguiser.Cil.Metadata;
@@ -14,10 +15,13 @@ public sealed record ReachedMethod(LoadedAssembly Assembly, MethodDefinitionHand
 /// <summary>A field reached from a module root, with the type arguments of its declaring type: one row per (field, type-args).</summary>
 public sealed record ReachedField(LoadedAssembly Assembly, FieldDefinitionHandle Handle, int Token, string DisplayName, Instantiation Inst);
 
-public sealed record ReachedType(LoadedAssembly Assembly, TypeDefinitionHandle Handle, int Token, string DisplayName, string InstantiationKey);
+public sealed record ReachedType(LoadedAssembly Assembly, TypeDefinitionHandle Handle, int Token, string DisplayName, string InstantiationKey, ImmutableArray<TypeInfo> TypeArgs = default);
 
 /// <summary>A member the set could not resolve to IL: an unreferenced assembly, a missing member, or an extern method without a body.</summary>
 public sealed record ExternalReference(string Assembly, string Kind, string FullName);
+
+/// <summary>A call intercepted by the binding table (GOAL §5.3, §8): IL traversal stops here.</summary>
+public sealed record BoundReference(string FullSignature, BindingEntry Binding);
 
 /// <summary>A cross-module reference; together the edges must be isomorphic to the emitted import graph (GOAL §7.1, §10.4).</summary>
 public sealed record ModuleEdge(string FromModule, string ToModule, string Member);
@@ -29,6 +33,7 @@ public sealed class ReachabilityResult
     public required ImmutableArray<ReachedField> Fields { get; init; }
     public required ImmutableArray<ReachedType> Types { get; init; }
     public required ImmutableArray<ExternalReference> ExternalReferences { get; init; }
+    public required ImmutableArray<BoundReference> BoundReferences { get; init; }
     public required ImmutableArray<ModuleEdge> Edges { get; init; }
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
     public required int StringLiterals { get; init; }
@@ -38,15 +43,15 @@ public sealed class ReachabilityResult
 }
 
 /// <summary>
-/// Pipeline stage [3] (GOAL §5.4, D7): closed-world reachability from the modules' export surfaces.
-/// Generic instantiations are enumerated per (method, type-args, method-args); references the set cannot follow become
-/// <see cref="ExternalReference"/> rows for the binding table to decide on (GOAL §8.4). Output order is deterministic.
+/// Pipeline stage [3] (GOAL §5.3, D7): closed-world reachability from the modules' export surfaces.
+/// Generic instantiations are enumerated per (method, type-args, method-args); binding-table hits stop IL traversal;
+/// remaining unresolved references become <see cref="ExternalReference"/> rows for diagnostics (GOAL §8). Output order is deterministic.
 /// </summary>
 public static class ReachabilityAnalyzer
 {
-    public static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules, IEnumerable<Diagnostic>? priorDiagnostics = null)
+    public static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules, IEnumerable<Diagnostic>? priorDiagnostics = null, BindingTable? bindings = null, bool enableRta = false)
     {
-        var state = new State(set, modules, [.. priorDiagnostics ?? []]);
+        var state = new State(set, modules, [.. priorDiagnostics ?? []], bindings, enableRta);
         state.Run();
         return state.BuildResult();
     }
@@ -55,7 +60,9 @@ public static class ReachabilityAnalyzer
 
     private readonly record struct MethodItem(LoadedAssembly Assembly, MethodDefinitionHandle Handle, TypeDefinitionHandle DeclaringType, Instantiation Inst, ModuleRecord Module);
 
-    private sealed class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics)
+    private readonly record struct VirtualSlot(int AssemblyIndex, int DeclaringTypeToken, string MethodName, string SignatureText, Instantiation DeclaringInst);
+
+    private sealed class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics, BindingTable? bindings, bool enableRta)
     {
         private readonly TypeNameFormatter _formatter = new(set);
         private readonly Dictionary<(int Assembly, int Type), ModuleRecord> _moduleByType = [];
@@ -65,7 +72,12 @@ public static class ReachabilityAnalyzer
         private readonly Dictionary<string, ReachedField> _fields = [];
         private readonly Dictionary<string, ReachedType> _types = [];
         private readonly Dictionary<string, ExternalReference> _external = [];
+        private readonly Dictionary<string, BoundReference> _bound = [];
         private readonly HashSet<ModuleEdge> _edges = [];
+        private readonly HashSet<string> _allocatedKeys = [];
+        private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
+        private readonly Dictionary<string, VirtualSlot> _virtualSlots = [];
+        private readonly HashSet<string> _cctorsQueued = [];
         private int _stringLiterals;
         private int _instructions;
 
@@ -131,13 +143,27 @@ public static class ReachabilityAnalyzer
                 }
             }
 
-            foreach (var instruction in body.Instructions)
+            TypeInfo? constrainedType = null;
+            for (var index = 0; index < body.Instructions.Length; index++)
             {
-                if (instruction.Operand.Kind != OperandKind.Token) continue;
+                var instruction = body.Instructions[index];
+                if (instruction.OpCode.Mnemonic == "constrained." && instruction.Operand.Kind == OperandKind.Token)
+                {
+                    constrainedType = TokenResolver.TypeOf(item.Assembly, MetadataTokens.EntityHandle(instruction.Operand.Token), _formatter, item.Inst);
+                    MarkTypeInfo(constrainedType, metadata, item.Module);
+                    continue;
+                }
+
+                if (instruction.Operand.Kind != OperandKind.Token)
+                {
+                    constrainedType = null;
+                    continue;
+                }
                 var token = instruction.Operand.Token;
                 if ((token & 0xFF000000) == 0x70000000)
                 {
                     _stringLiterals++;
+                    constrainedType = null;
                     continue;
                 }
 
@@ -149,8 +175,37 @@ public static class ReachabilityAnalyzer
                     case HandleKind.MethodSpecification:
                         if (handle.Kind == HandleKind.MemberReference && metadata.GetMemberReference((MemberReferenceHandle)handle).GetKind() == MemberReferenceKind.Field)
                             ResolveFieldReference(item.Assembly, item.DeclaringType, (MemberReferenceHandle)handle, item.Inst, item.Module);
-                        else if (ResolveMethod(item.Assembly, item.DeclaringType, handle, item.Inst) is { } target)
-                            EnqueueMethod(target, instruction.OpCode.Mnemonic, item.Module);
+                        else
+                        {
+                            if (bindings is not null && handle.Kind == HandleKind.MethodSpecification)
+                                EnqueueAsyncStateMachineIfStart(item, (MethodSpecificationHandle)handle);
+                            if (ResolveMethod(item.Assembly, item.DeclaringType, handle, item.Inst) is { } target)
+                            {
+                                EnqueueMethod(target, instruction.OpCode.Mnemonic, item.Module);
+                                if (enableRta)
+                                {
+                                    var targetDef = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
+                                    if (instruction.OpCode.Mnemonic == "newobj")
+                                        AllocateType(target.Assembly, target.DeclaringType, new Instantiation(target.Inst.TypeArgs, ImmutableArray<TypeInfo>.Empty), item.Module);
+                                    else if (instruction.OpCode.Mnemonic is "callvirt" or "ldvirtftn" && targetDef.Attributes.HasFlag(System.Reflection.MethodAttributes.Virtual))
+                                    {
+                                        if (constrainedType is { } ct && DefinitionOf(ct, metadata) is { } ctDef)
+                                        {
+                                            AllocateType(ctDef.Assembly, ctDef.Handle, new Instantiation(ct.Args, ImmutableArray<TypeInfo>.Empty), item.Module);
+                                            var methodName = target.Assembly.Metadata.GetString(targetDef.Name);
+                                            var sig = targetDef.DecodeSignature(_formatter, target.Inst);
+                                            var sigText = Naming.MethodSignatureText(sig, methodName);
+                                            if (TryFindOverride(ctDef.Assembly, ctDef.Handle, target.Assembly, target.DeclaringType, methodName, sigText, target.Inst) is { } direct)
+                                                EnqueueMethod(new ResolvedMethod(ctDef.Assembly, direct, new Instantiation(ct.Args, target.Inst.MethodArgs), ctDef.Handle), "constrained", item.Module);
+                                        }
+                                        else
+                                        {
+                                            RecordVirtualSlot(target);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         break;
                     case HandleKind.FieldDefinition:
                     {
@@ -162,8 +217,13 @@ public static class ReachabilityAnalyzer
                     case HandleKind.TypeDefinition:
                     case HandleKind.TypeReference:
                     case HandleKind.TypeSpecification:
-                        MarkTypeInfo(TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst), metadata, item.Module);
+                    {
+                        var typeInfo = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
+                        MarkTypeInfo(typeInfo, metadata, item.Module);
+                        if (enableRta && instruction.OpCode.Mnemonic is "initobj" or "box" or "newarr" && DefinitionOf(typeInfo, metadata) is { } allocDef)
+                            AllocateType(allocDef.Assembly, allocDef.Handle, new Instantiation(typeInfo.Args, ImmutableArray<TypeInfo>.Empty), item.Module);
                         break;
+                    }
                     case HandleKind.StandaloneSignature:
                         try
                         {
@@ -177,6 +237,7 @@ public static class ReachabilityAnalyzer
                         }
                         break;
                 }
+                constrainedType = null;
             }
         }
 
@@ -200,6 +261,15 @@ public static class ReachabilityAnalyzer
                 case HandleKind.MethodDefinition:
                 {
                     var methodHandle = (MethodDefinitionHandle)handle;
+                    if (bindings is not null)
+                    {
+                        var fullSignature = from.MethodDisplayName(methodHandle, _formatter, context);
+                        if (bindings.TryGet(fullSignature, out var binding))
+                        {
+                            _bound.TryAdd(fullSignature, new BoundReference(fullSignature, binding));
+                            return null;
+                        }
+                    }
                     var declaringType = metadata.GetMethodDefinition(methodHandle).GetDeclaringType();
                     return new ResolvedMethod(from, methodHandle, new Instantiation(EnclosingTypeArgs(metadata, declaringType, caller, context.TypeArgs), ImmutableArray<TypeInfo>.Empty), declaringType);
                 }
@@ -218,16 +288,36 @@ public static class ReachabilityAnalyzer
                     var signatureContext = new Instantiation(site.TypeArgs, methodArguments ?? ImmutableArray<TypeInfo>.Empty);
                     var signature = reference.DecodeMethodSignature(_formatter, signatureContext);
                     var signatureText = Naming.MethodSignatureText(signature, name);
+                    var parentFullSignature = Naming.MethodSignatureText(signature, parentType.Display + "::" + name);
+
+                    if (bindings is not null && bindings.TryGet(parentFullSignature, out var parentBinding))
+                    {
+                        _bound.TryAdd(parentFullSignature, new BoundReference(parentFullSignature, parentBinding));
+                        return null;
+                    }
+
+                    if (bindings is not null && IsRuntimeInterceptedType(parentType.Display))
+                        return null;
 
                     if (DefinitionOf(parentType, metadata) is not { } definition)
                     {
-                        External(AssemblyOf(parentType), "method", signatureText.Replace(name + "(", parentType.Display + "::" + name + "(", StringComparison.Ordinal));
+                        External(AssemblyOf(parentType), "method", parentFullSignature);
                         return null;
                     }
                     var (assembly, typeHandle) = definition;
+                    var resolvedFullSignature = Naming.MethodSignatureText(signature, assembly.TypeName(typeHandle) + "::" + name);
+                    if (bindings is not null && IsRuntimeInterceptedType(assembly.TypeName(typeHandle)))
+                        return null;
+                    if (bindings is not null && IsDelegateType(assembly, typeHandle))
+                        return null;
+                    if (bindings is not null && bindings.TryGet(resolvedFullSignature, out var resolvedBinding))
+                    {
+                        _bound.TryAdd(resolvedFullSignature, new BoundReference(resolvedFullSignature, resolvedBinding));
+                        return null;
+                    }
                     if (assembly.FindMethod(typeHandle, name, signatureText, signatureContext, _formatter) is not { } match)
                     {
-                        External(assembly.Name, "method", Naming.MethodSignatureText(signature, assembly.TypeName(typeHandle) + "::" + name));
+                        External(assembly.Name, "method", resolvedFullSignature);
                         return null;
                     }
                     return new ResolvedMethod(assembly, match, new Instantiation(site.TypeArgs, ImmutableArray<TypeInfo>.Empty), typeHandle);
@@ -367,7 +457,177 @@ public static class ReachabilityAnalyzer
                 _edges.Add(new ModuleEdge(fromModule.OutputPath, typeModule.OutputPath, type.Display));
             var token = MetadataTokens.GetToken(typeHandle);
             var instantiationKey = type.Args.IsEmpty ? string.Empty : "<" + string.Join(",", type.Args.Select(argument => argument.Display)) + ">";
-            _types.TryAdd($"{set.IndexOf(assembly)}|{token:X8}|{instantiationKey}", new ReachedType(assembly, typeHandle, token, assembly.TypeName(typeHandle) + instantiationKey, instantiationKey));
+            _types.TryAdd($"{set.IndexOf(assembly)}|{token:X8}|{instantiationKey}", new ReachedType(assembly, typeHandle, token, assembly.TypeName(typeHandle) + instantiationKey, instantiationKey, type.Args));
+            if (enableRta && fromModule is not null && !IsFrameworkAssembly(assembly.Name))
+                QueueStaticConstructor(assembly, typeHandle, new Instantiation(type.Args, ImmutableArray<TypeInfo>.Empty), fromModule);
+        }
+
+        private static bool IsRuntimeInterceptedType(string fullTypeName)
+            => BindingTable.IsStandardExceptionType(fullTypeName) ||
+               BindingTable.IsAsyncRuntimeType(fullTypeName) ||
+               BindingTable.IsDelegateRuntimeType(fullTypeName);
+
+        private bool IsDelegateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle)
+        {
+            var baseHandle = assembly.Metadata.GetTypeDefinition(typeHandle).BaseType;
+            if (baseHandle.IsNil) return false;
+            var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, _formatter, Instantiation.Empty);
+            if (baseInfo.Display is "System.MulticastDelegate" or "System.Delegate") return true;
+            if (DefinitionOf(baseInfo, assembly.Metadata) is { } bDef)
+                return IsDelegateType(bDef.Assembly, bDef.Handle);
+            return false;
+        }
+
+        private void EnqueueAsyncStateMachineIfStart(MethodItem item, MethodSpecificationHandle specHandle)
+        {
+            var metadata = item.Assembly.Metadata;
+            var spec = metadata.GetMethodSpecification(specHandle);
+            if (spec.Method.Kind != HandleKind.MemberReference) return;
+            var mr = metadata.GetMemberReference((MemberReferenceHandle)spec.Method);
+            var mName = metadata.GetString(mr.Name);
+            if (mName != "Start") return;
+            var (parentType, _) = ParentType(item.Assembly, item.DeclaringType, mr.Parent, item.Inst);
+            if (!BindingTable.IsAsyncRuntimeType(parentType.Display)) return;
+            var typeArgs = spec.DecodeSignature(_formatter, item.Inst);
+            if (typeArgs.Length != 1) return;
+            var smType = typeArgs[0];
+            MarkTypeInfo(smType, metadata, item.Module);
+            if (DefinitionOf(smType, metadata) is not { } smDef) return;
+            var smInst = new Instantiation(smType.Args, ImmutableArray<TypeInfo>.Empty);
+            if (enableRta) AllocateType(smDef.Assembly, smDef.Handle, smInst, item.Module);
+            foreach (var mh in smDef.Assembly.Metadata.GetTypeDefinition(smDef.Handle).GetMethods())
+            {
+                var name = smDef.Assembly.Metadata.GetString(smDef.Assembly.Metadata.GetMethodDefinition(mh).Name);
+                if (name is "MoveNext" or "SetStateMachine" ||
+                    name.EndsWith(".MoveNext", StringComparison.Ordinal) ||
+                    name.EndsWith(".SetStateMachine", StringComparison.Ordinal))
+                {
+                    EnqueueMethod(new ResolvedMethod(smDef.Assembly, mh, smInst, smDef.Handle), "async-sm", item.Module);
+                }
+            }
+        }
+
+        private static bool IsFrameworkAssembly(string name)
+            => name is "System.Private.CoreLib" or "System.Runtime" or "mscorlib" or "netstandard";
+
+        private void QueueStaticConstructor(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
+        {
+            var key = $"{set.IndexOf(assembly)}|{MetadataTokens.GetToken(typeHandle):X8}|{inst.Key}";
+            if (!_cctorsQueued.Add(key)) return;
+            var def = assembly.Metadata.GetTypeDefinition(typeHandle);
+            foreach (var mh in def.GetMethods())
+            {
+                if (assembly.Metadata.GetString(assembly.Metadata.GetMethodDefinition(mh).Name) == ".cctor")
+                {
+                    EnqueueMethod(new ResolvedMethod(assembly, mh, inst, typeHandle), ".cctor", fromModule);
+                    break;
+                }
+            }
+        }
+
+        private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
+        {
+            if (IsFrameworkAssembly(assembly.Name)) return;
+            var key = $"{set.IndexOf(assembly)}|{MetadataTokens.GetToken(typeHandle):X8}|{inst.Key}";
+            if (!_allocatedKeys.Add(key)) return;
+            var typeToken = MetadataTokens.GetToken(typeHandle);
+            var instKey = inst.TypeArgs.IsEmpty ? string.Empty : "<" + string.Join(",", inst.TypeArgs.Select(static a => a.Display)) + ">";
+            _types.TryAdd($"{set.IndexOf(assembly)}|{typeToken:X8}|{instKey}", new ReachedType(assembly, typeHandle, typeToken, assembly.TypeName(typeHandle) + instKey, instKey, inst.TypeArgs));
+            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule));
+            QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
+            foreach (var slot in _virtualSlots.Values)
+                EnqueueOverrideIfMatch(assembly, typeHandle, inst, slot, fromModule);
+        }
+
+        private void RecordVirtualSlot(ResolvedMethod target)
+        {
+            if (IsFrameworkAssembly(target.Assembly.Name)) return;
+            var methodDef = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
+            var methodName = target.Assembly.Metadata.GetString(methodDef.Name);
+            var sig = methodDef.DecodeSignature(_formatter, target.Inst);
+            var sigText = Naming.MethodSignatureText(sig, methodName);
+            var slot = new VirtualSlot(set.IndexOf(target.Assembly), MetadataTokens.GetToken(target.DeclaringType), methodName, sigText, target.Inst);
+            var key = $"{slot.AssemblyIndex}|{slot.DeclaringTypeToken:X8}|{methodName}|{sigText}";
+            if (!_virtualSlots.TryAdd(key, slot)) return;
+            foreach (var (asm, th, inst, mod) in _allocatedTypes)
+                EnqueueOverrideIfMatch(asm, th, inst, slot, mod);
+        }
+
+        private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule)
+        {
+            var slotAsm = set.Assemblies[slot.AssemblyIndex];
+            var slotType = (TypeDefinitionHandle)MetadataTokens.EntityHandle(slot.DeclaringTypeToken);
+            if (!IsAssignableTo(candidateAsm, candidateType, slotAsm, slotType)) return;
+            if (TryFindOverride(candidateAsm, candidateType, slotAsm, slotType, slot.MethodName, slot.SignatureText, candidateInst) is { } impl)
+                EnqueueMethod(new ResolvedMethod(candidateAsm, impl, new Instantiation(candidateInst.TypeArgs, slot.DeclaringInst.MethodArgs), candidateType), "virtual", fromModule);
+        }
+
+        private MethodDefinitionHandle? TryFindOverride(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, LoadedAssembly slotAsm, TypeDefinitionHandle slotType, string methodName, string signatureText, Instantiation inst)
+        {
+            var currentAsm = candidateAsm;
+            var currentType = candidateType;
+            for (var depth = 0; depth < 16; depth++)
+            {
+                if (currentAsm.FindMethod(currentType, methodName, signatureText, inst, _formatter) is { } match)
+                    return match;
+                var slotFullName = slotAsm.TypeName(slotType) + "." + methodName;
+                foreach (var mh in currentAsm.Metadata.GetTypeDefinition(currentType).GetMethods())
+                {
+                    var name = currentAsm.Metadata.GetString(currentAsm.Metadata.GetMethodDefinition(mh).Name);
+                    if (name == slotFullName || name.EndsWith("." + methodName, StringComparison.Ordinal))
+                    {
+                        var sig = currentAsm.Metadata.GetMethodDefinition(mh).DecodeSignature(_formatter, inst);
+                        if (Naming.MethodSignatureText(sig, methodName) == signatureText) return mh;
+                    }
+                }
+                if (TryGetBaseType(currentAsm, currentType, out var baseAsm, out var baseType))
+                {
+                    currentAsm = baseAsm;
+                    currentType = baseType;
+                    continue;
+                }
+                break;
+            }
+            return null;
+        }
+
+        private bool IsAssignableTo(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, LoadedAssembly targetAsm, TypeDefinitionHandle targetType)
+        {
+            var currentAsm = candidateAsm;
+            var currentType = candidateType;
+            for (var depth = 0; depth < 16; depth++)
+            {
+                if (ReferenceEquals(currentAsm, targetAsm) && currentType == targetType) return true;
+                foreach (var ifaceHandle in currentAsm.Metadata.GetTypeDefinition(currentType).GetInterfaceImplementations())
+                {
+                    var iface = currentAsm.Metadata.GetInterfaceImplementation(ifaceHandle).Interface;
+                    var info = TokenResolver.TypeOf(currentAsm, iface, _formatter, Instantiation.Empty);
+                    if (DefinitionOf(info, currentAsm.Metadata) is { } def && IsAssignableTo(def.Assembly, def.Handle, targetAsm, targetType))
+                        return true;
+                }
+                if (!TryGetBaseType(currentAsm, currentType, out var baseAsm, out var baseType)) break;
+                currentAsm = baseAsm;
+                currentType = baseType;
+            }
+            return false;
+        }
+
+        private bool TryGetBaseType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, out LoadedAssembly baseAsm, out TypeDefinitionHandle baseType)
+        {
+            var baseHandle = assembly.Metadata.GetTypeDefinition(typeHandle).BaseType;
+            if (!baseHandle.IsNil)
+            {
+                var info = TokenResolver.TypeOf(assembly, baseHandle, _formatter, Instantiation.Empty);
+                if (DefinitionOf(info, assembly.Metadata) is { } def)
+                {
+                    baseAsm = def.Assembly;
+                    baseType = def.Handle;
+                    return true;
+                }
+            }
+            baseAsm = null!;
+            baseType = default;
+            return false;
         }
 
         /// <summary>The assembly a type reference points at: its reference scope for TypeRefs, System.Runtime for array pseudo-methods, else the owning assembly.</summary>
@@ -394,6 +654,7 @@ public static class ReachabilityAnalyzer
             Fields = [.. _fields.Values.OrderBy(field => field.Assembly.Name, StringComparer.Ordinal).ThenBy(field => field.DisplayName, StringComparer.Ordinal).ThenBy(field => field.Inst.Key, StringComparer.Ordinal)],
             Types = [.. _types.Values.OrderBy(type => type.Assembly.Name, StringComparer.Ordinal).ThenBy(type => type.DisplayName, StringComparer.Ordinal).ThenBy(type => type.InstantiationKey, StringComparer.Ordinal)],
             ExternalReferences = [.. _external.Values.OrderBy(reference => reference.Assembly, StringComparer.Ordinal).ThenBy(reference => reference.Kind, StringComparer.Ordinal).ThenBy(reference => reference.FullName, StringComparer.Ordinal)],
+            BoundReferences = [.. _bound.Values.OrderBy(reference => reference.FullSignature, StringComparer.Ordinal)],
             Edges = [.. _edges.OrderBy(edge => edge.FromModule, StringComparer.Ordinal).ThenBy(edge => edge.ToModule, StringComparer.Ordinal).ThenBy(edge => edge.Member, StringComparer.Ordinal)],
             Diagnostics = [.. diagnostics],
             StringLiterals = _stringLiterals,

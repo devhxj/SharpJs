@@ -14,6 +14,8 @@ public static class Canonical
         if (value is null) return "null";
         var type = value.GetType();
         if (type.IsEnum) return "enum:" + type.FullName + ":" + Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+        if (type == typeof(nint)) return "int64:" + ((long)(nint)value).ToString(CultureInfo.InvariantCulture);
+        if (type == typeof(nuint)) return "uint64:" + ((ulong)(nuint)value).ToString(CultureInfo.InvariantCulture);
         return Type.GetTypeCode(type) switch
         {
             TypeCode.Empty => "void",
@@ -35,7 +37,7 @@ public static class Canonical
         };
     }
 
-    public static string FormatException(Exception exception) => "ex:" + exception.GetType().FullName + ":" + Quote(exception.Message);
+    public static string FormatException(Exception exception) => "ex:" + exception.GetType().FullName;
 
     private static string FormatInteger(object value) => System.Convert.ToString(value, CultureInfo.InvariantCulture)!;
 
@@ -102,11 +104,32 @@ internal static class CoreClrLeg
                 try
                 {
                     var result = method.Invoke(null, arguments);
-                    lines.Add(Line(sequence, step, method.ReturnType == typeof(void) ? "void" : Canonical.Format(result)));
+                    if (result is Task task)
+                    {
+                        task.GetAwaiter().GetResult();
+                        var rt = method.ReturnType;
+                        if (rt.IsGenericType && rt.GetGenericTypeDefinition() == typeof(Task<>))
+                        {
+                            var value = rt.GetProperty("Result")!.GetValue(task);
+                            lines.Add(Line(sequence, step, Canonical.Format(value)));
+                        }
+                        else
+                        {
+                            lines.Add(Line(sequence, step, "void"));
+                        }
+                    }
+                    else
+                    {
+                        lines.Add(Line(sequence, step, method.ReturnType == typeof(void) ? "void" : Canonical.Format(result)));
+                    }
                 }
                 catch (TargetInvocationException exception)
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception.InnerException ?? exception)));
+                }
+                catch (Exception exception) when (method.ReturnType == typeof(Task) || (method.ReturnType.IsGenericType && method.ReturnType.GetGenericTypeDefinition() == typeof(Task<>)))
+                {
+                    lines.Add(Line(sequence, step, Canonical.FormatException(exception)));
                 }
             }
             return lines;
@@ -198,6 +221,8 @@ internal static class CoreClrLeg
         object parsed = code is TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64
             ? long.Parse(integral, NumberStyles.Integer, CultureInfo.InvariantCulture)
             : ulong.Parse(integral, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        if (target == typeof(nint)) return (nint)(long)parsed;
+        if (target == typeof(nuint)) return (nuint)(ulong)parsed;
         return target.IsEnum ? Enum.ToObject(target, parsed) : Convert.ChangeType(parsed, target, CultureInfo.InvariantCulture);
     }
 

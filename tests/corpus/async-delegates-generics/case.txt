@@ -1,0 +1,30 @@
+assembly: AsyncDelegatesGenerics.dll
+module: Delegates
+call StaticDelegate(19, 23)
+call InstanceDelegate(6, 7)
+call VirtualDelegate(false, "a")
+call VirtualDelegate(true, "b")
+call LambdaCapture(10, 5)
+call MulticastCombineAndRemove
+call NullDelegateThrows
+call NullVirtualDelegateThrows
+call StaticLambdaCached(9)
+call GenericMethodStaticSwap
+call GenericMethodString
+call GenericBoxInt(12)
+call GenericBoxString("hi")
+call GenericPairSum(3, 4)
+call GenericPairMixed(7, "win")
+call GenericMethodCallingGenericBox(41)
+module: AsyncCases
+call SyncCompleted(32)
+call YieldAndResume(10)
+call DelayAndResume(7)
+call OrderTrace
+call TryCatchAcrossAwait(false)
+call TryCatchAcrossAwait(true)
+call UnhandledAsyncThrows
+call LoopAwaitSum(5)
+call VoidCompleted
+call GenericAsyncEchoString("async-ok")
+call GenericAsyncEchoInt(99)

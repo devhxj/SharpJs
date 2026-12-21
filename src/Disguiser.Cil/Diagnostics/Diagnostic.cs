@@ -20,4 +20,10 @@ public static class DiagnosticIds
     public const string NoModules = "DSG0005";
     public const string UndecodableAttribute = "DSG0006";
     public const string ExportedGenericMethod = "DSG0007";
+    public const string ExportedMethodOverload = "DSG0008";
+    public const string UnmappedApi = "DSG0009";
+    public const string UnsupportedIL = "DSG0010";
+    public const string UnsupportedGenericExport = "DSG0011";
+    public const string SyncCycleCctorTdz = "DSG0012";
+    public const string TlaInCycle = "DSG0013";
 }

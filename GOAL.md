@@ -265,21 +265,25 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 ## 9. SDK 集成与诊断
 
 - MSBuild task 挂在 `Build` 之后；输入 = 输出 DLL + 依赖闭包；按特性路径输出 `.js` 与 `.d.ts`；支持基于输入哈希的增量跳过。
-- **已落地诊断码（M0）**：
+- **已落地诊断码（M0–M1）**：
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
 | `DSG0001` | Error | `[ECMAScriptModule]` 缺少或为空输出路径（含无参构造） |
 | `DSG0002` | Error | 标注 `[ECMAScriptModule]` 的类型不是静态类（`abstract + sealed`） |
 | `DSG0003` | Error | 多个模块类声明了相同的输出路径 |
-| `DSG0004` | Error | IL 方法体格式无效或无法解码 |
+| `DSG0004` | Error | IL 方法体格式无效、签名解码失败或合并点栈校验失败 |
 | `DSG0005` | Error | 输入程序集中未发现任何 `[ECMAScriptModule]` 模块类 |
 | `DSG0006` | Warning | 目标特性（如 `[ECMAScriptModule]`）参数 blob 无法完整解码 |
 | `DSG0007` | Warning | 模块类导出了泛型方法（无调用点，无法静态单态化） |
+| `DSG0008` | Error | 模块公开导出面出现同名方法重载或转义冲突 |
+| `DSG0009` | Error | 可达且未命中绑定活表的外部/无体 API |
+| `DSG0010` | Error | 方法使用了当前阶段尚未支持的 IL 指令或异常区域 |
+| `DSG0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
+| `DSG0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
+| `DSG0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
 
-- 后续里程碑计划补充：
-  - `DSG0008`（Error，M1）：模块公开导出面出现同名方法重载。
-  - 其余：未映射且 IL 不可编译的 API（含 CoreLib 未截断的原生依赖）、不支持的 IL 构造、TLA-in-cycle（Error）、同步循环顶层 `.cctor` TDZ 风险（Warning）、依赖具体 `T` 语义的导出泛型方法。
+- 已覆盖诊断码 `DSG0001`–`DSG0013`（M0–M4）。
 
 ## 10. 验证体系
 

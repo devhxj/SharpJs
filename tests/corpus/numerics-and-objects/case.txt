@@ -1,0 +1,48 @@
+assembly: NumericsAndObjects.dll
+module: Numerics
+call I32AddWrap(2147483647, 1)
+call I32Div(-7, 2)
+call I32Rem(-7, 2)
+call I32Div(-2147483648, -1)
+call I32Div(5, 0)
+call U32Div(4294967295U, 2U)
+call U32Rem(4294967295U, 10U)
+call U32Shr(2147483648U, 1)
+call I32AddChecked(2147483647, 1)
+call I32MulChecked(100000, 100000)
+call I32Bitwise(15, 6)
+call I64AddWrap(9223372036854775807L, 1L)
+call I64Div(-9223372036854775808L, -1L)
+call I64ShiftMask(1L, 65)
+call U64Div(18446744073709551615UL, 2UL)
+call U64Rem(18446744073709551615UL, 10UL)
+call U64Shr(9223372036854775808UL, 1)
+call I64AddChecked(9223372036854775807L, 1L)
+call NIntWrap(9223372036854775807L, 1L)
+call NUIntDiv(18446744073709551615UL, 3UL)
+call F32Add(0.1f, 0.2f)
+call F64Add(0.1d, 0.2d)
+call ConvI1Extend(255)
+call ConvU1Mask(-1)
+call ConvOvfByte(256)
+call SwitchTest(0)
+call SwitchTest(2)
+call SwitchTest(99)
+call LoopSum(10)
+module: Objects
+call get_Prop
+call set_Prop(77)
+call get_Prop
+call StructByValueCopy
+call StructLocalInPlaceMove
+call StructSharedRefField
+call NestedStructCopy
+call RefSwapTest(3, 8)
+call OutParamTest(21)
+call OutParamTest(-5)
+call BoxUnboxInt(123)
+call BoxWrongTypeThrows(5)
+call VirtualDispatchTest(false, 5)
+call VirtualDispatchTest(true, 5)
+call InterfaceDispatchTest(5)
+call ConstrainedStructTest(10, 5)
