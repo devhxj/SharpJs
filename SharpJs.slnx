@@ -1,14 +1,16 @@
 <Solution>
   <Folder Name="/Compiler/">
+    <Project Path="src/SharpJs.Analyzer/SharpJs.Analyzer.csproj" />
     <Project Path="src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
     <Project Path="src/SharpJs.Web/SharpJs.Web.csproj" />
     <Project Path="src/SharpJs.WebIDL.Generator/SharpJs.WebIDL.Generator.csproj" />
     <Project Path="src/SharpJs.Bindings.Core/SharpJs.Bindings.Core.csproj" />
-    <Project Path="src/SharpJs.Cil/SharpJs.Cil.csproj" />
-    <Project Path="src/SharpJs.Cil.Cli/SharpJs.Cil.Cli.csproj" />
+    <Project Path="src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
+    <Project Path="src/SharpJs.Cli/SharpJs.Cli.csproj" />
   </Folder>
   <Folder Name="/Verification/">
-    <Project Path="tests/SharpJs.Cil.Tests/SharpJs.Cil.Tests.csproj" />
+    <Project Path="tests/SharpJs.Analyzer.Tests/SharpJs.Analyzer.Tests.csproj" />
+    <Project Path="tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj" />
     <Project Path="tests/conformance/il-reader/IlReaderConformance/IlReaderConformance.csproj" />
     <Project Path="tests/differential/Differential/Differential.csproj" />
   </Folder>

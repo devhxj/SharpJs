@@ -3,11 +3,11 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Text.RegularExpressions;
-using SharpJs.Cil;
-using SharpJs.Cil.Bindings;
-using SharpJs.Cil.Emit;
-using SharpJs.Cil.Metadata;
-using SharpJs.Cil.Modules;
+using SharpJs.Compiler;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
 using SharpJs.NodeHost;
 
 namespace Differential;
@@ -219,7 +219,7 @@ const out = [];
             if (rawRetType.Display is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask")
             {
                 isAsync = true;
-                rawRetType = new SharpJs.Cil.Metadata.TypeInfo("void", TypeSource.Other);
+                rawRetType = new SharpJs.Compiler.Metadata.TypeInfo("void", TypeSource.Other);
             }
             else if ((rawRetType.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) ||
                       rawRetType.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal)) && rawRetType.Args.Length == 1)

@@ -2,8 +2,8 @@ using System.Globalization;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
-using SharpJs.Cil.Il;
-using SharpJs.Cil.Metadata;
+using SharpJs.Compiler.Il;
+using SharpJs.Compiler.Metadata;
 
 namespace IlReaderConformance;
 

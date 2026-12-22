@@ -11,7 +11,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../src/SharpJs.Cil/SharpJs.Cil.csproj" />
+    <ProjectReference Include="../../../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The ILSpy leg of GOAL §10.2; same version Jazor pins (its Directory.Build.props). -->

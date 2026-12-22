@@ -16,11 +16,6 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
       - name: Build solution
         run: dotnet build SharpJs.slnx -c Release
 
@@ -40,6 +35,8 @@ jobs:
           }
           dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- `
             --ildasm=$($ildasm.FullName) `
+            src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll `
+            src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll `
             tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll `
             tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll `
             tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll `

@@ -20,12 +20,12 @@
 ### M0：元数据层、IL reader、根扫描与可达性（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Metadata/`：`AssemblySet`、`LoadedAssembly`、`TypeInfo`、`TypeNameFormatter`、`AttributeDecoder`、`TokenResolver`、`Naming`
-  - `src/SharpJs.Cil/Il/`：`IlReader`、`OpCodeTable`、`IlFormatter`
-  - `src/SharpJs.Cil/Modules/ModuleScanner.cs`（诊断 `SJS0001`–`SJS0007`）
-  - `src/SharpJs.Cil/Reachability/ReachabilityAnalyzer.cs`（已修复非泛型被调用者类型实参误传、`MethodSpec` 双上下文混用、以及嵌套泛型 `EnclosingTypeArgs` 重复累加三个边界 bug）
-  - `src/SharpJs.Cil.Cli/`：`sharpjs il` / `scan`（流式输出）
-  - `tests/SharpJs.Cil.Tests/`：`xUnit v3` 回归测试套件（16 用例，覆盖 `ModuleScanner` `SJS0001`–`SJS0003`/`SJS0006`/`SJS0007`、`AttributeDecoder` 惰性过滤、`ReachabilityAnalyzer` 泛型双上下文/嵌套泛型/数组 `TypeSpec`/签名 `SJS0004`、`AssemblySet` 嵌套查找失败清空输出）
+  - `src/SharpJs.Compiler/Metadata/`：`AssemblySet`、`LoadedAssembly`、`TypeInfo`、`TypeNameFormatter`、`AttributeDecoder`、`TokenResolver`、`Naming`
+  - `src/SharpJs.Compiler/Il/`：`IlReader`、`OpCodeTable`、`IlFormatter`
+  - `src/SharpJs.Compiler/Modules/ModuleScanner.cs`（诊断 `SJS0001`–`SJS0003`、`SJS0006`；`SJS0007` 由 `ReachabilityAnalyzer.cs` 发出）
+  - `src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs`（已修复非泛型被调用者类型实参误传、`MethodSpec` 双上下文混用、以及嵌套泛型 `EnclosingTypeArgs` 重复累加三个边界 bug）
+  - `src/SharpJs.Cli/`：`sharpjs il` / `scan`（流式输出）
+  - `tests/SharpJs.Compiler.Tests/`：`xUnit v3` 回归测试套件（16 用例，覆盖 `ModuleScanner` `SJS0001`–`SJS0003`/`SJS0006`/`SJS0007`、`AttributeDecoder` 惰性过滤、`ReachabilityAnalyzer` 泛型双上下文/嵌套泛型/数组 `TypeSpec`/签名 `SJS0004`、`AssemblySet` 嵌套查找失败清空输出）
   - `tests/conformance/il-reader/IlReaderConformance/`：`ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle
   - `tests/differential/Differential/`：二方差分运行器（当前已实现 CoreCLR 参考腿与逐行比对；SharpJs Node 腿待 M1 接入）
 - **实测结果**（2026-12-21 P0/P1 修复与回归测试落地后复验，.NET SDK `11.0.100`，Release 10 项目 0 警告 0 错误）：
@@ -38,10 +38,10 @@
 ### M1：最小端到端闭环（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Bindings/BindingTable.cs`：最小绑定表（`String.Concat(string, string)` → `runtime.mjs` `String_Concat2`，命中即停止追踪 CoreLib IL）。
-  - `src/SharpJs.Cil/Emit/`：`JsNaming.cs`（保留字/前缀/非法字符转义与相对路径计算）、`MarshallingTable.cs`（单一数据源边界表，含 `char`/`long`/`nint`/`nuint`/数组/泛型 `T0`）、`JsEmitter.cs`（ES2022 模块、`.d.ts`、`runtime.mjs` 发射；`SJS0008` 重载拦截、擦除泛型导出与 `SJS0011`）。
-  - `src/SharpJs.Cil/Ir/`：`StackIr.cs`、`IrBuilder.cs`（类型化栈槽 IR、合并点栈深度/类型校验、Tier 2 `while (true) { switch ($pc) { ... } }` 分发循环兜底）。
-  - `src/SharpJs.Cil/Compiler.cs` 与 `src/SharpJs.Cil.Cli/Program.cs`（新增 `sharpjs emit` 命令）。
+  - `src/SharpJs.Compiler/Bindings/BindingTable.cs`：最小绑定表（`String.Concat(string, string)` → `runtime.mjs` `String_Concat2`，命中即停止追踪 CoreLib IL）。
+  - `src/SharpJs.Compiler/Emit/`：`JsNaming.cs`（保留字/前缀/非法字符转义与相对路径计算）、`MarshallingTable.cs`（单一数据源边界表，含 `char`/`long`/`nint`/`nuint`/数组/泛型 `T0`）、`JsEmitter.cs`（ES2022 模块、`.d.ts`、`runtime.mjs` 发射；`SJS0008` 重载拦截、擦除泛型导出与 `SJS0011`）。
+  - `src/SharpJs.Compiler/Ir/`：`StackIr.cs`、`IrBuilder.cs`（类型化栈槽 IR、合并点栈深度/类型校验、Tier 2 `while (true) { switch ($pc) { ... } }` 分发循环兜底）。
+  - `src/SharpJs.Compiler/Compiler.cs` 与 `src/SharpJs.Cli/Program.cs`（新增 `sharpjs emit` 命令）。
   - `tests/differential/Differential/SharpJsLeg.cs`：Node 22+ 腿（由 CLR 元数据决定规范化标签），同步断言确定性、模块图同构与 `.d.ts` 一致性。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 10 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：36 通过 / 0 失败 / 0 跳过（776 ms；含 M0 16 条 + M1 20 条）。
@@ -51,11 +51,11 @@
 ### M2：数值全量、`struct`/RTA 与 ES2022 内部类（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Emit/RuntimeHelpers.cs`：按需发射 `runtime.mjs` 辅助函数（`__sjs_throw`、`__sjs_nullCheck`、有符号/无符号 `div`/`rem` 与 `MIN/-1 → OverflowException`、checked `*.ovf`、`conv.ovf.*`、`__sjs_box`/`__sjs_unboxAny`/`__sjs_isInst`/`__sjs_castClass`、`__sjs_clone`、`__sjs_ref`）。
-  - `src/SharpJs.Cil/Emit/TypePlan.cs` & `JsEmitter.cs`：共享内部类/结构体模块 `__types.js`（ES2022 `class` fields、`static {}`、`$clone()`、`$types` 继承/接口标签、签名 mangling）；模块 `.cctor` 顶层 eager 初始化；同步循环 TDZ 警告 **`SJS0012`**。
-  - `src/SharpJs.Cil/Reachability/ReachabilityAnalyzer.cs`：最小 RTA（`AllocatedTypes`、虚/接口 override 入队）、非模块 `.cctor`、`constrained.` 前缀联合解析。
-  - `src/SharpJs.Cil/Ir/StackIr.cs` & `IrBuilder.cs`：全量数值/位运算/移位/比较/转换/溢出/分支/`switch`/`throw`；`struct` 按值 clone 与 `byref` 两级降级（`IrMakeFieldRef` 块级捕获防自引用）；`box`/`unbox.any`/`isinst`/`castclass`；`newobj`/`initobj`/`ldfld`/`stfld`/`ldflda`/`ldsflda`；`System.Object::.ctor()` 空操作。
-  - `tests/corpus/numerics-and-objects/`：45 步 M2 综合差分语料（覆盖全部 M2 特性）；`CoreClrLeg.FormatException` 改为跨语言环境无关的 `ex:<FullName>`；`tests/SharpJs.Cil.Tests/M2CompilerTests.cs` 新增 `SJS0012`、RTA 与数值边缘/随机 fuzz 测试。
+  - `src/SharpJs.Compiler/Emit/RuntimeHelpers.cs`：按需发射 `runtime.mjs` 辅助函数（`__sjs_throw`、`__sjs_nullCheck`、有符号/无符号 `div`/`rem` 与 `MIN/-1 → OverflowException`、checked `*.ovf`、`conv.ovf.*`、`__sjs_box`/`__sjs_unboxAny`/`__sjs_isInst`/`__sjs_castClass`、`__sjs_clone`、`__sjs_ref`）。
+  - `src/SharpJs.Compiler/Emit/TypePlan.cs` & `JsEmitter.cs`：共享内部类/结构体模块 `__types.js`（ES2022 `class` fields、`static {}`、`$clone()`、`$types` 继承/接口标签、签名 mangling）；模块 `.cctor` 顶层 eager 初始化；同步循环 TDZ 警告 **`SJS0012`**。
+  - `src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs`：最小 RTA（`AllocatedTypes`、虚/接口 override 入队）、非模块 `.cctor`、`constrained.` 前缀联合解析。
+  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：全量数值/位运算/移位/比较/转换/溢出/分支/`switch`/`throw`；`struct` 按值 clone 与 `byref` 两级降级（`IrMakeFieldRef` 块级捕获防自引用）；`box`/`unbox.any`/`isinst`/`castclass`；`newobj`/`initobj`/`ldfld`/`stfld`/`ldflda`/`ldsflda`；`System.Object::.ctor()` 空操作。
+  - `tests/corpus/numerics-and-objects/`：45 步 M2 综合差分语料（覆盖全部 M2 特性）；`CoreClrLeg.FormatException` 改为跨语言环境无关的 `ex:<FullName>`；`tests/SharpJs.Compiler.Tests/M2CompilerTests.cs` 新增 `SJS0012`、RTA 与数值边缘/随机 fuzz 测试。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 11 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release`：39 通过 / 0 失败 / 0 跳过（597 ms；含数值边缘与随机 fuzz 向量）。
   - `IlReaderConformance`（6 个 DLL）：651 方法、9192 指令、112 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
@@ -64,11 +64,11 @@
 ### M3：异常区域结构化、`filter` 与 `Error.cause`（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Bindings/BindingTable.cs` & `Reachability/ReachabilityAnalyzer.cs`：新增 `IsStandardExceptionType`（12 类标准异常），命中即停止向下追踪 CoreLib 异常 IL。
-  - `src/SharpJs.Cil/Emit/RuntimeHelpers.cs`：`__sjs_newEx`（ES2022 `new Error(msg, { cause: inner })`、`$types` 继承链、`ArgumentNullException`/`ArgumentOutOfRangeException` 单参消息对齐 CoreCLR）、`__sjs_exMessage`、`__sjs_exInner`（`__sjs_throw` 复用 `__sjs_newEx`）。
-  - `src/SharpJs.Cil/Ir/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
-  - `src/SharpJs.Cil/Emit/JsEmitter.cs`：零异常区域方法保持与 M1/M2 逐字节一致；含异常区域方法发射两遍 ECMA-335 分发状态机（`$regions`/`$pending`/`$handlerEx`/`$filterStack`/`$activeFinally`），正确处理 `filter` 先于内层 `finally`、`filter` 内异常视作 `false`、`finally` 抛出新异常替换旧异常、`finally` 内捕获异常保留外层展开、`fault` 仅异常展开执行而 `leave` 跳过、`rethrow` 保持异常对象与 `cause`。
-  - `tests/corpus/exceptions/`：27 步 M3 异常差分语料；`tests/SharpJs.Cil.Tests/M3ExceptionTests.cs` 新增 ES2022 `Error.cause` 与类型链断言、合成 PE `fault` 区域校验及 `GraphCases.dll` 异常区域降级回归测试。
+  - `src/SharpJs.Compiler/Bindings/BindingTable.cs` & `Reachability/ReachabilityAnalyzer.cs`：新增 `IsStandardExceptionType`（12 类标准异常），命中即停止向下追踪 CoreLib 异常 IL。
+  - `src/SharpJs.Compiler/Emit/RuntimeHelpers.cs`：`__sjs_newEx`（ES2022 `new Error(msg, { cause: inner })`、`$types` 继承链、`ArgumentNullException`/`ArgumentOutOfRangeException` 单参消息对齐 CoreCLR）、`__sjs_exMessage`、`__sjs_exInner`（`__sjs_throw` 复用 `__sjs_newEx`）。
+  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
+  - `src/SharpJs.Compiler/Emit/JsEmitter.cs`：零异常区域方法保持与 M1/M2 逐字节一致；含异常区域方法发射两遍 ECMA-335 分发状态机（`$regions`/`$pending`/`$handlerEx`/`$filterStack`/`$activeFinally`），正确处理 `filter` 先于内层 `finally`、`filter` 内异常视作 `false`、`finally` 抛出新异常替换旧异常、`finally` 内捕获异常保留外层展开、`fault` 仅异常展开执行而 `leave` 跳过、`rethrow` 保持异常对象与 `cause`。
+  - `tests/corpus/exceptions/`：27 步 M3 异常差分语料；`tests/SharpJs.Compiler.Tests/M3ExceptionTests.cs` 新增 ES2022 `Error.cause` 与类型链断言、合成 PE `fault` 区域校验及 `GraphCases.dll` 异常区域降级回归测试。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 12 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：42 通过 / 0 失败 / 0 跳过（684 ms）。
   - `IlReaderConformance`（7 个 DLL）：676 方法、9691 指令、149 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
@@ -78,12 +78,12 @@
 ### M4：`async` 状态机、委托、泛型单态化与 TLA×循环诊断（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Diagnostics/Diagnostic.cs`、`Compiler.cs`、`Emit/JsEmitter.cs`：新增 **`SJS0013`**（Error，CI 硬规则），发射前检测含顶层 `await` 的模块是否位于依赖循环（含自环与多节点环），命中则立即报错并返回空产物集合；无环 TLA 模块正常发射 `await`；同时支持 `__types.js` 通过模块底部 `export { ... }` 访问模块私有成员与单态化泛型方法（不污染 `.d.ts`）。
-  - `src/SharpJs.Cil/Bindings/BindingTable.cs`、`Emit/TypePlan.cs`、`Reachability/ReachabilityAnalyzer.cs`：新增 `IsAsyncRuntimeType` / `IsDelegateRuntimeType` 截断 CoreLib 内部 IL；`ReachedType` 记录 `TypeArgs`；`AsyncTaskMethodBuilder::Start<SM>` 自动将状态机 `MoveNext`/`SetStateMachine` 入队；`ldvirtftn` 纳入 RTA 虚槽记录。
-  - `src/SharpJs.Cil/Emit/MarshallingTable.cs` & `RuntimeHelpers.cs`：`Task` / `Task<T>` 在 `.d.ts` 映射为 `Promise<void>` / `Promise<T>`；落地原生 `Promise` 驱动的 `AsyncTaskMethodBuilder` / `TaskAwaiter` / `YieldAwaitable` / `Task.FromResult` / `Task.CompletedTask` / `Task.Delay` / `Task.Yield` 与委托创建/多播合并移除运行时（携带 `$type`/`$types` 供 `castclass`）。
-  - `src/SharpJs.Cil/Ir/StackIr.cs` & `IrBuilder.cs`：支持 `MethodSpecification` 双上下文与 `TypeSpecification` 字段/方法解析实现泛型类/结构体/私有泛型方法单态化；新增 `IrLoadFunction`/`IrNewDelegate`/`IrInvokeDelegate`/`IrRuntimeCall` 覆盖 `ldftn`/`ldvirtftn`/委托构造/多播/`Invoke` null 检查与 `async` 运行时调用；阻塞式 `Task.Wait`/`Task<T>.Result` 响亮失败（`SJS0009`）。
+  - `src/SharpJs.Compiler/Diagnostics/Diagnostic.cs`、`Compiler.cs`、`Emit/JsEmitter.cs`：新增 **`SJS0013`**（Error，CI 硬规则），发射前检测含顶层 `await` 的模块是否位于依赖循环（含自环与多节点环），命中则立即报错并返回空产物集合；无环 TLA 模块正常发射 `await`；同时支持 `__types.js` 通过模块底部 `export { ... }` 访问模块私有成员与单态化泛型方法（不污染 `.d.ts`）。
+  - `src/SharpJs.Compiler/Bindings/BindingTable.cs`、`Emit/TypePlan.cs`、`Reachability/ReachabilityAnalyzer.cs`：新增 `IsAsyncRuntimeType` / `IsDelegateRuntimeType` 截断 CoreLib 内部 IL；`ReachedType` 记录 `TypeArgs`；`AsyncTaskMethodBuilder::Start<SM>` 自动将状态机 `MoveNext`/`SetStateMachine` 入队；`ldvirtftn` 纳入 RTA 虚槽记录。
+  - `src/SharpJs.Compiler/Emit/MarshallingTable.cs` & `RuntimeHelpers.cs`：`Task` / `Task<T>` 在 `.d.ts` 映射为 `Promise<void>` / `Promise<T>`；落地原生 `Promise` 驱动的 `AsyncTaskMethodBuilder` / `TaskAwaiter` / `YieldAwaitable` / `Task.FromResult` / `Task.CompletedTask` / `Task.Delay` / `Task.Yield` 与委托创建/多播合并移除运行时（携带 `$type`/`$types` 供 `castclass`）。
+  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：支持 `MethodSpecification` 双上下文与 `TypeSpecification` 字段/方法解析实现泛型类/结构体/私有泛型方法单态化；新增 `IrLoadFunction`/`IrNewDelegate`/`IrInvokeDelegate`/`IrRuntimeCall` 覆盖 `ldftn`/`ldvirtftn`/委托构造/多播/`Invoke` null 检查与 `async` 运行时调用；阻塞式 `Task.Wait`/`Task<T>.Result` 响亮失败（`SJS0009`）。
   - `tests/differential/Differential/`（`CoreClrLeg.cs`、`SharpJsLeg.cs`）：支持 `Task`/`Task<T>` 异步步骤的 `await` 差分比对。
-  - `tests/corpus/async-delegates-generics/`：27 步 M4 综合差分语料；`tests/SharpJs.Cil.Tests/M4CompilerTests.cs` 新增 TLA×循环（`SJS0013` 无产物）、无环 TLA、单态化产物断言与阻塞式调用（`SJS0009`）单测。
+  - `tests/corpus/async-delegates-generics/`：27 步 M4 综合差分语料；`tests/SharpJs.Compiler.Tests/M4CompilerTests.cs` 新增 TLA×循环（`SJS0013` 无产物）、无环 TLA、单态化产物断言与阻塞式调用（`SJS0009`）单测。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 13 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：46 通过 / 0 失败 / 0 跳过（`1 s`）。
   - `IlReaderConformance`（8 个 DLL）：754 方法、11261 指令、164 异常区域，`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
@@ -93,10 +93,10 @@
 ### M5：高频 BCL 绑定活表、响亮失败与 MSBuild 增量任务（已完成）
 
 - **已落地组件**：
-  - `src/SharpJs.Cil/Bindings/BindingTable.cs`：扩展 `BindingEntry`（`DifferentialCase`、`BindingStatus`、`HelperDependencies`），纳入 36 项高频 BCL 绑定（`String` 16 项、`Math` 3 项、`List<T>` 5 项、`Dictionary<K, V>` 6 项、`Enumerable` 6 项；`Where`/`Select` 采用惰性生成器，匹配 CoreCLR 延迟求值；`Sum` 为 checked `OverflowException`；`TryGetValue` 经 M2 `byref` 槽回写；支持泛型集合/LINQ 归一化查找）；新增 `System.Collections.Generic.KeyNotFoundException` 至 `IsStandardExceptionType`。
-  - `src/SharpJs.Cil/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
-  - `src/SharpJs.Cil/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/SharpJs.Cil/build/SharpJs.targets` 与 `src/SharpJs.Cil.Cli/Program.cs`：新增 `sharpjs emit --assets <project.assets.json> --incremental`（基于编译器自身、输出目录非框架 DLL、`project.assets.json` 计算 SHA-256，命中且产物完好即跳过重写），以及 `AfterTargets="Build"` MSBuild 集成（修复 Windows 尾斜杠转义与评估时机，改在 `<Target>` 内按 `$(TargetDir)` 计算）。
-  - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/SharpJs.Cil.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `SJS0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
+  - `src/SharpJs.Compiler/Bindings/BindingTable.cs`：扩展 `BindingEntry`（`DifferentialCase`、`BindingStatus`、`HelperDependencies`），纳入 36 项高频 BCL 绑定（`String` 16 项、`Math` 3 项、`List<T>` 5 项、`Dictionary<K, V>` 6 项、`Enumerable` 6 项；`Where`/`Select` 采用惰性生成器，匹配 CoreCLR 延迟求值；`Sum` 为 checked `OverflowException`；`TryGetValue` 经 M2 `byref` 槽回写；支持泛型集合/LINQ 归一化查找）；新增 `System.Collections.Generic.KeyNotFoundException` 至 `IsStandardExceptionType`。
+  - `src/SharpJs.Compiler/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
+  - `src/SharpJs.Compiler/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/SharpJs.Compiler/build/SharpJs.targets` 与 `src/SharpJs.Cli/Program.cs`：新增 `sharpjs emit --assets <project.assets.json> --incremental`（基于编译器自身、输出目录非框架 DLL、`project.assets.json` 计算 SHA-256，命中且产物完好即跳过重写），以及 `AfterTargets="Build"` MSBuild 集成（修复 Windows 尾斜杠转义与评估时机，改在 `<Target>` 内按 `$(TargetDir)` 计算）。
+  - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `SJS0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
 - **实测结果**（2026-12-22，.NET SDK `11.0.100`，Node `v26.13.1`，Release 18 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build --blame-hang-timeout 30s`：61 通过 / 0 失败 / 0 跳过（`14 s`；含 `BindingTable.Default` 清零断言、`SharpJs.Bindings.Core` 88 项差分硬规则，以及 `SelfHostedBindingTests` 9 条：WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局且无 `__types.js`、`_<hash>`/JSDoc/`Alias`/`Inline`/内联原语、外部 `--binding`、`Discard` 响亮 `SJS0009`、`[ESImport]`、`BindingManifestGenerator` 确定性清单/骨架、通用开放泛型 `SignatureTemplate` 与外部 `SortedSet<T>` 端到端测试）。
   - `IlReaderConformance`（12 个 DLL，含完整 WebIDL `SharpJs.Web.dll` 与 `SharpJs.Bindings.Core.dll`）：23458 方法、263407 指令、173 异常区域（其中 `SharpJs.Web.dll` 22491 方法 / 248707 指令），`ildasm` 与 `ILSpy` 均 0 差异 0 未核对。
@@ -109,18 +109,25 @@
     - **`ReadOnlySpan<char>`、`System.Index`、`System.Range` 与 `RuntimeHelpers.GetSubArray<T>`**：支持 `string.AsSpan(0/1/2)`（`$str` 只读字符串切片，经 `Slice` 保真，`ToArray` 输出 `Uint16Array`）、`new string(ReadOnlySpan<char>)`、`constrained. ReadOnlySpan<char>` `ToString()`、`String.get_Chars(int32)` 绑定、`^i` / `a..b` 语法（含 `byref` 构造、`Index.Start`/`End`/`Value`/`IsFromEnd`/`GetOffset`、`Range.All`/`Start`/`End`、负值 `ArgumentOutOfRangeException`），以及 `arr[range]` 保真 `$type`/`$elemType` 协变元数据与 `struct[]` 元素隔离拷贝。
     - **声明式自举绑定架构（吸收 Jazor 绑定方式：`SharpJs.Bindings.Core/module/*Module.cs` + `BindingOp` + `[ESInline]` + `BindingScanner` + `BindingManifestGenerator` + `[ESImport]`）**：扩展 `AttributeDecoder` 支持 ECMA-335 II.23.3 命名参数与枚举 `int32` 定参解码；新增 `BindingOp`（`Import`/`Inline`/`Alias`/`Discard`）、`[ESInline]`（1-based `__arg1`, `__arg2`, ...）、`[ESBinding]`、`[ESBindingType]`、`[ESImport]`（O1）；新增 `BindingScanner` 按元数据发现并截断绑定程序集（CLI 支持 `--binding <dll>`，无需 Roslyn 源生成器）；新增 `BindingManifestGenerator` 与 `sharpjs manifest` 命令（纯 S.R.M 读取目标类型，生成 `doc/<Module>.md` 签名清单与默认 `BindingOp.Discard` 的 `module/<Module>.cs` 骨架，泛型 arity 编为 `<Name>T<N>Module`）；`SharpJs.Bindings.Core` C# 绑定入口名、`__bindings.js` 导出名与 `BindingTable.Default` 59 项 `runtime.mjs` BCL 绑定导出均对齐 Jazor `Format.HashName` 使用 `JsNaming.HashName(fullSignature)`（`_` + SHA-256 前 8 字节 16 位小写十六进制）并附 JSDoc（底层编译器辅助原语 `__sjs_*` 保留短语义名以便调试）。`src/SharpJs.Bindings.Core/module/` 按一类型一文件组织 **29 项**绑定：`MathModule.cs` **16 项**（7 `Alias`：`Sqrt`/`Pow`/`Floor`/`Ceiling`/`Truncate`/`Abs(double)`/`Sin`；1 `Inline`：`ScaleB`；8 `Import`：`Abs(int/long)`/`Max(int/long)`/`Min(int/long)`/`Clamp(int)`/`Sign(int)`）与 `StringModule.cs` **13 项**（全部 `Import` 守卫 + 10 个私有 `[ESInline]` JS 原语，`__bindings.js` 零 `runtime.mjs` 字符串包装导入）；`BindingTable.Default` 保留 **59 项** JS 原语（含 **`HashSet<T>`** 7 项、**`StringBuilder`** 8 项、**`Stack<T>`** 5 项、**`Queue<T>`** 5 项、`List<T>` 扩展 `Contains`/`RemoveAt`/`Clear` 与 `Dictionary<K, V>` 扩展 `Remove`/`Clear`），活跃绑定总计 **88 项**。期间由差分捕获并根治四处核心编译器 bug：`IrBranchIf` 对 `StackType.Object` 的 `brtrue`/`brfalse` 误用 JS 真假值、`callvirt Object::ToString()` 在绑定类型上的精确类型分发、`CollectInternalTypes`/`AllocateType` 误将 `System.Collections.dll` 中的 `Stack<T>`/`Queue<T>` 纳入内部类发射，以及 `IrBuilder.LowerNewObj` 未在 `IsFrameworkAssembly` 判断之前优先命中绑定表。`IncrementalCache` 同步纳入核心与外部绑定 DLL 哈希。
     - **`SharpJs.Web` 宿主投影库 + `SharpJs.WebIDL.Generator` + 全量 59 项 BCL 绑定迁入 `SharpJs.Bindings.Core`**：全部契约特性统一归入 `namespace SharpJs.Web;`（含 `[ESHost]` 扩展至 `Interface` 与新增 `[ESName]`）；`src/SharpJs.Web/internal/` 提供 14 个 ES2022 宿主投影（含 `Number` 值类型与 `WebIdlTypes.cs`：`BigInt`/`PromiseResult<T>`/`ArrayBuffer`/`SharedArrayBuffer`/`DataView`/TypedArrays/`WindowProxy`/`IBufferSource`）；新增 `src/SharpJs.WebIDL.Generator`（`sharpjs-webidl`，纯 .NET `--from-inventory` + Node 22+ CLI 采集 `node/collect.ts`，无需原生 LibNode/Roslyn），从 `src/SharpJs.Web/webidl/webidl.inventory.json` 实跑生成 22 个 `src/SharpJs.Web/webidl/generate/**/*.cs` 文件（332 规范、3639 声明），直接发射 `[ESHost]`/`[ESInline]`/`[ESName]`；`BindingTable.Default` 清零（**0 项**），10 个 `src/SharpJs.Bindings.Core/module/*Module.cs` 承载全部 **88 项**核心绑定（`MathModule` 16、`StringModule` 22、`StringComparerModule` 2、`ListT1Module` 8、`DictionaryT2Module` 9、`HashSetT1Module` 7、`StackT1Module` 5、`QueueT1Module` 5、`StringBuilderModule` 8、`EnumerableModule` 6）；同步修复 `EnumerableModule` 中 `WhereGen`/`SelectGen` 闭包捕获 `s0` 的 IIFE 封装与 `TrySumI32` 避免对裸 JS `number` 做 `__sjs_unboxAny`。
-  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 自定义 `IEqualityComparer`（除 `StringComparer.Ordinal`/`OrdinalIgnoreCase` 外）尚未映射；`decimal`/`Span`/`Index`/`Range`/`async` 仍使用 `IrBuilder` 内置运行时降级；`sharpjs-webidl` 离线 `--from-inventory`、`--test-collector`（`{"tests":2}`）与 `--skip-spec-prose` 在线采集路径（332 文件 / 3639 声明 / 22 文件非文档行 100% 一致）均已实跑通过，抓取 W3C/WHATWG 源码 XML 正文的默认联网模式尚未实跑；NuGet 打包与 `.github/workflows/ci.yml` 远端实跑留待按需扩展。
+    - **最新基线（2026-12-22，21 个项目，`global.json` 原生 MTP v2，进程内 `LibNode 26.3.28` / Node.js `26.15.0`，`ICSharpCode.Decompiler 11.3.0.10298`）**：完成 `SharpJs.Compiler` / `SharpJs.Cli` / `SharpJs.Compiler.Tests` 重命名、新增独立 Roslyn IDE 预诊断分析器 `SharpJs.Analyzer`（`SJS0001`–`SJS0003`、`SJS0007`–`SJS0009`、`SJS0014`）及 `SharpJs.Analyzer.Tests`（8 条用例），`dotnet test --solution SharpJs.slnx` 共 70 条用例全绿；WebIDL 采集器 npm 依赖已升至最新（`@webref/idl 3.88.3` 等），`--skip-spec-prose` 试跑生成 350 个规范（仓库快照仍保持 332 个规范）。
+  - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 自定义 `IEqualityComparer`（除 `StringComparer.Ordinal`/`OrdinalIgnoreCase` 外）尚未映射；`decimal`/`Span`/`Index`/`Range`/`async` 仍使用 `IrBuilder` 内置运行时降级；`sharpjs-webidl` 离线 `--from-inventory`、`--test-collector`（`{"tests":2}`）与 `--skip-spec-prose` 在线采集路径均已实跑通过，抓取 W3C/WHATWG 源码 XML 正文的默认联网模式尚未实跑；NuGet 打包与 `.github/workflows/ci.yml` 远端实跑留待按需扩展。
 
 ## 复现与验证命令
 
 前置条件：.NET SDK `11.0.100`（`global.json`，已启用 `Microsoft.Testing.Platform`）、可定位的 `ildasm.exe`（`--ildasm=<path>` 或 `ILDASM`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，无需本机 `node`；仅刷新 WebRef 依赖需 `pnpm`）。从仓库根目录运行：
 
 ```sh
-# 构建全部 19 个项目（含进程内 LibNode 宿主 SharpJs.NodeHost）
+# 构建全部 21 个项目（含 SharpJs.Analyzer 与进程内 LibNode 宿主 SharpJs.NodeHost）
 dotnet build SharpJs.slnx -c Release
+
+# 运行 WebIDL 采集器自测
+dotnet run --project src/SharpJs.WebIDL.Generator -c Release --no-build -- --test-collector
 
 # 从已提交的 WebIDL inventory 离线重新生成 SharpJs.Web/webidl/generate
 dotnet run --project src/SharpJs.WebIDL.Generator -c Release --no-build -- --from-inventory src/SharpJs.Web/webidl/webidl.inventory.json --out src/SharpJs.Web/webidl
+
+# 生成声明式绑定清单与骨架
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest <TypeName> --out <dir> --framework
 
 # 运行回归、单元与 fuzz 测试（xUnit v3 4.0.4 / 原生 MTP v2）
 dotnet test --solution SharpJs.slnx -c Release --no-build
@@ -147,11 +154,11 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 
 # 编译发射 ES2022 .js + .d.ts + runtime.mjs
-dotnet run --project src/SharpJs.Cil.Cli -c Release --no-build -- emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --out out/greetings
-dotnet run --project src/SharpJs.Cil.Cli -c Release --no-build -- emit tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll --framework --out out/two-modules
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --out out/greetings
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll --framework --out out/two-modules
 
 # CLI 根扫描与可达性
-dotnet run --project src/SharpJs.Cil.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll
-dotnet run --project src/SharpJs.Cil.Cli -c Release --no-build -- scan tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
-dotnet run --project src/SharpJs.Cil.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --verbose --out scan-greetings.txt
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --verbose --out scan-greetings.txt
 ```

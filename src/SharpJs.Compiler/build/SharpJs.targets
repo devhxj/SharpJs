@@ -1,0 +1,24 @@
+<Project>
+  <!-- AfterTargets="Build" MSBuild integration for SharpJs (GOAL §9). -->
+  <PropertyGroup>
+    <SharpJsEnabled Condition="'$(SharpJsEnabled)' == ''">true</SharpJsEnabled>
+    <SharpJsConfiguration Condition="'$(SharpJsConfiguration)' == ''">$(Configuration)</SharpJsConfiguration>
+    <SharpJsCliDll Condition="'$(SharpJsCliDll)' == ''">$(MSBuildThisFileDirectory)..\..\SharpJs.Cli\bin\$(SharpJsConfiguration)\net11.0\sharpjs.dll</SharpJsCliDll>
+    <SharpJsAnalyzerEnabled Condition="'$(SharpJsAnalyzerEnabled)' == ''">true</SharpJsAnalyzerEnabled>
+    <SharpJsAnalyzerDll Condition="'$(SharpJsAnalyzerDll)' == ''">$(MSBuildThisFileDirectory)..\..\SharpJs.Analyzer\bin\$(SharpJsConfiguration)\netstandard2.0\SharpJs.Analyzer.dll</SharpJsAnalyzerDll>
+    <SharpJsAssetsFile Condition="'$(SharpJsAssetsFile)' == ''">$(ProjectAssetsFile)</SharpJsAssetsFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SharpJsAnalyzerEnabled)' == 'true' and Exists('$(SharpJsAnalyzerDll)')">
+    <Analyzer Include="$(SharpJsAnalyzerDll)" />
+  </ItemGroup>
+
+  <Target Name="SharpJsEmit" AfterTargets="Build" Condition="'$(SharpJsEnabled)' == 'true'">
+    <PropertyGroup>
+      <_SharpJsOutDir Condition="'$(SharpJsEmitOutDir)' != ''">$([System.String]::Copy('$(SharpJsEmitOutDir)').TrimEnd('\', '/'))</_SharpJsOutDir>
+      <_SharpJsOutDir Condition="'$(_SharpJsOutDir)' == ''">$([System.IO.Path]::Combine('$(TargetDir)', 'sharpjs'))</_SharpJsOutDir>
+      <_SharpJsAssetsArg Condition="'$(SharpJsAssetsFile)' != '' and Exists('$(SharpJsAssetsFile)')">--assets &quot;$(SharpJsAssetsFile)&quot;</_SharpJsAssetsArg>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) --incremental" />
+  </Target>
+</Project>

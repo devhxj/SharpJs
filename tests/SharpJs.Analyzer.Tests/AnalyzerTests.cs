@@ -1,0 +1,246 @@
+using System.Collections.Immutable;
+using System.Runtime.InteropServices.JavaScript;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+using SharpJs.Web;
+using Xunit;
+
+namespace SharpJs.Analyzer.Tests;
+
+public sealed class AnalyzerTests
+{
+    private static readonly Lazy<ImmutableArray<MetadataReference>> BaseReferences = new(() =>
+    {
+        var trusted = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty;
+        var refs = trusted
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(static path => (MetadataReference)MetadataReference.CreateFromFile(path))
+            .ToList();
+
+        // Ensure SharpJs.Compiler (ESModuleAttribute), SharpJs.Web, and JSImportAttribute assemblies are present.
+        foreach (var path in new[]
+        {
+            typeof(ESModuleAttribute).Assembly.Location,
+            typeof(ESImportAttribute).Assembly.Location,
+            typeof(JSImportAttribute).Assembly.Location,
+        })
+        {
+            if (refs.All(r => !string.Equals((r as PortableExecutableReference)?.FilePath, path, StringComparison.OrdinalIgnoreCase)))
+                refs.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        return [.. refs];
+    });
+
+    private static async Task<ImmutableArray<Diagnostic>> RunAsync(string source, params DiagnosticAnalyzer[] analyzers)
+    {
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Latest);
+        var tree = CSharpSyntaxTree.ParseText(source, parseOptions);
+        var compilation = CSharpCompilation.Create(
+            "SharpJsAnalyzerTest",
+            [tree],
+            BaseReferences.Value,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        var cscErrors = compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
+        Assert.Empty(cscErrors);
+
+        var withAnalyzers = compilation.WithAnalyzers([.. analyzers]);
+        return await withAnalyzers.GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task ModuleContract_ValidModule_ProducesNoDiagnostics()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using SharpJs.Web;
+
+            [ESModule("features/greetings.js")]
+            public static class Greetings
+            {
+                public static string Create(string name) => $"Hello, {name}";
+                public static async Task<int> DelayAsync()
+                {
+                    await Task.Delay(1);
+                    return 42;
+                }
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public async Task ModuleContract_MissingAndEmptyPath_ReportsSJS0001()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            [ESModule]
+            public static class MissingPath { }
+
+            [ESModule("   ")]
+            public static class BlankPath { }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        Assert.Equal(2, diagnostics.Count(static d => d.Id == "SJS0001"));
+    }
+
+    [Fact]
+    public async Task ModuleContract_NonStaticClass_ReportsSJS0002()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            [ESModule("bad.js")]
+            public sealed class NotStatic { }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        var diag = Assert.Single(diagnostics);
+        Assert.Equal("SJS0002", diag.Id);
+    }
+
+    [Fact]
+    public async Task ModuleContract_DuplicatePath_ReportsSJS0003OnBothClasses()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            [ESModule("dup.js")]
+            public static class First { }
+
+            [ESModule("dup.js")]
+            public static class Second { }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        Assert.Equal(2, diagnostics.Count(static d => d.Id == "SJS0003"));
+    }
+
+    [Fact]
+    public async Task ModuleContract_ExportedGenericAndOverload_ReportsSJS0007AndSJS0008()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            [ESModule("mod.js")]
+            public static class Mod
+            {
+                public static T Echo<T>(T value) => value;
+                public static int Add(int a) => a;
+                public static int Add(int a, int b) => a + b;
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        Assert.Contains(diagnostics, static d => d.Id == "SJS0007" && d.Severity == DiagnosticSeverity.Warning);
+        Assert.Contains(diagnostics, static d => d.Id == "SJS0008" && d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public async Task ModuleContract_ReservedWordAndPropertyAccessorCollision_HandledAccurately()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            [ESModule("esc.js")]
+            public static class Escaped
+            {
+                public static int @default() => 1;
+                public static int Value { get; }
+                public static int get_Value(int x) => x;
+            }
+            """;
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        var diag = Assert.Single(diagnostics);
+        Assert.Equal("SJS0008", diag.Id);
+        Assert.Equal(DiagnosticSeverity.Error, diag.Severity);
+        Assert.Contains("get_Value", diag.GetMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ModuleContract_JsImportAndBlockingAsync_ReportsSJS0009OnlyInsideModule()
+    {
+        const string source = """
+            using System.Runtime.InteropServices.JavaScript;
+            using System.Threading.Tasks;
+            using SharpJs.Web;
+
+            internal static class Interop
+            {
+                [JSImport("globalThis.foo")]
+                internal static extern void Foo();
+            }
+
+            public static class NonModuleHost
+            {
+                public static void CallHost()
+                {
+                    Interop.Foo();
+                    Task.CompletedTask.Wait();
+                    var _ = Task.FromResult(1).Result;
+                }
+            }
+
+            [ESModule("blocked.js")]
+            public static class BlockedModule
+            {
+                public static void CallJsImport() => Interop.Foo();
+                public static void CallWait() => Task.CompletedTask.Wait();
+                public static int CallResult() => Task.FromResult(42).Result;
+                public static int CallGetResult() => Task.FromResult(7).GetAwaiter().GetResult();
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+        Assert.Equal(4, diagnostics.Count(static d => d.Id == "SJS0009"));
+    }
+
+    [Fact]
+    public async Task ContractAttribute_EmptyArgs_ReportsSJS0014ExceptEnumEmptyWireValue()
+    {
+        const string source = """
+            using SharpJs.Web;
+
+            public enum WireMode
+            {
+                [ESName("")]
+                Empty,
+                [ESName("   ")]
+                Whitespace,
+            }
+
+            public static class Contracts
+            {
+                [ESImport("", "fn")]
+                public static extern void BadModule();
+
+                [ESInline("  ")]
+                public static extern void BadInline();
+
+                [ESBinding(BindingOp.Import, "")]
+                public static void BadBinding() { }
+
+                [ESName("")]
+                public static int BadNonEnumName { get; set; }
+
+                [ESImport(module: " ", name: "fn")]
+                public static extern void BadNamedModule();
+
+                [ESImport(name: "", module: "mod.js")]
+                public static extern void BadNamedName();
+
+                [ESName(name: "   ")]
+                public static int BadNamedESName { get; set; }
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
+        Assert.Equal(8, diagnostics.Count(static d => d.Id == "SJS0014"));
+    }
+}

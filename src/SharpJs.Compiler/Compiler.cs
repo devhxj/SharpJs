@@ -1,0 +1,66 @@
+using System.Collections.Immutable;
+using System.Text;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
+using SharpJs.Compiler.Reachability;
+
+namespace SharpJs.Compiler;
+
+public sealed class CompilationResult
+{
+    public required ReachabilityResult Reachability { get; init; }
+    public required ImmutableArray<EmittedFile> Files { get; init; }
+    public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
+
+    public bool Success => !Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
+
+    public void WriteTo(string outputDirectory)
+    {
+        var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        foreach (var file in Files)
+        {
+            var destination = Path.Combine(outputDirectory, file.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.WriteAllText(destination, file.Content, utf8NoBom);
+        }
+    }
+}
+
+/// <summary>End-to-end compiler entry point: scan bindings → scan modules → reachability (RTA + truncation) → IR → JS + __bindings.js + __types.js + .d.ts + runtime.mjs.</summary>
+public static class SharpJsCompiler
+{
+    public static CompilationResult Compile(
+        AssemblySet set,
+        BindingTable? bindings = null,
+        IReadOnlySet<string>? topLevelAwaitModules = null,
+        IEnumerable<string>? extraBindingAssemblyPaths = null)
+    {
+        var formatter = new TypeNameFormatter(set);
+        var diagnostics = new List<Diagnostic>();
+        var table = bindings is null
+            ? BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, extraBindingAssemblyPaths, includeCoreBindings: true)
+            : (extraBindingAssemblyPaths is not null
+                ? BindingScanner.LoadAndScan(set, bindings, formatter, diagnostics, extraBindingAssemblyPaths, includeCoreBindings: false)
+                : bindings);
+        var modules = ModuleScanner.Scan(set, formatter, diagnostics);
+        if (modules.Count == 0)
+            diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [ESModule] 模块类。"));
+
+        var reachability = ReachabilityAnalyzer.Analyze(set, modules, diagnostics, table, enableRta: true);
+        var emitDiagnostics = new List<Diagnostic>(reachability.Diagnostics);
+
+        ImmutableArray<EmittedFile> files = [];
+        if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
+            files = JsEmitter.Emit(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules);
+
+        return new CompilationResult
+        {
+            Reachability = reachability,
+            Files = files,
+            Diagnostics = [.. emitDiagnostics],
+        };
+    }
+}

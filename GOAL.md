@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | 版本 | 0.5（补齐 M1–M4 七项关键语义与边界契约，O1–O8 全部关闭） |
-| 日期 | 2026-12-21 |
-| 状态 | 设计已闭环，进入 M1 |
-| 品牌与命名 | `SharpJs` / `SharpJs.Cil` / CLI `sharpjs` / 诊断码 `SJS*`（O4 已关闭） |
-| 目标基线 | .NET 11（`net11.0`，SDK `11.0.100`，O8 已关闭） · ES2022 ESM · Node 22+ |
+| 日期 | 2026-12-22 |
+| 状态 | M0–M5 与 `SharpJs.Analyzer` 已落地 |
+| 品牌与命名 | `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / CLI `sharpjs` / 诊断码 `SJS*`（O4 已关闭） |
+| 目标基线 | .NET 11（`net11.0`，SDK `11.0.100`，O8 已关闭） · ES2022 ESM · 进程内 `LibNode 26.3.28`（Node.js `26.15.0`） |
 | 外部参考 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（类即模块契约参考、绑定操作词汇、`module/*Module.cs` 与 WebIDL 生成器参考；SharpJs 自身契约统一位于 `namespace SharpJs.Web;`，特性前缀为 `[ESModule]` 等） |
 
 **版本沿革**
@@ -15,7 +15,7 @@
 | --- | --- |
 | 0.1–0.3 | 初始收敛：类即模块、外来特性惰性、ES2022、closed-world、`.js` + 伴随 `.d.ts` |
 | 0.3.1 | 确立 SharpJs 第一人称定位；关闭 O2（S.R.M + 自写 IL reader）与 O8（`net11.0`） |
-| 0.4 | 关闭 O1/O3/O4/O5/O6/O7；统一命名为 `SharpJs.Cil` / `sharpjs` / `SJS*`；改二方差分（CoreCLR vs Node）；IR 改为类型化栈槽 + 显式 CFG；将 Lean 4、过早优化、`dynamic`/反射/表达式树移出主干；里程碑收敛为 M0–M5，14 份 `plan/` 合并为 [`ROADMAP.md`](ROADMAP.md) |
+| 0.4 | 关闭 O1/O3/O4/O5/O6/O7；统一命名为 `SharpJs.Compiler` / `sharpjs` / `SJS*`；改二方差分（CoreCLR vs Node）；IR 改为类型化栈槽 + 显式 CFG；将 Lean 4、过早优化、`dynamic`/反射/表达式树移出主干；里程碑收敛为 M0–M5，14 份 `plan/` 合并为 [`ROADMAP.md`](ROADMAP.md) |
 | 0.5 | 补齐七项关键契约：CoreLib 绑定截断边界、`BigInt` 64 位截断与 `nint`/`nuint`/`decimal`、`byref` 两级降级、最小 RTA 与 `constrained.`、CFG 分发循环兜底、重载禁用（`SJS0008`）/保留字转义/装箱与 `null` 语义、同步循环 TDZ 诊断 |
 
 ---
@@ -92,7 +92,7 @@
 
 | 特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESModuleAttribute("path.js")` | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
+| `SharpJs.Web.ESModuleAttribute("path.js")`（定义于 `SharpJs.Compiler`） | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
 | `SharpJs.Web.ESImportAttribute("module", "name")` | `extern static` 方法 | 声明对既有 JS 模块具名导出的导入（O1 已关闭；`"runtime.mjs"` 自动引用薄原语与依赖） |
 | `SharpJs.Web.ESInlineAttribute("template")` | 辅助方法或构造函数 | 声明单表达式 JS 原语模板（1-based 占位符 `__arg1`, `__arg2`, ...，对齐 Jazor 约定），供 `SharpJs.Web` 宿主投影（含 WebIDL 生成绑定）与同文件自举 C# 绑定直接组合 |
 | `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `__types.js` |
@@ -141,10 +141,10 @@
 | `string` | JS `string` | `string` |
 | `Task` / `Task<T>` | `Promise` | `Promise` |
 | `delegate` | function / 绑定闭包 | function |
-| 基元数组 | `TypedArray` | `TypedArray` |
+| 基元数组 | `TypedArray`（`bool[]` 映射 `Array<boolean>`） | `TypedArray`（`bool[]` → `Array<boolean>`） |
 | 引用数组 | JS `Array` + 协变/边界检查 | `Array` |
 | `struct` | 全量 clone 的对象（M2） | plain object |
-| `decimal` | M5 绑定活表决定 | M5 绑定活表决定 |
+| `decimal` | `BigInt` 96 位尾数/scale 运行时（`SharpJs.Compiler` `RuntimeHelpers`） | 运行时对象（`.d.ts`: `unknown`） |
 | `null` / `void` | `null`（`void` 无值） | `null` / `undefined` |
 | 其余（`DateTime` 等） | 绑定活表决定 | 绑定活表决定 |
 
@@ -200,16 +200,16 @@ dotnet build（Roslyn，不变）
 ### 5.4 ES2022 特性与运行基线
 
 - 特性用途：`BigInt`（i64）、top-level await（无环异步初始化绑定）、`Error.cause`（`InnerException`）、class fields / `#private` / static blocks（内部类型与内部 `.cctor`）、`at()`（`^1`）、`Object.hasOwn`、RegExp `/d`。
-- 运行基线：目标 TFM `net11.0`（SDK `11.0.100`）；JS 测试基线 **Node 22+**；输出确定性（稳定排序、无时间戳、无随机名、重跑逐字节一致）。
+- 运行基线：目标 TFM `net11.0`（SDK `11.0.100`）；JS 测试基线为进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js `26.15.0`，无需本机 `node`）；输出确定性（稳定排序、无时间戳、无随机名、重跑逐字节一致）。
 
 ## 6. 语义规范（必须做对的清单）
 
 ### 6.1 数值（M2）
 
-- `i32` / `u32`：add/sub/mul 用 `| 0` / `Math.imul`，`*.ovf` 显式溢出检查；`div`/`rem` 向零截断且 **`INT_MIN / -1` 抛 `ArithmeticException`**；shift 天然 `& 31`。无符号指令（`div.un`/`rem.un`/`shr.un`/`clt.un`/`cgt.un`）按 `>>> 0` 解释操作数，写回 `int32` 栈槽时仍按 `| 0` 截断。
+- `i32` / `u32`：add/sub/mul 用 `| 0` / `Math.imul`，`*.ovf` 显式溢出检查；`div`/`rem` 向零截断且 **`INT_MIN / -1` 抛 `System.OverflowException`**（`ArithmeticException` 子类）；shift 天然 `& 31`。无符号指令（`div.un`/`rem.un`/`shr.un`/`clt.un`/`cgt.un`）按 `>>> 0` 解释操作数，写回 `int32` 栈槽时仍按 `| 0` 截断。
 - `i64` / `u64`：全 `BigInt`；**每次算术、位运算、一元取反后必须显式截断**（`i64` 用 `BigInt.asIntN(64, x)`，`u64` 用 `BigInt.asUintN(64, x)`，避免 JS `BigInt` 无限精度不回绕）；`div`/`rem` 向零截断 + `INT64_MIN / -1n` 特判；**shift 显式 `& 63n`**；无符号指令（`div.un`/`rem.un`/`shr.un`/`clt.un`/`cgt.un`）按 `BigInt.asUintN(64, x)` 解释操作数，写回 `int64` 栈槽时按 `BigInt.asIntN(64, res)` 归一化。
 - `nint` / `nuint`（`IntPtr`/`UIntPtr`）：统一按 **64 位 `BigInt`** 语义编译（与 64 位 CoreCLR 的 `IntPtr.Size == 8` 和溢出边界一致；数组索引在边界检查后转 `Number(idx)`）。
-- `decimal`：不在 M2 核心数值内，归入 M5 绑定活表（未映射则响亮失败）。
+- `decimal`：已通过 `SharpJs.Compiler` 内置 `BigInt` 96 位尾数/scale(0..28) 运行时（`RuntimeHelpers` / `MarshallingTable`）实现，支持 Banker's rounding 与溢出/除零异常。
 - `f32`：每个运算点与 `conv.r4` 后 `Math.fround`。
 - `conv.*`：逐条对照 ECMA-335。
 
@@ -270,8 +270,8 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 ## 9. SDK 集成与诊断
 
-- MSBuild task 挂在 `Build` 之后；输入 = 输出 DLL + 依赖闭包；按特性路径输出 `.js` 与 `.d.ts`；支持基于输入哈希的增量跳过。
-- **已落地诊断码（M0–M1）**：
+- MSBuild task（`build/SharpJs.targets`）挂在 `Build` 之后；输入 = 输出 DLL + 依赖闭包；按特性路径输出 `.js` 与 `.d.ts`；支持基于输入哈希的增量跳过；并自动注册独立 Roslyn IDE 预诊断分析器 `SharpJs.Analyzer`（可用 `<SharpJsAnalyzerEnabled>false</SharpJsAnalyzerEnabled>` 关闭）。
+- **已落地诊断码（M0–M5 + `SharpJs.Analyzer`）**：
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
@@ -288,12 +288,13 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 | `SJS0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
 | `SJS0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
 | `SJS0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
+| `SJS0014` | Error | 契约特性（`[ESImport]`/`[ESInline]`/`[ESBinding]`/`[ESName]`）参数为空或纯空白（`SharpJs.Analyzer`，枚举项 `[ESName("")]` 例外） |
 
-- 已覆盖诊断码 `SJS0001`–`SJS0013`（M0–M4）。
+- 编译器诊断码覆盖 `SJS0001`–`SJS0013`；独立 Roslyn 分析器 `SharpJs.Analyzer` 预检 `SJS0001`–`SJS0003`、`SJS0007`–`SJS0009` 与 `SJS0014`。
 
 ## 10. 验证体系
 
-1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（Node 22+ 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。
+1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。
 2. **IL reader 对照**：逐 opcode、偏移与异常区域对照 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle。
 3. **模块图同构 / `.d.ts` 一致性 / 响亮失败 / TLA×循环 / 绑定差分 / 定向与 fuzz**：按里程碑落地，遵循 YAGNI——**用到再建目录与测试**，优先并入现有测试入口而非为每项检查新建空目录或独立 `.csproj`。
 4. **两条 CI 硬规则**：
@@ -310,7 +311,7 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 | O1 | 已关闭：导入侧特性定为 `SharpJs.Web.ESImportAttribute(string module, string name)` |
 | O2 | 已关闭：`System.Reflection.Metadata` + 自写 IL reader（D8） |
 | O3 | 已关闭：`char → string(1)`、`struct → plain object`、基元数组 `TypedArray`、引用数组 `Array` |
-| O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `SharpJs` / `SharpJs.Cil` / `sharpjs` / `SJS*` |
+| O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / `sharpjs` / `SJS*` |
 | O5 | 已关闭：不做 lazy guard，采用 ESM eager 顶层初始化（登记为已知偏差） |
 | O6 | 已关闭：公开静态属性导出 `get_<Prop>` / `set_<Prop>` |
 | O7 | 已关闭：暂不支持 `default export` |

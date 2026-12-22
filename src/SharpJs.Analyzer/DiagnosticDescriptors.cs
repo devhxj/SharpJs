@@ -1,0 +1,65 @@
+using Microsoft.CodeAnalysis;
+
+namespace SharpJs.Analyzer;
+
+internal static class DiagnosticDescriptors
+{
+    public const string Category = "SharpJs";
+
+    public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
+        "SJS0001",
+        "ESModule output path required",
+        "Module class '{0}' must specify a non-empty output path in [ESModule(\"path.js\")]",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor ModuleNotStaticClass = new(
+        "SJS0002",
+        "ESModule requires static class",
+        "Module class '{0}' marked with [ESModule] must be declared static",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor DuplicateModulePath = new(
+        "SJS0003",
+        "Duplicate ESModule output path",
+        "ESModule output path '{0}' is shared by multiple module classes: {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        customTags: [WellKnownDiagnosticTags.CompilationEnd]);
+
+    public static readonly DiagnosticDescriptor ExportedGenericMethod = new(
+        "SJS0007",
+        "Exported generic method",
+        "'{0}.{1}' is an exported generic method and cannot be statically monomorphized without call sites",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor ExportedMethodOverload = new(
+        "SJS0008",
+        "Exported method overload not supported",
+        "Module '{0}' exports duplicate member name '{1}' (JavaScript modules cannot export overloads)",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor BlockedApiInModule = new(
+        "SJS0009",
+        "Unsupported API in ESModule",
+        "'{0}' is not supported inside an [ESModule] method body: {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor EmptyContractArgument = new(
+        "SJS0014",
+        "Empty contract attribute argument",
+        "Attribute '[{0}]' argument '{1}' cannot be null, empty, or whitespace",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+}

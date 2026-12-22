@@ -11,7 +11,7 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/SharpJs.Cil/SharpJs.Cil.csproj" />
+    <ProjectReference Include="../../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
   </ItemGroup>
 </Project>

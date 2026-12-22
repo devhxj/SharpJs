@@ -8,6 +8,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/SharpJs.Cil/SharpJs.Cil.csproj" />
+    <ProjectReference Include="../../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
   </ItemGroup>
 </Project>

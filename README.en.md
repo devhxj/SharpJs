@@ -80,7 +80,7 @@ See [GOAL.md](GOAL.md) Appendices A and B for more.
 
 ```
 SharpJs/
-├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus, 19 projects)
+├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus, 21 projects)
 ├── global.json              # Pins .NET SDK 11.0.100
 ├── GOAL.md                  # Design document v0.5 (O1–O8 closed, 7 boundary contracts pinned)
 ├── ROADMAP.md               # Streamlined roadmap (M0–M5, acceptance, commands)
@@ -88,14 +88,16 @@ SharpJs/
 ├── AGENTS.md                # Repository guidelines
 ├── src/
 │   ├── Directory.Build.props # Shared compiler props (net11.0 / C# 15 / TreatWarningsAsErrors)
+│   ├── SharpJs.Analyzer/  # Standalone netstandard2.0 Roslyn IDE pre-diagnostic analyzer (SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014)
 │   ├── SharpJs.NodeHost/  # In-process Microsoft LibNode 26 host library (no local node required; Windows host projects set CETCompat=false)
-│   ├── SharpJs.Web/       # ES2022 host projections (14 internal/*.cs) + full WebIDL bindings (22 generated files) + contract attributes
+│   ├── SharpJs.Web/       # ES2022 host projections (14 internal/*.cs) + full WebIDL bindings (22 generated files) + 7 contract attributes ([ESModule] lives in SharpJs.Compiler)
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory collector & [ESHost]/[ESInline]/[ESName] generator (sharpjs-webidl)
 │   ├── SharpJs.Bindings.Core/ # Declarative/self-hosted bindings (10 module/*Module.cs files, all 88 core bindings)
-│   ├── SharpJs.Cil/       # Compiler library: metadata, IL reader, reachability, binding scanner, IR, JS/.d.ts emit
-│   └── SharpJs.Cil.Cli/   # CLI tool sharpjs (il / scan / emit / manifest)
+│   ├── SharpJs.Compiler/       # Compiler library: metadata, IL reader, reachability, binding scanner, IR, JS/.d.ts emit
+│   └── SharpJs.Cli/   # CLI tool sharpjs (il / scan / emit / manifest)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
-│   ├── SharpJs.Cil.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 61 cases)
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3, 8 cases)
+│   ├── SharpJs.Compiler.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 62 cases)
 │   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics, bcl-bindings, extensions)
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node green)
 │   └── conformance/il-reader/
@@ -106,7 +108,7 @@ SharpJs/
 
 ## Status
 
-**Core milestones M0–M5, array instructions, `decimal`/async extensions, `Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`, `HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`, unified `namespace SharpJs.Web;` ES2022 host projections and contract attributes, `SharpJs.WebIDL.Generator` (332 WebIDL specs, 22 generated files emitting `[ESHost]`/`[ESInline]`/`[ESName]`), full migration of all 88 core BCL bindings into 10 `SharpJs.Bindings.Core/module/*Module.cs` files (`BindingTable.Default` is now empty; `_<hash>` naming, `__bindings.js` JSDoc, and `sharpjs manifest` scaffold generator), and the CI workflow are all complete**. `SharpJs.Web`, `SharpJs.WebIDL.Generator`, `SharpJs.Bindings.Core`, `SharpJs.Cil` (incl. `build/SharpJs.targets`), the `sharpjs` CLI (`il` / `scan` / `emit --binding --assets --incremental` / `manifest`), `SharpJs.Cil.Tests` (61 passing cases incl. both CI hard rules, 88 active bindings, WebIDL `URL`/`Headers`/`WindowRef.Fetch` inline emit, `SharpJs.Web` inline constructors/properties/globals, `Alias`/`Inline`/`Discard`/external bindings, `[ESImport]`, `BindingManifestGenerator` determinism, general open-generic `SignatureTemplate` matching, and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (12-DLL dual oracles, 23458 methods, 263407 instructions, 173 exception regions), and `Differential` (7 corpora, 246 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+**Core milestones M0–M5, array instructions, `decimal`/async extensions, `Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`, `HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`, unified `namespace SharpJs.Web;` ES2022 host projections and contract attributes, `SharpJs.WebIDL.Generator` (332 WebIDL specs, 22 generated files emitting `[ESHost]`/`[ESInline]`/`[ESName]`), full migration of all 88 core BCL bindings into 10 `SharpJs.Bindings.Core/module/*Module.cs` files (`BindingTable.Default` is now empty; `_<hash>` naming, `__bindings.js` JSDoc, and `sharpjs manifest` scaffold generator), and the CI workflow are all complete**. `SharpJs.Analyzer` (standalone `netstandard2.0` Roslyn IDE pre-diagnostics wired via `SharpJs.targets`, keeping `SharpJs.Compiler` Roslyn-free), `SharpJs.Web`, `SharpJs.WebIDL.Generator`, `SharpJs.Bindings.Core`, `SharpJs.Compiler` (incl. `build/SharpJs.targets`), the `sharpjs` CLI (`il` / `scan` / `emit --binding --assets --incremental` / `manifest`), `SharpJs.Analyzer.Tests` (8 passing cases), `SharpJs.Compiler.Tests` (62 passing cases incl. both CI hard rules, 88 active bindings, WebIDL `URL`/`Headers`/`WindowRef.Fetch` inline emit, `SharpJs.Web` inline constructors/properties/globals, `Alias`/`Inline`/`Discard`/external bindings, `[ESImport]`, `BindingManifestGenerator` determinism, general open-generic `SignatureTemplate` matching, and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (12-DLL dual oracles, 23458 methods, 263407 instructions, 173 exception regions), and `Differential` (7 corpora, 246 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Environment
 

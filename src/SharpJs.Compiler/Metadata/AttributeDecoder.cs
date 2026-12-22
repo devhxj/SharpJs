@@ -1,0 +1,170 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+
+namespace SharpJs.Compiler.Metadata;
+
+/// <summary>A custom attribute matched by its constructor's type name. <see cref="ArgumentsComplete"/> is false when a fixed or named value could not be decoded.</summary>
+public sealed record DecodedAttribute(
+    int Token,
+    string FullTypeName,
+    ImmutableArray<object?> Arguments,
+    bool ArgumentsComplete,
+    ImmutableDictionary<string, object?>? NamedArguments = null)
+{
+    public ImmutableDictionary<string, object?> Named { get; } = NamedArguments ?? ImmutableDictionary<string, object?>.Empty;
+}
+
+/// <summary>
+/// Reads custom attributes from the metadata tables without loading the defining assembly (GOAL §4.1, D8).
+/// </summary>
+public static class AttributeDecoder
+{
+    public static IEnumerable<DecodedAttribute> Decode(LoadedAssembly assembly, CustomAttributeHandleCollection handles, TypeNameFormatter formatter, string? filterFullTypeName = null)
+    {
+        var metadata = assembly.Metadata;
+        foreach (var handle in handles)
+        {
+            var attribute = metadata.GetCustomAttribute(handle);
+            var typeName = ConstructorTypeName(assembly, attribute.Constructor);
+            if (filterFullTypeName is not null && !string.Equals(typeName, filterFullTypeName, StringComparison.Ordinal)) continue;
+            var arguments = ImmutableArray<object?>.Empty;
+            var named = ImmutableDictionary<string, object?>.Empty;
+            var complete = false;
+            try
+            {
+                (arguments, named, complete) = ReadArguments(assembly, attribute, formatter);
+            }
+            catch (BadImageFormatException)
+            {
+                complete = false;
+            }
+            yield return new DecodedAttribute(MetadataTokens.GetToken(handle), typeName, arguments, complete, named);
+        }
+    }
+
+    private static string ConstructorTypeName(LoadedAssembly assembly, EntityHandle constructor)
+    {
+        var metadata = assembly.Metadata;
+        switch (constructor.Kind)
+        {
+            case HandleKind.MethodDefinition:
+                return assembly.TypeName(metadata.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType());
+            case HandleKind.MemberReference:
+                var parent = metadata.GetMemberReference((MemberReferenceHandle)constructor).Parent;
+                return parent.Kind switch
+                {
+                    HandleKind.TypeReference => Naming.TypeReferenceFullName(metadata, (TypeReferenceHandle)parent),
+                    HandleKind.TypeDefinition => Naming.TypeDefinitionFullName(metadata, (TypeDefinitionHandle)parent),
+                    _ => "?",
+                };
+            default:
+                return "?";
+        }
+    }
+
+    private static (ImmutableArray<object?> Values, ImmutableDictionary<string, object?> Named, bool Complete) ReadArguments(LoadedAssembly assembly, CustomAttribute attribute, TypeNameFormatter formatter)
+    {
+        var metadata = assembly.Metadata;
+        var signature = attribute.Constructor.Kind switch
+        {
+            HandleKind.MethodDefinition => metadata.GetMethodDefinition((MethodDefinitionHandle)attribute.Constructor).DecodeSignature(formatter, null),
+            HandleKind.MemberReference => metadata.GetMemberReference((MemberReferenceHandle)attribute.Constructor).DecodeMethodSignature(formatter, null),
+            _ => throw new BadImageFormatException(),
+        };
+        var blob = metadata.GetBlobReader(attribute.Value);
+        if (blob.ReadUInt16() != 0x0001) throw new BadImageFormatException(); // ECMA-335 II.23.3 custom attribute blob prolog
+        var values = new object?[signature.ParameterTypes.Length];
+        var complete = true;
+        for (var i = 0; i < values.Length; i++)
+        {
+            var (value, ok) = ReadValue(formatter, ref blob, signature.ParameterTypes[i]);
+            values[i] = value;
+            if (ok) continue;
+            complete = false;
+            break;
+        }
+
+        var named = ImmutableDictionary.CreateBuilder<string, object?>(StringComparer.Ordinal);
+        if (complete && blob.RemainingBytes >= 2)
+        {
+            var namedCount = blob.ReadUInt16();
+            for (var i = 0; i < namedCount; i++)
+            {
+                if (blob.RemainingBytes < 2) { complete = false; break; }
+                var kind = blob.ReadByte();
+                if (kind is not (0x53 or 0x54)) { complete = false; break; } // FIELD / PROPERTY
+                var elemType = blob.ReadByte();
+                var name = blob.ReadSerializedString();
+                if (name is null) { complete = false; break; }
+                var (val, ok) = ReadNamedValue(ref blob, elemType);
+                if (!ok) { complete = false; break; }
+                named[name] = val;
+            }
+        }
+        return (ImmutableArray.Create(values), named.ToImmutable(), complete);
+    }
+
+    private static (object? Value, bool Decoded) ReadNamedValue(ref BlobReader reader, byte elemType) => elemType switch
+    {
+        0x02 => (reader.ReadBoolean(), true),
+        0x03 => ((char)reader.ReadUInt16(), true),
+        0x04 => (reader.ReadSByte(), true),
+        0x05 => (reader.ReadByte(), true),
+        0x06 => (reader.ReadInt16(), true),
+        0x07 => (reader.ReadUInt16(), true),
+        0x08 => (reader.ReadInt32(), true),
+        0x09 => (reader.ReadUInt32(), true),
+        0x0A => (reader.ReadInt64(), true),
+        0x0B => (reader.ReadUInt64(), true),
+        0x0C => (reader.ReadSingle(), true),
+        0x0D => (reader.ReadDouble(), true),
+        0x0E => (reader.ReadSerializedString(), true),
+        _ => (null, false),
+    };
+
+    private static (object? Value, bool Decoded) ReadValue(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type)
+    {
+        switch (type.Display)
+        {
+            case "string": return (reader.ReadSerializedString(), true);
+            case "bool": return (reader.ReadBoolean(), true);
+            case "char": return ((char)reader.ReadUInt16(), true);
+            case "int8": return (reader.ReadSByte(), true);
+            case "uint8": return (reader.ReadByte(), true);
+            case "int16": return (reader.ReadInt16(), true);
+            case "uint16": return (reader.ReadUInt16(), true);
+            case "int32": return (reader.ReadInt32(), true);
+            case "uint32": return (reader.ReadUInt32(), true);
+            case "int64": return (reader.ReadInt64(), true);
+            case "uint64": return (reader.ReadUInt64(), true);
+            case "float32": return (reader.ReadSingle(), true);
+            case "float64": return (reader.ReadDouble(), true);
+            default:
+                if (TryReadEnumInt32(formatter, ref reader, type, out var enumVal))
+                    return (enumVal, true);
+                // Other enums, System.Type, object and arrays are not decoded yet.
+                return (null, false);
+        }
+    }
+
+    private static bool TryReadEnumInt32(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type, out int value)
+    {
+        value = 0;
+        if (type.Source == TypeSource.Definition && type.Owner is not null && type.Handle is { Kind: HandleKind.TypeDefinition } dh)
+        {
+            var td = type.Owner.Metadata.GetTypeDefinition((TypeDefinitionHandle)dh);
+            if (!td.BaseType.IsNil && TokenResolver.TypeOf(type.Owner, td.BaseType, formatter, Instantiation.Empty).Display == "System.Enum")
+            {
+                value = reader.ReadInt32();
+                return true;
+            }
+        }
+        if (type.Display == "SharpJs.Web.BindingOp")
+        {
+            value = reader.ReadInt32();
+            return true;
+        }
+        return false;
+    }
+}

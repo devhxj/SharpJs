@@ -28,16 +28,23 @@ dotnet build SharpJs.slnx -c Release
 # 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 
-# 双 oracle 对照（ildasm + ILSpy）
+# 双 oracle 对照（ildasm + ILSpy，12 个 DLL）
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
+  src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
+  src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/GraphCases.dll \
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/LegacyInterface.dll \
   tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
-  tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
+  tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
+  tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
+  tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
+  tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
+  tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
+  tests/corpus/extensions/bin/Release/net11.0/Extensions.dll
 ```
 
-2026-12-21 实测记录（5 个 DLL）：596 个方法、8838 条指令、112 个异常区域，`ildasm` 与 `ILSpy` 两条腿均 0 差异 0 未核对。
+2026-12-22 实测记录（12 个 DLL，`ICSharpCode.Decompiler` 11.3.0.10298）：23458 个方法、263407 条指令、173 个异常区域（其中 `SharpJs.Web.dll` 22491 方法 / 248707 指令），`ildasm` 与 `ILSpy` 两条腿均 0 差异 0 未核对。
 
 ## 用途与限制
 

@@ -1,5 +1,5 @@
 using System.Globalization;
-using SharpJs.Cil.Metadata;
+using SharpJs.Compiler.Metadata;
 
 namespace IlReaderConformance;
 

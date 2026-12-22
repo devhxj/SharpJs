@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SharpJs.Compiler</RootNamespace>
+    <AssemblyName>SharpJs.Compiler</AssemblyName>
+    <Description>SharpJs CIL to JavaScript compiler library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SharpJs.Bindings.Core\SharpJs.Bindings.Core.csproj" />
+  </ItemGroup>
+</Project>

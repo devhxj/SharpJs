@@ -3,7 +3,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using ICSharpCode.Decompiler.Disassembler;
 using ICSharpCode.Decompiler.Metadata;
-using SharpJs.Cil.Il;
+using SharpJs.Compiler.Il;
 
 namespace IlReaderConformance;
 
