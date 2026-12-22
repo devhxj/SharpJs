@@ -914,8 +914,8 @@ public static class IrBuilder
             ctx.Ops.Add(new IrLoadArg(ctx.Push(StackType.ManagedRef, isDirectRef: true, exactType: p.Type), StackType.ManagedRef, index, p.Name, NeedsClone: false));
             return true;
         }
-        var setterExpr = p.IsValueType ? $"v => {{ {p.Name} = __sjs_clone(v); }}" : $"v => {{ {p.Name} = {MarshallingTable.CoerceForField("v", p.Marshal)}; }}";
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: p.Type), $"() => {p.Name}", setterExpr));
+        var value = p.IsValueType ? "__sjs_clone($v)" : MarshallingTable.CoerceForField("$v", p.Marshal);
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: p.Type), $"() => {p.Name}", $"$v => {{ {p.Name} = {value}; }}") { NeedsClone = p.IsValueType });
         return true;
     }
 
@@ -931,7 +931,7 @@ public static class IrBuilder
         }
         var varName = "l" + index.ToString(CultureInfo.InvariantCulture);
         var setterExpr = l.IsValueType ? $"v => {{ {varName} = __sjs_clone(v); }}" : $"v => {{ {varName} = {MarshallingTable.CoerceForField("v", l.Marshal)}; }}";
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), $"() => {varName}", setterExpr));
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), $"() => {varName}", setterExpr) { NeedsClone = l.IsValueType });
         return true;
     }
 
@@ -1058,22 +1058,27 @@ public static class IrBuilder
 
     private static bool LowerLoadStaticFieldAddr(ref LowerContext ctx, IlInstruction insn)
     {
-        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out _, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
+        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
-        var marshal = MarshallingTable.For(fieldType);
+        var value = isStruct ? "__sjs_clone($v)" : MarshallingTable.CoerceForField("$v", MarshallingTable.For(fieldType));
+        var slot = ctx.Push(StackType.ManagedRef, exactType: fieldType);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var jsField = JsNaming.EscapeIdentifier(fieldName);
-            var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            var setter = isCross ? $"{JsNaming.SetterName(fieldName)}(v)" : $"{jsField} = {(isStruct ? "__sjs_clone(v)" : MarshallingTable.CoerceForField("v", marshal))}";
-            ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: fieldType), $"() => {jsField}", $"v => {{ {setter}; }}"));
+            if (targetModule != ctx.OwnerModule)
+            {
+                var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
+                var readOnly = (attrs & (System.Reflection.FieldAttributes.InitOnly | System.Reflection.FieldAttributes.Literal)) != 0;
+                ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, readOnly ? null : JsNaming.SetterName(fieldName)));
+                return true;
+            }
+            ctx.Ops.Add(new IrMakeRef(slot, $"() => {jsField}", $"$v => {{ {jsField} = {value}; }}") { NeedsClone = isStruct });
             return true;
         }
         var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
         var sf = TypePlan.MangledStaticFieldName(fieldName);
-        var sset = isStruct ? "__sjs_clone(v)" : MarshallingTable.CoerceForField("v", marshal);
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: fieldType), $"() => {typeJs}.{sf}", $"v => {{ {typeJs}.{sf} = {sset}; }}", NeedsTypesImport: ctx.OwnerModule is not null, TypeJsName: typeJs));
+        ctx.Ops.Add(new IrMakeRef(slot, $"() => {typeJs}.{sf}", $"$v => {{ {typeJs}.{sf} = {value}; }}", NeedsTypesImport: ctx.OwnerModule is not null, TypeJsName: typeJs) { NeedsClone = isStruct });
         return true;
     }
 

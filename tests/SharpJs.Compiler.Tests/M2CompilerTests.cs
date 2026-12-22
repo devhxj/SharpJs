@@ -14,6 +14,80 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class M2CompilerTests
 {
+    [Theory]
+    [InlineData("target.mjs", "target.mjs", false)]
+    [InlineData("target.mjs", "target.mjs", true)]
+    [InlineData("target#1%20.mjs", "target%231%2520.mjs", false)]
+    public void Compile_CrossModuleFieldAddress_ReadsAndWritesLiveBinding(string path, string specifier, bool sameName)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("FieldRef", b =>
+        {
+            b.AddStaticClass("", "Target", [], modulePath: path, staticFields: [("Value", FieldSigInt32(b))]);
+            b.AddStaticClass("", "Source",
+            [
+                new("Increment", b.VoidMethodSig(false, 0), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldsflda);
+                    enc.Token(MetadataTokens.FieldDefinitionHandle(1));
+                    enc.OpCode(ILOpCode.Dup);
+                    enc.OpCode(ILOpCode.Ldind_i4);
+                    enc.OpCode(ILOpCode.Ldc_i4_1);
+                    enc.OpCode(ILOpCode.Add);
+                    enc.OpCode(ILOpCode.Stind_i4);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+            ], modulePath: "sub/source.mjs", staticFields: sameName ? [("Value", FieldSigInt32(b))] : []);
+        });
+
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Path.GetDirectoryName(set.Main.Path)!;
+        result.WriteTo(dir);
+        var runner = Path.Combine(dir, "check.mjs");
+        File.WriteAllText(runner, $$"""
+            import { Increment } from "./sub/source.mjs";
+            import { Value, __set_Value } from "./{{specifier}}";
+            __set_Value(40);
+            Increment();
+            Increment();
+            console.log(Value);
+            """);
+        var run = NodeHostClient.RunFile(runner);
+        Assert.True(run.ExitCode == 0, run.Stderr);
+        Assert.Equal("42", run.Stdout.Trim());
+    }
+
+    [Theory]
+    [InlineData("target.js")]
+    [InlineData("./target.js")]
+    public void Compile_TlaCycleThroughFieldAddress_ReportsSJS0013(string tlaPath)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("FieldRefCycle", b =>
+        {
+            b.AddStaticClass("", "Target",
+                [new("Ping", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(2)))],
+                modulePath: "target.js", staticFields: [("Value", FieldSigInt32(b))]);
+            b.AddStaticClass("", "Source",
+            [
+                new("Reset", b.VoidMethodSig(false, 0), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldsflda);
+                    enc.Token(MetadataTokens.FieldDefinitionHandle(1));
+                    enc.OpCode(ILOpCode.Ldc_i4_0);
+                    enc.OpCode(ILOpCode.Stind_i4);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+            ], modulePath: "source.js");
+        });
+
+        var result = SharpJsCompiler.Compile(set, topLevelAwaitModules: new HashSet<string> { tlaPath });
+
+        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.TlaInCycle && d.Severity == DiagnosticSeverity.Error);
+        Assert.Empty(result.Files);
+    }
+
     [Fact]
     public void Compile_SyncCycleCctorReadingPeerExport_ReportsSJS0012Warning()
     {

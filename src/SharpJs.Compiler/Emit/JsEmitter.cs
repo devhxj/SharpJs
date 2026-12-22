@@ -45,19 +45,29 @@ public static class JsEmitter
         var usedSelfHosted = new SortedDictionary<string, BindingEntry>(StringComparer.Ordinal);
         var usedHelpers = new SortedSet<string>(StringComparer.Ordinal);
         var modulePlans = new List<ModuleEmitPlan>();
+        var tlaPaths = new HashSet<string>(ModuleOutputPath.Comparer);
+        if (topLevelAwaitModules is not null)
+        {
+            foreach (var path in topLevelAwaitModules)
+                if (JsNaming.TryValidateModulePath(path, out var normalized, out _))
+                    tlaPaths.Add(normalized);
+        }
 
         foreach (var module in reachability.Modules.OrderBy(static m => JsNaming.NormalizePosix(m.OutputPath), StringComparer.Ordinal))
         {
             if (string.IsNullOrEmpty(module.OutputPath)) continue;
             var normalizedPath = JsNaming.NormalizePosix(module.OutputPath);
-            var isTla = topLevelAwaitModules?.Contains(normalizedPath) == true;
+            var isTla = tlaPaths.Contains(normalizedPath);
             var plan = PlanModule(set, module, normalizedPath, isTla, moduleByType, reachedPrivateMethods, formatter, bindings, usedBindings, usedSelfHosted, usedHelpers, diagnostics);
             if (plan is null) continue;
             modulePlans.Add(plan);
         }
 
-        // Emit reached non-module internal classes/structs (incl. monomorphized generic instances) into __types.js.
         var internalExportsByModule = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        foreach (var plan in modulePlans)
+            plan.Imports.CollectRequiredExports(internalExportsByModule);
+
+        // Emit reached non-module internal classes/structs (incl. monomorphized generic instances) into __types.js.
         var internalTypes = CollectInternalTypes(set, reachability, moduleByType, formatter, bindings);
         if (internalTypes.Count > 0)
         {
@@ -94,11 +104,7 @@ public static class JsEmitter
     }
 
     public static string DtsPathFor(string jsPath)
-    {
-        if (jsPath.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase)) return jsPath[..^4] + ".d.mts";
-        if (jsPath.EndsWith(".js", StringComparison.OrdinalIgnoreCase)) return jsPath[..^3] + ".d.ts";
-        return jsPath + ".d.ts";
-    }
+        => ModuleOutputPath.DeclarationPath(jsPath);
 
     private static List<ReachedType> CollectInternalTypes(
         AssemblySet set,
@@ -165,7 +171,7 @@ public static class JsEmitter
         }
 
         var runtimeImports = new SortedSet<string>(StringComparer.Ordinal);
-        var moduleImports = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var moduleImports = new ModuleImports(TypePlan.InternalTypesModulePath);
         var bodies = new StringBuilder();
         var failed = false;
 
@@ -332,15 +338,9 @@ public static class JsEmitter
         }
         if (allRuntime.Count > 0)
             sb.Append("import { ").Append(string.Join(", ", allRuntime)).Append(" } from \"./").Append(BindingTable.RuntimeModulePath).Append("\";\n");
-        foreach (var (spec, symbols) in moduleImports)
-        {
-            sb.Append("import { ").Append(string.Join(", ", symbols)).Append(" } from \"").Append(spec).Append("\";\n");
-            var modPath = JsNaming.NormalizePosix(spec);
-            if (!internalExportsByModule.TryGetValue(modPath, out var setForMod))
-                internalExportsByModule[modPath] = setForMod = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var sym in symbols) setForMod.Add(sym);
-        }
-        if (allRuntime.Count > 0 || moduleImports.Count > 0) sb.Append('\n');
+        moduleImports.CollectRequiredExports(internalExportsByModule);
+        moduleImports.Render(sb);
+        if (allRuntime.Count > 0 || moduleImports.HasImports) sb.Append('\n');
         sb.Append(bodies.ToString().TrimEnd()).Append('\n');
         return sb.ToString();
     }
@@ -430,22 +430,28 @@ public static class JsEmitter
         methodsToEmit.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
 
         var runtimeImports = new SortedSet<string>(StringComparer.Ordinal);
-        var moduleImports = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var moduleImports = new ModuleImports(modulePath);
         var typeImports = new SortedSet<string>(StringComparer.Ordinal);
         var loweredMethods = new List<(IrMethod Ir, bool IsExport)>();
-        var peerTargets = new HashSet<string>(StringComparer.Ordinal);
         var cctorFieldReads = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var field in fields)
+        {
             if (field.StructTypeJs is { } stj)
                 typeImports.Add(stj);
+            if (field.IsStruct && !field.IsReadOnly && !field.IsLiteral)
+            {
+                runtimeImports.Add("__sjs_clone");
+                usedHelpers.Add("__sjs_clone");
+            }
+        }
 
         IrMethod? cctorIr = null;
         if (cctorHandle is { } ch)
         {
             cctorIr = IrBuilder.Build(set, module, assembly, moduleByType, ch, formatter, bindings, diagnostics);
             if (cctorIr is null) return null;
-            CollectImports(modulePath, cctorIr, runtimeImports, moduleImports, bindings, usedBindings, usedSelfHosted, usedHelpers, out var cctorTypes, peerTargets, cctorFieldReads);
+            CollectImports(modulePath, cctorIr, runtimeImports, moduleImports, bindings, usedBindings, usedSelfHosted, usedHelpers, out var cctorTypes, cctorFieldReads);
             foreach (var ti in cctorTypes) typeImports.Add(ti);
         }
 
@@ -453,12 +459,12 @@ public static class JsEmitter
         {
             var ir = IrBuilder.Build(set, module, assembly, moduleByType, entry.Handle, formatter, bindings, diagnostics, entry.Inst);
             if (ir is null) return null;
-            CollectImports(modulePath, ir, runtimeImports, moduleImports, bindings, usedBindings, usedSelfHosted, usedHelpers, out var mTypes, peerTargets);
+            CollectImports(modulePath, ir, runtimeImports, moduleImports, bindings, usedBindings, usedSelfHosted, usedHelpers, out var mTypes);
             foreach (var ti in mTypes) typeImports.Add(ti);
             loweredMethods.Add((ir, entry.IsExport));
         }
 
-        return new ModuleEmitPlan(modulePath, assembly.Name + "::" + module.TypeName, fields, loweredMethods, cctorIr, runtimeImports, moduleImports, typeImports, peerTargets, cctorFieldReads, hasTopLevelAwait);
+        return new ModuleEmitPlan(modulePath, assembly.Name + "::" + module.TypeName, fields, loweredMethods, cctorIr, runtimeImports, moduleImports, typeImports, cctorFieldReads, hasTopLevelAwait);
     }
 
     private static bool DetectTlaInCycle(List<ModuleEmitPlan> plans, List<Diagnostic> diagnostics)
@@ -481,14 +487,14 @@ public static class JsEmitter
         {
             if (!byPath.TryGetValue(target, out var startPlan)) return false;
             var visited = new HashSet<string>(StringComparer.Ordinal);
-            var queue = new Queue<string>(startPlan.PeerTargets);
+            var queue = new Queue<string>(startPlan.Imports.PeerTargets);
             while (queue.Count > 0)
             {
                 var current = queue.Dequeue();
                 if (current == target) return true;
                 if (!visited.Add(current)) continue;
                 if (!byPath.TryGetValue(current, out var p)) continue;
-                foreach (var next in p.PeerTargets) queue.Enqueue(next);
+                foreach (var next in p.Imports.PeerTargets) queue.Enqueue(next);
             }
             return false;
         }
@@ -521,7 +527,7 @@ public static class JsEmitter
                 if (!visited.Add(current)) continue;
                 if (current == goal) return true;
                 if (!byPath.TryGetValue(current, out var p)) continue;
-                foreach (var next in p.PeerTargets) queue.Enqueue(next);
+                foreach (var next in p.Imports.PeerTargets) queue.Enqueue(next);
             }
             return false;
         }
@@ -541,7 +547,7 @@ public static class JsEmitter
         var queue = new Queue<BindingEntry>(usedSelfHosted.Values);
         var queued = new HashSet<string>(usedSelfHosted.Keys, StringComparer.Ordinal);
         var runtimeImports = new SortedSet<string>(StringComparer.Ordinal);
-        var moduleImports = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var moduleImports = new ModuleImports(BindingTable.SelfHostedModulePath);
         var typeImports = new SortedSet<string>(StringComparer.Ordinal);
         var failed = false;
 
@@ -581,9 +587,8 @@ public static class JsEmitter
             sb.Append("import { ").Append(string.Join(", ", allRuntime)).Append(" } from \"./").Append(BindingTable.RuntimeModulePath).Append("\";\n");
         if (typeImports.Count > 0)
             sb.Append("import { ").Append(string.Join(", ", typeImports)).Append(" } from \"./").Append(TypePlan.InternalTypesModulePath).Append("\";\n");
-        foreach (var (spec, symbols) in moduleImports)
-            sb.Append("import { ").Append(string.Join(", ", symbols)).Append(" } from \"").Append(spec).Append("\";\n");
-        if (allRuntime.Count > 0 || typeImports.Count > 0 || moduleImports.Count > 0) sb.Append('\n');
+        moduleImports.Render(sb);
+        if (allRuntime.Count > 0 || typeImports.Count > 0 || moduleImports.HasImports) sb.Append('\n');
 
         var first = true;
         foreach (var (exportName, (entry, ir)) in compiled)
@@ -634,13 +639,12 @@ public static class JsEmitter
         string fromModulePath,
         IrMethod ir,
         SortedSet<string> runtimeImports,
-        SortedDictionary<string, SortedSet<string>> moduleImports,
+        ModuleImports moduleImports,
         BindingTable bindings,
         SortedDictionary<string, BindingEntry> usedBindings,
         SortedDictionary<string, BindingEntry> usedSelfHosted,
         SortedSet<string> usedHelpers,
         out HashSet<string> typeImports,
-        HashSet<string>? peerTargets = null,
         HashSet<string>? cctorFieldReads = null)
     {
         typeImports = new HashSet<string>(StringComparer.Ordinal);
@@ -674,6 +678,9 @@ public static class JsEmitter
                     case IrStoreIndirect { NeedsClone: true }:
                     case IrLoadField { NeedsClone: true }:
                     case IrStoreField { NeedsClone: true }:
+                    case IrMakeRef { NeedsClone: true }:
+                    case IrLoadStaticField { NeedsClone: true }:
+                    case IrStoreStaticField { NeedsClone: true, IsCrossModule: false }:
                     case IrCall { CloneReturn: true }:
                         UseHelper("__sjs_clone");
                         break;
@@ -685,29 +692,29 @@ public static class JsEmitter
                         UseHelper("__sjs_ref");
                         if (r.NeedsTypesImport && r.TypeJsName is { } rtj) typeImports.Add(rtj);
                         break;
+                    case IrMakeModuleFieldRef r:
+                        UseHelper("__sjs_ref");
+                        moduleImports.AddField(r.FromModulePath, r.JsName);
+                        if (r.SetterName is { } setter)
+                            moduleImports.AddField(r.FromModulePath, setter);
+                        break;
                     case IrMakeFieldRef mf:
                         UseHelper("__sjs_ref");
                         if (mf.FieldIsStruct) UseHelper("__sjs_clone");
                         if (!mf.ReceiverIsByRef && !mf.ReceiverIsValueType) UseHelper("__sjs_nullCheck");
                         break;
-                    case IrLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti } lf:
+                    case IrLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
                         typeImports.Add(lti);
-                        if (lf.NeedsClone) UseHelper("__sjs_clone");
                         break;
-                    case IrStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti } sf:
+                    case IrStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti }:
                         typeImports.Add(sti);
-                        if (sf.NeedsClone) UseHelper("__sjs_clone");
                         break;
-                    case IrLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name } lf:
-                        AddModuleImport(fromModulePath, target, name, moduleImports);
-                        peerTargets?.Add(JsNaming.NormalizePosix(target));
-                        cctorFieldReads?.Add(JsNaming.NormalizePosix(target));
-                        if (lf.NeedsClone) UseHelper("__sjs_clone");
+                    case IrLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
+                        moduleImports.AddField(target, name);
+                        cctorFieldReads?.Add(target);
                         break;
-                    case IrStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name } sf:
-                        AddModuleImport(fromModulePath, target, JsNaming.SetterName(name), moduleImports);
-                        peerTargets?.Add(JsNaming.NormalizePosix(target));
-                        if (sf.NeedsClone) UseHelper("__sjs_clone");
+                    case IrStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
+                        moduleImports.AddField(target, JsNaming.SetterName(name));
                         break;
                     case IrLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
                     case IrStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
@@ -752,7 +759,7 @@ public static class JsEmitter
                         if (binding.SelfHosted is not null)
                         {
                             if (fromModulePath != BindingTable.SelfHostedModulePath)
-                                AddModuleImport(fromModulePath, BindingTable.SelfHostedModulePath, binding.RuntimeExport, moduleImports);
+                                moduleImports.Add(JsNaming.RelativeSpecifier(fromModulePath, BindingTable.SelfHostedModulePath), binding.RuntimeExport);
                             usedSelfHosted.TryAdd(binding.RuntimeExport, binding);
                         }
                         else
@@ -780,14 +787,11 @@ public static class JsEmitter
                         }
                         else
                         {
-                            if (!moduleImports.TryGetValue(imp.ModuleSpecifier, out var impSyms))
-                                moduleImports[imp.ModuleSpecifier] = impSyms = new SortedSet<string>(StringComparer.Ordinal);
-                            impSyms.Add(imp.ExportName);
+                            moduleImports.Add(imp.ModuleSpecifier, imp.ExportName);
                         }
                         break;
                     case IrCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
-                        AddModuleImport(fromModulePath, target, name, moduleImports);
-                        peerTargets?.Add(JsNaming.NormalizePosix(target));
+                        moduleImports.AddPeer(target, name);
                         break;
                     case IrCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj, NeedsTypesImport: true } }:
                         typeImports.Add(tj);
@@ -804,8 +808,7 @@ public static class JsEmitter
                     case IrLoadFunction lf:
                         if (lf.IsCrossModule && lf.FromModulePath is { } lfTarget && lf.MethodJsName is { } lfName)
                         {
-                            AddModuleImport(fromModulePath, lfTarget, lfName, moduleImports);
-                            peerTargets?.Add(JsNaming.NormalizePosix(lfTarget));
+                            moduleImports.AddPeer(lfTarget, lfName);
                         }
                         if (lf.NeedsTypesImport && lf.InternalTypeJsName is { } lfType) typeImports.Add(lfType);
                         if (lf.IsVirtual) UseHelper("__sjs_nullCheck");
@@ -875,12 +878,49 @@ public static class JsEmitter
         _ => null,
     };
 
-    private static void AddModuleImport(string fromModulePath, string toModulePath, string symbol, SortedDictionary<string, SortedSet<string>> moduleImports)
+    private static string FieldAlias(string path, string symbol) => "$field" + JsNaming.HashName(path) + "_" + symbol;
+
+    // Keep module paths and export names separate from URL-encoded specifiers and local aliases.
+    private sealed class ModuleImports(string fromModulePath)
     {
-        var specifier = JsNaming.RelativeSpecifier(fromModulePath, toModulePath);
-        if (!moduleImports.TryGetValue(specifier, out var symbols))
-            moduleImports[specifier] = symbols = new SortedSet<string>(StringComparer.Ordinal);
-        symbols.Add(symbol);
+        private readonly SortedDictionary<string, SortedSet<string>> _imports = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, SortedSet<string>> _peerExports = new(StringComparer.Ordinal);
+
+        public bool HasImports => _imports.Count > 0;
+        public IEnumerable<string> PeerTargets => _peerExports.Keys;
+
+        public void Add(string specifier, string binding)
+        {
+            if (!_imports.TryGetValue(specifier, out var symbols))
+                _imports[specifier] = symbols = new SortedSet<string>(StringComparer.Ordinal);
+            symbols.Add(binding);
+        }
+
+        public void AddField(string target, string symbol) => AddPeer(target, symbol, FieldAlias(target, symbol));
+
+        public void AddPeer(string target, string symbol, string? alias = null)
+        {
+            if (!_peerExports.TryGetValue(target, out var exports))
+                _peerExports[target] = exports = new SortedSet<string>(StringComparer.Ordinal);
+            exports.Add(symbol);
+            Add(JsNaming.RelativeSpecifier(fromModulePath, target), alias is null ? symbol : $"{symbol} as {alias}");
+        }
+
+        public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required)
+        {
+            foreach (var (path, symbols) in _peerExports)
+            {
+                if (!required.TryGetValue(path, out var exports))
+                    required[path] = exports = new SortedSet<string>(StringComparer.Ordinal);
+                exports.UnionWith(symbols);
+            }
+        }
+
+        public void Render(StringBuilder sb)
+        {
+            foreach (var (specifier, symbols) in _imports)
+                sb.Append("import { ").Append(string.Join(", ", symbols)).Append(" } from ").Append(JsQuote(specifier)).Append(";\n");
+        }
     }
 
     private static string RenderModuleJs(ModuleEmitPlan plan, SortedSet<string>? neededByTypes)
@@ -901,11 +941,8 @@ public static class JsEmitter
             sb.Append("import { ").Append(string.Join(", ", plan.TypeImports)).Append(" } from \"").Append(spec).Append("\";\n");
             hasImports = true;
         }
-        foreach (var (specifier, symbols) in plan.ModuleImports)
-        {
-            sb.Append("import { ").Append(string.Join(", ", symbols)).Append(" } from \"").Append(specifier).Append("\";\n");
-            hasImports = true;
-        }
+        plan.Imports.Render(sb);
+        hasImports |= plan.Imports.HasImports;
         if (hasImports && (plan.Fields.Count > 0 || plan.Cctor is not null || plan.Methods.Count > 0 || plan.HasTopLevelAwait)) sb.Append('\n');
 
         foreach (var field in plan.Fields)
@@ -928,8 +965,8 @@ public static class JsEmitter
                     sb.Append("export ");
                     exportedSymbols.Add(setter);
                 }
-                sb.Append("function ").Append(setter).Append("(v) {\n");
-                sb.Append("  ").Append(field.JsName).Append(" = ").Append(field.IsStruct ? "__sjs_clone(v)" : MarshallingTable.CoerceForField("v", field.Marshal)).Append(";\n");
+                sb.Append("function ").Append(setter).Append("($v) {\n");
+                sb.Append("  ").Append(field.JsName).Append(" = ").Append(field.IsStruct ? "__sjs_clone($v)" : MarshallingTable.CoerceForField("$v", field.Marshal)).Append(";\n");
                 sb.Append("}\n");
             }
         }
@@ -1232,6 +1269,10 @@ public static class JsEmitter
             case IrMakeRef r:
                 sb.Append(indent).Append('s').Append(r.Slot).Append(" = __sjs_ref(").Append(r.GetterExpr).Append(", ").Append(r.SetterExpr).Append(");\n");
                 break;
+            case IrMakeModuleFieldRef r:
+                sb.Append(indent).Append('s').Append(r.Slot).Append(" = __sjs_ref(() => ").Append(FieldAlias(r.FromModulePath, r.JsName))
+                  .Append(", ").Append(r.SetterName is { } setter ? FieldAlias(r.FromModulePath, setter) : "undefined").Append(");\n");
+                break;
             case IrMakeFieldRef mf:
             {
                 // Capture receiver into a block-scoped const so chained ldflda reusing the same slot never self-references.
@@ -1253,15 +1294,16 @@ public static class JsEmitter
                 sb.Append(indent).Append('s').Append(c.Slot).Append(" = s").Append(c.SourceSlot).Append(";\n");
                 break;
             case IrLoadStaticField f:
-                var sfExpr = f.IsInternalTypeField ? $"{f.InternalTypeJsName}.{f.JsName}" : f.JsName;
+                var sfExpr = f.IsInternalTypeField ? $"{f.InternalTypeJsName}.{f.JsName}"
+                    : f.FromModulePath is { } from ? FieldAlias(from, f.JsName) : f.JsName;
                 sb.Append(indent).Append('s').Append(f.Slot).Append(" = ").Append(MaybeClone(sfExpr, f.NeedsClone)).Append(";\n");
                 break;
             case IrStoreStaticField f:
                 var fv = f.NeedsClone ? $"__sjs_clone(s{f.SourceSlot})" : MarshallingTable.CoerceForField("s" + f.SourceSlot, f.FieldMarshal);
                 if (f.IsInternalTypeField)
                     sb.Append(indent).Append(f.InternalTypeJsName).Append('.').Append(f.JsName).Append(" = ").Append(fv).Append(";\n");
-                else if (f.IsCrossModule)
-                    sb.Append(indent).Append(JsNaming.SetterName(f.FieldName)).Append("(s").Append(f.SourceSlot).Append(");\n");
+                else if (f.FromModulePath is { } target)
+                    sb.Append(indent).Append(FieldAlias(target, JsNaming.SetterName(f.FieldName))).Append("(s").Append(f.SourceSlot).Append(");\n");
                 else
                     sb.Append(indent).Append(f.JsName).Append(" = ").Append(fv).Append(";\n");
                 break;
@@ -1723,9 +1765,8 @@ public static class JsEmitter
         List<(IrMethod Ir, bool IsExport)> Methods,
         IrMethod? Cctor,
         SortedSet<string> RuntimeImports,
-        SortedDictionary<string, SortedSet<string>> ModuleImports,
+        ModuleImports Imports,
         SortedSet<string> TypeImports,
-        HashSet<string> PeerTargets,
         HashSet<string> CctorFieldReads,
         bool HasTopLevelAwait);
 }

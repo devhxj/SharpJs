@@ -106,7 +106,12 @@ public sealed record IrLoadLocal(int Slot, StackType Type, int Index, bool Needs
 
 public sealed record IrStoreLocal(int Index, int SourceSlot, StackType Type, bool NeedsClone) : IrOp;
 
-public sealed record IrMakeRef(int Slot, string GetterExpr, string SetterExpr, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp;
+public sealed record IrMakeRef(int Slot, string GetterExpr, string SetterExpr, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
+{
+    public bool NeedsClone { get; init; }
+}
+
+public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName) : IrOp;
 
 public sealed record IrMakeFieldRef(int Slot, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : IrOp;
 
@@ -259,6 +264,7 @@ public sealed class IrMethod
         IrLoadLocal l => $"s{l.Slot}:{l.Type} = ldloc {l.Index}",
         IrStoreLocal l => $"stloc {l.Index} = s{l.SourceSlot}:{l.Type}",
         IrMakeRef r => $"s{r.Slot}:ManagedRef = ref ({r.GetterExpr})",
+        IrMakeModuleFieldRef r => $"s{r.Slot}:ManagedRef = ldsflda {r.FromModulePath}:{r.JsName}",
         IrMakeFieldRef f => $"s{f.Slot}:ManagedRef = ldflda s{f.ObjectSlot}.{f.FieldJsName}",
         IrLoadIndirect l => $"s{l.Slot}:{l.Type} = ldind s{l.RefSlot}",
         IrStoreIndirect s => $"stind s{s.RefSlot} = s{s.ValueSlot}",

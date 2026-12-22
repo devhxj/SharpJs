@@ -5,6 +5,8 @@ using SharpJs.Web;
 public static class B
 {
     public static int Counter;
+    public static int Total;
+    public static readonly int Step = 2;
 
     public static int Peek() => Counter;
 

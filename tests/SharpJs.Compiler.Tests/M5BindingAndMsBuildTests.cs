@@ -5,6 +5,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using Xunit;
 
@@ -250,6 +251,32 @@ public sealed class M5BindingAndMsBuildTests
         finally
         {
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RuntimeHelpers_RefUsesExplicitMarker_NotGetDuckTyping()
+    {
+        var refCode = RuntimeHelpers.CodeOf("__sjs_ref");
+        Assert.Contains("$isRef: true", refCode, StringComparison.Ordinal);
+
+        string[] refAwareHelpers =
+        [
+            "__sjs_asyncStart", "__sjs_asyncGetTask", "__sjs_asyncSetResult",
+            "__sjs_asyncSetException", "__sjs_asyncAwait", "__sjs_getAwaiter",
+            "__sjs_awaiterIsCompleted", "__sjs_awaiterGetResult", "__sjs_decStr",
+            "__sjs_inlineArrElemRef", "__sjs_inlineArrAsReadOnlySpan", "__sjs_spanLen",
+            "__sjs_spanIsEmpty", "__sjs_spanSlice1", "__sjs_spanSlice2",
+            "__sjs_spanItemRef", "__sjs_spanToArray", "__sjs_spanToString",
+            "__sjs_indexValue", "__sjs_indexIsFromEnd", "__sjs_indexGetOffset",
+            "__sjs_rangeStart", "__sjs_rangeEnd", "__sjs_getSubArray",
+        ];
+
+        foreach (var helper in refAwareHelpers)
+        {
+            var code = RuntimeHelpers.CodeOf(helper);
+            Assert.Contains(".$isRef ?", code, StringComparison.Ordinal);
+            Assert.DoesNotContain(".get ?", code, StringComparison.Ordinal);
         }
     }
 

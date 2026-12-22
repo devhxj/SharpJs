@@ -325,7 +325,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_ref"] = """
             export function __sjs_ref(get, set) {
-              return { get, set };
+              return { $isRef: true, get, set };
             }
 
             """,
@@ -461,36 +461,36 @@ public static class RuntimeHelpers
             """,
         ["__sjs_asyncStart"] = """
             export function __sjs_asyncStart(builder, sm) {
-              const s = sm && sm.get ? sm.get() : sm;
+              const s = sm && sm.$isRef ? sm.get() : sm;
               s.MoveNext__();
             }
 
             """,
         ["__sjs_asyncGetTask"] = """
             export function __sjs_asyncGetTask(builder) {
-              const b = builder && builder.get ? builder.get() : builder;
+              const b = builder && builder.$isRef ? builder.get() : builder;
               return b.$task;
             }
 
             """,
         ["__sjs_asyncSetResult"] = """
             export function __sjs_asyncSetResult(builder, value) {
-              const b = builder && builder.get ? builder.get() : builder;
+              const b = builder && builder.$isRef ? builder.get() : builder;
               __sjs_taskResolve(b.$task, value);
             }
 
             """,
         ["__sjs_asyncSetException"] = """
             export function __sjs_asyncSetException(builder, error) {
-              const b = builder && builder.get ? builder.get() : builder;
+              const b = builder && builder.$isRef ? builder.get() : builder;
               __sjs_taskReject(b.$task, error);
             }
 
             """,
         ["__sjs_asyncAwait"] = """
             export function __sjs_asyncAwait(builder, awaiter, sm) {
-              const aw = awaiter && awaiter.get ? awaiter.get() : awaiter;
-              const s = sm && sm.get ? sm.get() : sm;
+              const aw = awaiter && awaiter.$isRef ? awaiter.get() : awaiter;
+              const s = sm && sm.$isRef ? sm.get() : sm;
               if (aw.$isYield) {
                 queueMicrotask(() => s.MoveNext__());
                 return;
@@ -502,7 +502,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_getAwaiter"] = """
             export function __sjs_getAwaiter(task) {
-              const t = task && task.get ? task.get() : task;
+              const t = task && task.$isRef ? task.get() : task;
               if (t === null || t === undefined) __sjs_throw("System.NullReferenceException", "Object reference not set to an instance of an object.");
               if (t.$isYield) return t;
               if (typeof t.$status === "string") return { $task: t };
@@ -517,7 +517,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_awaiterIsCompleted"] = """
             export function __sjs_awaiterIsCompleted(awaiter) {
-              const a = awaiter && awaiter.get ? awaiter.get() : awaiter;
+              const a = awaiter && awaiter.$isRef ? awaiter.get() : awaiter;
               if (a.$isYield) return false;
               return a.$task.$status !== "pending";
             }
@@ -525,7 +525,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_awaiterGetResult"] = """
             export function __sjs_awaiterGetResult(awaiter) {
-              const a = awaiter && awaiter.get ? awaiter.get() : awaiter;
+              const a = awaiter && awaiter.$isRef ? awaiter.get() : awaiter;
               if (a.$isYield) return undefined;
               const t = a.$task;
               if (t.$status === "rejected") throw t.$error;
@@ -614,7 +614,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_decStr"] = """
             export function __sjs_decStr(d) {
-              const x = d && d.get ? d.get() : d;
+              const x = d && d.$isRef ? d.get() : d;
               const neg = x.v < 0n;
               const digits = (neg ? -x.v : x.v).toString();
               if (x.s === 0) return (neg ? "-" : "") + digits;
@@ -823,7 +823,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_inlineArrElemRef"] = """
             export function __sjs_inlineArrElemRef(buf, idx) {
-              const arr = buf && buf.get ? buf.get() : buf;
+              const arr = buf && buf.$isRef ? buf.get() : buf;
               const i = idx | 0;
               return __sjs_ref(() => arr[i], v => { arr[i] = v; });
             }
@@ -831,7 +831,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_inlineArrAsReadOnlySpan"] = """
             export function __sjs_inlineArrAsReadOnlySpan(buf, len) {
-              const arr = buf && buf.get ? buf.get() : buf;
+              const arr = buf && buf.$isRef ? buf.get() : buf;
               return __sjs_spanFromSlice(arr, 0, len | 0);
             }
 
@@ -863,21 +863,21 @@ public static class RuntimeHelpers
             """,
         ["__sjs_spanLen"] = """
             export function __sjs_spanLen(span) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               return s ? (s.$len | 0) : 0;
             }
 
             """,
         ["__sjs_spanIsEmpty"] = """
             export function __sjs_spanIsEmpty(span) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               return !s || s.$len === 0;
             }
 
             """,
         ["__sjs_spanSlice1"] = """
             export function __sjs_spanSlice1(span, start) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               const st = start | 0;
               if (!s || st < 0 || st > s.$len) __sjs_throw("System.ArgumentOutOfRangeException", "start");
               const r = { $type: "System.ReadOnlySpan", $arr: s.$arr, $start: s.$start + st, $len: s.$len - st };
@@ -888,7 +888,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_spanSlice2"] = """
             export function __sjs_spanSlice2(span, start, length) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               const st = start | 0, len = length | 0;
               if (!s || st < 0 || len < 0 || st + len > s.$len) __sjs_throw("System.ArgumentOutOfRangeException", "length");
               const r = { $type: "System.ReadOnlySpan", $arr: s.$arr, $start: s.$start + st, $len: len };
@@ -899,7 +899,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_spanItemRef"] = """
             export function __sjs_spanItemRef(span, index) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               const i = index | 0;
               if (!s || i < 0 || i >= s.$len) __sjs_throw("System.IndexOutOfRangeException", "Index was outside the bounds of the array.");
               const pos = s.$start + i;
@@ -910,7 +910,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_spanToArray"] = """
             export function __sjs_spanToArray(span) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               if (!s || s.$len === 0) return [];
               if (s.$str) {
                 const a = new Uint16Array(s.$len);
@@ -955,7 +955,7 @@ public static class RuntimeHelpers
             """,
         ["__sjs_spanToString"] = """
             export function __sjs_spanToString(span) {
-              const s = span && span.get ? span.get() : span;
+              const s = span && span.$isRef ? span.get() : span;
               if (!s || s.$len === 0) return "";
               if (s.$str) return s.$arr.slice(s.$start, s.$start + s.$len);
               let out = "";
@@ -994,21 +994,21 @@ public static class RuntimeHelpers
             """,
         ["__sjs_indexValue"] = """
             export function __sjs_indexValue(idx) {
-              const x = idx && idx.get ? idx.get() : idx;
+              const x = idx && idx.$isRef ? idx.get() : idx;
               return x ? (x.$val | 0) : 0;
             }
 
             """,
         ["__sjs_indexIsFromEnd"] = """
             export function __sjs_indexIsFromEnd(idx) {
-              const x = idx && idx.get ? idx.get() : idx;
+              const x = idx && idx.$isRef ? idx.get() : idx;
               return !!(x && x.$fromEnd);
             }
 
             """,
         ["__sjs_indexGetOffset"] = """
             export function __sjs_indexGetOffset(idx, length) {
-              const x = idx && idx.get ? idx.get() : idx;
+              const x = idx && idx.$isRef ? idx.get() : idx;
               if (!x) return 0;
               const off = x.$fromEnd ? (length | 0) - x.$val : x.$val;
               return off | 0;
@@ -1035,14 +1035,14 @@ public static class RuntimeHelpers
             """,
         ["__sjs_rangeStart"] = """
             export function __sjs_rangeStart(range) {
-              const r = range && range.get ? range.get() : range;
+              const r = range && range.$isRef ? range.get() : range;
               return r ? r.$start : __sjs_indexDefault();
             }
 
             """,
         ["__sjs_rangeEnd"] = """
             export function __sjs_rangeEnd(range) {
-              const r = range && range.get ? range.get() : range;
+              const r = range && range.$isRef ? range.get() : range;
               return r ? r.$end : __sjs_indexDefault();
             }
 
@@ -1050,7 +1050,7 @@ public static class RuntimeHelpers
         ["__sjs_getSubArray"] = """
             export function __sjs_getSubArray(arr, range) {
               if (arr === null || arr === undefined) __sjs_throw("System.ArgumentNullException", "array");
-              const r = range && range.get ? range.get() : range;
+              const r = range && range.$isRef ? range.get() : range;
               const len = arr.length | 0;
               const s = __sjs_indexGetOffset(r.$start, len);
               const e = __sjs_indexGetOffset(r.$end, len);

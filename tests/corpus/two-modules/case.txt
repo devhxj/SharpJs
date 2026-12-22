@@ -8,6 +8,9 @@ call Echo(42)
 module: A
 call Bump
 call Twice(21)
+call AddByRef(40)
+call AddByRef(1)
 module: B
 field Counter
+field Total
 call Peek
