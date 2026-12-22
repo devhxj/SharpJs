@@ -53,8 +53,6 @@ public static class JsNaming
     {
         var fromDir = PosixDirectory(fromModulePath);
         var toNormalized = NormalizePosix(toModulePath);
-        if (fromDir.Length == 0) return "./" + toNormalized;
-
         var fromParts = fromDir.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var toParts = toNormalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var common = 0;
@@ -71,10 +69,15 @@ public static class JsNaming
         for (var i = common; i < toParts.Length; i++)
         {
             if (i > common) builder.Append('/');
-            builder.Append(toParts[i]);
+            // ESM resolves specifiers as URLs. Preserve literal '#', '?' and '%' in filenames.
+            builder.Append(Uri.EscapeDataString(toParts[i]));
         }
         return builder.ToString();
     }
+
+    /// <summary>Validates and normalizes an <c>[ESModule]</c> relative output path.</summary>
+    public static bool TryValidateModulePath(string? rawPath, out string normalizedPath, out string? reason)
+        => ModuleOutputPath.TryNormalize(rawPath, out normalizedPath, out reason);
 
     /// <summary>Normalizes a module output path to forward slashes without a leading <c>./</c>.</summary>
     public static string NormalizePosix(string path)

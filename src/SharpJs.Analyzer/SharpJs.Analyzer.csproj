@@ -12,6 +12,7 @@
     <Description>Lightweight Roslyn IDE pre-diagnostic analyzer for SharpJs contracts (keeps SharpJs.Compiler Roslyn-free).</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\SharpJs.Compiler\Modules\ModuleOutputPath.cs" Link="ModuleOutputPath.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

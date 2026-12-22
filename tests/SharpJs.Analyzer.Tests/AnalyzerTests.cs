@@ -123,6 +123,29 @@ public sealed class AnalyzerTests
     }
 
     [Fact]
+    public async Task ModuleContract_NormalizedAndCompanionPaths_MatchCompilerDiagnostics()
+    {
+        const string source = """
+            using SharpJs.Web;
+            [ESModule(@"lib\a.js")] public static class First { }
+            [ESModule("./lib/a.js")] public static class Second { }
+            [ESModule("b.mjs")] public static class Third { }
+            [ESModule("b.d.mts")] public static class Fourth { }
+            [ESModule("c.js")] public static class Fifth { }
+            [ESModule("c.d.ts/sub.js")] public static class Sixth { }
+            [ESModule("runtime.mjs/sub.js")] public static class Reserved { }
+            [ESModule("a\tb.js")] public static class Control { }
+            [ESModule("sub/runtime.mjs")] public static class Valid { }
+            """;
+
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
+
+        Assert.Equal(2, diagnostics.Count(static d => d.Id == "SJS0001"));
+        Assert.Equal(6, diagnostics.Count(static d => d.Id == "SJS0003"));
+        Assert.Equal(8, diagnostics.Select(static d => d.Location.SourceSpan).Distinct().Count());
+    }
+
+    [Fact]
     public async Task ModuleContract_ExportedGenericAndOverload_ReportsSJS0007AndSJS0008()
     {
         const string source = """

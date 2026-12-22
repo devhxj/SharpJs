@@ -73,16 +73,17 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
 
                 if (TryGetModulePath(moduleAttr, out var path))
                 {
-                    if (string.IsNullOrWhiteSpace(path))
+                    if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason))
                     {
                         symbolContext.ReportDiagnostic(Diagnostic.Create(
                             DiagnosticDescriptors.ModuleWithoutPath,
                             location,
-                            displayName));
+                            displayName,
+                            reason));
                     }
                     else
                     {
-                        modulePaths.Add((path!, displayName, location));
+                        modulePaths.Add((normalizedPath, displayName, location));
                     }
                 }
 
@@ -129,21 +130,16 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
 
             compilationContext.RegisterCompilationEndAction(endContext =>
             {
-                var groups = modulePaths
-                    .GroupBy(static entry => entry.Path, StringComparer.Ordinal)
-                    .Where(static group => group.Count() > 1)
-                    .OrderBy(static group => group.Key, StringComparer.Ordinal);
-
-                foreach (var group in groups)
+                foreach (var (path, owners) in ModuleOutputPath.FindConflicts(modulePaths, static entry => entry.Path))
                 {
-                    var ordered = group.OrderBy(static entry => entry.TypeName, StringComparer.Ordinal).ToArray();
+                    var ordered = owners.OrderBy(static entry => entry.TypeName, StringComparer.Ordinal).ToArray();
                     var allNames = string.Join(", ", ordered.Select(static entry => entry.TypeName));
                     foreach (var entry in ordered)
                     {
                         endContext.ReportDiagnostic(Diagnostic.Create(
                             DiagnosticDescriptors.DuplicateModulePath,
                             entry.Location,
-                            group.Key,
+                            path,
                             allNames));
                     }
                 }

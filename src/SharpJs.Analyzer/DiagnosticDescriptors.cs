@@ -8,8 +8,8 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
         "SJS0001",
-        "ESModule output path required",
-        "Module class '{0}' must specify a non-empty output path in [ESModule(\"path.js\")]",
+        "Invalid ESModule output path",
+        "模块类 '{0}' 的 [ESModule] 输出路径无效（{1}）",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -25,7 +25,7 @@ internal static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor DuplicateModulePath = new(
         "SJS0003",
         "Duplicate ESModule output path",
-        "ESModule output path '{0}' is shared by multiple module classes: {1}",
+        "ESModule output path '{0}' conflicts across module classes {1}",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,

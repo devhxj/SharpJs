@@ -19,10 +19,15 @@ public sealed class CompilationResult
 
     public void WriteTo(string outputDirectory)
     {
+        var rootFull = Path.GetFullPath(outputDirectory);
+        var rootPrefix = rootFull.EndsWith(Path.DirectorySeparatorChar) ? rootFull : rootFull + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         foreach (var file in Files)
         {
-            var destination = Path.Combine(outputDirectory, file.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+            var destination = Path.GetFullPath(Path.Combine(rootFull, file.RelativePath.Replace('/', Path.DirectorySeparatorChar)));
+            if (!destination.StartsWith(rootPrefix, comparison))
+                throw new InvalidOperationException($"Refusing to write emitted file outside output directory: '{file.RelativePath}'.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             File.WriteAllText(destination, file.Content, utf8NoBom);
         }

@@ -70,8 +70,7 @@ internal static partial class SharpJsLeg
         var jsEdges = new HashSet<(string From, string To)>();
         foreach (var file in result.Files)
         {
-            if (!file.RelativePath.EndsWith(".js", StringComparison.OrdinalIgnoreCase)) continue;
-            if (file.RelativePath == TypePlan.InternalTypesModulePath || file.RelativePath == BindingTable.SelfHostedModulePath) continue;
+            if (!IsUserModule(file.RelativePath)) continue;
             foreach (Match match in ImportRegex().Matches(file.Content))
             {
                 var specifier = match.Groups[1].Value;
@@ -94,8 +93,7 @@ internal static partial class SharpJsLeg
         var byPath = result.Files.ToDictionary(static f => f.RelativePath, static f => f.Content, StringComparer.Ordinal);
         foreach (var file in result.Files)
         {
-            if (!file.RelativePath.EndsWith(".js", StringComparison.OrdinalIgnoreCase)) continue;
-            if (file.RelativePath == TypePlan.InternalTypesModulePath || file.RelativePath == BindingTable.SelfHostedModulePath) continue;
+            if (!IsUserModule(file.RelativePath)) continue;
             var dtsPath = JsEmitter.DtsPathFor(file.RelativePath);
             if (!byPath.TryGetValue(dtsPath, out var dtsContent))
                 throw new InvalidOperationException($"{caseName}: missing companion declaration {dtsPath} for {file.RelativePath}.");
@@ -314,9 +312,14 @@ const out = [];
         return $"{{ $type: \"System.Decimal\", v: {signed.ToString(CultureInfo.InvariantCulture)}n, s: {scale.ToString(CultureInfo.InvariantCulture)} }}";
     }
 
+    private static bool IsUserModule(string path)
+        => path != TypePlan.InternalTypesModulePath && path != BindingTable.SelfHostedModulePath && path != BindingTable.RuntimeModulePath &&
+           (path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase));
+
     private static string ResolveRelativePosix(string fromFile, string specifier)
     {
         var fromDir = Path.GetDirectoryName(fromFile.Replace('/', Path.DirectorySeparatorChar)) ?? string.Empty;
+        specifier = Uri.UnescapeDataString(specifier);
         var combined = Path.GetFullPath(Path.Combine("root", fromDir, specifier.Replace('/', Path.DirectorySeparatorChar)));
         var root = Path.GetFullPath("root");
         return Path.GetRelativePath(root, combined).Replace('\\', '/');
