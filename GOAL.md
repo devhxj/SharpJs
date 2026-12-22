@@ -102,8 +102,9 @@
 
 匹配与校验规则：
 - 按**特性类型全名**字符串匹配；构造参数从 blob 解码；特性程序集永不加载、不执行。词汇表外特性一律惰性（D3）。
-- 路径必填：无参 `[ESModule]` 或空路径报 **`SJS0001`**。
-- 仅限静态类：非 `abstract + sealed` 类报 **`SJS0002`**；重复输出路径报 **`SJS0003`**；特性 blob 无法解码报 **`SJS0006`**。
+- `[ESModule]` 必须提供相对路径。缺参、空白、绝对路径、盘符、`..` 段、控制字符或占用编译器保留产物报 **`SJS0001`**。统一使用 `/` 分隔，跳过空段和 `.` 段。
+- 仅限静态类。非 `abstract + sealed` 类报 **`SJS0002`**，特性 blob 无法解码报 **`SJS0006`**。
+- 规范化后同时检查模块、配套声明文件（`.js` 对应 `.d.ts`，`.mjs` 对应 `.d.mts`）和父目录。文件重名或文件与目录冲突报 **`SJS0003`**。Windows 上比较路径时忽略大小写。
 
 ### 4.2 可见性 → ESM 映射（O6、O7 已关闭）
 
@@ -254,7 +255,7 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 ## 7. 模块代数
 
 1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成 `import { Foo } from "./b.js"`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
-2. **live 读 / setter 降级写**：跨模块 `ldsfld` 直接读 live import 绑定；跨模块 `stsfld` 降级为调用目标模块导出的 `__set_<Field>`，setter 不进 `.d.ts`。
+2. **字段读写与取址**。跨模块 `ldsfld` 读取实时导入绑定，`stsfld` 调用目标模块导出的 `__set_<Field>`。`ldsflda` 通过 `__sjs_ref` 捕获读取函数和可写字段的 setter，取址产生的模块依赖也参与循环检查。导入在本地使用别名，setter 不进声明文件。
 3. **环境模块导入**：`extern static` + `[ESImport("module", "name")]` 声明对既有 JS 模块导出的导入（O1 已关闭）。
 4. **循环初始化规则（TLA 死锁与同步 TDZ）**：
    - **TLA × 循环（硬规则）**：带 TLA 的模块进入依赖循环会死锁。发射前做初始化图循环检测，命中即报编译期**错误**，绝不产出死锁产物。
@@ -275,9 +276,9 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
-| `SJS0001` | Error | `[ESModule]` 缺少或为空输出路径（含无参构造） |
+| `SJS0001` | Error | `[ESModule]` 缺少有效相对路径或占用编译器保留产物 |
 | `SJS0002` | Error | 标注 `[ESModule]` 的类型不是静态类（`abstract + sealed`） |
-| `SJS0003` | Error | 多个模块类声明了相同的输出路径 |
+| `SJS0003` | Error | 规范化后的模块、声明文件或所需目录存在输出冲突 |
 | `SJS0004` | Error | IL 方法体格式无效、签名解码失败或合并点栈校验失败 |
 | `SJS0005` | Error | 输入程序集中未发现任何 `[ESModule]` 模块类 |
 | `SJS0006` | Warning | 目标特性（如 `[ESModule]`）参数 blob 无法完整解码 |
@@ -370,6 +371,7 @@ public static class B
 ```
 
 ```js
+// 为便于阅读，省略导入别名和临时栈槽。
 // b.js
 export let Counter = 0;
 export function __set_Counter(v) { Counter = v | 0; }

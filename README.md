@@ -96,8 +96,8 @@ SharpJs/
 │   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，8 用例）
-│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，62 用例）
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，9 用例）
+│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，97 用例）
 │   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics、bcl-bindings、extensions）
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
@@ -108,7 +108,7 @@ SharpJs/
 
 ## 状态
 
-**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、统一位于 `namespace SharpJs.Web;` 的 ES2022 宿主投影与契约特性、`SharpJs.WebIDL.Generator`（332 个 WebIDL 规范、22 个生成文件直接产出 `[ESHost]`/`[ESInline]`/`[ESName]`）、全量声明式自举绑定迁移（`BindingTable.Default` 清零，全部 88 项核心 BCL 绑定迁入 10 个 `SharpJs.Bindings.Core/module/*Module.cs`，采用 `_<hash>` 命名、`__bindings.js` JSDoc 与 `sharpjs manifest` 清单/骨架生成器）与 CI 工作流均已完成**。`SharpJs.Analyzer`（独立 `netstandard2.0` Roslyn IDE 预诊断，由 `SharpJs.targets` 注册且保持 `SharpJs.Compiler` 零 Roslyn）、`SharpJs.Web`、`SharpJs.WebIDL.Generator`、`SharpJs.Bindings.Core`、`SharpJs.Compiler`（含 `build/SharpJs.targets`）、`sharpjs` CLI（`il` / `scan` / `emit --binding --assets --incremental` / `manifest`）、`SharpJs.Analyzer.Tests`（8 条用例）、`SharpJs.Compiler.Tests`（62 条用例，含两条 CI 硬规则、88 项活跃绑定、WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局、`Alias`/`Inline`/`Discard`/外部绑定、`[ESImport]`、`BindingManifestGenerator` 确定性、通用开放泛型 `SignatureTemplate` 匹配与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（12 DLL 双 oracle，23458 方法，263407 指令，173 异常区域）以及 `Differential`（7 语料 246 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、统一位于 `namespace SharpJs.Web;` 的 ES2022 宿主投影与契约特性、`SharpJs.WebIDL.Generator`（332 个 WebIDL 规范、22 个生成文件直接产出 `[ESHost]`/`[ESInline]`/`[ESName]`）、全量声明式自举绑定迁移（`BindingTable.Default` 清零，全部 88 项核心 BCL 绑定迁入 10 个 `SharpJs.Bindings.Core/module/*Module.cs`，采用 `_<hash>` 命名、`__bindings.js` JSDoc 与 `sharpjs manifest` 清单/骨架生成器）与 CI 工作流均已完成**。`SharpJs.Analyzer`（独立 `netstandard2.0` Roslyn IDE 预诊断，由 `SharpJs.targets` 注册且保持 `SharpJs.Compiler` 零 Roslyn）、`SharpJs.Web`、`SharpJs.WebIDL.Generator`、`SharpJs.Bindings.Core`、`SharpJs.Compiler`（含 `build/SharpJs.targets`）、`sharpjs` CLI（`il` / `scan` / `emit --binding --assets --incremental` / `manifest`）、`SharpJs.Analyzer.Tests`（9 条用例）、`SharpJs.Compiler.Tests`（97 条用例，含两条 CI 硬规则、88 项活跃绑定、WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局、`Alias`/`Inline`/`Discard`/外部绑定、`[ESImport]`、`BindingManifestGenerator` 确定性、通用开放泛型 `SignatureTemplate` 匹配与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（12 DLL 双 oracle，23461 方法，263426 指令，173 异常区域）以及 `Differential`（7 语料 249 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

@@ -95,7 +95,7 @@
 - **已落地组件**：
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs`：扩展 `BindingEntry`（`DifferentialCase`、`BindingStatus`、`HelperDependencies`），纳入 36 项高频 BCL 绑定（`String` 16 项、`Math` 3 项、`List<T>` 5 项、`Dictionary<K, V>` 6 项、`Enumerable` 6 项；`Where`/`Select` 采用惰性生成器，匹配 CoreCLR 延迟求值；`Sum` 为 checked `OverflowException`；`TryGetValue` 经 M2 `byref` 槽回写；支持泛型集合/LINQ 归一化查找）；新增 `System.Collections.Generic.KeyNotFoundException` 至 `IsStandardExceptionType`。
   - `src/SharpJs.Compiler/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
-  - `src/SharpJs.Compiler/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/SharpJs.Compiler/build/SharpJs.targets` 与 `src/SharpJs.Cli/Program.cs`：新增 `sharpjs emit --assets <project.assets.json> --incremental`（基于编译器自身、输出目录非框架 DLL、`project.assets.json` 计算 SHA-256，命中且产物完好即跳过重写），以及 `AfterTargets="Build"` MSBuild 集成（修复 Windows 尾斜杠转义与评估时机，改在 `<Target>` 内按 `$(TargetDir)` 计算）。
+  - `src/SharpJs.Compiler/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/SharpJs.Compiler/build/SharpJs.targets` 与 `src/SharpJs.Cli/Program.cs` 支持 `sharpjs emit --assets <project.assets.json> --incremental` 和 `AfterTargets="Build"` 集成。SHA-256 输入包括编译器、入口 DLL、按覆盖顺序指定的绑定、解析到的传递依赖、资产清单和其中的运行时 DLL。哈希匹配且清单所列产物均存在时跳过发射。增量发射在编译成功后先清理旧清单中的孤儿文件，写完新产物后原子替换 `.sharpjs.hash`。
   - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `SJS0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
 - **实测结果**（2026-12-22，.NET SDK `11.0.100`，Node `v26.13.1`，Release 18 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build --blame-hang-timeout 30s`：61 通过 / 0 失败 / 0 跳过（`14 s`；含 `BindingTable.Default` 清零断言、`SharpJs.Bindings.Core` 88 项差分硬规则，以及 `SelfHostedBindingTests` 9 条：WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局且无 `__types.js`、`_<hash>`/JSDoc/`Alias`/`Inline`/内联原语、外部 `--binding`、`Discard` 响亮 `SJS0009`、`[ESImport]`、`BindingManifestGenerator` 确定性清单/骨架、通用开放泛型 `SignatureTemplate` 与外部 `SortedSet<T>` 端到端测试）。
@@ -111,6 +111,15 @@
     - **`SharpJs.Web` 宿主投影库 + `SharpJs.WebIDL.Generator` + 全量 59 项 BCL 绑定迁入 `SharpJs.Bindings.Core`**：全部契约特性统一归入 `namespace SharpJs.Web;`（含 `[ESHost]` 扩展至 `Interface` 与新增 `[ESName]`）；`src/SharpJs.Web/internal/` 提供 14 个 ES2022 宿主投影（含 `Number` 值类型与 `WebIdlTypes.cs`：`BigInt`/`PromiseResult<T>`/`ArrayBuffer`/`SharedArrayBuffer`/`DataView`/TypedArrays/`WindowProxy`/`IBufferSource`）；新增 `src/SharpJs.WebIDL.Generator`（`sharpjs-webidl`，纯 .NET `--from-inventory` + Node 22+ CLI 采集 `node/collect.ts`，无需原生 LibNode/Roslyn），从 `src/SharpJs.Web/webidl/webidl.inventory.json` 实跑生成 22 个 `src/SharpJs.Web/webidl/generate/**/*.cs` 文件（332 规范、3639 声明），直接发射 `[ESHost]`/`[ESInline]`/`[ESName]`；`BindingTable.Default` 清零（**0 项**），10 个 `src/SharpJs.Bindings.Core/module/*Module.cs` 承载全部 **88 项**核心绑定（`MathModule` 16、`StringModule` 22、`StringComparerModule` 2、`ListT1Module` 8、`DictionaryT2Module` 9、`HashSetT1Module` 7、`StackT1Module` 5、`QueueT1Module` 5、`StringBuilderModule` 8、`EnumerableModule` 6）；同步修复 `EnumerableModule` 中 `WhereGen`/`SelectGen` 闭包捕获 `s0` 的 IIFE 封装与 `TrySumI32` 避免对裸 JS `number` 做 `__sjs_unboxAny`。
     - **最新基线（2026-12-22，21 个项目，`global.json` 原生 MTP v2，进程内 `LibNode 26.3.28` / Node.js `26.15.0`，`ICSharpCode.Decompiler 11.3.0.10298`）**：完成 `SharpJs.Compiler` / `SharpJs.Cli` / `SharpJs.Compiler.Tests` 重命名、新增独立 Roslyn IDE 预诊断分析器 `SharpJs.Analyzer`（`SJS0001`–`SJS0003`、`SJS0007`–`SJS0009`、`SJS0014`）及 `SharpJs.Analyzer.Tests`（8 条用例），`dotnet test --solution SharpJs.slnx` 共 70 条用例全绿；WebIDL 采集器 npm 依赖已升至最新（`@webref/idl 3.88.3` 等），`--skip-spec-prose` 试跑生成 350 个规范（仓库快照仍保持 332 个规范）。
   - 偏差登记：核心主干 M0–M5 已全部完成；`Dictionary` 自定义 `IEqualityComparer`（除 `StringComparer.Ordinal`/`OrdinalIgnoreCase` 外）尚未映射；`decimal`/`Span`/`Index`/`Range`/`async` 仍使用 `IrBuilder` 内置运行时降级；`sharpjs-webidl` 离线 `--from-inventory`、`--test-collector`（`{"tests":2}`）与 `--skip-spec-prose` 在线采集路径均已实跑通过，抓取 W3C/WHATWG 源码 XML 正文的默认联网模式尚未实跑；NuGet 打包与 `.github/workflows/ci.yml` 远端实跑留待按需扩展。
+
+### P0 与 P1 回归复验（2026-12-22）
+
+在 Windows x64、.NET SDK `11.0.100`、内嵌 LibNode `26.3.28` 上，用下节的 Release 构建、全量测试、IL 语料自检、双 oracle 和二方差分命令验证 `fddedac` 上的工作区改动。
+
+- 21 个项目构建通过，0 警告、0 错误。分析器 9/9，编译器 97/97，合计 106 通过、0 失败、0 跳过。
+- `two-modules` 增至 12 步，新增两次跨模块 `ref` / `in` 调用与写回验证。7 组共 249 步，0 差异，模块图同构、声明一致性与输出确定性检查全部通过。
+- `SyntaxCases` 自检通过。12 个 DLL 的 23461 个方法、263426 条指令和 173 个异常区域经 ildasm 与 ILSpy 对照，0 差异、0 未核对。
+- 本次未在 Linux 或远端 CI 运行。增量命中检查文件是否存在，不校验产物内容是否经手工修改。
 
 ## 复现与验证命令
 
