@@ -1,8 +1,8 @@
 # IL reader 对照
 
-**断言什么**　Disguiser 的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
+**断言什么**　SharpJs 的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
 
-**状态**　M0 已完成。对照工具 `IlReaderConformance/`（`ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle）与输入语料均已就绪。
+**状态**　M0 已完成。对照工具 `IlReaderConformance/`（`ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle）与输入语料均已就绪。
 
 ## 语料 `corpus/`
 
@@ -23,7 +23,7 @@
 需要 .NET SDK `11.0.100`（`global.json` 钉定）与 NuGet 还原；运行对照还需可定位的 `ildasm.exe`（或传 `--ildasm=<path>` / 设置 `ILDASM` 环境变量）。从仓库根目录运行：
 
 ```sh
-dotnet build Disguiser.slnx -c Release
+dotnet build SharpJs.slnx -c Release
 
 # 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
@@ -42,6 +42,6 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
 ## 用途与限制
 
 - **用途**：IL reader 对照的输入（M0）；异常区域形状参考（M3）。
-- **不能当差分语料**：这些类没有 `[ECMAScriptModule]`，也调用了大量尚无绑定的 BCL API。差分语料放在 `tests/corpus/`。
+- **不能当差分语料**：这些类没有 `[ESModule]`，也调用了大量尚无绑定的 BCL API。差分语料放在 `tests/corpus/`。
 - **目标框架**：`SyntaxCases` / `GraphCases` 为 `net11.0`（与 O8 基线一致），`LegacyInterface` 保持 `netstandard2.0` 以覆盖跨框架接口元数据形态。
 - **自检不是验收证据**：运行通过只说明语料在 CoreCLR 上可构建、行为自洽。

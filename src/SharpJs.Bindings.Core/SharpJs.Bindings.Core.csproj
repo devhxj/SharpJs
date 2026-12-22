@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SharpJs.Bindings.Core</RootNamespace>
+    <AssemblyName>SharpJs.Bindings.Core</AssemblyName>
+    <Description>Self-hosted C# BCL bindings compiled directly by SharpJs into __bindings.js.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
+  </ItemGroup>
+</Project>

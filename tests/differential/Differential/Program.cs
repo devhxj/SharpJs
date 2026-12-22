@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace Differential;
 
 /// <summary>
-/// Two-way differential runner (GOAL §10.1): CoreCLR reference vs Disguiser under Node.
+/// Two-way differential runner (GOAL §10.1): CoreCLR reference vs SharpJs under Node.
 /// Also checks determinism, module-graph isomorphism, and .d.ts consistency for every emitted case.
 /// </summary>
 internal static class Program
@@ -28,7 +28,7 @@ internal static class Program
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
         var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? Path.Combine(RepositoryRoot, "tests", "differential", "out", "coreclr"));
-        var disguiserDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "disguiser");
+        var sharpjsDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "sharpjs");
         var directories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).Select(Path.GetFullPath).ToList();
         if (directories.Count == 0)
         {
@@ -38,7 +38,7 @@ internal static class Program
         if (directories.Count == 0) throw new InvalidOperationException("no corpus case found; pass case directories.");
 
         Directory.CreateDirectory(coreClrDir);
-        Directory.CreateDirectory(disguiserDir);
+        Directory.CreateDirectory(sharpjsDir);
         var executed = 0;
         var failed = 0;
 
@@ -50,19 +50,19 @@ internal static class Program
             var coreLines = CoreClrLeg.Run(file);
             File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
 
-            var disguiserLines = DisguiserLeg.Run(file, Path.Combine(disguiserDir, file.Name));
-            File.WriteAllLines(Path.Combine(disguiserDir, file.Name + ".txt"), disguiserLines);
+            var sharpjsLines = SharpJsLeg.Run(file, Path.Combine(sharpjsDir, file.Name));
+            File.WriteAllLines(Path.Combine(sharpjsDir, file.Name + ".txt"), sharpjsLines);
 
-            var diffs = CompareLines(file.Name, coreLines, disguiserLines);
-            Console.WriteLine($"[{file.Name}] lines={Math.Max(coreLines.Count, disguiserLines.Count)} differences={diffs}");
+            var diffs = CompareLines(file.Name, coreLines, sharpjsLines);
+            Console.WriteLine($"[{file.Name}] lines={Math.Max(coreLines.Count, sharpjsLines.Count)} differences={diffs}");
             foreach (var line in coreLines) Console.WriteLine(line);
             if (diffs > 0) failed++;
             executed++;
         }
 
         var status = failed == 0 ? "PASS" : "FAIL";
-        Console.WriteLine($"cases={executed} coreclr=ok disguiser={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
-        Console.WriteLine($"outputs written to {Path.GetRelativePath(RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(RepositoryRoot, disguiserDir)}");
+        Console.WriteLine($"cases={executed} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
+        Console.WriteLine($"outputs written to {Path.GetRelativePath(RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(RepositoryRoot, sharpjsDir)}");
         return failed == 0 ? 0 : 1;
     }
 
@@ -86,7 +86,7 @@ internal static class Program
             var b = i < right.Count ? right[i] : "<missing>";
             if (a == b) continue;
             differences++;
-            Console.WriteLine($"[{label}] #{i}\n  coreclr:   {a}\n  disguiser: {b}");
+            Console.WriteLine($"[{label}] #{i}\n  coreclr:   {a}\n  sharpjs: {b}");
         }
         return differences;
     }
@@ -118,7 +118,7 @@ internal static class Program
         Console.Error.WriteLine("""
             usage:
               Differential run [--no-build] [--out <dir>] [<case-dir>...]
-                  Run every corpus case on CoreCLR and Disguiser (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
+                  Run every corpus case on CoreCLR and SharpJs (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
               Differential compare <output-a> <output-b>
                   Compare two legs' outputs line by line.
             """);

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SharpJs.WebIDL.Generator</RootNamespace>
+    <AssemblyName>sharpjs-webidl</AssemblyName>
+    <Description>WebIDL inventory collector and SharpJs.Web ES2022 binding generator.</Description>
+    <!-- In-process LibNode / V8 stack switching requires CET compatibility off on Windows. -->
+    <CETCompat>false</CETCompat>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SharpJs.NodeHost\SharpJs.NodeHost.csproj" />
+  </ItemGroup>
+</Project>

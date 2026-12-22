@@ -1,28 +1,28 @@
-# Disguiser CIL→JS 编译器方案文档
+# SharpJs CIL→JS 编译器方案文档
 
 | | |
 | --- | --- |
 | 版本 | 0.5（补齐 M1–M4 七项关键语义与边界契约，O1–O8 全部关闭） |
 | 日期 | 2026-12-21 |
 | 状态 | 设计已闭环，进入 M1 |
-| 品牌与命名 | `Disguiser` / `Disguiser.Cil` / CLI `disguiser` / 诊断码 `DSG*`（O4 已关闭） |
+| 品牌与命名 | `SharpJs` / `SharpJs.Cil` / CLI `sharpjs` / 诊断码 `SJS*`（O4 已关闭） |
 | 目标基线 | .NET 11（`net11.0`，SDK `11.0.100`，O8 已关闭） · ES2022 ESM · Node 22+ |
-| 外部参考 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（`[ECMAScriptModule]` 类即模块契约参考） |
+| 外部参考 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（类即模块契约参考、绑定操作词汇、`module/*Module.cs` 与 WebIDL 生成器参考；SharpJs 自身契约统一位于 `namespace SharpJs.Web;`，特性前缀为 `[ESModule]` 等） |
 
 **版本沿革**
 
 | 版本 | 变更 |
 | --- | --- |
 | 0.1–0.3 | 初始收敛：类即模块、外来特性惰性、ES2022、closed-world、`.js` + 伴随 `.d.ts` |
-| 0.3.1 | 确立 Disguiser 第一人称定位；关闭 O2（S.R.M + 自写 IL reader）与 O8（`net11.0`） |
-| 0.4 | 关闭 O1/O3/O4/O5/O6/O7；统一命名为 `Disguiser.Cil` / `disguiser` / `DSG*`；改二方差分（CoreCLR vs Node）；IR 改为类型化栈槽 + 显式 CFG；将 Lean 4、过早优化、`dynamic`/反射/表达式树移出主干；里程碑收敛为 M0–M5，14 份 `plan/` 合并为 [`ROADMAP.md`](ROADMAP.md) |
-| 0.5 | 补齐七项关键契约：CoreLib 绑定截断边界、`BigInt` 64 位截断与 `nint`/`nuint`/`decimal`、`byref` 两级降级、最小 RTA 与 `constrained.`、CFG 分发循环兜底、重载禁用（`DSG0008`）/保留字转义/装箱与 `null` 语义、同步循环 TDZ 诊断 |
+| 0.3.1 | 确立 SharpJs 第一人称定位；关闭 O2（S.R.M + 自写 IL reader）与 O8（`net11.0`） |
+| 0.4 | 关闭 O1/O3/O4/O5/O6/O7；统一命名为 `SharpJs.Cil` / `sharpjs` / `SJS*`；改二方差分（CoreCLR vs Node）；IR 改为类型化栈槽 + 显式 CFG；将 Lean 4、过早优化、`dynamic`/反射/表达式树移出主干；里程碑收敛为 M0–M5，14 份 `plan/` 合并为 [`ROADMAP.md`](ROADMAP.md) |
+| 0.5 | 补齐七项关键契约：CoreLib 绑定截断边界、`BigInt` 64 位截断与 `nint`/`nuint`/`decimal`、`byref` 两级降级、最小 RTA 与 `constrained.`、CFG 分发循环兜底、重载禁用（`SJS0008`）/保留字转义/装箱与 `null` 语义、同步循环 TDZ 诊断 |
 
 ---
 
 ## 0. 摘要
 
-**Disguiser** 是一个独立的 **CIL→JavaScript 编译器**：`dotnet build` 产出实现程序集后，Disguiser 直接读取 CIL 元数据与 IL 方法体，以 `[ECMAScriptModule]` 标记的静态类为模块单元，做封闭世界编译，产出 **ES2022 ES Module（`.js`）+ 伴随类型声明（`.d.ts`）**。模块契约参考 Jazor 的类即模块设计，但管线完全从 CIL 出发而非 Roslyn 源码树。**CoreCLR 是 ECMA-335 语义的唯一权威 oracle**；支持边界由 IL 可编译覆盖与受差分约束的绑定活表共同决定。
+**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**：`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元，做封闭世界编译，产出 **ES2022 ES Module（`.js`）+ 伴随类型声明（`.d.ts`）**。模块契约参考 Jazor 的类即模块设计，但管线完全从 CIL 出发而非 Roslyn 源码树。**CoreCLR 是 ECMA-335 语义的唯一权威 oracle**；支持边界由 IL 可编译覆盖与受差分约束的绑定活表共同决定。
 
 ## 1. 背景与定位
 
@@ -46,7 +46,7 @@
 **目标**
 
 1. 从实现程序集（DLL）编译出语义正确、可经 CoreCLR vs Node 二方差分验证的 ES2022 模块。
-2. 模块单元 = `[ECMAScriptModule("path.js")]` 静态类；导出面由 C# 可见性决定。
+2. 模块单元 = `[ESModule("path.js")]` 静态类；导出面由 C# 可见性决定。
 3. 封闭世界：仅可达代码进产物；泛型单态化。
 4. SDK 体验：`dotnet build` 后按特性路径自动落盘，支持增量构建。
 5. 确定性输出：同输入逐字节同输出。
@@ -76,14 +76,14 @@
 
 | 编号 | 决策 | 依据 |
 | --- | --- | --- |
-| **D1** | 类即模块：入口 = 静态类 + `[ECMAScriptModule("path.js")]` | 模块身份、路径、导出面、私有状态、初始化在单类内局部可判定 |
+| **D1** | 类即模块：入口 = 静态类 + `[ESModule("path.js")]` | 模块身份、路径、导出面、私有状态、初始化在单类内局部可判定 |
 | **D2** | 拒绝 `[JSExport]`/`[JSImport]` 作为契约 | 方法级散点标记表达不了模块结构与组合语义 |
 | **D3** | 外来特性惰性化（全称规则），失败必须响亮 | 词汇表外特性无编译语义，无需否认清单；不可达自动丢弃，可达且未映射统一报编译期诊断 |
 | **D4** | 输出标准 = ES2022 ESM | 原生支持 BigInt、top-level await、`Error.cause`、class fields / static blocks、`at()`、`Object.hasOwn`、RegExp `/d` |
 | **D5** | 编组契约自主，correctness-first | 不继承历史精度妥协（如 `long`/`ulong` 默认 BigInt） |
 | **D6** | 绑定机制是边界扩展点 | 纯托管代码走 IL 编译；JS 侧实现走绑定活表，逐 API 受差分约束 |
 | **D7** | 封闭世界 + 泛型单态化 | 根 = 模块导出面；按 `(assembly, token, type-args, method-args)` / `(assembly, token, type-args)` 缓存 |
-| **D8** | 元数据层 = `System.Reflection.Metadata` + 自写 IL reader（O2 已关闭） | 零依赖、AOT 友好、语义自主，已通过 `ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle 校验 |
+| **D8** | 元数据层 = `System.Reflection.Metadata` + 自写 IL reader（O2 已关闭） | 零依赖、AOT 友好、语义自主，已通过 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle 校验 |
 | **D9** | 产物 = `.js` + 伴随 `.d.ts`，非 TS | 零构建直接 import、无 tsc 进可信基、完全确定性 |
 
 ## 4. 契约规范
@@ -92,13 +92,18 @@
 
 | 特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `ECMAScript.ECMAScriptModuleAttribute("path.js")` | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
-| `ECMAScript.ECMAScriptImportAttribute("module", "name")` | `extern static` 方法 | 声明对既有 JS 模块具名导出的导入（O1 已关闭） |
+| `SharpJs.Web.ESModuleAttribute("path.js")` | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
+| `SharpJs.Web.ESImportAttribute("module", "name")` | `extern static` 方法 | 声明对既有 JS 模块具名导出的导入（O1 已关闭；`"runtime.mjs"` 自动引用薄原语与依赖） |
+| `SharpJs.Web.ESInlineAttribute("template")` | 辅助方法或构造函数 | 声明单表达式 JS 原语模板（1-based 占位符 `__arg1`, `__arg2`, ...，对齐 Jazor 约定），供 `SharpJs.Web` 宿主投影（含 WebIDL 生成绑定）与同文件自举 C# 绑定直接组合 |
+| `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `__types.js` |
+| `SharpJs.Web.ESNameAttribute("name")` | 枚举/字段/属性/参数 | 保留 WebIDL 线级成员名（如空字符串枚举项 `""` 或字典字段原名） |
+| `SharpJs.Web.ESBindingAttribute("fullSignature")` / `(BindingOp op, "fullSignature", target = null)` | 绑定程序集中的 `static` 方法 | 声明绑定策略（可选命名属性 `FidelityNote`、`DifferentialCase`）：`Import` 编译自举 C# 方法体至 `__bindings.js`，`Inline` 展开单表达式模板（1-based `__argN`），`Alias` 直连原生 JS 调用名（如 `Math.sqrt`），`Discard` 显式拒绝并报 `SJS0009` |
+| `SharpJs.Web.ESBindingTypeAttribute("fullTypeName")` | 绑定程序集/类/结构 | 声明需在可达性阶段截断的运行时类型（无需加载绑定程序集） |
 
 匹配与校验规则：
 - 按**特性类型全名**字符串匹配；构造参数从 blob 解码；特性程序集永不加载、不执行。词汇表外特性一律惰性（D3）。
-- 路径必填：无参 `[ECMAScriptModule]` 或空路径报 **`DSG0001`**。
-- 仅限静态类：非 `abstract + sealed` 类报 **`DSG0002`**；重复输出路径报 **`DSG0003`**；特性 blob 无法解码报 **`DSG0006`**。
+- 路径必填：无参 `[ESModule]` 或空路径报 **`SJS0001`**。
+- 仅限静态类：非 `abstract + sealed` 类报 **`SJS0002`**；重复输出路径报 **`SJS0003`**；特性 blob 无法解码报 **`SJS0006`**。
 
 ### 4.2 可见性 → ESM 映射（O6、O7 已关闭）
 
@@ -106,7 +111,7 @@
 | --- | --- |
 | `static class`（`abstract + sealed`）+ 特性 | 一个 `.js` / `.mjs`，路径取自特性 |
 | `public static` 非泛型方法 | `export function` |
-| `public static` 泛型方法 | 扫描期发 **`DSG0007`** 警告（无调用点，无法静态单态化）；若方法体类型无关（如 `B.Echo<T>(T x) => x`）则按类型擦除 JS 函数 + 泛型 `.d.ts` 发射；若依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）则在发射前报编译期错误 |
+| `public static` 泛型方法 | 扫描期发 **`SJS0007`** 警告（无调用点，无法静态单态化）；若方法体类型无关（如 `B.Echo<T>(T x) => x`）则按类型擦除 JS 函数 + 泛型 `.d.ts` 发射；若依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）则在发射前报编译期错误 |
 | `private` / `internal static` 方法 | 模块私有函数（可达才编译） |
 | `public static` 可写字段 | `export let` + 导出 `__set_<Name>`（仅用于跨模块写，不进 `.d.ts`） |
 | `public static readonly` 字段 | `export let`（仅 `.cctor` 内写） |
@@ -119,7 +124,7 @@
 | `default export`（O7 已关闭） | **不支持**（统一使用具名导出） |
 
 补充约束：
-- **导出面禁止方法重载**：`[ECMAScriptModule]` 公开导出面出现同名方法重载报编译期错误 **`DSG0008`**（ESM 无法导出两个同名函数）；内部/私有方法与单态化泛型实例按签名做确定性 mangling。
+- **导出面禁止方法重载**：`[ESModule]` 公开导出面出现同名方法重载报编译期错误 **`SJS0008`**（ESM 无法导出两个同名函数）；内部/私有方法与单态化泛型实例按签名做确定性 mangling。
 - **JS 保留字与非法标识符转义**：与 ECMAScript 关键字、严格模式保留字、`arguments`、`eval` 或编译器保留前缀（`__set_`、`$pc`、`$type`）冲突的标识符统一加前缀 `$`；非 JS 合法标识符字符（如 `<`、`>`、`` ` ``、`/`）做确定性编码；公开导出面在转义后仍须唯一。
 
 ### 4.3 编组表（边界默认值，O3 已关闭）
@@ -148,7 +153,7 @@
 ### 4.4 `.d.ts` 生成规则
 
 - 每个 `.js` 模块伴随同名 `.d.ts`。
-- 只渲染 `[ECMAScriptModule]` 类的公开面（public static 方法、字段、属性），按 §4.3 投影。
+- 只渲染 `[ESModule]` 类的公开面（public static 方法、字段、属性），按 §4.3 投影。
 - 不暴露 `__set_*` 等跨模块写降级产物。
 - `public static` 字段渲染为 `export let`（live binding，外部只读）。
 - 与实际 JS 导出面的一致性由廉价断言守卫（名称与元数一致）。
@@ -163,7 +168,7 @@ dotnet build（Roslyn，不变）
    ▼
 [1] 元数据层（S.R.M）：表 / 签名 / blob 解码、type forwarder
    ▼
-[2] 根扫描：[ECMAScriptModule] 静态类 → 模块记录（路径、导出面）
+[2] 根扫描：[ESModule] 静态类 → 模块记录（路径、导出面）
    ▼
 [3] 可达性闭包 + 泛型实例化收集；跨模块引用 → 模块图边
    ▼
@@ -250,16 +255,17 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成 `import { Foo } from "./b.js"`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
 2. **live 读 / setter 降级写**：跨模块 `ldsfld` 直接读 live import 绑定；跨模块 `stsfld` 降级为调用目标模块导出的 `__set_<Field>`，setter 不进 `.d.ts`。
-3. **环境模块导入**：`extern static` + `[ECMAScriptImport("module", "name")]` 声明对既有 JS 模块导出的导入（O1 已关闭）。
+3. **环境模块导入**：`extern static` + `[ESImport("module", "name")]` 声明对既有 JS 模块导出的导入（O1 已关闭）。
 4. **循环初始化规则（TLA 死锁与同步 TDZ）**：
    - **TLA × 循环（硬规则）**：带 TLA 的模块进入依赖循环会死锁。发射前做初始化图循环检测，命中即报编译期**错误**，绝不产出死锁产物。
    - **同步循环 × TDZ**：同步 `.cctor` 循环仅保证**函数调用与求值后的 live binding 读写**安全；若模块顶层 `.cctor` 在循环中直接读取对方尚未求值完毕的 `export let`，JS 会抛 `ReferenceError`（暂时性死区）。发射前分析检测到该模式时发编译期警告并登记为已知限制。
 
 ## 8. 绑定治理（M5）
 
-- 绑定活表 schema：`API 全名 | 策略(IL编译 / JS绑定) | 保真注记 | 差分用例集 | 状态(supported/bound/refused)`。
+- 绑定活表 schema：`API 全名 | 策略(IL编译 / JS绑定 / 自举 C# 绑定) | 保真注记 | 差分用例集 | 状态(supported/bound/refused)`。
 - 键为 **API 全名**，与外来特性无关（符合 D3）。
-- **硬规则**：每一行放宽都必须挂有逐 API 差分用例；没有差分证据的 API 不进活表。
+- **声明式与自举（吸收 Jazor 绑定策略）**：`SharpJs.Web` 提供框架无关的 ES2022 宿主投影（14 个 `internal/*.cs`）、全部 332 个 WebIDL 规范绑定（`webidl/generate/**/*.cs`，22 个文件，由 `SharpJs.WebIDL.Generator` 生成 `[ESHost]`/`[ESInline]`/`[ESName]`）以及全部契约特性（统一位于 `namespace SharpJs.Web;`）；`BindingTable.Default` 已清零（0 条手写 JS BCL 串，仅保留底层编译器辅助原语 `__sjs_*` 于 `runtime.mjs`）；`SharpJs.Bindings.Core` 按一类型一文件的 10 个 `module/*Module.cs` 布局，通过 `BindingOp`（`Import`/`Inline`/`Alias`/`Discard`）、`[ESBinding]`、`[ESInline]`（1-based `__argN`）基于 `SharpJs.Web` 承载全部 **88 项**核心 BCL 绑定（`Import` 项由 SharpJs 编译产出至 `__bindings.js`，导出名与 C# 入口名均对齐 Jazor `Format.HashName` 的 `_` + SHA-256 前 8 字节 16 位小写十六进制并附 JSDoc，无需 Roslyn 源生成器；严格保持 `runtime.mjs ← __bindings.js ← __types.js ← 用户模块` 无环依赖）；外部项目可通过 `--binding <dll>` 扩展或覆盖绑定而不改编译器源码。
+- **硬规则**：每一行放宽（含 JS 原语行与 `SharpJs.Bindings.Core` 绑定行，显式拒绝的 `Discard` 除外）都必须挂有逐 API 差分用例；没有差分证据的 API 不进活表。
 - 未列入活表且 IL 不可编译（如 `extern`/P/Invoke、外来 `[JSImport]` 可达）统一报含全名的编译期错误。
 
 ## 9. SDK 集成与诊断
@@ -269,26 +275,26 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
-| `DSG0001` | Error | `[ECMAScriptModule]` 缺少或为空输出路径（含无参构造） |
-| `DSG0002` | Error | 标注 `[ECMAScriptModule]` 的类型不是静态类（`abstract + sealed`） |
-| `DSG0003` | Error | 多个模块类声明了相同的输出路径 |
-| `DSG0004` | Error | IL 方法体格式无效、签名解码失败或合并点栈校验失败 |
-| `DSG0005` | Error | 输入程序集中未发现任何 `[ECMAScriptModule]` 模块类 |
-| `DSG0006` | Warning | 目标特性（如 `[ECMAScriptModule]`）参数 blob 无法完整解码 |
-| `DSG0007` | Warning | 模块类导出了泛型方法（无调用点，无法静态单态化） |
-| `DSG0008` | Error | 模块公开导出面出现同名方法重载或转义冲突 |
-| `DSG0009` | Error | 可达且未命中绑定活表的外部/无体 API |
-| `DSG0010` | Error | 方法使用了当前阶段尚未支持的 IL 指令或异常区域 |
-| `DSG0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
-| `DSG0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
-| `DSG0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
+| `SJS0001` | Error | `[ESModule]` 缺少或为空输出路径（含无参构造） |
+| `SJS0002` | Error | 标注 `[ESModule]` 的类型不是静态类（`abstract + sealed`） |
+| `SJS0003` | Error | 多个模块类声明了相同的输出路径 |
+| `SJS0004` | Error | IL 方法体格式无效、签名解码失败或合并点栈校验失败 |
+| `SJS0005` | Error | 输入程序集中未发现任何 `[ESModule]` 模块类 |
+| `SJS0006` | Warning | 目标特性（如 `[ESModule]`）参数 blob 无法完整解码 |
+| `SJS0007` | Warning | 模块类导出了泛型方法（无调用点，无法静态单态化） |
+| `SJS0008` | Error | 模块公开导出面出现同名方法重载或转义冲突 |
+| `SJS0009` | Error | 可达且未命中绑定活表的外部/无体 API |
+| `SJS0010` | Error | 方法使用了当前阶段尚未支持的 IL 指令或异常区域 |
+| `SJS0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
+| `SJS0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
+| `SJS0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
 
-- 已覆盖诊断码 `DSG0001`–`DSG0013`（M0–M4）。
+- 已覆盖诊断码 `SJS0001`–`SJS0013`（M0–M4）。
 
 ## 10. 验证体系
 
-1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs Disguiser（Node 22+ 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。
-2. **IL reader 对照**：逐 opcode、偏移与异常区域对照 `ildasm` + `ICSharpCode.Decompiler` 11.2.0.10050 双 oracle。
+1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（Node 22+ 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。
+2. **IL reader 对照**：逐 opcode、偏移与异常区域对照 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle。
 3. **模块图同构 / `.d.ts` 一致性 / 响亮失败 / TLA×循环 / 绑定差分 / 定向与 fuzz**：按里程碑落地，遵循 YAGNI——**用到再建目录与测试**，优先并入现有测试入口而非为每项检查新建空目录或独立 `.csproj`。
 4. **两条 CI 硬规则**：
    - TLA×循环必须报编译期诊断，不得产出死锁产物。
@@ -301,10 +307,10 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 | 编号 | 结论 |
 | --- | --- |
-| O1 | 已关闭：导入侧特性定为 `ECMAScript.ECMAScriptImportAttribute(string module, string name)` |
+| O1 | 已关闭：导入侧特性定为 `SharpJs.Web.ESImportAttribute(string module, string name)` |
 | O2 | 已关闭：`System.Reflection.Metadata` + 自写 IL reader（D8） |
 | O3 | 已关闭：`char → string(1)`、`struct → plain object`、基元数组 `TypedArray`、引用数组 `Array` |
-| O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `Disguiser` / `Disguiser.Cil` / `disguiser` / `DSG*` |
+| O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `SharpJs` / `SharpJs.Cil` / `sharpjs` / `SJS*` |
 | O5 | 已关闭：不做 lazy guard，采用 ESM eager 顶层初始化（登记为已知偏差） |
 | O6 | 已关闭：公开静态属性导出 `get_<Prop>` / `set_<Prop>` |
 | O7 | 已关闭：暂不支持 `default export` |
@@ -324,9 +330,9 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 ## 附录 A：端到端示例（单模块）
 
 ```csharp
-using ECMAScript;
+using SharpJs.Web;
 
-[ECMAScriptModule("features/greetings.js")]
+[ESModule("features/greetings.js")]
 public static class Greetings
 {
     public static string Create(string name) => $"Hello, {name}";
@@ -336,9 +342,9 @@ public static class Greetings
 产物 `features/greetings.js` 与 `features/greetings.d.ts`：
 
 ```js
-import { String_Concat2 } from "../runtime.mjs";
+import { _ed4005d0c4e10889 } from "../__bindings.js";
 export function Create(name) {
-  return String_Concat2("Hello, ", name);
+  return _ed4005d0c4e10889("Hello, ", name);
 }
 ```
 
@@ -349,13 +355,13 @@ export function Create(name: string): string;
 ## 附录 B：跨模块写降级
 
 ```csharp
-[ECMAScriptModule("a.js")]
+[ESModule("a.js")]
 public static class A
 {
     public static void Bump() => B.Counter++;
 }
 
-[ECMAScriptModule("b.js")]
+[ESModule("b.js")]
 public static class B
 {
     public static int Counter;

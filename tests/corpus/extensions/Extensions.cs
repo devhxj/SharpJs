@@ -1,6 +1,7 @@
-using ECMAScript;
+using SharpJs.Web;
+using Range = System.Range;
 
-[ECMAScriptModule("decimals.js")]
+[ESModule("decimals.js")]
 public static class DecimalOps
 {
     public static decimal Add(decimal a, decimal b) => a + b;
@@ -34,7 +35,7 @@ public static class DecimalOps
     }
 }
 
-[ECMAScriptModule("async-ext.js")]
+[ESModule("async-ext.js")]
 public static class AsyncExt
 {
     public static async ValueTask<int> ValueTaskSync(int x)
@@ -102,7 +103,7 @@ internal struct RangePoint
     public int X;
 }
 
-[ECMAScriptModule("ranges.js")]
+[ESModule("ranges.js")]
 public static class Ranges
 {
     public static char StringFromEnd(string s) => s[^1];

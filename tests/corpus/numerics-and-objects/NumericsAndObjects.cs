@@ -1,4 +1,4 @@
-using ECMAScript;
+using SharpJs.Web;
 
 internal sealed class BoxRef
 {
@@ -64,7 +64,7 @@ internal struct StructAdder : IAdder
     public int Add(int x) => Base + x;
 }
 
-[ECMAScriptModule("numerics.js")]
+[ESModule("numerics.js")]
 public static class Numerics
 {
     public static int I32AddWrap(int a, int b) => unchecked(a + b);
@@ -112,7 +112,7 @@ public static class Numerics
     }
 }
 
-[ECMAScriptModule("objects.js")]
+[ESModule("objects.js")]
 public static class Objects
 {
     private static int _propValue;

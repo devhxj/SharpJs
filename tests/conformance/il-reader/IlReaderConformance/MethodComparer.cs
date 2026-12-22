@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Disguiser.Cil.Il;
+using SharpJs.Cil.Il;
 
 namespace IlReaderConformance;
 

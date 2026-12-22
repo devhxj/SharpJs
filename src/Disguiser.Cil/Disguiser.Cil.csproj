@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Disguiser.Cil</RootNamespace>
-    <AssemblyName>Disguiser.Cil</AssemblyName>
-    <Description>Disguiser CIL to JavaScript compiler library.</Description>
-  </PropertyGroup>
-</Project>

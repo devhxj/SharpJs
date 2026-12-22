@@ -7,8 +7,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
+    <!-- In-process LibNode / V8 stack switching requires CET compatibility off on Windows. -->
+    <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Disguiser.Cil/Disguiser.Cil.csproj" />
+    <ProjectReference Include="../../../src/SharpJs.Cil/SharpJs.Cil.csproj" />
+    <ProjectReference Include="../../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
   </ItemGroup>
 </Project>

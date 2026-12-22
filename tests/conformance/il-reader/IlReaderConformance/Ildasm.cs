@@ -21,7 +21,7 @@ internal static class Ildasm
 
     public static string Disassemble(string ildasmPath, string dll)
     {
-        var output = Path.Combine(Path.GetTempPath(), "disguiser-" + Guid.NewGuid().ToString("N") + ".il");
+        var output = Path.Combine(Path.GetTempPath(), "sharpjs-" + Guid.NewGuid().ToString("N") + ".il");
         try
         {
             var start = new ProcessStartInfo(ildasmPath, $"/utf8 /nobar /tokens /output=\"{output}\" \"{dll}\"")

@@ -1,6 +1,6 @@
-using ECMAScript;
+using SharpJs.Web;
 
-[ECMAScriptModule("exceptions.js")]
+[ESModule("exceptions.js")]
 public static class Exceptions
 {
     private static string _log = "";

@@ -22,12 +22,12 @@ jobs:
           node-version: "22"
 
       - name: Build solution
-        run: dotnet build Disguiser.slnx -c Release
+        run: dotnet build SharpJs.slnx -c Release
 
       - name: Run unit, CI hard rules, and MSBuild incremental tests
-        run: dotnet test Disguiser.slnx -c Release --no-build
+        run: dotnet test --solution SharpJs.slnx -c Release --no-build
 
-      - name: Run two-way differential tests (CoreCLR vs Disguiser/Node)
+      - name: Run two-way differential tests (CoreCLR vs SharpJs/Node)
         run: dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 
       - name: Check IL reader conformance (when ildasm is available)

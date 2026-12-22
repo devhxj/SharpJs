@@ -1,8 +1,8 @@
 # 二方差分运行器
 
-**断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 Disguiser（Node 22+ 执行 ESM）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
+**断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（Node 22+ 执行 ESM）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　M1 已接通 CoreCLR 参考腿与 Disguiser Node 22+ 腿，并同步断言输出确定性、模块图同构与 `.d.ts` 一致性。两腿一致且断言全过时打印 `status=PASS` 并以退出码 `0` 结束，存在差异或错误时返回 `1`。
+**状态**　M1 已接通 CoreCLR 参考腿与 SharpJs Node 22+ 腿，并同步断言输出确定性、模块图同构与 `.d.ts` 一致性。两腿一致且断言全过时打印 `status=PASS` 并以退出码 `0` 结束，存在差异或错误时返回 `1`。
 
 ## 用例清单 `case.txt` 格式
 
@@ -20,7 +20,7 @@
 从仓库根目录运行：
 
 ```sh
-dotnet build Disguiser.slnx -c Release
+dotnet build SharpJs.slnx -c Release
 
 # 运行 tests/corpus/ 下全部带 case.txt 的用例（输出写入 tests/differential/out/coreclr/）
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build

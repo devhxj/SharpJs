@@ -8,8 +8,19 @@ call Contains("disguiser", "guis")
 call Contains("disguiser", "xyz")
 call StartsWith("disguiser", "dis")
 call EndsWith("disguiser", "ser")
+call IndexOf("disguiser", "guis")
+call IndexOf("disguiser", "zzz")
+call IndexOf("disguiser", "")
+call LastIndexOf("ababa", "ba")
+call LastIndexOf("ababa", "zz")
+call LastIndexOf("abc", "")
+call Substring1("disguiser", 5)
+call Substring1("abc", 3)
+call Substring1("abc", 4)
 call Substring("disguiser", 3, 4)
 call Substring("abc", 2, 5)
+call Join(",", "a", null, "c")
+call Join(null, "x", "y", "z")
 call UpperLower("AbC")
 call Trim("  hi\t ")
 call Replace("a-b-a", "a", "X")
@@ -26,6 +37,16 @@ call AbsI32(-42)
 call AbsI32(17)
 call AbsI32(-2147483648)
 call MinMax(3, 9)
+call Clamp(-5, 0, 10)
+call Clamp(7, 0, 10)
+call Clamp(42, 0, 10)
+call Clamp(5, 10, 0)
+call Sign(-9)
+call Sign(0)
+call Sign(9)
+call LongOps(-42, 10)
+call LongAbsMin
+call DoubleOps(-2.25)
 module: Collections
 call ListOps
 call ListOutOfRange(5)
@@ -42,6 +63,18 @@ call LinqPipeline(3)
 call LinqFirstEmpty(false)
 call LinqFirstEmpty(true)
 call LinqToList
+call HashSetOps
+call HashSetIgnoreCase("hello")
+call HashSetIgnoreCase("HELLO")
+call HashSetIgnoreCase("other")
+call StringBuilderOps
+call StringBuilderNullAndChar
+call ListExtras
+call DictExtras
+call StackOps
+call StackEmptyThrows
+call QueueOps
+call QueueEmptyThrows
 module: Arrays
 call IntArraySum(5)
 call IntArrayOutOfRange(3)

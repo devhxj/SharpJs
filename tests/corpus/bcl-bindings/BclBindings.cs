@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using ECMAScript;
+using System.Text;
+using SharpJs.Web;
+using Math = System.Math;
 
-[ECMAScriptModule("strings.js")]
+[ESModule("strings.js")]
 public static class Strings
 {
     public static string Concat3(string a, string? b, string c) => string.Concat(a, b, c);
@@ -12,7 +14,18 @@ public static class Strings
     public static bool Contains(string s, string value) => s.Contains(value);
     public static bool StartsWith(string s, string value) => s.StartsWith(value);
     public static bool EndsWith(string s, string value) => s.EndsWith(value);
+    public static int IndexOf(string s, string value) => s.IndexOf(value);
+    public static int LastIndexOf(string s, string value) => s.LastIndexOf(value);
+    public static string Substring1(string s, int start) => s.Substring(start);
     public static string Substring(string s, int start, int length) => s.Substring(start, length);
+    public static string Join(string? sep, string? a, string? b, string? c)
+    {
+        var arr = new string?[3];
+        arr[0] = a;
+        arr[1] = b;
+        arr[2] = c;
+        return string.Join(sep, arr);
+    }
     public static string UpperLower(string s) => string.Concat(s.ToUpperInvariant(), "|", s.ToLowerInvariant());
     public static string Trim(string s) => s.Trim();
     public static string Replace(string s, string oldVal, string? newVal) => s.Replace(oldVal, newVal);
@@ -32,14 +45,19 @@ public static class Strings
     }
 }
 
-[ECMAScriptModule("math-ops.js")]
+[ESModule("math-ops.js")]
 public static class MathOps
 {
     public static int AbsI32(int x) => Math.Abs(x);
     public static int MinMax(int a, int b) => Math.Max(a, b) * 100 + Math.Min(a, b);
+    public static int Clamp(int value, int min, int max) => Math.Clamp(value, min, max);
+    public static int Sign(int value) => Math.Sign(value);
+    public static long LongOps(long a, long b) => Math.Abs(a) + Math.Max(a, b) - Math.Min(a, b);
+    public static long LongAbsMin() => Math.Abs(long.MinValue);
+    public static double DoubleOps(double x) => Math.Sqrt(Math.Abs(x)) + Math.Pow(2.0, 3.0) + Math.Floor(x) + Math.Ceiling(x) + Math.Truncate(x) + Math.Sin(0.0) + Math.ScaleB(1.5, 2);
 }
 
-[ECMAScriptModule("collections.js")]
+[ESModule("collections.js")]
 public static class Collections
 {
     public static int ListOps()
@@ -126,6 +144,105 @@ public static class Collections
         var doubled = list.Select(x => x * 10).ToList();
         return doubled.Count * 1000 + doubled[0] + doubled[1] + doubled[2];
     }
+
+    public static int HashSetOps()
+    {
+        var set = new HashSet<int>();
+        var a1 = set.Add(10) ? 1 : 0;
+        var a2 = set.Add(10) ? 1 : 0;
+        set.Add(20);
+        var has = set.Contains(10) ? 1 : 0;
+        var rem = set.Remove(20) ? 1 : 0;
+        var c1 = set.Count;
+        set.Clear();
+        return a1 * 10000 + a2 * 1000 + has * 100 + rem * 10 + c1 * 2 + set.Count;
+    }
+
+    public static int HashSetIgnoreCase(string key)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        set.Add("Hello");
+        return set.Contains(key) ? 1 : 0;
+    }
+
+    public static string StringBuilderOps()
+    {
+        var sb = new StringBuilder();
+        sb.Append("n=").Append(-42).Append('|');
+        var len1 = sb.Length;
+        sb.Clear();
+        sb.Append("ok:").Append(len1);
+        return sb.ToString();
+    }
+
+    public static string StringBuilderNullAndChar()
+    {
+        var sb = new StringBuilder(null);
+        sb.Append((string?)null).Append('Z').Append("!");
+        return string.Concat(sb.ToString(), ":", sb.Length == 2 ? "2" : "x");
+    }
+
+    public static int ListExtras()
+    {
+        var list = new List<int>();
+        list.Add(10);
+        list.Add(20);
+        list.Add(30);
+        var has20 = list.Contains(20) ? 1 : 0;
+        list.RemoveAt(1);
+        var has20After = list.Contains(20) ? 1 : 0;
+        var countAfterRemove = list.Count;
+        list.Clear();
+        return has20 * 1000 + has20After * 100 + countAfterRemove * 10 + list.Count;
+    }
+
+    public static int DictExtras()
+    {
+        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        map["Alpha"] = 1;
+        map["Beta"] = 2;
+        var r1 = map.Remove("alpha") ? 1 : 0;
+        var r2 = map.Remove("missing") ? 1 : 0;
+        var c1 = map.Count;
+        map.Clear();
+        return r1 * 1000 + r2 * 100 + c1 * 10 + map.Count;
+    }
+
+    public static int StackOps()
+    {
+        var s = new Stack<int>();
+        s.Push(1);
+        s.Push(2);
+        s.Push(3);
+        var top = s.Peek();
+        var p1 = s.Pop();
+        var p2 = s.Pop();
+        return top * 1000 + p1 * 100 + p2 * 10 + s.Count;
+    }
+
+    public static int StackEmptyThrows()
+    {
+        var s = new Stack<int>();
+        return s.Pop();
+    }
+
+    public static int QueueOps()
+    {
+        var q = new Queue<int>();
+        q.Enqueue(4);
+        q.Enqueue(5);
+        q.Enqueue(6);
+        var head = q.Peek();
+        var d1 = q.Dequeue();
+        var d2 = q.Dequeue();
+        return head * 1000 + d1 * 100 + d2 * 10 + q.Count;
+    }
+
+    public static int QueueEmptyThrows()
+    {
+        var q = new Queue<int>();
+        return q.Dequeue();
+    }
 }
 
 internal class Animal
@@ -149,7 +266,7 @@ internal struct ArrPoint
     }
 }
 
-[ECMAScriptModule("arrays.js")]
+[ESModule("arrays.js")]
 public static class Arrays
 {
     public static int IntArraySum(int len)
@@ -247,7 +364,7 @@ public static class Arrays
     }
 }
 
-[ECMAScriptModule("spans.js")]
+[ESModule("spans.js")]
 public static class Spans
 {
     public static int SliceSum(int len, int start, int count)

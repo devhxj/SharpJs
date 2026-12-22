@@ -1,4 +1,4 @@
-using ECMAScript;
+using SharpJs.Web;
 
 internal delegate int BinaryOp(int a, int b);
 
@@ -38,7 +38,7 @@ internal struct GenericPair<T1, T2>
     }
 }
 
-[ECMAScriptModule("delegates.js")]
+[ESModule("delegates.js")]
 public static class Delegates
 {
     private static string _log = "";
@@ -164,7 +164,7 @@ public static class Delegates
     }
 }
 
-[ECMAScriptModule("async-cases.js")]
+[ESModule("async-cases.js")]
 public static class AsyncCases
 {
     private static string _trace = "";

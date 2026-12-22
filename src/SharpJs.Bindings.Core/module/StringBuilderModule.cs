@@ -1,0 +1,132 @@
+using SharpJs.Web;
+
+namespace SharpJs.Bindings.Core;
+
+/// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="SharpJs.Web.String"/>.</summary>
+internal static class StringBuilderModule
+{
+    [ESInline("({ $type: \"System.Text.StringBuilder\", $parts: [], $len: 0 })")]
+    private static extern object CreateEmpty();
+
+    [ESInline("((__arg1).$parts)")]
+    private static extern SharpJs.Web.Array<string> GetParts(object sb);
+
+    [ESInline("((__arg1).$len | 0)")]
+    private static extern int GetLen(object sb);
+
+    [ESInline("((__arg1).$len = (__arg2) | 0)")]
+    private static extern void SetLen(object sb, int len);
+
+    [ESInline("String((__arg1) | 0)")]
+    private static extern string FormatI32(int value);
+
+    /// <summary>instance void System.Text.StringBuilder::.ctor()</summary>
+    [ESBinding(
+        "instance void System.Text.StringBuilder::.ctor()",
+        FidelityNote = "Chunked JS array buffer tracking UTF-16 length in O(1).",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static object _9fa8913f0a8e5a50()
+        => CreateEmpty();
+
+    /// <summary>instance void System.Text.StringBuilder::.ctor(string)</summary>
+    [ESBinding(
+        "instance void System.Text.StringBuilder::.ctor(string)",
+        FidelityNote = "Null initial string produces empty builder, matching CoreCLR.",
+        DifferentialCase = "Collections.StringBuilderNullAndChar")]
+    public static object _2587605c713e2991(string? value)
+    {
+        var sb = CreateEmpty();
+        if (value is not null)
+        {
+            var len = SharpJs.Web.String.Length(value);
+            if (len > 0)
+            {
+                GetParts(sb).Push(value);
+                SetLen(sb, len);
+            }
+        }
+        return sb;
+    }
+
+    /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(string)</summary>
+    [ESBinding(
+        "instance System.Text.StringBuilder System.Text.StringBuilder::Append(string)",
+        FidelityNote = "Null/empty string append is a no-op returning this.",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static object _7c5a93b3187a7702(object sb, string? value)
+    {
+        if (sb is null) throw new NullReferenceException();
+        if (value is not null)
+        {
+            var len = SharpJs.Web.String.Length(value);
+            if (len > 0)
+            {
+                GetParts(sb).Push(value);
+                SetLen(sb, GetLen(sb) + len);
+            }
+        }
+        return sb;
+    }
+
+    /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)</summary>
+    [ESBinding(
+        "instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)",
+        FidelityNote = "Formats signed 32-bit integer in base 10.",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static object _8c5d10a844fc7217(object sb, int value)
+    {
+        if (sb is null) throw new NullReferenceException();
+        var s = FormatI32(value);
+        GetParts(sb).Push(s);
+        SetLen(sb, GetLen(sb) + SharpJs.Web.String.Length(s));
+        return sb;
+    }
+
+    /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(char)</summary>
+    [ESBinding(
+        "instance System.Text.StringBuilder System.Text.StringBuilder::Append(char)",
+        FidelityNote = "Appends UTF-16 code unit as single-char chunk.",
+        DifferentialCase = "Collections.StringBuilderNullAndChar")]
+    public static object _0a36af34934186f7(object sb, char value)
+    {
+        if (sb is null) throw new NullReferenceException();
+        GetParts(sb).Push(SharpJs.Web.String.FromCharCode(value));
+        SetLen(sb, GetLen(sb) + 1);
+        return sb;
+    }
+
+    /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Clear()</summary>
+    [ESBinding(
+        "instance System.Text.StringBuilder System.Text.StringBuilder::Clear()",
+        FidelityNote = "Resets buffer and length to 0 returning this.",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static object _9d51d559cc83d608(object sb)
+    {
+        if (sb is null) throw new NullReferenceException();
+        GetParts(sb).Clear();
+        SetLen(sb, 0);
+        return sb;
+    }
+
+    /// <summary>instance int32 System.Text.StringBuilder::get_Length()</summary>
+    [ESBinding(
+        "instance int32 System.Text.StringBuilder::get_Length()",
+        FidelityNote = "O(1) accumulated UTF-16 length.",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static int _5961ab6c54fb9292(object sb)
+    {
+        if (sb is null) throw new NullReferenceException();
+        return GetLen(sb);
+    }
+
+    /// <summary>instance string System.Text.StringBuilder::ToString()</summary>
+    [ESBinding(
+        "instance string System.Text.StringBuilder::ToString()",
+        FidelityNote = "Joins accumulated chunks into a JS string.",
+        DifferentialCase = "Collections.StringBuilderOps")]
+    public static string _16e5e7739e396c58(object sb)
+    {
+        if (sb is null) throw new NullReferenceException();
+        return GetParts(sb).Join("");
+    }
+}

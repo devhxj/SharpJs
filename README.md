@@ -1,13 +1,13 @@
-# Disguiser
+# SharpJs
 
-**Disguiser** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，Disguiser 直接读取 CIL 元数据与 IL 方法体，以 `[ECMAScriptModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.5），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
+**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.5），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
 
 本仓库此前围绕 C# 对象图与编译期内存释放的研究已废弃，只保留了其中一套 C# 15 语法语料，现用作 IL reader 对照的输入。
 
 ## 目标
 
 1. 从实现程序集（DLL）编译出语义正确、可经 CoreCLR vs Node 二方差分验证的 ES2022 模块。
-2. 模块单元是 `[ECMAScriptModule("path.js")]` 静态类，导出面由 C# 可见性决定。
+2. 模块单元是 `[ESModule("path.js")]` 静态类，导出面由 C# 可见性决定。
 3. 封闭世界：只有可达代码进产物；泛型单态化。
 4. SDK 体验：`dotnet build` 后按特性路径落盘，支持增量构建。
 5. 确定性输出：同输入逐字节同输出。
@@ -26,7 +26,7 @@
 
 | 编号 | 决策 |
 |---|---|
-| D1 | 类即模块：入口是静态类加 `[ECMAScriptModule("path.js")]` |
+| D1 | 类即模块：入口是静态类加 `[ESModule("path.js")]` |
 | D2 | 拒绝 `[JSExport]`/`[JSImport]` 作为契约 |
 | D3 | 词汇表外的特性一律惰性，失败必须响亮 |
 | D4 | 输出标准 ES2022 ESM |
@@ -44,17 +44,17 @@
 | M1 | 已完成 | 类型化栈槽 IR → `.js`/`.d.ts`；打通 `Greetings` 与 `TwoModules` |
 | M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
 | M3 | 已完成 | 异常区域（两遍 ECMA-335 状态机）+ `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
-| M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`DSG0013`） |
-| M5 | 已完成 | 高频 BCL 绑定活表（41 项）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
+| M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`SJS0013`） |
+| M5 | 已完成 | 高频 BCL 绑定活表（88 项全量迁入 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 宿主投影之上；`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
 
 详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
 
 ## 示例
 
 ```csharp
-using ECMAScript;
+using SharpJs.Web;
 
-[ECMAScriptModule("features/greetings.js")]
+[ESModule("features/greetings.js")]
 public static class Greetings
 {
     public static string Create(string name) => $"Hello, {name}";
@@ -64,9 +64,9 @@ public static class Greetings
 编译产物 `features/greetings.js` 与伴随 `features/greetings.d.ts`：
 
 ```js
-import { String_Concat2 } from "../runtime.mjs";
+import { _ed4005d0c4e10889 } from "../__bindings.js";
 export function Create(name) {
-  return String_Concat2("Hello, ", name);
+  return _ed4005d0c4e10889("Hello, ", name);
 }
 ```
 
@@ -79,8 +79,8 @@ export function Create(name: string): string;
 ## 仓库结构
 
 ```
-Disguiser/
-├── Disguiser.slnx           # 解决方案（Compiler / Verification / Corpus，15 个项目）
+SharpJs/
+├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus，19 个项目）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
 ├── ROADMAP.md               # 精简路线图（M0–M5、验收与复现命令）
@@ -88,10 +88,14 @@ Disguiser/
 ├── AGENTS.md                # 仓库指南
 ├── src/
 │   ├── Directory.Build.props # 编译器共用属性（net11.0 / C# 15 / TreatWarningsAsErrors）
-│   ├── Disguiser.Cil/       # 编译器核心库：元数据、IL reader、可达性、IR、JS/.d.ts 发射
-│   └── Disguiser.Cil.Cli/   # 命令行工具 disguiser（il / scan / emit）
+│   ├── SharpJs.NodeHost/  # 进程内 Microsoft LibNode 26 宿主库（零本机 node 依赖；Windows 宿主项目需设 CETCompat=false）
+│   ├── SharpJs.Web/       # ES2022 宿主投影（14 个 internal/*.cs）+ WebIDL 全量绑定（22 个生成文件）+ 契约特性
+│   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory 采集与 [ESHost]/[ESInline]/[ESName] 生成器（sharpjs-webidl）
+│   ├── SharpJs.Bindings.Core/ # 声明式/自举绑定（10 个 module/*Module.cs，88 项全量核心绑定）
+│   ├── SharpJs.Cil/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
+│   └── SharpJs.Cil.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── Disguiser.Cil.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，52 用例）
+│   ├── SharpJs.Cil.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，61 用例）
 │   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics、bcl-bindings、extensions）
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
@@ -102,14 +106,14 @@ Disguiser/
 
 ## 状态
 
-**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range` 与 CI 工作流均已完成**。`Disguiser.Cil`（含 `build/Disguiser.targets`）、`disguiser` CLI（`il` / `scan` / `emit --assets --incremental`）、`Disguiser.Cil.Tests`（52 条用例，含两条 CI 硬规则与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（10 DLL 双 oracle，868 方法，13442 指令，173 异常区域）以及 `Differential`（7 语料 213 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、统一位于 `namespace SharpJs.Web;` 的 ES2022 宿主投影与契约特性、`SharpJs.WebIDL.Generator`（332 个 WebIDL 规范、22 个生成文件直接产出 `[ESHost]`/`[ESInline]`/`[ESName]`）、全量声明式自举绑定迁移（`BindingTable.Default` 清零，全部 88 项核心 BCL 绑定迁入 10 个 `SharpJs.Bindings.Core/module/*Module.cs`，采用 `_<hash>` 命名、`__bindings.js` JSDoc 与 `sharpjs manifest` 清单/骨架生成器）与 CI 工作流均已完成**。`SharpJs.Web`、`SharpJs.WebIDL.Generator`、`SharpJs.Bindings.Core`、`SharpJs.Cil`（含 `build/SharpJs.targets`）、`sharpjs` CLI（`il` / `scan` / `emit --binding --assets --incremental` / `manifest`）、`SharpJs.Cil.Tests`（61 条用例，含两条 CI 硬规则、88 项活跃绑定、WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局、`Alias`/`Inline`/`Discard`/外部绑定、`[ESImport]`、`BindingManifestGenerator` 确定性、通用开放泛型 `SignatureTemplate` 匹配与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（12 DLL 双 oracle，23458 方法，263407 指令，173 异常区域）以及 `Differential`（7 语料 246 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 
 | 工具 | 用途 | 基线 |
 |---|---|---|
 | .NET SDK | 构建语料、编译器与验证工具 | `global.json` 钉定 `11.0.100`，目标 TFM `net11.0` |
-| Node | 运行产出的 ESM | LTS 22+ |
+| LibNode | 差分验证与 WebIDL 在线采集 | 进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，经 `SharpJs.NodeHost`，无需本机安装 Node） |
 | ildasm | IL reader 对照 oracle 之一 | 可经 `--ildasm=` 或 `ILDASM` 指定 |
 
 ## 许可证

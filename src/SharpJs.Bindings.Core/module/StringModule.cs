@@ -1,0 +1,256 @@
+using SharpJs.Web;
+
+namespace SharpJs.Bindings.Core;
+
+/// <summary>
+/// System.String bindings built directly over <c>SharpJs.Web</c>'s <see cref="SharpJs.Web.String"/> host projection.
+/// Bound entry points use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
+/// </summary>
+internal static class StringModule
+{
+    [ESInline("((s) => { const sp = s && s.get ? s.get() : s; if (!sp || sp.$len === 0) return \"\"; let out = \"\"; for (let i = 0; i < sp.$len; i++) { const v = sp.$arr[sp.$start + i]; if (v !== null && v !== undefined) out += v; } return out; })(__arg1)")]
+    private static extern string ConcatSpanCore(object? span);
+
+    /// <summary>string System.String::Concat(string, string)</summary>
+    [ESBinding(
+        "string System.String::Concat(string, string)",
+        FidelityNote = "null operands coerce to empty string, matching System.String.Concat (GOAL §6.7).",
+        DifferentialCase = "Greetings.Create")]
+    public static string _ed4005d0c4e10889(string? a, string? b)
+        => SharpJs.Web.String.Concat2(a, b);
+
+    /// <summary>string System.String::Concat(System.ReadOnlySpan&lt;string&gt;)</summary>
+    [ESBinding(
+        "string System.String::Concat(System.ReadOnlySpan<string>)",
+        FidelityNote = "Handles C# 13+ / .NET 11 params ReadOnlySpan<string> lowering; null elements coerce to empty string.",
+        DifferentialCase = "Strings.Concat5")]
+    public static string _e4f1f762e29aa63f(object? span)
+        => ConcatSpanCore(span);
+
+    /// <summary>instance int32 System.String::get_Length()</summary>
+    [ESBinding(
+        "instance int32 System.String::get_Length()",
+        FidelityNote = "Matches UTF-16 code unit length; throws NullReferenceException on null.",
+        DifferentialCase = "Strings.Length")]
+    public static int _108a0cebdc4430d6(string s)
+    {
+        if (s is null) throw new NullReferenceException();
+        return SharpJs.Web.String.Length(s);
+    }
+
+    /// <summary>instance char System.String::get_Chars(int32)</summary>
+    [ESBinding(
+        "instance char System.String::get_Chars(int32)",
+        FidelityNote = "Returns UTF-16 code unit; throws NullReferenceException on null or IndexOutOfRangeException when out of bounds.",
+        DifferentialCase = "Ranges.StringFromEnd")]
+    public static char _c1eba4adc0194ef4(string s, int index)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (index < 0 || index >= SharpJs.Web.String.Length(s))
+            throw new IndexOutOfRangeException("Index was outside the bounds of the array.");
+        return (char)SharpJs.Web.String.CharCodeAt(s, index);
+    }
+
+    /// <summary>instance string System.String::ToUpperInvariant()</summary>
+    [ESBinding(
+        "instance string System.String::ToUpperInvariant()",
+        FidelityNote = "Uses JS Unicode uppercasing; matches invariant for standard text.",
+        DifferentialCase = "Strings.UpperLower")]
+    public static string _f3b7f76a23265027(string s)
+    {
+        if (s is null) throw new NullReferenceException();
+        return SharpJs.Web.String.ToUpperCase(s);
+    }
+
+    /// <summary>instance string System.String::ToLowerInvariant()</summary>
+    [ESBinding(
+        "instance string System.String::ToLowerInvariant()",
+        FidelityNote = "Uses JS Unicode lowercasing; matches invariant for standard text.",
+        DifferentialCase = "Strings.UpperLower")]
+    public static string _9b0fa46f488792e9(string s)
+    {
+        if (s is null) throw new NullReferenceException();
+        return SharpJs.Web.String.ToLowerCase(s);
+    }
+
+    /// <summary>instance string System.String::Trim()</summary>
+    [ESBinding(
+        "instance string System.String::Trim()",
+        FidelityNote = "Trims leading and trailing Unicode whitespace.",
+        DifferentialCase = "Strings.Trim")]
+    public static string _275e58df5357424c(string s)
+    {
+        if (s is null) throw new NullReferenceException();
+        return SharpJs.Web.String.Trim(s);
+    }
+
+    /// <summary>bool System.String::IsNullOrWhiteSpace(string)</summary>
+    [ESBinding(
+        "bool System.String::IsNullOrWhiteSpace(string)",
+        FidelityNote = "Uses JS trim semantics for Unicode whitespace.",
+        DifferentialCase = "Strings.NullChecks")]
+    public static bool _6a9654f8b647bb98(string? s)
+    {
+        if (s is null) return true;
+        return SharpJs.Web.String.Length(SharpJs.Web.String.Trim(s)) == 0;
+    }
+
+    /// <summary>bool System.String::op_Equality(string, string)</summary>
+    [ESBinding(
+        "bool System.String::op_Equality(string, string)",
+        FidelityNote = "Exact ordinal equality with null treated consistently.",
+        DifferentialCase = "Strings.CompareEq")]
+    public static bool _9b73fcd16f4f84ce(string? a, string? b)
+        => SharpJs.Web.String.Equal(a, b);
+
+    /// <summary>string System.String::Concat(string, string, string)</summary>
+    [ESBinding(
+        "string System.String::Concat(string, string, string)",
+        FidelityNote = "Self-hosted C# binding composed over SharpJs.Web.String.Concat2; null operands coerce to empty string.",
+        DifferentialCase = "Strings.Concat3")]
+    public static string _8a1c3de10a2a14b1(string? a, string? b, string? c)
+        => SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2(a, b), c);
+
+    /// <summary>string System.String::Concat(string, string, string, string)</summary>
+    [ESBinding(
+        "string System.String::Concat(string, string, string, string)",
+        FidelityNote = "Self-hosted C# binding composed over SharpJs.Web.String.Concat2; null operands coerce to empty string.",
+        DifferentialCase = "Strings.Concat4")]
+    public static string _850320c7647fe9a4(string? a, string? b, string? c, string? d)
+        => SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2(a, b), SharpJs.Web.String.Concat2(c, d));
+
+    /// <summary>string System.String::Join(string, string[])</summary>
+    [ESBinding(
+        "string System.String::Join(string, string[])",
+        FidelityNote = "Self-hosted C# binding composed over SharpJs.Web.String.Concat2; null separator and elements coerce to empty string.",
+        DifferentialCase = "Strings.Join")]
+    public static string _b3781958dfa71c6e(string? separator, string?[] values)
+    {
+        if (values is null) throw new ArgumentNullException("values");
+        if (values.Length == 0) return "";
+        var sep = separator ?? "";
+        var result = values[0] ?? "";
+        for (var i = 1; i < values.Length; i++)
+            result = SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2(result, sep), values[i]);
+        return result;
+    }
+
+    /// <summary>instance bool System.String::Contains(string)</summary>
+    [ESBinding(
+        "instance bool System.String::Contains(string)",
+        FidelityNote = "Self-hosted C# binding with null guards over SharpJs.Web.String.Includes (ordinal search).",
+        DifferentialCase = "Strings.Contains")]
+    public static bool _6013ccfffe9216c8(string s, string value)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (value is null) throw new ArgumentNullException("value");
+        return SharpJs.Web.String.Includes(s, value);
+    }
+
+    /// <summary>instance bool System.String::StartsWith(string)</summary>
+    [ESBinding(
+        "instance bool System.String::StartsWith(string)",
+        FidelityNote = "Self-hosted C# binding with null guards over SharpJs.Web.String.StartsWith (ordinal prefix check).",
+        DifferentialCase = "Strings.StartsWith")]
+    public static bool _bbb63a4a80bfa67b(string s, string value)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (value is null) throw new ArgumentNullException("value");
+        return SharpJs.Web.String.StartsWith(s, value);
+    }
+
+    /// <summary>instance bool System.String::EndsWith(string)</summary>
+    [ESBinding(
+        "instance bool System.String::EndsWith(string)",
+        FidelityNote = "Self-hosted C# binding with null guards over SharpJs.Web.String.EndsWith (ordinal suffix check).",
+        DifferentialCase = "Strings.EndsWith")]
+    public static bool _67a378a45a4d18f1(string s, string value)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (value is null) throw new ArgumentNullException("value");
+        return SharpJs.Web.String.EndsWith(s, value);
+    }
+
+    /// <summary>instance string System.String::Replace(string, string)</summary>
+    [ESBinding(
+        "instance string System.String::Replace(string, string)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.ReplaceAll; null replacement coerces to empty string.",
+        DifferentialCase = "Strings.Replace")]
+    public static string _a3e527a5dbffec72(string s, string oldValue, string? newValue)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (oldValue is null) throw new ArgumentNullException("oldValue");
+        if (SharpJs.Web.String.Length(oldValue) == 0) throw new ArgumentException("String cannot be of zero length.");
+        return SharpJs.Web.String.ReplaceAll(s, oldValue, newValue);
+    }
+
+    /// <summary>instance string System.String::Substring(int32)</summary>
+    [ESBinding(
+        "instance string System.String::Substring(int32)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.Slice; throws ArgumentOutOfRangeException outside [0, Length].",
+        DifferentialCase = "Strings.Substring1")]
+    public static string _d4513492f3afc741(string s, int start)
+    {
+        if (s is null) throw new NullReferenceException();
+        var len = SharpJs.Web.String.Length(s);
+        if (start < 0 || start > len) throw new ArgumentOutOfRangeException("start");
+        return SharpJs.Web.String.Slice(s, start, len - start);
+    }
+
+    /// <summary>instance string System.String::Substring(int32, int32)</summary>
+    [ESBinding(
+        "instance string System.String::Substring(int32, int32)",
+        FidelityNote = "Self-hosted C# binding with overflow-safe bounds check over SharpJs.Web.String.Slice.",
+        DifferentialCase = "Strings.Substring")]
+    public static string _7aecef16f5f90368(string s, int start, int length)
+    {
+        if (s is null) throw new NullReferenceException();
+        var len = SharpJs.Web.String.Length(s);
+        if (start < 0) throw new ArgumentOutOfRangeException("start");
+        if (length < 0 || start > len - length) throw new ArgumentOutOfRangeException("length");
+        return SharpJs.Web.String.Slice(s, start, length);
+    }
+
+    /// <summary>instance int32 System.String::IndexOf(string)</summary>
+    [ESBinding(
+        "instance int32 System.String::IndexOf(string)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.IndexOf (ordinal search); throws ArgumentNullException on null value.",
+        DifferentialCase = "Strings.IndexOf")]
+    public static int _6a06b2ed9198396f(string s, string value)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (value is null) throw new ArgumentNullException("value");
+        return SharpJs.Web.String.IndexOf(s, value);
+    }
+
+    /// <summary>instance int32 System.String::LastIndexOf(string)</summary>
+    [ESBinding(
+        "instance int32 System.String::LastIndexOf(string)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.LastIndexOf (ordinal reverse search); throws ArgumentNullException on null value.",
+        DifferentialCase = "Strings.LastIndexOf")]
+    public static int _94c8cf38a1d97c60(string s, string value)
+    {
+        if (s is null) throw new NullReferenceException();
+        if (value is null) throw new ArgumentNullException("value");
+        return SharpJs.Web.String.LastIndexOf(s, value);
+    }
+
+    /// <summary>bool System.String::IsNullOrEmpty(string)</summary>
+    [ESBinding(
+        "bool System.String::IsNullOrEmpty(string)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.Length; exact match for null or empty string.",
+        DifferentialCase = "Strings.NullChecks")]
+    public static bool _12fb2fe624432eb1(string? s)
+    {
+        if (s is null) return true;
+        return SharpJs.Web.String.Length(s) == 0;
+    }
+
+    /// <summary>bool System.String::op_Inequality(string, string)</summary>
+    [ESBinding(
+        "bool System.String::op_Inequality(string, string)",
+        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.Equal; exact ordinal inequality.",
+        DifferentialCase = "Strings.CompareEq")]
+    public static bool _a4879e29d219af22(string? a, string? b)
+        => !SharpJs.Web.String.Equal(a, b);
+}

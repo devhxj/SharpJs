@@ -1,0 +1,18 @@
+<Project>
+  <!-- AfterTargets="Build" MSBuild integration for SharpJs (GOAL §9). -->
+  <PropertyGroup>
+    <SharpJsEnabled Condition="'$(SharpJsEnabled)' == ''">true</SharpJsEnabled>
+    <SharpJsConfiguration Condition="'$(SharpJsConfiguration)' == ''">$(Configuration)</SharpJsConfiguration>
+    <SharpJsCliDll Condition="'$(SharpJsCliDll)' == ''">$(MSBuildThisFileDirectory)..\..\SharpJs.Cil.Cli\bin\$(SharpJsConfiguration)\net11.0\sharpjs.dll</SharpJsCliDll>
+    <SharpJsAssetsFile Condition="'$(SharpJsAssetsFile)' == ''">$(ProjectAssetsFile)</SharpJsAssetsFile>
+  </PropertyGroup>
+
+  <Target Name="SharpJsEmit" AfterTargets="Build" Condition="'$(SharpJsEnabled)' == 'true'">
+    <PropertyGroup>
+      <_SharpJsOutDir Condition="'$(SharpJsEmitOutDir)' != ''">$([System.String]::Copy('$(SharpJsEmitOutDir)').TrimEnd('\', '/'))</_SharpJsOutDir>
+      <_SharpJsOutDir Condition="'$(_SharpJsOutDir)' == ''">$([System.IO.Path]::Combine('$(TargetDir)', 'sharpjs'))</_SharpJsOutDir>
+      <_SharpJsAssetsArg Condition="'$(SharpJsAssetsFile)' != '' and Exists('$(SharpJsAssetsFile)')">--assets &quot;$(SharpJsAssetsFile)&quot;</_SharpJsAssetsArg>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) --incremental" />
+  </Target>
+</Project>

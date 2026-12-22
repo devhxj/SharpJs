@@ -11,10 +11,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../src/Disguiser.Cil/Disguiser.Cil.csproj" />
+    <ProjectReference Include="../../../../src/SharpJs.Cil/SharpJs.Cil.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The ILSpy leg of GOAL §10.2; same version Jazor pins (its Directory.Build.props). -->
-    <PackageReference Include="ICSharpCode.Decompiler" Version="11.2.0.10050" />
+    <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
   </ItemGroup>
 </Project>

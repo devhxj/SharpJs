@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SharpJs.Web</RootNamespace>
+    <AssemblyName>SharpJs.Web</AssemblyName>
+    <Description>Framework-agnostic ES2022 JavaScript host projection and binding contract attributes for SharpJs.</Description>
+    <NoWarn>$(NoWarn);CS0626;CS0824;IDE0130</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+ </ItemGroup>
+</Project>
