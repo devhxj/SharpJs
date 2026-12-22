@@ -13,6 +13,9 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class M5BindingAndMsBuildTests
 {
+    private static string CliDll => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..",
+        "src", "SharpJs.Cli", "bin", "Release", "net11.0", "sharpjs.dll"));
+
     [Fact]
     public void BindingTable_EveryBoundEntry_HasDifferentialEvidence()
     {
@@ -194,7 +197,7 @@ public sealed class M5BindingAndMsBuildTests
         var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         var cilProj = Path.Combine(repoRoot, "src", "SharpJs.Compiler", "SharpJs.Compiler.csproj");
         var targetsFile = Path.Combine(repoRoot, "src", "SharpJs.Compiler", "build", "SharpJs.targets");
-        var cliDll = Path.Combine(repoRoot, "src", "SharpJs.Cli", "bin", "Release", "net11.0", "sharpjs.dll");
+        var cliDll = CliDll;
         Assert.True(File.Exists(cliDll), $"Missing {cliDll}");
 
         var tempDir = Path.Combine(Path.GetTempPath(), "sharpjs-msbuild-" + Guid.NewGuid().ToString("N"));
@@ -280,9 +283,188 @@ public sealed class M5BindingAndMsBuildTests
         }
     }
 
+    [Fact]
+    public void IncrementalCache_CleanStaleOutputs_RemovesDeletedFilesAndEmptyDirs()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), "sharpjs-stale-clean-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var subDir = Path.Combine(tempDir, "sub");
+            Directory.CreateDirectory(subDir);
+            var keepJs = Path.Combine(tempDir, "keep.js");
+            var oldJs = Path.Combine(tempDir, "old.js");
+            var oldDts = Path.Combine(subDir, "old.d.ts");
+            File.WriteAllText(keepJs, "export const keep = 1;");
+            File.WriteAllText(oldJs, "export const old = 1;");
+            File.WriteAllText(oldDts, "export declare const old: number;");
+
+            IncrementalCache.WriteStamp(tempDir, "abc123", ["keep.js", "old.js", "sub/old.d.ts"]);
+            IncrementalCache.CleanStaleOutputs(tempDir, ["keep.js"]);
+
+            Assert.True(File.Exists(keepJs));
+            Assert.False(File.Exists(oldJs));
+            Assert.False(File.Exists(oldDts));
+            Assert.False(Directory.Exists(subDir));
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void IncrementalEmit_AllowsFileAndDirectoryToTradePlaces()
+    {
+        using var fixture = new MetadataFixture();
+        var flat = fixture.WriteAssembly("Flat", b => b.AddStaticClass("", "A", [], modulePath: "a.js"));
+        var nested = fixture.WriteAssembly("Nested", b => b.AddStaticClass("", "B", [], modulePath: "a.js/b.js"));
+        var dir = Path.Combine(Path.GetDirectoryName(flat)!, "out");
+
+        AssertEmitted(flat, dir);
+        var keep = Path.Combine(dir, "user.txt");
+        File.WriteAllText(keep, "keep");
+        AssertEmitted(nested, dir);
+        Assert.True(File.Exists(Path.Combine(dir, "a.js", "b.js")));
+        Assert.False(File.Exists(Path.Combine(dir, "a.d.ts")));
+        AssertEmitted(flat, dir);
+        Assert.True(File.Exists(Path.Combine(dir, "a.js")));
+        Assert.True(File.Exists(Path.Combine(dir, "a.d.ts")));
+        Assert.Equal("keep", File.ReadAllText(keep));
+    }
+
+    [Fact]
+    public void IncrementalEmit_FullEmitCannotLeaveAFalseCacheHit()
+    {
+        using var fixture = new MetadataFixture();
+        string Write(string name) => fixture.WriteAssembly(name, b =>
+            b.AddStaticClass("", "M", [new(name, b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], modulePath: "shared.js"));
+        var a = Write("First");
+        var b = Write("Second");
+        var dir = Path.Combine(Path.GetDirectoryName(a)!, "out");
+        var js = Path.Combine(dir, "shared.js");
+        AssertEmitted(a, dir);
+        AssertEmitted(b, dir, incremental: false);
+        Assert.Contains("function Second(", File.ReadAllText(js), StringComparison.Ordinal);
+        AssertEmitted(a, dir);
+        Assert.Contains("function First(", File.ReadAllText(js), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void IncrementalCache_IncompleteStampDoesNotSkipEmission()
+    {
+        using var fixture = new MetadataFixture();
+        var main = fixture.WriteAssembly("App", _ => { });
+        var dir = Path.GetDirectoryName(main)!;
+        File.WriteAllText(Path.Combine(dir, IncrementalCache.StampFileName), "hash\n");
+        Assert.False(IncrementalCache.IsUpToDate(dir, "hash"));
+    }
+
+    [Fact]
+    public void IncrementalCache_DistinguishesEntryAssembliesInSameDirectory()
+    {
+        using var fixture = new MetadataFixture();
+        using var a = fixture.OpenSingle("First", b => b.AddStaticClass("", "A", [], modulePath: "a.js"));
+        using var b = fixture.OpenSingle("Second", b => b.AddStaticClass("", "B", [], modulePath: "b.js"));
+
+        Assert.NotEqual(IncrementalCache.ComputeInputHash(a), IncrementalCache.ComputeInputHash(b));
+    }
+
+    [Fact]
+    public void IncrementalCache_PreservesBindingPrecedence()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("App", b => b.AddStaticClass("", "App", [], modulePath: "app.js"));
+        var a = fixture.WriteAssembly("First", _ => { });
+        var b = fixture.WriteAssembly("Second", _ => { });
+
+        Assert.NotEqual(IncrementalCache.ComputeInputHash(set, bindingAssemblyPaths: [a, b]),
+            IncrementalCache.ComputeInputHash(set, bindingAssemblyPaths: [b, a]));
+    }
+
+    [Fact]
+    public void IncrementalCache_TracksTransitiveDllFromReferenceDirectory()
+    {
+        using var main = new MetadataFixture();
+        using var refs = new MetadataFixture();
+        var path = main.WriteAssembly("App", b =>
+        {
+            b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("First"), new Version(1, 0, 0, 0), default, default, 0, default);
+            b.AddStaticClass("", "App", [], modulePath: "app.js");
+        });
+        var first = refs.WriteAssembly("First", b =>
+            b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("Second"), new Version(1, 0, 0, 0), default, default, 0, default));
+        refs.WriteAssembly("Second", _ => { });
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(first)!]);
+        var original = IncrementalCache.ComputeInputHash(set);
+        refs.WriteAssembly("Unused", _ => { });
+        Assert.Equal(original, IncrementalCache.ComputeInputHash(set));
+        refs.WriteAssembly("Second", b => b.AddStaticClass("", "Changed", [], addModuleAttr: false));
+        Assert.NotEqual(original, IncrementalCache.ComputeInputHash(set));
+        Assert.Single(set.Assemblies);
+    }
+
+    [Fact]
+    public void IncrementalCache_ComputeInputHash_ChangesWhenReferencedRuntimeDllChanges()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("HashApp", b =>
+            b.AddStaticClass("", "M", [], modulePath: "m.js"));
+
+        var tempDir = Path.Combine(Path.GetTempPath(), "sharpjs-assets-hash-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var pkgRoot = Path.Combine(tempDir, "pkgs");
+            var depDir = Path.Combine(pkgRoot, "dep.pkg", "1.0.0", "lib", "net11.0");
+            Directory.CreateDirectory(depDir);
+            var depDll = Path.Combine(depDir, "Dep.dll");
+            File.WriteAllBytes(depDll, [10, 20, 30]);
+
+            var assetsPath = Path.Combine(tempDir, "project.assets.json");
+            var escapedPkgRoot = pkgRoot.Replace("\\", "\\\\");
+            File.WriteAllText(assetsPath, $$"""
+                {
+                  "version": 3,
+                  "packageFolders": { "{{escapedPkgRoot}}": {} },
+                  "libraries": {
+                    "Dep.Pkg/1.0.0": { "type": "package", "path": "dep.pkg/1.0.0" }
+                  },
+                  "targets": {
+                    "net11.0": {
+                      "Dep.Pkg/1.0.0": {
+                        "runtime": {
+                          "lib/net11.0/Dep.dll": {}
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+
+            var hash1 = IncrementalCache.ComputeInputHash(set, assetsPath);
+            File.WriteAllBytes(depDll, [10, 20, 31]);
+            var hash2 = IncrementalCache.ComputeInputHash(set, assetsPath);
+
+            Assert.NotEqual(hash1, hash2);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    private static void AssertEmitted(string dll, string dir, bool incremental = true)
+    {
+        var args = $"\"{CliDll}\" emit \"{dll}\" --out \"{dir}\"" + (incremental ? " --incremental" : "");
+        var (code, stdout, stderr) = RunDotnet(args);
+        Assert.True(code == 0, stdout + "\n" + stderr);
+        Assert.Contains("emitted", stdout, StringComparison.Ordinal);
+    }
+
     private static (int ExitCode, string Stdout, string Stderr) RunDotnet(string args)
     {
-        var start = new ProcessStartInfo("dotnet", args + " -nodeReuse:false")
+        var start = new ProcessStartInfo("dotnet", args.StartsWith("build ", StringComparison.Ordinal) ? args + " -nodeReuse:false" : args)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,

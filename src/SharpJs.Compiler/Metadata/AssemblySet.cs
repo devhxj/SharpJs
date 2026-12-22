@@ -31,6 +31,8 @@ public sealed class AssemblySet : IDisposable
 
     public IReadOnlyList<LoadedAssembly> Assemblies => _assemblies;
 
+    internal IReadOnlyList<string> SearchDirectories => _searchDirectories;
+
     public LoadedAssembly this[MetadataReader reader] => _byReader[reader];
 
     public int IndexOf(LoadedAssembly assembly) => _byName[assembly.Name];

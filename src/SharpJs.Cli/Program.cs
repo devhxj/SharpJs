@@ -163,9 +163,16 @@ internal static class Program
             Console.Error.WriteLine("  " + diagnostic);
         if (!result.Success) return 1;
 
+        var relativeOutputs = result.Files.Select(static f => f.RelativePath).ToArray();
+        // A full emission or an interrupted write must not leave a valid hash for old contents.
+        IncrementalCache.InvalidateStamp(outDir);
+        // A former output (a.js) can become a directory (a.js/b.js), or vice versa.
+        // Clean only after compilation succeeds and before creating the new layout.
+        if (incremental)
+            IncrementalCache.CleanStaleOutputs(outDir, relativeOutputs);
         result.WriteTo(outDir);
-        if (incremental && inputHash is not null)
-            IncrementalCache.WriteStamp(outDir, inputHash, result.Files.Select(static f => f.RelativePath));
+        if (inputHash is not null)
+            IncrementalCache.WriteStamp(outDir, inputHash, relativeOutputs);
         Console.Out.WriteLine($"emitted {result.Files.Length.ToString(CultureInfo.InvariantCulture)} file(s) to {Path.GetFullPath(outDir)}");
         return 0;
     }

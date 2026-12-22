@@ -10,6 +10,17 @@ public static class ProjectAssetsReader
 {
     public static IReadOnlyList<string> GetRuntimeSearchDirectories(string assetsFilePath)
     {
+        var result = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var full in GetRuntimeAssemblyPaths(assetsFilePath))
+        {
+            var dir = Path.GetDirectoryName(full);
+            if (!string.IsNullOrEmpty(dir)) result.Add(dir);
+        }
+        return [.. result];
+    }
+
+    public static IReadOnlyList<string> GetRuntimeAssemblyPaths(string assetsFilePath)
+    {
         if (string.IsNullOrWhiteSpace(assetsFilePath) || !File.Exists(assetsFilePath))
             return [];
 
@@ -55,8 +66,7 @@ public static class ProjectAssetsReader
                     {
                         var full = Path.Combine(folder, relPkgPath.Replace('/', Path.DirectorySeparatorChar), asset.Name.Replace('/', Path.DirectorySeparatorChar));
                         if (!File.Exists(full)) continue;
-                        var dir = Path.GetDirectoryName(full);
-                        if (!string.IsNullOrEmpty(dir)) result.Add(dir);
+                        result.Add(full);
                     }
                 }
             }
