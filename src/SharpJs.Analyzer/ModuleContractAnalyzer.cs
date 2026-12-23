@@ -1,7 +1,5 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using System.Globalization;
-using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -18,18 +16,6 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
 {
     private const string EsModuleAttributeName = "SharpJs.Web.ESModuleAttribute";
     private const string JsImportAttributeName = "System.Runtime.InteropServices.JavaScript.JSImportAttribute";
-
-    private static readonly HashSet<string> ReservedWords = new(StringComparer.Ordinal)
-    {
-        "break", "case", "catch", "class", "const", "continue", "debugger", "default",
-        "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for",
-        "function", "if", "import", "in", "instanceof", "new", "null", "return", "super",
-        "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with",
-        "yield", "let", "static", "implements", "interface", "package", "private",
-        "protected", "public", "await", "arguments", "eval",
-    };
-
-    private static readonly string[] CompilerPrefixes = ["__set_", "$pc", "$type"];
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
     [
@@ -149,19 +135,17 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeExportedMembers(SymbolAnalysisContext context, INamedTypeSymbol type, string typeDisplayName)
     {
-        var seenExportNames = new Dictionary<string, IMethodSymbol>(StringComparer.Ordinal);
+        var seenExportNames = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var member in type.GetMembers())
         {
-            if (member is not IMethodSymbol method)
+            if (member is not (IMethodSymbol or IFieldSymbol) || !member.IsStatic || member.DeclaredAccessibility != Accessibility.Public)
                 continue;
-            if (!method.IsStatic || method.DeclaredAccessibility != Accessibility.Public)
-                continue;
-            if (method.MethodKind is MethodKind.StaticConstructor or MethodKind.Constructor)
+            if (member is IMethodSymbol { MethodKind: MethodKind.StaticConstructor or MethodKind.Constructor })
                 continue;
 
-            var location = method.Locations.FirstOrDefault() ?? type.Locations.FirstOrDefault() ?? Location.None;
-            if (method.Arity > 0)
+            var location = member.Locations.FirstOrDefault() ?? type.Locations.FirstOrDefault() ?? Location.None;
+            if (member is IMethodSymbol { Arity: > 0 } method)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     DiagnosticDescriptors.ExportedGenericMethod,
@@ -170,8 +154,8 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
                     method.Name));
             }
 
-            var jsName = EscapeIdentifier(method.Name);
-            if (seenExportNames.ContainsKey(jsName))
+            var jsName = JsIdentifier.ModuleMember(member.Name);
+            if (!seenExportNames.Add(jsName))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     DiagnosticDescriptors.ExportedMethodOverload,
@@ -179,32 +163,7 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
                     typeDisplayName,
                     jsName));
             }
-            else
-            {
-                seenExportNames.Add(jsName, method);
-            }
         }
-    }
-
-    // Mirrors SharpJs.Compiler.Emit.JsNaming.EscapeIdentifier so escaped-name collisions match.
-    private static string EscapeIdentifier(string name)
-    {
-        if (string.IsNullOrEmpty(name)) return "$empty";
-        var builder = new StringBuilder(name.Length);
-        foreach (var c in name)
-        {
-            if (c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_' or '$')
-                builder.Append(c);
-            else
-                builder.Append('_').Append(((int)c).ToString("X2", CultureInfo.InvariantCulture));
-        }
-
-        var encoded = builder.ToString();
-        if (encoded[0] is >= '0' and <= '9') return "$" + encoded;
-        if (ReservedWords.Contains(encoded)) return "$" + encoded;
-        foreach (var prefix in CompilerPrefixes)
-            if (encoded.StartsWith(prefix, StringComparison.Ordinal)) return "$" + encoded;
-        return encoded;
     }
 
     private static bool IsInsideEsModuleClass(ISymbol? symbol)

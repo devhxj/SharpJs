@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Differential;
 
@@ -61,7 +60,10 @@ public static class Canonical
                 case '\n': builder.Append("\\n"); break;
                 case '\r': builder.Append("\\r"); break;
                 case '\t': builder.Append("\\t"); break;
-                default: builder.Append(c); break;
+                default:
+                    if (c < ' ') builder.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    else builder.Append(c);
+                    break;
             }
         }
         return builder.Append('"').ToString();
@@ -275,6 +277,6 @@ internal static class CoreClrLeg
 
     private static string Unquote(string literal, char quote)
         => literal.Length >= 2 && literal[0] == quote && literal[^1] == quote
-            ? Regex.Unescape(literal[1..^1])
+            ? CaseFile.UnescapeLiteral(literal[1..^1])
             : throw new FormatException($"'{literal}' is not a {quote}-quoted literal.");
 }

@@ -6,6 +6,14 @@ internal static class DiagnosticDescriptors
 {
     public const string Category = "SharpJs";
 
+    public static readonly DiagnosticDescriptor InvalidInlineTemplate = new(
+        "SJS0015",
+        "Invalid JavaScript inline expression",
+        "无效的 JS 内联表达式（{0}）",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
     public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
         "SJS0001",
         "Invalid ESModule output path",

@@ -481,13 +481,7 @@ internal sealed class PreviewBindingEmitter
             && ExcludedDeclarationNames.Contains(WebIdlNaming.ToPascalCase(declarationName));
     }
 
-    private static string NormalizeLineEndings(string text)
-    {
-        return text
-            .Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Replace('\r', '\n')
-            .Replace("\n", "\r\n", StringComparison.Ordinal);
-    }
+    private static string NormalizeLineEndings(string text) => text.ReplaceLineEndings("\n");
 
     private static string Indent(string text, int level)
     {

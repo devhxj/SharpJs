@@ -1,0 +1,1166 @@
+assembly: scenario-conversions.dll
+module: ConversionCases
+# @scenario conversions.checked_uint_sbyte.0 | Checked uint to sbyte for 0 produces 0.
+call Checked_uint_sbyte(0)
+# @scenario conversions.checked_uint_sbyte.1 | Checked uint to sbyte for 1 produces 1.
+call Checked_uint_sbyte(1)
+# @scenario conversions.checked_uint_sbyte.127 | Checked uint to sbyte for 127 produces 127.
+call Checked_uint_sbyte(127)
+# @scenario conversions.checked_uint_sbyte.128 | Checked uint to sbyte for 128 throws OverflowException.
+call Checked_uint_sbyte(128)
+# @scenario conversions.checked_uint_sbyte.255 | Checked uint to sbyte for 255 throws OverflowException.
+call Checked_uint_sbyte(255)
+# @scenario conversions.checked_uint_sbyte.256 | Checked uint to sbyte for 256 throws OverflowException.
+call Checked_uint_sbyte(256)
+# @scenario conversions.checked_uint_sbyte.32767 | Checked uint to sbyte for 32767 throws OverflowException.
+call Checked_uint_sbyte(32767)
+# @scenario conversions.checked_uint_sbyte.32768 | Checked uint to sbyte for 32768 throws OverflowException.
+call Checked_uint_sbyte(32768)
+# @scenario conversions.checked_uint_sbyte.65535 | Checked uint to sbyte for 65535 throws OverflowException.
+call Checked_uint_sbyte(65535)
+# @scenario conversions.checked_uint_sbyte.65536 | Checked uint to sbyte for 65536 throws OverflowException.
+call Checked_uint_sbyte(65536)
+# @scenario conversions.checked_uint_sbyte.2147483647 | Checked uint to sbyte for 2147483647 throws OverflowException.
+call Checked_uint_sbyte(2147483647)
+# @scenario conversions.checked_uint_sbyte.2147483648 | Checked uint to sbyte for 2147483648 throws OverflowException.
+call Checked_uint_sbyte(2147483648)
+# @scenario conversions.checked_uint_sbyte.4294967295 | Checked uint to sbyte for 4294967295 throws OverflowException.
+call Checked_uint_sbyte(4294967295)
+# @scenario conversions.checked_uint_byte.0 | Checked uint to byte for 0 produces 0.
+call Checked_uint_byte(0)
+# @scenario conversions.checked_uint_byte.1 | Checked uint to byte for 1 produces 1.
+call Checked_uint_byte(1)
+# @scenario conversions.checked_uint_byte.127 | Checked uint to byte for 127 produces 127.
+call Checked_uint_byte(127)
+# @scenario conversions.checked_uint_byte.128 | Checked uint to byte for 128 produces 128.
+call Checked_uint_byte(128)
+# @scenario conversions.checked_uint_byte.255 | Checked uint to byte for 255 produces 255.
+call Checked_uint_byte(255)
+# @scenario conversions.checked_uint_byte.256 | Checked uint to byte for 256 throws OverflowException.
+call Checked_uint_byte(256)
+# @scenario conversions.checked_uint_byte.32767 | Checked uint to byte for 32767 throws OverflowException.
+call Checked_uint_byte(32767)
+# @scenario conversions.checked_uint_byte.32768 | Checked uint to byte for 32768 throws OverflowException.
+call Checked_uint_byte(32768)
+# @scenario conversions.checked_uint_byte.65535 | Checked uint to byte for 65535 throws OverflowException.
+call Checked_uint_byte(65535)
+# @scenario conversions.checked_uint_byte.65536 | Checked uint to byte for 65536 throws OverflowException.
+call Checked_uint_byte(65536)
+# @scenario conversions.checked_uint_byte.2147483647 | Checked uint to byte for 2147483647 throws OverflowException.
+call Checked_uint_byte(2147483647)
+# @scenario conversions.checked_uint_byte.2147483648 | Checked uint to byte for 2147483648 throws OverflowException.
+call Checked_uint_byte(2147483648)
+# @scenario conversions.checked_uint_byte.4294967295 | Checked uint to byte for 4294967295 throws OverflowException.
+call Checked_uint_byte(4294967295)
+# @scenario conversions.checked_uint_short.0 | Checked uint to short for 0 produces 0.
+call Checked_uint_short(0)
+# @scenario conversions.checked_uint_short.1 | Checked uint to short for 1 produces 1.
+call Checked_uint_short(1)
+# @scenario conversions.checked_uint_short.127 | Checked uint to short for 127 produces 127.
+call Checked_uint_short(127)
+# @scenario conversions.checked_uint_short.128 | Checked uint to short for 128 produces 128.
+call Checked_uint_short(128)
+# @scenario conversions.checked_uint_short.255 | Checked uint to short for 255 produces 255.
+call Checked_uint_short(255)
+# @scenario conversions.checked_uint_short.256 | Checked uint to short for 256 produces 256.
+call Checked_uint_short(256)
+# @scenario conversions.checked_uint_short.32767 | Checked uint to short for 32767 produces 32767.
+call Checked_uint_short(32767)
+# @scenario conversions.checked_uint_short.32768 | Checked uint to short for 32768 throws OverflowException.
+call Checked_uint_short(32768)
+# @scenario conversions.checked_uint_short.65535 | Checked uint to short for 65535 throws OverflowException.
+call Checked_uint_short(65535)
+# @scenario conversions.checked_uint_short.65536 | Checked uint to short for 65536 throws OverflowException.
+call Checked_uint_short(65536)
+# @scenario conversions.checked_uint_short.2147483647 | Checked uint to short for 2147483647 throws OverflowException.
+call Checked_uint_short(2147483647)
+# @scenario conversions.checked_uint_short.2147483648 | Checked uint to short for 2147483648 throws OverflowException.
+call Checked_uint_short(2147483648)
+# @scenario conversions.checked_uint_short.4294967295 | Checked uint to short for 4294967295 throws OverflowException.
+call Checked_uint_short(4294967295)
+# @scenario conversions.checked_uint_ushort.0 | Checked uint to ushort for 0 produces 0.
+call Checked_uint_ushort(0)
+# @scenario conversions.checked_uint_ushort.1 | Checked uint to ushort for 1 produces 1.
+call Checked_uint_ushort(1)
+# @scenario conversions.checked_uint_ushort.127 | Checked uint to ushort for 127 produces 127.
+call Checked_uint_ushort(127)
+# @scenario conversions.checked_uint_ushort.128 | Checked uint to ushort for 128 produces 128.
+call Checked_uint_ushort(128)
+# @scenario conversions.checked_uint_ushort.255 | Checked uint to ushort for 255 produces 255.
+call Checked_uint_ushort(255)
+# @scenario conversions.checked_uint_ushort.256 | Checked uint to ushort for 256 produces 256.
+call Checked_uint_ushort(256)
+# @scenario conversions.checked_uint_ushort.32767 | Checked uint to ushort for 32767 produces 32767.
+call Checked_uint_ushort(32767)
+# @scenario conversions.checked_uint_ushort.32768 | Checked uint to ushort for 32768 produces 32768.
+call Checked_uint_ushort(32768)
+# @scenario conversions.checked_uint_ushort.65535 | Checked uint to ushort for 65535 produces 65535.
+call Checked_uint_ushort(65535)
+# @scenario conversions.checked_uint_ushort.65536 | Checked uint to ushort for 65536 throws OverflowException.
+call Checked_uint_ushort(65536)
+# @scenario conversions.checked_uint_ushort.2147483647 | Checked uint to ushort for 2147483647 throws OverflowException.
+call Checked_uint_ushort(2147483647)
+# @scenario conversions.checked_uint_ushort.2147483648 | Checked uint to ushort for 2147483648 throws OverflowException.
+call Checked_uint_ushort(2147483648)
+# @scenario conversions.checked_uint_ushort.4294967295 | Checked uint to ushort for 4294967295 throws OverflowException.
+call Checked_uint_ushort(4294967295)
+# @scenario conversions.checked_uint_int.0 | Checked uint to int for 0 produces 0.
+call Checked_uint_int(0)
+# @scenario conversions.checked_uint_int.1 | Checked uint to int for 1 produces 1.
+call Checked_uint_int(1)
+# @scenario conversions.checked_uint_int.127 | Checked uint to int for 127 produces 127.
+call Checked_uint_int(127)
+# @scenario conversions.checked_uint_int.128 | Checked uint to int for 128 produces 128.
+call Checked_uint_int(128)
+# @scenario conversions.checked_uint_int.255 | Checked uint to int for 255 produces 255.
+call Checked_uint_int(255)
+# @scenario conversions.checked_uint_int.256 | Checked uint to int for 256 produces 256.
+call Checked_uint_int(256)
+# @scenario conversions.checked_uint_int.32767 | Checked uint to int for 32767 produces 32767.
+call Checked_uint_int(32767)
+# @scenario conversions.checked_uint_int.32768 | Checked uint to int for 32768 produces 32768.
+call Checked_uint_int(32768)
+# @scenario conversions.checked_uint_int.65535 | Checked uint to int for 65535 produces 65535.
+call Checked_uint_int(65535)
+# @scenario conversions.checked_uint_int.65536 | Checked uint to int for 65536 produces 65536.
+call Checked_uint_int(65536)
+# @scenario conversions.checked_uint_int.2147483647 | Checked uint to int for 2147483647 produces 2147483647.
+call Checked_uint_int(2147483647)
+# @scenario conversions.checked_uint_int.2147483648 | Checked uint to int for 2147483648 throws OverflowException.
+call Checked_uint_int(2147483648)
+# @scenario conversions.checked_uint_int.4294967295 | Checked uint to int for 4294967295 throws OverflowException.
+call Checked_uint_int(4294967295)
+# @scenario conversions.checked_uint_nint.0 | Checked uint to nint for 0 produces 0.
+call Checked_uint_nint(0)
+# @scenario conversions.checked_uint_nint.1 | Checked uint to nint for 1 produces 1.
+call Checked_uint_nint(1)
+# @scenario conversions.checked_uint_nint.127 | Checked uint to nint for 127 produces 127.
+call Checked_uint_nint(127)
+# @scenario conversions.checked_uint_nint.128 | Checked uint to nint for 128 produces 128.
+call Checked_uint_nint(128)
+# @scenario conversions.checked_uint_nint.255 | Checked uint to nint for 255 produces 255.
+call Checked_uint_nint(255)
+# @scenario conversions.checked_uint_nint.256 | Checked uint to nint for 256 produces 256.
+call Checked_uint_nint(256)
+# @scenario conversions.checked_uint_nint.32767 | Checked uint to nint for 32767 produces 32767.
+call Checked_uint_nint(32767)
+# @scenario conversions.checked_uint_nint.32768 | Checked uint to nint for 32768 produces 32768.
+call Checked_uint_nint(32768)
+# @scenario conversions.checked_uint_nint.65535 | Checked uint to nint for 65535 produces 65535.
+call Checked_uint_nint(65535)
+# @scenario conversions.checked_uint_nint.65536 | Checked uint to nint for 65536 produces 65536.
+call Checked_uint_nint(65536)
+# @scenario conversions.checked_uint_nint.2147483647 | Checked uint to nint for 2147483647 produces 2147483647.
+call Checked_uint_nint(2147483647)
+# @scenario conversions.checked_uint_nint.2147483648 | Checked uint to nint for 2147483648 produces 2147483648.
+call Checked_uint_nint(2147483648)
+# @scenario conversions.checked_uint_nint.4294967295 | Checked uint to nint for 4294967295 produces 4294967295.
+call Checked_uint_nint(4294967295)
+# @scenario conversions.checked_ulong_sbyte.0 | Checked ulong to sbyte for 0 produces 0.
+call Checked_ulong_sbyte(0)
+# @scenario conversions.checked_ulong_sbyte.1 | Checked ulong to sbyte for 1 produces 1.
+call Checked_ulong_sbyte(1)
+# @scenario conversions.checked_ulong_sbyte.127 | Checked ulong to sbyte for 127 produces 127.
+call Checked_ulong_sbyte(127)
+# @scenario conversions.checked_ulong_sbyte.128 | Checked ulong to sbyte for 128 throws OverflowException.
+call Checked_ulong_sbyte(128)
+# @scenario conversions.checked_ulong_sbyte.255 | Checked ulong to sbyte for 255 throws OverflowException.
+call Checked_ulong_sbyte(255)
+# @scenario conversions.checked_ulong_sbyte.256 | Checked ulong to sbyte for 256 throws OverflowException.
+call Checked_ulong_sbyte(256)
+# @scenario conversions.checked_ulong_sbyte.32767 | Checked ulong to sbyte for 32767 throws OverflowException.
+call Checked_ulong_sbyte(32767)
+# @scenario conversions.checked_ulong_sbyte.32768 | Checked ulong to sbyte for 32768 throws OverflowException.
+call Checked_ulong_sbyte(32768)
+# @scenario conversions.checked_ulong_sbyte.65535 | Checked ulong to sbyte for 65535 throws OverflowException.
+call Checked_ulong_sbyte(65535)
+# @scenario conversions.checked_ulong_sbyte.65536 | Checked ulong to sbyte for 65536 throws OverflowException.
+call Checked_ulong_sbyte(65536)
+# @scenario conversions.checked_ulong_sbyte.2147483647 | Checked ulong to sbyte for 2147483647 throws OverflowException.
+call Checked_ulong_sbyte(2147483647)
+# @scenario conversions.checked_ulong_sbyte.2147483648 | Checked ulong to sbyte for 2147483648 throws OverflowException.
+call Checked_ulong_sbyte(2147483648)
+# @scenario conversions.checked_ulong_sbyte.4294967295 | Checked ulong to sbyte for 4294967295 throws OverflowException.
+call Checked_ulong_sbyte(4294967295)
+# @scenario conversions.checked_ulong_sbyte.4294967296 | Checked ulong to sbyte for 4294967296 throws OverflowException.
+call Checked_ulong_sbyte(4294967296)
+# @scenario conversions.checked_ulong_sbyte.9223372036854775807 | Checked ulong to sbyte for 9223372036854775807 throws OverflowException.
+call Checked_ulong_sbyte(9223372036854775807)
+# @scenario conversions.checked_ulong_sbyte.9223372036854775808 | Checked ulong to sbyte for 9223372036854775808 throws OverflowException.
+call Checked_ulong_sbyte(9223372036854775808)
+# @scenario conversions.checked_ulong_sbyte.18446744073709551615 | Checked ulong to sbyte for 18446744073709551615 throws OverflowException.
+call Checked_ulong_sbyte(18446744073709551615)
+# @scenario conversions.checked_ulong_byte.0 | Checked ulong to byte for 0 produces 0.
+call Checked_ulong_byte(0)
+# @scenario conversions.checked_ulong_byte.1 | Checked ulong to byte for 1 produces 1.
+call Checked_ulong_byte(1)
+# @scenario conversions.checked_ulong_byte.127 | Checked ulong to byte for 127 produces 127.
+call Checked_ulong_byte(127)
+# @scenario conversions.checked_ulong_byte.128 | Checked ulong to byte for 128 produces 128.
+call Checked_ulong_byte(128)
+# @scenario conversions.checked_ulong_byte.255 | Checked ulong to byte for 255 produces 255.
+call Checked_ulong_byte(255)
+# @scenario conversions.checked_ulong_byte.256 | Checked ulong to byte for 256 throws OverflowException.
+call Checked_ulong_byte(256)
+# @scenario conversions.checked_ulong_byte.32767 | Checked ulong to byte for 32767 throws OverflowException.
+call Checked_ulong_byte(32767)
+# @scenario conversions.checked_ulong_byte.32768 | Checked ulong to byte for 32768 throws OverflowException.
+call Checked_ulong_byte(32768)
+# @scenario conversions.checked_ulong_byte.65535 | Checked ulong to byte for 65535 throws OverflowException.
+call Checked_ulong_byte(65535)
+# @scenario conversions.checked_ulong_byte.65536 | Checked ulong to byte for 65536 throws OverflowException.
+call Checked_ulong_byte(65536)
+# @scenario conversions.checked_ulong_byte.2147483647 | Checked ulong to byte for 2147483647 throws OverflowException.
+call Checked_ulong_byte(2147483647)
+# @scenario conversions.checked_ulong_byte.2147483648 | Checked ulong to byte for 2147483648 throws OverflowException.
+call Checked_ulong_byte(2147483648)
+# @scenario conversions.checked_ulong_byte.4294967295 | Checked ulong to byte for 4294967295 throws OverflowException.
+call Checked_ulong_byte(4294967295)
+# @scenario conversions.checked_ulong_byte.4294967296 | Checked ulong to byte for 4294967296 throws OverflowException.
+call Checked_ulong_byte(4294967296)
+# @scenario conversions.checked_ulong_byte.9223372036854775807 | Checked ulong to byte for 9223372036854775807 throws OverflowException.
+call Checked_ulong_byte(9223372036854775807)
+# @scenario conversions.checked_ulong_byte.9223372036854775808 | Checked ulong to byte for 9223372036854775808 throws OverflowException.
+call Checked_ulong_byte(9223372036854775808)
+# @scenario conversions.checked_ulong_byte.18446744073709551615 | Checked ulong to byte for 18446744073709551615 throws OverflowException.
+call Checked_ulong_byte(18446744073709551615)
+# @scenario conversions.checked_ulong_short.0 | Checked ulong to short for 0 produces 0.
+call Checked_ulong_short(0)
+# @scenario conversions.checked_ulong_short.1 | Checked ulong to short for 1 produces 1.
+call Checked_ulong_short(1)
+# @scenario conversions.checked_ulong_short.127 | Checked ulong to short for 127 produces 127.
+call Checked_ulong_short(127)
+# @scenario conversions.checked_ulong_short.128 | Checked ulong to short for 128 produces 128.
+call Checked_ulong_short(128)
+# @scenario conversions.checked_ulong_short.255 | Checked ulong to short for 255 produces 255.
+call Checked_ulong_short(255)
+# @scenario conversions.checked_ulong_short.256 | Checked ulong to short for 256 produces 256.
+call Checked_ulong_short(256)
+# @scenario conversions.checked_ulong_short.32767 | Checked ulong to short for 32767 produces 32767.
+call Checked_ulong_short(32767)
+# @scenario conversions.checked_ulong_short.32768 | Checked ulong to short for 32768 throws OverflowException.
+call Checked_ulong_short(32768)
+# @scenario conversions.checked_ulong_short.65535 | Checked ulong to short for 65535 throws OverflowException.
+call Checked_ulong_short(65535)
+# @scenario conversions.checked_ulong_short.65536 | Checked ulong to short for 65536 throws OverflowException.
+call Checked_ulong_short(65536)
+# @scenario conversions.checked_ulong_short.2147483647 | Checked ulong to short for 2147483647 throws OverflowException.
+call Checked_ulong_short(2147483647)
+# @scenario conversions.checked_ulong_short.2147483648 | Checked ulong to short for 2147483648 throws OverflowException.
+call Checked_ulong_short(2147483648)
+# @scenario conversions.checked_ulong_short.4294967295 | Checked ulong to short for 4294967295 throws OverflowException.
+call Checked_ulong_short(4294967295)
+# @scenario conversions.checked_ulong_short.4294967296 | Checked ulong to short for 4294967296 throws OverflowException.
+call Checked_ulong_short(4294967296)
+# @scenario conversions.checked_ulong_short.9223372036854775807 | Checked ulong to short for 9223372036854775807 throws OverflowException.
+call Checked_ulong_short(9223372036854775807)
+# @scenario conversions.checked_ulong_short.9223372036854775808 | Checked ulong to short for 9223372036854775808 throws OverflowException.
+call Checked_ulong_short(9223372036854775808)
+# @scenario conversions.checked_ulong_short.18446744073709551615 | Checked ulong to short for 18446744073709551615 throws OverflowException.
+call Checked_ulong_short(18446744073709551615)
+# @scenario conversions.checked_ulong_ushort.0 | Checked ulong to ushort for 0 produces 0.
+call Checked_ulong_ushort(0)
+# @scenario conversions.checked_ulong_ushort.1 | Checked ulong to ushort for 1 produces 1.
+call Checked_ulong_ushort(1)
+# @scenario conversions.checked_ulong_ushort.127 | Checked ulong to ushort for 127 produces 127.
+call Checked_ulong_ushort(127)
+# @scenario conversions.checked_ulong_ushort.128 | Checked ulong to ushort for 128 produces 128.
+call Checked_ulong_ushort(128)
+# @scenario conversions.checked_ulong_ushort.255 | Checked ulong to ushort for 255 produces 255.
+call Checked_ulong_ushort(255)
+# @scenario conversions.checked_ulong_ushort.256 | Checked ulong to ushort for 256 produces 256.
+call Checked_ulong_ushort(256)
+# @scenario conversions.checked_ulong_ushort.32767 | Checked ulong to ushort for 32767 produces 32767.
+call Checked_ulong_ushort(32767)
+# @scenario conversions.checked_ulong_ushort.32768 | Checked ulong to ushort for 32768 produces 32768.
+call Checked_ulong_ushort(32768)
+# @scenario conversions.checked_ulong_ushort.65535 | Checked ulong to ushort for 65535 produces 65535.
+call Checked_ulong_ushort(65535)
+# @scenario conversions.checked_ulong_ushort.65536 | Checked ulong to ushort for 65536 throws OverflowException.
+call Checked_ulong_ushort(65536)
+# @scenario conversions.checked_ulong_ushort.2147483647 | Checked ulong to ushort for 2147483647 throws OverflowException.
+call Checked_ulong_ushort(2147483647)
+# @scenario conversions.checked_ulong_ushort.2147483648 | Checked ulong to ushort for 2147483648 throws OverflowException.
+call Checked_ulong_ushort(2147483648)
+# @scenario conversions.checked_ulong_ushort.4294967295 | Checked ulong to ushort for 4294967295 throws OverflowException.
+call Checked_ulong_ushort(4294967295)
+# @scenario conversions.checked_ulong_ushort.4294967296 | Checked ulong to ushort for 4294967296 throws OverflowException.
+call Checked_ulong_ushort(4294967296)
+# @scenario conversions.checked_ulong_ushort.9223372036854775807 | Checked ulong to ushort for 9223372036854775807 throws OverflowException.
+call Checked_ulong_ushort(9223372036854775807)
+# @scenario conversions.checked_ulong_ushort.9223372036854775808 | Checked ulong to ushort for 9223372036854775808 throws OverflowException.
+call Checked_ulong_ushort(9223372036854775808)
+# @scenario conversions.checked_ulong_ushort.18446744073709551615 | Checked ulong to ushort for 18446744073709551615 throws OverflowException.
+call Checked_ulong_ushort(18446744073709551615)
+# @scenario conversions.checked_ulong_int.0 | Checked ulong to int for 0 produces 0.
+call Checked_ulong_int(0)
+# @scenario conversions.checked_ulong_int.1 | Checked ulong to int for 1 produces 1.
+call Checked_ulong_int(1)
+# @scenario conversions.checked_ulong_int.127 | Checked ulong to int for 127 produces 127.
+call Checked_ulong_int(127)
+# @scenario conversions.checked_ulong_int.128 | Checked ulong to int for 128 produces 128.
+call Checked_ulong_int(128)
+# @scenario conversions.checked_ulong_int.255 | Checked ulong to int for 255 produces 255.
+call Checked_ulong_int(255)
+# @scenario conversions.checked_ulong_int.256 | Checked ulong to int for 256 produces 256.
+call Checked_ulong_int(256)
+# @scenario conversions.checked_ulong_int.32767 | Checked ulong to int for 32767 produces 32767.
+call Checked_ulong_int(32767)
+# @scenario conversions.checked_ulong_int.32768 | Checked ulong to int for 32768 produces 32768.
+call Checked_ulong_int(32768)
+# @scenario conversions.checked_ulong_int.65535 | Checked ulong to int for 65535 produces 65535.
+call Checked_ulong_int(65535)
+# @scenario conversions.checked_ulong_int.65536 | Checked ulong to int for 65536 produces 65536.
+call Checked_ulong_int(65536)
+# @scenario conversions.checked_ulong_int.2147483647 | Checked ulong to int for 2147483647 produces 2147483647.
+call Checked_ulong_int(2147483647)
+# @scenario conversions.checked_ulong_int.2147483648 | Checked ulong to int for 2147483648 throws OverflowException.
+call Checked_ulong_int(2147483648)
+# @scenario conversions.checked_ulong_int.4294967295 | Checked ulong to int for 4294967295 throws OverflowException.
+call Checked_ulong_int(4294967295)
+# @scenario conversions.checked_ulong_int.4294967296 | Checked ulong to int for 4294967296 throws OverflowException.
+call Checked_ulong_int(4294967296)
+# @scenario conversions.checked_ulong_int.9223372036854775807 | Checked ulong to int for 9223372036854775807 throws OverflowException.
+call Checked_ulong_int(9223372036854775807)
+# @scenario conversions.checked_ulong_int.9223372036854775808 | Checked ulong to int for 9223372036854775808 throws OverflowException.
+call Checked_ulong_int(9223372036854775808)
+# @scenario conversions.checked_ulong_int.18446744073709551615 | Checked ulong to int for 18446744073709551615 throws OverflowException.
+call Checked_ulong_int(18446744073709551615)
+# @scenario conversions.checked_ulong_uint.0 | Checked ulong to uint for 0 produces 0.
+call Checked_ulong_uint(0)
+# @scenario conversions.checked_ulong_uint.1 | Checked ulong to uint for 1 produces 1.
+call Checked_ulong_uint(1)
+# @scenario conversions.checked_ulong_uint.127 | Checked ulong to uint for 127 produces 127.
+call Checked_ulong_uint(127)
+# @scenario conversions.checked_ulong_uint.128 | Checked ulong to uint for 128 produces 128.
+call Checked_ulong_uint(128)
+# @scenario conversions.checked_ulong_uint.255 | Checked ulong to uint for 255 produces 255.
+call Checked_ulong_uint(255)
+# @scenario conversions.checked_ulong_uint.256 | Checked ulong to uint for 256 produces 256.
+call Checked_ulong_uint(256)
+# @scenario conversions.checked_ulong_uint.32767 | Checked ulong to uint for 32767 produces 32767.
+call Checked_ulong_uint(32767)
+# @scenario conversions.checked_ulong_uint.32768 | Checked ulong to uint for 32768 produces 32768.
+call Checked_ulong_uint(32768)
+# @scenario conversions.checked_ulong_uint.65535 | Checked ulong to uint for 65535 produces 65535.
+call Checked_ulong_uint(65535)
+# @scenario conversions.checked_ulong_uint.65536 | Checked ulong to uint for 65536 produces 65536.
+call Checked_ulong_uint(65536)
+# @scenario conversions.checked_ulong_uint.2147483647 | Checked ulong to uint for 2147483647 produces 2147483647.
+call Checked_ulong_uint(2147483647)
+# @scenario conversions.checked_ulong_uint.2147483648 | Checked ulong to uint for 2147483648 produces 2147483648.
+call Checked_ulong_uint(2147483648)
+# @scenario conversions.checked_ulong_uint.4294967295 | Checked ulong to uint for 4294967295 produces 4294967295.
+call Checked_ulong_uint(4294967295)
+# @scenario conversions.checked_ulong_uint.4294967296 | Checked ulong to uint for 4294967296 throws OverflowException.
+call Checked_ulong_uint(4294967296)
+# @scenario conversions.checked_ulong_uint.9223372036854775807 | Checked ulong to uint for 9223372036854775807 throws OverflowException.
+call Checked_ulong_uint(9223372036854775807)
+# @scenario conversions.checked_ulong_uint.9223372036854775808 | Checked ulong to uint for 9223372036854775808 throws OverflowException.
+call Checked_ulong_uint(9223372036854775808)
+# @scenario conversions.checked_ulong_uint.18446744073709551615 | Checked ulong to uint for 18446744073709551615 throws OverflowException.
+call Checked_ulong_uint(18446744073709551615)
+# @scenario conversions.checked_ulong_nint.0 | Checked ulong to nint for 0 produces 0.
+call Checked_ulong_nint(0)
+# @scenario conversions.checked_ulong_nint.1 | Checked ulong to nint for 1 produces 1.
+call Checked_ulong_nint(1)
+# @scenario conversions.checked_ulong_nint.127 | Checked ulong to nint for 127 produces 127.
+call Checked_ulong_nint(127)
+# @scenario conversions.checked_ulong_nint.128 | Checked ulong to nint for 128 produces 128.
+call Checked_ulong_nint(128)
+# @scenario conversions.checked_ulong_nint.255 | Checked ulong to nint for 255 produces 255.
+call Checked_ulong_nint(255)
+# @scenario conversions.checked_ulong_nint.256 | Checked ulong to nint for 256 produces 256.
+call Checked_ulong_nint(256)
+# @scenario conversions.checked_ulong_nint.32767 | Checked ulong to nint for 32767 produces 32767.
+call Checked_ulong_nint(32767)
+# @scenario conversions.checked_ulong_nint.32768 | Checked ulong to nint for 32768 produces 32768.
+call Checked_ulong_nint(32768)
+# @scenario conversions.checked_ulong_nint.65535 | Checked ulong to nint for 65535 produces 65535.
+call Checked_ulong_nint(65535)
+# @scenario conversions.checked_ulong_nint.65536 | Checked ulong to nint for 65536 produces 65536.
+call Checked_ulong_nint(65536)
+# @scenario conversions.checked_ulong_nint.2147483647 | Checked ulong to nint for 2147483647 produces 2147483647.
+call Checked_ulong_nint(2147483647)
+# @scenario conversions.checked_ulong_nint.2147483648 | Checked ulong to nint for 2147483648 produces 2147483648.
+call Checked_ulong_nint(2147483648)
+# @scenario conversions.checked_ulong_nint.4294967295 | Checked ulong to nint for 4294967295 produces 4294967295.
+call Checked_ulong_nint(4294967295)
+# @scenario conversions.checked_ulong_nint.4294967296 | Checked ulong to nint for 4294967296 produces 4294967296.
+call Checked_ulong_nint(4294967296)
+# @scenario conversions.checked_ulong_nint.9223372036854775807 | Checked ulong to nint for 9223372036854775807 produces 9223372036854775807.
+call Checked_ulong_nint(9223372036854775807)
+# @scenario conversions.checked_ulong_nint.9223372036854775808 | Checked ulong to nint for 9223372036854775808 throws OverflowException.
+call Checked_ulong_nint(9223372036854775808)
+# @scenario conversions.checked_ulong_nint.18446744073709551615 | Checked ulong to nint for 18446744073709551615 throws OverflowException.
+call Checked_ulong_nint(18446744073709551615)
+# @scenario conversions.checked_ulong_nuint.0 | Checked ulong to nuint for 0 produces 0.
+call Checked_ulong_nuint(0)
+# @scenario conversions.checked_ulong_nuint.1 | Checked ulong to nuint for 1 produces 1.
+call Checked_ulong_nuint(1)
+# @scenario conversions.checked_ulong_nuint.127 | Checked ulong to nuint for 127 produces 127.
+call Checked_ulong_nuint(127)
+# @scenario conversions.checked_ulong_nuint.128 | Checked ulong to nuint for 128 produces 128.
+call Checked_ulong_nuint(128)
+# @scenario conversions.checked_ulong_nuint.255 | Checked ulong to nuint for 255 produces 255.
+call Checked_ulong_nuint(255)
+# @scenario conversions.checked_ulong_nuint.256 | Checked ulong to nuint for 256 produces 256.
+call Checked_ulong_nuint(256)
+# @scenario conversions.checked_ulong_nuint.32767 | Checked ulong to nuint for 32767 produces 32767.
+call Checked_ulong_nuint(32767)
+# @scenario conversions.checked_ulong_nuint.32768 | Checked ulong to nuint for 32768 produces 32768.
+call Checked_ulong_nuint(32768)
+# @scenario conversions.checked_ulong_nuint.65535 | Checked ulong to nuint for 65535 produces 65535.
+call Checked_ulong_nuint(65535)
+# @scenario conversions.checked_ulong_nuint.65536 | Checked ulong to nuint for 65536 produces 65536.
+call Checked_ulong_nuint(65536)
+# @scenario conversions.checked_ulong_nuint.2147483647 | Checked ulong to nuint for 2147483647 produces 2147483647.
+call Checked_ulong_nuint(2147483647)
+# @scenario conversions.checked_ulong_nuint.2147483648 | Checked ulong to nuint for 2147483648 produces 2147483648.
+call Checked_ulong_nuint(2147483648)
+# @scenario conversions.checked_ulong_nuint.4294967295 | Checked ulong to nuint for 4294967295 produces 4294967295.
+call Checked_ulong_nuint(4294967295)
+# @scenario conversions.checked_ulong_nuint.4294967296 | Checked ulong to nuint for 4294967296 produces 4294967296.
+call Checked_ulong_nuint(4294967296)
+# @scenario conversions.checked_ulong_nuint.9223372036854775807 | Checked ulong to nuint for 9223372036854775807 produces 9223372036854775807.
+call Checked_ulong_nuint(9223372036854775807)
+# @scenario conversions.checked_ulong_nuint.9223372036854775808 | Checked ulong to nuint for 9223372036854775808 produces 9223372036854775808.
+call Checked_ulong_nuint(9223372036854775808)
+# @scenario conversions.checked_ulong_nuint.18446744073709551615 | Checked ulong to nuint for 18446744073709551615 produces 18446744073709551615.
+call Checked_ulong_nuint(18446744073709551615)
+# @scenario conversions.checked_long_sbyte.neg9223372036854775808 | Checked long to sbyte for -9223372036854775808 throws OverflowException.
+call Checked_long_sbyte(-9223372036854775808)
+# @scenario conversions.checked_long_sbyte.neg4294967296 | Checked long to sbyte for -4294967296 throws OverflowException.
+call Checked_long_sbyte(-4294967296)
+# @scenario conversions.checked_long_sbyte.neg2147483649 | Checked long to sbyte for -2147483649 throws OverflowException.
+call Checked_long_sbyte(-2147483649)
+# @scenario conversions.checked_long_sbyte.neg2147483648 | Checked long to sbyte for -2147483648 throws OverflowException.
+call Checked_long_sbyte(-2147483648)
+# @scenario conversions.checked_long_sbyte.neg32769 | Checked long to sbyte for -32769 throws OverflowException.
+call Checked_long_sbyte(-32769)
+# @scenario conversions.checked_long_sbyte.neg32768 | Checked long to sbyte for -32768 throws OverflowException.
+call Checked_long_sbyte(-32768)
+# @scenario conversions.checked_long_sbyte.neg129 | Checked long to sbyte for -129 throws OverflowException.
+call Checked_long_sbyte(-129)
+# @scenario conversions.checked_long_sbyte.neg128 | Checked long to sbyte for -128 produces -128.
+call Checked_long_sbyte(-128)
+# @scenario conversions.checked_long_sbyte.neg1 | Checked long to sbyte for -1 produces -1.
+call Checked_long_sbyte(-1)
+# @scenario conversions.checked_long_sbyte.0 | Checked long to sbyte for 0 produces 0.
+call Checked_long_sbyte(0)
+# @scenario conversions.checked_long_sbyte.1 | Checked long to sbyte for 1 produces 1.
+call Checked_long_sbyte(1)
+# @scenario conversions.checked_long_sbyte.127 | Checked long to sbyte for 127 produces 127.
+call Checked_long_sbyte(127)
+# @scenario conversions.checked_long_sbyte.128 | Checked long to sbyte for 128 throws OverflowException.
+call Checked_long_sbyte(128)
+# @scenario conversions.checked_long_sbyte.255 | Checked long to sbyte for 255 throws OverflowException.
+call Checked_long_sbyte(255)
+# @scenario conversions.checked_long_sbyte.256 | Checked long to sbyte for 256 throws OverflowException.
+call Checked_long_sbyte(256)
+# @scenario conversions.checked_long_sbyte.32767 | Checked long to sbyte for 32767 throws OverflowException.
+call Checked_long_sbyte(32767)
+# @scenario conversions.checked_long_sbyte.32768 | Checked long to sbyte for 32768 throws OverflowException.
+call Checked_long_sbyte(32768)
+# @scenario conversions.checked_long_sbyte.65535 | Checked long to sbyte for 65535 throws OverflowException.
+call Checked_long_sbyte(65535)
+# @scenario conversions.checked_long_sbyte.65536 | Checked long to sbyte for 65536 throws OverflowException.
+call Checked_long_sbyte(65536)
+# @scenario conversions.checked_long_sbyte.2147483647 | Checked long to sbyte for 2147483647 throws OverflowException.
+call Checked_long_sbyte(2147483647)
+# @scenario conversions.checked_long_sbyte.2147483648 | Checked long to sbyte for 2147483648 throws OverflowException.
+call Checked_long_sbyte(2147483648)
+# @scenario conversions.checked_long_sbyte.4294967295 | Checked long to sbyte for 4294967295 throws OverflowException.
+call Checked_long_sbyte(4294967295)
+# @scenario conversions.checked_long_sbyte.4294967296 | Checked long to sbyte for 4294967296 throws OverflowException.
+call Checked_long_sbyte(4294967296)
+# @scenario conversions.checked_long_sbyte.9223372036854775807 | Checked long to sbyte for 9223372036854775807 throws OverflowException.
+call Checked_long_sbyte(9223372036854775807)
+# @scenario conversions.checked_long_byte.neg9223372036854775808 | Checked long to byte for -9223372036854775808 throws OverflowException.
+call Checked_long_byte(-9223372036854775808)
+# @scenario conversions.checked_long_byte.neg4294967296 | Checked long to byte for -4294967296 throws OverflowException.
+call Checked_long_byte(-4294967296)
+# @scenario conversions.checked_long_byte.neg2147483649 | Checked long to byte for -2147483649 throws OverflowException.
+call Checked_long_byte(-2147483649)
+# @scenario conversions.checked_long_byte.neg2147483648 | Checked long to byte for -2147483648 throws OverflowException.
+call Checked_long_byte(-2147483648)
+# @scenario conversions.checked_long_byte.neg32769 | Checked long to byte for -32769 throws OverflowException.
+call Checked_long_byte(-32769)
+# @scenario conversions.checked_long_byte.neg32768 | Checked long to byte for -32768 throws OverflowException.
+call Checked_long_byte(-32768)
+# @scenario conversions.checked_long_byte.neg129 | Checked long to byte for -129 throws OverflowException.
+call Checked_long_byte(-129)
+# @scenario conversions.checked_long_byte.neg128 | Checked long to byte for -128 throws OverflowException.
+call Checked_long_byte(-128)
+# @scenario conversions.checked_long_byte.neg1 | Checked long to byte for -1 throws OverflowException.
+call Checked_long_byte(-1)
+# @scenario conversions.checked_long_byte.0 | Checked long to byte for 0 produces 0.
+call Checked_long_byte(0)
+# @scenario conversions.checked_long_byte.1 | Checked long to byte for 1 produces 1.
+call Checked_long_byte(1)
+# @scenario conversions.checked_long_byte.127 | Checked long to byte for 127 produces 127.
+call Checked_long_byte(127)
+# @scenario conversions.checked_long_byte.128 | Checked long to byte for 128 produces 128.
+call Checked_long_byte(128)
+# @scenario conversions.checked_long_byte.255 | Checked long to byte for 255 produces 255.
+call Checked_long_byte(255)
+# @scenario conversions.checked_long_byte.256 | Checked long to byte for 256 throws OverflowException.
+call Checked_long_byte(256)
+# @scenario conversions.checked_long_byte.32767 | Checked long to byte for 32767 throws OverflowException.
+call Checked_long_byte(32767)
+# @scenario conversions.checked_long_byte.32768 | Checked long to byte for 32768 throws OverflowException.
+call Checked_long_byte(32768)
+# @scenario conversions.checked_long_byte.65535 | Checked long to byte for 65535 throws OverflowException.
+call Checked_long_byte(65535)
+# @scenario conversions.checked_long_byte.65536 | Checked long to byte for 65536 throws OverflowException.
+call Checked_long_byte(65536)
+# @scenario conversions.checked_long_byte.2147483647 | Checked long to byte for 2147483647 throws OverflowException.
+call Checked_long_byte(2147483647)
+# @scenario conversions.checked_long_byte.2147483648 | Checked long to byte for 2147483648 throws OverflowException.
+call Checked_long_byte(2147483648)
+# @scenario conversions.checked_long_byte.4294967295 | Checked long to byte for 4294967295 throws OverflowException.
+call Checked_long_byte(4294967295)
+# @scenario conversions.checked_long_byte.4294967296 | Checked long to byte for 4294967296 throws OverflowException.
+call Checked_long_byte(4294967296)
+# @scenario conversions.checked_long_byte.9223372036854775807 | Checked long to byte for 9223372036854775807 throws OverflowException.
+call Checked_long_byte(9223372036854775807)
+# @scenario conversions.checked_long_short.neg9223372036854775808 | Checked long to short for -9223372036854775808 throws OverflowException.
+call Checked_long_short(-9223372036854775808)
+# @scenario conversions.checked_long_short.neg4294967296 | Checked long to short for -4294967296 throws OverflowException.
+call Checked_long_short(-4294967296)
+# @scenario conversions.checked_long_short.neg2147483649 | Checked long to short for -2147483649 throws OverflowException.
+call Checked_long_short(-2147483649)
+# @scenario conversions.checked_long_short.neg2147483648 | Checked long to short for -2147483648 throws OverflowException.
+call Checked_long_short(-2147483648)
+# @scenario conversions.checked_long_short.neg32769 | Checked long to short for -32769 throws OverflowException.
+call Checked_long_short(-32769)
+# @scenario conversions.checked_long_short.neg32768 | Checked long to short for -32768 produces -32768.
+call Checked_long_short(-32768)
+# @scenario conversions.checked_long_short.neg129 | Checked long to short for -129 produces -129.
+call Checked_long_short(-129)
+# @scenario conversions.checked_long_short.neg128 | Checked long to short for -128 produces -128.
+call Checked_long_short(-128)
+# @scenario conversions.checked_long_short.neg1 | Checked long to short for -1 produces -1.
+call Checked_long_short(-1)
+# @scenario conversions.checked_long_short.0 | Checked long to short for 0 produces 0.
+call Checked_long_short(0)
+# @scenario conversions.checked_long_short.1 | Checked long to short for 1 produces 1.
+call Checked_long_short(1)
+# @scenario conversions.checked_long_short.127 | Checked long to short for 127 produces 127.
+call Checked_long_short(127)
+# @scenario conversions.checked_long_short.128 | Checked long to short for 128 produces 128.
+call Checked_long_short(128)
+# @scenario conversions.checked_long_short.255 | Checked long to short for 255 produces 255.
+call Checked_long_short(255)
+# @scenario conversions.checked_long_short.256 | Checked long to short for 256 produces 256.
+call Checked_long_short(256)
+# @scenario conversions.checked_long_short.32767 | Checked long to short for 32767 produces 32767.
+call Checked_long_short(32767)
+# @scenario conversions.checked_long_short.32768 | Checked long to short for 32768 throws OverflowException.
+call Checked_long_short(32768)
+# @scenario conversions.checked_long_short.65535 | Checked long to short for 65535 throws OverflowException.
+call Checked_long_short(65535)
+# @scenario conversions.checked_long_short.65536 | Checked long to short for 65536 throws OverflowException.
+call Checked_long_short(65536)
+# @scenario conversions.checked_long_short.2147483647 | Checked long to short for 2147483647 throws OverflowException.
+call Checked_long_short(2147483647)
+# @scenario conversions.checked_long_short.2147483648 | Checked long to short for 2147483648 throws OverflowException.
+call Checked_long_short(2147483648)
+# @scenario conversions.checked_long_short.4294967295 | Checked long to short for 4294967295 throws OverflowException.
+call Checked_long_short(4294967295)
+# @scenario conversions.checked_long_short.4294967296 | Checked long to short for 4294967296 throws OverflowException.
+call Checked_long_short(4294967296)
+# @scenario conversions.checked_long_short.9223372036854775807 | Checked long to short for 9223372036854775807 throws OverflowException.
+call Checked_long_short(9223372036854775807)
+# @scenario conversions.checked_long_ushort.neg9223372036854775808 | Checked long to ushort for -9223372036854775808 throws OverflowException.
+call Checked_long_ushort(-9223372036854775808)
+# @scenario conversions.checked_long_ushort.neg4294967296 | Checked long to ushort for -4294967296 throws OverflowException.
+call Checked_long_ushort(-4294967296)
+# @scenario conversions.checked_long_ushort.neg2147483649 | Checked long to ushort for -2147483649 throws OverflowException.
+call Checked_long_ushort(-2147483649)
+# @scenario conversions.checked_long_ushort.neg2147483648 | Checked long to ushort for -2147483648 throws OverflowException.
+call Checked_long_ushort(-2147483648)
+# @scenario conversions.checked_long_ushort.neg32769 | Checked long to ushort for -32769 throws OverflowException.
+call Checked_long_ushort(-32769)
+# @scenario conversions.checked_long_ushort.neg32768 | Checked long to ushort for -32768 throws OverflowException.
+call Checked_long_ushort(-32768)
+# @scenario conversions.checked_long_ushort.neg129 | Checked long to ushort for -129 throws OverflowException.
+call Checked_long_ushort(-129)
+# @scenario conversions.checked_long_ushort.neg128 | Checked long to ushort for -128 throws OverflowException.
+call Checked_long_ushort(-128)
+# @scenario conversions.checked_long_ushort.neg1 | Checked long to ushort for -1 throws OverflowException.
+call Checked_long_ushort(-1)
+# @scenario conversions.checked_long_ushort.0 | Checked long to ushort for 0 produces 0.
+call Checked_long_ushort(0)
+# @scenario conversions.checked_long_ushort.1 | Checked long to ushort for 1 produces 1.
+call Checked_long_ushort(1)
+# @scenario conversions.checked_long_ushort.127 | Checked long to ushort for 127 produces 127.
+call Checked_long_ushort(127)
+# @scenario conversions.checked_long_ushort.128 | Checked long to ushort for 128 produces 128.
+call Checked_long_ushort(128)
+# @scenario conversions.checked_long_ushort.255 | Checked long to ushort for 255 produces 255.
+call Checked_long_ushort(255)
+# @scenario conversions.checked_long_ushort.256 | Checked long to ushort for 256 produces 256.
+call Checked_long_ushort(256)
+# @scenario conversions.checked_long_ushort.32767 | Checked long to ushort for 32767 produces 32767.
+call Checked_long_ushort(32767)
+# @scenario conversions.checked_long_ushort.32768 | Checked long to ushort for 32768 produces 32768.
+call Checked_long_ushort(32768)
+# @scenario conversions.checked_long_ushort.65535 | Checked long to ushort for 65535 produces 65535.
+call Checked_long_ushort(65535)
+# @scenario conversions.checked_long_ushort.65536 | Checked long to ushort for 65536 throws OverflowException.
+call Checked_long_ushort(65536)
+# @scenario conversions.checked_long_ushort.2147483647 | Checked long to ushort for 2147483647 throws OverflowException.
+call Checked_long_ushort(2147483647)
+# @scenario conversions.checked_long_ushort.2147483648 | Checked long to ushort for 2147483648 throws OverflowException.
+call Checked_long_ushort(2147483648)
+# @scenario conversions.checked_long_ushort.4294967295 | Checked long to ushort for 4294967295 throws OverflowException.
+call Checked_long_ushort(4294967295)
+# @scenario conversions.checked_long_ushort.4294967296 | Checked long to ushort for 4294967296 throws OverflowException.
+call Checked_long_ushort(4294967296)
+# @scenario conversions.checked_long_ushort.9223372036854775807 | Checked long to ushort for 9223372036854775807 throws OverflowException.
+call Checked_long_ushort(9223372036854775807)
+# @scenario conversions.checked_long_int.neg9223372036854775808 | Checked long to int for -9223372036854775808 throws OverflowException.
+call Checked_long_int(-9223372036854775808)
+# @scenario conversions.checked_long_int.neg4294967296 | Checked long to int for -4294967296 throws OverflowException.
+call Checked_long_int(-4294967296)
+# @scenario conversions.checked_long_int.neg2147483649 | Checked long to int for -2147483649 throws OverflowException.
+call Checked_long_int(-2147483649)
+# @scenario conversions.checked_long_int.neg2147483648 | Checked long to int for -2147483648 produces -2147483648.
+call Checked_long_int(-2147483648)
+# @scenario conversions.checked_long_int.neg32769 | Checked long to int for -32769 produces -32769.
+call Checked_long_int(-32769)
+# @scenario conversions.checked_long_int.neg32768 | Checked long to int for -32768 produces -32768.
+call Checked_long_int(-32768)
+# @scenario conversions.checked_long_int.neg129 | Checked long to int for -129 produces -129.
+call Checked_long_int(-129)
+# @scenario conversions.checked_long_int.neg128 | Checked long to int for -128 produces -128.
+call Checked_long_int(-128)
+# @scenario conversions.checked_long_int.neg1 | Checked long to int for -1 produces -1.
+call Checked_long_int(-1)
+# @scenario conversions.checked_long_int.0 | Checked long to int for 0 produces 0.
+call Checked_long_int(0)
+# @scenario conversions.checked_long_int.1 | Checked long to int for 1 produces 1.
+call Checked_long_int(1)
+# @scenario conversions.checked_long_int.127 | Checked long to int for 127 produces 127.
+call Checked_long_int(127)
+# @scenario conversions.checked_long_int.128 | Checked long to int for 128 produces 128.
+call Checked_long_int(128)
+# @scenario conversions.checked_long_int.255 | Checked long to int for 255 produces 255.
+call Checked_long_int(255)
+# @scenario conversions.checked_long_int.256 | Checked long to int for 256 produces 256.
+call Checked_long_int(256)
+# @scenario conversions.checked_long_int.32767 | Checked long to int for 32767 produces 32767.
+call Checked_long_int(32767)
+# @scenario conversions.checked_long_int.32768 | Checked long to int for 32768 produces 32768.
+call Checked_long_int(32768)
+# @scenario conversions.checked_long_int.65535 | Checked long to int for 65535 produces 65535.
+call Checked_long_int(65535)
+# @scenario conversions.checked_long_int.65536 | Checked long to int for 65536 produces 65536.
+call Checked_long_int(65536)
+# @scenario conversions.checked_long_int.2147483647 | Checked long to int for 2147483647 produces 2147483647.
+call Checked_long_int(2147483647)
+# @scenario conversions.checked_long_int.2147483648 | Checked long to int for 2147483648 throws OverflowException.
+call Checked_long_int(2147483648)
+# @scenario conversions.checked_long_int.4294967295 | Checked long to int for 4294967295 throws OverflowException.
+call Checked_long_int(4294967295)
+# @scenario conversions.checked_long_int.4294967296 | Checked long to int for 4294967296 throws OverflowException.
+call Checked_long_int(4294967296)
+# @scenario conversions.checked_long_int.9223372036854775807 | Checked long to int for 9223372036854775807 throws OverflowException.
+call Checked_long_int(9223372036854775807)
+# @scenario conversions.checked_long_uint.neg9223372036854775808 | Checked long to uint for -9223372036854775808 throws OverflowException.
+call Checked_long_uint(-9223372036854775808)
+# @scenario conversions.checked_long_uint.neg4294967296 | Checked long to uint for -4294967296 throws OverflowException.
+call Checked_long_uint(-4294967296)
+# @scenario conversions.checked_long_uint.neg2147483649 | Checked long to uint for -2147483649 throws OverflowException.
+call Checked_long_uint(-2147483649)
+# @scenario conversions.checked_long_uint.neg2147483648 | Checked long to uint for -2147483648 throws OverflowException.
+call Checked_long_uint(-2147483648)
+# @scenario conversions.checked_long_uint.neg32769 | Checked long to uint for -32769 throws OverflowException.
+call Checked_long_uint(-32769)
+# @scenario conversions.checked_long_uint.neg32768 | Checked long to uint for -32768 throws OverflowException.
+call Checked_long_uint(-32768)
+# @scenario conversions.checked_long_uint.neg129 | Checked long to uint for -129 throws OverflowException.
+call Checked_long_uint(-129)
+# @scenario conversions.checked_long_uint.neg128 | Checked long to uint for -128 throws OverflowException.
+call Checked_long_uint(-128)
+# @scenario conversions.checked_long_uint.neg1 | Checked long to uint for -1 throws OverflowException.
+call Checked_long_uint(-1)
+# @scenario conversions.checked_long_uint.0 | Checked long to uint for 0 produces 0.
+call Checked_long_uint(0)
+# @scenario conversions.checked_long_uint.1 | Checked long to uint for 1 produces 1.
+call Checked_long_uint(1)
+# @scenario conversions.checked_long_uint.127 | Checked long to uint for 127 produces 127.
+call Checked_long_uint(127)
+# @scenario conversions.checked_long_uint.128 | Checked long to uint for 128 produces 128.
+call Checked_long_uint(128)
+# @scenario conversions.checked_long_uint.255 | Checked long to uint for 255 produces 255.
+call Checked_long_uint(255)
+# @scenario conversions.checked_long_uint.256 | Checked long to uint for 256 produces 256.
+call Checked_long_uint(256)
+# @scenario conversions.checked_long_uint.32767 | Checked long to uint for 32767 produces 32767.
+call Checked_long_uint(32767)
+# @scenario conversions.checked_long_uint.32768 | Checked long to uint for 32768 produces 32768.
+call Checked_long_uint(32768)
+# @scenario conversions.checked_long_uint.65535 | Checked long to uint for 65535 produces 65535.
+call Checked_long_uint(65535)
+# @scenario conversions.checked_long_uint.65536 | Checked long to uint for 65536 produces 65536.
+call Checked_long_uint(65536)
+# @scenario conversions.checked_long_uint.2147483647 | Checked long to uint for 2147483647 produces 2147483647.
+call Checked_long_uint(2147483647)
+# @scenario conversions.checked_long_uint.2147483648 | Checked long to uint for 2147483648 produces 2147483648.
+call Checked_long_uint(2147483648)
+# @scenario conversions.checked_long_uint.4294967295 | Checked long to uint for 4294967295 produces 4294967295.
+call Checked_long_uint(4294967295)
+# @scenario conversions.checked_long_uint.4294967296 | Checked long to uint for 4294967296 throws OverflowException.
+call Checked_long_uint(4294967296)
+# @scenario conversions.checked_long_uint.9223372036854775807 | Checked long to uint for 9223372036854775807 throws OverflowException.
+call Checked_long_uint(9223372036854775807)
+# @scenario conversions.checked_long_nint.neg9223372036854775808 | Checked long to nint for -9223372036854775808 produces -9223372036854775808.
+call Checked_long_nint(-9223372036854775808)
+# @scenario conversions.checked_long_nint.neg4294967296 | Checked long to nint for -4294967296 produces -4294967296.
+call Checked_long_nint(-4294967296)
+# @scenario conversions.checked_long_nint.neg2147483649 | Checked long to nint for -2147483649 produces -2147483649.
+call Checked_long_nint(-2147483649)
+# @scenario conversions.checked_long_nint.neg2147483648 | Checked long to nint for -2147483648 produces -2147483648.
+call Checked_long_nint(-2147483648)
+# @scenario conversions.checked_long_nint.neg32769 | Checked long to nint for -32769 produces -32769.
+call Checked_long_nint(-32769)
+# @scenario conversions.checked_long_nint.neg32768 | Checked long to nint for -32768 produces -32768.
+call Checked_long_nint(-32768)
+# @scenario conversions.checked_long_nint.neg129 | Checked long to nint for -129 produces -129.
+call Checked_long_nint(-129)
+# @scenario conversions.checked_long_nint.neg128 | Checked long to nint for -128 produces -128.
+call Checked_long_nint(-128)
+# @scenario conversions.checked_long_nint.neg1 | Checked long to nint for -1 produces -1.
+call Checked_long_nint(-1)
+# @scenario conversions.checked_long_nint.0 | Checked long to nint for 0 produces 0.
+call Checked_long_nint(0)
+# @scenario conversions.checked_long_nint.1 | Checked long to nint for 1 produces 1.
+call Checked_long_nint(1)
+# @scenario conversions.checked_long_nint.127 | Checked long to nint for 127 produces 127.
+call Checked_long_nint(127)
+# @scenario conversions.checked_long_nint.128 | Checked long to nint for 128 produces 128.
+call Checked_long_nint(128)
+# @scenario conversions.checked_long_nint.255 | Checked long to nint for 255 produces 255.
+call Checked_long_nint(255)
+# @scenario conversions.checked_long_nint.256 | Checked long to nint for 256 produces 256.
+call Checked_long_nint(256)
+# @scenario conversions.checked_long_nint.32767 | Checked long to nint for 32767 produces 32767.
+call Checked_long_nint(32767)
+# @scenario conversions.checked_long_nint.32768 | Checked long to nint for 32768 produces 32768.
+call Checked_long_nint(32768)
+# @scenario conversions.checked_long_nint.65535 | Checked long to nint for 65535 produces 65535.
+call Checked_long_nint(65535)
+# @scenario conversions.checked_long_nint.65536 | Checked long to nint for 65536 produces 65536.
+call Checked_long_nint(65536)
+# @scenario conversions.checked_long_nint.2147483647 | Checked long to nint for 2147483647 produces 2147483647.
+call Checked_long_nint(2147483647)
+# @scenario conversions.checked_long_nint.2147483648 | Checked long to nint for 2147483648 produces 2147483648.
+call Checked_long_nint(2147483648)
+# @scenario conversions.checked_long_nint.4294967295 | Checked long to nint for 4294967295 produces 4294967295.
+call Checked_long_nint(4294967295)
+# @scenario conversions.checked_long_nint.4294967296 | Checked long to nint for 4294967296 produces 4294967296.
+call Checked_long_nint(4294967296)
+# @scenario conversions.checked_long_nint.9223372036854775807 | Checked long to nint for 9223372036854775807 produces 9223372036854775807.
+call Checked_long_nint(9223372036854775807)
+# @scenario conversions.checked_long_nuint.neg9223372036854775808 | Checked long to nuint for -9223372036854775808 throws OverflowException.
+call Checked_long_nuint(-9223372036854775808)
+# @scenario conversions.checked_long_nuint.neg4294967296 | Checked long to nuint for -4294967296 throws OverflowException.
+call Checked_long_nuint(-4294967296)
+# @scenario conversions.checked_long_nuint.neg2147483649 | Checked long to nuint for -2147483649 throws OverflowException.
+call Checked_long_nuint(-2147483649)
+# @scenario conversions.checked_long_nuint.neg2147483648 | Checked long to nuint for -2147483648 throws OverflowException.
+call Checked_long_nuint(-2147483648)
+# @scenario conversions.checked_long_nuint.neg32769 | Checked long to nuint for -32769 throws OverflowException.
+call Checked_long_nuint(-32769)
+# @scenario conversions.checked_long_nuint.neg32768 | Checked long to nuint for -32768 throws OverflowException.
+call Checked_long_nuint(-32768)
+# @scenario conversions.checked_long_nuint.neg129 | Checked long to nuint for -129 throws OverflowException.
+call Checked_long_nuint(-129)
+# @scenario conversions.checked_long_nuint.neg128 | Checked long to nuint for -128 throws OverflowException.
+call Checked_long_nuint(-128)
+# @scenario conversions.checked_long_nuint.neg1 | Checked long to nuint for -1 throws OverflowException.
+call Checked_long_nuint(-1)
+# @scenario conversions.checked_long_nuint.0 | Checked long to nuint for 0 produces 0.
+call Checked_long_nuint(0)
+# @scenario conversions.checked_long_nuint.1 | Checked long to nuint for 1 produces 1.
+call Checked_long_nuint(1)
+# @scenario conversions.checked_long_nuint.127 | Checked long to nuint for 127 produces 127.
+call Checked_long_nuint(127)
+# @scenario conversions.checked_long_nuint.128 | Checked long to nuint for 128 produces 128.
+call Checked_long_nuint(128)
+# @scenario conversions.checked_long_nuint.255 | Checked long to nuint for 255 produces 255.
+call Checked_long_nuint(255)
+# @scenario conversions.checked_long_nuint.256 | Checked long to nuint for 256 produces 256.
+call Checked_long_nuint(256)
+# @scenario conversions.checked_long_nuint.32767 | Checked long to nuint for 32767 produces 32767.
+call Checked_long_nuint(32767)
+# @scenario conversions.checked_long_nuint.32768 | Checked long to nuint for 32768 produces 32768.
+call Checked_long_nuint(32768)
+# @scenario conversions.checked_long_nuint.65535 | Checked long to nuint for 65535 produces 65535.
+call Checked_long_nuint(65535)
+# @scenario conversions.checked_long_nuint.65536 | Checked long to nuint for 65536 produces 65536.
+call Checked_long_nuint(65536)
+# @scenario conversions.checked_long_nuint.2147483647 | Checked long to nuint for 2147483647 produces 2147483647.
+call Checked_long_nuint(2147483647)
+# @scenario conversions.checked_long_nuint.2147483648 | Checked long to nuint for 2147483648 produces 2147483648.
+call Checked_long_nuint(2147483648)
+# @scenario conversions.checked_long_nuint.4294967295 | Checked long to nuint for 4294967295 produces 4294967295.
+call Checked_long_nuint(4294967295)
+# @scenario conversions.checked_long_nuint.4294967296 | Checked long to nuint for 4294967296 produces 4294967296.
+call Checked_long_nuint(4294967296)
+# @scenario conversions.checked_long_nuint.9223372036854775807 | Checked long to nuint for 9223372036854775807 produces 9223372036854775807.
+call Checked_long_nuint(9223372036854775807)
+# @scenario conversions.checked_double_sbyte.NaN | Checked double to sbyte for NaN throws OverflowException.
+call Checked_double_sbyte(NaN)
+# @scenario conversions.checked_double_sbyte.negInfinity | Checked double to sbyte for -Infinity throws OverflowException.
+call Checked_double_sbyte(-Infinity)
+# @scenario conversions.checked_double_sbyte.Infinity | Checked double to sbyte for Infinity throws OverflowException.
+call Checked_double_sbyte(Infinity)
+# @scenario conversions.checked_double_sbyte.neg65536p5 | Checked double to sbyte for -65536.5 throws OverflowException.
+call Checked_double_sbyte(-65536.5)
+# @scenario conversions.checked_double_sbyte.neg32768p75 | Checked double to sbyte for -32768.75 throws OverflowException.
+call Checked_double_sbyte(-32768.75)
+# @scenario conversions.checked_double_sbyte.neg129p5 | Checked double to sbyte for -129.5 throws OverflowException.
+call Checked_double_sbyte(-129.5)
+# @scenario conversions.checked_double_sbyte.neg128p5 | Checked double to sbyte for -128.5 produces -128.
+call Checked_double_sbyte(-128.5)
+# @scenario conversions.checked_double_sbyte.neg1p1 | Checked double to sbyte for -1.1 produces -1.
+call Checked_double_sbyte(-1.1)
+# @scenario conversions.checked_double_sbyte.neg0p9 | Checked double to sbyte for -0.9 produces 0.
+call Checked_double_sbyte(-0.9)
+# @scenario conversions.checked_double_sbyte.0 | Checked double to sbyte for 0 produces 0.
+call Checked_double_sbyte(0)
+# @scenario conversions.checked_double_sbyte.0p9 | Checked double to sbyte for 0.9 produces 0.
+call Checked_double_sbyte(0.9)
+# @scenario conversions.checked_double_sbyte.1p1 | Checked double to sbyte for 1.1 produces 1.
+call Checked_double_sbyte(1.1)
+# @scenario conversions.checked_double_sbyte.127p75 | Checked double to sbyte for 127.75 produces 127.
+call Checked_double_sbyte(127.75)
+# @scenario conversions.checked_double_sbyte.128 | Checked double to sbyte for 128 throws OverflowException.
+call Checked_double_sbyte(128)
+# @scenario conversions.checked_double_sbyte.255p9 | Checked double to sbyte for 255.9 throws OverflowException.
+call Checked_double_sbyte(255.9)
+# @scenario conversions.checked_double_sbyte.256 | Checked double to sbyte for 256 throws OverflowException.
+call Checked_double_sbyte(256)
+# @scenario conversions.checked_double_sbyte.32767p5 | Checked double to sbyte for 32767.5 throws OverflowException.
+call Checked_double_sbyte(32767.5)
+# @scenario conversions.checked_double_sbyte.32768 | Checked double to sbyte for 32768 throws OverflowException.
+call Checked_double_sbyte(32768)
+# @scenario conversions.checked_double_sbyte.65535p75 | Checked double to sbyte for 65535.75 throws OverflowException.
+call Checked_double_sbyte(65535.75)
+# @scenario conversions.checked_double_sbyte.65536 | Checked double to sbyte for 65536 throws OverflowException.
+call Checked_double_sbyte(65536)
+# @scenario conversions.checked_double_sbyte.2147483648 | Checked double to sbyte for 2147483648 throws OverflowException.
+call Checked_double_sbyte(2147483648)
+# @scenario conversions.checked_double_sbyte.4294967296 | Checked double to sbyte for 4294967296 throws OverflowException.
+call Checked_double_sbyte(4294967296)
+# @scenario conversions.checked_double_byte.NaN | Checked double to byte for NaN throws OverflowException.
+call Checked_double_byte(NaN)
+# @scenario conversions.checked_double_byte.negInfinity | Checked double to byte for -Infinity throws OverflowException.
+call Checked_double_byte(-Infinity)
+# @scenario conversions.checked_double_byte.Infinity | Checked double to byte for Infinity throws OverflowException.
+call Checked_double_byte(Infinity)
+# @scenario conversions.checked_double_byte.neg65536p5 | Checked double to byte for -65536.5 throws OverflowException.
+call Checked_double_byte(-65536.5)
+# @scenario conversions.checked_double_byte.neg32768p75 | Checked double to byte for -32768.75 throws OverflowException.
+call Checked_double_byte(-32768.75)
+# @scenario conversions.checked_double_byte.neg129p5 | Checked double to byte for -129.5 throws OverflowException.
+call Checked_double_byte(-129.5)
+# @scenario conversions.checked_double_byte.neg128p5 | Checked double to byte for -128.5 throws OverflowException.
+call Checked_double_byte(-128.5)
+# @scenario conversions.checked_double_byte.neg1p1 | Checked double to byte for -1.1 throws OverflowException.
+call Checked_double_byte(-1.1)
+# @scenario conversions.checked_double_byte.neg0p9 | Checked double to byte for -0.9 produces 0.
+call Checked_double_byte(-0.9)
+# @scenario conversions.checked_double_byte.0 | Checked double to byte for 0 produces 0.
+call Checked_double_byte(0)
+# @scenario conversions.checked_double_byte.0p9 | Checked double to byte for 0.9 produces 0.
+call Checked_double_byte(0.9)
+# @scenario conversions.checked_double_byte.1p1 | Checked double to byte for 1.1 produces 1.
+call Checked_double_byte(1.1)
+# @scenario conversions.checked_double_byte.127p75 | Checked double to byte for 127.75 produces 127.
+call Checked_double_byte(127.75)
+# @scenario conversions.checked_double_byte.128 | Checked double to byte for 128 produces 128.
+call Checked_double_byte(128)
+# @scenario conversions.checked_double_byte.255p9 | Checked double to byte for 255.9 produces 255.
+call Checked_double_byte(255.9)
+# @scenario conversions.checked_double_byte.256 | Checked double to byte for 256 throws OverflowException.
+call Checked_double_byte(256)
+# @scenario conversions.checked_double_byte.32767p5 | Checked double to byte for 32767.5 throws OverflowException.
+call Checked_double_byte(32767.5)
+# @scenario conversions.checked_double_byte.32768 | Checked double to byte for 32768 throws OverflowException.
+call Checked_double_byte(32768)
+# @scenario conversions.checked_double_byte.65535p75 | Checked double to byte for 65535.75 throws OverflowException.
+call Checked_double_byte(65535.75)
+# @scenario conversions.checked_double_byte.65536 | Checked double to byte for 65536 throws OverflowException.
+call Checked_double_byte(65536)
+# @scenario conversions.checked_double_byte.2147483648 | Checked double to byte for 2147483648 throws OverflowException.
+call Checked_double_byte(2147483648)
+# @scenario conversions.checked_double_byte.4294967296 | Checked double to byte for 4294967296 throws OverflowException.
+call Checked_double_byte(4294967296)
+# @scenario conversions.checked_double_short.NaN | Checked double to short for NaN throws OverflowException.
+call Checked_double_short(NaN)
+# @scenario conversions.checked_double_short.negInfinity | Checked double to short for -Infinity throws OverflowException.
+call Checked_double_short(-Infinity)
+# @scenario conversions.checked_double_short.Infinity | Checked double to short for Infinity throws OverflowException.
+call Checked_double_short(Infinity)
+# @scenario conversions.checked_double_short.neg65536p5 | Checked double to short for -65536.5 throws OverflowException.
+call Checked_double_short(-65536.5)
+# @scenario conversions.checked_double_short.neg32768p75 | Checked double to short for -32768.75 produces -32768.
+call Checked_double_short(-32768.75)
+# @scenario conversions.checked_double_short.neg129p5 | Checked double to short for -129.5 produces -129.
+call Checked_double_short(-129.5)
+# @scenario conversions.checked_double_short.neg128p5 | Checked double to short for -128.5 produces -128.
+call Checked_double_short(-128.5)
+# @scenario conversions.checked_double_short.neg1p1 | Checked double to short for -1.1 produces -1.
+call Checked_double_short(-1.1)
+# @scenario conversions.checked_double_short.neg0p9 | Checked double to short for -0.9 produces 0.
+call Checked_double_short(-0.9)
+# @scenario conversions.checked_double_short.0 | Checked double to short for 0 produces 0.
+call Checked_double_short(0)
+# @scenario conversions.checked_double_short.0p9 | Checked double to short for 0.9 produces 0.
+call Checked_double_short(0.9)
+# @scenario conversions.checked_double_short.1p1 | Checked double to short for 1.1 produces 1.
+call Checked_double_short(1.1)
+# @scenario conversions.checked_double_short.127p75 | Checked double to short for 127.75 produces 127.
+call Checked_double_short(127.75)
+# @scenario conversions.checked_double_short.128 | Checked double to short for 128 produces 128.
+call Checked_double_short(128)
+# @scenario conversions.checked_double_short.255p9 | Checked double to short for 255.9 produces 255.
+call Checked_double_short(255.9)
+# @scenario conversions.checked_double_short.256 | Checked double to short for 256 produces 256.
+call Checked_double_short(256)
+# @scenario conversions.checked_double_short.32767p5 | Checked double to short for 32767.5 produces 32767.
+call Checked_double_short(32767.5)
+# @scenario conversions.checked_double_short.32768 | Checked double to short for 32768 throws OverflowException.
+call Checked_double_short(32768)
+# @scenario conversions.checked_double_short.65535p75 | Checked double to short for 65535.75 throws OverflowException.
+call Checked_double_short(65535.75)
+# @scenario conversions.checked_double_short.65536 | Checked double to short for 65536 throws OverflowException.
+call Checked_double_short(65536)
+# @scenario conversions.checked_double_short.2147483648 | Checked double to short for 2147483648 throws OverflowException.
+call Checked_double_short(2147483648)
+# @scenario conversions.checked_double_short.4294967296 | Checked double to short for 4294967296 throws OverflowException.
+call Checked_double_short(4294967296)
+# @scenario conversions.checked_double_ushort.NaN | Checked double to ushort for NaN throws OverflowException.
+call Checked_double_ushort(NaN)
+# @scenario conversions.checked_double_ushort.negInfinity | Checked double to ushort for -Infinity throws OverflowException.
+call Checked_double_ushort(-Infinity)
+# @scenario conversions.checked_double_ushort.Infinity | Checked double to ushort for Infinity throws OverflowException.
+call Checked_double_ushort(Infinity)
+# @scenario conversions.checked_double_ushort.neg65536p5 | Checked double to ushort for -65536.5 throws OverflowException.
+call Checked_double_ushort(-65536.5)
+# @scenario conversions.checked_double_ushort.neg32768p75 | Checked double to ushort for -32768.75 throws OverflowException.
+call Checked_double_ushort(-32768.75)
+# @scenario conversions.checked_double_ushort.neg129p5 | Checked double to ushort for -129.5 throws OverflowException.
+call Checked_double_ushort(-129.5)
+# @scenario conversions.checked_double_ushort.neg128p5 | Checked double to ushort for -128.5 throws OverflowException.
+call Checked_double_ushort(-128.5)
+# @scenario conversions.checked_double_ushort.neg1p1 | Checked double to ushort for -1.1 throws OverflowException.
+call Checked_double_ushort(-1.1)
+# @scenario conversions.checked_double_ushort.neg0p9 | Checked double to ushort for -0.9 produces 0.
+call Checked_double_ushort(-0.9)
+# @scenario conversions.checked_double_ushort.0 | Checked double to ushort for 0 produces 0.
+call Checked_double_ushort(0)
+# @scenario conversions.checked_double_ushort.0p9 | Checked double to ushort for 0.9 produces 0.
+call Checked_double_ushort(0.9)
+# @scenario conversions.checked_double_ushort.1p1 | Checked double to ushort for 1.1 produces 1.
+call Checked_double_ushort(1.1)
+# @scenario conversions.checked_double_ushort.127p75 | Checked double to ushort for 127.75 produces 127.
+call Checked_double_ushort(127.75)
+# @scenario conversions.checked_double_ushort.128 | Checked double to ushort for 128 produces 128.
+call Checked_double_ushort(128)
+# @scenario conversions.checked_double_ushort.255p9 | Checked double to ushort for 255.9 produces 255.
+call Checked_double_ushort(255.9)
+# @scenario conversions.checked_double_ushort.256 | Checked double to ushort for 256 produces 256.
+call Checked_double_ushort(256)
+# @scenario conversions.checked_double_ushort.32767p5 | Checked double to ushort for 32767.5 produces 32767.
+call Checked_double_ushort(32767.5)
+# @scenario conversions.checked_double_ushort.32768 | Checked double to ushort for 32768 produces 32768.
+call Checked_double_ushort(32768)
+# @scenario conversions.checked_double_ushort.65535p75 | Checked double to ushort for 65535.75 produces 65535.
+call Checked_double_ushort(65535.75)
+# @scenario conversions.checked_double_ushort.65536 | Checked double to ushort for 65536 throws OverflowException.
+call Checked_double_ushort(65536)
+# @scenario conversions.checked_double_ushort.2147483648 | Checked double to ushort for 2147483648 throws OverflowException.
+call Checked_double_ushort(2147483648)
+# @scenario conversions.checked_double_ushort.4294967296 | Checked double to ushort for 4294967296 throws OverflowException.
+call Checked_double_ushort(4294967296)
+# @scenario conversions.checked_double_int.NaN | Checked double to int for NaN throws OverflowException.
+call Checked_double_int(NaN)
+# @scenario conversions.checked_double_int.negInfinity | Checked double to int for -Infinity throws OverflowException.
+call Checked_double_int(-Infinity)
+# @scenario conversions.checked_double_int.Infinity | Checked double to int for Infinity throws OverflowException.
+call Checked_double_int(Infinity)
+# @scenario conversions.checked_double_int.neg65536p5 | Checked double to int for -65536.5 produces -65536.
+call Checked_double_int(-65536.5)
+# @scenario conversions.checked_double_int.neg32768p75 | Checked double to int for -32768.75 produces -32768.
+call Checked_double_int(-32768.75)
+# @scenario conversions.checked_double_int.neg129p5 | Checked double to int for -129.5 produces -129.
+call Checked_double_int(-129.5)
+# @scenario conversions.checked_double_int.neg128p5 | Checked double to int for -128.5 produces -128.
+call Checked_double_int(-128.5)
+# @scenario conversions.checked_double_int.neg1p1 | Checked double to int for -1.1 produces -1.
+call Checked_double_int(-1.1)
+# @scenario conversions.checked_double_int.neg0p9 | Checked double to int for -0.9 produces 0.
+call Checked_double_int(-0.9)
+# @scenario conversions.checked_double_int.0 | Checked double to int for 0 produces 0.
+call Checked_double_int(0)
+# @scenario conversions.checked_double_int.0p9 | Checked double to int for 0.9 produces 0.
+call Checked_double_int(0.9)
+# @scenario conversions.checked_double_int.1p1 | Checked double to int for 1.1 produces 1.
+call Checked_double_int(1.1)
+# @scenario conversions.checked_double_int.127p75 | Checked double to int for 127.75 produces 127.
+call Checked_double_int(127.75)
+# @scenario conversions.checked_double_int.128 | Checked double to int for 128 produces 128.
+call Checked_double_int(128)
+# @scenario conversions.checked_double_int.255p9 | Checked double to int for 255.9 produces 255.
+call Checked_double_int(255.9)
+# @scenario conversions.checked_double_int.256 | Checked double to int for 256 produces 256.
+call Checked_double_int(256)
+# @scenario conversions.checked_double_int.32767p5 | Checked double to int for 32767.5 produces 32767.
+call Checked_double_int(32767.5)
+# @scenario conversions.checked_double_int.32768 | Checked double to int for 32768 produces 32768.
+call Checked_double_int(32768)
+# @scenario conversions.checked_double_int.65535p75 | Checked double to int for 65535.75 produces 65535.
+call Checked_double_int(65535.75)
+# @scenario conversions.checked_double_int.65536 | Checked double to int for 65536 produces 65536.
+call Checked_double_int(65536)
+# @scenario conversions.checked_double_int.2147483648 | Checked double to int for 2147483648 throws OverflowException.
+call Checked_double_int(2147483648)
+# @scenario conversions.checked_double_int.4294967296 | Checked double to int for 4294967296 throws OverflowException.
+call Checked_double_int(4294967296)
+# @scenario conversions.checked_double_uint.NaN | Checked double to uint for NaN throws OverflowException.
+call Checked_double_uint(NaN)
+# @scenario conversions.checked_double_uint.negInfinity | Checked double to uint for -Infinity throws OverflowException.
+call Checked_double_uint(-Infinity)
+# @scenario conversions.checked_double_uint.Infinity | Checked double to uint for Infinity throws OverflowException.
+call Checked_double_uint(Infinity)
+# @scenario conversions.checked_double_uint.neg65536p5 | Checked double to uint for -65536.5 throws OverflowException.
+call Checked_double_uint(-65536.5)
+# @scenario conversions.checked_double_uint.neg32768p75 | Checked double to uint for -32768.75 throws OverflowException.
+call Checked_double_uint(-32768.75)
+# @scenario conversions.checked_double_uint.neg129p5 | Checked double to uint for -129.5 throws OverflowException.
+call Checked_double_uint(-129.5)
+# @scenario conversions.checked_double_uint.neg128p5 | Checked double to uint for -128.5 throws OverflowException.
+call Checked_double_uint(-128.5)
+# @scenario conversions.checked_double_uint.neg1p1 | Checked double to uint for -1.1 throws OverflowException.
+call Checked_double_uint(-1.1)
+# @scenario conversions.checked_double_uint.neg0p9 | Checked double to uint for -0.9 produces 0.
+call Checked_double_uint(-0.9)
+# @scenario conversions.checked_double_uint.0 | Checked double to uint for 0 produces 0.
+call Checked_double_uint(0)
+# @scenario conversions.checked_double_uint.0p9 | Checked double to uint for 0.9 produces 0.
+call Checked_double_uint(0.9)
+# @scenario conversions.checked_double_uint.1p1 | Checked double to uint for 1.1 produces 1.
+call Checked_double_uint(1.1)
+# @scenario conversions.checked_double_uint.127p75 | Checked double to uint for 127.75 produces 127.
+call Checked_double_uint(127.75)
+# @scenario conversions.checked_double_uint.128 | Checked double to uint for 128 produces 128.
+call Checked_double_uint(128)
+# @scenario conversions.checked_double_uint.255p9 | Checked double to uint for 255.9 produces 255.
+call Checked_double_uint(255.9)
+# @scenario conversions.checked_double_uint.256 | Checked double to uint for 256 produces 256.
+call Checked_double_uint(256)
+# @scenario conversions.checked_double_uint.32767p5 | Checked double to uint for 32767.5 produces 32767.
+call Checked_double_uint(32767.5)
+# @scenario conversions.checked_double_uint.32768 | Checked double to uint for 32768 produces 32768.
+call Checked_double_uint(32768)
+# @scenario conversions.checked_double_uint.65535p75 | Checked double to uint for 65535.75 produces 65535.
+call Checked_double_uint(65535.75)
+# @scenario conversions.checked_double_uint.65536 | Checked double to uint for 65536 produces 65536.
+call Checked_double_uint(65536)
+# @scenario conversions.checked_double_uint.2147483648 | Checked double to uint for 2147483648 produces 2147483648.
+call Checked_double_uint(2147483648)
+# @scenario conversions.checked_double_uint.4294967296 | Checked double to uint for 4294967296 throws OverflowException.
+call Checked_double_uint(4294967296)
+# @scenario conversions.checked_double_nint.NaN | Checked double to nint for NaN throws OverflowException.
+call Checked_double_nint(NaN)
+# @scenario conversions.checked_double_nint.negInfinity | Checked double to nint for -Infinity throws OverflowException.
+call Checked_double_nint(-Infinity)
+# @scenario conversions.checked_double_nint.Infinity | Checked double to nint for Infinity throws OverflowException.
+call Checked_double_nint(Infinity)
+# @scenario conversions.checked_double_nint.neg65536p5 | Checked double to nint for -65536.5 produces -65536.
+call Checked_double_nint(-65536.5)
+# @scenario conversions.checked_double_nint.neg32768p75 | Checked double to nint for -32768.75 produces -32768.
+call Checked_double_nint(-32768.75)
+# @scenario conversions.checked_double_nint.neg129p5 | Checked double to nint for -129.5 produces -129.
+call Checked_double_nint(-129.5)
+# @scenario conversions.checked_double_nint.neg128p5 | Checked double to nint for -128.5 produces -128.
+call Checked_double_nint(-128.5)
+# @scenario conversions.checked_double_nint.neg1p1 | Checked double to nint for -1.1 produces -1.
+call Checked_double_nint(-1.1)
+# @scenario conversions.checked_double_nint.neg0p9 | Checked double to nint for -0.9 produces 0.
+call Checked_double_nint(-0.9)
+# @scenario conversions.checked_double_nint.0 | Checked double to nint for 0 produces 0.
+call Checked_double_nint(0)
+# @scenario conversions.checked_double_nint.0p9 | Checked double to nint for 0.9 produces 0.
+call Checked_double_nint(0.9)
+# @scenario conversions.checked_double_nint.1p1 | Checked double to nint for 1.1 produces 1.
+call Checked_double_nint(1.1)
+# @scenario conversions.checked_double_nint.127p75 | Checked double to nint for 127.75 produces 127.
+call Checked_double_nint(127.75)
+# @scenario conversions.checked_double_nint.128 | Checked double to nint for 128 produces 128.
+call Checked_double_nint(128)
+# @scenario conversions.checked_double_nint.255p9 | Checked double to nint for 255.9 produces 255.
+call Checked_double_nint(255.9)
+# @scenario conversions.checked_double_nint.256 | Checked double to nint for 256 produces 256.
+call Checked_double_nint(256)
+# @scenario conversions.checked_double_nint.32767p5 | Checked double to nint for 32767.5 produces 32767.
+call Checked_double_nint(32767.5)
+# @scenario conversions.checked_double_nint.32768 | Checked double to nint for 32768 produces 32768.
+call Checked_double_nint(32768)
+# @scenario conversions.checked_double_nint.65535p75 | Checked double to nint for 65535.75 produces 65535.
+call Checked_double_nint(65535.75)
+# @scenario conversions.checked_double_nint.65536 | Checked double to nint for 65536 produces 65536.
+call Checked_double_nint(65536)
+# @scenario conversions.checked_double_nint.2147483648 | Checked double to nint for 2147483648 produces 2147483648.
+call Checked_double_nint(2147483648)
+# @scenario conversions.checked_double_nint.4294967296 | Checked double to nint for 4294967296 produces 4294967296.
+call Checked_double_nint(4294967296)
+# @scenario conversions.checked_double_nuint.NaN | Checked double to nuint for NaN throws OverflowException.
+call Checked_double_nuint(NaN)
+# @scenario conversions.checked_double_nuint.negInfinity | Checked double to nuint for -Infinity throws OverflowException.
+call Checked_double_nuint(-Infinity)
+# @scenario conversions.checked_double_nuint.Infinity | Checked double to nuint for Infinity throws OverflowException.
+call Checked_double_nuint(Infinity)
+# @scenario conversions.checked_double_nuint.neg65536p5 | Checked double to nuint for -65536.5 throws OverflowException.
+call Checked_double_nuint(-65536.5)
+# @scenario conversions.checked_double_nuint.neg32768p75 | Checked double to nuint for -32768.75 throws OverflowException.
+call Checked_double_nuint(-32768.75)
+# @scenario conversions.checked_double_nuint.neg129p5 | Checked double to nuint for -129.5 throws OverflowException.
+call Checked_double_nuint(-129.5)
+# @scenario conversions.checked_double_nuint.neg128p5 | Checked double to nuint for -128.5 throws OverflowException.
+call Checked_double_nuint(-128.5)
+# @scenario conversions.checked_double_nuint.neg1p1 | Checked double to nuint for -1.1 throws OverflowException.
+call Checked_double_nuint(-1.1)
+# @scenario conversions.checked_double_nuint.neg0p9 | Checked double to nuint for -0.9 produces 0.
+call Checked_double_nuint(-0.9)
+# @scenario conversions.checked_double_nuint.0 | Checked double to nuint for 0 produces 0.
+call Checked_double_nuint(0)
+# @scenario conversions.checked_double_nuint.0p9 | Checked double to nuint for 0.9 produces 0.
+call Checked_double_nuint(0.9)
+# @scenario conversions.checked_double_nuint.1p1 | Checked double to nuint for 1.1 produces 1.
+call Checked_double_nuint(1.1)
+# @scenario conversions.checked_double_nuint.127p75 | Checked double to nuint for 127.75 produces 127.
+call Checked_double_nuint(127.75)
+# @scenario conversions.checked_double_nuint.128 | Checked double to nuint for 128 produces 128.
+call Checked_double_nuint(128)
+# @scenario conversions.checked_double_nuint.255p9 | Checked double to nuint for 255.9 produces 255.
+call Checked_double_nuint(255.9)
+# @scenario conversions.checked_double_nuint.256 | Checked double to nuint for 256 produces 256.
+call Checked_double_nuint(256)
+# @scenario conversions.checked_double_nuint.32767p5 | Checked double to nuint for 32767.5 produces 32767.
+call Checked_double_nuint(32767.5)
+# @scenario conversions.checked_double_nuint.32768 | Checked double to nuint for 32768 produces 32768.
+call Checked_double_nuint(32768)
+# @scenario conversions.checked_double_nuint.65535p75 | Checked double to nuint for 65535.75 produces 65535.
+call Checked_double_nuint(65535.75)
+# @scenario conversions.checked_double_nuint.65536 | Checked double to nuint for 65536 produces 65536.
+call Checked_double_nuint(65536)
+# @scenario conversions.checked_double_nuint.2147483648 | Checked double to nuint for 2147483648 produces 2147483648.
+call Checked_double_nuint(2147483648)
+# @scenario conversions.checked_double_nuint.4294967296 | Checked double to nuint for 4294967296 produces 4294967296.
+call Checked_double_nuint(4294967296)

@@ -8,7 +8,7 @@ namespace SharpJs.Bindings.Core;
 /// </summary>
 internal static class StringModule
 {
-    [ESInline("((s) => { const sp = s && s.$isRef ? s.get() : s; if (!sp || sp.$len === 0) return \"\"; let out = \"\"; for (let i = 0; i < sp.$len; i++) { const v = sp.$arr[sp.$start + i]; if (v !== null && v !== undefined) out += v; } return out; })(__arg1)")]
+    [ESImport("runtime.mjs", "__sjs_concatSpan")]
     private static extern string ConcatSpanCore(object? span);
 
     /// <summary>string System.String::Concat(string, string)</summary>

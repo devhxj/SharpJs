@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using SharpJs.Compiler.Bindings;
 
 namespace SharpJs.Analyzer;
 
@@ -14,7 +15,7 @@ namespace SharpJs.Analyzer;
 public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [DiagnosticDescriptors.EmptyContractArgument];
+        [DiagnosticDescriptors.EmptyContractArgument, DiagnosticDescriptors.InvalidInlineTemplate];
 
     public override void Initialize(AnalysisContext context)
     {
@@ -105,6 +106,14 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
                 argument.GetLocation(),
                 attributeLabel,
                 parameterName));
+            return;
         }
+
+        if (attributeLabel != "ESInline" || list.Parent?.Parent?.Parent is not { } declaration ||
+            context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IMethodSymbol method)
+            return;
+        var count = method.Parameters.Length + (method.IsStatic || method.MethodKind == MethodKind.Constructor ? 0 : 1);
+        if (!InlineTemplate.TryParse(value!, count, out _, out var error))
+            context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidInlineTemplate, argument.GetLocation(), error));
     }
 }

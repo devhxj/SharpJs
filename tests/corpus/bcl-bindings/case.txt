@@ -1,98 +1,196 @@
 assembly: BclBindings.dll
 module: Strings
+# @scenario bcl-bindings.strings.concat3.a-null-c | Strings.Concat3 with arguments "a", null, "c" matches CoreCLR.
 call Concat3("a", null, "c")
+# @scenario bcl-bindings.strings.concat4.a-b-null-d | Strings.Concat4 with arguments "a", "b", null, "d" matches CoreCLR.
 call Concat4("a", "b", null, "d")
+# @scenario bcl-bindings.strings.concat5.a-null-c-d-e | Strings.Concat5 with arguments "a", null, "c", "d", "e" matches CoreCLR.
 call Concat5("a", null, "c", "d", "e")
+# @scenario bcl-bindings.strings.length.hello | Strings.Length with arguments "hello" matches CoreCLR.
 call Length("hello")
+# @scenario bcl-bindings.strings.contains.disguiser-guis | Strings.Contains with arguments "disguiser", "guis" matches CoreCLR.
 call Contains("disguiser", "guis")
+# @scenario bcl-bindings.strings.contains.disguiser-xyz | Strings.Contains with arguments "disguiser", "xyz" matches CoreCLR.
 call Contains("disguiser", "xyz")
+# @scenario bcl-bindings.strings.startswith.disguiser-dis | Strings.StartsWith with arguments "disguiser", "dis" matches CoreCLR.
 call StartsWith("disguiser", "dis")
+# @scenario bcl-bindings.strings.endswith.disguiser-ser | Strings.EndsWith with arguments "disguiser", "ser" matches CoreCLR.
 call EndsWith("disguiser", "ser")
+# @scenario bcl-bindings.strings.indexof.disguiser-guis | Strings.IndexOf with arguments "disguiser", "guis" matches CoreCLR.
 call IndexOf("disguiser", "guis")
+# @scenario bcl-bindings.strings.indexof.disguiser-zzz | Strings.IndexOf with arguments "disguiser", "zzz" matches CoreCLR.
 call IndexOf("disguiser", "zzz")
+# @scenario bcl-bindings.strings.indexof.disguiser-empty | Strings.IndexOf with arguments "disguiser", "" matches CoreCLR.
 call IndexOf("disguiser", "")
+# @scenario bcl-bindings.strings.lastindexof.ababa-ba | Strings.LastIndexOf with arguments "ababa", "ba" matches CoreCLR.
 call LastIndexOf("ababa", "ba")
+# @scenario bcl-bindings.strings.lastindexof.ababa-zz | Strings.LastIndexOf with arguments "ababa", "zz" matches CoreCLR.
 call LastIndexOf("ababa", "zz")
+# @scenario bcl-bindings.strings.lastindexof.abc-empty | Strings.LastIndexOf with arguments "abc", "" matches CoreCLR.
 call LastIndexOf("abc", "")
+# @scenario bcl-bindings.strings.substring1.disguiser-5 | Strings.Substring1 with arguments "disguiser", 5 matches CoreCLR.
 call Substring1("disguiser", 5)
+# @scenario bcl-bindings.strings.substring1.abc-3 | Strings.Substring1 with arguments "abc", 3 matches CoreCLR.
 call Substring1("abc", 3)
+# @scenario bcl-bindings.strings.substring1.abc-4 | Strings.Substring1 with arguments "abc", 4 matches CoreCLR.
 call Substring1("abc", 4)
+# @scenario bcl-bindings.strings.substring.disguiser-3-4 | Strings.Substring with arguments "disguiser", 3, 4 matches CoreCLR.
 call Substring("disguiser", 3, 4)
+# @scenario bcl-bindings.strings.substring.abc-2-5 | Strings.Substring with arguments "abc", 2, 5 matches CoreCLR.
 call Substring("abc", 2, 5)
+# @scenario bcl-bindings.strings.join.value-a-null-c | Strings.Join with arguments ",", "a", null, "c" matches CoreCLR.
 call Join(",", "a", null, "c")
+# @scenario bcl-bindings.strings.join.null-x-y-z | Strings.Join with arguments null, "x", "y", "z" matches CoreCLR.
 call Join(null, "x", "y", "z")
+# @scenario bcl-bindings.strings.upperlower.abc | Strings.UpperLower with arguments "AbC" matches CoreCLR.
 call UpperLower("AbC")
+# @scenario bcl-bindings.strings.trim.hi-t | Strings.Trim with arguments "  hi\t " matches CoreCLR.
 call Trim("  hi\t ")
+# @scenario bcl-bindings.strings.replace.a-b-a-a-x | Strings.Replace with arguments "a-b-a", "a", "X" matches CoreCLR.
 call Replace("a-b-a", "a", "X")
+# @scenario bcl-bindings.strings.replace.a-b-a-value-null | Strings.Replace with arguments "a-b-a", "-", null matches CoreCLR.
 call Replace("a-b-a", "-", null)
+# @scenario bcl-bindings.strings.nullchecks.null | Strings.NullChecks with arguments null matches CoreCLR.
 call NullChecks(null)
+# @scenario bcl-bindings.strings.nullchecks.empty | Strings.NullChecks with arguments "" matches CoreCLR.
 call NullChecks("")
+# @scenario bcl-bindings.strings.nullchecks.value | Strings.NullChecks with arguments "   " matches CoreCLR.
 call NullChecks("   ")
+# @scenario bcl-bindings.strings.nullchecks.x | Strings.NullChecks with arguments "x" matches CoreCLR.
 call NullChecks("x")
+# @scenario bcl-bindings.strings.compareeq.a-a | Strings.CompareEq with arguments "a", "a" matches CoreCLR.
 call CompareEq("a", "a")
+# @scenario bcl-bindings.strings.compareeq.a-b | Strings.CompareEq with arguments "a", "b" matches CoreCLR.
 call CompareEq("a", "b")
+# @scenario bcl-bindings.strings.compareeq.null-null | Strings.CompareEq with arguments null, null matches CoreCLR.
 call CompareEq(null, null)
 module: MathOps
+# @scenario bcl-bindings.mathops.absi32.n42 | MathOps.AbsI32 with arguments -42 matches CoreCLR.
 call AbsI32(-42)
+# @scenario bcl-bindings.mathops.absi32.17 | MathOps.AbsI32 with arguments 17 matches CoreCLR.
 call AbsI32(17)
+# @scenario bcl-bindings.mathops.absi32.n2147483648 | MathOps.AbsI32 with arguments -2147483648 matches CoreCLR.
 call AbsI32(-2147483648)
+# @scenario bcl-bindings.mathops.minmax.3-9 | MathOps.MinMax with arguments 3, 9 matches CoreCLR.
 call MinMax(3, 9)
+# @scenario bcl-bindings.mathops.clamp.n5-0-10 | MathOps.Clamp with arguments -5, 0, 10 matches CoreCLR.
 call Clamp(-5, 0, 10)
+# @scenario bcl-bindings.mathops.clamp.7-0-10 | MathOps.Clamp with arguments 7, 0, 10 matches CoreCLR.
 call Clamp(7, 0, 10)
+# @scenario bcl-bindings.mathops.clamp.42-0-10 | MathOps.Clamp with arguments 42, 0, 10 matches CoreCLR.
 call Clamp(42, 0, 10)
+# @scenario bcl-bindings.mathops.clamp.5-10-0 | MathOps.Clamp with arguments 5, 10, 0 matches CoreCLR.
 call Clamp(5, 10, 0)
+# @scenario bcl-bindings.mathops.sign.n9 | MathOps.Sign with arguments -9 matches CoreCLR.
 call Sign(-9)
+# @scenario bcl-bindings.mathops.sign.0 | MathOps.Sign with arguments 0 matches CoreCLR.
 call Sign(0)
+# @scenario bcl-bindings.mathops.sign.9 | MathOps.Sign with arguments 9 matches CoreCLR.
 call Sign(9)
+# @scenario bcl-bindings.mathops.longops.n42-10 | MathOps.LongOps with arguments -42, 10 matches CoreCLR.
 call LongOps(-42, 10)
+# @scenario bcl-bindings.mathops.longabsmin | MathOps.LongAbsMin() matches CoreCLR for the recorded call.
 call LongAbsMin
+# @scenario bcl-bindings.mathops.doubleops.n2.25 | MathOps.DoubleOps with arguments -2.25 matches CoreCLR.
 call DoubleOps(-2.25)
 module: Collections
+# @scenario bcl-bindings.collections.listops | Collections.ListOps() matches CoreCLR for the recorded call.
 call ListOps
+# @scenario bcl-bindings.collections.listoutofrange.5 | Collections.ListOutOfRange with arguments 5 matches CoreCLR.
 call ListOutOfRange(5)
+# @scenario bcl-bindings.collections.dictops | Collections.DictOps() matches CoreCLR for the recorded call.
 call DictOps
+# @scenario bcl-bindings.collections.dictmissing.nope | Collections.DictMissing with arguments "nope" matches CoreCLR.
 call DictMissing("nope")
+# @scenario bcl-bindings.collections.dicttryget.hit | Collections.DictTryGet with arguments "hit" matches CoreCLR.
 call DictTryGet("hit")
+# @scenario bcl-bindings.collections.dicttryget.miss | Collections.DictTryGet with arguments "miss" matches CoreCLR.
 call DictTryGet("miss")
+# @scenario bcl-bindings.collections.dictordinal.abc | Collections.DictOrdinal with arguments "Abc" matches CoreCLR.
 call DictOrdinal("Abc")
+# @scenario bcl-bindings.collections.dictordinal.abc-2 | Collections.DictOrdinal with arguments "abc" matches CoreCLR.
 call DictOrdinal("abc")
+# @scenario bcl-bindings.collections.dictignorecase.abc | Collections.DictIgnoreCase with arguments "Abc" matches CoreCLR.
 call DictIgnoreCase("Abc")
+# @scenario bcl-bindings.collections.dictignorecase.abc-2 | Collections.DictIgnoreCase with arguments "abc" matches CoreCLR.
 call DictIgnoreCase("abc")
+# @scenario bcl-bindings.collections.dictignorecase.missing | Collections.DictIgnoreCase with arguments "MISSING" matches CoreCLR.
 call DictIgnoreCase("MISSING")
+# @scenario bcl-bindings.collections.linqpipeline.3 | Collections.LinqPipeline with arguments 3 matches CoreCLR.
 call LinqPipeline(3)
+# @scenario bcl-bindings.linq.deferred-first | No predicate runs at construction. First stops on the second item and a new enumeration restarts the cursor.
+call LinqDeferredFirst
+# @scenario bcl-bindings.linq.checked-sum | Adding one to Int32.MaxValue through Enumerable.Sum throws OverflowException.
+call LinqCheckedSum
+# @scenario bcl-bindings.linq.predicate-throws | Count propagates the exception raised by a deferred predicate on the second item.
+call LinqPredicateThrows
+# @scenario bcl-bindings.collections.linqfirstempty.false | Collections.LinqFirstEmpty with arguments false matches CoreCLR.
 call LinqFirstEmpty(false)
+# @scenario bcl-bindings.collections.linqfirstempty.true | Collections.LinqFirstEmpty with arguments true matches CoreCLR.
 call LinqFirstEmpty(true)
+# @scenario bcl-bindings.collections.linqtolist | Collections.LinqToList() matches CoreCLR for the recorded call.
 call LinqToList
+# @scenario bcl-bindings.collections.hashsetops | Collections.HashSetOps() matches CoreCLR for the recorded call.
 call HashSetOps
+# @scenario bcl-bindings.collections.hashsetignorecase.hello | Collections.HashSetIgnoreCase with arguments "hello" matches CoreCLR.
 call HashSetIgnoreCase("hello")
+# @scenario bcl-bindings.collections.hashsetignorecase.hello-2 | Collections.HashSetIgnoreCase with arguments "HELLO" matches CoreCLR.
 call HashSetIgnoreCase("HELLO")
+# @scenario bcl-bindings.collections.hashsetignorecase.other | Collections.HashSetIgnoreCase with arguments "other" matches CoreCLR.
 call HashSetIgnoreCase("other")
+# @scenario bcl-bindings.collections.stringbuilderops | Collections.StringBuilderOps() matches CoreCLR for the recorded call.
 call StringBuilderOps
+# @scenario bcl-bindings.collections.stringbuildernullandchar | Collections.StringBuilderNullAndChar() matches CoreCLR for the recorded call.
 call StringBuilderNullAndChar
+# @scenario bcl-bindings.collections.listextras | Collections.ListExtras() matches CoreCLR for the recorded call.
 call ListExtras
+# @scenario bcl-bindings.collections.dictextras | Collections.DictExtras() matches CoreCLR for the recorded call.
 call DictExtras
+# @scenario bcl-bindings.collections.stackops | Collections.StackOps() matches CoreCLR for the recorded call.
 call StackOps
+# @scenario bcl-bindings.collections.stackemptythrows | Collections.StackEmptyThrows() matches CoreCLR for the recorded call.
 call StackEmptyThrows
+# @scenario bcl-bindings.collections.queueops | Collections.QueueOps() matches CoreCLR for the recorded call.
 call QueueOps
+# @scenario bcl-bindings.collections.queueemptythrows | Collections.QueueEmptyThrows() matches CoreCLR for the recorded call.
 call QueueEmptyThrows
 module: Arrays
+# @scenario bcl-bindings.arrays.intarraysum.5 | Arrays.IntArraySum with arguments 5 matches CoreCLR.
 call IntArraySum(5)
+# @scenario bcl-bindings.arrays.intarrayoutofrange.3 | Arrays.IntArrayOutOfRange with arguments 3 matches CoreCLR.
 call IntArrayOutOfRange(3)
+# @scenario bcl-bindings.arrays.intarraynegativelength.n1 | Arrays.IntArrayNegativeLength with arguments -1 matches CoreCLR.
 call IntArrayNegativeLength(-1)
+# @scenario bcl-bindings.arrays.bytearraywrap | Arrays.ByteArrayWrap() matches CoreCLR for the recorded call.
 call ByteArrayWrap
+# @scenario bcl-bindings.arrays.longarrayroundtrip | Arrays.LongArrayRoundTrip() matches CoreCLR for the recorded call.
 call LongArrayRoundTrip
+# @scenario bcl-bindings.arrays.stringarrayroundtrip | Arrays.StringArrayRoundTrip() matches CoreCLR for the recorded call.
 call StringArrayRoundTrip
+# @scenario bcl-bindings.arrays.covariantarrayvalid | Arrays.CovariantArrayValid() matches CoreCLR for the recorded call.
 call CovariantArrayValid
+# @scenario bcl-bindings.arrays.covariantarraymismatch | Arrays.CovariantArrayMismatch() matches CoreCLR for the recorded call.
 call CovariantArrayMismatch
+# @scenario bcl-bindings.arrays.structarrayelemmutate | Arrays.StructArrayElemMutate() matches CoreCLR for the recorded call.
 call StructArrayElemMutate
+# @scenario bcl-bindings.arrays.intarrayelemrefswap | Arrays.IntArrayElemRefSwap() matches CoreCLR for the recorded call.
 call IntArrayElemRefSwap
+# @scenario bcl-bindings.arrays.nullarraylenthrows | Arrays.NullArrayLenThrows() matches CoreCLR for the recorded call.
 call NullArrayLenThrows
 module: Spans
+# @scenario bcl-bindings.spans.slicesum.5-1-3 | Spans.SliceSum with arguments 5, 1, 3 matches CoreCLR.
 call SliceSum(5, 1, 3)
+# @scenario bcl-bindings.spans.slicefromstart | Spans.SliceFromStart() matches CoreCLR for the recorded call.
 call SliceFromStart
+# @scenario bcl-bindings.spans.sliceoutofrange | Spans.SliceOutOfRange() matches CoreCLR for the recorded call.
 call SliceOutOfRange
+# @scenario bcl-bindings.spans.itemoutofrange | Spans.ItemOutOfRange() matches CoreCLR for the recorded call.
 call ItemOutOfRange
+# @scenario bcl-bindings.spans.spanmutatebackingarray | Spans.SpanMutateBackingArray() matches CoreCLR for the recorded call.
 call SpanMutateBackingArray
+# @scenario bcl-bindings.spans.emptyspanchecks | Spans.EmptySpanChecks() matches CoreCLR for the recorded call.
 call EmptySpanChecks
+# @scenario bcl-bindings.spans.spantoarraysum | Spans.SpanToArraySum() matches CoreCLR for the recorded call.
 call SpanToArraySum
+# @scenario bcl-bindings.spans.spanfromctor | Spans.SpanFromCtor() matches CoreCLR for the recorded call.
 call SpanFromCtor

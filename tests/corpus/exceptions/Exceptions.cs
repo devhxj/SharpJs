@@ -411,4 +411,238 @@ public static class Exceptions
             return string.Concat(string.Concat(_log, ":"), ex.Message);
         }
     }
+
+    public static string ThrowNullTyped(bool useNull)
+    {
+        Exception? error = useNull ? null : new ArgumentException("preserved");
+        try
+        {
+            throw error!;
+        }
+        catch (NullReferenceException)
+        {
+            return "null-reference";
+        }
+        catch (ArgumentException ex)
+        {
+            return ex == error ? ex.Message : "lost-identity";
+        }
+    }
+
+    public static string ThrowNullFiltered()
+    {
+        _log = "";
+        try
+        {
+            try
+            {
+                throw null!;
+            }
+            finally
+            {
+                Log("F");
+            }
+        }
+        catch (NullReferenceException) when (AcceptNull())
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    private static bool AcceptNull()
+    {
+        Log("W");
+        return true;
+    }
+
+    private static void ThrowThroughCleanup(bool replace)
+    {
+        try
+        {
+            Log("T");
+            throw new ArgumentException("first");
+        }
+        finally
+        {
+            Log("F");
+            if (replace) throw new InvalidOperationException("second");
+        }
+    }
+
+    private static void Middle(int mode)
+    {
+        try
+        {
+            ThrowThroughCleanup(mode == 2);
+        }
+        catch (ArgumentException) when (RecordFilter(new Exception("inner"), mode == 1))
+        {
+            Log("I");
+        }
+        finally
+        {
+            Log("M");
+        }
+    }
+
+    public static string CrossFrame(int mode)
+    {
+        _log = "";
+        try
+        {
+            Middle(mode);
+        }
+        catch (Exception ex) when (RecordFilter(ex, true))
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    public static string CrossFrameLocal()
+    {
+        _log = "";
+        var seen = 0;
+        try
+        {
+            ThrowThroughCleanup(false);
+        }
+        catch (Exception) when (++seen == 1 && AcceptNull())
+        {
+            Log(seen == 1 ? "C" : "duplicate");
+        }
+        return _log;
+    }
+
+    public static string CrossFrameThrowingFilter()
+    {
+        _log = "";
+        try
+        {
+            ThrowThroughCleanup(false);
+        }
+        catch (ArgumentException) when (ThrowInFilter())
+        {
+            Log("bad");
+        }
+        catch (Exception ex) when (RecordFilter(ex, true))
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    public static string CrossFrameTypedBarrier()
+    {
+        _log = "";
+        try
+        {
+            try
+            {
+                ThrowThroughCleanup(false);
+            }
+            catch (ArgumentException)
+            {
+                Log("I");
+                throw;
+            }
+        }
+        catch (Exception) when (AcceptNull())
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    private static void TwoLoopsAndCatch(int count)
+    {
+        try
+        {
+            for (var i = 0; i < count; i++) Log("A");
+            for (var j = count; j > 0; j--) Log("B");
+            ThrowThroughCleanup(false);
+        }
+        catch (ArgumentException)
+        {
+            Log("I");
+        }
+    }
+
+    public static string CrossFrameLocalCatch()
+    {
+        _log = "";
+        try
+        {
+            TwoLoopsAndCatch(2);
+            ThrowThroughCleanup(false);
+        }
+        catch (Exception) when (AcceptNull())
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    private static bool FilterWithCleanup()
+    {
+        ThrowThroughCleanup(false);
+        return true;
+    }
+
+    public static string CrossFrameReentrantFilter()
+    {
+        _log = "";
+        try
+        {
+            ThrowThroughCleanup(false);
+        }
+        catch (Exception) when (FilterWithCleanup())
+        {
+            Log("bad");
+        }
+        catch (ArgumentException) when (AcceptNull())
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    public static string CrossFrameSameObject()
+    {
+        _log = "";
+        var original = new ArgumentException("same");
+        try
+        {
+            try
+            {
+                throw original;
+            }
+            finally
+            {
+                Log("F");
+                throw original;
+            }
+        }
+        catch (Exception ex) when (RecordFilter(ex, true))
+        {
+            Log(ex == original ? "C" : "lost");
+        }
+        return _log;
+    }
+
+    public static void CrossFrameDecline()
+    {
+        _log = "";
+        try
+        {
+            ThrowThroughCleanup(false);
+        }
+        catch (Exception ex) when (RecordFilter(ex, false))
+        {
+            Log("bad");
+        }
+    }
+
+    public static string AfterDecline() => _log;
 }

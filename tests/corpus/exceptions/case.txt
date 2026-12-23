@@ -1,29 +1,84 @@
 assembly: Exceptions.dll
 module: Exceptions
+# @scenario exceptions.exceptions.catchtyped.0 | Exceptions.CatchTyped with arguments 0 matches CoreCLR.
 call CatchTyped(0)
+# @scenario exceptions.exceptions.catchtyped.1 | Exceptions.CatchTyped with arguments 1 matches CoreCLR.
 call CatchTyped(1)
+# @scenario exceptions.exceptions.catchtyped.2 | Exceptions.CatchTyped with arguments 2 matches CoreCLR.
 call CatchTyped(2)
+# @scenario exceptions.exceptions.catchtyped.3 | Exceptions.CatchTyped with arguments 3 matches CoreCLR.
 call CatchTyped(3)
+# @scenario exceptions.exceptions.catchall.false | Exceptions.CatchAll with arguments false matches CoreCLR.
 call CatchAll(false)
+# @scenario exceptions.exceptions.catchall.true | Exceptions.CatchAll with arguments true matches CoreCLR.
 call CatchAll(true)
+# @scenario exceptions.exceptions.unmatchedescapes.false | Exceptions.UnmatchedEscapes with arguments false matches CoreCLR.
 call UnmatchedEscapes(false)
+# @scenario exceptions.exceptions.unmatchedescapes.true | Exceptions.UnmatchedEscapes with arguments true matches CoreCLR.
 call UnmatchedEscapes(true)
+# @scenario exceptions.exceptions.catcharithmetic.0 | Exceptions.CatchArithmetic with arguments 0 matches CoreCLR.
 call CatchArithmetic(0)
+# @scenario exceptions.exceptions.catcharithmetic.1 | Exceptions.CatchArithmetic with arguments 1 matches CoreCLR.
 call CatchArithmetic(1)
+# @scenario exceptions.exceptions.catcharithmetic.2 | Exceptions.CatchArithmetic with arguments 2 matches CoreCLR.
 call CatchArithmetic(2)
+# @scenario exceptions.exceptions.catcharithmeticbase.0 | Exceptions.CatchArithmeticBase with arguments 0 matches CoreCLR.
 call CatchArithmeticBase(0)
+# @scenario exceptions.exceptions.catcharithmeticbase.1 | Exceptions.CatchArithmeticBase with arguments 1 matches CoreCLR.
 call CatchArithmeticBase(1)
+# @scenario exceptions.exceptions.finallyonnormalandreturn.false | Exceptions.FinallyOnNormalAndReturn with arguments false matches CoreCLR.
 call FinallyOnNormalAndReturn(false)
+# @scenario exceptions.exceptions.finallyonnormalandreturn.true | Exceptions.FinallyOnNormalAndReturn with arguments true matches CoreCLR.
 call FinallyOnNormalAndReturn(true)
+# @scenario exceptions.exceptions.finallyonthrowandnested | Exceptions.FinallyOnThrowAndNested() matches CoreCLR for the recorded call.
 call FinallyOnThrowAndNested
+# @scenario exceptions.exceptions.finallyoverridesexception | Exceptions.FinallyOverridesException() matches CoreCLR for the recorded call.
 call FinallyOverridesException
+# @scenario exceptions.exceptions.finallyoverrideescapes | Exceptions.FinallyOverrideEscapes() matches CoreCLR for the recorded call.
 call FinallyOverrideEscapes
+# @scenario exceptions.exceptions.innertrycatchinsidefinally | Exceptions.InnerTryCatchInsideFinally() matches CoreCLR for the recorded call.
 call InnerTryCatchInsideFinally
+# @scenario exceptions.exceptions.catchthrowswhilefinallyruns | Exceptions.CatchThrowsWhileFinallyRuns() matches CoreCLR for the recorded call.
 call CatchThrowsWhileFinallyRuns
+# @scenario exceptions.exceptions.rethrowpreservesidentity | Exceptions.RethrowPreservesIdentity() matches CoreCLR for the recorded call.
 call RethrowPreservesIdentity
+# @scenario exceptions.exceptions.filtertruerunsbeforeinnerfinally | Exceptions.FilterTrueRunsBeforeInnerFinally() matches CoreCLR for the recorded call.
 call FilterTrueRunsBeforeInnerFinally
+# @scenario exceptions.exceptions.filterfalserunsinnerfinallyandfallsthrough | Exceptions.FilterFalseRunsInnerFinallyAndFallsThrough() matches CoreCLR for the recorded call.
 call FilterFalseRunsInnerFinallyAndFallsThrough
+# @scenario exceptions.exceptions.filterexceptiontreatedasfalse | Exceptions.FilterExceptionTreatedAsFalse() matches CoreCLR for the recorded call.
 call FilterExceptionTreatedAsFalse
+# @scenario exceptions.exceptions.innerexceptionmessage | Exceptions.InnerExceptionMessage() matches CoreCLR for the recorded call.
 call InnerExceptionMessage
+# @scenario exceptions.exceptions.leavenestedloopfinally | Exceptions.LeaveNestedLoopFinally() matches CoreCLR for the recorded call.
 call LeaveNestedLoopFinally
+# @scenario exceptions.exceptions.nestedrethrowusesownexception | Exceptions.NestedRethrowUsesOwnException() matches CoreCLR for the recorded call.
 call NestedRethrowUsesOwnException
+# @scenario exceptions.throw.null-typed | A null exception reference is turned into NullReferenceException before typed catch matching.
+call ThrowNullTyped(true)
+# @scenario exceptions.throw.preserve-instance | Throwing a non-null argument exception preserves its identity in the selected handler.
+call ThrowNullTyped(false)
+# @scenario exceptions.throw.null-filter | A filter sees NullReferenceException before the inner finally executes.
+call ThrowNullFiltered
+# @scenario exceptions.search.reject | An inner rejecting filter and an outer accepting filter both run before either frame unwinds.
+call CrossFrame(0)
+# @scenario exceptions.search.accept | An inner accepting filter stops search before the outer predicate.
+call CrossFrame(1)
+# @scenario exceptions.search.replace | A cleanup exception restarts search and replaces the original selection.
+call CrossFrame(2)
+# @scenario exceptions.search.locals | A filter writes through to the caller local exactly once before cleanup.
+call CrossFrameLocal
+# @scenario exceptions.search.filter-throws | A throwing filter rejects its clause without replacing the original exception.
+call CrossFrameThrowingFilter
+# @scenario exceptions.search.typed-barrier | A typed catch ends the first search and rethrow starts a fresh search.
+call CrossFrameTypedBarrier
+# @scenario exceptions.search.local-catch | An inner catch after two loops hides its exception from the caller and restores the caller's filter on return.
+call CrossFrameLocalCatch
+# @scenario exceptions.search.predicate-cleanup | A predicate throwing through its own finally cannot re-enter the original exception search.
+call CrossFrameReentrantFilter
+# @scenario exceptions.search.same-object | Throwing the original object again from finally invokes the filter twice and preserves object identity.
+call CrossFrameSameObject
+# @scenario exceptions.search.decline | An unhandled exception escapes with its original type after the last filter rejects it.
+call CrossFrameDecline
+# @scenario exceptions.search.decline-trace | The rejected predicate left one trace before the cleanup even with no matching handler.
+call AfterDecline

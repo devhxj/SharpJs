@@ -2,11 +2,22 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　7 套差分语料共 246 步全绿，并同步断言输出确定性、模块图同构与 `.d.ts` 一致性。两腿一致且断言全过时打印 `status=PASS` 并以退出码 `0` 结束，存在差异或错误时返回 `1`。
+**状态**　18 套差分语料共 2267 步全绿，全部 2267 步均带唯一 `# @scenario` 场景 id 与行为意图（11 套专项语料 1980 条，7 套既有语义语料 287 条），并同步断言输出确定性、模块图同构与 `.d.ts` 一致性。两腿一致且断言全过时打印 `status=PASS` 并以退出码 `0` 结束，存在差异或错误时返回 `1`。
+
+布尔字段、同步及异步返回值在格式化前检查 `typeof value === "boolean"`。数字、字符串和 null 均会触发带步骤名称的运行器错误。只有被测调用及其等待过程抛出的异常进入异常差分。
+
+模块图分两层核对。第一层检查 CIL 可达性中的业务模块边与实际业务模块导入。第二层从打印后的 ESM 重新解析静态导入和再导出，与编译器的 `ModuleDependencies` 比较，包含 `__types.js`、`__bindings.js` 和 `runtime.mjs`。还会检查保留文件是否缺失，以及两次编译返回的依赖顺序是否一致。
+
+传入 `--source-map` 会在两次编译中都启用源码映射，确定性检查包含 `.map` 文件。可用单独目录保留两种构建的对照。
+
+```sh
+dotnet run --project tests/differential/Differential -c Release --no-build -- \
+  run --no-build --source-map --out tests/differential/out/mapped/coreclr
+```
 
 ## 用例清单 `case.txt` 格式
 
-每条语料放在 `tests/corpus/<name>/` 下，包含一个 `.csproj` 与一份 `case.txt`（由 `Differential/CaseFile.cs` 解析）。以 `#` 开头的行和空行忽略：
+每条语料放在 `tests/corpus/<name>/` 下，包含一个 `.csproj` 与一份 `case.txt`（由 `Differential/CaseFile.cs` 解析）。解析器识别 `# @scenario` 标记，忽略其他注释与空行。
 
 | 指令 | 说明 |
 |---|---|
@@ -14,6 +25,13 @@
 | `module: <TypeName>` | 切换后续 `field` / `call` 步骤的目标模块类 |
 | `field <FieldName>` | 读取当前模块的公开静态字段并记录其值 |
 | `call <MethodName>(arg1, arg2)` | 调用当前模块的公开静态方法（无参可省略括号）并记录返回值 |
+| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记；紧随其后的 `call` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
+
+`tests/corpus/` 下所有语料都用 `# @scenario` 为每个行为场景标注稳定 id 与意图说明；运行器按原有 `case.txt` 语法逐条执行，因此场景数与差分覆盖直接绑定。专项语料覆盖整数、浮点、decimal、布尔与字符边界，既有语料覆盖模块图、对象/结构体、异常、异步/委托/泛型、BCL 绑定、span/range 与扩展 API。
+
+固定的 `runner.mjs` 读取每组的 `__steps.json`，按顺序调用模块。运行器要求两端的输出行数分别等于声明的步骤数，避免双方同时漏跑。
+
+`SharpJs.Compiler.Tests/ScenarioTests.cs` 还会将每个场景注册为独立的 xUnit 测试，显示 ID 和意图。为保留静态字段和副作用，筛选单个场景时也会按顺序执行所属项目的清单。全量运行要求场景 ID 唯一、意图非空，且总数至少为 2000。指定目录运行时可以只验证该项目。
 
 ## 构建与运行
 

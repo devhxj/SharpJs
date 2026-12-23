@@ -13,6 +13,8 @@ public sealed class CompilationResult
 {
     public required ReachabilityResult Reachability { get; init; }
     public required ImmutableArray<EmittedFile> Files { get; init; }
+    /// <summary>Static dependencies in the generated ESTree, including support modules.</summary>
+    public ImmutableArray<ModuleDependency> ModuleDependencies { get; init; } = [];
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
 
     public bool Success => !Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
@@ -41,8 +43,12 @@ public static class SharpJsCompiler
         AssemblySet set,
         BindingTable? bindings = null,
         IReadOnlySet<string>? topLevelAwaitModules = null,
-        IEnumerable<string>? extraBindingAssemblyPaths = null)
+        IEnumerable<string>? extraBindingAssemblyPaths = null,
+        bool sourceMap = false)
     {
+        if (BindingScanner.FindCoreRuntimePath() is { } runtimePath)
+            set.LoadFile(runtimePath);
+
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var table = bindings is null
@@ -58,13 +64,15 @@ public static class SharpJsCompiler
         var emitDiagnostics = new List<Diagnostic>(reachability.Diagnostics);
 
         ImmutableArray<EmittedFile> files = [];
+        ImmutableArray<ModuleDependency> dependencies = [];
         if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
-            files = JsEmitter.Emit(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules);
+            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules, out dependencies, sourceMap);
 
         return new CompilationResult
         {
             Reachability = reachability,
-            Files = files,
+            ModuleDependencies = dependencies,
+            Files = emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error) ? [] : files,
             Diagnostics = [.. emitDiagnostics],
         };
     }

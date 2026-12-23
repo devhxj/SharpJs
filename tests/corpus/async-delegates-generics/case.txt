@@ -1,30 +1,61 @@
 assembly: AsyncDelegatesGenerics.dll
 module: Delegates
+# @scenario async-delegates-generics.delegates.staticdelegate.19-23 | Delegates.StaticDelegate with arguments 19, 23 matches CoreCLR.
 call StaticDelegate(19, 23)
+# @scenario async-delegates-generics.delegates.instancedelegate.6-7 | Delegates.InstanceDelegate with arguments 6, 7 matches CoreCLR.
 call InstanceDelegate(6, 7)
+# @scenario async-delegates-generics.delegates.virtualdelegate.false-a | Delegates.VirtualDelegate with arguments false, "a" matches CoreCLR.
 call VirtualDelegate(false, "a")
+# @scenario async-delegates-generics.delegates.virtualdelegate.true-b | Delegates.VirtualDelegate with arguments true, "b" matches CoreCLR.
 call VirtualDelegate(true, "b")
+# @scenario async-delegates-generics.delegates.lambdacapture.10-5 | Delegates.LambdaCapture with arguments 10, 5 matches CoreCLR.
 call LambdaCapture(10, 5)
+# @scenario async-delegates-generics.delegates.multicastcombineandremove | Delegates.MulticastCombineAndRemove() matches CoreCLR for the recorded call.
 call MulticastCombineAndRemove
+# @scenario async-delegates-generics.delegates.nulldelegatethrows | Delegates.NullDelegateThrows() matches CoreCLR for the recorded call.
 call NullDelegateThrows
+# @scenario async-delegates-generics.delegates.nullvirtualdelegatethrows | Delegates.NullVirtualDelegateThrows() matches CoreCLR for the recorded call.
 call NullVirtualDelegateThrows
+# @scenario async-delegates-generics.delegates.staticlambdacached.9 | Delegates.StaticLambdaCached with arguments 9 matches CoreCLR.
 call StaticLambdaCached(9)
+# @scenario async-delegates-generics.delegates.genericmethodstaticswap | Delegates.GenericMethodStaticSwap() matches CoreCLR for the recorded call.
 call GenericMethodStaticSwap
+# @scenario async-delegates-generics.delegates.genericmethodstring | Delegates.GenericMethodString() matches CoreCLR for the recorded call.
 call GenericMethodString
+# @scenario async-delegates-generics.delegates.genericboxint.12 | Delegates.GenericBoxInt with arguments 12 matches CoreCLR.
 call GenericBoxInt(12)
+# @scenario async-delegates-generics.delegates.genericboxstring.hi | Delegates.GenericBoxString with arguments "hi" matches CoreCLR.
 call GenericBoxString("hi")
+# @scenario async-delegates-generics.delegates.genericpairsum.3-4 | Delegates.GenericPairSum with arguments 3, 4 matches CoreCLR.
 call GenericPairSum(3, 4)
+# @scenario async-delegates-generics.delegates.genericpairmixed.7-win | Delegates.GenericPairMixed with arguments 7, "win" matches CoreCLR.
 call GenericPairMixed(7, "win")
+# @scenario async-delegates-generics.delegates.genericmethodcallinggenericbox.41 | Delegates.GenericMethodCallingGenericBox with arguments 41 matches CoreCLR.
 call GenericMethodCallingGenericBox(41)
 module: AsyncCases
+# @scenario async-delegates-generics.asynccases.synccompleted.32 | AsyncCases.SyncCompleted with arguments 32 matches CoreCLR.
 call SyncCompleted(32)
+# @scenario async-delegates-generics.asynccases.yieldandresume.10 | AsyncCases.YieldAndResume with arguments 10 matches CoreCLR.
 call YieldAndResume(10)
+# @scenario async-delegates-generics.asynccases.delayandresume.7 | AsyncCases.DelayAndResume with arguments 7 matches CoreCLR.
 call DelayAndResume(7)
+# @scenario async-delegates-generics.asynccases.ordertrace | AsyncCases.OrderTrace() matches CoreCLR for the recorded call.
 call OrderTrace
+# @scenario async-delegates-generics.asynccases.trycatchacrossawait.false | AsyncCases.TryCatchAcrossAwait with arguments false matches CoreCLR.
 call TryCatchAcrossAwait(false)
+# @scenario async-delegates-generics.asynccases.trycatchacrossawait.true | AsyncCases.TryCatchAcrossAwait with arguments true matches CoreCLR.
 call TryCatchAcrossAwait(true)
+# @scenario async-delegates-generics.asynccases.unhandledasyncthrows | AsyncCases.UnhandledAsyncThrows() matches CoreCLR for the recorded call.
 call UnhandledAsyncThrows
+# @scenario async-delegates-generics.asynccases.loopawaitsum.5 | AsyncCases.LoopAwaitSum with arguments 5 matches CoreCLR.
 call LoopAwaitSum(5)
+# @scenario async-delegates-generics.loop.skip | The first entry checks the loop condition before any suspension.
+call LoopAwaitSum(0)
+# @scenario async-delegates-generics.loop.resume-once | Resuming the final iteration consumes the awaiter without replaying initialization.
+call LoopAwaitSum(1)
+# @scenario async-delegates-generics.asynccases.voidcompleted | AsyncCases.VoidCompleted() matches CoreCLR for the recorded call.
 call VoidCompleted
+# @scenario async-delegates-generics.asynccases.genericasyncechostring.async-ok | AsyncCases.GenericAsyncEchoString with arguments "async-ok" matches CoreCLR.
 call GenericAsyncEchoString("async-ok")
+# @scenario async-delegates-generics.asynccases.genericasyncechoint.99 | AsyncCases.GenericAsyncEchoInt with arguments 99 matches CoreCLR.
 call GenericAsyncEchoInt(99)

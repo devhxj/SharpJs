@@ -1,5 +1,7 @@
 # SharpJs
 
+See the [SharpJs and Jazor architecture comparison, fixes, and benchmarks](docs/ARCHITECTURE-REVIEW.md) (in Chinese).
+
 **SharpJs** is an independent **CIL→JavaScript compiler** (referencing [Jazor](https://github.com/devhxj/Jazor) for its class-as-module contract). After `dotnet build` produces the implementation assembly, SharpJs reads CIL metadata and IL method bodies directly, treats static classes marked with `[ESModule]` as module units, performs closed-world compilation, and emits **ES2022 ES Modules (`.js`) with companion type declarations (`.d.ts`)**. The design is in [GOAL.md](GOAL.md) (v0.5, Chinese); milestones and verification commands are in [ROADMAP.md](ROADMAP.md) (Chinese).
 
 The repository's earlier research on C# object graphs and compile-time memory release has been discarded, except for a C# 15 syntax corpus kept as input for IL reader comparison.
@@ -20,7 +22,7 @@ The repository's earlier research on C# object graphs and compile-time memory re
 - Unverifiable IL and raw pointers outside the supported patterns.
 - Full desktop .NET compatibility. APIs that are neither mapped nor IL-compilable fail loudly.
 
-`dynamic`, expression-tree `Compile()`, member-level reflection, and Lean 4 formal proofs are outside the core M0–M5 path. See [GOAL.md](GOAL.md) §2.
+`dynamic`, expression-tree `Compile()`, member-level reflection, and Lean 4 formal proofs are outside the core M0–M7 path. See [GOAL.md](GOAL.md) §2.
 
 ## Core Design Decisions
 
@@ -43,9 +45,11 @@ The repository's earlier research on C# object graphs and compile-time memory re
 | M0 | Done | S.R.M metadata layer + IL reader + root scan + reachability closure |
 | M1 | Done | Typed stack-slot IR → `.js`/`.d.ts`; `Greetings` and `TwoModules` end-to-end |
 | M2 | Done | Full numeric coverage + `struct` cloning/`byref` + minimal RTA + internal classes + property export |
-| M3 | Done | Exception regions (two-pass ECMA-335 state machine) + `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
+| M3 | Done | Native `try/catch/finally`, `rethrow`, `leave` and `Error.cause`. Structured synchronous calls support cross-module filters. Two-pass dispatch handles `fault` and complex control flow |
 | M4 | Done | `async` state machine + delegates + generic monomorphization + TLA-in-cycle diagnostics (`SJS0013`) |
 | M5 | Done | High-frequency BCL binding table (all 88 core bindings migrated to `SharpJs.Bindings.Core` over `SharpJs.Web` host projections; `BindingTable.Default` is empty) + per-API diff hard rule + loud failure + incremental MSBuild task |
+| M6 | Done | Acornima AST emission, self-hosted C# runtime module, 821 differential scenarios and 70% line and branch coverage gates |
+| M7 | Done | 2267 differential scenarios, individual xUnit assertions and 95% gates for both line and branch coverage |
 
 See [ROADMAP.md](ROADMAP.md) for acceptance criteria and commands.
 
@@ -64,9 +68,15 @@ public static class Greetings
 Output `features/greetings.js` with its companion `features/greetings.d.ts`:
 
 ```js
-import { _ed4005d0c4e10889 } from "../__bindings.js";
+import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
+
 export function Create(name) {
-  return _ed4005d0c4e10889("Hello, ", name);
+  let s0;
+  let s1;
+  s0 = "Hello, ";
+  s1 = name;
+  s0 = _ab191f65561df436(s0, s1);
+  return s0;
 }
 ```
 
@@ -76,29 +86,44 @@ export function Create(name: string): string;
 
 See [GOAL.md](GOAL.md) Appendices A and B for more.
 
+## Source debugging
+
+Run this command after a Release build, or set `<SharpJsSourceMap>true</SharpJsSourceMap>` in a project using `SharpJs.targets`. The compiler API accepts `SharpJsCompiler.Compile(set, sourceMap: true)`.
+
+```sh
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
+  tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
+  --out artifacts/greetings --framework --source-map --incremental
+```
+
+Source maps are off by default. The compiler reads matching external or embedded Portable PDBs and emits a Source Map v3 file for each module with visible sequence points, such as `features/greetings.js.map`. Maps contain PDB document paths, which may expose local directories. Review paths before publishing. Maps omit C# source text.
+
+The optional [Chrome breakpoint check](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流) uses the DevTools Protocol to verify the C# location, paused frame, argument and return value. Regular builds and tests require no browser.
+
 ## Repository Layout
 
 ```
 SharpJs/
-├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus, 21 projects)
+├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus, 33 projects)
 ├── global.json              # Pins .NET SDK 11.0.100
 ├── GOAL.md                  # Design document v0.5 (O1–O8 closed, 7 boundary contracts pinned)
-├── ROADMAP.md               # Streamlined roadmap (M0–M5, acceptance, commands)
+├── ROADMAP.md               # Streamlined roadmap (M0–M7, acceptance, commands)
 ├── HANDOFF.md               # Handoff: current state, progress, and next steps
 ├── AGENTS.md                # Repository guidelines
 ├── src/
 │   ├── Directory.Build.props # Shared compiler props (net11.0 / C# 15 / TreatWarningsAsErrors)
-│   ├── SharpJs.Analyzer/  # Standalone netstandard2.0 Roslyn IDE pre-diagnostic analyzer (SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014)
+│   ├── SharpJs.Analyzer/  # Standalone netstandard2.0 Roslyn IDE pre-diagnostic analyzer (SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015)
 │   ├── SharpJs.NodeHost/  # In-process Microsoft LibNode 26 host library (no local node required; Windows host projects set CETCompat=false)
-│   ├── SharpJs.Web/       # ES2022 host projections (14 internal/*.cs) + full WebIDL bindings (22 generated files) + 7 contract attributes ([ESModule] lives in SharpJs.Compiler)
+│   ├── SharpJs.Web/       # ES2022 host projections, WebIDL bindings and all seven contract attributes including [ESModule]
+│   ├── SharpJs.Runtime.Core/ # C# helpers compiled on demand into runtime.mjs
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory collector & [ESHost]/[ESInline]/[ESName] generator (sharpjs-webidl)
 │   ├── SharpJs.Bindings.Core/ # Declarative/self-hosted bindings (10 module/*Module.cs files, all 88 core bindings)
 │   ├── SharpJs.Compiler/       # Compiler library: metadata, IL reader, reachability, binding scanner, IR, JS/.d.ts emit
 │   └── SharpJs.Cli/   # CLI tool sharpjs (il / scan / emit / manifest)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3, 9 cases)
-│   ├── SharpJs.Compiler.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 97 cases)
-│   ├── corpus/              # Differential corpora (greetings, two-modules, numerics-and-objects, exceptions, async-delegates-generics, bcl-bindings, extensions)
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3, 11 cases)
+│   ├── SharpJs.Compiler.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 2529 cases)
+│   ├── corpus/              # 18 differential corpora, including eleven scenario-* projects
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node green)
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # Dual-oracle conformance runner (ildasm + ILSpy)
@@ -108,7 +133,7 @@ SharpJs/
 
 ## Status
 
-**Core milestones M0–M5, array instructions, `decimal`/async extensions, `Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`, `HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`, unified `namespace SharpJs.Web;` ES2022 host projections and contract attributes, `SharpJs.WebIDL.Generator` (332 WebIDL specs, 22 generated files emitting `[ESHost]`/`[ESInline]`/`[ESName]`), full migration of all 88 core BCL bindings into 10 `SharpJs.Bindings.Core/module/*Module.cs` files (`BindingTable.Default` is now empty; `_<hash>` naming, `__bindings.js` JSDoc, and `sharpjs manifest` scaffold generator), and the CI workflow are all complete**. `SharpJs.Analyzer` (standalone `netstandard2.0` Roslyn IDE pre-diagnostics wired via `SharpJs.targets`, keeping `SharpJs.Compiler` Roslyn-free), `SharpJs.Web`, `SharpJs.WebIDL.Generator`, `SharpJs.Bindings.Core`, `SharpJs.Compiler` (incl. `build/SharpJs.targets`), the `sharpjs` CLI (`il` / `scan` / `emit --binding --assets --incremental` / `manifest`), `SharpJs.Analyzer.Tests` (9 passing cases), `SharpJs.Compiler.Tests` (97 passing cases incl. both CI hard rules, 88 active bindings, WebIDL `URL`/`Headers`/`WindowRef.Fetch` inline emit, `SharpJs.Web` inline constructors/properties/globals, `Alias`/`Inline`/`Discard`/external bindings, `[ESImport]`, `BindingManifestGenerator` determinism, general open-generic `SignatureTemplate` matching, and real `dotnet build` incremental verification), `.github/workflows/ci.yml`, `IlReaderConformance` (12-DLL dual oracles, 23461 methods, 263426 instructions, 173 exception regions), and `Differential` (7 corpora, 249 steps, CoreCLR vs Node green, exit code `0`) are all verified. Start with [HANDOFF.md](HANDOFF.md).
+M0–M7 passed local verification on Linux x64. All 2540 tests passed, including 2267 differential scenarios across 18 projects. Compiler line coverage reached 98.28% and branch coverage reached 96.58%. The two IL oracles checked 24 assemblies. See [ROADMAP.md](ROADMAP.md) for commands and [HANDOFF.md](HANDOFF.md) for limitations.
 
 ## Environment
 

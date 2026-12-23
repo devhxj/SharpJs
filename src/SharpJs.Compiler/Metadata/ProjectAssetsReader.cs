@@ -10,7 +10,7 @@ public static class ProjectAssetsReader
 {
     public static IReadOnlyList<string> GetRuntimeSearchDirectories(string assetsFilePath)
     {
-        var result = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new SortedSet<string>(ModuleOutputPath.Comparer);
         foreach (var full in GetRuntimeAssemblyPaths(assetsFilePath))
         {
             var dir = Path.GetDirectoryName(full);
@@ -27,7 +27,7 @@ public static class ProjectAssetsReader
         using var stream = File.OpenRead(assetsFilePath);
         using var doc = JsonDocument.Parse(stream);
         var root = doc.RootElement;
-        var result = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new SortedSet<string>(ModuleOutputPath.Comparer);
 
         var packageFolders = new List<string>();
         if (root.TryGetProperty("packageFolders", out var foldersElement) && foldersElement.ValueKind == JsonValueKind.Object)

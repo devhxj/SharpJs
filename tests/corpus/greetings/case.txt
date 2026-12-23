@@ -1,6 +1,9 @@
 # 每行一个调用；格式见 tests/differential/README.md。默认程序集为 <目录名>.dll，这里显式写出。
 assembly: Greetings.dll
 module: Greetings
+# @scenario greetings.greetings.create.world | Greetings.Create with arguments "World" matches CoreCLR.
 call Create("World")
+# @scenario greetings.greetings.create.empty | Greetings.Create with arguments "" matches CoreCLR.
 call Create("")
+# @scenario greetings.greetings.create.jazor | Greetings.Create with arguments "Jazor" matches CoreCLR.
 call Create("Jazor")

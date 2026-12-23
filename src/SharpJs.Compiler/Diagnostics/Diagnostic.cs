@@ -26,4 +26,6 @@ public static class DiagnosticIds
     public const string UnsupportedGenericExport = "SJS0011";
     public const string SyncCycleCctorTdz = "SJS0012";
     public const string TlaInCycle = "SJS0013";
+    public const string InvalidInlineTemplate = "SJS0015";
+    public const string InvalidDebugSymbols = "SJS0016";
 }

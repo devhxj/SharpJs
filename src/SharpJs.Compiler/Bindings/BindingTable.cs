@@ -41,7 +41,10 @@ public sealed record BindingEntry(
     string[]? HelperDependencies = null,
     SelfHostedBinding? SelfHosted = null,
     BindingKind Kind = BindingKind.Import,
-    string? InlineTemplate = null);
+    string? InlineTemplate = null)
+{
+    internal string? OriginalRuntimeExport { get; init; }
+}
 
 /// <summary>
 /// Maps framework/BCL API full signatures to JS runtime primitives or self-hosted C# methods.
@@ -58,6 +61,7 @@ public sealed class BindingTable
     private readonly Dictionary<SignatureBucketKey, List<(SignatureTemplate Template, BindingEntry Entry)>> _openTemplates;
     private readonly HashSet<string> _boundCtorTypeBases;
     private readonly HashSet<string> _extraRuntimeTypes;
+    private readonly HashSet<string> _openMethodNames = new(StringComparer.Ordinal);
 
     public BindingTable(IEnumerable<BindingEntry> entries, IEnumerable<string>? extraRuntimeTypes = null)
     {
@@ -79,6 +83,7 @@ public sealed class BindingTable
 
                 if (template.IsOpen)
                 {
+                    _openMethodNames.Add(template.MethodName);
                     if (!_openTemplates.TryGetValue(template.BucketKey, out var list))
                         _openTemplates[template.BucketKey] = list = [];
                     list.Add((template, entry));
@@ -103,11 +108,7 @@ public sealed class BindingTable
         if (string.Equals(entry.RuntimeExport, hashName, StringComparison.Ordinal))
             return entry;
 
-        var updatedCode = entry.RuntimeCode.Replace(
-            $"export function {entry.RuntimeExport}(",
-            $"export function {hashName}(",
-            StringComparison.Ordinal);
-        return entry with { RuntimeExport = hashName, RuntimeCode = updatedCode };
+        return entry with { RuntimeExport = hashName, OriginalRuntimeExport = entry.RuntimeExport };
     }
 
     public static BindingTable Empty { get; } = new([]);
@@ -247,7 +248,7 @@ public sealed class BindingTable
     public bool TryGet(string fullSignature, out BindingEntry entry)
     {
         if (_entries.TryGetValue(fullSignature, out entry!)) return true;
-        if (_openTemplates.Count > 0 && SignatureTemplate.TryParse(fullSignature, inferTypeVars: false, out var candidate) &&
+        if (MayMatchOpenMethod(fullSignature) && SignatureTemplate.TryParse(fullSignature, inferTypeVars: false, out var candidate) &&
             _openTemplates.TryGetValue(candidate.BucketKey, out var bucket))
         {
             BindingEntry? best = null;
@@ -274,6 +275,16 @@ public sealed class BindingTable
         }
         entry = null!;
         return false;
+    }
+
+    private bool MayMatchOpenMethod(string signature)
+    {
+        if (_openMethodNames.Count == 0) return false;
+        var separator = signature.IndexOf("::", StringComparison.Ordinal);
+        if (separator < 0) return false;
+        var name = signature.AsSpan(separator + 2);
+        var end = name.IndexOf('(');
+        return end > 0 && _openMethodNames.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name[..end].Trim());
     }
 
     public IEnumerable<BindingEntry> Entries => _entries.Values;

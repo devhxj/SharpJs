@@ -1,6 +1,7 @@
 bin/
 obj/
 out/
+/TestResults/
 node_modules/
 .vs/
 *.user

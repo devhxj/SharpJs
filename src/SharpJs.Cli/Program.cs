@@ -24,7 +24,7 @@ internal static class Program
         var options = new Options(args[1..], command switch
         {
             "scan" => new HashSet<string>(["framework", "verbose"], StringComparer.OrdinalIgnoreCase),
-            "emit" => new HashSet<string>(["framework", "verbose", "incremental"], StringComparer.OrdinalIgnoreCase),
+            "emit" => new HashSet<string>(["framework", "verbose", "incremental", "source-map"], StringComparer.OrdinalIgnoreCase),
             "manifest" => new HashSet<string>(["framework"], StringComparer.OrdinalIgnoreCase),
             _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase),
         });
@@ -80,10 +80,10 @@ internal static class Program
         using var set = AssemblySet.Open(path, searchDirectories);
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
+        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, options.Values("binding"), includeCoreBindings: true);
         var modules = ModuleScanner.Scan(set, formatter, diagnostics);
         if (modules.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(path)} 中没有 [ESModule] 模块类，没有可扫描的根。"));
-        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, options.Values("binding"), includeCoreBindings: true);
         var result = ReachabilityAnalyzer.Analyze(set, modules, diagnostics, bindings, enableRta: true);
 
         var exit = Write(options.Value("out"), writer =>
@@ -139,6 +139,7 @@ internal static class Program
         var outDir = options.Value("out") ?? throw new InvalidOperationException("emit needs --out <dir>.");
         var assets = options.Value("assets");
         var incremental = options.Flag("incremental");
+        var sourceMap = options.Flag("source-map");
         var searchDirectories = new List<string> { Path.GetDirectoryName(Path.GetFullPath(path))! };
         searchDirectories.AddRange(options.Values("ref"));
         if (!string.IsNullOrWhiteSpace(assets))
@@ -150,7 +151,7 @@ internal static class Program
         string? inputHash = null;
         if (incremental)
         {
-            inputHash = IncrementalCache.ComputeInputHash(set, assets, bindingPaths);
+            inputHash = IncrementalCache.ComputeInputHash(set, assets, bindingPaths, sourceMap);
             if (IncrementalCache.IsUpToDate(outDir, inputHash))
             {
                 Console.Out.WriteLine($"skipped (up-to-date, hash={inputHash})");
@@ -158,7 +159,7 @@ internal static class Program
             }
         }
 
-        var result = SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: bindingPaths);
+        var result = SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: bindingPaths, sourceMap: sourceMap);
         foreach (var diagnostic in result.Diagnostics)
             Console.Error.WriteLine("  " + diagnostic);
         if (!result.Success) return 1;
@@ -222,7 +223,7 @@ internal static class Program
               sharpjs scan <dll> [--ref <dir>]... [--binding <dll>]... [--framework] [--verbose] [--out <file>]
                   Find [ESModule] classes and compute the reachability closure.
                   --framework resolves references into the shared framework's IL; without it they are external.
-              sharpjs emit <dll> --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental]
+              sharpjs emit <dll> --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental] [--source-map]
                   Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, __bindings.js, and runtime.mjs.
               sharpjs manifest <typeName>... --out <dir> [--dll <path>] [--ref <dir>]... [--binding <dll>]... [--framework]
                   Generate Jazor-style signature manifests (doc/<Module>.md) and BindingOp.Discard scaffolds (module/<Module>.cs) from metadata.

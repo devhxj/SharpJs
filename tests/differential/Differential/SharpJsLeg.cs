@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Reflection;
 using System.Reflection.Metadata;
-using System.Text;
-using System.Text.RegularExpressions;
+using Acornima;
+using Ast = Acornima.Ast;
 using SharpJs.Compiler;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Emit;
@@ -18,39 +18,45 @@ namespace Differential;
 /// </summary>
 internal static partial class SharpJsLeg
 {
-    public static IReadOnlyList<string> Run(CaseFile file, string outputDirectory)
+    public static IReadOnlyList<string> Run(CaseFile file, string outputDirectory, bool sourceMap = false)
     {
         var path = CoreClrLeg.LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var searchDirs = new[] { Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory };
 
         CompilationResult first;
         CompilationResult second;
-        string runnerScript;
+        string plan;
         using (var set1 = AssemblySet.Open(path, searchDirs))
         {
-            first = SharpJsCompiler.Compile(set1);
+            first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap);
             if (!first.Success)
                 throw new InvalidOperationException($"{file.Name}: SharpJs compilation failed:\n{string.Join("\n", first.Diagnostics)}");
-            runnerScript = BuildRunnerScript(file, set1, first, outputDirectory);
+            plan = BuildPlan(file, set1, first);
         }
         using (var set2 = AssemblySet.Open(path, searchDirs))
-            second = SharpJsCompiler.Compile(set2);
+            second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap);
 
         AssertDeterministic(file.Name, first, second);
-        AssertModuleGraphIsomorphic(file.Name, first);
-        AssertDtsConsistent(file.Name, first);
+        var modules = ParseModules(file.Name, first);
+        AssertOutputGraph(file.Name, first, modules);
+        modules = modules.Where(static p => IsUserModule(p.Key)).ToDictionary(StringComparer.Ordinal);
+        AssertModuleGraphIsomorphic(file.Name, first, modules);
+        AssertDtsConsistent(file.Name, first, modules);
 
         if (Directory.Exists(outputDirectory)) Directory.Delete(outputDirectory, recursive: true);
         first.WriteTo(outputDirectory);
 
         var runnerPath = Path.Combine(outputDirectory, "__runner.mjs");
-        File.WriteAllText(runnerPath, runnerScript, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "runner.mjs"), runnerPath);
+        File.WriteAllText(Path.Combine(outputDirectory, "__steps.json"), plan);
 
         return ExecuteNode(runnerPath);
     }
 
     private static void AssertDeterministic(string caseName, CompilationResult first, CompilationResult second)
     {
+        if (!first.ModuleDependencies.SequenceEqual(second.ModuleDependencies))
+            throw new InvalidOperationException($"{caseName}: non-deterministic module dependencies.");
         if (first.Files.Length != second.Files.Length)
             throw new InvalidOperationException($"{caseName}: non-deterministic output file count ({first.Files.Length} vs {second.Files.Length}).");
 
@@ -61,22 +67,70 @@ internal static partial class SharpJsLeg
         }
     }
 
-    private static void AssertModuleGraphIsomorphic(string caseName, CompilationResult result)
+    private static Dictionary<string, Ast.Module> ParseModules(string caseName, CompilationResult result)
+    {
+        var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
+        var modules = new Dictionary<string, Ast.Module>(StringComparer.Ordinal);
+        foreach (var file in result.Files)
+        {
+            if (!file.RelativePath.EndsWith(".js", StringComparison.OrdinalIgnoreCase) &&
+                !file.RelativePath.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase)) continue;
+            try
+            {
+                var module = parser.ParseModule(file.Content, file.RelativePath);
+                modules.Add(file.RelativePath, module);
+            }
+            catch (ParseErrorException exception)
+            {
+                throw new InvalidOperationException($"{caseName}: invalid ES2022 in {file.RelativePath}: {exception.Message}", exception);
+            }
+        }
+        return modules;
+    }
+
+    // Independently reconstruct static edges from printed ESM, including generated files.
+    // Keep the CIL-to-user-module comparison below as a separate, stronger semantic check.
+    private static void AssertOutputGraph(string caseName, CompilationResult result, Dictionary<string, Ast.Module> modules)
+    {
+        var actual = new HashSet<ModuleDependency>();
+        foreach (var (path, module) in modules)
+        {
+            foreach (var statement in module.Body)
+            {
+                var specifier = statement switch
+                {
+                    Ast.ImportDeclaration i => i.Source.Value,
+                    Ast.ExportNamedDeclaration e => e.Source?.Value,
+                    Ast.ExportAllDeclaration e => e.Source.Value,
+                    _ => null,
+                };
+                if (specifier is null || !IsRelative(specifier)) continue;
+                var target = ResolveRelativePosix(path, specifier);
+                if (modules.ContainsKey(target)) actual.Add(new ModuleDependency(path, target));
+                else if (target is TypePlan.InternalTypesModulePath or BindingTable.SelfHostedModulePath or BindingTable.RuntimeModulePath)
+                    throw new InvalidOperationException($"{caseName}: missing generated dependency {path} -> {target}.");
+            }
+        }
+        if (!actual.SetEquals(result.ModuleDependencies))
+            throw new InvalidOperationException($"{caseName}: planned and printed ESM graphs differ. " +
+                $"Missing [{string.Join(", ", result.ModuleDependencies.Except(actual))}], " +
+                $"unexpected [{string.Join(", ", actual.Except(result.ModuleDependencies))}].");
+    }
+
+    private static void AssertModuleGraphIsomorphic(string caseName, CompilationResult result, Dictionary<string, Ast.Module> modules)
     {
         var csharpEdges = result.Reachability.Edges
             .Select(static e => (From: JsNaming.NormalizePosix(e.FromModule), To: JsNaming.NormalizePosix(e.ToModule)))
             .ToHashSet();
 
         var jsEdges = new HashSet<(string From, string To)>();
-        foreach (var file in result.Files)
+        foreach (var (path, module) in modules)
         {
-            if (!IsUserModule(file.RelativePath)) continue;
-            foreach (Match match in ImportRegex().Matches(file.Content))
+            foreach (var import in module.Body.OfType<Ast.ImportDeclaration>())
             {
-                var specifier = match.Groups[1].Value;
-                var resolved = ResolveRelativePosix(file.RelativePath, specifier);
-                if (resolved == BindingTable.RuntimeModulePath || resolved == TypePlan.InternalTypesModulePath || resolved == BindingTable.SelfHostedModulePath) continue;
-                jsEdges.Add((file.RelativePath, resolved));
+                if (!IsRelative(import.Source.Value)) continue;
+                var resolved = ResolveRelativePosix(path, import.Source.Value);
+                if (modules.ContainsKey(resolved)) jsEdges.Add((path, resolved));
             }
         }
 
@@ -88,34 +142,28 @@ internal static partial class SharpJsLeg
         }
     }
 
-    private static void AssertDtsConsistent(string caseName, CompilationResult result)
+    private static void AssertDtsConsistent(string caseName, CompilationResult result, Dictionary<string, Ast.Module> modules)
     {
         var byPath = result.Files.ToDictionary(static f => f.RelativePath, static f => f.Content, StringComparer.Ordinal);
-        foreach (var file in result.Files)
+        foreach (var (path, module) in modules)
         {
-            if (!IsUserModule(file.RelativePath)) continue;
-            var dtsPath = JsEmitter.DtsPathFor(file.RelativePath);
+            var dtsPath = JsEmitter.DtsPathFor(path);
             if (!byPath.TryGetValue(dtsPath, out var dtsContent))
-                throw new InvalidOperationException($"{caseName}: missing companion declaration {dtsPath} for {file.RelativePath}.");
+                throw new InvalidOperationException($"{caseName}: missing companion declaration {dtsPath} for {path}.");
 
             var jsFuncs = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (Match match in JsExportFuncRegex().Matches(file.Content))
+            var jsVars = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var export in module.Body.OfType<Ast.ExportNamedDeclaration>())
             {
-                var name = match.Groups[1].Value;
-                if (name.StartsWith("__set_", StringComparison.Ordinal)) continue;
-                jsFuncs[name] = CountParameters(match.Groups[2].Value);
+                if (export.Declaration is Ast.FunctionDeclaration { Id: { } id } function &&
+                    !id.Name.StartsWith("__set_", StringComparison.Ordinal))
+                    jsFuncs.Add(id.Name, function.Params.Count);
+                if (export.Declaration is Ast.VariableDeclaration variables)
+                    foreach (var variable in variables.Declarations)
+                        if (variable.Id is Ast.Identifier field) jsVars.Add(field.Name);
             }
-            var jsVars = JsExportVarRegex().Matches(file.Content).Select(static m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
-            var dtsFuncs = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (Match match in DtsExportFuncRegex().Matches(dtsContent))
-            {
-                var name = match.Groups[1].Value;
-                if (name.StartsWith("__set_", StringComparison.Ordinal))
-                    throw new InvalidOperationException($"{caseName}: internal setter {name} leaked into {dtsPath}.");
-                dtsFuncs[name] = CountParameters(match.Groups[2].Value);
-            }
-            var dtsVars = DtsExportVarRegex().Matches(dtsContent).Select(static m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+            var (dtsFuncs, dtsVars) = ParseDtsExports(dtsContent, caseName, dtsPath);
 
             if (!jsVars.SetEquals(dtsVars))
                 throw new InvalidOperationException($"{caseName}: .d.ts exported variable mismatch in {dtsPath}. JS=[{string.Join(",", jsVars)}] DTS=[{string.Join(",", dtsVars)}].");
@@ -124,59 +172,56 @@ internal static partial class SharpJsLeg
         }
     }
 
-    private static string BuildRunnerScript(CaseFile file, AssemblySet set, CompilationResult result, string outputDirectory)
+    private static (Dictionary<string, int> Functions, HashSet<string> Variables) ParseDtsExports(
+        string content, string caseName, string path)
+    {
+        var functions = new Dictionary<string, int>(StringComparer.Ordinal);
+        var variables = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var raw in content.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith("export ", StringComparison.Ordinal)) continue;
+            if (line.StartsWith("export function ", StringComparison.Ordinal))
+            {
+                var rest = line["export function ".Length..];
+                var nameEnd = rest.IndexOfAny(['<', '(']);
+                if (nameEnd <= 0) throw new InvalidOperationException($"{caseName}: malformed declaration in {path}: {line}");
+                var name = rest[..nameEnd];
+                if (name.StartsWith("__set_", StringComparison.Ordinal))
+                    throw new InvalidOperationException($"{caseName}: internal setter {name} leaked into {path}.");
+                var open = rest.IndexOf('(', nameEnd);
+                var close = rest.IndexOf(')', open + 1);
+                if (open < 0 || close < open) throw new InvalidOperationException($"{caseName}: malformed declaration in {path}: {line}");
+                functions[name] = CountParameters(rest[(open + 1)..close]);
+                continue;
+            }
+            var variableRest = line.StartsWith("export let ", StringComparison.Ordinal)
+                ? line["export let ".Length..]
+                : line.StartsWith("export const ", StringComparison.Ordinal)
+                    ? line["export const ".Length..] : string.Empty;
+            if (variableRest.Length > 0)
+            {
+                var end = variableRest.IndexOf(':');
+                if (end > 0) variables.Add(variableRest[..end].Trim());
+            }
+        }
+        return (functions, variables);
+    }
+
+    private static string BuildPlan(CaseFile file, AssemblySet set, CompilationResult result)
     {
         var formatter = new TypeNameFormatter(set);
         var moduleByName = result.Reachability.Modules.ToDictionary(static m => SimpleTypeName(m.TypeName), StringComparer.Ordinal);
-        var sb = new StringBuilder();
-        var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
-        var idx = 0;
-
-        foreach (var module in result.Reachability.Modules.OrderBy(static m => m.OutputPath, StringComparer.Ordinal))
-        {
-            var alias = "m" + idx++.ToString(CultureInfo.InvariantCulture);
-            aliases[SimpleTypeName(module.TypeName)] = alias;
-            var fullPath = Path.Combine(outputDirectory, JsNaming.NormalizePosix(module.OutputPath).Replace('/', Path.DirectorySeparatorChar));
-            var url = new Uri(fullPath).AbsoluteUri;
-            sb.Append("import * as ").Append(alias).Append(" from ").Append(JsQuote(url)).Append(";\n");
-        }
-
-        sb.Append("""
-
-function fmt(tag, value) {
-  if (tag === "void") return "void";
-  if (value === null) return "null";
-  if (tag === "bool") return "bool:" + (value ? "true" : "false");
-  if (tag === "char") return "char:" + JSON.stringify(value);
-  if (tag === "decimal") return "decimal:" + value.toString();
-  if (tag === "string") return "string:" + JSON.stringify(value);
-  if (tag === "float32" || tag === "float64") {
-    if (Number.isNaN(value)) return tag + ":NaN";
-    if (value === Infinity) return tag + ":Infinity";
-    if (value === -Infinity) return tag + ":-Infinity";
-    return tag + ":" + String(value);
-  }
-  return tag + ":" + String(value);
-}
-
-async function callStep(tag, isAsync, fn) {
-  try {
-    const val = isAsync ? await fn() : fn();
-    return fmt(tag, val);
-  } catch (err) {
-    return "ex:" + (err && err.$type ? err.$type : (err && err.name ? err.name : "Error"));
-  }
-}
-
-const out = [];
-
-""");
+        var modules = result.Reachability.Modules.OrderBy(static m => m.OutputPath, StringComparer.Ordinal)
+            .ToDictionary(static m => SimpleTypeName(m.TypeName),
+                static m => JsNaming.RelativeSpecifier("__runner.mjs", m.OutputPath), StringComparer.Ordinal);
+        var steps = new List<object>();
 
         for (var sequence = 0; sequence < file.Steps.Count; sequence++)
         {
             var step = file.Steps[sequence];
             var module = moduleByName[step.Module];
-            var alias = aliases[step.Module];
+            var member = JsNaming.EscapeModuleMember(step.Member);
             var prefix = $"{sequence}\t{step.Display} => ";
             var metadata = module.Assembly.Metadata;
             var typeDef = metadata.GetTypeDefinition(module.TypeHandle);
@@ -186,7 +231,7 @@ const out = [];
                 var fieldHandle = typeDef.GetFields().First(h => metadata.GetString(metadata.GetFieldDefinition(h).Name) == step.Member);
                 var fieldType = metadata.GetFieldDefinition(fieldHandle).DecodeSignature(formatter, Instantiation.Empty);
                 var tag = CanonicalTagOf(fieldType.Display);
-                sb.Append("out.push(").Append(JsQuote(prefix)).Append(" + fmt(").Append(JsQuote(tag)).Append(", ").Append(alias).Append('.').Append(JsNaming.EscapeIdentifier(step.Member)).Append("));\n");
+                steps.Add(new { module = step.Module, member, prefix, tag, args = (object?)null });
                 continue;
             }
 
@@ -203,13 +248,13 @@ const out = [];
                 ? step.Arguments.Select(InferLiteralTag).ToArray()
                 : null;
 
-            var jsArgs = new List<string>(step.Arguments.Count);
+            var jsArgs = new List<object>(step.Arguments.Count);
             for (var i = 0; i < step.Arguments.Count; i++)
             {
                 var paramTag = sig.ParameterTypes[i].Source == TypeSource.GenericMethodParameter && inferredTags is not null
                     ? inferredTags[sig.ParameterTypes[i].GenericParameterIndex]
                     : CanonicalTagOf(sig.ParameterTypes[i].Display);
-                jsArgs.Add(FormatJsArgument(step.Arguments[i], paramTag));
+                jsArgs.Add(new { tag = paramTag, value = ArgumentValue(step.Arguments[i], paramTag) });
             }
 
             var rawRetType = sig.ReturnType;
@@ -230,12 +275,9 @@ const out = [];
                 ? inferredTags[rawRetType.GenericParameterIndex]
                 : CanonicalTagOf(rawRetType.Display);
 
-            var callExpr = $"{alias}.{JsNaming.EscapeIdentifier(step.Member)}({string.Join(", ", jsArgs)})";
-            sb.Append("out.push(").Append(JsQuote(prefix)).Append(" + await callStep(").Append(JsQuote(retTag)).Append(", ").Append(isAsync ? "true" : "false").Append(", () => ").Append(callExpr).Append("));\n");
+            steps.Add(new { module = step.Module, member, prefix, tag = retTag, isAsync, args = jsArgs });
         }
-
-        sb.Append("process.stdout.write(out.join(\"\\n\") + \"\\n\");\n");
-        return sb.ToString();
+        return System.Text.Json.JsonSerializer.Serialize(new { modules, steps });
     }
 
     private static IReadOnlyList<string> ExecuteNode(string runnerPath)
@@ -285,23 +327,22 @@ const out = [];
         return literal.Contains('.') || literal.Contains('e', StringComparison.OrdinalIgnoreCase) ? "float64" : "int32";
     }
 
-    private static string FormatJsArgument(string literal, string tag)
+    private static object? ArgumentValue(string literal, string tag)
     {
-        if (literal == "null") return "null";
+        if (literal == "null") return null;
         return tag switch
         {
-            "string" => JsQuote(Regex.Unescape(literal[1..^1])),
-            "char" => JsQuote(Regex.Unescape(literal[1..^1])),
-            "bool" => literal,
-            "int64" or "uint64" => literal.TrimEnd('L', 'l', 'U', 'u') + "n",
-            "float32" => $"Math.fround({literal.TrimEnd('f', 'F')})",
+            "string" or "char" => CaseFile.UnescapeLiteral(literal[1..^1]),
+            "bool" => bool.Parse(literal),
+            "int64" or "uint64" => literal.TrimEnd('L', 'l', 'U', 'u'),
+            "float32" => literal.TrimEnd('f', 'F'),
             "float64" => literal.TrimEnd('d', 'D'),
-            "decimal" => FormatDecimalJsObject(literal),
+            "decimal" => DecimalParts(literal),
             _ => literal.TrimEnd('U', 'u'),
         };
     }
 
-    private static string FormatDecimalJsObject(string literal)
+    private static object DecimalParts(string literal)
     {
         var value = decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture);
         var bits = decimal.GetBits(value);
@@ -309,15 +350,20 @@ const out = [];
         var isNeg = (bits[3] & unchecked((int)0x80000000)) != 0;
         var scale = (bits[3] >> 16) & 0xFF;
         var signed = isNeg ? -mag : mag;
-        return $"{{ $type: \"System.Decimal\", v: {signed.ToString(CultureInfo.InvariantCulture)}n, s: {scale.ToString(CultureInfo.InvariantCulture)} }}";
+        return new { v = signed.ToString(CultureInfo.InvariantCulture), s = scale };
     }
 
     private static bool IsUserModule(string path)
         => path != TypePlan.InternalTypesModulePath && path != BindingTable.SelfHostedModulePath && path != BindingTable.RuntimeModulePath &&
            (path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase));
 
+    private static bool IsRelative(string specifier) =>
+        specifier.StartsWith("./", StringComparison.Ordinal) || specifier.StartsWith("../", StringComparison.Ordinal);
+
     private static string ResolveRelativePosix(string fromFile, string specifier)
     {
+        var suffix = specifier.AsSpan().IndexOfAny('?', '#');
+        if (suffix >= 0) specifier = specifier[..suffix];
         var fromDir = Path.GetDirectoryName(fromFile.Replace('/', Path.DirectorySeparatorChar)) ?? string.Empty;
         specifier = Uri.UnescapeDataString(specifier);
         var combined = Path.GetFullPath(Path.Combine("root", fromDir, specifier.Replace('/', Path.DirectorySeparatorChar)));
@@ -339,37 +385,4 @@ const out = [];
         }
         return count;
     }
-
-    private static string JsQuote(string text)
-    {
-        var sb = new StringBuilder(text.Length + 2).Append('"');
-        foreach (var c in text)
-        {
-            switch (c)
-            {
-                case '\\': sb.Append("\\\\"); break;
-                case '"': sb.Append("\\\""); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\t': sb.Append("\\t"); break;
-                default: sb.Append(c); break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
-
-    [GeneratedRegex(@"^import\s+\{[^}]*\}\s+from\s+""([^""]+)"";", RegexOptions.Multiline)]
-    private static partial Regex ImportRegex();
-
-    [GeneratedRegex(@"^export\s+function\s+([A-Za-z0-9_$]+)\s*\(([^)]*)\)", RegexOptions.Multiline)]
-    private static partial Regex JsExportFuncRegex();
-
-    [GeneratedRegex(@"^export\s+(?:let|const)\s+([A-Za-z0-9_$]+)\b", RegexOptions.Multiline)]
-    private static partial Regex JsExportVarRegex();
-
-    [GeneratedRegex(@"^export\s+function\s+([A-Za-z0-9_$]+)(?:<[^>]*>)?\s*\(([^)]*)\)", RegexOptions.Multiline)]
-    private static partial Regex DtsExportFuncRegex();
-
-    [GeneratedRegex(@"^export\s+(?:let|const)\s+([A-Za-z0-9_$]+)\s*:", RegexOptions.Multiline)]
-    private static partial Regex DtsExportVarRegex();
 }

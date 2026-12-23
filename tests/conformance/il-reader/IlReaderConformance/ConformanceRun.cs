@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -76,6 +75,10 @@ internal static class ConformanceRun
                 continue;
             }
 
+            // A missing ildasm token must not suppress independent ILSpy checks.
+            if (ilspy.TryGetValue(token, out var body)) IlSpyOracle.Compare(label, ours, body, assembly.Metadata, ilspyProblems);
+            else ilspyProblems.Add($"{label}: ilspy decodes no body");
+
             if (!ildasm.TryGetValue(token, out var theirs))
             {
                 problems.Add($"{label}: ildasm lists no body");
@@ -86,8 +89,6 @@ internal static class ConformanceRun
             instructions += ours.Instructions.Length;
             regions += ours.ExceptionRegions.Length;
             MethodComparer.Compare(label, ours, theirs, problems, unverified);
-            if (ilspy.TryGetValue(token, out var body)) IlSpyOracle.Compare(label, ours, body, assembly.Metadata, ilspyProblems);
-            else ilspyProblems.Add($"{label}: ilspy decodes no body");
         }
 
         foreach (var token in ildasm.Keys.Where(token => !decoded.Contains(token)))

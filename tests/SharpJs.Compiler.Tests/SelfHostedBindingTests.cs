@@ -215,8 +215,14 @@ public sealed class SelfHostedBindingTests
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Empty(result.Reachability.ExternalReferences);
         var hostJs = Assert.Single(result.Files, static f => f.RelativePath == "host.js").Content;
-        Assert.Contains("import { triple } from \"./native-math.js\";", hostJs, StringComparison.Ordinal);
-        Assert.Contains("triple(", hostJs, StringComparison.Ordinal);
+        Assert.Contains("import { triple as _", hostJs, StringComparison.Ordinal);
+        Assert.Contains("from \"./native-math.js\";", hostJs, StringComparison.Ordinal);
+        var importStart = hostJs.IndexOf("triple as _", StringComparison.Ordinal);
+        Assert.True(importStart >= 0);
+        var aliasStart = importStart + "triple as ".Length;
+        var alias = hostJs.Substring(aliasStart, 17);
+        Assert.StartsWith("_", alias, StringComparison.Ordinal);
+        Assert.Contains(alias + "(", hostJs, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -363,7 +369,7 @@ public sealed class SelfHostedBindingTests
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.DoesNotContain(result.Files, static f => f.RelativePath == TypePlan.InternalTypesModulePath);
         var appJs = Assert.Single(result.Files, static f => f.RelativePath == "app.js").Content;
-        Assert.Contains("new Set()", appJs, StringComparison.Ordinal);
+        Assert.Contains("new Set", appJs, StringComparison.Ordinal);
         Assert.Contains(".add(", appJs, StringComparison.Ordinal);
     }
 
@@ -457,7 +463,7 @@ public sealed class SelfHostedBindingTests
         var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == BindingTable.RuntimeModulePath).Content;
         Assert.Contains("__sjs_floatToI32", runtimeJs, StringComparison.Ordinal);
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
-        Assert.Contains("new Map()", webJs, StringComparison.Ordinal);
+        Assert.Contains("new Map", webJs, StringComparison.Ordinal);
         Assert.Contains(".set(", webJs, StringComparison.Ordinal);
         Assert.Contains(".size | 0", webJs, StringComparison.Ordinal);
         Assert.Contains("new RegExp(", webJs, StringComparison.Ordinal);

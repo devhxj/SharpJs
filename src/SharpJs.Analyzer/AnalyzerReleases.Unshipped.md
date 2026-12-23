@@ -12,3 +12,4 @@ SJS0007 | SharpJs | Warning | Exported generic method on ESModule class
 SJS0008 | SharpJs | Error | Exported method overload or name collision on ESModule class
 SJS0009 | SharpJs | Error | Call to JSImport or blocking-over-async API inside ESModule class
 SJS0014 | SharpJs | Error | Empty or whitespace contract attribute argument
+SJS0015 | SharpJs | Error | Invalid ES2022 inline expression or argument placeholder

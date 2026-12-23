@@ -1,5 +1,7 @@
 # SharpJs
 
+查看 [SharpJs 与 Jazor 架构比对、缺陷修复及性能实测](docs/ARCHITECTURE-REVIEW.md)。
+
 **SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.5），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
 
 本仓库此前围绕 C# 对象图与编译期内存释放的研究已废弃，只保留了其中一套 C# 15 语法语料，现用作 IL reader 对照的输入。
@@ -43,9 +45,11 @@
 | M0 | 已完成 | S.R.M 元数据层 + IL reader + 根扫描 + 可达性闭包 |
 | M1 | 已完成 | 类型化栈槽 IR → `.js`/`.d.ts`；打通 `Greetings` 与 `TwoModules` |
 | M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
-| M3 | 已完成 | 异常区域（两遍 ECMA-335 状态机）+ `filter`/`fault`/`rethrow`/`leave` + `Error.cause` |
+| M3 | 已完成 | 原生 `try/catch/finally`、`rethrow`、`leave` 和 `Error.cause`。可恢复的同步调用链支持跨模块过滤。遇到 `fault` 或复杂跳转时保留两遍异常分派 |
 | M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`SJS0013`） |
 | M5 | 已完成 | 高频 BCL 绑定活表（88 项全量迁入 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 宿主投影之上；`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
+| M6 | 已完成 | Acornima AST 发射、C# 自举运行时模块、821 个差分场景、行和分支覆盖率各 70% 的门禁 |
+| M7 | 已完成 | 2267 个差分场景逐项纳入 xUnit，行和分支覆盖率门槛均提高到 95% |
 
 详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
 
@@ -64,9 +68,15 @@ public static class Greetings
 编译产物 `features/greetings.js` 与伴随 `features/greetings.d.ts`：
 
 ```js
-import { _ed4005d0c4e10889 } from "../__bindings.js";
+import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
+
 export function Create(name) {
-  return _ed4005d0c4e10889("Hello, ", name);
+  let s0;
+  let s1;
+  s0 = "Hello, ";
+  s1 = name;
+  s0 = _ab191f65561df436(s0, s1);
+  return s0;
 }
 ```
 
@@ -76,29 +86,44 @@ export function Create(name: string): string;
 
 更多见 [GOAL.md](GOAL.md) 附录 A、B。
 
+## 源码调试
+
+在 Release 构建后运行以下命令，或在使用 `SharpJs.targets` 的项目中设置 `<SharpJsSourceMap>true</SharpJsSourceMap>`。编译 API 提供 `SharpJsCompiler.Compile(set, sourceMap: true)`。
+
+```sh
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
+  tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
+  --out artifacts/greetings --framework --source-map --incremental
+```
+
+默认关闭。编译器读取匹配的外置或嵌入式 Portable PDB，为有可见序列点的模块生成 Source Map v3 文件，例如 `features/greetings.js.map`。映射包含 PDB 记录的路径，可能暴露本机目录。发布前请检查路径。映射不嵌入 C# 正文。
+
+可选的 [Chrome 断点验证](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流) 通过调试协议核对 C# 位置、暂停位置、参数和返回值。常规构建与测试无需安装浏览器。
+
 ## 仓库结构
 
 ```
 SharpJs/
-├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus，21 个项目）
+├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus，33 个项目）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
-├── ROADMAP.md               # 精简路线图（M0–M5、验收与复现命令）
+├── ROADMAP.md               # 精简路线图（M0–M7、验收与复现命令）
 ├── HANDOFF.md               # 工作交接：当前状态、进展与下一步
 ├── AGENTS.md                # 仓库指南
 ├── src/
 │   ├── Directory.Build.props # 编译器共用属性（net11.0 / C# 15 / TreatWarningsAsErrors）
-│   ├── SharpJs.Analyzer/  # 独立 netstandard2.0 Roslyn IDE 预诊断分析器（SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014）
+│   ├── SharpJs.Analyzer/  # 独立 netstandard2.0 Roslyn IDE 预诊断分析器（SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015）
 │   ├── SharpJs.NodeHost/  # 进程内 Microsoft LibNode 26 宿主库（零本机 node 依赖；Windows 宿主项目需设 CETCompat=false）
-│   ├── SharpJs.Web/       # ES2022 宿主投影（14 个 internal/*.cs）+ WebIDL 全量绑定（22 个生成文件）+ 7 项契约特性（[ESModule] 位于 SharpJs.Compiler）
+│   ├── SharpJs.Web/       # ES2022 宿主投影、WebIDL 绑定及包含 [ESModule] 在内的 7 项契约特性
+│   ├── SharpJs.Runtime.Core/ # 以 C# 实现的辅助函数，按需编译到 runtime.mjs
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory 采集与 [ESHost]/[ESInline]/[ESName] 生成器（sharpjs-webidl）
 │   ├── SharpJs.Bindings.Core/ # 声明式/自举绑定（10 个 module/*Module.cs，88 项全量核心绑定）
 │   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，9 用例）
-│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，97 用例）
-│   ├── corpus/              # 差分语料（greetings、two-modules、numerics-and-objects、exceptions、async-delegates-generics、bcl-bindings、extensions）
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，11 用例）
+│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2529 用例）
+│   ├── corpus/              # 18 个差分项目，含 11 个 scenario-* 专项项目
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # ildasm + ILSpy 双 oracle 对照运行器
@@ -108,7 +133,7 @@ SharpJs/
 
 ## 状态
 
-**M0–M5 核心主干、数组指令、`decimal`/异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、统一位于 `namespace SharpJs.Web;` 的 ES2022 宿主投影与契约特性、`SharpJs.WebIDL.Generator`（332 个 WebIDL 规范、22 个生成文件直接产出 `[ESHost]`/`[ESInline]`/`[ESName]`）、全量声明式自举绑定迁移（`BindingTable.Default` 清零，全部 88 项核心 BCL 绑定迁入 10 个 `SharpJs.Bindings.Core/module/*Module.cs`，采用 `_<hash>` 命名、`__bindings.js` JSDoc 与 `sharpjs manifest` 清单/骨架生成器）与 CI 工作流均已完成**。`SharpJs.Analyzer`（独立 `netstandard2.0` Roslyn IDE 预诊断，由 `SharpJs.targets` 注册且保持 `SharpJs.Compiler` 零 Roslyn）、`SharpJs.Web`、`SharpJs.WebIDL.Generator`、`SharpJs.Bindings.Core`、`SharpJs.Compiler`（含 `build/SharpJs.targets`）、`sharpjs` CLI（`il` / `scan` / `emit --binding --assets --incremental` / `manifest`）、`SharpJs.Analyzer.Tests`（9 条用例）、`SharpJs.Compiler.Tests`（97 条用例，含两条 CI 硬规则、88 项活跃绑定、WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局、`Alias`/`Inline`/`Discard`/外部绑定、`[ESImport]`、`BindingManifestGenerator` 确定性、通用开放泛型 `SignatureTemplate` 匹配与真实 `dotnet build` 增量验证）、`.github/workflows/ci.yml`、`IlReaderConformance`（12 DLL 双 oracle，23461 方法，263426 指令，173 异常区域）以及 `Differential`（7 语料 249 步 CoreCLR vs Node 全绿，退出码 `0`）均已验证通过。接手请先读 [HANDOFF.md](HANDOFF.md)。
+M0–M7 已在 Linux x64 本地验证。2540 项测试全部通过，含 18 个项目的 2267 个差分场景。编译器行覆盖率 98.28%，分支覆盖率 96.58%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

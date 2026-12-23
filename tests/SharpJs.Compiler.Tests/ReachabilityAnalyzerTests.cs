@@ -204,6 +204,23 @@ public sealed class ReachabilityAnalyzerTests
         Assert.Contains("独立签名", diagnostic.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Analyze_ExportAlreadyVisited_RecordsEveryCallingModule()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("FanIn", b =>
+        {
+            b.AddStaticClass("", "A", [new("Run", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], modulePath: "a.js");
+            var target = b.LastMethodHandle();
+            foreach (var name in new[] { "B", "C" })
+                b.AddStaticClass("", name, [new("Entry", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(target))], modulePath: name + ".js");
+        });
+        var result = AnalyzeAll(set);
+        Assert.Single(result.Methods, m => m.DisplayName == "A::void Run()");
+        Assert.Equal(["B.js", "C.js"], result.Edges.Where(e => e.ToModule == "a.js" && e.Member == "A::void Run()")
+            .Select(e => e.FromModule));
+    }
+
     private static ReachabilityResult AnalyzeAll(AssemblySet set)
     {
         var diagnostics = new List<Diagnostic>();

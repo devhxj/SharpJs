@@ -10,6 +10,27 @@ namespace SharpJs.Compiler.Metadata;
 /// </summary>
 public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<TypeInfo, Instantiation?>
 {
+    // Instructions such as initobj and ldelem carry a TypeRef, whereas method
+    // signatures encode the same primitive as an ELEMENT_TYPE_* code.
+    internal static string SignatureName(string display) => display switch
+    {
+        "System.Boolean" => "bool",
+        "System.Char" => "char",
+        "System.SByte" => "int8",
+        "System.Byte" => "uint8",
+        "System.Int16" => "int16",
+        "System.UInt16" => "uint16",
+        "System.Int32" => "int32",
+        "System.UInt32" => "uint32",
+        "System.Int64" => "int64",
+        "System.UInt64" => "uint64",
+        "System.IntPtr" => "native int",
+        "System.UIntPtr" => "native uint",
+        "System.Single" => "float32",
+        "System.Double" => "float64",
+        _ => display,
+    };
+
     public TypeInfo GetPrimitiveType(PrimitiveTypeCode typeCode) => typeCode switch
     {
         PrimitiveTypeCode.Boolean => Prim("bool"),

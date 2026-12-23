@@ -1,0 +1,305 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+# 这些场景通过 CoreCLR 与 SharpJs/Node 双方差分，id 在仓库内唯一。
+assembly: scenario-int32.dll
+module: Int32Scenarios
+# @scenario int32.add.max-plus-one | unchecked int32 addition wraps from 2147483647 to -2147483648
+call Add(2147483647, 1)
+# @scenario int32.add.max-plus-zero | adding zero to int32 max is identity
+call Add(2147483647, 0)
+# @scenario int32.add.min-minus-one | unchecked int32 addition wraps from min to max
+call Add(-2147483648, -1)
+# @scenario int32.add.neg-zero-sum | opposite values sum to zero
+call Add(-1717986918, 1717986918)
+# @scenario int32.add.mixed-sign | mixed-sign addition does not wrap
+call Add(-100, 250)
+# @scenario int32.add.large-positives | two large positives wrap modulo 2^32
+call Add(2000000000, 2000000000)
+# @scenario int32.add.large-negatives | two large negatives wrap modulo 2^32
+call Add(-2000000000, -2000000000)
+# @scenario int32.add.zero-zero | zero plus zero is zero
+call Add(0, 0)
+
+# @scenario int32.sub.min-minus-one | unchecked int32 subtraction wraps from min to max
+call Sub(-2147483648, 1)
+# @scenario int32.sub.max-minus-neg | subtracting a negative wraps at max
+call Sub(2147483647, -1)
+# @scenario int32.sub.equal-values | subtracting equal values yields zero
+call Sub(-123456789, -123456789)
+# @scenario int32.sub.positive-result | ordinary subtraction keeps positive result
+call Sub(1000, 1)
+# @scenario int32.sub.negative-result | ordinary subtraction keeps negative result
+call Sub(1, 1000)
+# @scenario int32.sub.zero | subtracting zero is identity
+call Sub(-42, 0)
+
+# @scenario int32.mul.max-times-two | multiplication wraps at the int32 boundary
+call Mul(2147483647, 2)
+# @scenario int32.mul.min-times-neg-one | min times negative one wraps to min
+call Mul(-2147483648, -1)
+# @scenario int32.mul.two-negatives | negative times negative is positive
+call Mul(-1234, -5678)
+# @scenario int32.mul.zero | multiplication by zero is zero
+call Mul(987654321, 0)
+# @scenario int32.mul.one | multiplication by one is identity
+call Mul(-7, 1)
+# @scenario int32.mul.large-overflow | large product wraps modulo 2^32
+call Mul(100000, 100000)
+
+# @scenario int32.div.truncates-toward-zero | signed division truncates toward zero for positives
+call Div(7, 2)
+# @scenario int32.div.truncates-negative | signed division truncates toward zero for negatives
+call Div(-7, 2)
+# @scenario int32.div.negative-divisor | division by a negative divisor preserves sign
+call Div(7, -2)
+# @scenario int32.div.min-by-neg-one-overflows | min divided by -1 throws OverflowException
+call Div(-2147483648, -1)
+# @scenario int32.div.by-zero | division by zero throws DivideByZeroException
+call Div(1, 0)
+# @scenario int32.div.zero-by-zero | zero divided by zero throws DivideByZeroException
+call Div(0, 0)
+# @scenario int32.div.exact | exact division returns the quotient
+call Div(-2147483648, 2)
+# @scenario int32.div.one | division by one is identity
+call Div(-99, 1)
+
+# @scenario int32.rem.positive | remainder keeps the dividend sign for positives
+call Rem(7, 3)
+# @scenario int32.rem.negative-dividend | remainder keeps the negative dividend sign
+call Rem(-7, 3)
+# @scenario int32.rem.negative-divisor | remainder sign follows the dividend, not the divisor
+call Rem(7, -3)
+# @scenario int32.rem.min-by-neg-one-overflows | min remaindered by -1 throws OverflowException
+call Rem(-2147483648, -1)
+# @scenario int32.rem.by-zero | remainder by zero throws DivideByZeroException
+call Rem(5, 0)
+# @scenario int32.rem.smaller-dividend | smaller dividend leaves the dividend unchanged
+call Rem(2, 5)
+# @scenario int32.rem.exact | exact multiple produces zero remainder
+call Rem(81, 9)
+
+# @scenario int32.neg.max | negating max produces min plus one
+call Neg(2147483647)
+# @scenario int32.neg.min | unchecked negation of min stays min
+call Neg(-2147483648)
+# @scenario int32.neg.positive | ordinary negation flips sign
+call Neg(123)
+# @scenario int32.neg.zero | negating zero yields zero
+call Neg(0)
+
+# @scenario int32.shl.mask-32 | shift count 32 is masked to 0
+call Shl(1, 32)
+# @scenario int32.shl.mask-33 | shift count 33 is masked to 1
+call Shl(1, 33)
+# @scenario int32.shl.discard-high-bits | left shift discards bits shifted past bit 31
+call Shl(-2147483648, 1)
+# @scenario int32.shl.negative-value | left shift preserves two's-complement bit pattern
+call Shl(-3, 2)
+# @scenario int32.shl.zero-count | shifting by zero is identity
+call Shl(-12345, 0)
+# @scenario int32.shl.large-count | shift count 31 moves bit zero to the sign bit
+call Shl(1, 31)
+
+# @scenario int32.shr.sign-extends | arithmetic right shift replicates the sign bit
+call Shr(-8, 2)
+# @scenario int32.shr.positive | positive right shift fills with zero bits
+call Shr(8, 2)
+# @scenario int32.shr.mask-32 | shift count 32 is masked to 0
+call Shr(-1, 32)
+# @scenario int32.shr.mask-33 | shift count 33 is masked to 1
+call Shr(-4, 33)
+# @scenario int32.shr.all-bits-negative | shifting negative one by 31 yields negative one
+call Shr(-1, 31)
+# @scenario int32.shr.zero-count | shifting by zero is identity
+call Shr(-99, 0)
+
+# @scenario int32.bitand.negative-mask | bitwise and with a negative mask keeps low bits
+call BitAnd(-1, 255)
+# @scenario int32.bitand.disjoint | disjoint bit patterns and to zero
+call BitAnd(170, 85)
+# @scenario int32.bitand.self | and with self is identity
+call BitAnd(-1234567, -1234567)
+# @scenario int32.bitor.combine | or combines disjoint bit patterns
+call BitOr(170, 85)
+# @scenario int32.bitor.self | or with self is identity
+call BitOr(305419896, 305419896)
+# @scenario int32.bitxor.self | xor with self is zero
+call BitXor(-12345, -12345)
+# @scenario int32.bitxor.flip | xor flips the specified bits
+call BitXor(255, 15)
+# @scenario int32.bitnot.zero | bitwise not of zero is minus one
+call BitNot(0)
+# @scenario int32.bitnot.min | bitwise not of min is max
+call BitNot(-2147483648)
+# @scenario int32.bitnot.positive | bitwise not of a positive value flips all 32 bits
+call BitNot(123456)
+
+# @scenario int32.checked-add.max-plus-one | checked addition throws OverflowException at max
+call CheckedAdd(2147483647, 1)
+# @scenario int32.checked-add.min-minus-one | checked addition throws OverflowException at min
+call CheckedAdd(-2147483648, -1)
+# @scenario int32.checked-add.in-range | checked addition inside range returns the sum
+call CheckedAdd(100, 200)
+# @scenario int32.checked-sub.min-minus-one | checked subtraction throws OverflowException at min
+call CheckedSub(-2147483648, 1)
+# @scenario int32.checked-sub.max-plus-one | checked subtraction throws OverflowException at max
+call CheckedSub(2147483647, -1)
+# @scenario int32.checked-sub.in-range | checked subtraction inside range returns the difference
+call CheckedSub(100, 200)
+# @scenario int32.checked-mul.overflow | checked multiplication throws OverflowException
+call CheckedMul(100000, 100000)
+# @scenario int32.checked-mul.min-times-neg-one | checked min times -1 throws OverflowException
+call CheckedMul(-2147483648, -1)
+# @scenario int32.checked-mul.in-range | checked multiplication inside range returns the product
+call CheckedMul(-12, 34)
+
+# @scenario int32.conv.i1.extend-255 | sbyte conversion truncates 255 to minus one
+call ConvI1(255)
+# @scenario int32.conv.i1.min | sbyte conversion preserves minus 128
+call ConvI1(-128)
+# @scenario int32.conv.u1.mask-minus-one | byte conversion masks minus one to 255
+call ConvU1(-1)
+# @scenario int32.conv.u1.keep-255 | byte conversion keeps 255
+call ConvU1(255)
+# @scenario int32.conv.i2.extend-65535 | short conversion truncates to minus one
+call ConvI2(65535)
+# @scenario int32.conv.i2.min | short conversion preserves minus 32768
+call ConvI2(-32768)
+# @scenario int32.conv.u2.mask | ushort conversion masks to 16 bits
+call ConvU2(-1)
+# @scenario int32.conv.u2.keep | ushort conversion keeps in-range value
+call ConvU2(65535)
+# @scenario int32.conv.i1-checked.overflow | checked sbyte conversion throws at 128
+call ConvI1Checked(128)
+# @scenario int32.conv.i1-checked.in-range | checked sbyte conversion keeps minus 128
+call ConvI1Checked(-128)
+# @scenario int32.conv.u1-checked.overflow | checked byte conversion throws at 256
+call ConvU1Checked(256)
+# @scenario int32.conv.u1-checked.in-range | checked byte conversion keeps 255
+call ConvU1Checked(255)
+# @scenario int32.conv.i2-checked.overflow | checked short conversion throws at 32768
+call ConvI2Checked(32768)
+# @scenario int32.conv.i2-checked.in-range | checked short conversion keeps minus 32768
+call ConvI2Checked(-32768)
+# @scenario int32.conv.u2-checked.overflow | checked ushort conversion throws at 65536
+call ConvU2Checked(65536)
+# @scenario int32.conv.u2-checked.in-range | checked ushort conversion keeps 65535
+call ConvU2Checked(65535)
+
+# @scenario int32.widen.negative | widening int32 to int64 sign-extends
+call Widen(-2147483648)
+# @scenario int32.widen.max | widening int32 max to int64 preserves the value
+call Widen(2147483647)
+# @scenario int32.to-u4.mask-minus-one | int32 to uint32 reinterprets the bit pattern
+call ToUInt32(-1)
+# @scenario int32.to-u4.min | int32 min becomes 2147483648 as uint32
+call ToUInt32(-2147483648)
+# @scenario int32.from-u4.high-bit | uint32 with the high bit set becomes negative int32
+call FromUInt32(2147483648U)
+# @scenario int32.from-u4.low | uint32 below 2^31 stays positive
+call FromUInt32(2147483647U)
+# @scenario int32.from-u4-widen.high-bit | uint32 widens to positive int64
+call FromUInt32Widen(4294967295U)
+# @scenario int32.narrow.wrap | narrowing int64 to int32 keeps the low 32 bits
+call Narrow(4294967295L)
+# @scenario int32.narrow.negative | narrowing in-range int64 preserves the value
+call Narrow(-2147483648L)
+# @scenario int32.narrow-checked.overflow | checked narrowing throws above int32 max
+call NarrowChecked(2147483648L)
+# @scenario int32.narrow-checked.min | checked narrowing keeps int32 min
+call NarrowChecked(-2147483648L)
+# @scenario int32.from-u8.wrap | unchecked uint64 to int32 keeps the low 32 bits
+call FromUInt64(18446744073709551615UL)
+# @scenario int32.from-u8-checked.overflow | checked uint64 to int32 throws above int32 max
+call FromUInt64Checked(4294967296UL)
+
+# @scenario int32.compare.less | less-than comparison reports its branch
+call Compare(-1, 1)
+# @scenario int32.compare.equal | equal comparison reports equality
+call Compare(42, 42)
+# @scenario int32.compare.greater | greater-than comparison reports its branch
+call Compare(1, -1)
+# @scenario int32.equal.same | equal operands return true
+call Equal(-7, -7)
+# @scenario int32.equal.different | different operands return false
+call Equal(-7, 7)
+# @scenario int32.not-equal.different | different operands return true for inequality
+call NotEqual(1, 2)
+# @scenario int32.not-equal.same | equal operands return false for inequality
+call NotEqual(3, 3)
+
+# @scenario int32.minmax.positive | max and min pick the correct operands
+call MinMax(3, 9)
+# @scenario int32.minmax.negative | max and min work for negatives
+call MinMax(-5, -11)
+# @scenario int32.minmax.equal | equal operands return the same value twice
+call MinMax(7, 7)
+# @scenario int32.minmax.overflow-combination | combining max and min wraps the composite result
+call MinMax(-2147483648, 2147483647)
+# @scenario int32.clamp.below | clamp raises a below-range value to the low bound
+call Clamp(-5, 0, 10)
+# @scenario int32.clamp.inside | clamp leaves an in-range value unchanged
+call Clamp(7, 0, 10)
+# @scenario int32.clamp.above | clamp lowers an above-range value to the high bound
+call Clamp(42, 0, 10)
+# @scenario int32.clamp.invalid-bounds | clamp rejects low greater than high
+call Clamp(5, 10, 0)
+# @scenario int32.sign.negative | sign reports minus one for negative values
+call Sign(-9)
+# @scenario int32.sign.zero | sign reports zero for zero
+call Sign(0)
+# @scenario int32.sign.positive | sign reports one for positive values
+call Sign(9)
+# @scenario int32.abs.negative | absolute value removes the sign
+call Abs(-42)
+# @scenario int32.abs.positive | absolute value keeps positive values
+call Abs(17)
+# @scenario int32.abs.min-overflows | absolute value of int32 min throws OverflowException
+call Abs(-2147483648)
+
+# @scenario uint32.add.wrap | uint32 addition wraps modulo 2^32
+call UAdd(4294967295U, 1U)
+# @scenario uint32.add.plain | uint32 addition in range returns the sum
+call UAdd(1U, 2U)
+# @scenario uint32.sub.wrap | uint32 subtraction wraps below zero
+call USub(0U, 1U)
+# @scenario uint32.sub.plain | uint32 subtraction in range returns the difference
+call USub(9U, 4U)
+# @scenario uint32.mul.wrap | uint32 multiplication wraps modulo 2^32
+call UMul(65536U, 65536U)
+# @scenario uint32.div.large | uint32 division handles values above int32 max
+call UDiv(4294967295U, 2U)
+# @scenario uint32.div.by-zero | uint32 division by zero throws DivideByZeroException
+call UDiv(1U, 0U)
+# @scenario uint32.rem.large | uint32 remainder handles values above int32 max
+call URem(4294967295U, 10U)
+# @scenario uint32.rem.by-zero | uint32 remainder by zero throws DivideByZeroException
+call URem(1U, 0U)
+# @scenario uint32.shl.wrap | uint32 left shift discards bits above bit 31
+call UShl(2147483648U, 1)
+# @scenario uint32.shr.logical | uint32 right shift fills with zero bits
+call UShr(4294967295U, 1)
+# @scenario uint32.not.mask | bitwise not flips all 32 bits
+call UBitNot(0U)
+# @scenario uint32.widen | uint32 widens to positive uint64
+call UWiden(4294967295U)
+
+# @scenario int32.algorithm.digit-sum | digit sum of a positive value matches decimal decomposition
+call SumDigits(987654321)
+# @scenario int32.algorithm.digit-sum-zero | digit sum of zero is zero
+call SumDigits(0)
+# @scenario int32.algorithm.digit-sum-negative | digit sum ignores the sign
+call SumDigits(-12345)
+# @scenario int32.algorithm.gcd.coprime | gcd of coprime values is one
+call Gcd(35, 64)
+# @scenario int32.algorithm.gcd.shared | gcd finds the common factor
+call Gcd(1071, 462)
+# @scenario int32.algorithm.gcd.negative | gcd ignores operand signs
+call Gcd(-48, 18)
+# @scenario int32.algorithm.gcd.zero | gcd with zero returns the other magnitude
+call Gcd(0, -27)
+# @scenario int32.algorithm.powmod.plain | modular exponentiation handles an ordinary case
+call PowMod(3, 5, 7)
+# @scenario int32.algorithm.powmod.wrap | modular exponentiation stays correct through int32 overflow
+call PowMod(123456789, 13, 1000000007)
+# @scenario int32.algorithm.powmod.zero-exponent | zero exponent yields one modulo the modulus
+call PowMod(42, 0, 97)

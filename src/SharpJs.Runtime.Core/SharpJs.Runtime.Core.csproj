@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SharpJs.Runtime.Core</RootNamespace>
+    <AssemblyName>SharpJs.Runtime.Core</AssemblyName>
+    <Description>Self-hosted C# runtime helpers compiled by SharpJs into runtime.mjs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
+  </ItemGroup>
+</Project>

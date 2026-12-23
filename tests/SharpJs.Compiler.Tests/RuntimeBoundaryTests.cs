@@ -1,0 +1,186 @@
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using Acornima;
+using System.Reflection.PortableExecutable;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Il;
+using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Metadata;
+using Xunit;
+
+namespace SharpJs.Compiler.Tests;
+
+public sealed class RuntimeBoundaryTests
+{
+    [Theory]
+    [InlineData("System.Decimal", "i", "__sjs_decFromInt")]
+    [InlineData("System.Decimal", "l", "__sjs_decFromInt")]
+    [InlineData("System.Decimal", "u", "__sjs_decFromU32")]
+    [InlineData("System.Decimal", "q", "__sjs_decFromU64")]
+    [InlineData("System.Decimal", "iiibB", "__sjs_decFromParts")]
+    [InlineData("System.Threading.Tasks.ValueTask", "", "__sjs_taskCompleted")]
+    [InlineData("System.Threading.Tasks.ValueTask", "t", "__sjs_valueTaskWrap")]
+    [InlineData("System.Index", "ib", "__sjs_indexNew")]
+    [InlineData("System.Range", "xx", "__sjs_rangeNew")]
+    [InlineData("System.ReadOnlySpan", "", "__sjs_spanEmpty")]
+    [InlineData("System.Span", "a", "__sjs_spanFromArray")]
+    [InlineData("System.ReadOnlySpan", "aii", "__sjs_spanFromSlice")]
+    [InlineData("System.Decimal", "d", null)]
+    [InlineData("System.Decimal", "ii", null)]
+    [InlineData("System.Span", "i", null)]
+    [InlineData("System.Span", "iai", null)]
+    [InlineData("System.Span", "adi", null)]
+    [InlineData("System.Span", "aid", null)]
+    [InlineData("System.Index", "ii", null)]
+    [InlineData("Other.External", "", null)]
+    public void ConstructorWithNoFrameworkResolution_UsesOnlySupportedSignatures(string type, string shape, string? helper)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("NoFramework", b =>
+        {
+            var dot = type.LastIndexOf('.');
+            EntityHandle owner = b.AddTypeRef(b.CoreLib, type[..dot], type[(dot + 1)..]);
+            if (type.EndsWith("Span", StringComparison.Ordinal))
+            {
+                var generic = b.AddTypeRef(b.CoreLib, "System", type[(dot + 1)..] + "`1");
+                owner = b.AddTypeSpec(p => p.GenericInstantiation(generic, 1, true).AddArgument().Int32());
+            }
+            var task = b.AddTypeRef(b.CoreLib, "System.Threading.Tasks", "Task");
+            var index = b.AddTypeRef(b.CoreLib, "System", "Index");
+            Action<SignatureTypeEncoder> Parameter(char c) => c switch
+            {
+                'a' => p => p.SZArray().Int32(), 'b' => p => p.Boolean(), 'B' => p => p.Byte(),
+                'i' => p => p.Int32(), 'l' => p => p.Int64(), 'u' => p => p.UInt32(), 'q' => p => p.UInt64(),
+                'd' => p => p.Double(), 't' => p => p.Type(task, false), 'x' => p => p.Type(index, true),
+                _ => throw new ArgumentOutOfRangeException(nameof(c))
+            };
+            var parameters = shape.Select(Parameter).ToArray();
+            var ctor = b.AddMemberRef(owner, ".ctor", b.VoidMethodSig(true, 0, parameters));
+            b.AddStaticClass("", "Api", [new("Create", b.VoidMethodSig(false, 0, parameters), Body: enc =>
+            {
+                for (var i = 0; i < shape.Length; i++) enc.LoadArgument(i);
+                enc.OpCode(ILOpCode.Newobj);
+                enc.Token(ctor);
+                enc.OpCode(ILOpCode.Pop);
+                enc.OpCode(ILOpCode.Ret);
+            }, MaxStack: 5)], modulePath: "api.js");
+        });
+        var diagnostics = new List<Diagnostic>();
+        var method = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
+            MetadataTokens.MethodDefinitionHandle(1), new TypeNameFormatter(set), BindingTable.Default, diagnostics);
+        if (helper is null)
+        {
+            Assert.Null(method);
+            Assert.Contains(diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains(type, StringComparison.Ordinal));
+            return;
+        }
+        Assert.Empty(diagnostics);
+        Assert.NotNull(method);
+        var call = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrRuntimeCall>());
+        Assert.Equal(helper, call.HelperName);
+        Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
+    }
+
+    [Fact]
+    public void AssemblyBindingTypes_DiscardIncompleteOrEmptyRows()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Registration", b =>
+        {
+            var attr = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESBindingTypeAttribute");
+            var owner = MetadataTokens.EntityHandle(0x20000001);
+            void Register(BlobHandle signature, Action<BlobBuilder> write)
+            {
+                var ctor = b.AddMemberRef(attr, ".ctor", signature);
+                var blob = new BlobBuilder();
+                blob.WriteUInt16(1);
+                write(blob);
+                b.Metadata.AddCustomAttribute(owner, ctor, b.Metadata.GetOrAddBlob(blob));
+            }
+            var text = b.VoidMethodSig(true, 0, p => p.String());
+            Register(text, blob => blob.WriteSerializedString("Demo.Money"));
+            Register(text, blob => blob.WriteSerializedString(""));
+            Register(text, blob => blob.WriteSerializedString(null));
+            Register(text, _ => { });
+            Register(b.VoidMethodSig(true, 0), _ => { });
+            Register(b.VoidMethodSig(true, 0, p => p.Int32()), blob => blob.WriteInt32(1));
+        });
+        var (_, types) = BindingScanner.ScanAssembly(set.Main, new TypeNameFormatter(set));
+        Assert.Equal(["Demo.Money"], types);
+    }
+
+    [Fact]
+    public void Manifest_ReportsMissingAndAmbiguousTypesWithoutOverwritingTheFirstScaffold()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Manifest", b =>
+        {
+            var sig = b.MethodSig(false, 0, r => r.Type().Object(), p => p.SZArray().String(),
+                p => p.SByte(), p => p.UInt16(), p => p.Single(), p => p.IntPtr(), p => p.UIntPtr());
+            b.AddStaticClass("A", "Api", [new("Read", sig, Body: enc =>
+            {
+                enc.OpCode(ILOpCode.Ldnull);
+                enc.OpCode(ILOpCode.Ret);
+            })], addModuleAttr: false);
+            b.AddStaticClass("B", "Api", [], addModuleAttr: false);
+        });
+        var diagnostics = new List<Diagnostic>();
+        var files = BindingManifestGenerator.Generate(set, ["B.Api", "C.Missing", "A.Api"], new TypeNameFormatter(set),
+            BindingTable.Default, diagnostics);
+        Assert.Equal(2, files.Length);
+        var source = Assert.Single(files, f => f.RelativePath == "module/ApiModule.cs").Content;
+        Assert.Contains("A.Api::Read", source);
+        Assert.Contains("extern object ", source);
+        Assert.Contains("string[] arg0, sbyte arg1, ushort arg2, float arg3, nint arg4, nuint arg5", source);
+        Assert.Contains(diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains("C.Missing", StringComparison.Ordinal));
+        Assert.Contains(diagnostics, d => d.Id == DiagnosticIds.DuplicateModulePath && d.Message.Contains("B.Api", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OpCodeInventory_CoversBothWidthsAndDecodesLongArgumentIndexes()
+    {
+        var codes = Enumerable.Range(0, 256).SelectMany(i => new[] { OpCodeTable.One((byte)i), OpCodeTable.Two((byte)i) })
+            .OfType<IlOpCode>().ToArray();
+        Assert.Equal(codes.Length, OpCodeTable.Count);
+        Assert.Equal(codes.Length, codes.DistinctBy(c => c.Value).Count());
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("WideArgs", b => b.AddStaticClass("", "Api",
+            [new("Read", b.VoidMethodSig(false, 0, Enumerable.Repeat<Action<SignatureTypeEncoder>>(p => p.Int32(), 258).ToArray()),
+                Body: enc => { enc.LoadArgument(257); enc.OpCode(ILOpCode.Pop); enc.OpCode(ILOpCode.Ret); })], modulePath: "api.js"));
+        var definition = set.Main.Metadata.GetMethodDefinition(MetadataTokens.MethodDefinitionHandle(1));
+        var body = IlReader.Read(set.Main.PE.GetMethodBody(definition.RelativeVirtualAddress));
+        var load = body.Instructions[0];
+        Assert.Equal("ldarg", load.OpCode.Mnemonic);
+        Assert.Equal(257, load.Operand.Integer);
+        Assert.Equal(4, load.Size);
+    }
+
+    [Fact]
+    public void LiteralRoundTrip_ProtectsControlCharactersAndUnpairedSurrogates()
+    {
+        const string value = "a\t\n\r\\\"\0\u2028\u2029\ud800";
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Literals", b => b.AddStaticClass("", "Api",
+            [new("Read", b.MethodSig(false, 0, r => r.Type().String()), Body: enc =>
+            {
+                enc.LoadString(b.Metadata.GetOrAddUserString(value));
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "api.js"));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var text = Assert.Single(result.Files, f => f.RelativePath == "api.js").Content;
+        var parsed = new Parser().ParseModule(text);
+        var literal = Assert.Single(Strings(parsed));
+        Assert.Equal(value, literal.Value);
+
+        static IEnumerable<Acornima.Ast.StringLiteral> Strings(Acornima.Ast.Node node)
+        {
+            if (node is Acornima.Ast.StringLiteral s) yield return s;
+            foreach (var child in node.ChildNodes)
+            foreach (var item in Strings(child))
+                yield return item;
+        }
+    }
+}

@@ -1,0 +1,93 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-char.dll
+module: CharScenarios
+# @scenario char.code.ascii | ASCII character converts to its UTF-16 code unit
+call Code('A')
+# @scenario char.code.zero | nul character has code zero
+call Code('\0')
+# @scenario char.code.digit | digit character converts to its code unit
+call Code('7')
+# @scenario char.code.cjk | CJK character converts to its UTF-16 code unit
+call Code('汉')
+# @scenario char.from-code.ascii | code unit converts back to a character
+call FromCode(65)
+# @scenario char.from-code.cjk | CJK code unit converts back to a character
+call FromCode(27721)
+# @scenario char.from-code.mask | unchecked char conversion keeps the low 16 bits
+call FromCode(65601)
+# @scenario char.from-code-checked.overflow | checked char conversion throws above 65535
+call FromCodeChecked(65536)
+# @scenario char.from-code-checked.in-range | checked char conversion keeps 65535
+call FromCodeChecked(65535)
+# @scenario char.add.wrap | char addition wraps at 16 bits
+call Add('ÿ', 1)
+# @scenario char.add.plain | char addition moves to the next code unit
+call Add('A', 1)
+# @scenario char.equal.same | equal characters compare equal
+call Equal('A', 'A')
+# @scenario char.equal.different | different characters do not compare equal
+call Equal('A', 'B')
+# @scenario char.compare.less | char less-than comparison reports its branch
+call Compare('A', 'B')
+# @scenario char.compare.equal | char equality reports its branch
+call Compare('A', 'A')
+# @scenario char.compare.greater | char greater-than comparison reports its branch
+call Compare('B', 'A')
+# @scenario char.ascii-digit.zero | zero is an ASCII digit
+call IsAsciiDigit('0')
+# @scenario char.ascii-digit.nine | nine is an ASCII digit
+call IsAsciiDigit('9')
+# @scenario char.ascii-digit.slash | slash is below the digit range
+call IsAsciiDigit('/')
+# @scenario char.ascii-digit.colon | colon is above the digit range
+call IsAsciiDigit(':')
+# @scenario char.ascii-letter.upper | uppercase ASCII letter is detected
+call IsAsciiLetter('Q')
+# @scenario char.ascii-letter.lower | lowercase ASCII letter is detected
+call IsAsciiLetter('q')
+# @scenario char.ascii-letter.digit | digit is not an ASCII letter
+call IsAsciiLetter('5')
+# @scenario char.ascii-alnum.letter | ASCII letter is alphanumeric
+call IsAsciiLetterOrDigit('z')
+# @scenario char.ascii-alnum.digit | ASCII digit is alphanumeric
+call IsAsciiLetterOrDigit('4')
+# @scenario char.ascii-alnum.symbol | symbol is not alphanumeric
+call IsAsciiLetterOrDigit('_')
+# @scenario char.ascii-space.space | space is ASCII whitespace
+call IsAsciiWhiteSpace(' ')
+# @scenario char.ascii-space.tab | tab is ASCII whitespace
+call IsAsciiWhiteSpace('\t')
+# @scenario char.ascii-space.newline | newline is ASCII whitespace
+call IsAsciiWhiteSpace('\n')
+# @scenario char.ascii-space.letter | letter is not ASCII whitespace
+call IsAsciiWhiteSpace('x')
+# @scenario char.rot13.lower | ROT13 shifts lowercase letters by thirteen
+call Rotate13('a')
+# @scenario char.rot13.lower-wrap | ROT13 wraps lowercase letters past z
+call Rotate13('n')
+# @scenario char.rot13.upper | ROT13 shifts uppercase letters by thirteen
+call Rotate13('Z')
+# @scenario char.rot13.symbol | ROT13 leaves non-letters unchanged
+call Rotate13('7')
+# @scenario char.count-occurrences.zero | counting an absent character returns zero
+call CountOccurrences("banana", 'z')
+# @scenario char.count-occurrences.repeated | counting a repeated character returns its frequency
+call CountOccurrences("banana", 'a')
+# @scenario char.count-occurrences.empty | counting in an empty string returns zero
+call CountOccurrences("", 'a')
+# @scenario char.most-frequent.repeated | most frequent character picks the repeated letter
+call MostFrequentAscii("abracadabra")
+# @scenario char.most-frequent.tie | most frequent character keeps the first tied character
+call MostFrequentAscii("abba")
+# @scenario char.most-frequent.empty | most frequent character of an empty string is nul
+call MostFrequentAscii("")
+# @scenario char.classify.digit | classification reports digits
+call Classify('8')
+# @scenario char.classify.upper | classification reports uppercase letters
+call Classify('K')
+# @scenario char.classify.lower | classification reports lowercase letters
+call Classify('k')
+# @scenario char.classify.space | classification reports spaces
+call Classify(' ')
+# @scenario char.classify.other | classification reports punctuation as other
+call Classify('?')

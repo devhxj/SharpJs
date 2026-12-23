@@ -1,48 +1,93 @@
 assembly: NumericsAndObjects.dll
 module: Numerics
+# @scenario numerics-and-objects.numerics.i32addwrap.2147483647-1 | Numerics.I32AddWrap with arguments 2147483647, 1 matches CoreCLR.
 call I32AddWrap(2147483647, 1)
+# @scenario numerics-and-objects.numerics.i32div.n7-2 | Numerics.I32Div with arguments -7, 2 matches CoreCLR.
 call I32Div(-7, 2)
+# @scenario numerics-and-objects.numerics.i32rem.n7-2 | Numerics.I32Rem with arguments -7, 2 matches CoreCLR.
 call I32Rem(-7, 2)
+# @scenario numerics-and-objects.numerics.i32div.n2147483648-n1 | Numerics.I32Div with arguments -2147483648, -1 matches CoreCLR.
 call I32Div(-2147483648, -1)
+# @scenario numerics-and-objects.numerics.i32div.5-0 | Numerics.I32Div with arguments 5, 0 matches CoreCLR.
 call I32Div(5, 0)
+# @scenario numerics-and-objects.numerics.u32div.4294967295u-2u | Numerics.U32Div with arguments 4294967295U, 2U matches CoreCLR.
 call U32Div(4294967295U, 2U)
+# @scenario numerics-and-objects.numerics.u32rem.4294967295u-10u | Numerics.U32Rem with arguments 4294967295U, 10U matches CoreCLR.
 call U32Rem(4294967295U, 10U)
+# @scenario numerics-and-objects.numerics.u32shr.2147483648u-1 | Numerics.U32Shr with arguments 2147483648U, 1 matches CoreCLR.
 call U32Shr(2147483648U, 1)
+# @scenario numerics-and-objects.numerics.i32addchecked.2147483647-1 | Numerics.I32AddChecked with arguments 2147483647, 1 matches CoreCLR.
 call I32AddChecked(2147483647, 1)
+# @scenario numerics-and-objects.numerics.i32mulchecked.100000-100000 | Numerics.I32MulChecked with arguments 100000, 100000 matches CoreCLR.
 call I32MulChecked(100000, 100000)
+# @scenario numerics-and-objects.numerics.i32bitwise.15-6 | Numerics.I32Bitwise with arguments 15, 6 matches CoreCLR.
 call I32Bitwise(15, 6)
+# @scenario numerics-and-objects.numerics.i64addwrap.9223372036854775807l-1l | Numerics.I64AddWrap with arguments 9223372036854775807L, 1L matches CoreCLR.
 call I64AddWrap(9223372036854775807L, 1L)
+# @scenario numerics-and-objects.numerics.i64div.n9223372036854775808l-n1l | Numerics.I64Div with arguments -9223372036854775808L, -1L matches CoreCLR.
 call I64Div(-9223372036854775808L, -1L)
+# @scenario numerics-and-objects.numerics.i64shiftmask.1l-65 | Numerics.I64ShiftMask with arguments 1L, 65 matches CoreCLR.
 call I64ShiftMask(1L, 65)
+# @scenario numerics-and-objects.numerics.u64div.18446744073709551615ul-2ul | Numerics.U64Div with arguments 18446744073709551615UL, 2UL matches CoreCLR.
 call U64Div(18446744073709551615UL, 2UL)
+# @scenario numerics-and-objects.numerics.u64rem.18446744073709551615ul-10ul | Numerics.U64Rem with arguments 18446744073709551615UL, 10UL matches CoreCLR.
 call U64Rem(18446744073709551615UL, 10UL)
+# @scenario numerics-and-objects.numerics.u64shr.9223372036854775808ul-1 | Numerics.U64Shr with arguments 9223372036854775808UL, 1 matches CoreCLR.
 call U64Shr(9223372036854775808UL, 1)
+# @scenario numerics-and-objects.numerics.i64addchecked.9223372036854775807l-1l | Numerics.I64AddChecked with arguments 9223372036854775807L, 1L matches CoreCLR.
 call I64AddChecked(9223372036854775807L, 1L)
+# @scenario numerics-and-objects.numerics.nintwrap.9223372036854775807l-1l | Numerics.NIntWrap with arguments 9223372036854775807L, 1L matches CoreCLR.
 call NIntWrap(9223372036854775807L, 1L)
+# @scenario numerics-and-objects.numerics.nuintdiv.18446744073709551615ul-3ul | Numerics.NUIntDiv with arguments 18446744073709551615UL, 3UL matches CoreCLR.
 call NUIntDiv(18446744073709551615UL, 3UL)
+# @scenario numerics-and-objects.numerics.f32add.0.1f-0.2f | Numerics.F32Add with arguments 0.1f, 0.2f matches CoreCLR.
 call F32Add(0.1f, 0.2f)
+# @scenario numerics-and-objects.numerics.f64add.0.1d-0.2d | Numerics.F64Add with arguments 0.1d, 0.2d matches CoreCLR.
 call F64Add(0.1d, 0.2d)
+# @scenario numerics-and-objects.numerics.convi1extend.255 | Numerics.ConvI1Extend with arguments 255 matches CoreCLR.
 call ConvI1Extend(255)
+# @scenario numerics-and-objects.numerics.convu1mask.n1 | Numerics.ConvU1Mask with arguments -1 matches CoreCLR.
 call ConvU1Mask(-1)
+# @scenario numerics-and-objects.numerics.convovfbyte.256 | Numerics.ConvOvfByte with arguments 256 matches CoreCLR.
 call ConvOvfByte(256)
+# @scenario numerics-and-objects.numerics.switchtest.0 | Numerics.SwitchTest with arguments 0 matches CoreCLR.
 call SwitchTest(0)
+# @scenario numerics-and-objects.numerics.switchtest.2 | Numerics.SwitchTest with arguments 2 matches CoreCLR.
 call SwitchTest(2)
+# @scenario numerics-and-objects.numerics.switchtest.99 | Numerics.SwitchTest with arguments 99 matches CoreCLR.
 call SwitchTest(99)
+# @scenario numerics-and-objects.numerics.loopsum.10 | Numerics.LoopSum with arguments 10 matches CoreCLR.
 call LoopSum(10)
 module: Objects
+# @scenario numerics-and-objects.objects.get-prop | Objects.get_Prop() matches CoreCLR for the recorded call.
 call get_Prop
+# @scenario numerics-and-objects.objects.set-prop.77 | Objects.set_Prop with arguments 77 matches CoreCLR.
 call set_Prop(77)
+# @scenario numerics-and-objects.objects.get-prop-2 | Objects.get_Prop() matches CoreCLR for the recorded call.
 call get_Prop
+# @scenario numerics-and-objects.objects.structbyvaluecopy | Objects.StructByValueCopy() matches CoreCLR for the recorded call.
 call StructByValueCopy
+# @scenario numerics-and-objects.objects.structlocalinplacemove | Objects.StructLocalInPlaceMove() matches CoreCLR for the recorded call.
 call StructLocalInPlaceMove
+# @scenario numerics-and-objects.objects.structsharedreffield | Objects.StructSharedRefField() matches CoreCLR for the recorded call.
 call StructSharedRefField
+# @scenario numerics-and-objects.objects.nestedstructcopy | Objects.NestedStructCopy() matches CoreCLR for the recorded call.
 call NestedStructCopy
+# @scenario numerics-and-objects.objects.refswaptest.3-8 | Objects.RefSwapTest with arguments 3, 8 matches CoreCLR.
 call RefSwapTest(3, 8)
+# @scenario numerics-and-objects.objects.outparamtest.21 | Objects.OutParamTest with arguments 21 matches CoreCLR.
 call OutParamTest(21)
+# @scenario numerics-and-objects.objects.outparamtest.n5 | Objects.OutParamTest with arguments -5 matches CoreCLR.
 call OutParamTest(-5)
+# @scenario numerics-and-objects.objects.boxunboxint.123 | Objects.BoxUnboxInt with arguments 123 matches CoreCLR.
 call BoxUnboxInt(123)
+# @scenario numerics-and-objects.objects.boxwrongtypethrows.5 | Objects.BoxWrongTypeThrows with arguments 5 matches CoreCLR.
 call BoxWrongTypeThrows(5)
+# @scenario numerics-and-objects.objects.virtualdispatchtest.false-5 | Objects.VirtualDispatchTest with arguments false, 5 matches CoreCLR.
 call VirtualDispatchTest(false, 5)
+# @scenario numerics-and-objects.objects.virtualdispatchtest.true-5 | Objects.VirtualDispatchTest with arguments true, 5 matches CoreCLR.
 call VirtualDispatchTest(true, 5)
+# @scenario numerics-and-objects.objects.interfacedispatchtest.5 | Objects.InterfaceDispatchTest with arguments 5 matches CoreCLR.
 call InterfaceDispatchTest(5)
+# @scenario numerics-and-objects.objects.constrainedstructtest.10-5 | Objects.ConstrainedStructTest with arguments 10, 5 matches CoreCLR.
 call ConstrainedStructTest(10, 5)

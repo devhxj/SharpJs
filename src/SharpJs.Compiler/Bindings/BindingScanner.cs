@@ -21,10 +21,13 @@ public static class BindingScanner
     public const string HostAttributeFullName = "SharpJs.Web.ESHostAttribute";
     public const string CoreWebAssemblyFileName = "SharpJs.Web.dll";
     public const string CoreBindingsAssemblyFileName = "SharpJs.Bindings.Core.dll";
+    public const string CoreRuntimeAssemblyFileName = "SharpJs.Runtime.Core.dll";
 
     public static string? FindCoreWebPath() => FindAdjacentAssembly(CoreWebAssemblyFileName);
 
     public static string? FindCoreBindingsPath() => FindAdjacentAssembly(CoreBindingsAssemblyFileName);
+
+    public static string? FindCoreRuntimePath() => FindAdjacentAssembly(CoreRuntimeAssemblyFileName);
 
     private static string? FindAdjacentAssembly(string fileName)
     {
@@ -51,6 +54,8 @@ public static class BindingScanner
             paths.Add(webPath);
         if (includeCoreBindings && FindCoreBindingsPath() is { } corePath)
             paths.Add(corePath);
+        if (FindCoreRuntimePath() is { } runtimePath)
+            paths.Add(runtimePath);
         if (extraBindingAssemblyPaths is not null)
             paths.AddRange(extraBindingAssemblyPaths);
 
@@ -139,7 +144,6 @@ public static class BindingScanner
 
                     if (kind is BindingKind.Inline or BindingKind.Alias)
                     {
-                        if (string.IsNullOrWhiteSpace(targetExpr)) continue;
                         entries.Add(new BindingEntry(
                             targetSig,
                             string.Empty,
@@ -227,8 +231,7 @@ public static class BindingScanner
         foreach (var attr in AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, InlineAttributeFullName))
         {
             if (!attr.ArgumentsComplete || attr.Arguments.Length < 1) return false;
-            if (attr.Arguments[0] is not string tmpl || string.IsNullOrWhiteSpace(tmpl)) return false;
-            template = tmpl;
+            template = attr.Arguments[0] as string ?? string.Empty;
             return true;
         }
         return false;

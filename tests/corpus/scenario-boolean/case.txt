@@ -1,0 +1,153 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-boolean.dll
+module: BooleanScenarios
+# @scenario boolean.and.true-true | logical and of two true values is true
+call And(true, true)
+# @scenario boolean.and.true-false | logical and of true and false is false
+call And(true, false)
+# @scenario boolean.and.false-true | logical and of false and true is false
+call And(false, true)
+# @scenario boolean.and.false-false | logical and of two false values is false
+call And(false, false)
+# @scenario boolean.or.true-true | logical or of two true values is true
+call Or(true, true)
+# @scenario boolean.or.true-false | logical or of true and false is true
+call Or(true, false)
+# @scenario boolean.or.false-true | logical or of false and true is true
+call Or(false, true)
+# @scenario boolean.or.false-false | logical or of two false values is false
+call Or(false, false)
+# @scenario boolean.xor.same | xor of equal booleans is false
+call Xor(true, true)
+# @scenario boolean.xor.different | xor of different booleans is true
+call Xor(true, false)
+# @scenario boolean.xor.opposite | xor is symmetric for false and true
+call Xor(false, true)
+# @scenario boolean.xor.false-false | xor of two false values is false
+call Xor(false, false)
+# @scenario boolean.not.true | logical not of true is false
+call Not(true)
+# @scenario boolean.not.false | logical not of false is true
+call Not(false)
+# @scenario boolean.short-and.true-true | short-circuit and of two true values is true
+call ShortCircuitAnd(true, true)
+# @scenario boolean.short-and.true-false | short-circuit and of true and false is false
+call ShortCircuitAnd(true, false)
+# @scenario boolean.short-and.false-true | short-circuit and stops at false
+call ShortCircuitAnd(false, true)
+# @scenario boolean.short-or.true-false | short-circuit or stops at true
+call ShortCircuitOr(true, false)
+# @scenario boolean.short-or.false-true | short-circuit or of false and true is true
+call ShortCircuitOr(false, true)
+# @scenario boolean.short-or.false-false | short-circuit or of two false values is false
+call ShortCircuitOr(false, false)
+# @scenario boolean.equal.true-true | equal true values compare equal
+call Equal(true, true)
+# @scenario boolean.equal.false-false | equal false values compare equal
+call Equal(false, false)
+# @scenario boolean.equal.different | different booleans do not compare equal
+call Equal(true, false)
+# @scenario boolean.not-equal.different | different booleans compare not equal
+call NotEqual(true, false)
+# @scenario boolean.not-equal.same | equal booleans compare not equal false
+call NotEqual(false, false)
+# @scenario boolean.compare.false-false | compare of false and false reports equality
+call Compare(false, false)
+# @scenario boolean.compare.false-true | compare of false and true reports inequality and false
+call Compare(false, true)
+# @scenario boolean.compare.true-false | compare of true and false reports inequality and true
+call Compare(true, false)
+# @scenario boolean.compare.true-true | compare of true and true reports equality and true
+call Compare(true, true)
+# @scenario boolean.from-int.zero | zero converts to false
+call FromInt(0)
+# @scenario boolean.from-int.one | one converts to true
+call FromInt(1)
+# @scenario boolean.from-int.negative | any nonzero int converts to true
+call FromInt(-2147483648)
+# @scenario boolean.from-long.zero | zero long converts to false
+call FromLong(0L)
+# @scenario boolean.from-long.nonzero | nonzero long converts to true
+call FromLong(9223372036854775807L)
+# @scenario boolean.from-double.zero | zero double converts to false
+call FromDouble(0d)
+# @scenario boolean.from-double.fraction | nonzero double converts to true
+call FromDouble(0.0001d)
+# @scenario boolean.from-char.nul | nul character converts to false
+call FromChar('\0')
+# @scenario boolean.from-char.letter | non-nul character converts to true
+call FromChar('A')
+# @scenario boolean.from-string.empty | empty string converts to false
+call FromString("")
+# @scenario boolean.from-string.null | null string converts to false
+call FromString(null)
+# @scenario boolean.from-string.text | non-empty string converts to true
+call FromString("x")
+# @scenario boolean.to-int.true | true converts to one
+call ToInt(true)
+# @scenario boolean.to-int.false | false converts to zero
+call ToInt(false)
+# @scenario boolean.select.true-branch | select picks the true branch
+call Select(true, true, false)
+# @scenario boolean.select.false-branch | select picks the false branch
+call Select(false, true, false)
+# @scenario boolean.select.true-to-false | select can return false when condition is true
+call Select(true, false, true)
+# @scenario boolean.count-true.none | counting set bits in zero reports zero
+call CountTrue(0, 8)
+# @scenario boolean.count-true.all | counting set bits in 255 over eight bits reports eight
+call CountTrue(255, 8)
+# @scenario boolean.count-true.mixed | counting set bits in an alternating mask reports four
+call CountTrue(170, 8)
+# @scenario boolean.any-true.none | any-true on zero mask is false
+call AnyTrue(0, 8)
+# @scenario boolean.any-true.low | any-true finds the lowest bit
+call AnyTrue(1, 8)
+# @scenario boolean.any-true.high | any-true finds the highest bit
+call AnyTrue(128, 8)
+# @scenario boolean.all-true.zero-bits | all-true over zero bits is vacuously true
+call AllTrue(0, 0)
+# @scenario boolean.all-true.all | all-true on 255 over eight bits is true
+call AllTrue(255, 8)
+# @scenario boolean.all-true.mixed | all-true on a mixed mask is false
+call AllTrue(254, 8)
+# @scenario boolean.truth-table.false-false | truth table reports false operands
+call TruthTable(0, 0)
+# @scenario boolean.truth-table.false-true | truth table reports mixed operands
+call TruthTable(0, 1)
+# @scenario boolean.truth-table.true-true | truth table reports both true operands
+call TruthTable(1, 1)
+# @scenario boolean.guard.disabled | guarded divide skips evaluation when disabled
+call GuardedDivide(10, 0, false)
+# @scenario boolean.guard.enabled-positive | guarded divide returns true for a positive quotient
+call GuardedDivide(10, 2, true)
+# @scenario boolean.guard.enabled-zero-divisor | guarded divide throws when enabled with a zero divisor
+call GuardedDivide(10, 0, true)
+# @scenario boolean.short-circuit.side-effect-false | short-circuit and skips the right operand when false
+call AllocateShortCircuit(false)
+# @scenario boolean.short-circuit.side-effect-true | short-circuit and evaluates the right operand when true
+call AllocateShortCircuit(true)
+# @scenario boolean.live.initial | A module initializer stores a true boolean in a live export.
+field Flag
+# @scenario boolean.live.toggle | A comparison result stored in a static field returns false.
+call Toggle
+# @scenario boolean.live.mutated | The live export reflects the change after Toggle.
+field Flag
+# @scenario boolean.promise.completed | A completed Task carries a boolean comparison result.
+call Completed(1)
+# @scenario boolean.promise.immediate | A ValueTask constructed with a negative comparison resolves to false for zero.
+call Immediate(0)
+# @scenario boolean.promise.default | A default ValueTask of bool resolves to false.
+call DefaultResult
+# @scenario boolean.promise.resumed | The state machine resolves to true after suspension.
+call AfterYield(7)
+# @scenario boolean.array.writes | Direct and by-reference stores update separate boolean elements.
+call CountFlags(1)
+# @scenario boolean.guard.shared-first | The first guard bypasses both the increment and a division by zero.
+call SharedGuard(0)
+# @scenario boolean.guard.shared-second | The second guard increments exactly once before the common arm.
+call SharedGuard(-1)
+# @scenario boolean.guard.shared-last | The last guard reaches the common arm after a nonzero division.
+call SharedGuard(2)
+# @scenario boolean.guard.shared-none | All three guards fall through after one increment.
+call SharedGuard(12)

@@ -8,35 +8,24 @@ namespace SharpJs.Compiler.Emit;
 /// </summary>
 public static class JsNaming
 {
-    private static readonly HashSet<string> ReservedWords = new(StringComparer.Ordinal)
-    {
-        // ECMAScript keywords, literals, and strict-mode reserved words.
-        "break", "case", "catch", "class", "const", "continue", "debugger", "default",
-        "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for",
-        "function", "if", "import", "in", "instanceof", "new", "null", "return", "super",
-        "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with",
-        "yield", "let", "static", "implements", "interface", "package", "private",
-        "protected", "public", "await",
-        // Restricted identifiers in strict mode / ESM.
-        "arguments", "eval",
-    };
+    public static string EscapeIdentifier(string name) => JsIdentifier.Escape(name);
 
-    private static readonly string[] CompilerPrefixes = ["__set_", "$pc", "$type"];
+    public static string EscapeModuleMember(string name) => JsIdentifier.ModuleMember(name);
 
-    /// <summary>Escapes a CLR identifier into a valid, collision-free JS identifier.</summary>
-    public static string EscapeIdentifier(string name)
+    internal static string AllocateParameter(string rawName, HashSet<string> used, IReadOnlySet<string>? moduleNames)
     {
-        if (string.IsNullOrEmpty(name)) return "$empty";
-        var encoded = EncodeCharacters(name);
-        if (char.IsAsciiDigit(encoded[0])) return "$" + encoded;
-        if (ReservedWords.Contains(encoded)) return "$" + encoded;
-        foreach (var prefix in CompilerPrefixes)
-            if (encoded.StartsWith(prefix, StringComparison.Ordinal)) return "$" + encoded;
-        return encoded;
+        var stem = EscapeIdentifier(rawName);
+        if (JsIdentifier.IsEmitterName(stem) || rawName.StartsWith('$'))
+            stem = "$arg_" + stem;
+
+        var name = stem;
+        for (var suffix = 1; moduleNames?.Contains(name) == true || !used.Add(name); suffix++)
+            name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return name;
     }
 
     /// <summary>Escapes a compiler-generated cross-module setter name for a field.</summary>
-    public static string SetterName(string fieldName) => "__set_" + EncodeCharacters(fieldName);
+    public static string SetterName(string fieldName) => "__set_" + JsIdentifier.EncodeCharacters(fieldName);
 
     /// <summary>
     /// Generates a deterministic short JS export name (<c>_</c> + first 8 bytes / 16 lowercase hex chars of SHA-256)
@@ -93,16 +82,5 @@ public static class JsNaming
         var normalized = NormalizePosix(path);
         var slash = normalized.LastIndexOf('/');
         return slash < 0 ? string.Empty : normalized[..slash];
-    }
-
-    private static string EncodeCharacters(string value)
-    {
-        var builder = new StringBuilder(value.Length);
-        foreach (var c in value)
-        {
-            if (char.IsAsciiLetterOrDigit(c) || c == '_' || c == '$') builder.Append(c);
-            else builder.Append('_').Append(((int)c).ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
-        }
-        return builder.ToString();
     }
 }

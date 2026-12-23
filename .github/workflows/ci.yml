@@ -25,25 +25,36 @@ jobs:
       - name: Run two-way differential tests (CoreCLR vs SharpJs/Node)
         run: dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 
-      - name: Check IL reader conformance (when ildasm is available)
-        shell: pwsh
+      - name: Collect SharpJs.Compiler coverage and enforce thresholds
+        shell: bash
+        env:
+          DOTNET_TieredCompilation: "0"
         run: |
-          $ildasm = Get-ChildItem "C:\Program Files (x86)\Microsoft SDKs\Windows" -Recurse -Filter ildasm.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($null -eq $ildasm) {
-            Write-Host "ildasm.exe not installed on runner; skipping dual-oracle step."
-            exit 0
-          }
-          dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- `
-            --ildasm=$($ildasm.FullName) `
-            src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll `
-            src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll `
-            tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll `
-            tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll `
-            tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll `
-            tests/corpus/greetings/bin/Release/net11.0/Greetings.dll `
-            tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll `
-            tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll `
-            tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll `
-            tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll `
-            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll `
-            tests/corpus/extensions/bin/Release/net11.0/Extensions.dll
+          dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj \
+            -c Release --no-build --parallel none \
+            --coverage \
+            --coverage-settings tests/SharpJs.Compiler.Tests/coverage.settings.xml \
+            --coverage-output-format cobertura \
+            --coverage-output coverage.cobertura.xml
+          if [ $? -ne 0 ]; then exit 1; fi
+          dotnet run --file scripts/csharp/check-coverage.cs -- TestResults/coverage.cobertura.xml
+          if [ $? -ne 0 ]; then exit 1; fi
+
+      - name: Check IL reader conformance (Microsoft ildasm and ILSpy)
+        shell: bash
+        run: |
+          dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
+            src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
+            src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
+            src/SharpJs.Runtime.Core/bin/Release/net11.0/SharpJs.Runtime.Core.dll \
+            tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
+            tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
+            tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \
+            tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
+            tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
+            tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
+            tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
+            tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
+            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
+            tests/corpus/extensions/bin/Release/net11.0/Extensions.dll \
+            tests/corpus/scenario-*/bin/Release/net11.0/scenario-*.dll

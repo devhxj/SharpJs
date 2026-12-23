@@ -166,6 +166,23 @@ public sealed class AnalyzerTests
     }
 
     [Fact]
+    public async Task ModuleContract_EncodedFieldAndMethodCollision_ReportsSJS0008()
+    {
+        const string source = """
+            using SharpJs.Web;
+            [ESModule("conflict.js")]
+            public static class Conflict
+            {
+                public const int λ = 1;
+                public static int _3BB() => 2;
+            }
+            """;
+        var diagnostic = Assert.Single(await RunAsync(source, new ModuleContractAnalyzer()));
+        Assert.Equal("SJS0008", diagnostic.Id);
+        Assert.Contains("_3BB", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ModuleContract_ReservedWordAndPropertyAccessorCollision_HandledAccurately()
     {
         const string source = """
@@ -265,5 +282,33 @@ public sealed class AnalyzerTests
 
         var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
         Assert.Equal(8, diagnostics.Count(static d => d.Id == "SJS0014"));
+    }
+
+    [Fact]
+    public async Task ContractAttribute_InvalidInlineExpression_ReportsSJS0015()
+    {
+        const string source = """
+            using SharpJs.Web;
+            public static class Binding
+            {
+                [ESInline("__arg0 + __arg1")]
+                public static extern int Invalid(int value);
+
+                [ESInline("(__arg1 + 1")]
+                public static extern int Malformed(int value);
+
+                [ESInline("'__arg1'")]
+                public static extern string Literal(int value);
+
+                [ESInline("await __arg1")]
+                public static extern int AwaitInSync(int value);
+
+                [ESInline("async () => await __arg1")]
+                public static extern object AsyncCallback(int value);
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
+        Assert.Equal(3, diagnostics.Count(static d => d.Id == "SJS0015"));
     }
 }

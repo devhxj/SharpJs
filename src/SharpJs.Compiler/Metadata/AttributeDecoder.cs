@@ -22,11 +22,27 @@ public static class AttributeDecoder
 {
     public static IEnumerable<DecodedAttribute> Decode(LoadedAssembly assembly, CustomAttributeHandleCollection handles, TypeNameFormatter formatter, string? filterFullTypeName = null)
     {
+        // Avoid allocating an iterator for each negative lookup across WebIDL members.
+        if (filterFullTypeName is not null)
+        {
+            foreach (var handle in handles)
+            {
+                var constructor = assembly.Metadata.GetCustomAttribute(handle).Constructor;
+                if (assembly.AttributeTypeName(constructor) == filterFullTypeName)
+                    return DecodeMatches(assembly, handles, formatter, filterFullTypeName);
+            }
+            return [];
+        }
+        return DecodeMatches(assembly, handles, formatter, null);
+    }
+
+    private static IEnumerable<DecodedAttribute> DecodeMatches(LoadedAssembly assembly, CustomAttributeHandleCollection handles, TypeNameFormatter formatter, string? filterFullTypeName)
+    {
         var metadata = assembly.Metadata;
         foreach (var handle in handles)
         {
             var attribute = metadata.GetCustomAttribute(handle);
-            var typeName = ConstructorTypeName(assembly, attribute.Constructor);
+            var typeName = assembly.AttributeTypeName(attribute.Constructor);
             if (filterFullTypeName is not null && !string.Equals(typeName, filterFullTypeName, StringComparison.Ordinal)) continue;
             var arguments = ImmutableArray<object?>.Empty;
             var named = ImmutableDictionary<string, object?>.Empty;
@@ -43,7 +59,7 @@ public static class AttributeDecoder
         }
     }
 
-    private static string ConstructorTypeName(LoadedAssembly assembly, EntityHandle constructor)
+    internal static string ConstructorTypeName(LoadedAssembly assembly, EntityHandle constructor)
     {
         var metadata = assembly.Metadata;
         switch (constructor.Kind)

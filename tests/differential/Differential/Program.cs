@@ -27,9 +27,11 @@ internal static class Program
     private static int Run(string[] args)
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
+        var sourceMap = args.Contains("--source-map", StringComparer.Ordinal);
         var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? Path.Combine(RepositoryRoot, "tests", "differential", "out", "coreclr"));
         var sharpjsDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "sharpjs");
-        var directories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).Select(Path.GetFullPath).ToList();
+        var explicitDirectories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).ToArray();
+        var directories = explicitDirectories.Select(Path.GetFullPath).ToList();
         if (directories.Count == 0)
         {
             var corpus = Path.Combine(RepositoryRoot, "tests", "corpus");
@@ -37,22 +39,40 @@ internal static class Program
         }
         if (directories.Count == 0) throw new InvalidOperationException("no corpus case found; pass case directories.");
 
+        var manifests = directories.Select(CaseFile.Load).ToArray();
+        var scenarios = manifests.SelectMany(static file => file.Steps)
+            .Where(static step => step.ScenarioId is not null)
+            .ToArray();
+        if (explicitDirectories.Length == 0 && scenarios.Length != manifests.Sum(static file => file.Steps.Count))
+            throw new InvalidOperationException("every corpus observation must have a scenario ID and behavior intent.");
+        var duplicateIds = scenarios.GroupBy(static step => step.ScenarioId, StringComparer.Ordinal)
+            .Where(static group => group.Count() > 1)
+            .Select(static group => group.Key)
+            .ToArray();
+        if (duplicateIds.Length > 0)
+            throw new InvalidOperationException("duplicate scenario ids: " + string.Join(", ", duplicateIds));
+        if (explicitDirectories.Length == 0 && scenarios.Length < 2000)
+            throw new InvalidOperationException($"scenario corpus has {scenarios.Length} intent-tagged observations, expected at least 2000.");
+        if (scenarios.Any(static step => string.IsNullOrWhiteSpace(step.ScenarioIntent)))
+            throw new InvalidOperationException("every @scenario annotation must include a non-empty behavior intent.");
+
         Directory.CreateDirectory(coreClrDir);
         Directory.CreateDirectory(sharpjsDir);
         var executed = 0;
         var failed = 0;
 
-        foreach (var directory in directories)
+        foreach (var (directory, file) in directories.Zip(manifests))
         {
-            var file = CaseFile.Load(directory);
             if (build) Build(directory);
 
             var coreLines = CoreClrLeg.Run(file);
             File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
 
-            var sharpjsLines = SharpJsLeg.Run(file, Path.Combine(sharpjsDir, file.Name));
+            var sharpjsLines = SharpJsLeg.Run(file, Path.Combine(sharpjsDir, file.Name), sourceMap);
             File.WriteAllLines(Path.Combine(sharpjsDir, file.Name + ".txt"), sharpjsLines);
 
+            if (coreLines.Count != file.Steps.Count || sharpjsLines.Count != file.Steps.Count)
+                throw new InvalidOperationException($"{file.Name}: expected {file.Steps.Count} observations, got CoreCLR={coreLines.Count}, SharpJs={sharpjsLines.Count}.");
             var diffs = CompareLines(file.Name, coreLines, sharpjsLines);
             Console.WriteLine($"[{file.Name}] lines={Math.Max(coreLines.Count, sharpjsLines.Count)} differences={diffs}");
             foreach (var line in coreLines) Console.WriteLine(line);
@@ -61,7 +81,7 @@ internal static class Program
         }
 
         var status = failed == 0 ? "PASS" : "FAIL";
-        Console.WriteLine($"cases={executed} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
+        Console.WriteLine($"cases={executed} scenarios={scenarios.Length} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
         Console.WriteLine($"outputs written to {Path.GetRelativePath(RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(RepositoryRoot, sharpjsDir)}");
         return failed == 0 ? 0 : 1;
     }
@@ -117,7 +137,7 @@ internal static class Program
     {
         Console.Error.WriteLine("""
             usage:
-              Differential run [--no-build] [--out <dir>] [<case-dir>...]
+              Differential run [--no-build] [--source-map] [--out <dir>] [<case-dir>...]
                   Run every corpus case on CoreCLR and SharpJs (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
               Differential compare <output-a> <output-b>
                   Compare two legs' outputs line by line.

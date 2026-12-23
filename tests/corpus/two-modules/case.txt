@@ -1,16 +1,67 @@
 assembly: TwoModules.dll
 module: B
+# @scenario two-modules.b.const-int | signed literal field preserves its negative metadata value
+field Negative
+# @scenario two-modules.b.const-string | string constant preserves quotes and non-ASCII text
+field Label
+# @scenario two-modules.b.const-char | char literal is exported as one UTF-16 code unit
+field Letter
+# @scenario two-modules.b.const-u64 | unsigned 64-bit constant retains all bits in BigInt
+field Largest
+# @scenario two-modules.b.const-u32 | unsigned 32-bit literal exports a positive number
+field High
+# @scenario two-modules.b.const-bool | true literal is not default initialized
+field Enabled
+# @scenario two-modules.b.const-nan | NaN literal retains its floating-point class
+field Unordered
+# @scenario two-modules.b.const-null | null reference constant survives metadata decoding
+field Missing
+# @scenario two-modules.b.counter | B.Counter field read matches CoreCLR.
 field Counter
+# @scenario two-modules.b.peek | B.Peek() matches CoreCLR for the recorded call.
 call Peek
+# @scenario two-modules.b.big.9223372036854775807 | B.Big with arguments 9223372036854775807 matches CoreCLR.
 call Big(9223372036854775807)
+# @scenario two-modules.b.echo.x | B.Echo with arguments "x" matches CoreCLR.
 call Echo("x")
+# @scenario two-modules.b.echo.42 | B.Echo with arguments 42 matches CoreCLR.
 call Echo(42)
 module: A
+# @scenario two-modules.a.bump | A.Bump() matches CoreCLR for the recorded call.
 call Bump
+# @scenario two-modules.a.peek | A.Peek() matches CoreCLR for the recorded call.
+call Peek
+# @scenario two-modules.a.viadelegate.41 | A.ViaDelegate with arguments 41 matches CoreCLR.
+call ViaDelegate(41)
+# @scenario two-modules.a.withaliasparameter.41 | A.WithAliasParameter with arguments 41 matches CoreCLR.
+call WithAliasParameter(41)
+# @scenario two-modules.a.twice.21 | A.Twice with arguments 21 matches CoreCLR.
 call Twice(21)
+# @scenario two-modules.a.shadow | stack and local slots, Math.imul, runtime division and module calls survive parameter shadowing
+call Shadow(7, 3, 4, 5, 9)
+# @scenario two-modules.a.write-shadowed | cross-module setter and call distinguish user members from stack slots and division helper
+call WriteShadowed(7)
+# @scenario two-modules.a.overloads | a private delegate and direct call resolve different overloads of Scale
+call ViaOverloads(5)
+# @scenario two-modules.a.addbyref.40 | A.AddByRef with arguments 40 matches CoreCLR.
 call AddByRef(40)
+# @scenario two-modules.a.addbyref.1 | A.AddByRef with arguments 1 matches CoreCLR.
 call AddByRef(1)
 module: B
+# @scenario two-modules.b.counter-2 | B.Counter field read matches CoreCLR.
 field Counter
+# @scenario two-modules.b.total | B.Total field read matches CoreCLR.
 field Total
+# @scenario two-modules.b.read-slot | exported slot-like field retains the cross-module write
+field s0
+# @scenario two-modules.b.math | exported Math does not hide the intrinsic used for multiplication
+call Math(-2)
+# @scenario two-modules.b.div | exported helper-like name calls runtime division with signed truncation
+call __sjs_i32Div(-3)
+# @scenario two-modules.b.peek-2 | B.Peek() matches CoreCLR for the recorded call.
 call Peek
+module: A
+# @scenario two-modules.filter.accept | The caller selects a typed handler before the imported method runs its cleanup.
+call FilterAcrossModules(true)
+# @scenario two-modules.filter.reject | A rejected cross-module predicate runs once before cleanup and the fallback handler.
+call FilterAcrossModules(false)

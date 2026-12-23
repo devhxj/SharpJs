@@ -10,17 +10,28 @@ public sealed class LoadedAssembly : IDisposable
 {
     private readonly FileStream _stream;
     private readonly ConcurrentDictionary<string, MethodDefinitionHandle?> _methodCache = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<EntityHandle, string> _attributeTypes = new();
+    private Dictionary<string, ExportedTypeHandle>? _exportedByName;
     private Dictionary<string, TypeDefinitionHandle>? _typesByName;
 
     private LoadedAssembly(string path)
     {
         Path = path;
         _stream = File.OpenRead(path);
-        PE = new PEReader(_stream);
-        Metadata = PE.GetMetadataReader();
-        Name = !Metadata.IsAssembly
-            ? System.IO.Path.GetFileNameWithoutExtension(path)
-            : Metadata.GetString(Metadata.GetAssemblyDefinition().Name);
+        try
+        {
+            PE = new PEReader(_stream);
+            Metadata = PE.GetMetadataReader();
+            Name = !Metadata.IsAssembly
+                ? System.IO.Path.GetFileNameWithoutExtension(path)
+                : Metadata.GetString(Metadata.GetAssemblyDefinition().Name);
+        }
+        catch
+        {
+            PE?.Dispose();
+            _stream.Dispose();
+            throw;
+        }
     }
 
     public string Path { get; }
@@ -33,6 +44,10 @@ public sealed class LoadedAssembly : IDisposable
     public MetadataReader Metadata { get; }
 
     public static LoadedAssembly Open(string path) => new(path);
+
+    internal string AttributeTypeName(EntityHandle constructor) =>
+        _attributeTypes.GetOrAdd(constructor, static (handle, assembly) =>
+            AttributeDecoder.ConstructorTypeName(assembly, handle), this);
 
     public string TypeName(TypeDefinitionHandle handle) => Naming.TypeDefinitionFullName(Metadata, handle);
 
@@ -59,7 +74,7 @@ public sealed class LoadedAssembly : IDisposable
     public TypeDefinitionHandle? FindNestedType(TypeDefinitionHandle declaring, string name)
     {
         foreach (var handle in Metadata.GetTypeDefinition(declaring).GetNestedTypes())
-            if (string.Equals(Metadata.GetString(Metadata.GetTypeDefinition(handle).Name), name, StringComparison.Ordinal)) return handle;
+            if (Metadata.StringComparer.Equals(Metadata.GetTypeDefinition(handle).Name, name)) return handle;
         return null;
     }
 
@@ -72,7 +87,7 @@ public sealed class LoadedAssembly : IDisposable
         foreach (var handle in Metadata.GetTypeDefinition(declaring).GetMethods())
         {
             var method = Metadata.GetMethodDefinition(handle);
-            if (!string.Equals(Metadata.GetString(method.Name), name, StringComparison.Ordinal)) continue;
+            if (!Metadata.StringComparer.Equals(method.Name, name)) continue;
             var signature = method.DecodeSignature(formatter, declaringInstantiation);
             if (Naming.MethodSignatureText(signature, name) == signatureText)
             {
@@ -89,7 +104,7 @@ public sealed class LoadedAssembly : IDisposable
         foreach (var handle in Metadata.GetTypeDefinition(declaring).GetFields())
         {
             var field = Metadata.GetFieldDefinition(handle);
-            if (!string.Equals(Metadata.GetString(field.Name), name, StringComparison.Ordinal)) continue;
+            if (!Metadata.StringComparer.Equals(field.Name, name)) continue;
             var type = field.DecodeSignature(formatter, declaringInstantiation);
             if (type.Display == fieldTypeDisplay) return handle;
         }
@@ -99,13 +114,17 @@ public sealed class LoadedAssembly : IDisposable
     /// <summary>Looks a top-level name up in the ExportedType table (type forwarders).</summary>
     public ExportedTypeHandle? FindExportedType(string fullName)
     {
-        foreach (var handle in Metadata.ExportedTypes)
+        if (_exportedByName is null)
         {
-            var exported = Metadata.GetExportedType(handle);
-            if (string.Equals(Naming.Join(Metadata.GetString(exported.Namespace), Metadata.GetString(exported.Name)), fullName, StringComparison.Ordinal))
-                return handle;
+            var index = new Dictionary<string, ExportedTypeHandle>(Metadata.ExportedTypes.Count, StringComparer.Ordinal);
+            foreach (var handle in Metadata.ExportedTypes)
+            {
+                var exported = Metadata.GetExportedType(handle);
+                index.TryAdd(Naming.Join(Metadata.GetString(exported.Namespace), Metadata.GetString(exported.Name)), handle);
+            }
+            Interlocked.CompareExchange(ref _exportedByName, index, null);
         }
-        return null;
+        return _exportedByName.TryGetValue(fullName, out var found) ? found : null;
     }
 
     private void EnsureTypeIndex()

@@ -24,4 +24,19 @@ public sealed class Error
         [ESInline("(__arg1).stack ?? null")]
         get;
     }
+
+    public extern object? Cause
+    {
+        [ESInline("(__arg1).cause ?? null")]
+        get;
+    }
+
+    [ESInline("((__arg1).$type = __arg2)")]
+    public static extern void SetType(Error error, string typeName);
+
+    [ESInline("((__arg1).$types = __arg2)")]
+    public static extern void SetTypes(Error error, Array<string> types);
+
+    [ESInline("((__arg1).cause = __arg2)")]
+    public static extern void SetCause(Error error, object? inner);
 }

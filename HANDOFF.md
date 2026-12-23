@@ -1,22 +1,43 @@
 # 工作交接
 
-**2026-12-22 · `master` · [GOAL v0.5](GOAL.md) · [ROADMAP.md](ROADMAP.md)**
+**2026-12-23 · `master` · [GOAL v0.5](GOAL.md) · [ROADMAP.md](ROADMAP.md)**
 
 **SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 Jazor）。此前 GOAL v0.10（C# 对象图与编译期释放）与旧 `plan/00–13` 拆分计划已退役，历史保留在 Git 中。
 
 ## 1. 当前状态
 
+本轮新增 15 个差分场景和 6 项定向测试。修复同步跨方法、跨模块过滤器晚于清理执行的问题，并恢复 `LoopAwaitSum` 的原生循环。原有 5 处分派器已消除，新增的双循环用例 `TwoLoopsAndCatch` 仍走两遍分派。分派器先完成本地捕获，避免误触发外层过滤器。若异常跨越分派器、宿主 JS 或独立运行时，外层过滤器与内层清理的全局顺序仍有限制。详见[异常处理和迭代器清理](docs/ARCHITECTURE-REVIEW.md#异常处理和迭代器清理)。
+
+上一轮恢复原生 `try/catch/finally`，修复 `throw null` 的捕获类型及 LINQ 迭代器清理，增加 3 个差分场景和 11 项定向测试。
+
+前轮新增共享前向跳转、组合短路循环和循环中段提前返回。修复布尔返回值、字段、异步结果和数组与声明不一致的问题，运行器新增严格布尔类型检查。
+
+可选 `--source-map` 或 `SharpJsSourceMap=true` 读取外置及嵌入式 Portable PDB。调试产物包含文档路径，默认关闭。两种模式均通过 2267 个差分场景，Chrome 调试协议断点实测通过。详见 [源码调试和控制流](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流)。
+
+2026-12-23 完成 [架构审查与 Jazor 比对](docs/ARCHITECTURE-REVIEW.md)。修复浮点分支及饱和转换、字面量字段、命名与重载、模块图、程序集解析及增量命中问题，新增 36 个差分场景和 9 项定向测试。相同的 18 组输入下，首轮元数据与绑定优化使编译耗时中位数下降 36.9%，线程托管分配下降 57.3%。基准见 [measure-compiler.cs](scripts/csharp/measure-compiler.cs)。留意用户模块导出名转义和增量戳格式的变化。
+
+### 本轮吸收 Jazor 的实现
+
+- 每个文件使用完整 `ModuleDocument`。先分析最终 ESTree 的本地静态依赖，再由 Acornima 一次打印。新增 `CompilationResult.ModuleDependencies` 供调用方查看包含内部类型、绑定和运行时的有序依赖边。差分运行器重新解析输出，独立检查这张图，并保留原有业务模块同构断言。
+- 本次续审新增 20 项测试，补齐静态调用独占的内部类型、自举绑定引用内部类型、间接 TLA 循环、静态构造函数读字段、再导出与路径转义。详见 [模块图验证](docs/ARCHITECTURE-REVIEW.md#整模块发射和初始化图)。
+
+- 引入 `Acornima.Extras` `1.9.5`，形成 `CIL → typed stack IR/CFG → ESTree/Acornima → JavaScript` 分层。控制流和异常语义保留在 IR，导入、调用、内联表达式、委托函数指针和运行时辅助调用使用 AST 节点构造。
+- 导入绑定统一生成稳定 `_<hash>` 本地别名，仅在同一作用域发生冲突时追加 `$1`、`$2`，解决跨模块同名方法与参数遮蔽。`.d.ts` 和导出名不变。
+- `[ESInline]` 和 `BindingOp.Inline/Alias` 通过 Acornima 解析和 AST 替换占位符。字符串字面量中的 `__arg1` 不再误替换，无效模板产生 `SJS0015`。分析器与 CIL 编译器共用校验逻辑。
+- `two-modules` 差分语料补充同名 `Peek` 方法和跨模块委托调用。
+- 差分 runner 使用 Acornima AST 校验全部 `.js`/`.mjs` 产物、模块图和导出面，不再用正则解析 JavaScript。
+
 | 项 | 状态 |
 |---|---|
 | 设计 | [GOAL.md](GOAL.md) v0.5（SharpJs 第一人称；**O1–O8 全部关闭**；已补齐 CoreLib 截断、`BigInt` 64 位截断/`nint`/`byref`/最小 RTA/CFG 兜底/重载 `SJS0008`/装箱/`null`/TDZ 七项契约） |
-| 路线图 | [ROADMAP.md](ROADMAP.md)（6 阶段 M0–M5；**M0–M5 全部已完成**） |
-| 编译器源码 | `src/SharpJs.Analyzer`（独立 `netstandard2.0` Roslyn 预诊断分析器，`Microsoft.CodeAnalysis.CSharp 5.13.0`：`ModuleContractAnalyzer` `SJS0001`–`SJS0003`/`SJS0007`–`SJS0009` 与 `ContractAttributeAnalyzer` `SJS0014`，保持 `SharpJs.Compiler` 零 Roslyn；经 `build/SharpJs.targets` 注册）、`src/SharpJs.NodeHost`（进程内 `Microsoft.JavaScript.NodeApi 0.9.47` + `Microsoft.JavaScript.LibNode.* 26.3.28` 宿主，零本机 `node` 依赖；仅实际加载它的 3 个宿主项目 `SharpJs.WebIDL.Generator`/`Differential`/`SharpJs.Compiler.Tests` 设置 `<CETCompat>false</CETCompat>`）、`src/SharpJs.Web`（统一 `namespace SharpJs.Web;` 及其子命名空间 `CSS`/`GPUBufferUsage`/`WebAssembly`/`TestUtils`：14 个 `internal/*.cs` ES2022 宿主投影、WebIDL 快照 `webidl/webidl.inventory.json` 与 22 个生成的 `webidl/generate/**/*.cs`（332 规范、3639 声明）、以及 7 项契约类型 `BindingOp`/`[ESImport]`/`[ESInline]`/`[ESBinding]`/`[ESBindingType]`/`[ESHost]`/`[ESName]`（`[ESModule]` 同属 `namespace SharpJs.Web;`，定义在 `SharpJs.Compiler`））、`src/SharpJs.WebIDL.Generator`（`sharpjs-webidl`，纯 .NET `--from-inventory` 发射 `[ESHost]`/`[ESInline]`/`[ESName]`，在线采集经 `SharpJs.NodeHost` 内嵌 LibNode 26 调用 `node/collect.ts`）、`src/SharpJs.Bindings.Core`（10 个 `module/*Module.cs`，承载全部 **88 项**核心 BCL 绑定，构建于 `SharpJs.Web` 之上，C# 入口名与 JS 导出名均采用 `_<16-hex-sha256>`）、`src/SharpJs.Compiler`（元数据层、IL reader、根扫描、`BindingScanner`/`BindingManifestGenerator`/`SignatureTemplate`/可达性/RTA/绑定截断、栈槽 IR/CFG/两遍异常状态机、`async`/委托/泛型单态化、已清零的 `BindingTable.Default`（0 条手写 JS BCL 串）、`Span`/`ReadOnlySpan`/`InlineArray`/`Index`/`Range`/`decimal` 运行时、`JsEmitter`/`__bindings.js`/`__types.js`/`runtime.mjs`/`.d.ts`、`ProjectAssetsReader`/`IncrementalCache`/`build/SharpJs.targets`、诊断 `SJS0001`–`SJS0013`）与 `src/SharpJs.Cli`（`sharpjs il` / `scan [--binding]` / `emit [--binding] [--assets] [--incremental]` / `manifest`） |
-| 验证代码 | `SharpJs.slnx`（21 个项目，手工维护）；`SharpJs.Analyzer.Tests`（9 条 xUnit v3 Roslyn 分析器用例）；`SharpJs.Compiler.Tests`（97 条 xUnit v3 用例，含数值 fuzz、`fault`、`Error.cause`、`SJS0013` TLA×循环硬规则、88 项绑定差分证据硬规则、`BindingTable.Default` 为空断言、`SelfHostedBindingTests` 9 条：WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射且无 `__types.js`、`SharpJs.Web` 内联构造/属性/全局且不生成 `__types.js`、自举 `_<hash>`/JSDoc/`Alias`/`Inline`/内联原语、外部 `--binding`、`Discard` `SJS0009`、`[ESImport]`、`BindingManifestGenerator` 确定性清单与骨架、通用开放泛型 `SignatureTemplate` 匹配与外部 `SortedSet<T>` 端到端测试，`[JSImport]` 响亮失败与真实 `dotnet build` 增量测试）；`IlReaderConformance`（12 DLL 双 oracle，23461 方法，263426 指令，173 异常区域，其中 `SharpJs.Web.dll` 22491 方法 / 248707 指令 0 差异）；`Differential`（CoreCLR vs 内嵌 LibNode 7 语料 249 步全绿，退出码 `0`）；`.github/workflows/ci.yml`；`tests/corpus/`（`greetings`、`two-modules`、`numerics-and-objects`、`exceptions`、`async-delegates-generics`、`bcl-bindings`、`extensions`） |
+| 路线图 | [ROADMAP.md](ROADMAP.md)（M0–M7 已完成） |
+| 编译器源码 | `SharpJs.Compiler` 从 CIL 构建类型化 IR、CFG 和 Acornima AST。`SharpJs.Web` 提供契约及宿主投影，`SharpJs.Runtime.Core` 和 `SharpJs.Bindings.Core` 分别提供运行时模块与 88 项核心 BCL 绑定。分析器和编译器共享内联模板校验 |
+| 验证代码 | 33 个项目，2540 项测试通过，含 18 组共 2267 个差分场景。24 个 DLL 通过 IL 对照，行覆盖率 98.28%，分支覆盖率 96.58%。复现命令见 [ROADMAP.md](ROADMAP.md) |
 | 工具链 | `global.json` 钉定 .NET SDK `11.0.100` 并启用原生 `Microsoft.Testing.Platform`（`xunit.v3 4.0.4` / `xunit.runner.visualstudio 4.0.2`），目标 TFM `net11.0`（C# 15 / `TreatWarningsAsErrors`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0），无本机 `node` 依赖 |
 
 ## 2. 最近完成项
 
-**2026-12-22 · P0 与 P1 回归修复**
+**2026-12-23 · P0 与 P1 回归修复**
 
 - 编译器和分析器共享路径校验与冲突检测规则，覆盖声明文件和文件与目录重名。生成 ESM 导入时按路径段编码特殊字符。
 - `byref` 使用 `$isRef` 标记。跨模块 `ldsflda` 记录字段导入、可写字段 setter 和模块依赖，覆盖同名字段、只读字段与 `SJS0013`。
@@ -48,10 +69,17 @@
 13. **自举绑定扩容 + `HashSet<T>` / `StringBuilder` + `brtrue`/`Object::ToString` 修复（已完成，2026-12-22）**：修复 `IrBranchIf`（`""` 非 `null`）与 `Object::ToString()` 精确类型分发。
 14. **声明式自举绑定架构（已完成，2026-12-22）**：`AttributeDecoder` 命名参数、`BindingScanner`、`[ESBinding]`/`[ESBindingType]`/`[ESImport]`、`__bindings.js`、CLI `--binding <dll>` 与 `IncrementalCache` 绑定哈希。
 15. **`ReadOnlySpan<char>`/`Index`/`Range`（commit `e236450`）**、**`decimal`/异步扩展（commit `368d84f`）**、**数组与 CI（commit `b7433c2`）**、**M5（commit `11184cb`）**、**M4–M1（commit `3f2f720`）**、**M0 基线（commit `f3bdf47`）**。
+16. **M6 自举 ES 模块与 AST（2026-12-22）**。已移除 `RuntimeHelpers.cs`。116 个公开入口及私有依赖位于 `SharpJs.Runtime.Core/RuntimeModule*.cs`。模块只引用 Web，从调用和函数指针递归发现依赖，仅导出使用方需要的入口。LINQ 惰性迭代、委托与 Promise 回调也由 C# 实现。增量输入包含运行时程序集。外部 JS 绑定与宿主表达式在边界解析，常规发射直接构造 AST。
+    - M6 版本执行了 Release 构建、123 项测试、821 个带 ID 的差分场景、IL 自检和双 oracle，全部通过。MTP Cobertura 行覆盖率 92.37%，分支覆盖率 83.53%。此前包装 JS 的版本不计入验收。
+    - 编译器不要求每个入口都出现在同一份产物。检查 `RuntimeModuleTests` 中的导出面与私有函数断言。检查差分时，`__runner.mjs` 是固定测试脚本，输入在 `__steps.json`。
+
+17. **M7 场景与覆盖率（2026-12-22）**。新增 1380 个场景及 72 项定向测试。`ScenarioTests` 按 ID 分别报告全部 2201 个场景，按项目缓存结果来保留静态状态。失败时可用差分命令指定对应目录复现。
+    - 编译器对元数据令牌和签名的基元类型分类现已统一。重点回归文件为 `MetadataBoundaryTests.cs`、`LoweringMatrixTests.cs` 和 `RuntimeBoundaryTests.cs`。
+    - 本地 Linux x64 两次原生 MTP 采集均通过双 95% 门槛。采集专用设置与全量差分的 2000 场景下限已纳入 CI。统计范围和命令见 [ROADMAP.md](ROADMAP.md)。
 
 ## 3. 后续可选方向
 
-核心主干 M0–M5、数组指令、CI 工作流、`decimal`、异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、`SharpJs.Web` 框架无关宿主投影库与全部 88 项核心 BCL 绑定迁入 `SharpJs.Bindings.Core`（`BindingTable.Default` 清零）均已完成。后续可按真实需求推进：
+核心主干 M0–M7、数组指令、CI 工作流、`decimal`、异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、`SharpJs.Web` 框架无关宿主投影库与全部 88 项核心 BCL 绑定迁入 `SharpJs.Bindings.Core`（`BindingTable.Default` 清零）均已完成。后续可按真实需求推进：
 1. 提交当前重命名、`SharpJs.Analyzer` 与审计修复改动并推送（此前基线 `42d049e` 已推送到 `origin/master`）；按需将工作区根目录从 `Disguiser` 重命名为 `SharpJs`，并按需触发 GitHub Actions 实跑。
 2. 持续按需扩充 `SharpJs.Web` 宿主方法或运行 `sharpjs-webidl` 刷新 WebRef inventory（依赖已在 `src/SharpJs.WebIDL.Generator/node` 安装；`--skip-spec-prose` 离线直跑 `@webref/*` 已验证通过，抓取 W3C/WHATWG 源码 XML 正文的默认模式尚未实跑），或在 `SharpJs.Bindings.Core/module/` 上继续扩充 BCL 切片（`EqualityComparer<T>`/`IEqualityComparer<T>`、日期时间等）与 NuGet 工具/SDK 打包。
 

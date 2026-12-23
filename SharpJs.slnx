@@ -5,6 +5,7 @@
     <Project Path="src/SharpJs.Web/SharpJs.Web.csproj" />
     <Project Path="src/SharpJs.WebIDL.Generator/SharpJs.WebIDL.Generator.csproj" />
     <Project Path="src/SharpJs.Bindings.Core/SharpJs.Bindings.Core.csproj" />
+    <Project Path="src/SharpJs.Runtime.Core/SharpJs.Runtime.Core.csproj" />
     <Project Path="src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <Project Path="src/SharpJs.Cli/SharpJs.Cli.csproj" />
   </Folder>
@@ -22,6 +23,17 @@
     <Project Path="tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.csproj" />
     <Project Path="tests/corpus/bcl-bindings/BclBindings.csproj" />
     <Project Path="tests/corpus/extensions/Extensions.csproj" />
+    <Project Path="tests/corpus/scenario-boolean/scenario-boolean.csproj" />
+    <Project Path="tests/corpus/scenario-char/scenario-char.csproj" />
+    <Project Path="tests/corpus/scenario-conversions/scenario-conversions.csproj" />
+    <Project Path="tests/corpus/scenario-decimal/scenario-decimal.csproj" />
+    <Project Path="tests/corpus/scenario-float32/scenario-float32.csproj" />
+    <Project Path="tests/corpus/scenario-float64/scenario-float64.csproj" />
+    <Project Path="tests/corpus/scenario-int32/scenario-int32.csproj" />
+    <Project Path="tests/corpus/scenario-int64/scenario-int64.csproj" />
+    <Project Path="tests/corpus/scenario-slices/scenario-slices.csproj" />
+    <Project Path="tests/corpus/scenario-storage/scenario-storage.csproj" />
+    <Project Path="tests/corpus/scenario-uint64/scenario-uint64.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/SyntaxCases/SyntaxCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/GraphCases/GraphCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/LegacyInterface/LegacyInterface.csproj" />

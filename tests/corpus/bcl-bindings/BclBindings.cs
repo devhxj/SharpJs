@@ -128,6 +128,22 @@ public static class Collections
         return count * 100 + sum;
     }
 
+    public static int LinqDeferredFirst()
+    {
+        var calls = 0;
+        var values = new List<int> { 1, 2, 3 };
+        var query = values.Where(n => { calls++; return n > 1; }).Select(n => n * 10);
+        var before = calls;
+        var first = query.First();
+        var after = calls;
+        return before * 10000 + after * 1000 + first + query.First() + calls;
+    }
+
+    public static int LinqCheckedSum() => new List<int> { int.MaxValue, 1 }.Sum();
+
+    public static int LinqPredicateThrows()
+        => new List<int> { 1, 2 }.Where(n => n == 2 ? throw new ArgumentException("predicate") : true).Count();
+
     public static int LinqFirstEmpty(bool empty)
     {
         var list = new List<int>();

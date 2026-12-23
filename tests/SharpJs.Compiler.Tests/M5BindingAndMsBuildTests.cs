@@ -158,6 +158,13 @@ public sealed class M5BindingAndMsBuildTests
             var pkgDir = Path.Combine(tempDir, "pkgs", "sample", "1.0.0", "lib", "net11.0");
             Directory.CreateDirectory(pkgDir);
             File.WriteAllBytes(Path.Combine(pkgDir, "Sample.dll"), []);
+            var alternate = Path.Combine(tempDir, "pkgs", "sample", "1.0.0", "lib", "NET11.0");
+            var distinct = !Directory.Exists(alternate);
+            if (distinct)
+            {
+                Directory.CreateDirectory(alternate);
+                File.WriteAllBytes(Path.Combine(alternate, "sample.dll"), []);
+            }
 
             var pkgsRoot = Path.Combine(tempDir, "pkgs").Replace("\\", "\\\\");
             var assetsJson = $$"""
@@ -172,7 +179,8 @@ public sealed class M5BindingAndMsBuildTests
                     "net11.0": {
                       "Sample/1.0.0": {
                         "runtime": {
-                          "lib/net11.0/Sample.dll": {}
+                          "lib/net11.0/Sample.dll": {},
+                          "lib/NET11.0/sample.dll": {}
                         }
                       }
                     }
@@ -183,7 +191,12 @@ public sealed class M5BindingAndMsBuildTests
             File.WriteAllText(assetsPath, assetsJson, new UTF8Encoding(false));
 
             var dirs = ProjectAssetsReader.GetRuntimeSearchDirectories(assetsPath);
-            Assert.Contains(pkgDir, dirs);
+            Assert.Contains(pkgDir, dirs, OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+            if (distinct)
+            {
+                Assert.Contains(alternate, dirs);
+                Assert.Equal(2, ProjectAssetsReader.GetRuntimeAssemblyPaths(assetsPath).Count);
+            }
         }
         finally
         {
@@ -210,6 +223,7 @@ public sealed class M5BindingAndMsBuildTests
                     <TargetFramework>net11.0</TargetFramework>
                     <LangVersion>15.0</LangVersion>
                     <Nullable>enable</Nullable>
+                    <DebugType>embedded</DebugType>
                     <SharpJsCliDll>{cliDll}</SharpJsCliDll>
                   </PropertyGroup>
                   <ItemGroup>
@@ -250,36 +264,16 @@ public sealed class M5BindingAndMsBuildTests
             var (exit3, out3, err3) = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo");
             Assert.True(exit3 == 0, out3 + "\n" + err3);
             Assert.True(File.Exists(sampleJs));
+
+            var mapped = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo -p:SharpJsSourceMap=true");
+            Assert.True(mapped.ExitCode == 0, mapped.Stdout + mapped.Stderr);
+            Assert.True(File.Exists(sampleJs + ".map"), mapped.Stdout + mapped.Stderr);
+            Assert.Contains("Sample.cs", File.ReadAllText(sampleJs + ".map"), StringComparison.Ordinal);
+            Assert.Contains("//# sourceMappingURL=sample.js.map", File.ReadAllText(sampleJs), StringComparison.Ordinal);
         }
         finally
         {
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
-        }
-    }
-
-    [Fact]
-    public void RuntimeHelpers_RefUsesExplicitMarker_NotGetDuckTyping()
-    {
-        var refCode = RuntimeHelpers.CodeOf("__sjs_ref");
-        Assert.Contains("$isRef: true", refCode, StringComparison.Ordinal);
-
-        string[] refAwareHelpers =
-        [
-            "__sjs_asyncStart", "__sjs_asyncGetTask", "__sjs_asyncSetResult",
-            "__sjs_asyncSetException", "__sjs_asyncAwait", "__sjs_getAwaiter",
-            "__sjs_awaiterIsCompleted", "__sjs_awaiterGetResult", "__sjs_decStr",
-            "__sjs_inlineArrElemRef", "__sjs_inlineArrAsReadOnlySpan", "__sjs_spanLen",
-            "__sjs_spanIsEmpty", "__sjs_spanSlice1", "__sjs_spanSlice2",
-            "__sjs_spanItemRef", "__sjs_spanToArray", "__sjs_spanToString",
-            "__sjs_indexValue", "__sjs_indexIsFromEnd", "__sjs_indexGetOffset",
-            "__sjs_rangeStart", "__sjs_rangeEnd", "__sjs_getSubArray",
-        ];
-
-        foreach (var helper in refAwareHelpers)
-        {
-            var code = RuntimeHelpers.CodeOf(helper);
-            Assert.Contains(".$isRef ?", code, StringComparison.Ordinal);
-            Assert.DoesNotContain(".get ?", code, StringComparison.Ordinal);
         }
     }
 
@@ -311,6 +305,44 @@ public sealed class M5BindingAndMsBuildTests
         {
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
         }
+    }
+
+    [Fact]
+    public void IncrementalEmit_TracksPdbAvailabilityAndMapMode()
+    {
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        var corpus = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+            "corpus", "greetings", "bin", "Release", "net11.0"));
+        var dll = Path.Combine(dir, "Greetings.dll");
+        var pdb = Path.Combine(dir, "Greetings.pdb");
+        File.Copy(Path.Combine(corpus, "Greetings.dll"), dll);
+        var output = Path.Combine(dir, "out");
+        var map = Path.Combine(output, "features", "greetings.js.map");
+        var args = $"\"{CliDll}\" emit \"{dll}\" --framework --incremental --out \"{output}\"";
+        void Run(bool enabled, bool skip = false)
+        {
+            var result = RunDotnet(args + (enabled ? " --source-map" : ""));
+            Assert.True(result.ExitCode == 0, result.Stdout + result.Stderr);
+            Assert.Contains(skip ? "skipped" : "emitted", result.Stdout, StringComparison.Ordinal);
+        }
+        Run(true);
+        Assert.False(File.Exists(map));
+        File.Copy(Path.Combine(corpus, "Greetings.pdb"), pdb);
+        Run(true);
+        Assert.True(File.Exists(map));
+        Run(true, skip: true);
+        File.Delete(pdb);
+        Run(true);
+        Assert.False(File.Exists(map));
+        File.Copy(Path.Combine(corpus, "Greetings.pdb"), pdb);
+        Run(true);
+        Assert.True(File.Exists(map));
+        Run(false);
+        Assert.False(File.Exists(map));
+        Assert.DoesNotContain("sourceMappingURL", File.ReadAllText(Path.Combine(output, "features", "greetings.js")), StringComparison.Ordinal);
+        File.Delete(pdb);
+        Run(false, skip: true);
     }
 
     [Fact]
@@ -348,6 +380,39 @@ public sealed class M5BindingAndMsBuildTests
         Assert.Contains("function Second(", File.ReadAllText(js), StringComparison.Ordinal);
         AssertEmitted(a, dir);
         Assert.Contains("function First(", File.ReadAllText(js), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ScanAndEmit_DiscoverTheSameModulesInExplicitBindingAssemblies()
+    {
+        using var fixture = new MetadataFixture();
+        var main = fixture.WriteAssembly("Main", _ => { });
+        var binding = fixture.WriteAssembly("Extra", b => b.AddStaticClass("", "ExtraModule", [], modulePath: "extra.js"));
+        var dir = Path.Combine(Path.GetDirectoryName(main)!, "out");
+        var (code, stdout, stderr) = RunDotnet($"\"{CliDll}\" scan \"{main}\" --binding \"{binding}\"");
+        Assert.True(code == 0, stderr);
+        Assert.Contains("modules: 1", stdout, StringComparison.Ordinal);
+        Assert.Contains("ExtraModule", stdout, StringComparison.Ordinal);
+        var emit = RunDotnet($"\"{CliDll}\" emit \"{main}\" --binding \"{binding}\" --out \"{dir}\"");
+        Assert.True(emit.ExitCode == 0, emit.Stderr);
+        Assert.True(File.Exists(Path.Combine(dir, "extra.js")));
+    }
+
+    [Fact]
+    public void IncrementalEmit_RestoresEditedOutputEvenWhenLengthAndTimeAreUnchanged()
+    {
+        using var fixture = new MetadataFixture();
+        var main = fixture.WriteAssembly("App", b => b.AddStaticClass("", "M",
+            [new("Run", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], modulePath: "app.js"));
+        var dir = Path.Combine(Path.GetDirectoryName(main)!, "out");
+        AssertEmitted(main, dir);
+        var output = Path.Combine(dir, "app.js");
+        var original = File.ReadAllBytes(output);
+        var time = File.GetLastWriteTimeUtc(output);
+        File.WriteAllBytes(output, new byte[original.Length]);
+        File.SetLastWriteTimeUtc(output, time);
+        AssertEmitted(main, dir);
+        Assert.Equal(original, File.ReadAllBytes(output));
     }
 
     [Fact]

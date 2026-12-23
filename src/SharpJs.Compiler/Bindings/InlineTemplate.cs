@@ -1,0 +1,95 @@
+using System.Globalization;
+using Acornima;
+using Acornima.Ast;
+
+namespace SharpJs.Compiler.Bindings;
+
+/// <summary>Shared by the metadata compiler and the source analyzer. No Roslyn or assembly state.</summary>
+internal sealed class InlineTemplate(Expression root)
+{
+    private readonly Dictionary<Identifier, int> _references = new();
+    private bool _capture;
+
+    public static bool TryParse(string source, int argumentCount, out InlineTemplate template, out string error, bool alias = false)
+    {
+        template = null!;
+        try
+        {
+            var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
+            var expression = parser.ParseExpression(source, null, true);
+            if (alias)
+            {
+                if (expression is not (Identifier or MemberExpression))
+                {
+                    error = "别名必须是函数名或成员访问表达式";
+                    return false;
+                }
+                var args = Enumerable.Range(1, argumentCount).Select(static n =>
+                    (Expression)new Identifier("__arg" + n.ToString(CultureInfo.InvariantCulture)));
+                expression = new CallExpression(expression, NodeList.From(args), optional: false);
+            }
+            template = new InlineTemplate(expression);
+            error = template.Analyze(expression, argumentCount) ?? string.Empty;
+            return error.Length == 0;
+        }
+        catch (ParseErrorException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    private string? Analyze(Node node, int count)
+    {
+        var pending = new Stack<(Node, bool)>();
+        pending.Push((node, false));
+        while (pending.Count > 0)
+        {
+            var (current, nested) = pending.Pop();
+            if (!nested && current is AwaitExpression)
+                return "内联表达式不能在同步方法中使用 await";
+            if (current is Identifier id && id.Name.StartsWith("__arg", StringComparison.Ordinal))
+            {
+                var digits = id.Name.Substring(5);
+                if (digits.Length == 0 || digits.Any(static c => c < '0' || c > '9')) continue;
+                if (digits[0] == '0' || !int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > count)
+                    return $"占位符 {id.Name} 无效，实参数量为 {count}，编号从 1 开始";
+                _references[id] = n - 1;
+                continue;
+            }
+
+            // IL has evaluated each argument once. A closure must retain its value even after
+            // the caller reuses the slot. Shorthand keys and writable bindings also need locals.
+            if (current is ArrowFunctionExpression or FunctionExpression or ClassExpression
+                or AssignmentExpression or UpdateExpression or Property { Shorthand: true })
+                _capture = true;
+
+            foreach (var child in current.ChildNodes)
+            {
+                if (current is MemberExpression { Computed: false } member && child == member.Property ||
+                    current is Property { Computed: false, Shorthand: false } property && child == property.Key ||
+                    current is ClassProperty { Computed: false } field && child == field.Key)
+                    continue;
+                pending.Push((child, nested || current is ArrowFunctionExpression or FunctionExpression));
+            }
+        }
+        return null;
+    }
+
+    public Expression Expand(Expression[] arguments)
+    {
+        if (_references.Count == 0) return root;
+        if (!_capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
+
+        var parameters = Enumerable.Range(1, arguments.Length)
+            .Select(static i => (Node)new Identifier("__arg" + i.ToString(CultureInfo.InvariantCulture)));
+        var arrow = new ArrowFunctionExpression(NodeList.From(parameters), root, expression: true, async: false);
+        return new CallExpression(arrow, NodeList.From(arguments), optional: false);
+    }
+
+    private sealed class Substitute(Dictionary<Identifier, int> references, Expression[] arguments) : AstRewriter
+    {
+        protected override object VisitIdentifier(Identifier node) =>
+            references.TryGetValue(node, out var index) ? arguments[index] : node;
+    }
+}

@@ -1,0 +1,67 @@
+import { readFile } from "node:fs/promises";
+
+// Only data crosses the test boundary. No strings from the manifest are executed as JS.
+const plan = JSON.parse(await readFile(new URL("./__steps.json", import.meta.url), "utf8"));
+const modules = new Map();
+for (const [name, url] of Object.entries(plan.modules)) modules.set(name, await import(url));
+
+function argument({ tag, value }) {
+  if (value === null) return null;
+  switch (tag) {
+    case "int64": case "uint64": return BigInt(value);
+    case "float32": return Math.fround(Number(value));
+    case "decimal": return { $type: "System.Decimal", v: BigInt(value.v), s: value.s };
+    case "string": case "char": case "bool": return value;
+    default: return Number(value);
+  }
+}
+
+function fmt({ tag, prefix }, value) {
+  if (tag === "void") return "void";
+  if (tag === "bool") {
+    if (typeof value !== "boolean") throw new TypeError(prefix + "expected boolean, got " + typeof value);
+    return "bool:" + value;
+  }
+  if (value === null) return "null";
+  if (tag === "char") return "char:" + JSON.stringify(value);
+  if (tag === "decimal") {
+    if (value && typeof value === "object" && typeof value.v === "bigint" && typeof value.s === "number") {
+      const neg = value.v < 0n;
+      const digits = (neg ? -value.v : value.v).toString();
+      if (value.s === 0) return "decimal:" + (neg ? "-" : "") + digits;
+      if (digits.length <= value.s) return "decimal:" + (neg ? "-" : "") + "0." + "0".repeat(value.s - digits.length) + digits;
+      const split = digits.length - value.s;
+      return "decimal:" + (neg ? "-" : "") + digits.slice(0, split) + "." + digits.slice(split);
+    }
+    return "decimal:" + value.toString();
+  }
+  if (tag === "string") return "string:" + JSON.stringify(value);
+  if (tag === "float32" || tag === "float64") {
+    if (Number.isNaN(value)) return tag + ":NaN";
+    if (value === Infinity) return tag + ":Infinity";
+    if (value === -Infinity) return tag + ":-Infinity";
+    return tag + ":" + String(value);
+  }
+  return tag + ":" + String(value);
+}
+
+async function callStep(step, fn) {
+  let val;
+  try {
+    val = step.isAsync ? await fn() : fn();
+  } catch (err) {
+    return "ex:" + (err && err.$type ? err.$type : (err && err.name ? err.name : "Error"));
+  }
+  return fmt(step, val);
+}
+
+const out = [];
+for (const step of plan.steps) {
+  const module = modules.get(step.module);
+  const member = module[step.member];
+  const result = step.args === null
+    ? fmt(step, member)
+    : await callStep(step, () => member(...step.args.map(argument)));
+  out.push(step.prefix + result);
+}
+process.stdout.write(out.join("\n") + "\n");

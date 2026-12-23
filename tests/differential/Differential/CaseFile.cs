@@ -1,9 +1,10 @@
-using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Text;
 
 namespace Differential;
 
 /// <summary>One observation of a case: a static field read, or a call to an exported static method with literal arguments.</summary>
-public sealed record Step(string Module, string Member, IReadOnlyList<string> Arguments, bool IsField)
+public sealed record Step(string Module, string Member, IReadOnlyList<string> Arguments, bool IsField, string? ScenarioId = null, string? ScenarioIntent = null)
 {
     public string Display => IsField ? $"{Module}.{Member}" : $"{Module}.{Member}({string.Join(", ", Arguments)})";
 }
@@ -15,11 +16,6 @@ public sealed record Step(string Module, string Member, IReadOnlyList<string> Ar
 /// </summary>
 public sealed class CaseFile
 {
-    private static readonly Regex AssemblyLine = new(@"^assembly:\s*(\S+)", RegexOptions.Compiled);
-    private static readonly Regex ModuleLine = new(@"^module:\s*(\S+)", RegexOptions.Compiled);
-    private static readonly Regex FieldLine = new(@"^field\s+([A-Za-z_][A-Za-z0-9_]*)\s*$", RegexOptions.Compiled);
-    private static readonly Regex CallLine = new(@"^call\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*\((.*)\))?\s*$", RegexOptions.Compiled);
-
     private CaseFile(string directory) => Directory = directory;
 
     public string Directory { get; }
@@ -34,34 +30,93 @@ public sealed class CaseFile
     {
         var file = new CaseFile(Path.GetFullPath(directory));
         var module = string.Empty;
-        foreach (var raw in File.ReadAllLines(Path.Combine(directory, "case.txt")))
+        (string Id, string Intent)? pendingScenario = null;
+        var lineNumber = 0;
+        FormatException Error(string message) => new($"{file.Name}/case.txt:{lineNumber}: {message}");
+        foreach (var raw in File.ReadLines(Path.Combine(directory, "case.txt")))
         {
+            lineNumber++;
             var line = raw.Trim();
-            if (line.Length == 0 || line[0] == '#') continue;
-            if (AssemblyLine.Match(line) is { Success: true } assembly)
+            if (line.Length == 0) continue;
+            if (line[0] == '#')
             {
-                file.Assembly = assembly.Groups[1].Value;
+                var comment = line[1..].TrimStart();
+                if (!comment.StartsWith("@scenario", StringComparison.Ordinal)) continue;
+                if (pendingScenario is { } previous) throw Error($"scenario '{previous.Id}' has no observation");
+                var prefix = "@scenario".Length;
+                if (comment.Length <= prefix || !char.IsWhiteSpace(comment[prefix])) throw Error("expected @scenario <id> | <intent>");
+                var parts = comment[prefix..].Split('|', 2, StringSplitOptions.TrimEntries);
+                if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0 ||
+                    !parts[0].All(static c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-'))
+                    throw Error("expected @scenario <id> | <intent>");
+                pendingScenario = (parts[0], parts[1]);
                 continue;
             }
-            if (ModuleLine.Match(line) is { Success: true } target)
+            if (line.StartsWith("assembly:", StringComparison.Ordinal) || line.StartsWith("module:", StringComparison.Ordinal))
             {
-                module = target.Groups[1].Value;
+                if (pendingScenario is not null) throw Error("scenario must precede a call or field");
+                var name = line[(line.IndexOf(':') + 1)..].Trim();
+                if (name.Length == 0 || name.Any(char.IsWhiteSpace)) throw Error("expected a single name");
+                if (line[0] == 'a') file.Assembly = name;
+                else module = name;
                 continue;
             }
-            if (FieldLine.Match(line) is { Success: true } field)
-            {
-                file.Steps.Add(new Step(module, field.Groups[1].Value, [], IsField: true));
-                continue;
-            }
-            if (CallLine.Match(line) is { Success: true } call)
-            {
-                file.Steps.Add(new Step(module, call.Groups[1].Value, SplitArguments(call.Groups[2].Value), IsField: false));
-                continue;
-            }
-            throw new FormatException($"{file.Name}/case.txt: unreadable line '{line}'.");
+            var separator = line.IndexOfAny([' ', '\t']);
+            if (separator < 0 || line[..separator] is not ("field" or "call")) throw Error($"unreadable line '{line}'");
+            if (module.Length == 0) throw Error("missing module");
+            var isField = line[..separator] == "field";
+            var target = line[separator..].TrimStart();
+            var open = target.IndexOf('(');
+            var member = open < 0 ? target : target[..open].TrimEnd();
+            if (member.Length == 0 || char.IsAsciiDigit(member[0]) ||
+                !member.All(static c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+                throw Error("invalid member name");
+            if (open >= 0 && (isField || !target.EndsWith(')'))) throw Error("invalid argument list");
+            var args = open < 0 ? [] : SplitArguments(target[(open + 1)..^1]);
+            file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent));
+            pendingScenario = null;
         }
+        if (pendingScenario is not null) throw new FormatException($"{file.Name}/case.txt: scenario '{pendingScenario.Value.Id}' has no observation.");
         if (file.Steps.Count == 0) throw new FormatException($"{file.Name}/case.txt has no call or field steps.");
         return file;
+    }
+
+    internal static string UnescapeLiteral(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '\\' || i + 1 >= text.Length)
+            {
+                builder.Append(text[i]);
+                continue;
+            }
+            var escaped = text[++i];
+            if (escaped == 'u')
+            {
+                if (i + 4 >= text.Length || !ushort.TryParse(text.AsSpan(i + 1, 4), NumberStyles.HexNumber,
+                    CultureInfo.InvariantCulture, out var unit)) throw new FormatException("Invalid UTF-16 escape.");
+                builder.Append((char)unit);
+                i += 4;
+                continue;
+            }
+            builder.Append(escaped switch
+            {
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                '\\' => '\\',
+                '"' => '"',
+                '\'' => '\'',
+                '0' => '\0',
+                'a' => '\a',
+                'b' => '\b',
+                'f' => '\f',
+                'v' => '\v',
+                _ => throw new FormatException($"Unknown escape \\{escaped}"),
+            });
+        }
+        return builder.ToString();
     }
 
     private static IReadOnlyList<string> SplitArguments(string text)
@@ -85,7 +140,10 @@ public sealed class CaseFile
                 start = i + 1;
             }
         }
+        if (quote != '\0') throw new FormatException("Unclosed string in argument list.");
         var last = text[start..].Trim();
+        if (start > 0 && last.Length == 0 || arguments.Any(string.IsNullOrWhiteSpace))
+            throw new FormatException("Missing argument.");
         if (last.Length > 0) arguments.Add(last);
         return arguments;
     }

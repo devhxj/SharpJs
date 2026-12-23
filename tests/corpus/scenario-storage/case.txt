@@ -1,0 +1,442 @@
+assembly: scenario-storage.dll
+module: StorageCases
+# @scenario storage.store_sbyte.neg128 | Round-trip sbyte -128 through indexed array storage at slot 0.
+call Store_sbyte(-128, 0)
+# @scenario storage.byref_sbyte.neg128 | An indirect sbyte write of -128 is visible through the same managed reference.
+call ByRef_sbyte(-128)
+# @scenario storage.store_sbyte.neg100 | Round-trip sbyte -100 through indexed array storage at slot 1.
+call Store_sbyte(-100, 1)
+# @scenario storage.byref_sbyte.neg100 | An indirect sbyte write of -100 is visible through the same managed reference.
+call ByRef_sbyte(-100)
+# @scenario storage.store_sbyte.neg1 | Round-trip sbyte -1 through indexed array storage at slot 2.
+call Store_sbyte(-1, 2)
+# @scenario storage.byref_sbyte.neg1 | An indirect sbyte write of -1 is visible through the same managed reference.
+call ByRef_sbyte(-1)
+# @scenario storage.store_sbyte.0 | Round-trip sbyte 0 through indexed array storage at slot 0.
+call Store_sbyte(0, 0)
+# @scenario storage.byref_sbyte.0 | An indirect sbyte write of 0 is visible through the same managed reference.
+call ByRef_sbyte(0)
+# @scenario storage.store_sbyte.1 | Round-trip sbyte 1 through indexed array storage at slot 1.
+call Store_sbyte(1, 1)
+# @scenario storage.byref_sbyte.1 | An indirect sbyte write of 1 is visible through the same managed reference.
+call ByRef_sbyte(1)
+# @scenario storage.store_sbyte.100 | Round-trip sbyte 100 through indexed array storage at slot 2.
+call Store_sbyte(100, 2)
+# @scenario storage.byref_sbyte.100 | An indirect sbyte write of 100 is visible through the same managed reference.
+call ByRef_sbyte(100)
+# @scenario storage.store_sbyte.127 | Round-trip sbyte 127 through indexed array storage at slot 0.
+call Store_sbyte(127, 0)
+# @scenario storage.byref_sbyte.127 | An indirect sbyte write of 127 is visible through the same managed reference.
+call ByRef_sbyte(127)
+# @scenario storage.store_sbyte.neg1-bounds | Index -1 is outside a three-element sbyte array.
+call Store_sbyte(-128, -1)
+# @scenario storage.store_sbyte.3-bounds | Index 3 is outside a three-element sbyte array.
+call Store_sbyte(-128, 3)
+# @scenario storage.store_sbyte.2147483647-bounds | Index 2147483647 is outside a three-element sbyte array.
+call Store_sbyte(-128, 2147483647)
+# @scenario storage.store_byte.0 | Round-trip byte 0 through indexed array storage at slot 0.
+call Store_byte(0, 0)
+# @scenario storage.byref_byte.0 | An indirect byte write of 0 is visible through the same managed reference.
+call ByRef_byte(0)
+# @scenario storage.store_byte.1 | Round-trip byte 1 through indexed array storage at slot 1.
+call Store_byte(1, 1)
+# @scenario storage.byref_byte.1 | An indirect byte write of 1 is visible through the same managed reference.
+call ByRef_byte(1)
+# @scenario storage.store_byte.127 | Round-trip byte 127 through indexed array storage at slot 2.
+call Store_byte(127, 2)
+# @scenario storage.byref_byte.127 | An indirect byte write of 127 is visible through the same managed reference.
+call ByRef_byte(127)
+# @scenario storage.store_byte.128 | Round-trip byte 128 through indexed array storage at slot 0.
+call Store_byte(128, 0)
+# @scenario storage.byref_byte.128 | An indirect byte write of 128 is visible through the same managed reference.
+call ByRef_byte(128)
+# @scenario storage.store_byte.254 | Round-trip byte 254 through indexed array storage at slot 1.
+call Store_byte(254, 1)
+# @scenario storage.byref_byte.254 | An indirect byte write of 254 is visible through the same managed reference.
+call ByRef_byte(254)
+# @scenario storage.store_byte.255 | Round-trip byte 255 through indexed array storage at slot 2.
+call Store_byte(255, 2)
+# @scenario storage.byref_byte.255 | An indirect byte write of 255 is visible through the same managed reference.
+call ByRef_byte(255)
+# @scenario storage.store_byte.neg1-bounds | Index -1 is outside a three-element byte array.
+call Store_byte(0, -1)
+# @scenario storage.store_byte.3-bounds | Index 3 is outside a three-element byte array.
+call Store_byte(0, 3)
+# @scenario storage.store_byte.2147483647-bounds | Index 2147483647 is outside a three-element byte array.
+call Store_byte(0, 2147483647)
+# @scenario storage.store_short.neg32768 | Round-trip short -32768 through indexed array storage at slot 0.
+call Store_short(-32768, 0)
+# @scenario storage.byref_short.neg32768 | An indirect short write of -32768 is visible through the same managed reference.
+call ByRef_short(-32768)
+# @scenario storage.store_short.neg256 | Round-trip short -256 through indexed array storage at slot 1.
+call Store_short(-256, 1)
+# @scenario storage.byref_short.neg256 | An indirect short write of -256 is visible through the same managed reference.
+call ByRef_short(-256)
+# @scenario storage.store_short.neg1 | Round-trip short -1 through indexed array storage at slot 2.
+call Store_short(-1, 2)
+# @scenario storage.byref_short.neg1 | An indirect short write of -1 is visible through the same managed reference.
+call ByRef_short(-1)
+# @scenario storage.store_short.0 | Round-trip short 0 through indexed array storage at slot 0.
+call Store_short(0, 0)
+# @scenario storage.byref_short.0 | An indirect short write of 0 is visible through the same managed reference.
+call ByRef_short(0)
+# @scenario storage.store_short.1 | Round-trip short 1 through indexed array storage at slot 1.
+call Store_short(1, 1)
+# @scenario storage.byref_short.1 | An indirect short write of 1 is visible through the same managed reference.
+call ByRef_short(1)
+# @scenario storage.store_short.256 | Round-trip short 256 through indexed array storage at slot 2.
+call Store_short(256, 2)
+# @scenario storage.byref_short.256 | An indirect short write of 256 is visible through the same managed reference.
+call ByRef_short(256)
+# @scenario storage.store_short.32767 | Round-trip short 32767 through indexed array storage at slot 0.
+call Store_short(32767, 0)
+# @scenario storage.byref_short.32767 | An indirect short write of 32767 is visible through the same managed reference.
+call ByRef_short(32767)
+# @scenario storage.store_short.neg1-bounds | Index -1 is outside a three-element short array.
+call Store_short(-32768, -1)
+# @scenario storage.store_short.3-bounds | Index 3 is outside a three-element short array.
+call Store_short(-32768, 3)
+# @scenario storage.store_short.2147483647-bounds | Index 2147483647 is outside a three-element short array.
+call Store_short(-32768, 2147483647)
+# @scenario storage.store_ushort.0 | Round-trip ushort 0 through indexed array storage at slot 0.
+call Store_ushort(0, 0)
+# @scenario storage.byref_ushort.0 | An indirect ushort write of 0 is visible through the same managed reference.
+call ByRef_ushort(0)
+# @scenario storage.store_ushort.1 | Round-trip ushort 1 through indexed array storage at slot 1.
+call Store_ushort(1, 1)
+# @scenario storage.byref_ushort.1 | An indirect ushort write of 1 is visible through the same managed reference.
+call ByRef_ushort(1)
+# @scenario storage.store_ushort.32767 | Round-trip ushort 32767 through indexed array storage at slot 2.
+call Store_ushort(32767, 2)
+# @scenario storage.byref_ushort.32767 | An indirect ushort write of 32767 is visible through the same managed reference.
+call ByRef_ushort(32767)
+# @scenario storage.store_ushort.32768 | Round-trip ushort 32768 through indexed array storage at slot 0.
+call Store_ushort(32768, 0)
+# @scenario storage.byref_ushort.32768 | An indirect ushort write of 32768 is visible through the same managed reference.
+call ByRef_ushort(32768)
+# @scenario storage.store_ushort.65534 | Round-trip ushort 65534 through indexed array storage at slot 1.
+call Store_ushort(65534, 1)
+# @scenario storage.byref_ushort.65534 | An indirect ushort write of 65534 is visible through the same managed reference.
+call ByRef_ushort(65534)
+# @scenario storage.store_ushort.65535 | Round-trip ushort 65535 through indexed array storage at slot 2.
+call Store_ushort(65535, 2)
+# @scenario storage.byref_ushort.65535 | An indirect ushort write of 65535 is visible through the same managed reference.
+call ByRef_ushort(65535)
+# @scenario storage.store_ushort.neg1-bounds | Index -1 is outside a three-element ushort array.
+call Store_ushort(0, -1)
+# @scenario storage.store_ushort.3-bounds | Index 3 is outside a three-element ushort array.
+call Store_ushort(0, 3)
+# @scenario storage.store_ushort.2147483647-bounds | Index 2147483647 is outside a three-element ushort array.
+call Store_ushort(0, 2147483647)
+# @scenario storage.store_int.neg2147483648 | Round-trip int -2147483648 through indexed array storage at slot 0.
+call Store_int(-2147483648, 0)
+# @scenario storage.byref_int.neg2147483648 | An indirect int write of -2147483648 is visible through the same managed reference.
+call ByRef_int(-2147483648)
+# @scenario storage.store_int.neg65536 | Round-trip int -65536 through indexed array storage at slot 1.
+call Store_int(-65536, 1)
+# @scenario storage.byref_int.neg65536 | An indirect int write of -65536 is visible through the same managed reference.
+call ByRef_int(-65536)
+# @scenario storage.store_int.neg1 | Round-trip int -1 through indexed array storage at slot 2.
+call Store_int(-1, 2)
+# @scenario storage.byref_int.neg1 | An indirect int write of -1 is visible through the same managed reference.
+call ByRef_int(-1)
+# @scenario storage.store_int.0 | Round-trip int 0 through indexed array storage at slot 0.
+call Store_int(0, 0)
+# @scenario storage.byref_int.0 | An indirect int write of 0 is visible through the same managed reference.
+call ByRef_int(0)
+# @scenario storage.store_int.1 | Round-trip int 1 through indexed array storage at slot 1.
+call Store_int(1, 1)
+# @scenario storage.byref_int.1 | An indirect int write of 1 is visible through the same managed reference.
+call ByRef_int(1)
+# @scenario storage.store_int.65536 | Round-trip int 65536 through indexed array storage at slot 2.
+call Store_int(65536, 2)
+# @scenario storage.byref_int.65536 | An indirect int write of 65536 is visible through the same managed reference.
+call ByRef_int(65536)
+# @scenario storage.store_int.2147483647 | Round-trip int 2147483647 through indexed array storage at slot 0.
+call Store_int(2147483647, 0)
+# @scenario storage.byref_int.2147483647 | An indirect int write of 2147483647 is visible through the same managed reference.
+call ByRef_int(2147483647)
+# @scenario storage.store_int.neg1-bounds | Index -1 is outside a three-element int array.
+call Store_int(-2147483648, -1)
+# @scenario storage.store_int.3-bounds | Index 3 is outside a three-element int array.
+call Store_int(-2147483648, 3)
+# @scenario storage.store_int.2147483647-bounds | Index 2147483647 is outside a three-element int array.
+call Store_int(-2147483648, 2147483647)
+# @scenario storage.store_uint.0 | Round-trip uint 0 through indexed array storage at slot 0.
+call Store_uint(0, 0)
+# @scenario storage.byref_uint.0 | An indirect uint write of 0 is visible through the same managed reference.
+call ByRef_uint(0)
+# @scenario storage.store_uint.1 | Round-trip uint 1 through indexed array storage at slot 1.
+call Store_uint(1, 1)
+# @scenario storage.byref_uint.1 | An indirect uint write of 1 is visible through the same managed reference.
+call ByRef_uint(1)
+# @scenario storage.store_uint.2147483647 | Round-trip uint 2147483647 through indexed array storage at slot 2.
+call Store_uint(2147483647, 2)
+# @scenario storage.byref_uint.2147483647 | An indirect uint write of 2147483647 is visible through the same managed reference.
+call ByRef_uint(2147483647)
+# @scenario storage.store_uint.2147483648 | Round-trip uint 2147483648 through indexed array storage at slot 0.
+call Store_uint(2147483648, 0)
+# @scenario storage.byref_uint.2147483648 | An indirect uint write of 2147483648 is visible through the same managed reference.
+call ByRef_uint(2147483648)
+# @scenario storage.store_uint.4294967294 | Round-trip uint 4294967294 through indexed array storage at slot 1.
+call Store_uint(4294967294, 1)
+# @scenario storage.byref_uint.4294967294 | An indirect uint write of 4294967294 is visible through the same managed reference.
+call ByRef_uint(4294967294)
+# @scenario storage.store_uint.4294967295 | Round-trip uint 4294967295 through indexed array storage at slot 2.
+call Store_uint(4294967295, 2)
+# @scenario storage.byref_uint.4294967295 | An indirect uint write of 4294967295 is visible through the same managed reference.
+call ByRef_uint(4294967295)
+# @scenario storage.store_uint.neg1-bounds | Index -1 is outside a three-element uint array.
+call Store_uint(0, -1)
+# @scenario storage.store_uint.3-bounds | Index 3 is outside a three-element uint array.
+call Store_uint(0, 3)
+# @scenario storage.store_uint.2147483647-bounds | Index 2147483647 is outside a three-element uint array.
+call Store_uint(0, 2147483647)
+# @scenario storage.store_long.neg9223372036854775808 | Round-trip long -9223372036854775808 through indexed array storage at slot 0.
+call Store_long(-9223372036854775808, 0)
+# @scenario storage.byref_long.neg9223372036854775808 | An indirect long write of -9223372036854775808 is visible through the same managed reference.
+call ByRef_long(-9223372036854775808)
+# @scenario storage.store_long.neg4294967296 | Round-trip long -4294967296 through indexed array storage at slot 1.
+call Store_long(-4294967296, 1)
+# @scenario storage.byref_long.neg4294967296 | An indirect long write of -4294967296 is visible through the same managed reference.
+call ByRef_long(-4294967296)
+# @scenario storage.store_long.neg1 | Round-trip long -1 through indexed array storage at slot 2.
+call Store_long(-1, 2)
+# @scenario storage.byref_long.neg1 | An indirect long write of -1 is visible through the same managed reference.
+call ByRef_long(-1)
+# @scenario storage.store_long.0 | Round-trip long 0 through indexed array storage at slot 0.
+call Store_long(0, 0)
+# @scenario storage.byref_long.0 | An indirect long write of 0 is visible through the same managed reference.
+call ByRef_long(0)
+# @scenario storage.store_long.1 | Round-trip long 1 through indexed array storage at slot 1.
+call Store_long(1, 1)
+# @scenario storage.byref_long.1 | An indirect long write of 1 is visible through the same managed reference.
+call ByRef_long(1)
+# @scenario storage.store_long.4294967296 | Round-trip long 4294967296 through indexed array storage at slot 2.
+call Store_long(4294967296, 2)
+# @scenario storage.byref_long.4294967296 | An indirect long write of 4294967296 is visible through the same managed reference.
+call ByRef_long(4294967296)
+# @scenario storage.store_long.9223372036854775807 | Round-trip long 9223372036854775807 through indexed array storage at slot 0.
+call Store_long(9223372036854775807, 0)
+# @scenario storage.byref_long.9223372036854775807 | An indirect long write of 9223372036854775807 is visible through the same managed reference.
+call ByRef_long(9223372036854775807)
+# @scenario storage.store_long.neg1-bounds | Index -1 is outside a three-element long array.
+call Store_long(-9223372036854775808, -1)
+# @scenario storage.store_long.3-bounds | Index 3 is outside a three-element long array.
+call Store_long(-9223372036854775808, 3)
+# @scenario storage.store_long.2147483647-bounds | Index 2147483647 is outside a three-element long array.
+call Store_long(-9223372036854775808, 2147483647)
+# @scenario storage.store_ulong.0 | Round-trip ulong 0 through indexed array storage at slot 0.
+call Store_ulong(0, 0)
+# @scenario storage.byref_ulong.0 | An indirect ulong write of 0 is visible through the same managed reference.
+call ByRef_ulong(0)
+# @scenario storage.store_ulong.1 | Round-trip ulong 1 through indexed array storage at slot 1.
+call Store_ulong(1, 1)
+# @scenario storage.byref_ulong.1 | An indirect ulong write of 1 is visible through the same managed reference.
+call ByRef_ulong(1)
+# @scenario storage.store_ulong.4294967296 | Round-trip ulong 4294967296 through indexed array storage at slot 2.
+call Store_ulong(4294967296, 2)
+# @scenario storage.byref_ulong.4294967296 | An indirect ulong write of 4294967296 is visible through the same managed reference.
+call ByRef_ulong(4294967296)
+# @scenario storage.store_ulong.9223372036854775807 | Round-trip ulong 9223372036854775807 through indexed array storage at slot 0.
+call Store_ulong(9223372036854775807, 0)
+# @scenario storage.byref_ulong.9223372036854775807 | An indirect ulong write of 9223372036854775807 is visible through the same managed reference.
+call ByRef_ulong(9223372036854775807)
+# @scenario storage.store_ulong.9223372036854775808 | Round-trip ulong 9223372036854775808 through indexed array storage at slot 1.
+call Store_ulong(9223372036854775808, 1)
+# @scenario storage.byref_ulong.9223372036854775808 | An indirect ulong write of 9223372036854775808 is visible through the same managed reference.
+call ByRef_ulong(9223372036854775808)
+# @scenario storage.store_ulong.18446744073709551615 | Round-trip ulong 18446744073709551615 through indexed array storage at slot 2.
+call Store_ulong(18446744073709551615, 2)
+# @scenario storage.byref_ulong.18446744073709551615 | An indirect ulong write of 18446744073709551615 is visible through the same managed reference.
+call ByRef_ulong(18446744073709551615)
+# @scenario storage.store_ulong.neg1-bounds | Index -1 is outside a three-element ulong array.
+call Store_ulong(0, -1)
+# @scenario storage.store_ulong.3-bounds | Index 3 is outside a three-element ulong array.
+call Store_ulong(0, 3)
+# @scenario storage.store_ulong.2147483647-bounds | Index 2147483647 is outside a three-element ulong array.
+call Store_ulong(0, 2147483647)
+# @scenario storage.store_nint.neg9223372036854775808 | Round-trip nint -9223372036854775808 through indexed array storage at slot 0.
+call Store_nint(-9223372036854775808, 0)
+# @scenario storage.byref_nint.neg9223372036854775808 | An indirect nint write of -9223372036854775808 is visible through the same managed reference.
+call ByRef_nint(-9223372036854775808)
+# @scenario storage.store_nint.neg1 | Round-trip nint -1 through indexed array storage at slot 1.
+call Store_nint(-1, 1)
+# @scenario storage.byref_nint.neg1 | An indirect nint write of -1 is visible through the same managed reference.
+call ByRef_nint(-1)
+# @scenario storage.store_nint.0 | Round-trip nint 0 through indexed array storage at slot 2.
+call Store_nint(0, 2)
+# @scenario storage.byref_nint.0 | An indirect nint write of 0 is visible through the same managed reference.
+call ByRef_nint(0)
+# @scenario storage.store_nint.1 | Round-trip nint 1 through indexed array storage at slot 0.
+call Store_nint(1, 0)
+# @scenario storage.byref_nint.1 | An indirect nint write of 1 is visible through the same managed reference.
+call ByRef_nint(1)
+# @scenario storage.store_nint.4294967296 | Round-trip nint 4294967296 through indexed array storage at slot 1.
+call Store_nint(4294967296, 1)
+# @scenario storage.byref_nint.4294967296 | An indirect nint write of 4294967296 is visible through the same managed reference.
+call ByRef_nint(4294967296)
+# @scenario storage.store_nint.9223372036854775807 | Round-trip nint 9223372036854775807 through indexed array storage at slot 2.
+call Store_nint(9223372036854775807, 2)
+# @scenario storage.byref_nint.9223372036854775807 | An indirect nint write of 9223372036854775807 is visible through the same managed reference.
+call ByRef_nint(9223372036854775807)
+# @scenario storage.store_nint.neg1-bounds | Index -1 is outside a three-element nint array.
+call Store_nint(-9223372036854775808, -1)
+# @scenario storage.store_nint.3-bounds | Index 3 is outside a three-element nint array.
+call Store_nint(-9223372036854775808, 3)
+# @scenario storage.store_nint.2147483647-bounds | Index 2147483647 is outside a three-element nint array.
+call Store_nint(-9223372036854775808, 2147483647)
+# @scenario storage.store_nuint.0 | Round-trip nuint 0 through indexed array storage at slot 0.
+call Store_nuint(0, 0)
+# @scenario storage.byref_nuint.0 | An indirect nuint write of 0 is visible through the same managed reference.
+call ByRef_nuint(0)
+# @scenario storage.store_nuint.1 | Round-trip nuint 1 through indexed array storage at slot 1.
+call Store_nuint(1, 1)
+# @scenario storage.byref_nuint.1 | An indirect nuint write of 1 is visible through the same managed reference.
+call ByRef_nuint(1)
+# @scenario storage.store_nuint.4294967296 | Round-trip nuint 4294967296 through indexed array storage at slot 2.
+call Store_nuint(4294967296, 2)
+# @scenario storage.byref_nuint.4294967296 | An indirect nuint write of 4294967296 is visible through the same managed reference.
+call ByRef_nuint(4294967296)
+# @scenario storage.store_nuint.9223372036854775807 | Round-trip nuint 9223372036854775807 through indexed array storage at slot 0.
+call Store_nuint(9223372036854775807, 0)
+# @scenario storage.byref_nuint.9223372036854775807 | An indirect nuint write of 9223372036854775807 is visible through the same managed reference.
+call ByRef_nuint(9223372036854775807)
+# @scenario storage.store_nuint.9223372036854775808 | Round-trip nuint 9223372036854775808 through indexed array storage at slot 1.
+call Store_nuint(9223372036854775808, 1)
+# @scenario storage.byref_nuint.9223372036854775808 | An indirect nuint write of 9223372036854775808 is visible through the same managed reference.
+call ByRef_nuint(9223372036854775808)
+# @scenario storage.store_nuint.18446744073709551615 | Round-trip nuint 18446744073709551615 through indexed array storage at slot 2.
+call Store_nuint(18446744073709551615, 2)
+# @scenario storage.byref_nuint.18446744073709551615 | An indirect nuint write of 18446744073709551615 is visible through the same managed reference.
+call ByRef_nuint(18446744073709551615)
+# @scenario storage.store_nuint.neg1-bounds | Index -1 is outside a three-element nuint array.
+call Store_nuint(0, -1)
+# @scenario storage.store_nuint.3-bounds | Index 3 is outside a three-element nuint array.
+call Store_nuint(0, 3)
+# @scenario storage.store_nuint.2147483647-bounds | Index 2147483647 is outside a three-element nuint array.
+call Store_nuint(0, 2147483647)
+# @scenario storage.store_float.negInfinity | Round-trip float -Infinity through indexed array storage at slot 0.
+call Store_float(-Infinity, 0)
+# @scenario storage.byref_float.negInfinity | An indirect float write of -Infinity is visible through the same managed reference.
+call ByRef_float(-Infinity)
+# @scenario storage.store_float.neg3p25 | Round-trip float -3.25 through indexed array storage at slot 1.
+call Store_float(-3.25, 1)
+# @scenario storage.byref_float.neg3p25 | An indirect float write of -3.25 is visible through the same managed reference.
+call ByRef_float(-3.25)
+# @scenario storage.store_float.neg0p125 | Round-trip float -0.125 through indexed array storage at slot 2.
+call Store_float(-0.125, 2)
+# @scenario storage.byref_float.neg0p125 | An indirect float write of -0.125 is visible through the same managed reference.
+call ByRef_float(-0.125)
+# @scenario storage.store_float.0 | Round-trip float 0 through indexed array storage at slot 0.
+call Store_float(0, 0)
+# @scenario storage.byref_float.0 | An indirect float write of 0 is visible through the same managed reference.
+call ByRef_float(0)
+# @scenario storage.store_float.0p1 | Round-trip float 0.1 through indexed array storage at slot 1.
+call Store_float(0.1, 1)
+# @scenario storage.byref_float.0p1 | An indirect float write of 0.1 is visible through the same managed reference.
+call ByRef_float(0.1)
+# @scenario storage.store_float.3p25 | Round-trip float 3.25 through indexed array storage at slot 2.
+call Store_float(3.25, 2)
+# @scenario storage.byref_float.3p25 | An indirect float write of 3.25 is visible through the same managed reference.
+call ByRef_float(3.25)
+# @scenario storage.store_float.16777217 | Round-trip float 16777217 through indexed array storage at slot 0.
+call Store_float(16777217, 0)
+# @scenario storage.byref_float.16777217 | An indirect float write of 16777217 is visible through the same managed reference.
+call ByRef_float(16777217)
+# @scenario storage.store_float.Infinity | Round-trip float Infinity through indexed array storage at slot 1.
+call Store_float(Infinity, 1)
+# @scenario storage.byref_float.Infinity | An indirect float write of Infinity is visible through the same managed reference.
+call ByRef_float(Infinity)
+# @scenario storage.store_float.NaN | Round-trip float NaN through indexed array storage at slot 2.
+call Store_float(NaN, 2)
+# @scenario storage.byref_float.NaN | An indirect float write of NaN is visible through the same managed reference.
+call ByRef_float(NaN)
+# @scenario storage.store_float.neg1-bounds | Index -1 is outside a three-element float array.
+call Store_float(-Infinity, -1)
+# @scenario storage.store_float.3-bounds | Index 3 is outside a three-element float array.
+call Store_float(-Infinity, 3)
+# @scenario storage.store_float.2147483647-bounds | Index 2147483647 is outside a three-element float array.
+call Store_float(-Infinity, 2147483647)
+# @scenario storage.store_double.negInfinity | Round-trip double -Infinity through indexed array storage at slot 0.
+call Store_double(-Infinity, 0)
+# @scenario storage.byref_double.negInfinity | An indirect double write of -Infinity is visible through the same managed reference.
+call ByRef_double(-Infinity)
+# @scenario storage.store_double.neg3p25 | Round-trip double -3.25 through indexed array storage at slot 1.
+call Store_double(-3.25, 1)
+# @scenario storage.byref_double.neg3p25 | An indirect double write of -3.25 is visible through the same managed reference.
+call ByRef_double(-3.25)
+# @scenario storage.store_double.neg0p125 | Round-trip double -0.125 through indexed array storage at slot 2.
+call Store_double(-0.125, 2)
+# @scenario storage.byref_double.neg0p125 | An indirect double write of -0.125 is visible through the same managed reference.
+call ByRef_double(-0.125)
+# @scenario storage.store_double.0 | Round-trip double 0 through indexed array storage at slot 0.
+call Store_double(0, 0)
+# @scenario storage.byref_double.0 | An indirect double write of 0 is visible through the same managed reference.
+call ByRef_double(0)
+# @scenario storage.store_double.0p1 | Round-trip double 0.1 through indexed array storage at slot 1.
+call Store_double(0.1, 1)
+# @scenario storage.byref_double.0p1 | An indirect double write of 0.1 is visible through the same managed reference.
+call ByRef_double(0.1)
+# @scenario storage.store_double.3p25 | Round-trip double 3.25 through indexed array storage at slot 2.
+call Store_double(3.25, 2)
+# @scenario storage.byref_double.3p25 | An indirect double write of 3.25 is visible through the same managed reference.
+call ByRef_double(3.25)
+# @scenario storage.store_double.16777217 | Round-trip double 16777217 through indexed array storage at slot 0.
+call Store_double(16777217, 0)
+# @scenario storage.byref_double.16777217 | An indirect double write of 16777217 is visible through the same managed reference.
+call ByRef_double(16777217)
+# @scenario storage.store_double.Infinity | Round-trip double Infinity through indexed array storage at slot 1.
+call Store_double(Infinity, 1)
+# @scenario storage.byref_double.Infinity | An indirect double write of Infinity is visible through the same managed reference.
+call ByRef_double(Infinity)
+# @scenario storage.store_double.NaN | Round-trip double NaN through indexed array storage at slot 2.
+call Store_double(NaN, 2)
+# @scenario storage.byref_double.NaN | An indirect double write of NaN is visible through the same managed reference.
+call ByRef_double(NaN)
+# @scenario storage.store_double.neg1-bounds | Index -1 is outside a three-element double array.
+call Store_double(-Infinity, -1)
+# @scenario storage.store_double.3-bounds | Index 3 is outside a three-element double array.
+call Store_double(-Infinity, 3)
+# @scenario storage.store_double.2147483647-bounds | Index 2147483647 is outside a three-element double array.
+call Store_double(-Infinity, 2147483647)
+# @scenario storage.store_bool.true | Round-trip bool true through indexed array storage at slot 0.
+call Store_bool(true, 0)
+# @scenario storage.byref_bool.true | An indirect bool write of true is visible through the same managed reference.
+call ByRef_bool(true)
+# @scenario storage.store_bool.false | Round-trip bool false through indexed array storage at slot 1.
+call Store_bool(false, 1)
+# @scenario storage.byref_bool.false | An indirect bool write of false is visible through the same managed reference.
+call ByRef_bool(false)
+# @scenario storage.store_bool.neg1-bounds | Index -1 is outside a three-element bool array.
+call Store_bool(true, -1)
+# @scenario storage.store_bool.3-bounds | Index 3 is outside a three-element bool array.
+call Store_bool(true, 3)
+# @scenario storage.store_bool.2147483647-bounds | Index 2147483647 is outside a three-element bool array.
+call Store_bool(true, 2147483647)
+# @scenario storage.store_char.code0 | Round-trip char 'A' through indexed array storage at slot 0.
+call Store_char('A', 0)
+# @scenario storage.byref_char.code0 | An indirect char write of 'A' is visible through the same managed reference.
+call ByRef_char('A')
+# @scenario storage.store_char.code1 | Round-trip char '中' through indexed array storage at slot 1.
+call Store_char('中', 1)
+# @scenario storage.byref_char.code1 | An indirect char write of '中' is visible through the same managed reference.
+call ByRef_char('中')
+# @scenario storage.store_char.code2 | Round-trip char '0' through indexed array storage at slot 2.
+call Store_char('0', 2)
+# @scenario storage.byref_char.code2 | An indirect char write of '0' is visible through the same managed reference.
+call ByRef_char('0')
+# @scenario storage.store_char.code3 | Round-trip char '\0' through indexed array storage at slot 0.
+call Store_char('\0', 0)
+# @scenario storage.byref_char.code3 | An indirect char write of '\0' is visible through the same managed reference.
+call ByRef_char('\0')
+# @scenario storage.store_char.code4 | Round-trip char '\t' through indexed array storage at slot 1.
+call Store_char('\t', 1)
+# @scenario storage.byref_char.code4 | An indirect char write of '\t' is visible through the same managed reference.
+call ByRef_char('\t')
+# @scenario storage.store_char.neg1-bounds | Index -1 is outside a three-element char array.
+call Store_char('A', -1)
+# @scenario storage.store_char.3-bounds | Index 3 is outside a three-element char array.
+call Store_char('A', 3)
+# @scenario storage.store_char.2147483647-bounds | Index 2147483647 is outside a three-element char array.
+call Store_char('A', 2147483647)

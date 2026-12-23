@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
+using Acornima;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
@@ -40,18 +41,14 @@ public sealed class M1CompilerTests
         var charSpec = MarshallingTable.For(new TypeInfo("char", TypeSource.Other));
         Assert.Equal("string", charSpec.DtsType);
         Assert.True(charSpec.NeedsBoundaryWrapper);
-        Assert.Equal("(c).charCodeAt(0)", MarshallingTable.WrapInbound("c", charSpec));
-        Assert.Equal("String.fromCharCode(c)", MarshallingTable.WrapOutbound("c", charSpec));
 
         var nintSpec = MarshallingTable.For(new TypeInfo("native int", TypeSource.Other));
         Assert.Equal("bigint", nintSpec.DtsType);
-        Assert.Equal("0n", nintSpec.DefaultJsLiteral);
-        Assert.Equal("BigInt.asIntN(64, x)", MarshallingTable.WrapInbound("x", nintSpec));
+        Assert.Equal(ValueKind.NativeInt, nintSpec.Kind);
 
         var nuintSpec = MarshallingTable.For(new TypeInfo("native uint", TypeSource.Other));
         Assert.Equal("bigint", nuintSpec.DtsType);
-        Assert.Equal("BigInt.asIntN(64, x)", MarshallingTable.WrapInbound("x", nuintSpec));
-        Assert.Equal("BigInt.asUintN(64, x)", MarshallingTable.WrapOutbound("x", nuintSpec));
+        Assert.Equal(ValueKind.NativeUInt, nuintSpec.Kind);
 
         var intArray = MarshallingTable.For(new TypeInfo("int32[]", TypeSource.Other, GenericArgs: [new TypeInfo("int32", TypeSource.Other)]));
         Assert.Equal("Int32Array", intArray.DtsType);
@@ -96,9 +93,29 @@ public sealed class M1CompilerTests
             f.RelativePath == BindingTable.SelfHostedModulePath &&
             f.Content.Contains($"export function {concatExport}(", StringComparison.Ordinal) &&
             f.Content.Contains(" * string System.String::Concat(string, string)\n", StringComparison.Ordinal) &&
-            f.Content.Contains("((s0 ?? \"\") + (s1 ?? \"\"))", StringComparison.Ordinal));
+            f.Content.Contains("s0 = (s0 ?? \"\") + (s1 ?? \"\");", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Files, static f => f.RelativePath == BindingTable.RuntimeModulePath);
-        Assert.Contains(result.Files, static f => f.RelativePath == "features/greetings.js" && f.Content.Contains("from \"../__bindings.js\"", StringComparison.Ordinal));
+        var moduleJs = Assert.Single(result.Files, static f => f.RelativePath == "features/greetings.js").Content;
+        Assert.Contains("from \"../__bindings.js\"", moduleJs, StringComparison.Ordinal);
+        var alias = JsNaming.HashName("../__bindings.js\0" + concatExport);
+        Assert.Contains($"{concatExport} as {alias} }}", moduleJs, StringComparison.Ordinal);
+        Assert.Contains($"{alias}(s0, s1)", moduleJs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Compile_FieldAndMethodWithSameEncodedName_DoesNotEmitInvalidModule()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("ConflictingMembers", b =>
+        {
+            var blob = new BlobBuilder();
+            new BlobEncoder(blob).FieldSignature().Int32();
+            b.AddStaticClass("", "Conflict", [new("_3BB", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)],
+                modulePath: "conflict.js", staticFields: [("λ", b.Metadata.GetOrAddBlob(blob))]);
+        });
+        var result = SharpJsCompiler.Compile(set);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.ExportedMethodOverload && d.Message.Contains("_3BB", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -167,7 +184,33 @@ public sealed class M1CompilerTests
     }
 
     [Fact]
-    public void Compile_MultiBlockBranch_EmitsDispatcherLoopDeterministically()
+    public void Compile_EmittedJavaScript_IsValidEs2022ModuleSyntax()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("SyntaxEmit", b =>
+        {
+            b.AddStaticClass("", "Syntax",
+            [
+                new("Run", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32()), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Ldc_i4_1);
+                    enc.OpCode(ILOpCode.Add);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+            ], modulePath: "syntax/output.js");
+        });
+
+        var result = SharpJsCompiler.Compile(set);
+
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
+        foreach (var file in result.Files.Where(static file => file.RelativePath.EndsWith(".js", StringComparison.Ordinal) || file.RelativePath.EndsWith(".mjs", StringComparison.Ordinal)))
+            _ = parser.ParseModule(file.Content, file.RelativePath);
+    }
+
+    [Fact]
+    public void Compile_TwoReturnBranch_EmitsStructuredIfDeterministically()
     {
         using var fixture = new MetadataFixture();
         var path = fixture.WriteAssembly("BranchMod", b =>
@@ -193,8 +236,10 @@ public sealed class M1CompilerTests
 
         Assert.True(first.Success, string.Join("\n", first.Diagnostics));
         var js = Assert.Single(first.Files, static f => f.RelativePath == "choose.js").Content;
-        Assert.Contains("while (true)", js, StringComparison.Ordinal);
-        Assert.Contains("switch ($pc)", js, StringComparison.Ordinal);
+        Assert.Contains("if (s0)", js, StringComparison.Ordinal);
+        Assert.Contains("return 1;", js, StringComparison.Ordinal);
+        Assert.Contains("return 0;", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("$pc", js, StringComparison.Ordinal);
         Assert.Equal(first.Files.Select(static f => (f.RelativePath, f.Content)), second.Files.Select(static f => (f.RelativePath, f.Content)));
     }
 

@@ -1,0 +1,191 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-float64.dll
+module: Float64Scenarios
+# @scenario float64.add.plain | ordinary float64 addition rounds to nearest double
+call Add(0.1d, 0.2d)
+# @scenario float64.add.exact-binary | binary fractions add exactly
+call Add(0.5d, 0.25d)
+# @scenario float64.add.positive-infinity | adding to positive infinity yields positive infinity
+call Add(Infinityd, 1d)
+# @scenario float64.add.negative-infinity | adding to negative infinity yields negative infinity
+call Add(-Infinityd, 1d)
+# @scenario float64.add.infinity-opposite | positive plus negative infinity yields NaN
+call Add(Infinityd, -Infinityd)
+# @scenario float64.add.nan | adding NaN propagates NaN
+call Add(NaNd, 1d)
+# @scenario float64.add.max-overflow | adding max double to itself yields positive infinity
+call Add(1.7976931348623157e308d, 1.7976931348623157e308d)
+# @scenario float64.sub.plain | ordinary float64 subtraction rounds to nearest double
+call Sub(0.3d, 0.1d)
+# @scenario float64.sub.exact | binary fractions subtract exactly
+call Sub(0.5d, 0.25d)
+# @scenario float64.sub.zero-negzero | zero minus negative zero yields positive zero
+call Sub(0d, -0d)
+# @scenario float64.sub.infinity | subtracting finite from infinity stays infinity
+call Sub(Infinityd, 100d)
+# @scenario float64.mul.plain | float64 multiplication rounds to nearest double
+call Mul(0.1d, 0.2d)
+# @scenario float64.mul.negative | negative times positive is negative
+call Mul(-2.5d, 4d)
+# @scenario float64.mul.zero-infinity | zero times infinity yields NaN
+call Mul(0d, Infinityd)
+# @scenario float64.mul.overflow | multiplication past double max yields infinity
+call Mul(1e200d, 1e200d)
+# @scenario float64.mul.underflow | multiplication below smallest subnormal yields zero
+call Mul(1e-200d, 1e-200d)
+# @scenario float64.div.third | one third rounds to the nearest double
+call Div(1d, 3d)
+# @scenario float64.div.by-zero | float64 division by zero yields positive infinity
+call Div(1d, 0d)
+# @scenario float64.div.negative-by-zero | negative divided by zero yields negative infinity
+call Div(-1d, 0d)
+# @scenario float64.div.zero-by-zero | zero divided by zero yields NaN
+call Div(0d, 0d)
+# @scenario float64.div.infinity-by-infinity | infinity divided by infinity yields NaN
+call Div(Infinityd, Infinityd)
+# @scenario float64.rem.positive | float64 remainder keeps the dividend sign
+call Rem(7.5d, 2d)
+# @scenario float64.rem.negative | negative float64 remainder stays negative
+call Rem(-7.5d, 2d)
+# @scenario float64.rem.by-zero | float64 remainder by zero yields NaN
+call Rem(1d, 0d)
+# @scenario float64.neg.positive | negating a positive double flips sign
+call Neg(1.5d)
+# @scenario float64.neg.negzero | negating negative zero yields zero
+call Neg(-0d)
+# @scenario float64.from-int.precise | int converts exactly to double
+call FromInt(16777217)
+# @scenario float64.from-long.precise | int64 up to 2^53 converts exactly to double
+call FromLong(9007199254740992L)
+# @scenario float64.from-long.rounded | int64 above 2^53 rounds to even double
+call FromLong(9007199254740993L)
+# @scenario float64.from-decimal | decimal converts to the nearest double
+call FromDecimal(0.1m)
+# @scenario float64.to-int-checked.overflow | checked double to int throws on overflow
+call ToIntChecked(1e20d)
+# @scenario float64.to-int-checked.nan | checked NaN to int throws OverflowException
+call ToIntChecked(NaNd)
+# @scenario float64.to-int-checked.infinity | checked infinity to int throws OverflowException
+call ToIntChecked(Infinityd)
+# @scenario float64.to-int-checked.valid | checked double to int returns truncated value
+call ToIntChecked(42.75d)
+# @scenario float64.to-long-checked.overflow | checked double to long throws on overflow
+call ToLongChecked(1e30d)
+# @scenario float64.to-long-checked.valid | checked double to long returns truncated value
+call ToLongChecked(42.75d)
+# @scenario float64.to-float.narrow | double to float narrows precision
+call ToFloat(0.1d)
+# @scenario float64.compare.less | float64 less-than comparison reports its branch
+call Compare(-1.5d, 1.5d)
+# @scenario float64.compare.equal | float64 equality reports its branch
+call Compare(0.5d, 0.5d)
+# @scenario float64.compare.greater | float64 greater-than comparison reports its branch
+call Compare(2d, -2d)
+# @scenario float64.compare.nan | float64 NaN comparisons are all false
+call Compare(NaNd, NaNd)
+# @scenario float64.equal.same | equal float64 operands return true
+call Equal(0.25d, 0.25d)
+# @scenario float64.equal.different | different float64 operands return false
+call Equal(0.25d, 0.5d)
+# @scenario float64.equal.zero-negzero | positive and negative zero compare equal
+call Equal(0d, -0d)
+# @scenario float64.not-equal.different | different float64 operands return true for inequality
+call NotEqual(1d, 2d)
+# @scenario float64.not-equal.nan | NaN is not equal to itself
+call NotEqual(NaNd, NaNd)
+# @scenario float64.abs.negative | absolute value removes the sign
+call Abs(-3.5d)
+# @scenario float64.abs.negative-zero | absolute value of negative zero yields zero
+call Abs(-0d)
+# @scenario float64.sqrt.positive | square root of a perfect square is exact
+call Sqrt(9d)
+# @scenario float64.sqrt.negative | square root of a negative value yields NaN
+call Sqrt(-1d)
+# @scenario float64.sqrt.two | square root of two rounds correctly
+call Sqrt(2d)
+# @scenario float64.floor.positive | floor lowers to the next integer
+call Floor(2.9d)
+# @scenario float64.floor.negative | floor lowers negative values away from zero
+call Floor(-2.1d)
+# @scenario float64.ceiling.positive | ceiling raises to the next integer
+call Ceiling(2.1d)
+# @scenario float64.ceiling.negative | ceiling raises negative values toward zero
+call Ceiling(-2.9d)
+# @scenario float64.truncate.positive | truncate removes the fractional part
+call Truncate(2.9d)
+# @scenario float64.truncate.negative | truncate removes the negative fractional part
+call Truncate(-2.9d)
+# @scenario float64.pow.integer | double power with integer exponents is exact
+call Pow(2d, 10d)
+# @scenario float64.pow.negative-exponent | negative exponent produces a fraction
+call Pow(2d, -2d)
+# @scenario float64.pow.fractional | fractional exponent produces a root
+call Pow(9d, 0.5d)
+# @scenario float64.sin.zero | sine of zero is zero
+call Sin(0d)
+# @scenario float64.sin.pi-over-two | sine of pi over two is one
+call Sin(1.5707963267948966d)
+# @scenario float64.scaleb.positive | scaleB shifts the binary exponent upward
+call ScaleB(1.5d, 2)
+# @scenario float64.scaleb.negative | scaleB shifts the binary exponent downward
+call ScaleB(1.5d, -2)
+# @scenario float64.hypot.three-four-five | hypot of 3 and 4 yields 5
+call Hypot(3d, 4d)
+# @scenario float64.hypot.overflow | hypot squares operands and overflows to infinity
+call Hypot(1e200d, 1e200d)
+# @scenario float64.loop.sum | summing 1..100 in double is exact
+call SumLoop(100)
+# @scenario float64.loop.harmonic | harmonic sum of 1..10 rounds in double
+call Harmonic(10)
+# @scenario float64.algorithm.newton-sqrt | Newton iteration approximates square root
+call NewtonSqrt(2d)
+# @scenario float64.algorithm.newton-zero | Newton iteration returns zero for non-positive input
+call NewtonSqrt(-4d)
+# @scenario float64.algorithm.poly | Horner polynomial evaluation matches nested arithmetic
+call Poly(2d)
+# @scenario float64.algorithm.poly-negative | Horner polynomial handles a negative argument
+call Poly(-1.5d)
+# @scenario float64.branch.nan-left | unordered left operand fails all four ordered relations
+call BranchOrder(NaNd, 1d)
+# @scenario float64.branch.nan-right | unordered right operand fails all four ordered relations
+call BranchOrder(1d, NaNd)
+# @scenario float64.branch.equal-zero | opposite signed zeros satisfy both inclusive relations
+call BranchOrder(-0d, 0d)
+# @scenario float64.branch.less | strict less and inclusive less agree below the boundary
+call BranchOrder(-Infinityd, 0d)
+# @scenario float64.branch.greater | strict greater and inclusive greater agree above the boundary
+call BranchOrder(3d, -2d)
+# @scenario float64.branch.unordered | unordered comparisons take both negated strict branches
+call BranchUnordered(NaNd, 1d)
+# @scenario float64.branch.unordered-greater | ordinary greater input takes only the negated less branch
+call BranchUnordered(1d, -2d)
+# @scenario float64.unchecked.i1-upper | conv.i1 saturates to signed byte maximum
+call NarrowSigned(128d)
+# @scenario float64.unchecked.u1-lower | conv.u1 clamps negative values to zero
+call NarrowUnsigned(-1.5d)
+# @scenario float64.unchecked.i2-lower | conv.i2 saturates at signed short minimum
+call ShortSigned(-32769d)
+# @scenario float64.unchecked.u2-upper | conv.u2 saturates above unsigned short maximum
+call ShortUnsigned(65536d)
+# @scenario float64.unchecked.i4-positive-infinity | positive infinity maps to Int32.MaxValue
+call ToInt(Infinityd)
+# @scenario float64.unchecked.i4-underflow | negative finite overflow maps to Int32.MinValue
+call ToInt(-2147483649d)
+# @scenario float64.unchecked.i4-fraction | conversion truncates toward zero inside the range
+call ToInt(-3.9d)
+# @scenario float64.unchecked.u4-upper | conv.u4 clamps instead of wrapping at two to the 32
+call ToUInt(4294967296d)
+# @scenario float64.unchecked.u4-high-bit | unsigned high bit survives truncation
+call ToUInt(4294967294.5d)
+# @scenario float64.unchecked.i8-nan | NaN converts to zero for Int64
+call ToLong(NaNd)
+# @scenario float64.unchecked.i8-positive-overflow | first double above Int64.MaxValue saturates
+call ToLong(9223372036854775808d)
+# @scenario float64.unchecked.i8-negative-infinity | negative infinity maps to Int64.MinValue
+call ToLong(-Infinityd)
+# @scenario float64.unchecked.u8-positive-overflow | two to the 64 saturates at UInt64.MaxValue
+call ToULong(18446744073709551616d)
+# @scenario float64.unchecked.u8-negative | negative input maps to UInt64 zero
+call ToULong(-100d)
+# @scenario float64.unchecked.u8-high-bit | UInt64 preserves the high bit at two to the 63
+call ToULong(9223372036854775808d)

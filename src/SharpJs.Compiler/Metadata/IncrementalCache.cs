@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using SharpJs.Compiler.Bindings;
 
@@ -11,9 +12,10 @@ public static class IncrementalCache
 {
     public const string StampFileName = ".sharpjs.hash";
 
-    public static string ComputeInputHash(AssemblySet set, string? assetsFilePath = null, IEnumerable<string>? bindingAssemblyPaths = null)
+    public static string ComputeInputHash(AssemblySet set, string? assetsFilePath = null, IEnumerable<string>? bindingAssemblyPaths = null, bool sourceMap = false)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        if (sourceMap) sha.AppendData("source-map-v3\0"u8);
         var digests = new Dictionary<string, byte[]>(ModuleOutputPath.Comparer);
 
         void Feed(string label, string filePath)
@@ -46,6 +48,8 @@ public static class IncrementalCache
             inputs.LoadFile(coreWeb);
         if (BindingScanner.FindCoreBindingsPath() is { } coreBindings)
             inputs.LoadFile(coreBindings);
+        if (BindingScanner.FindCoreRuntimePath() is { } coreRuntime)
+            inputs.LoadFile(coreRuntime);
         // BindingTable.Merge gives the last override precedence, so order is significant.
         foreach (var binding in bindingAssemblyPaths ?? [])
         {
@@ -59,6 +63,16 @@ public static class IncrementalCache
         {
             var assembly = inputs.Assemblies[i];
             if (i > 0) Feed("dll:" + assembly.Name, assembly.Path);
+            if (sourceMap)
+            {
+                // Embedded PDBs already participate through the PE digest.
+                foreach (var entry in assembly.PE.ReadDebugDirectory())
+                {
+                    if (entry.Type != DebugDirectoryEntryType.CodeView) continue;
+                    var name = Path.GetFileName(assembly.PE.ReadCodeViewDebugDirectoryData(entry).Path.Replace('\\', '/'));
+                    Feed("symbols:" + assembly.Name, Path.Combine(Path.GetDirectoryName(assembly.Path)!, name));
+                }
+            }
             foreach (var reference in assembly.Metadata.AssemblyReferences)
                 inputs.ResolveAssembly(assembly.Metadata, reference);
         }
@@ -79,17 +93,27 @@ public static class IncrementalCache
         if (!File.Exists(stampPath)) return false;
 
         var lines = File.ReadAllLines(stampPath, Encoding.UTF8);
-        if (lines.Length < 2 || string.IsNullOrWhiteSpace(lines[0]) || !string.Equals(lines[0].Trim(), inputHash, StringComparison.Ordinal))
+        // Old input-only stamps are misses, but their path lists still support stale cleanup.
+        if (lines.Length < 2 || inputHash.Length == 0 || !lines[0].StartsWith(inputHash + " ", StringComparison.Ordinal))
             return false;
+        var digest = OutputDigest(outputDirectory, lines.Skip(1));
+        return digest is not null && lines[0] == inputHash + " " + digest;
+    }
 
-        for (var i = 1; i < lines.Length; i++)
+    private static string? OutputDigest(string directory, IEnumerable<string> outputs)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var rel in outputs)
         {
-            var rel = lines[i].Trim();
-            if (rel.Length == 0) return false;
-            var full = Path.Combine(outputDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(full)) return false;
+            if (string.IsNullOrWhiteSpace(rel) || Path.IsPathRooted(rel) || rel.Contains('\\') || rel.Split('/').Contains(".."))
+                return null;
+            var full = Path.Combine(directory, rel);
+            if (!File.Exists(full)) return null;
+            using var stream = File.OpenRead(full);
+            hash.AppendData(Encoding.UTF8.GetBytes(rel + "\0"));
+            hash.AppendData(SHA256.HashData(stream));
         }
-        return true;
+        return Convert.ToHexString(hash.GetHashAndReset());
     }
 
     /// <summary>Invalidate the previous hash before mutating files, preserving the manifest for stale output cleanup.</summary>
@@ -142,8 +166,9 @@ public static class IncrementalCache
     public static void WriteStamp(string outputDirectory, string inputHash, IEnumerable<string> relativeOutputs)
     {
         Directory.CreateDirectory(outputDirectory);
-        var lines = new List<string> { inputHash };
-        lines.AddRange(relativeOutputs.OrderBy(static p => p, StringComparer.Ordinal));
+        var outputs = relativeOutputs.Order(StringComparer.Ordinal).ToArray();
+        var digest = inputHash.Length == 0 ? null : OutputDigest(outputDirectory, outputs);
+        var lines = outputs.Prepend(digest is null ? string.Empty : inputHash + " " + digest);
         var stamp = Path.Combine(outputDirectory, StampFileName);
         var temporary = stamp + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try

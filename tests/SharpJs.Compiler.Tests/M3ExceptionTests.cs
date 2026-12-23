@@ -73,7 +73,7 @@ public sealed class M3ExceptionTests
         using var set = fixture.OpenSingle("FaultMod", b =>
         {
             // static int Run(int shouldThrow):
-            //   fault sets local state=10; normal leave returns 1; throw bubbles out unless fault runs before escaping.
+            // A normal leave keeps Trace at 1. A fault sets Trace to 2 before propagation.
             //   Observe side effect via static field Trace.
             b.AddStaticClass("", "Faults",
             [
@@ -119,6 +119,7 @@ public sealed class M3ExceptionTests
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
 
+        Assert.Contains("switch ($pc)", result.Files.Single(f => f.RelativePath == "faults.js").Content);
         var tempOut = Path.Combine(Path.GetTempPath(), "sharpjs-m3-fault-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempOut);
         try
@@ -133,9 +134,9 @@ public sealed class M3ExceptionTests
                 import * as M from "./faults.js";
                 const ok = M.Run(0);
                 if (ok !== 1) throw new Error("expected fault skipped on leave (1), got " + ok);
-                let threw = false;
-                try { M.Run(1); } catch { threw = true; }
-                if (!threw) throw new Error("expected exception to propagate from fault");
+                let error;
+                try { M.Run(1); } catch (e) { error = e; }
+                if (error?.$type !== "System.NullReferenceException") throw new Error("wrong error after fault");
                 if (M.Trace !== 2) throw new Error("expected fault to set Trace=2 on throw, got " + M.Trace);
                 process.stdout.write("ok\n");
                 """;

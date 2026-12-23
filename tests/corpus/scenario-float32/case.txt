@@ -1,0 +1,111 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-float32.dll
+module: Float32Scenarios
+# @scenario float32.add.quarter | adding one half and one quarter stays exact
+call Add(0.5f, 0.25f)
+# @scenario float32.add.inexact | float32 addition rounds to nearest float
+call Add(0.1f, 0.2f)
+# @scenario float32.add.positive-infinity | adding to positive infinity yields positive infinity
+call Add(Infinityf, 1f)
+# @scenario float32.add.negative-infinity | adding to negative infinity yields negative infinity
+call Add(-Infinityf, 1f)
+# @scenario float32.add.infinity-and-opposite | positive plus negative infinity yields NaN
+call Add(Infinityf, -Infinityf)
+# @scenario float32.add.nan | adding NaN propagates NaN
+call Add(NaNf, 1f)
+# @scenario float32.add.max-plus-max | overflow past float32 max yields positive infinity
+call Add(3.4028235e38f, 3.4028235e38f)
+# @scenario float32.sub.quarter | ordinary float32 subtraction stays exact
+call Sub(0.5f, 0.25f)
+# @scenario float32.sub.inexact | float32 subtraction rounds to nearest float
+call Sub(0.3f, 0.1f)
+# @scenario float32.sub.zero-negzero | zero minus negative zero yields positive zero
+call Sub(0f, -0f)
+# @scenario float32.sub.infinity | subtracting finite from infinity stays infinity
+call Sub(Infinityf, 100f)
+# @scenario float32.mul.half | multiplying two halves yields one quarter
+call Mul(0.5f, 0.5f)
+# @scenario float32.mul.negative | negative times positive is negative
+call Mul(-2.5f, 4f)
+# @scenario float32.mul.zero-infinity | zero times infinity yields NaN
+call Mul(0f, Infinityf)
+# @scenario float32.mul.overflow | multiplication past float32 max yields infinity
+call Mul(1e30f, 1e30f)
+# @scenario float32.mul.underflow | multiplication below the smallest subnormal yields zero
+call Mul(1e-30f, 1e-30f)
+# @scenario float32.div.plain | float32 division rounds to nearest float
+call Div(1f, 3f)
+# @scenario float32.div.by-zero | float32 division by zero yields positive infinity
+call Div(1f, 0f)
+# @scenario float32.div.negative-by-zero | negative float32 divided by zero yields negative infinity
+call Div(-1f, 0f)
+# @scenario float32.div.zero-by-zero | float32 zero divided by zero yields NaN
+call Div(0f, 0f)
+# @scenario float32.div.infinity-by-infinity | float32 infinity divided by infinity yields NaN
+call Div(Infinityf, Infinityf)
+# @scenario float32.rem.positive | float32 remainder keeps the dividend sign
+call Rem(7.5f, 2f)
+# @scenario float32.rem.negative | negative float32 remainder stays negative
+call Rem(-7.5f, 2f)
+# @scenario float32.rem.by-zero | float32 remainder by zero yields NaN
+call Rem(1f, 0f)
+# @scenario float32.neg.positive | negating a positive float flips sign
+call Neg(1.5f)
+# @scenario float32.from-int.precise | small int converts exactly to float32
+call FromInt(16777216)
+# @scenario float32.from-int.rounded | int above 2^24 rounds to nearest float32
+call FromInt(16777217)
+# @scenario float32.from-long.rounded | large long conversion rounds to float32
+call FromLong(9007199254740993L)
+# @scenario float32.from-double.narrow | double to float narrows precision
+call FromDouble(0.1d)
+# @scenario float32.to-int.truncate | float32 to int truncates toward zero
+call ToInt(3.9f)
+# @scenario float32.to-int.negative-truncate | negative float32 to int truncates toward zero
+call ToInt(-3.9f)
+# @scenario float32.to-int-checked.overflow | checked float32 to int throws on overflow
+call ToIntChecked(1e20f)
+# @scenario float32.to-int-checked.negative-overflow | checked negative float32 to int throws on overflow
+call ToIntChecked(-1e20f)
+# @scenario float32.to-int-checked.infinity | checked infinity to int throws OverflowException
+call ToIntChecked(Infinityf)
+# @scenario float32.to-int-checked.nan | checked NaN to int throws OverflowException
+call ToIntChecked(NaNf)
+# @scenario float32.to-int-checked.valid | checked float32 to int returns truncated value
+call ToIntChecked(42.75f)
+# @scenario float32.to-long.truncate | float32 to long truncates toward zero
+call ToLong(123456.75f)
+# @scenario float32.to-double.exact | float32 widens exactly to double
+call ToDouble(0.1f)
+# @scenario float32.compare.less | float32 less-than comparison reports its branch
+call Compare(-1.5f, 1.5f)
+# @scenario float32.compare.equal | float32 equality reports its branch
+call Compare(0.5f, 0.5f)
+# @scenario float32.compare.greater | float32 greater-than comparison reports its branch
+call Compare(2f, -2f)
+# @scenario float32.compare.nan | float32 NaN comparisons are all false
+call Compare(NaNf, NaNf)
+# @scenario float32.equal.same | equal float32 operands return true
+call Equal(0.25f, 0.25f)
+# @scenario float32.equal.different | different float32 operands return false
+call Equal(0.25f, 0.5f)
+# @scenario float32.equal.zero-negzero | positive and negative zero compare equal
+call Equal(0f, -0f)
+# @scenario float32.not-equal.different | different float32 operands return true for inequality
+call NotEqual(1f, 2f)
+# @scenario float32.not-equal.nan | NaN is not equal to itself
+call NotEqual(NaNf, NaNf)
+# @scenario float32.abs.negative | absolute value removes the sign
+call Abs(-3.5f)
+# @scenario float32.hypot.three-four-five | hypot of 3 and 4 yields 5
+call Hypot(3f, 4f)
+# @scenario float32.hypot.overflow | hypot squares operands and overflows to infinity
+call Hypot(1e20f, 1e20f)
+# @scenario float32.loop.sum | summing 1..100 in float32 is exact
+call SumLoop(100)
+# @scenario float32.loop.sum-large | summing 1..1000 in float32 accumulates rounding error
+call SumLoop(1000)
+# @scenario float32.algorithm.newton-sqrt | Newton iteration approximates square root
+call NewtonSqrt(2f)
+# @scenario float32.algorithm.newton-zero | Newton iteration returns zero for non-positive input
+call NewtonSqrt(-4f)

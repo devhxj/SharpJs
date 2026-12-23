@@ -1,0 +1,133 @@
+using System.Text.Json;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Metadata;
+using SharpJs.NodeHost;
+using Xunit;
+
+namespace SharpJs.Compiler.Tests;
+
+public sealed class SourceMapTests
+{
+    private static string Corpus(string project, string file) => Path.GetFullPath(Path.Combine(
+        AppContext.BaseDirectory, "..", "..", "..", "..", "corpus", project, "bin", "Release", "net11.0", file));
+
+    private static CompilationResult Compile(string path, bool enabled = true)
+    {
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        return SharpJsCompiler.Compile(set, sourceMap: enabled);
+    }
+
+    [Theory]
+    [InlineData("greetings", "Greetings.dll", "features/greetings.js", "Greetings.cs", "Hello, ", 7, 49)]
+    [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-arg", 32, 28)]
+    [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-reference", 424, 13)]
+    [InlineData("two-modules", "TwoModules.dll", "a.js", "A.cs", "s0 = accept;", 54, 42)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "return a + b | 0;", 7, 44)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "s0 = __sjs_i32Rem(s0, s1);", 80, 13)]
+    [InlineData("scenario-boolean", "scenario-boolean.dll", "scenario-boolean.js", "ScenarioBoolean.cs", "s0 = 24;", 128, 9)]
+    public async Task NodeReadsOriginalStatementPosition(string project, string dll, string jsPath,
+        string sourceFile, string marker, int expectedLine, int expectedColumn)
+    {
+        var path = Corpus(project, dll);
+        var result = Compile(path);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var plain = Compile(path, enabled: false);
+        Assert.DoesNotContain(plain.Files, f => f.RelativePath.EndsWith(".map", StringComparison.Ordinal));
+        Assert.Equal(plain.ModuleDependencies.ToArray(), result.ModuleDependencies.ToArray());
+        var js = result.Files.Single(f => f.RelativePath == jsPath).Content;
+        var sourceMap = result.Files.Single(f => f.RelativePath == jsPath + ".map").Content;
+        Assert.Equal(plain.Files.Single(f => f.RelativePath == jsPath).Content
+            + "//# sourceMappingURL=" + Path.GetFileName(jsPath) + ".map\n", js);
+        Assert.Equal(sourceMap, Compile(path).Files.Single(f => f.RelativePath == jsPath + ".map").Content);
+        using var json = JsonDocument.Parse(sourceMap);
+        Assert.Equal(3, json.RootElement.GetProperty("version").GetInt32());
+        Assert.False(json.RootElement.TryGetProperty("sourcesContent", out _));
+        Assert.Equal(Path.GetFileName(jsPath), json.RootElement.GetProperty("file").GetString());
+
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        result.WriteTo(dir);
+        var runner = Path.Combine(dir, "resolve.mjs");
+        var cancellation = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(runner, $$"""
+            import { readFileSync } from "node:fs";
+            import { SourceMap } from "node:module";
+            const module = new URL("./{{jsPath}}", import.meta.url);
+            const sourceMap = new SourceMap(JSON.parse(readFileSync(new URL(module.href + ".map"), "utf8")));
+            const lines = readFileSync(module, "utf8").split("\n");
+            const line = lines.findIndex(s => s.includes("{{marker}}"));
+            const column = lines[line].length - lines[line].trimStart().length;
+            const hit = sourceMap.findEntry(line, column);
+            if (hit.generatedColumn !== column || hit.generatedLine !== line) throw Error("wrong generated location");
+            process.stdout.write(JSON.stringify(hit));
+            """, cancellation);
+        var node = await NodeHostClient.RunFileAsync(runner, cancellationToken: cancellation);
+        Assert.True(node.ExitCode == 0, node.Stderr);
+        using var mapped = JsonDocument.Parse(node.Stdout);
+        Assert.EndsWith("/" + sourceFile, mapped.RootElement.GetProperty("originalSource").GetString(), StringComparison.Ordinal);
+        Assert.Equal(expectedLine, mapped.RootElement.GetProperty("originalLine").GetInt32() + 1);
+        Assert.Equal(expectedColumn, mapped.RootElement.GetProperty("originalColumn").GetInt32() + 1);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("mismatch")]
+    [InlineData("malformed")]
+    public void UnusableSymbolsNeverIntroduceInventedLocations(string state)
+    {
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        var path = Path.Combine(dir, "Greetings.dll");
+        var pdb = Path.ChangeExtension(path, ".pdb");
+        File.Copy(Corpus("greetings", "Greetings.dll"), path);
+        if (state == "mismatch") File.Copy(Corpus("exceptions", "Exceptions.pdb"), pdb);
+        if (state == "malformed") File.WriteAllText(pdb, "invalid");
+        var result = Compile(path);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.DoesNotContain(result.Files, f => f.RelativePath == "features/greetings.js.map");
+        Assert.DoesNotContain("sourceMappingURL", result.Files.Single(f => f.RelativePath == "features/greetings.js").Content, StringComparison.Ordinal);
+        if (state == "malformed")
+            Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.InvalidDebugSymbols && d.Severity == DiagnosticSeverity.Warning);
+        File.Copy(Corpus("greetings", "Greetings.pdb"), pdb, overwrite: true);
+        Assert.Contains(Compile(path).Files, f => f.RelativePath == "features/greetings.js.map");
+    }
+
+    [Fact]
+    public void UnsupportedCallDiagnosticIncludesSequencePointAndIlOffset()
+    {
+        var path = Corpus("greetings", "Greetings.dll");
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        var bindings = new BindingTable([new BindingEntry("string System.String::Concat(string, string)",
+            "", "", "test refusal", Status: BindingStatus.Refused, Kind: BindingKind.Discard)]);
+        var result = SharpJsCompiler.Compile(set, bindings, sourceMap: true);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Severity == DiagnosticSeverity.Error
+            && d.Message.Contains("Greetings.cs(7,49)", StringComparison.Ordinal)
+            && d.Message.Contains("IL_", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AsyncMethodMapsTheStateMachineInsteadOfTheSyntheticWrapper()
+    {
+        var result = Compile(Corpus("extensions", "Extensions.dll"));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var types = result.Files.Single(f => f.RelativePath == "__types.js.map");
+        Assert.Contains("Extensions.cs", types.Content, StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Files, f => f.RelativePath == "async-ext.js.map");
+        var js = result.Files.Single(f => f.RelativePath == "async-ext.js");
+        Assert.DoesNotContain("sourceMappingURL", js.Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SelfHostedRuntimeAndBindingsUseTheirOwnDocuments()
+    {
+        var result = Compile(Corpus("exceptions", "Exceptions.dll"));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs.map").Content;
+        Assert.Contains("RuntimeModule.", runtime, StringComparison.Ordinal);
+        Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
+        var bindings = result.Files.Single(f => f.RelativePath == "__bindings.js.map").Content;
+        Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
+    }
+}

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
@@ -20,6 +21,9 @@ public static class ModuleScanner
         var modules = new List<ModuleRecord>();
         foreach (var assembly in set.Assemblies)
         {
+            // The runtime assembly is a compiler support source. Its helpers are lowered on demand
+            // into the canonical runtime.mjs module by JsEmitter.EmitRuntime.
+            if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly)) continue;
             foreach (var handle in assembly.Metadata.TypeDefinitions)
             {
                 var definition = assembly.Metadata.GetTypeDefinition(handle);

@@ -1,47 +1,90 @@
 assembly: Extensions.dll
 module: DecimalOps
+# @scenario extensions.decimalops.add.0.1m-0.2m | DecimalOps.Add with arguments 0.1m, 0.2m matches CoreCLR.
 call Add(0.1m, 0.2m)
+# @scenario extensions.decimalops.add.1.20m-0.30m | DecimalOps.Add with arguments 1.20m, 0.30m matches CoreCLR.
 call Add(1.20m, 0.30m)
+# @scenario extensions.decimalops.sub.10.5m-3.25m | DecimalOps.Sub with arguments 10.5m, 3.25m matches CoreCLR.
 call Sub(10.5m, 3.25m)
+# @scenario extensions.decimalops.mul.2.5m-4.0m | DecimalOps.Mul with arguments 2.5m, 4.0m matches CoreCLR.
 call Mul(2.5m, 4.0m)
+# @scenario extensions.decimalops.div.1m-3m | DecimalOps.Div with arguments 1m, 3m matches CoreCLR.
 call Div(1m, 3m)
+# @scenario extensions.decimalops.div.6.0m-2.0m | DecimalOps.Div with arguments 6.0m, 2.0m matches CoreCLR.
 call Div(6.0m, 2.0m)
+# @scenario extensions.decimalops.div.10m-0m | DecimalOps.Div with arguments 10m, 0m matches CoreCLR.
 call Div(10m, 0m)
+# @scenario extensions.decimalops.div.0m-3m | DecimalOps.Div with arguments 0m, 3m matches CoreCLR.
 call Div(0m, 3m)
+# @scenario extensions.decimalops.neg.42.5m | DecimalOps.Neg with arguments 42.5m matches CoreCLR.
 call Neg(42.5m)
+# @scenario extensions.decimalops.addmaxoverflow | DecimalOps.AddMaxOverflow() matches CoreCLR for the recorded call.
 call AddMaxOverflow
+# @scenario extensions.decimalops.toint.42.9m | DecimalOps.ToInt with arguments 42.9m matches CoreCLR.
 call ToInt(42.9m)
+# @scenario extensions.decimalops.toint.n42.9m | DecimalOps.ToInt with arguments -42.9m matches CoreCLR.
 call ToInt(-42.9m)
+# @scenario extensions.decimalops.tolong.9223372036854775807m | DecimalOps.ToLong with arguments 9223372036854775807m matches CoreCLR.
 call ToLong(9223372036854775807m)
+# @scenario extensions.decimalops.todouble.1.5m | DecimalOps.ToDouble with arguments 1.5m matches CoreCLR.
 call ToDouble(1.5m)
+# @scenario extensions.decimalops.fromint.n17 | DecimalOps.FromInt with arguments -17 matches CoreCLR.
 call FromInt(-17)
+# @scenario extensions.decimalops.totext.0.050m | DecimalOps.ToText with arguments 0.050m matches CoreCLR.
 call ToText(0.050m)
+# @scenario extensions.decimalops.compare.1.0m-1.00m | DecimalOps.Compare with arguments 1.0m, 1.00m matches CoreCLR.
 call Compare(1.0m, 1.00m)
+# @scenario extensions.decimalops.compare.1.2m-1.5m | DecimalOps.Compare with arguments 1.2m, 1.5m matches CoreCLR.
 call Compare(1.2m, 1.5m)
+# @scenario extensions.decimalops.compare.2.0m-1.9m | DecimalOps.Compare with arguments 2.0m, 1.9m matches CoreCLR.
 call Compare(2.0m, 1.9m)
+# @scenario extensions.decimalops.literalexact | DecimalOps.LiteralExact() matches CoreCLR for the recorded call.
 call LiteralExact
 module: AsyncExt
+# @scenario extensions.asyncext.valuetasksync.41 | AsyncExt.ValueTaskSync with arguments 41 matches CoreCLR.
 call ValueTaskSync(41)
+# @scenario extensions.asyncext.valuetaskyield.21 | AsyncExt.ValueTaskYield with arguments 21 matches CoreCLR.
 call ValueTaskYield(21)
+# @scenario extensions.asyncext.valuetaskvoid | AsyncExt.ValueTaskVoid() matches CoreCLR for the recorded call.
 call ValueTaskVoid
+# @scenario extensions.asyncext.valuetaskfromtask.77 | AsyncExt.ValueTaskFromTask with arguments 77 matches CoreCLR.
 call ValueTaskFromTask(77)
+# @scenario extensions.asyncext.configureawaitfalse.10 | AsyncExt.ConfigureAwaitFalse with arguments 10 matches CoreCLR.
 call ConfigureAwaitFalse(10)
+# @scenario extensions.asyncext.whenallsum.19-23 | AsyncExt.WhenAllSum with arguments 19, 23 matches CoreCLR.
 call WhenAllSum(19, 23)
+# @scenario extensions.asyncext.whenallrejects | AsyncExt.WhenAllRejects() matches CoreCLR for the recorded call.
 call WhenAllRejects
 module: Ranges
+# @scenario extensions.ranges.stringfromend.disguiser | Ranges.StringFromEnd with arguments "disguiser" matches CoreCLR.
 call StringFromEnd("disguiser")
+# @scenario extensions.ranges.stringcharat.abc-5 | Ranges.StringCharAt with arguments "abc", 5 matches CoreCLR.
 call StringCharAt("abc", 5)
+# @scenario extensions.ranges.stringrange.disguiser | Ranges.StringRange with arguments "disguiser" matches CoreCLR.
 call StringRange("disguiser")
+# @scenario extensions.ranges.charfromstringspan.hello-1 | Ranges.CharFromStringSpan with arguments "hello", 1 matches CoreCLR.
 call CharFromStringSpan("hello", 1)
+# @scenario extensions.ranges.slicestringspan.disguiser-3-4 | Ranges.SliceStringSpan with arguments "disguiser", 3, 4 matches CoreCLR.
 call SliceStringSpan("disguiser", 3, 4)
+# @scenario extensions.ranges.slicestringspan1.disguiser-5 | Ranges.SliceStringSpan1 with arguments "disguiser", 5 matches CoreCLR.
 call SliceStringSpan1("disguiser", 5)
+# @scenario extensions.ranges.charspansliceandtoarray.abcde | Ranges.CharSpanSliceAndToArray with arguments "abcde" matches CoreCLR.
 call CharSpanSliceAndToArray("abcde")
+# @scenario extensions.ranges.charspannullempty | Ranges.CharSpanNullEmpty() matches CoreCLR for the recorded call.
 call CharSpanNullEmpty
+# @scenario extensions.ranges.arrayfromend | Ranges.ArrayFromEnd() matches CoreCLR for the recorded call.
 call ArrayFromEnd
+# @scenario extensions.ranges.arrayrange | Ranges.ArrayRange() matches CoreCLR for the recorded call.
 call ArrayRange
+# @scenario extensions.ranges.arrayrangeoutofrange | Ranges.ArrayRangeOutOfRange() matches CoreCLR for the recorded call.
 call ArrayRangeOutOfRange
+# @scenario extensions.ranges.structarrayrangeisolated | Ranges.StructArrayRangeIsolated() matches CoreCLR for the recorded call.
 call StructArrayRangeIsolated
+# @scenario extensions.ranges.spanrangesum | Ranges.SpanRangeSum() matches CoreCLR for the recorded call.
 call SpanRangeSum
+# @scenario extensions.ranges.rangewithvars.disguiser-2-2 | Ranges.RangeWithVars with arguments "disguiser", 2, 2 matches CoreCLR.
 call RangeWithVars("disguiser", 2, 2)
+# @scenario extensions.ranges.indexnegativethrows.n1 | Ranges.IndexNegativeThrows with arguments -1 matches CoreCLR.
 call IndexNegativeThrows(-1)
+# @scenario extensions.ranges.indexandrangeprops | Ranges.IndexAndRangeProps() matches CoreCLR for the recorded call.
 call IndexAndRangeProps

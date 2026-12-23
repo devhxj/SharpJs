@@ -1,5 +1,5 @@
 using System.Globalization;
-using SharpJs.Compiler.Metadata;
+using System.ComponentModel;
 
 namespace IlReaderConformance;
 
@@ -17,14 +17,23 @@ internal static class Program
         if (files.Count == 0 || ildasm is null)
         {
             Console.Error.WriteLine("usage: IlReaderConformance [--verbose] [--show=<n>] [--ildasm=<path>] <dll>...");
-            if (ildasm is null) Console.Error.WriteLine("ildasm.exe was not found; pass --ildasm=<path> or set the ILDASM environment variable.");
+            if (ildasm is null) Console.Error.WriteLine("Microsoft ildasm was not found. Rebuild or supply --ildasm=<path> or ILDASM.");
             return 2;
         }
 
         var totals = new Totals();
         foreach (var file in files)
         {
-            var outcome = ConformanceRun.Run(Path.GetFullPath(file), ildasm);
+            Outcome outcome;
+            try
+            {
+                outcome = ConformanceRun.Run(Path.GetFullPath(file), ildasm);
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException or Win32Exception or BadImageFormatException)
+            {
+                Console.Error.WriteLine($"error: {file}: {e.Message}");
+                return 2;
+            }
             Console.WriteLine(outcome.Summary());
             totals.Add(outcome);
             if (!verbose) continue;

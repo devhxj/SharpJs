@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Numerics;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
@@ -23,11 +24,11 @@ public static class IrBuilder
         if (type.Source is TypeSource.GenericMethodParameter or TypeSource.GenericParameter)
             return StackType.Object;
         if (type.Display.EndsWith('&')) return StackType.ManagedRef;
-        return type.Display switch
+        return TypeNameFormatter.SignatureName(type.Display) switch
         {
             "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" => StackType.Int32,
             "int64" or "uint64" => StackType.Int64,
-            "native int" or "native uint" or "System.IntPtr" or "System.UIntPtr" => StackType.NativeInt,
+            "native int" or "native uint" => StackType.NativeInt,
             "float32" or "float64" => StackType.Float64,
             _ => StackType.Object,
         };
@@ -62,6 +63,45 @@ public static class IrBuilder
         TypeNameFormatter formatter,
         BindingTable bindings,
         List<Diagnostic> diagnostics,
+        Instantiation? instantiation = null)
+        => BuildInScope(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics,
+            new LoweringScope(emittingInternalTypes: ownerModule is null), instantiation);
+
+    // Only immutable parsed templates are shared. Slot substitutions belong to individual calls.
+    internal sealed class LoweringScope(IReadOnlySet<string>? moduleNames = null, bool emittingInternalTypes = false,
+        SourceSymbols? symbols = null)
+    {
+        public SourceSymbols? Symbols { get; } = symbols;
+        public IReadOnlySet<string>? ModuleNames { get; } = moduleNames;
+        // A self-hosted binding has no user module owner, but still needs imports from __types.js.
+        public bool NeedsTypeImports { get; } = !emittingInternalTypes;
+        private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;
+
+        public bool TryGetTemplate(string source, int arity, bool alias, out InlineTemplate template, out string error)
+        {
+            var key = (source, arity, alias);
+            _templates ??= [];
+            if (_templates.TryGetValue(key, out template!))
+            {
+                error = string.Empty;
+                return true;
+            }
+            if (!InlineTemplate.TryParse(source, arity, out template, out error, alias)) return false;
+            _templates.Add(key, template);
+            return true;
+        }
+    }
+
+    internal static IrMethod? BuildInScope(
+        AssemblySet set,
+        ModuleRecord? ownerModule,
+        LoadedAssembly ownerAssembly,
+        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
+        MethodDefinitionHandle handle,
+        TypeNameFormatter formatter,
+        BindingTable bindings,
+        List<Diagnostic> diagnostics,
+        LoweringScope scope,
         Instantiation? instantiation = null)
     {
         var inst = instantiation ?? Instantiation.Empty;
@@ -111,8 +151,7 @@ public static class IrBuilder
         for (var i = 0; i < signature.ParameterTypes.Length; i++)
         {
             var rawName = i < paramNames.Length && !string.IsNullOrEmpty(paramNames[i]) ? paramNames[i] : "arg" + (i + (isInstance ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
-            var paramJsName = JsNaming.EscapeIdentifier(rawName);
-            if (!usedNames.Add(paramJsName)) paramJsName = paramJsName + "_" + (i + (isInstance ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
+            var paramJsName = JsNaming.AllocateParameter(rawName, usedNames, scope.ModuleNames);
             var pType = signature.ParameterTypes[i];
             var isByRef = pType.Display.EndsWith('&');
             var isStruct = !isByRef && TypePlan.IsStructType(set, pType, formatter);
@@ -204,12 +243,13 @@ public static class IrBuilder
             }
         }
 
+        var points = scope.Symbols?.Read(ownerAssembly, handle);
         var irBlocks = new IrBlock?[orderedLeaders.Length];
         var maxStackSlots = body.ExceptionRegions.Length > 0 ? 1 : 0;
         var paramList = parameters.ToImmutable();
         var localList = locals.ToImmutable();
         var jsName = ownerModule is not null && !isConstructor && !isStaticCtor
-            ? TypePlan.MangledModuleGenericMethodName(methodName, inst.MethodArgs)
+            ? TypePlan.ModuleMethodName(ownerAssembly, handle, methodName, inst.MethodArgs, formatter)
             : TypePlan.MangledMethodName(methodName, signature, inst.MethodArgs);
 
         while (worklist.Count > 0)
@@ -222,8 +262,13 @@ public static class IrBuilder
             var endExclusive = blockId + 1 < orderedLeaders.Length ? offsetToIndex[orderedLeaders[blockId + 1]] : instructions.Length;
             var stack = new List<SlotState>(entryStacks[blockId]!);
             var ops = ImmutableArray.CreateBuilder<IrOp>();
+            List<SourcePosition?>? origins = points is null ? null : [];
+            SourcePosition? terminatorOrigin = null;
             if (exceptionEntryBlocks.Contains(blockId))
+            {
                 ops.Add(new IrLoadException(0));
+                origins?.Add(null);
+            }
             IrTerminator? terminator = null;
             TypeInfo? pendingConstrained = null;
 
@@ -241,17 +286,22 @@ public static class IrBuilder
                 pendingConstrained = null;
 
                 var ctx = new LowerContext(
-                    set, ownerModule, ownerAssembly, moduleByType, formatter, bindings, inst,
+                    set, ownerModule, ownerAssembly, moduleByType, formatter, bindings, scope, inst,
                     display, isInstance, isConstructor, paramList, localList, stack, ops, blockIdByOffset,
                     maxStackSlots, constrainedForThis, nextInsn, diagnostics);
 
+                var origin = points?.At(insn.Offset);
+                ctx.Origin = origin;
                 if (!TryLowerInstruction(ref ctx, insn, out var branchTerminator))
                     return null;
+                if (origins is not null)
+                    while (origins.Count < ops.Count) origins.Add(origin);
 
                 maxStackSlots = ctx.MaxStackSlots;
                 if (branchTerminator is not null)
                 {
                     terminator = branchTerminator;
+                    terminatorOrigin = origin;
                     break;
                 }
             }
@@ -266,7 +316,11 @@ public static class IrBuilder
                 terminator = new IrJump(blockId + 1);
             }
 
-            irBlocks[blockId] = new IrBlock(blockId, startOffset, ops.ToImmutable(), terminator);
+            irBlocks[blockId] = new IrBlock(blockId, startOffset, ops.ToImmutable(), terminator)
+            {
+                Origins = origins?.ToArray(),
+                TerminatorOrigin = terminatorOrigin,
+            };
 
             foreach (var targetBlock in SuccessorsOf(terminator))
             {
@@ -308,6 +362,7 @@ public static class IrBuilder
         IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
         TypeNameFormatter formatter,
         BindingTable bindings,
+        LoweringScope scope,
         Instantiation inst,
         string display,
         bool isInstance,
@@ -328,6 +383,8 @@ public static class IrBuilder
         public IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> ModuleByType = moduleByType;
         public TypeNameFormatter Formatter = formatter;
         public BindingTable Bindings = bindings;
+        public LoweringScope Scope = scope;
+        public SourcePosition? Origin;
         public Instantiation Inst = inst;
         public string Display = display;
         public bool IsInstance = isInstance;
@@ -370,6 +427,8 @@ public static class IrBuilder
 
         public bool Error(string id, string message)
         {
+            if (Origin is { } source)
+                message = $"{source.Document}({source.Line},{source.Column}): {message}";
             Diagnostics.Add(new Diagnostic(id, DiagnosticSeverity.Error, message));
             return false;
         }
@@ -497,33 +556,33 @@ public static class IrBuilder
                 return true;
 
             case "ldnull":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Object), StackType.Object, "null"));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Object), StackType.Object, null));
                 return true;
 
             case "ldstr":
             {
                 var value = ctx.OwnerAssembly.Metadata.GetUserString(MetadataTokens.UserStringHandle(insn.Operand.Token));
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Object), StackType.Object, JsStringLiteral(value)));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Object), StackType.Object, value));
                 return true;
             }
 
             case "ldc.i4.m1":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, "-1"));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, -1));
                 return true;
             case "ldc.i4.0" or "ldc.i4.1" or "ldc.i4.2" or "ldc.i4.3" or "ldc.i4.4" or "ldc.i4.5" or "ldc.i4.6" or "ldc.i4.7" or "ldc.i4.8":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, (m[^1] - '0').ToString(CultureInfo.InvariantCulture)));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, m[^1] - '0'));
                 return true;
             case "ldc.i4.s" or "ldc.i4":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, insn.Operand.Integer.ToString(CultureInfo.InvariantCulture)));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, (int)insn.Operand.Integer));
                 return true;
             case "ldc.i8":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int64), StackType.Int64, insn.Operand.Integer.ToString(CultureInfo.InvariantCulture) + "n"));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int64), StackType.Int64, insn.Operand.Integer));
                 return true;
             case "ldc.r4":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Float64, isFloat32: true), StackType.Float64, $"Math.fround({FormatFloat(insn.Operand.Float)})"));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Float64, isFloat32: true), StackType.Float64, (float)insn.Operand.Float));
                 return true;
             case "ldc.r8":
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Float64, isFloat32: false), StackType.Float64, FormatFloat(insn.Operand.Float)));
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Float64, isFloat32: false), StackType.Float64, insn.Operand.Float));
                 return true;
 
             case "ldarg.0" or "ldarg.1" or "ldarg.2" or "ldarg.3":
@@ -618,15 +677,17 @@ public static class IrBuilder
 
             case "stind.i1" or "stind.i2" or "stind.i4" or "stind.i8" or "stind.i" or "stind.r4" or "stind.r8" or "stind.ref":
             {
-                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var refSlot, out _)) return false;
+                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var refSlot, out var reference)) return false;
                 var marshal = m switch
                 {
-                    "stind.i8" => new MarshalSpec(ValueKind.Int64, "bigint", "0n"),
-                    "stind.i" => new MarshalSpec(ValueKind.NativeInt, "bigint", "0n"),
-                    "stind.r4" => new MarshalSpec(ValueKind.Float32, "number", "0"),
-                    "stind.r8" => new MarshalSpec(ValueKind.Float64, "number", "0"),
-                    "stind.ref" => new MarshalSpec(ValueKind.Object, "unknown", "null"),
-                    _ => new MarshalSpec(ValueKind.Int32, "number", "0"),
+                    "stind.i1" when reference.ExactType?.Display is "bool" or "bool&" or "System.Boolean" or "System.Boolean&"
+                        => new MarshalSpec(ValueKind.Boolean, "boolean"),
+                    "stind.i8" => new MarshalSpec(ValueKind.Int64, "bigint"),
+                    "stind.i" => new MarshalSpec(ValueKind.NativeInt, "bigint"),
+                    "stind.r4" => new MarshalSpec(ValueKind.Float32, "number"),
+                    "stind.r8" => new MarshalSpec(ValueKind.Float64, "number"),
+                    "stind.ref" => new MarshalSpec(ValueKind.Object, "unknown"),
+                    _ => new MarshalSpec(ValueKind.Int32, "number"),
                 };
                 ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, NeedsClone: false, marshal));
                 return true;
@@ -719,15 +780,17 @@ public static class IrBuilder
             }
             case "stelem.i1" or "stelem.i2" or "stelem.i4" or "stelem.i8" or "stelem.i" or "stelem.r4" or "stelem.r8" or "stelem.ref":
             {
-                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
+                if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out var array)) return false;
                 var marshal = m switch
                 {
-                    "stelem.i8" => new MarshalSpec(ValueKind.Int64, "bigint", "0n"),
-                    "stelem.i" => new MarshalSpec(ValueKind.NativeInt, "bigint", "0n"),
-                    "stelem.r4" => new MarshalSpec(ValueKind.Float32, "number", "0"),
-                    "stelem.r8" => new MarshalSpec(ValueKind.Float64, "number", "0"),
-                    "stelem.ref" => new MarshalSpec(ValueKind.Object, "unknown", "null"),
-                    _ => new MarshalSpec(ValueKind.Int32, "number", "0"),
+                    "stelem.i1" when array.ExactType?.Display is "bool[]" or "System.Boolean[]"
+                        => new MarshalSpec(ValueKind.Boolean, "boolean"),
+                    "stelem.i8" => new MarshalSpec(ValueKind.Int64, "bigint"),
+                    "stelem.i" => new MarshalSpec(ValueKind.NativeInt, "bigint"),
+                    "stelem.r4" => new MarshalSpec(ValueKind.Float32, "number"),
+                    "stelem.r8" => new MarshalSpec(ValueKind.Float64, "number"),
+                    "stelem.ref" => new MarshalSpec(ValueKind.Object, "unknown"),
+                    _ => new MarshalSpec(ValueKind.Int32, "number"),
                 };
                 ctx.Ops.Add(new IrStoreElem(arrSlot, idxSlot, valSlot, CloneStruct: false, marshal));
                 return true;
@@ -793,6 +856,10 @@ public static class IrBuilder
             case "throw":
             {
                 if (!ctx.TryPop(insn, out var exSlot, out _)) return false;
+                // CIL throw null raises NullReferenceException before handler search.
+                // A freshly constructed exception is already known to be non-null.
+                if (ctx.Ops.Count == 0 || ctx.Ops[^1] is not IrNewException created || created.Slot != exSlot)
+                    ctx.Ops.Add(new IrRuntimeCall(exSlot, StackType.Object, "__sjs_nullCheck", [exSlot]));
                 ctx.Ops.Add(new IrThrow(exSlot));
                 terminator = new IrReturn(null);
                 return true;
@@ -914,8 +981,7 @@ public static class IrBuilder
             ctx.Ops.Add(new IrLoadArg(ctx.Push(StackType.ManagedRef, isDirectRef: true, exactType: p.Type), StackType.ManagedRef, index, p.Name, NeedsClone: false));
             return true;
         }
-        var value = p.IsValueType ? "__sjs_clone($v)" : MarshallingTable.CoerceForField("$v", p.Marshal);
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: p.Type), $"() => {p.Name}", $"$v => {{ {p.Name} = {value}; }}") { NeedsClone = p.IsValueType });
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: p.Type), new IrNamedReferenceTarget(p.Name), p.Marshal) { NeedsClone = p.IsValueType });
         return true;
     }
 
@@ -930,8 +996,7 @@ public static class IrBuilder
             return true;
         }
         var varName = "l" + index.ToString(CultureInfo.InvariantCulture);
-        var setterExpr = l.IsValueType ? $"v => {{ {varName} = __sjs_clone(v); }}" : $"v => {{ {varName} = {MarshallingTable.CoerceForField("v", l.Marshal)}; }}";
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), $"() => {varName}", setterExpr) { NeedsClone = l.IsValueType });
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), new IrNamedReferenceTarget(varName), l.Marshal) { NeedsClone = l.IsValueType });
         return true;
     }
 
@@ -1003,21 +1068,21 @@ public static class IrBuilder
 
         if (BindingTable.IsDecimalRuntimeType(fieldAsm.TypeName(declaringType)))
         {
-            var decConst = fieldName switch
+            BigInteger? decConst = fieldName switch
             {
-                "Zero" => ("0n", "0"),
-                "One" => ("1n", "0"),
-                "MinusOne" => ("-1n", "0"),
-                "MaxValue" => ("79228162514264337593543950335n", "0"),
-                "MinValue" => ("-79228162514264337593543950335n", "0"),
-                _ => (null, null),
+                "Zero" => BigInteger.Zero,
+                "One" => BigInteger.One,
+                "MinusOne" => BigInteger.MinusOne,
+                "MaxValue" => new BigInteger(decimal.MaxValue),
+                "MinValue" => new BigInteger(decimal.MinValue),
+                _ => null,
             };
-            if (decConst.Item1 is not null)
+            if (decConst is { } coefficient)
             {
                 var vSlot = ctx.Push(StackType.Int64);
                 var sSlot = ctx.Push(StackType.Int32);
-                ctx.Ops.Add(new IrLoadConst(vSlot, StackType.Int64, decConst.Item1));
-                ctx.Ops.Add(new IrLoadConst(sSlot, StackType.Int32, decConst.Item2!));
+                ctx.Ops.Add(new IrLoadConst(vSlot, StackType.Int64, coefficient));
+                ctx.Ops.Add(new IrLoadConst(sSlot, StackType.Int32, 0));
                 ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
                 ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: fieldType), StackType.Object, "__sjs_decMake", [vSlot, sSlot]));
@@ -1030,7 +1095,7 @@ public static class IrBuilder
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            ctx.Ops.Add(new IrLoadStaticField(ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType), st, JsNaming.EscapeIdentifier(fieldName), isCross ? targetModule.OutputPath : null, isCross, false, null, isStruct));
+            ctx.Ops.Add(new IrLoadStaticField(ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType), st, JsNaming.EscapeModuleMember(fieldName), isCross ? targetModule.OutputPath : null, isCross, false, null, isStruct));
             return true;
         }
         var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
@@ -1048,7 +1113,7 @@ public static class IrBuilder
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            ctx.Ops.Add(new IrStoreStaticField(JsNaming.EscapeIdentifier(fieldName), fieldName, isCross ? targetModule.OutputPath : null, isCross, false, null, src, srcState.Type, MarshallingTable.For(fieldType), isStruct));
+            ctx.Ops.Add(new IrStoreStaticField(JsNaming.EscapeModuleMember(fieldName), fieldName, isCross ? targetModule.OutputPath : null, isCross, false, null, src, srcState.Type, MarshallingTable.For(fieldType), isStruct));
             return true;
         }
         var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
@@ -1061,11 +1126,11 @@ public static class IrBuilder
         if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
-        var value = isStruct ? "__sjs_clone($v)" : MarshallingTable.CoerceForField("$v", MarshallingTable.For(fieldType));
+        var fieldMarshal = MarshallingTable.For(fieldType);
         var slot = ctx.Push(StackType.ManagedRef, exactType: fieldType);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
-            var jsField = JsNaming.EscapeIdentifier(fieldName);
+            var jsField = JsNaming.EscapeModuleMember(fieldName);
             if (targetModule != ctx.OwnerModule)
             {
                 var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
@@ -1073,12 +1138,14 @@ public static class IrBuilder
                 ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, readOnly ? null : JsNaming.SetterName(fieldName)));
                 return true;
             }
-            ctx.Ops.Add(new IrMakeRef(slot, $"() => {jsField}", $"$v => {{ {jsField} = {value}; }}") { NeedsClone = isStruct });
+            ctx.Ops.Add(new IrMakeRef(slot, new IrNamedReferenceTarget(jsField), fieldMarshal) { NeedsClone = isStruct });
             return true;
         }
         var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
         var sf = TypePlan.MangledStaticFieldName(fieldName);
-        ctx.Ops.Add(new IrMakeRef(slot, $"() => {typeJs}.{sf}", $"$v => {{ {typeJs}.{sf} = {value}; }}", NeedsTypesImport: ctx.OwnerModule is not null, TypeJsName: typeJs) { NeedsClone = isStruct });
+        ctx.Ops.Add(new IrMakeRef(slot,
+            new IrMemberReferenceTarget(typeJs, sf),
+            fieldMarshal, NeedsTypesImport: ctx.Scope.NeedsTypeImports, TypeJsName: typeJs) { NeedsClone = isStruct });
         return true;
     }
 
@@ -1139,10 +1206,10 @@ public static class IrBuilder
         if (!sig.Header.IsInstance && ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            var jsName = TypePlan.MangledModuleGenericMethodName(methodName, targetInst.MethodArgs);
+            var jsName = TypePlan.ModuleMethodName(targetAsm, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
             ctx.Ops.Add(new IrLoadFunction(
                 ctx.Push(StackType.NativeInt),
-                $"(_t, ...$a) => {jsName}(...$a)",
+                IsInstance: false,
                 methodKey,
                 IsVirtual: false,
                 VirtualReceiverSlot: null,
@@ -1156,14 +1223,9 @@ public static class IrBuilder
 
         var typeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
         var mangled = TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs);
-        var fnExpr = !sig.Header.IsInstance
-            ? $"(_t, ...$a) => {typeJs}.{mangled}(...$a)"
-            : (isVirtual
-                ? $"($t, ...$a) => __sjs_nullCheck($t).{mangled}(...$a)"
-                : $"($t, ...$a) => {typeJs}.prototype.{mangled}.call($t, ...$a)");
         ctx.Ops.Add(new IrLoadFunction(
             ctx.Push(StackType.NativeInt),
-            fnExpr,
+            sig.Header.IsInstance,
             methodKey,
             isVirtual,
             virtRecvSlot,
@@ -1171,7 +1233,7 @@ public static class IrBuilder
             IsCrossModule: false,
             mangled,
             typeJs,
-            NeedsTypesImport: ctx.OwnerModule is not null && (!isVirtual || !sig.Header.IsInstance)));
+            NeedsTypesImport: ctx.Scope.NeedsTypeImports && (!isVirtual || !sig.Header.IsInstance)));
         return true;
     }
 
@@ -1229,8 +1291,7 @@ public static class IrBuilder
             for (var i = cArgs.Length - 1; i >= 0; i--)
                 if (!ctx.TryPop(insn, out cArgs[i], out _)) return false;
             var hostType = new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
-            ctx.Ops.Add(new IrCall(ctx.Push(StackType.Object, exactType: hostType), StackType.Object, new IrInlineCallTarget(inlineCtorTemplate), [.. cArgs]));
-            return true;
+            return LowerInline(ref ctx, insn, fullSig, inlineCtorTemplate, cArgs, hostType, isConstructor: true);
         }
 
         if (TypePlan.IsFrameworkAssembly(targetAsm.Name) || ctx.Bindings.IsRuntimeInterceptedType(targetAsm.TypeName(declaringType)))
@@ -1298,7 +1359,7 @@ public static class IrBuilder
         string? typedCtor = elemTag switch
         {
             "System.SByte" => "Int8Array",
-            "System.Byte" or "System.Boolean" => "Uint8Array",
+            "System.Byte" => "Uint8Array",
             "System.Int16" => "Int16Array",
             "System.UInt16" or "System.Char" => "Uint16Array",
             "System.Int32" => "Int32Array",
@@ -1331,7 +1392,12 @@ public static class IrBuilder
         var targetState = ctx.Stack[targetSlot];
         if (TypePlan.IsPrimitiveValueType(typeInfo))
         {
-            var zero = MarshallingTable.For(typeInfo).DefaultJsLiteral;
+            object zero = MarshallingTable.For(typeInfo).Kind switch
+            {
+                ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => 0L,
+                ValueKind.Boolean => false,
+                _ => 0,
+            };
             var tmpSlot = ctx.Push(StackTypeOf(typeInfo));
             ctx.Ops.Add(new IrLoadConst(tmpSlot, StackTypeOf(typeInfo), zero));
             ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
@@ -1342,7 +1408,13 @@ public static class IrBuilder
         if (BindingTable.IsAsyncRuntimeType(typeInfo.Display) || BindingTable.IsDecimalRuntimeType(typeInfo.Display) || BindingTable.IsSpanRuntimeType(typeInfo.Display) || BindingTable.IsRangeRuntimeType(typeInfo.Display))
         {
             var tmpSlot = ctx.Push(StackType.Object);
-            if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal))
+            if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal) &&
+                typeInfo.Args is [{ Display: "bool" or "System.Boolean" }])
+            {
+                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Int32, false));
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_taskFromResult", [tmpSlot]));
+            }
+            else if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal))
                 ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_taskCompleted", []));
             else if (typeInfo.Display.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal))
                 ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_inlineArrNew", []));
@@ -1352,8 +1424,18 @@ public static class IrBuilder
                 ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_indexDefault", []));
             else if (typeInfo.Display == "System.Range")
                 ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_rangeDefault", []));
+            else if (BindingTable.IsDecimalRuntimeType(typeInfo.Display))
+            {
+                var valueSlot = ctx.Push(StackType.Int64);
+                var scaleSlot = ctx.Push(StackType.Int32);
+                ctx.Ops.Add(new IrLoadConst(valueSlot, StackType.Int64, 0L));
+                ctx.Ops.Add(new IrLoadConst(scaleSlot, StackType.Int32, 0));
+                ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+                ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, "__sjs_decMake", [valueSlot, scaleSlot]));
+            }
             else
-                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, "null"));
+                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, null));
             ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
@@ -1436,14 +1518,7 @@ public static class IrBuilder
             var iArgs = new int[iArgCount];
             for (var i = iArgs.Length - 1; i >= 0; i--)
                 if (!ctx.TryPop(insn, out iArgs[i], out _)) return false;
-            if (sig.ReturnType.Display == "void")
-            {
-                ctx.Ops.Add(new IrCall(null, null, new IrInlineCallTarget(inlineTemplate), [.. iArgs]));
-                return true;
-            }
-            var rt = StackTypeOf(sig.ReturnType);
-            ctx.Ops.Add(new IrCall(ctx.Push(rt, sig.ReturnType.Display == "float32", exactType: sig.ReturnType), rt, new IrInlineCallTarget(inlineTemplate), [.. iArgs]));
-            return true;
+            return LowerInline(ref ctx, insn, fullSig, inlineTemplate, iArgs, sig.ReturnType, isConstructor: false);
         }
 
         if (BindingScanner.TryReadImportAttribute(targetAsm, targetHandle, ctx.Formatter, out var importMod, out var importName))
@@ -1501,12 +1576,12 @@ public static class IrBuilder
             if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
             {
                 var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-                var jsName = TypePlan.MangledModuleGenericMethodName(methodName, targetInst.MethodArgs);
+                var jsName = TypePlan.ModuleMethodName(targetAsm, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
                 target = new IrModuleCallTarget(targetAsm, targetHandle, jsName, isCross ? targetModule.OutputPath : null, isCross, MarshallingTable.For(sig.ReturnType), [.. sig.ParameterTypes.Select(MarshallingTable.For)]);
             }
             else if (!TypePlan.IsFrameworkAssembly(targetAsm.Name))
             {
-                target = new IrInternalStaticCallTarget(targetAsm, targetHandle, TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs), TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs), ctx.OwnerModule is not null);
+                target = new IrInternalStaticCallTarget(targetAsm, targetHandle, TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs), TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs), ctx.Scope.NeedsTypeImports);
             }
             else
             {
@@ -1571,7 +1646,7 @@ public static class IrBuilder
             target = new IrInstanceCallTarget(
                 targetAsm, targetHandle, declTypeJs, mangled,
                 effectiveVirtual, declIsVt || recvState.IsStruct, recvIsByRefCell,
-                constrainedNeedsBox, constrainedTag, methodName == ".ctor", ctx.OwnerModule is not null);
+                constrainedNeedsBox, constrainedTag, methodName == ".ctor", ctx.Scope.NeedsTypeImports);
         }
 
         if (sig.ReturnType.Display == "void")
@@ -1594,12 +1669,12 @@ public static class IrBuilder
         for (var i = args.Length - 1; i >= 0; i--)
             if (!ctx.TryPop(insn, out args[i], out _)) return false;
 
-        IrCallTarget target = binding.Kind switch
+        if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
         {
-            BindingKind.Inline => new IrInlineCallTarget(binding.InlineTemplate!),
-            BindingKind.Alias => new IrInlineCallTarget($"{binding.InlineTemplate!}({string.Join(", ", Enumerable.Range(1, argCount).Select(static n => "__arg" + n.ToString(CultureInfo.InvariantCulture)))})"),
-            _ => new IrBoundCallTarget(binding),
-        };
+            var source = binding.InlineTemplate ?? string.Empty;
+            return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
+        }
+        var target = new IrBoundCallTarget(binding);
 
         if (!isConstructor && returnType.Display == "void")
         {
@@ -1608,6 +1683,24 @@ public static class IrBuilder
         }
         var rt = isConstructor ? StackType.Object : StackTypeOf(returnType);
         ctx.Ops.Add(new IrCall(ctx.Push(rt, !isConstructor && returnType.Display == "float32", exactType: returnType), rt, target, [.. args]));
+        return true;
+    }
+
+    private static bool LowerInline(ref LowerContext ctx, IlInstruction insn, string signature, string source,
+        int[] args, TypeInfo returnType, bool isConstructor, bool alias = false)
+    {
+        if (!ctx.Scope.TryGetTemplate(source, args.Length, alias, out var template, out var error))
+            return ctx.Error(DiagnosticIds.InvalidInlineTemplate,
+                $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {signature} 时发现无效的 JS 内联表达式（{error}）。");
+
+        var target = new IrInlineCallTarget(template);
+        if (!isConstructor && returnType.Display == "void")
+            ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
+        else
+        {
+            var rt = isConstructor ? StackType.Object : StackTypeOf(returnType);
+            ctx.Ops.Add(new IrCall(ctx.Push(rt, returnType.Display == "float32", exactType: returnType), rt, target, [.. args]));
+        }
         return true;
     }
 
@@ -1690,6 +1783,11 @@ public static class IrBuilder
         var slots = new int[totalArgs];
         for (var i = totalArgs - 1; i >= 0; i--)
             if (!ctx.TryPop(insn, out slots[i], out _)) return true;
+
+        // Normalize the value before resolving the original Promise. Chaining .then()
+        // at an export would change task identity and discard the awaiter's status.
+        if (methodName is "SetResult" or "FromResult" && sig.ParameterTypes is [{ Display: "bool" or "System.Boolean" }])
+            ctx.Ops.Add(new IrUnary(slots[^1], StackType.Int32, IrUnaryOp.ToBoolean, slots[^1]));
 
         if (sig.ReturnType.Display == "void")
         {
@@ -1828,7 +1926,7 @@ public static class IrBuilder
             var thisRefSlot = ctx.Stack.Count - 1;
             var tmpSlot = ctx.Push(StackType.Object);
             ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, ctorHelper, [.. argSlots]));
-            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown")));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ok = true;
@@ -1925,7 +2023,7 @@ public static class IrBuilder
             var thisRefSlot = ctx.Stack.Count - 1;
             var tmpSlot = ctx.Push(StackType.Object);
             ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, helper, [.. argSlots]));
-            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown")));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ok = true;
@@ -1988,6 +2086,8 @@ public static class IrBuilder
         if (sig.ParameterTypes.Length == 1)
         {
             if (!ctx.TryPop(insn, out var argSlot, out _)) return true;
+            if (sig.ParameterTypes[0].Display is "bool" or "System.Boolean")
+                ctx.Ops.Add(new IrUnary(argSlot, StackType.Int32, IrUnaryOp.ToBoolean, argSlot));
             ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, "__sjs_valueTaskWrap", [argSlot]));
             ok = true;
             return true;
@@ -2054,7 +2154,7 @@ public static class IrBuilder
             var thisRefSlot = ctx.Stack.Count - 1;
             var tmpSlot = ctx.Push(StackType.Object);
             ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, ctorHelper, [.. argSlots]));
-            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown", "null")));
+            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown")));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             ok = true;
@@ -2275,34 +2375,5 @@ public static class IrBuilder
         var names = new string[max];
         foreach (var (seq, name) in list) names[seq - 1] = name;
         return names;
-    }
-
-    private static string JsStringLiteral(string value)
-    {
-        var sb = new System.Text.StringBuilder(value.Length + 2).Append('"');
-        foreach (var c in value)
-        {
-            switch (c)
-            {
-                case '\\': sb.Append("\\\\"); break;
-                case '"': sb.Append("\\\""); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\t': sb.Append("\\t"); break;
-                default:
-                    if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
-                    else sb.Append(c);
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
-
-    private static string FormatFloat(double value)
-    {
-        if (double.IsNaN(value)) return "NaN";
-        if (double.IsPositiveInfinity(value)) return "Infinity";
-        if (double.IsNegativeInfinity(value)) return "-Infinity";
-        return value.ToString("R", CultureInfo.InvariantCulture);
     }
 }

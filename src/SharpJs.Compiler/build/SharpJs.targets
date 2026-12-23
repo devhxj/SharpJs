@@ -18,7 +18,8 @@
       <_SharpJsOutDir Condition="'$(SharpJsEmitOutDir)' != ''">$([System.String]::Copy('$(SharpJsEmitOutDir)').TrimEnd('\', '/'))</_SharpJsOutDir>
       <_SharpJsOutDir Condition="'$(_SharpJsOutDir)' == ''">$([System.IO.Path]::Combine('$(TargetDir)', 'sharpjs'))</_SharpJsOutDir>
       <_SharpJsAssetsArg Condition="'$(SharpJsAssetsFile)' != '' and Exists('$(SharpJsAssetsFile)')">--assets &quot;$(SharpJsAssetsFile)&quot;</_SharpJsAssetsArg>
+      <_SharpJsMapArg Condition="'$(SharpJsSourceMap)' == 'true'">--source-map</_SharpJsMapArg>
     </PropertyGroup>
-    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) --incremental" />
+    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) $(_SharpJsMapArg) --incremental" />
   </Target>
 </Project>

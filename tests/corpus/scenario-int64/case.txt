@@ -1,0 +1,159 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-int64.dll
+module: Int64Scenarios
+# @scenario int64.add.max-plus-one | unchecked int64 addition wraps from max to min
+call Add(9223372036854775807L, 1L)
+# @scenario int64.add.min-minus-one | unchecked int64 addition wraps from min to max
+call Add(-9223372036854775808L, -1L)
+# @scenario int64.add.opposites | opposite int64 values sum to zero
+call Add(-4611686018427387904L, 4611686018427387904L)
+# @scenario int64.add.small | ordinary int64 addition keeps its value
+call Add(-10000000000L, 25000000000L)
+# @scenario int64.add.zero | adding zero is identity for int64
+call Add(1234567890123456789L, 0L)
+# @scenario int64.sub.min-minus-one | unchecked int64 subtraction wraps from min to max
+call Sub(-9223372036854775808L, 1L)
+# @scenario int64.sub.max-minus-neg | subtracting a negative wraps at max
+call Sub(9223372036854775807L, -1L)
+# @scenario int64.sub.equal | subtracting equal values yields zero
+call Sub(-123456789012345L, -123456789012345L)
+# @scenario int64.sub.negative-result | ordinary int64 subtraction keeps a negative result
+call Sub(1L, 1000000000000L)
+# @scenario int64.mul.max-times-two | int64 multiplication wraps at the boundary
+call Mul(9223372036854775807L, 2L)
+# @scenario int64.mul.min-times-neg-one | min times negative one wraps to min
+call Mul(-9223372036854775808L, -1L)
+# @scenario int64.mul.negatives | negative int64 times negative is positive
+call Mul(-123456789L, -987654321L)
+# @scenario int64.mul.zero | multiplying int64 by zero yields zero
+call Mul(987654321098765432L, 0L)
+# @scenario int64.mul.overflow | large int64 product wraps modulo 2^64
+call Mul(10000000000L, 10000000000L)
+# @scenario int64.div.truncates-positive | signed int64 division truncates toward zero
+call Div(7L, 2L)
+# @scenario int64.div.truncates-negative | signed int64 division truncates negative toward zero
+call Div(-7L, 2L)
+# @scenario int64.div.negative-divisor | negative int64 divisor preserves sign
+call Div(7L, -2L)
+# @scenario int64.div.min-by-neg-one | min divided by -1 throws OverflowException
+call Div(-9223372036854775808L, -1L)
+# @scenario int64.div.by-zero | int64 division by zero throws DivideByZeroException
+call Div(1L, 0L)
+# @scenario int64.div.exact | exact int64 division returns the quotient
+call Div(-9223372036854775808L, 2L)
+# @scenario int64.rem.positive | int64 remainder keeps the positive dividend sign
+call Rem(7L, 3L)
+# @scenario int64.rem.negative | int64 remainder keeps the negative dividend sign
+call Rem(-7L, 3L)
+# @scenario int64.rem.negative-divisor | int64 remainder sign follows the dividend
+call Rem(7L, -3L)
+# @scenario int64.rem.min-by-neg-one | min remaindered by -1 throws OverflowException
+call Rem(-9223372036854775808L, -1L)
+# @scenario int64.rem.by-zero | int64 remainder by zero throws DivideByZeroException
+call Rem(5L, 0L)
+# @scenario int64.rem.smaller | smaller dividend leaves the dividend unchanged
+call Rem(2L, 5L)
+# @scenario int64.neg.max | negating max produces min plus one
+call Neg(9223372036854775807L)
+# @scenario int64.neg.min | unchecked negation of min stays min
+call Neg(-9223372036854775808L)
+# @scenario int64.neg.zero | negating zero yields zero
+call Neg(0L)
+# @scenario int64.shl.mask-64 | shift count 64 is masked to zero
+call Shl(1L, 64)
+# @scenario int64.shl.mask-65 | shift count 65 is masked to one
+call Shl(1L, 65)
+# @scenario int64.shl.sign-bit | shifting one by 63 produces min
+call Shl(1L, 63)
+# @scenario int64.shl.discard-high | left shift discards bits beyond bit 63
+call Shl(-9223372036854775808L, 1)
+# @scenario int64.shr.sign-extends | arithmetic right shift replicates the sign bit
+call Shr(-8L, 2)
+# @scenario int64.shr.positive | positive int64 right shift fills with zero bits
+call Shr(8L, 2)
+# @scenario int64.shr.mask-64 | int64 right shift count 64 is masked to zero
+call Shr(-1L, 64)
+# @scenario int64.shr.mask-65 | int64 right shift count 65 is masked to one
+call Shr(-4L, 65)
+# @scenario int64.shr.all-bits-negative | shifting negative one by 63 yields negative one
+call Shr(-1L, 63)
+# @scenario int64.bitand.mask | bitwise and keeps low bits
+call BitAnd(-1L, 4294967295L)
+# @scenario int64.bitand.disjoint | disjoint int64 bit patterns and to zero
+call BitAnd(2863311530L, 1431655765L)
+# @scenario int64.bitor.combine | or combines disjoint int64 bit patterns
+call BitOr(2863311530L, 1431655765L)
+# @scenario int64.bitxor.self | xor with self is zero for int64
+call BitXor(-123456789012345L, -123456789012345L)
+# @scenario int64.bitxor.flip | xor flips the specified bits
+call BitXor(255L, 15L)
+# @scenario int64.bitnot.zero | bitwise not of zero is minus one
+call BitNot(0L)
+# @scenario int64.bitnot.min | bitwise not of min is max
+call BitNot(-9223372036854775808L)
+# @scenario int64.checked-add.overflow | checked int64 addition throws at max
+call CheckedAdd(9223372036854775807L, 1L)
+# @scenario int64.checked-add.min-overflow | checked int64 addition throws at min
+call CheckedAdd(-9223372036854775808L, -1L)
+# @scenario int64.checked-add.in-range | checked int64 addition inside range returns the sum
+call CheckedAdd(100000000000L, 200000000000L)
+# @scenario int64.checked-sub.overflow | checked int64 subtraction throws at min
+call CheckedSub(-9223372036854775808L, 1L)
+# @scenario int64.checked-sub.in-range | checked int64 subtraction inside range returns the difference
+call CheckedSub(100000000000L, 200000000000L)
+# @scenario int64.checked-mul.overflow | checked int64 multiplication throws OverflowException
+call CheckedMul(10000000000L, 10000000000L)
+# @scenario int64.checked-mul.in-range | checked int64 multiplication inside range returns the product
+call CheckedMul(-12L, 34L)
+# @scenario int64.widen.int32 | int32 widens to int64 with sign extension
+call Widen(-2147483648)
+# @scenario int64.from-u4 | uint32 widens to positive int64
+call FromUInt32(4294967295U)
+# @scenario int64.narrow.wrap | narrowing int64 to int32 keeps the low 32 bits
+call Narrow(4294967295L)
+# @scenario int64.narrow.negative | narrowing in-range int64 preserves the value
+call Narrow(-2147483648L)
+# @scenario int64.narrow-checked.overflow | checked narrowing throws above int32 max
+call NarrowChecked(2147483648L)
+# @scenario int64.narrow-checked.in-range | checked narrowing keeps int32 min
+call NarrowChecked(-2147483648L)
+# @scenario int64.to-u8.mask | int64 to uint64 reinterprets the bit pattern
+call ToUInt64(-1L)
+# @scenario int64.from-u8.high | uint64 with the high bit set becomes negative int64
+call FromUInt64(9223372036854775808UL)
+# @scenario int64.from-u8-checked.overflow | checked uint64 to int64 throws above max
+call FromUInt64Checked(9223372036854775808UL)
+# @scenario int64.compare.less | int64 less-than comparison reports its branch
+call Compare(-9223372036854775808L, 9223372036854775807L)
+# @scenario int64.compare.equal | int64 equality reports its branch
+call Compare(1234567890123L, 1234567890123L)
+# @scenario int64.compare.greater | int64 greater-than comparison reports its branch
+call Compare(9223372036854775807L, -1L)
+# @scenario int64.equal.same | equal int64 operands return true
+call Equal(-7L, -7L)
+# @scenario int64.equal.different | different int64 operands return false
+call Equal(-7L, 7L)
+# @scenario int64.not-equal.different | different int64 operands return true for inequality
+call NotEqual(1L, 2L)
+# @scenario int64.min.negative | int64 min picks the smaller operand
+call Min(-9223372036854775808L, 9223372036854775807L)
+# @scenario int64.max.positive | int64 max picks the larger operand
+call Max(-9223372036854775808L, 9223372036854775807L)
+# @scenario int64.abs.negative | absolute value removes the int64 sign
+call Abs(-9223372036854775807L)
+# @scenario int64.abs.min-overflows | absolute value of int64 min throws OverflowException
+call Abs(-9223372036854775808L)
+# @scenario int64.algorithm.fib.small | fibonacci(10) returns 55
+call Fib(10)
+# @scenario int64.algorithm.fib.wrap | fibonacci beyond int64 range wraps modulo 2^64
+call Fib(100)
+# @scenario int64.algorithm.factorial.small | 10 factorial fits int64
+call Factorial(10)
+# @scenario int64.algorithm.factorial.wrap | 21 factorial wraps in int64
+call Factorial(21)
+# @scenario int64.algorithm.bitcount.negative | bit count counts all 64 bits of a negative value
+call BitCount(-1L)
+# @scenario int64.algorithm.bitcount.positive | bit count counts set bits in a positive value
+call BitCount(255L)
+# @scenario int64.algorithm.bitcount.min | bit count of int64 min is one
+call BitCount(-9223372036854775808L)

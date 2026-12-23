@@ -1,0 +1,134 @@
+using System.Collections.Immutable;
+using Acornima.Ast;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Diagnostics;
+
+namespace SharpJs.Compiler.Emit;
+
+/// <summary>A static import or re-export between output files, including compiler-generated modules.</summary>
+public readonly record struct ModuleDependency(string FromModule, string ToModule);
+
+internal static class ModuleGraph
+{
+    public static ImmutableArray<ModuleDependency> Analyze(
+        IReadOnlyList<ModuleDocument> documents, List<Diagnostic> diagnostics)
+    {
+        var paths = documents.ToDictionary(m => m.Path, m => m.Path, ModuleOutputPath.Comparer);
+        var edges = new HashSet<ModuleDependency>();
+        foreach (var document in documents)
+        {
+            foreach (var statement in document.Program.Body)
+            {
+                var source = statement switch
+                {
+                    ImportDeclaration import => import.Source,
+                    ExportNamedDeclaration named => named.Source,
+                    ExportAllDeclaration all => all.Source,
+                    _ => null,
+                };
+                if (source is null || Resolve(document.Path, source.Value) is not { } path) continue;
+                if (paths.TryGetValue(path, out var target))
+                    edges.Add(new ModuleDependency(document.Path, target));
+                else if (path is TypePlan.InternalTypesModulePath or BindingTable.SelfHostedModulePath or BindingTable.RuntimeModulePath &&
+                    !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
+                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                        $"模块 {document.Path} 引用了未生成的编译器保留文件 {path}。"));
+            }
+        }
+        if (edges.Count != 0 && documents.Any(d => d.HasTopLevelAwait || d.InitializerReads?.Count > 0))
+            CheckInitialization(documents, edges, diagnostics);
+        return [.. edges.OrderBy(e => e.FromModule, StringComparer.Ordinal).ThenBy(e => e.ToModule, StringComparer.Ordinal)];
+    }
+
+    // Resolve URL path segments once. Bare imports belong to the host, and paths
+    // above the output root must not be folded back into the emitted graph.
+    private static string? Resolve(string from, string specifier)
+    {
+        if (!specifier.StartsWith("./", StringComparison.Ordinal) &&
+            !specifier.StartsWith("../", StringComparison.Ordinal)) return null;
+        var end = specifier.AsSpan().IndexOfAny('?', '#');
+        if (end >= 0) specifier = specifier[..end];
+        if (specifier.EndsWith('/')) return null;
+        var parts = new List<string>(from.Split('/'));
+        parts.RemoveAt(parts.Count - 1);
+        foreach (var raw in specifier.Split('/'))
+        {
+            var part = Uri.UnescapeDataString(raw);
+            if (part is "." or "") continue;
+            if (part == "..")
+            {
+                if (parts.Count == 0) return null;
+                parts.RemoveAt(parts.Count - 1);
+            }
+            else
+            {
+                if (part.AsSpan().ContainsAny('/', '\\')) return null;
+                parts.Add(part);
+            }
+        }
+        return string.Join('/', parts);
+    }
+
+    private static void CheckInitialization(IReadOnlyList<ModuleDocument> documents, HashSet<ModuleDependency> edges,
+        List<Diagnostic> diagnostics)
+    {
+        var forward = documents.ToDictionary(m => m.Path, _ => new List<string>(), StringComparer.Ordinal);
+        var reverse = documents.ToDictionary(m => m.Path, _ => new List<string>(), StringComparer.Ordinal);
+        foreach (var edge in edges)
+        {
+            forward[edge.FromModule].Add(edge.ToModule);
+            reverse[edge.ToModule].Add(edge.FromModule);
+        }
+
+        // Iterative Kosaraju. A long acyclic chain must not consume the CLR call stack.
+        var finished = new Stack<string>();
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var work = new Stack<(string Path, bool Exit)>();
+        foreach (var root in forward.Keys)
+        {
+            work.Push((root, false));
+            while (work.TryPop(out var item))
+            {
+                if (item.Exit) { finished.Push(item.Path); continue; }
+                if (!visited.Add(item.Path)) continue;
+                work.Push((item.Path, true));
+                foreach (var next in forward[item.Path]) work.Push((next, false));
+            }
+        }
+
+        var component = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var pending = new Stack<string>();
+        while (finished.TryPop(out var root))
+        {
+            if (component.ContainsKey(root)) continue;
+            var group = new List<string>();
+            pending.Push(root);
+            while (pending.TryPop(out var path))
+            {
+                if (!component.TryAdd(path, group)) continue;
+                group.Add(path);
+                foreach (var previous in reverse[path]) pending.Push(previous);
+            }
+        }
+
+        foreach (var document in documents)
+        {
+            var path = document.Path;
+            var group = component[path];
+            if (group.Count == 1 && !edges.Contains(new ModuleDependency(path, path))) continue;
+            if (document.HasTopLevelAwait)
+            {
+                diagnostics.Add(new Diagnostic(DiagnosticIds.TlaInCycle, DiagnosticSeverity.Error,
+                    $"模块 {path} 包含顶层 await，处于循环依赖中，已拒绝发射产物。循环分量包含 {string.Join("、", group.Order(StringComparer.Ordinal))}。"));
+                continue;
+            }
+            if (document.InitializerReads is not { Count: > 0 } reads) continue;
+            foreach (var target in reads.Order(StringComparer.Ordinal))
+            {
+                if (component.TryGetValue(target, out var other) && ReferenceEquals(group, other))
+                    diagnostics.Add(new Diagnostic(DiagnosticIds.SyncCycleCctorTdz, DiagnosticSeverity.Warning,
+                        $"模块 {path} 的静态构造函数在顶层读取了循环依赖模块 {target} 的导出字段，可能触发暂时性死区（TDZ）。"));
+            }
+        }
+    }
+}

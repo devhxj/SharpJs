@@ -11,6 +11,8 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="runner.mjs" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
     <ProjectReference Include="../../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
   </ItemGroup>

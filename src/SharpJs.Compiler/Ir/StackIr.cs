@@ -51,6 +51,7 @@ public enum IrUnaryOp
 {
     Neg,
     Not,
+    ToBoolean,
 }
 
 public enum IrConvKind
@@ -79,7 +80,7 @@ public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodD
 
 public sealed record IrImportCallTarget(string ModuleSpecifier, string ExportName) : IrCallTarget;
 
-public sealed record IrInlineCallTarget(string Template) : IrCallTarget;
+internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,
@@ -96,7 +97,7 @@ public sealed record IrInstanceCallTarget(
 
 public abstract record IrOp;
 
-public sealed record IrLoadConst(int Slot, StackType Type, string JsLiteral) : IrOp;
+public sealed record IrLoadConst(int Slot, StackType Type, object? Value) : IrOp;
 
 public sealed record IrLoadArg(int Slot, StackType Type, int Index, string ArgName, bool NeedsClone) : IrOp;
 
@@ -106,7 +107,13 @@ public sealed record IrLoadLocal(int Slot, StackType Type, int Index, bool Needs
 
 public sealed record IrStoreLocal(int Index, int SourceSlot, StackType Type, bool NeedsClone) : IrOp;
 
-public sealed record IrMakeRef(int Slot, string GetterExpr, string SetterExpr, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
+public abstract record IrReferenceTarget;
+
+public sealed record IrNamedReferenceTarget(string Name) : IrReferenceTarget;
+
+public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget;
+
+public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
 {
     public bool NeedsClone { get; init; }
 }
@@ -153,13 +160,13 @@ public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, strin
 
 public sealed record IrLoadFunction(
     int Slot,
-    string FunctionExpr,
+    bool IsInstance,
     string MethodKey,
     bool IsVirtual,
     int? VirtualReceiverSlot,
     string? FromModulePath,
     bool IsCrossModule,
-    string? MethodJsName,
+    string MethodJsName,
     string? InternalTypeJsName,
     bool NeedsTypesImport) : IrOp;
 
@@ -219,7 +226,11 @@ public sealed record IrBranchCmp(int LeftSlot, int RightSlot, StackType OperandT
 
 public sealed record IrSwitch(int ValueSlot, ImmutableArray<int> TargetBlockIds, int FallthroughBlockId) : IrTerminator;
 
-public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, IrTerminator Terminator);
+public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, IrTerminator Terminator)
+{
+    internal SourcePosition?[]? Origins { get; init; }
+    internal SourcePosition? TerminatorOrigin { get; init; }
+}
 
 /// <summary>A method lowered to typed stack-slot IR + explicit CFG (no SSA/phi, GOAL §5.2).</summary>
 public sealed class IrMethod
@@ -258,12 +269,12 @@ public sealed class IrMethod
 
     private static string FormatOp(IrOp op) => op switch
     {
-        IrLoadConst c => $"s{c.Slot}:{c.Type} = const {c.JsLiteral}",
+        IrLoadConst c => $"s{c.Slot}:{c.Type} = const {c.Value ?? "null"}",
         IrLoadArg a => $"s{a.Slot}:{a.Type} = ldarg {a.Index} ({a.ArgName})",
         IrStoreArg a => $"starg {a.Index} ({a.ArgName}) = s{a.SourceSlot}:{a.Type}",
         IrLoadLocal l => $"s{l.Slot}:{l.Type} = ldloc {l.Index}",
         IrStoreLocal l => $"stloc {l.Index} = s{l.SourceSlot}:{l.Type}",
-        IrMakeRef r => $"s{r.Slot}:ManagedRef = ref ({r.GetterExpr})",
+        IrMakeRef r => $"s{r.Slot}:ManagedRef = ref ({r.Target})",
         IrMakeModuleFieldRef r => $"s{r.Slot}:ManagedRef = ldsflda {r.FromModulePath}:{r.JsName}",
         IrMakeFieldRef f => $"s{f.Slot}:ManagedRef = ldflda s{f.ObjectSlot}.{f.FieldJsName}",
         IrLoadIndirect l => $"s{l.Slot}:{l.Type} = ldind s{l.RefSlot}",

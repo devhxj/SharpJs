@@ -4,7 +4,7 @@
 | --- | --- |
 | 版本 | 0.5（补齐 M1–M4 七项关键语义与边界契约，O1–O8 全部关闭） |
 | 日期 | 2026-12-22 |
-| 状态 | M0–M5 与 `SharpJs.Analyzer` 已落地 |
+| 状态 | M0–M7 与 `SharpJs.Analyzer` 已落地 |
 | 品牌与命名 | `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / CLI `sharpjs` / 诊断码 `SJS*`（O4 已关闭） |
 | 目标基线 | .NET 11（`net11.0`，SDK `11.0.100`，O8 已关闭） · ES2022 ESM · 进程内 `LibNode 26.3.28`（Node.js `26.15.0`） |
 | 外部参考 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（类即模块契约参考、绑定操作词汇、`module/*Module.cs` 与 WebIDL 生成器参考；SharpJs 自身契约统一位于 `namespace SharpJs.Web;`，特性前缀为 `[ESModule]` 等） |
@@ -60,7 +60,7 @@
 - 桌面 .NET 全量兼容；未映射且 IL 不可编译的 API 响亮失败（编译期诊断）。
 - 入口限定是对导出面的限定，不是内部语言子集限定：可达内部代码可自由使用实例、struct、泛型、异常、async。
 
-**非核心扩展方向（不在 M0–M5 主干内，原 O9/O10）**
+**非核心扩展方向（不在 M0–M7 主干内，原 O9/O10）**
 
 - 成员级反射、`Activator.CreateInstance` 工厂表、表达式树 `Compile()`、`dynamic`、原生依赖包 JS 绑定。未来如有明确需求再单独设计，不占用主干里程碑。
 
@@ -92,8 +92,8 @@
 
 | 特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESModuleAttribute("path.js")`（定义于 `SharpJs.Compiler`） | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
-| `SharpJs.Web.ESImportAttribute("module", "name")` | `extern static` 方法 | 声明对既有 JS 模块具名导出的导入（O1 已关闭；`"runtime.mjs"` 自动引用薄原语与依赖） |
+| `SharpJs.Web.ESModuleAttribute("path.js")`（定义于 `SharpJs.Web`） | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
+| `SharpJs.Web.ESImportAttribute("module", "name")` | `extern static` 方法 | 声明对既有 JS 模块具名导出的导入（O1 已关闭；`"runtime.mjs"` 按需引用自举入口及其依赖） |
 | `SharpJs.Web.ESInlineAttribute("template")` | 辅助方法或构造函数 | 声明单表达式 JS 原语模板（1-based 占位符 `__arg1`, `__arg2`, ...，对齐 Jazor 约定），供 `SharpJs.Web` 宿主投影（含 WebIDL 生成绑定）与同文件自举 C# 绑定直接组合 |
 | `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `__types.js` |
 | `SharpJs.Web.ESNameAttribute("name")` | 枚举/字段/属性/参数 | 保留 WebIDL 线级成员名（如空字符串枚举项 `""` 或字典字段原名） |
@@ -128,6 +128,8 @@
 - **导出面禁止方法重载**：`[ESModule]` 公开导出面出现同名方法重载报编译期错误 **`SJS0008`**（ESM 无法导出两个同名函数）；内部/私有方法与单态化泛型实例按签名做确定性 mangling。
 - **JS 保留字与非法标识符转义**：与 ECMAScript 关键字、严格模式保留字、`arguments`、`eval` 或编译器保留前缀（`__set_`、`$pc`、`$type`）冲突的标识符统一加前缀 `$`；非 JS 合法标识符字符（如 `<`、`>`、`` ` ``、`/`）做确定性编码；公开导出面在转义后仍须唯一。
 
+用户模块的成员名还需避开栈槽和局部名（`s` 或 `l` 后接数字）、`__sjs_` 前缀和发射器使用的内建名字。命中时加 `$` 前缀，具体名单由编译器和分析器共享的 [JsIdentifier](src/SharpJs.Compiler/Emit/JsIdentifier.cs) 定义。参数也要避开所在模块成员，字段和方法转义后冲突报 `SJS0008`。自举运行时模块保留其内部导出契约。
+
 ### 4.3 编组表（边界默认值，O3 已关闭）
 
 | C# 类型 | 内部表示 | 边界形态 |
@@ -145,11 +147,11 @@
 | 基元数组 | `TypedArray`（`bool[]` 映射 `Array<boolean>`） | `TypedArray`（`bool[]` → `Array<boolean>`） |
 | 引用数组 | JS `Array` + 协变/边界检查 | `Array` |
 | `struct` | 全量 clone 的对象（M2） | plain object |
-| `decimal` | `BigInt` 96 位尾数/scale 运行时（`SharpJs.Compiler` `RuntimeHelpers`） | 运行时对象（`.d.ts`: `unknown`） |
+| `decimal` | `BigInt` 96 位尾数/scale 运行时（`SharpJs.Runtime.Core`） | 运行时对象（`.d.ts`: `unknown`） |
 | `null` / `void` | `null`（`void` 无值） | `null` / `undefined` |
 | 其余（`DateTime` 等） | 绑定活表决定 | 绑定活表决定 |
 
-内部运算一律保 ECMA-335 语义；**C# `null` 在内部与边界统一映射为 JS `null`（绝不用 `undefined`，只有 `void` 返回值为 `undefined`）**。编组转换只发生在模块边界 wrapper 内；同一份编组数据同时驱动 wrapper 生成与 `.d.ts` 渲染。
+内部运算一律保 ECMA-335 语义；**C# `null` 在内部与边界统一映射为 JS `null`（绝不用 `undefined`，只有 `void` 返回值为 `undefined`）**。同一份编组数据驱动边界转换与 `.d.ts` 渲染。比较结果在 CIL 求值栈上可为 i4。布尔返回值、字段和布尔数组元素写入时须保留 JS `boolean`。异步结果在完成原 Promise 时转换，以保留对象身份和等待器状态。
 
 ### 4.4 `.d.ts` 生成规则
 
@@ -177,20 +179,22 @@ dotnet build（Roslyn，不变）
    ▼
 [5] 降级 pass：跨模块 setter / 值类型 clone / 异常区域 / async 状态机
    ▼
-[6] 发射前分析：TLA×循环检测（§7.4）
+[6] 构建整模块 ESTree，按静态导入和再导出分析 TLA 循环与 TDZ（§7.4）
    ▼
-[7] ES2022 ESM 发射（确定性排序）+ runtime.mjs + .d.ts 渲染
+[7] Acornima 逐模块打印（含 runtime.mjs，确定性排序）+ .d.ts 渲染
 ```
 
 ### 5.2 IR 设计与控制流兜底（类型化栈槽 IR）
 
 - **不构建完整 SSA / phi 块参数**：目标语言是带可变局部变量的 JS，直接映射更简洁。
-- **类型化栈槽**：每个虚拟栈槽带 ECMA-335 校验栈类型（`int32`、`int64`、`native int`、`float64`、`&`、`O` 等），直接发射为 `let s0, s1, ...`。
+- **类型化栈槽**：每个虚拟栈槽带 ECMA-335 校验栈类型（`int32`、`int64`、`native int`、`float64`、`&`、`O` 等），通常发射为 `let s0, s1, ...`。无局部变量的单块方法若只用常量、无需复制的参数和数值运算构成单一返回值，可按压栈和出栈顺序直接构造返回表达式。当前限制为 64 个 IR 操作，遇到重复栈顶、取址、存储或调用等操作保留栈槽。
 - **显式 CFG 与合并点校验**：构建基本块与跳转边；存在分支/循环/异常时，在块入口合并点校验栈深度与槽位类型兼容，发现不可验证 IL 立即报编译期错误。
 - **两层控制流发射**：
-  1. 常见结构（顺序、`if`/`else`、简单循环、`switch`）直接发射可读结构化 JS。
-  2. 任何不可约 CFG、`goto` 或复杂 `leave`/异常重入，统一兜底降级为 **`while (true) { switch ($pc) { ... } }` 分发循环**，保证 100% 语义完备、绝不卡死编译。
+  1. 无异常区域的多块方法先按入边归并单入口区域。顺序、单臂条件、提前返回、菱形、前测和后测循环可组合。短路循环按原顺序执行各项条件，多个 switch 标签可共享同一目标。若剩余区域能完整拓扑排序，则以带标签的块和 `break` 表达前向跳转，保留每个目标的一份实现。发射前必须完成整图验证。
+  2. 超过 128 块、仍有未处理环路的 CFG 或复杂 `leave` 保留 **`while (true) { switch ($pc) { ... } }` 分发循环**。异常区域在收集导入时按 §6.5 检查词法嵌套和跳转目标，导入和发射共享同一份计划。无法恢复时使用两遍分派器。尚未实现任意可约 CFG 的结构恢复。
 - **稳定转储**：IR 支持确定性文本转储用于调试与断言。
+- **ESTree 发射边界（M6）**：栈槽、CFG、异常区域和 async 状态机仍由 IR 负责。模块/导入/导出、类型与类、函数、局部声明、调用、内联模板、委托、运行时辅助调用、算术表达式、字段/对象/数组操作及控制流终结器均构造 Acornima AST，再由统一打印器输出。IR 保留 CLR 常量值，发射阶段直接构造字面量、一元负号和单精度舍入节点。所有内置辅助函数均由 `SharpJs.Runtime.Core` 的 C# 方法按需编译成唯一 `runtime.mjs`，低层 JavaScript 仅作为 `SharpJs.Web` 宿主投影的原语模板，不再保留 `RuntimeHelpers.cs` 手写 helper 定义或独立 helper 资产。仅真正来自外部绑定资产的 JS 可按 ES2022 模块解析并经统一打印器规范化。`.d.ts` 和 JSDoc 是独立声明/注释输出，不属于 JavaScript 语法树。
+- **验证边界**：JavaScript 语法、导入图和导出面必须通过 Acornima AST 检查。正则表达式不得承担 JavaScript 语法或语义匹配。
 
 ### 5.3 可达性截断与虚派发（M1/M2）
 
@@ -210,7 +214,7 @@ dotnet build（Roslyn，不变）
 - `i32` / `u32`：add/sub/mul 用 `| 0` / `Math.imul`，`*.ovf` 显式溢出检查；`div`/`rem` 向零截断且 **`INT_MIN / -1` 抛 `System.OverflowException`**（`ArithmeticException` 子类）；shift 天然 `& 31`。无符号指令（`div.un`/`rem.un`/`shr.un`/`clt.un`/`cgt.un`）按 `>>> 0` 解释操作数，写回 `int32` 栈槽时仍按 `| 0` 截断。
 - `i64` / `u64`：全 `BigInt`；**每次算术、位运算、一元取反后必须显式截断**（`i64` 用 `BigInt.asIntN(64, x)`，`u64` 用 `BigInt.asUintN(64, x)`，避免 JS `BigInt` 无限精度不回绕）；`div`/`rem` 向零截断 + `INT64_MIN / -1n` 特判；**shift 显式 `& 63n`**；无符号指令（`div.un`/`rem.un`/`shr.un`/`clt.un`/`cgt.un`）按 `BigInt.asUintN(64, x)` 解释操作数，写回 `int64` 栈槽时按 `BigInt.asIntN(64, res)` 归一化。
 - `nint` / `nuint`（`IntPtr`/`UIntPtr`）：统一按 **64 位 `BigInt`** 语义编译（与 64 位 CoreCLR 的 `IntPtr.Size == 8` 和溢出边界一致；数组索引在边界检查后转 `Number(idx)`）。
-- `decimal`：已通过 `SharpJs.Compiler` 内置 `BigInt` 96 位尾数/scale(0..28) 运行时（`RuntimeHelpers` / `MarshallingTable`）实现，支持 Banker's rounding 与溢出/除零异常。
+- `decimal`：已通过 `SharpJs.Runtime.Core` 的 C# 自举 `BigInt` 96 位尾数/scale(0..28) 运行时（`RuntimeModule.Decimal.cs` / `MarshallingTable`）实现，支持 Banker's rounding 与溢出/除零异常。
 - `f32`：每个运算点与 `conv.r4` 后 `Math.fround`。
 - `conv.*`：逐条对照 ECMA-335。
 
@@ -231,7 +235,11 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 
 ### 6.5 异常（M3）
 
-IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch 内前置谓词 + 不匹配 rethrow 模拟（栈轨迹差异登记）；`InnerException` → `Error.cause`。
+对连续且严格嵌套的 IL 保护区域，先验证整个方法的控制流，再生成原生 `try`/`catch`/`finally`。同一保护区的多个捕获子句在单个 JS catch 中按元数据顺序匹配类型。未命中和 `rethrow` 均抛出原对象。`leave` 可转为顺序退出或带标签的 `break`，由 JS 执行沿途的 `finally`。每个词法范围最多恢复一条回边。前测循环允许额外一个受条件控制的异步恢复入口，首次恢复跳过初始化和本轮前测，回边重新执行前测。
+
+存在可达 `filter` 时，自举运行时模块维护同步调用链上的处理器。原生路径在第一次异常清理前从内向外检查类型和过滤器，过滤器使用独立栈槽并共享原方法的局部变量，谓词抛错视为拒绝。清理正常结束才传递选择结果，清理再次抛出同一对象也要重新搜索。无过滤器且只执行已知局部操作的保护体可省略注册。运行时模块按需声明私有静态字段，只支持默认初值。
+
+`fault`、含嵌套保护区的过滤器、复杂跳转等仍整方法回退到两遍分派。分派器优先完成本地搜索，防止越过本地捕获触发调用方的过滤器。穿过回退方法、宿主 JS 或不同运行时实例时，不能保证外层过滤器早于所有内层清理。JS 与 CLR 栈轨迹仍有差异。`throw null` 在查找处理器前产生 `NullReferenceException`，`InnerException` 映射为 `Error.cause`。
 
 ### 6.6 async（M4）
 
@@ -254,25 +262,27 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 
 ## 7. 模块代数
 
-1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成 `import { Foo } from "./b.js"`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
+1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成带 `_<hash>` 本地别名的具名导入，发生冲突时追加 `$1`、`$2`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
 2. **字段读写与取址**。跨模块 `ldsfld` 读取实时导入绑定，`stsfld` 调用目标模块导出的 `__set_<Field>`。`ldsflda` 通过 `__sjs_ref` 捕获读取函数和可写字段的 setter，取址产生的模块依赖也参与循环检查。导入在本地使用别名，setter 不进声明文件。
 3. **环境模块导入**：`extern static` + `[ESImport("module", "name")]` 声明对既有 JS 模块导出的导入（O1 已关闭）。
 4. **循环初始化规则（TLA 死锁与同步 TDZ）**：
    - **TLA × 循环（硬规则）**：带 TLA 的模块进入依赖循环会死锁。发射前做初始化图循环检测，命中即报编译期**错误**，绝不产出死锁产物。
+   - 静态图覆盖用户模块、`__types.js`、`__bindings.js` 与 `runtime.mjs`。从最终 ESTree 读取静态导入、具名及星号再导出，按本地产物路径判定强连通分量。仅依赖循环而自身未入环的模块允许有 TLA。动态 `import()`、外部包的内部依赖不在这张图中。
    - **同步循环 × TDZ**：同步 `.cctor` 循环仅保证**函数调用与求值后的 live binding 读写**安全；若模块顶层 `.cctor` 在循环中直接读取对方尚未求值完毕的 `export let`，JS 会抛 `ReferenceError`（暂时性死区）。发射前分析检测到该模式时发编译期警告并登记为已知限制。
 
 ## 8. 绑定治理（M5）
 
 - 绑定活表 schema：`API 全名 | 策略(IL编译 / JS绑定 / 自举 C# 绑定) | 保真注记 | 差分用例集 | 状态(supported/bound/refused)`。
 - 键为 **API 全名**，与外来特性无关（符合 D3）。
-- **声明式与自举（吸收 Jazor 绑定策略）**：`SharpJs.Web` 提供框架无关的 ES2022 宿主投影（14 个 `internal/*.cs`）、全部 332 个 WebIDL 规范绑定（`webidl/generate/**/*.cs`，22 个文件，由 `SharpJs.WebIDL.Generator` 生成 `[ESHost]`/`[ESInline]`/`[ESName]`）以及全部契约特性（统一位于 `namespace SharpJs.Web;`）；`BindingTable.Default` 已清零（0 条手写 JS BCL 串，仅保留底层编译器辅助原语 `__sjs_*` 于 `runtime.mjs`）；`SharpJs.Bindings.Core` 按一类型一文件的 10 个 `module/*Module.cs` 布局，通过 `BindingOp`（`Import`/`Inline`/`Alias`/`Discard`）、`[ESBinding]`、`[ESInline]`（1-based `__argN`）基于 `SharpJs.Web` 承载全部 **88 项**核心 BCL 绑定（`Import` 项由 SharpJs 编译产出至 `__bindings.js`，导出名与 C# 入口名均对齐 Jazor `Format.HashName` 的 `_` + SHA-256 前 8 字节 16 位小写十六进制并附 JSDoc，无需 Roslyn 源生成器；严格保持 `runtime.mjs ← __bindings.js ← __types.js ← 用户模块` 无环依赖）；外部项目可通过 `--binding <dll>` 扩展或覆盖绑定而不改编译器源码。
+- **声明式与自举（吸收 Jazor 绑定策略）**：`SharpJs.Web` 提供框架无关的 ES2022 宿主投影（18 个 `internal/*.cs`）、全部 332 个 WebIDL 规范绑定（`webidl/generate/**/*.cs`，22 个文件，由 `SharpJs.WebIDL.Generator` 生成 `[ESHost]`/`[ESInline]`/`[ESName]`）以及全部契约特性（统一位于 `namespace SharpJs.Web;`）；`BindingTable.Default` 已清零（0 条手写 JS BCL 串，运行时入口由独立的 C# 模块提供）；`SharpJs.Bindings.Core` 按一类型一文件的 10 个 `module/*Module.cs` 布局，通过 `BindingOp`（`Import`/`Inline`/`Alias`/`Discard`）、`[ESBinding]`、`[ESInline]`（1-based `__argN`）基于 `SharpJs.Web` 承载全部 **88 项**核心 BCL 绑定（`Import` 项由 SharpJs 编译产出至 `__bindings.js`，导出名与 C# 入口名均对齐 Jazor `Format.HashName` 的 `_` + SHA-256 前 8 字节 16 位小写十六进制并附 JSDoc，无需 Roslyn 源生成器；严格保持 `runtime.mjs ← __bindings.js ← __types.js ← 用户模块` 无环依赖）；外部项目可通过 `--binding <dll>` 扩展或覆盖绑定而不改编译器源码。
 - **硬规则**：每一行放宽（含 JS 原语行与 `SharpJs.Bindings.Core` 绑定行，显式拒绝的 `Discard` 除外）都必须挂有逐 API 差分用例；没有差分证据的 API 不进活表。
 - 未列入活表且 IL 不可编译（如 `extern`/P/Invoke、外来 `[JSImport]` 可达）统一报含全名的编译期错误。
 
 ## 9. SDK 集成与诊断
 
 - MSBuild task（`build/SharpJs.targets`）挂在 `Build` 之后；输入 = 输出 DLL + 依赖闭包；按特性路径输出 `.js` 与 `.d.ts`；支持基于输入哈希的增量跳过；并自动注册独立 Roslyn IDE 预诊断分析器 `SharpJs.Analyzer`（可用 `<SharpJsAnalyzerEnabled>false</SharpJsAnalyzerEnabled>` 关闭）。
-- **已落地诊断码（M0–M5 + `SharpJs.Analyzer`）**：
+- 可选 `--source-map`、MSBuild 属性 `SharpJsSourceMap` 或编译 API 的 `sourceMap: true` 开启 Source Map v3。按 Portable PDB 序列点关联 IL 与 AST 语句，使用打印时的 UTF-16 偏移。仅为有可见映射的文件生成相邻 `.map`，不嵌入源文本。该选项和外部符号文件参与增量指纹。
+- **已落地诊断码（M0–M7 + `SharpJs.Analyzer`）**：
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
@@ -290,18 +300,33 @@ IL 异常区域 → 结构化 `try`/`catch`/`finally`；`filter` 子句用 catch
 | `SJS0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
 | `SJS0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
 | `SJS0014` | Error | 契约特性（`[ESImport]`/`[ESInline]`/`[ESBinding]`/`[ESName]`）参数为空或纯空白（`SharpJs.Analyzer`，枚举项 `[ESName("")]` 例外） |
+| `SJS0015` | Error | 内联表达式语法错误、占位符越界，或在同步表达式中使用顶层 `await` |
+| `SJS0016` | Warning | 开启源码映射后读取调试符号时遇到格式或 I/O 错误。保留可用 IL 诊断，缺失或身份不匹配的 PDB 不提供源码位置 |
 
-- 编译器诊断码覆盖 `SJS0001`–`SJS0013`；独立 Roslyn 分析器 `SharpJs.Analyzer` 预检 `SJS0001`–`SJS0003`、`SJS0007`–`SJS0009` 与 `SJS0014`。
+- 编译器覆盖 `SJS0001`–`SJS0013` 与 `SJS0015`–`SJS0016`。分析器预检 `SJS0001`–`SJS0003`、`SJS0007`–`SJS0009` 和 `SJS0014`–`SJS0015`。
 
 ## 10. 验证体系
 
-1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。
+1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。布尔观察值在格式化前必须通过 JS 类型检查。格式化错误独立报告，不能冒充被测方法的异常。
 2. **IL reader 对照**：逐 opcode、偏移与异常区域对照 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle。
 3. **模块图同构 / `.d.ts` 一致性 / 响亮失败 / TLA×循环 / 绑定差分 / 定向与 fuzz**：按里程碑落地，遵循 YAGNI——**用到再建目录与测试**，优先并入现有测试入口而非为每项检查新建空目录或独立 `.csproj`。
 4. **两条 CI 硬规则**：
    - TLA×循环必须报编译期诊断，不得产出死锁产物。
    - 每行绑定放宽必须有逐 API 差分证据。
 5. **确定性**：钉住 SDK 版本；同输入两次编译输出逐字节一致。
+6. **M6 完整 AST 与覆盖门槛**：所有编译器生成的 `.js`/`.mjs` 语法结构（模块、类型、函数、局部声明、IR 操作、CFG/异常 dispatcher、bindings/types/runtime 输出）由 Acornima AST 节点构造并统一打印；runtime helper 由 C# 自举实现并编译为 ES module。禁止以字符串拼接生成 JavaScript 语法或用正则表达式解释 JavaScript。仅允许字符串承载用户数据、JavaScript 字符串/数值字面量，以及真正来自外部绑定资产的 JS；外部资产并入输出前须经 Acornima ES2022 解析，解析/重打印不能替代编译器 runtime helper 的 C# 实现。新增不少于 **500 个有明确行为意图的 C# 场景**，通过 CoreCLR 与 SharpJs/Node 双方差分。对 `SharpJs.Compiler` 的可执行测试达到至少 **70% 行覆盖率与 70% 分支覆盖率**，报告由仓库配置的原生 MTP 测试命令生成，CI 对阈值失败即失败。场景数、覆盖率和 AST 化分别验收，不能互相替代。
+
+### 10.6 M6 自举验证
+
+`SharpJs.Runtime.Core` 只引用 `SharpJs.Web`。`[ESModule("runtime.mjs")]` 声明模块身份。编译器从用户代码、类型和绑定实际请求的公开入口出发，通过 IR 调用、函数指针和指令隐式依赖求闭包。仅直接请求的入口对外导出。缺失实现、私有入口或运行时反向依赖用户模块、绑定和内部类型时，编译器报告 `SJS0009` 并放弃全部输出。
+
+`RuntimeModuleTests` 检查真实 IL 方法体、按需导出与独立模块执行，禁止在运行时及相关宿主投影中藏入 JS 函数体。运行时字段必须私有，测试确认没有需要执行的类型初始化器。`NativeExceptionTests` 验证处理器状态在多次调用、异常逃逸和过滤器重入后恢复，且不改写冻结的异常对象。差分运行器使用固定测试模块读取 JSON 步骤，逐条核对两端输出数量、值和异常。实测数据和复现命令见 [ROADMAP.md](ROADMAP.md) 的 M6 小节。
+
+### 10.7 M7 场景与覆盖率门禁
+
+- 全量差分至少执行 **2000 个**带唯一 ID 和行为意图的场景。每个场景将同一输入交给 CoreCLR 与 SharpJs/Node，逐项比较结果或异常。保留模块图、声明、确定性及输出数量检查。
+- 每条场景在 xUnit 中对应一个测试。每个项目按清单顺序运行一次，项目内共享两端的观测结果。独立差分命令复验相同清单，两次运行的场景数不相加。
+- 在 M6 原有统计范围内，用原生 MTP Cobertura 验收 `SharpJs.Compiler`。行覆盖率和分支覆盖率分别至少 **95%**，按未舍入值判断，任一项不足即失败。CI 仅在采集步骤关闭分层编译并串行执行，完整测试继续使用默认执行设置。
 
 ## 11. 开放项状态
 
@@ -344,9 +369,15 @@ public static class Greetings
 产物 `features/greetings.js` 与 `features/greetings.d.ts`：
 
 ```js
-import { _ed4005d0c4e10889 } from "../__bindings.js";
+import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
+
 export function Create(name) {
-  return _ed4005d0c4e10889("Hello, ", name);
+  let s0;
+  let s1;
+  s0 = "Hello, ";
+  s1 = name;
+  s0 = _ab191f65561df436(s0, s1);
+  return s0;
 }
 ```
 

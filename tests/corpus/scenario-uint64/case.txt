@@ -1,0 +1,127 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-uint64.dll
+module: UInt64Scenarios
+# @scenario uint64.add.max-plus-one | uint64 addition wraps to zero at the maximum
+call Add(18446744073709551615UL, 1UL)
+# @scenario uint64.add.large | uint64 addition keeps values above int64 max
+call Add(9223372036854775808UL, 1UL)
+# @scenario uint64.add.opposites | opposite uint64 values sum to zero
+call Add(10000000000000000000UL, 8446744073709551616UL)
+# @scenario uint64.add.zero | adding zero is identity for uint64
+call Add(12345678901234567890UL, 0UL)
+# @scenario uint64.sub.underflow | uint64 subtraction wraps below zero
+call Sub(0UL, 1UL)
+# @scenario uint64.sub.high-bit | uint64 subtraction across the int64 boundary is unsigned
+call Sub(9223372036854775808UL, 1UL)
+# @scenario uint64.sub.equal | subtracting equal values yields zero
+call Sub(12345678901234567890UL, 12345678901234567890UL)
+# @scenario uint64.mul.wrap | uint64 multiplication wraps modulo 2^64
+call Mul(4294967296UL, 4294967296UL)
+# @scenario uint64.mul.max-times-two | max times two wraps to the max minus one
+call Mul(18446744073709551615UL, 2UL)
+# @scenario uint64.mul.zero | multiplying uint64 by zero yields zero
+call Mul(18446744073709551615UL, 0UL)
+# @scenario uint64.div.large | uint64 division handles values above int64 max
+call Div(18446744073709551615UL, 2UL)
+# @scenario uint64.div.by-zero | uint64 division by zero throws DivideByZeroException
+call Div(1UL, 0UL)
+# @scenario uint64.div.exact | exact uint64 division returns the quotient
+call Div(18446744073709551615UL, 18446744073709551615UL)
+# @scenario uint64.rem.large | uint64 remainder handles values above int64 max
+call Rem(18446744073709551615UL, 10UL)
+# @scenario uint64.rem.by-zero | uint64 remainder by zero throws DivideByZeroException
+call Rem(1UL, 0UL)
+# @scenario uint64.rem.smaller | smaller dividend leaves the dividend unchanged
+call Rem(5UL, 7UL)
+# @scenario uint64.shl.wrap | uint64 left shift discards bits above bit 63
+call Shl(9223372036854775808UL, 1)
+# @scenario uint64.shl.sign-bit | shifting one by 63 sets the high bit
+call Shl(1UL, 63)
+# @scenario uint64.shl.mask-64 | uint64 shift count 64 is masked to zero
+call Shl(1UL, 64)
+# @scenario uint64.shr.logical | uint64 right shift fills with zero bits
+call Shr(18446744073709551615UL, 1)
+# @scenario uint64.shr.high-bit | uint64 right shift moves the high bit down
+call Shr(9223372036854775808UL, 63)
+# @scenario uint64.shr.mask-64 | uint64 right shift count 64 is masked to zero
+call Shr(18446744073709551615UL, 64)
+# @scenario uint64.bitand.mask | uint64 bitwise and keeps the low 32 bits
+call BitAnd(18446744073709551615UL, 4294967295UL)
+# @scenario uint64.bitand.disjoint | disjoint uint64 bit patterns and to zero
+call BitAnd(18446744069414584320UL, 4294967295UL)
+# @scenario uint64.bitor.combine | uint64 or combines disjoint bit patterns
+call BitOr(18446744069414584320UL, 4294967295UL)
+# @scenario uint64.bitxor.self | uint64 xor with self is zero
+call BitXor(18446744073709551615UL, 18446744073709551615UL)
+# @scenario uint64.bitxor.flip | uint64 xor flips the specified bits
+call BitXor(18446744073709551615UL, 15UL)
+# @scenario uint64.bitnot.zero | uint64 bitwise not of zero is max
+call BitNot(0UL)
+# @scenario uint64.bitnot.max | uint64 bitwise not of max is zero
+call BitNot(18446744073709551615UL)
+# @scenario uint64.checked-add.overflow | checked uint64 addition throws at max
+call CheckedAdd(18446744073709551615UL, 1UL)
+# @scenario uint64.checked-add.in-range | checked uint64 addition inside range returns the sum
+call CheckedAdd(1UL, 2UL)
+# @scenario uint64.checked-sub.underflow | checked uint64 subtraction throws below zero
+call CheckedSub(0UL, 1UL)
+# @scenario uint64.checked-sub.in-range | checked uint64 subtraction inside range returns the difference
+call CheckedSub(9UL, 4UL)
+# @scenario uint64.checked-mul.overflow | checked uint64 multiplication throws on overflow
+call CheckedMul(4294967296UL, 4294967296UL)
+# @scenario uint64.checked-mul.in-range | checked uint64 multiplication inside range returns the product
+call CheckedMul(123456789UL, 1000UL)
+# @scenario uint64.widen.u4 | uint32 widens to uint64
+call WidenUInt32(4294967295U)
+# @scenario uint64.widen.i4 | int32 sign-extends then reinterprets as uint64
+call WidenInt32(-1)
+# @scenario uint64.narrow.wrap | narrowing uint64 to uint32 keeps the low 32 bits
+call NarrowUInt32(18446744073709551615UL)
+# @scenario uint64.narrow-checked.overflow | checked narrowing throws above uint32 max
+call NarrowUInt32Checked(4294967296UL)
+# @scenario uint64.narrow-checked.max | checked narrowing keeps uint32 max
+call NarrowUInt32Checked(4294967295UL)
+# @scenario uint64.to-int64.mask | uint64 to int64 reinterprets the high bit as sign
+call ToInt64(18446744073709551615UL)
+# @scenario uint64.to-int64-checked.overflow | checked uint64 to int64 throws above int64 max
+call ToInt64Checked(9223372036854775808UL)
+# @scenario uint64.to-int64-checked.max | checked uint64 to int64 keeps int64 max
+call ToInt64Checked(9223372036854775807UL)
+# @scenario uint64.compare.less | uint64 less-than comparison is unsigned
+call Compare(1UL, 18446744073709551615UL)
+# @scenario uint64.compare.equal | uint64 equality reports its branch
+call Compare(18446744073709551615UL, 18446744073709551615UL)
+# @scenario uint64.compare.greater | uint64 greater-than comparison reports its branch
+call Compare(18446744073709551615UL, 1UL)
+# @scenario uint64.equal.same | equal uint64 operands return true
+call Equal(7UL, 7UL)
+# @scenario uint64.equal.different | different uint64 operands return false
+call Equal(7UL, 8UL)
+# @scenario uint64.not-equal.different | different uint64 operands return true for inequality
+call NotEqual(1UL, 2UL)
+# @scenario uint64.algorithm.rotate-left | rotate left moves high bits into the low end
+call RotateLeft(9223372036854775808UL, 1)
+# @scenario uint64.algorithm.rotate-left-zero | rotate left by zero is identity
+call RotateLeft(123456789UL, 0)
+# @scenario uint64.algorithm.rotate-left-wrap | rotate left count is masked to 64
+call RotateLeft(1UL, 65)
+# @scenario uint64.algorithm.rotate-right | rotate right moves low bits into the high end
+call RotateRight(1UL, 1)
+# @scenario uint64.algorithm.rotate-right-zero | rotate right by zero is identity
+call RotateRight(18446744073709551615UL, 0)
+# @scenario uint64.algorithm.rotate-right-wrap | rotate right count is masked to 64
+call RotateRight(1UL, 64)
+# @scenario uint64.algorithm.gcd.large | gcd works with values above int64 max
+call Gcd(18446744073709551615UL, 10UL)
+# @scenario uint64.algorithm.gcd.zero | gcd with zero returns the other operand
+call Gcd(0UL, 42UL)
+# @scenario uint64.algorithm.popcount.max | pop count of max is 64
+call PopCount(18446744073709551615UL)
+# @scenario uint64.algorithm.popcount.zero | pop count of zero is zero
+call PopCount(0UL)
+# @scenario uint64.algorithm.popcount.mixed | pop count counts alternating bits
+call PopCount(12297829382473034410UL)
+# @scenario uint64.algorithm.powmod.large | modular exponentiation works with uint64 operands
+call PowMod(12345678901234567890UL, 13UL, 1000000007UL)
+# @scenario uint64.algorithm.powmod.zero-exponent | zero exponent yields one modulo the modulus
+call PowMod(42UL, 0UL, 97UL)

@@ -1,0 +1,1134 @@
+assembly: scenario-slices.dll
+module: SliceCases
+# @scenario slices.text.size0.neg1.neg1 | AsSpan rejects an invalid slice for size0, start -1, length -1.
+call Text("", -1, -1)
+# @scenario slices.text.size0.neg1.0 | AsSpan rejects an invalid slice for size0, start -1, length 0.
+call Text("", -1, 0)
+# @scenario slices.text.size0.neg1.1 | AsSpan rejects an invalid slice for size0, start -1, length 1.
+call Text("", -1, 1)
+# @scenario slices.text.size0.neg1.2 | AsSpan rejects an invalid slice for size0, start -1, length 2.
+call Text("", -1, 2)
+# @scenario slices.text.size0.neg1.2147483647 | AsSpan rejects an invalid slice for size0, start -1, length 2147483647.
+call Text("", -1, 2147483647)
+# @scenario slices.text.size0.0.neg1 | AsSpan rejects an invalid slice for size0, start 0, length -1.
+call Text("", 0, -1)
+# @scenario slices.text.size0.0.0 | AsSpan copies the exact UTF-16 slice for size0, start 0, length 0.
+call Text("", 0, 0)
+# @scenario slices.text.size0.0.1 | AsSpan rejects an invalid slice for size0, start 0, length 1.
+call Text("", 0, 1)
+# @scenario slices.text.size0.0.2147483647 | AsSpan rejects an invalid slice for size0, start 0, length 2147483647.
+call Text("", 0, 2147483647)
+# @scenario slices.text.size0.1.neg1 | AsSpan rejects an invalid slice for size0, start 1, length -1.
+call Text("", 1, -1)
+# @scenario slices.text.size0.1.0 | AsSpan rejects an invalid slice for size0, start 1, length 0.
+call Text("", 1, 0)
+# @scenario slices.text.size0.1.1 | AsSpan rejects an invalid slice for size0, start 1, length 1.
+call Text("", 1, 1)
+# @scenario slices.text.size0.1.2147483647 | AsSpan rejects an invalid slice for size0, start 1, length 2147483647.
+call Text("", 1, 2147483647)
+# @scenario slices.text.size1.neg1.neg1 | AsSpan rejects an invalid slice for size1, start -1, length -1.
+call Text("a", -1, -1)
+# @scenario slices.text.size1.neg1.0 | AsSpan rejects an invalid slice for size1, start -1, length 0.
+call Text("a", -1, 0)
+# @scenario slices.text.size1.neg1.1 | AsSpan rejects an invalid slice for size1, start -1, length 1.
+call Text("a", -1, 1)
+# @scenario slices.text.size1.neg1.2 | AsSpan rejects an invalid slice for size1, start -1, length 2.
+call Text("a", -1, 2)
+# @scenario slices.text.size1.neg1.3 | AsSpan rejects an invalid slice for size1, start -1, length 3.
+call Text("a", -1, 3)
+# @scenario slices.text.size1.neg1.2147483647 | AsSpan rejects an invalid slice for size1, start -1, length 2147483647.
+call Text("a", -1, 2147483647)
+# @scenario slices.text.size1.0.neg1 | AsSpan rejects an invalid slice for size1, start 0, length -1.
+call Text("a", 0, -1)
+# @scenario slices.text.size1.0.0 | AsSpan copies the exact UTF-16 slice for size1, start 0, length 0.
+call Text("a", 0, 0)
+# @scenario slices.text.size1.0.1 | AsSpan copies the exact UTF-16 slice for size1, start 0, length 1.
+call Text("a", 0, 1)
+# @scenario slices.text.size1.0.2 | AsSpan rejects an invalid slice for size1, start 0, length 2.
+call Text("a", 0, 2)
+# @scenario slices.text.size1.0.2147483647 | AsSpan rejects an invalid slice for size1, start 0, length 2147483647.
+call Text("a", 0, 2147483647)
+# @scenario slices.text.size1.1.neg1 | AsSpan rejects an invalid slice for size1, start 1, length -1.
+call Text("a", 1, -1)
+# @scenario slices.text.size1.1.0 | AsSpan copies the exact UTF-16 slice for size1, start 1, length 0.
+call Text("a", 1, 0)
+# @scenario slices.text.size1.1.1 | AsSpan rejects an invalid slice for size1, start 1, length 1.
+call Text("a", 1, 1)
+# @scenario slices.text.size1.1.2147483647 | AsSpan rejects an invalid slice for size1, start 1, length 2147483647.
+call Text("a", 1, 2147483647)
+# @scenario slices.text.size1.2.neg1 | AsSpan rejects an invalid slice for size1, start 2, length -1.
+call Text("a", 2, -1)
+# @scenario slices.text.size1.2.0 | AsSpan rejects an invalid slice for size1, start 2, length 0.
+call Text("a", 2, 0)
+# @scenario slices.text.size1.2.1 | AsSpan rejects an invalid slice for size1, start 2, length 1.
+call Text("a", 2, 1)
+# @scenario slices.text.size1.2.2147483647 | AsSpan rejects an invalid slice for size1, start 2, length 2147483647.
+call Text("a", 2, 2147483647)
+# @scenario slices.text.size2.neg1.neg1 | AsSpan rejects an invalid slice for size2, start -1, length -1.
+call Text("中文", -1, -1)
+# @scenario slices.text.size2.neg1.0 | AsSpan rejects an invalid slice for size2, start -1, length 0.
+call Text("中文", -1, 0)
+# @scenario slices.text.size2.neg1.1 | AsSpan rejects an invalid slice for size2, start -1, length 1.
+call Text("中文", -1, 1)
+# @scenario slices.text.size2.neg1.3 | AsSpan rejects an invalid slice for size2, start -1, length 3.
+call Text("中文", -1, 3)
+# @scenario slices.text.size2.neg1.4 | AsSpan rejects an invalid slice for size2, start -1, length 4.
+call Text("中文", -1, 4)
+# @scenario slices.text.size2.neg1.2147483647 | AsSpan rejects an invalid slice for size2, start -1, length 2147483647.
+call Text("中文", -1, 2147483647)
+# @scenario slices.text.size2.0.neg1 | AsSpan rejects an invalid slice for size2, start 0, length -1.
+call Text("中文", 0, -1)
+# @scenario slices.text.size2.0.0 | AsSpan copies the exact UTF-16 slice for size2, start 0, length 0.
+call Text("中文", 0, 0)
+# @scenario slices.text.size2.0.1 | AsSpan copies the exact UTF-16 slice for size2, start 0, length 1.
+call Text("中文", 0, 1)
+# @scenario slices.text.size2.0.2 | AsSpan copies the exact UTF-16 slice for size2, start 0, length 2.
+call Text("中文", 0, 2)
+# @scenario slices.text.size2.0.3 | AsSpan rejects an invalid slice for size2, start 0, length 3.
+call Text("中文", 0, 3)
+# @scenario slices.text.size2.0.2147483647 | AsSpan rejects an invalid slice for size2, start 0, length 2147483647.
+call Text("中文", 0, 2147483647)
+# @scenario slices.text.size2.1.neg1 | AsSpan rejects an invalid slice for size2, start 1, length -1.
+call Text("中文", 1, -1)
+# @scenario slices.text.size2.1.0 | AsSpan copies the exact UTF-16 slice for size2, start 1, length 0.
+call Text("中文", 1, 0)
+# @scenario slices.text.size2.1.1 | AsSpan copies the exact UTF-16 slice for size2, start 1, length 1.
+call Text("中文", 1, 1)
+# @scenario slices.text.size2.1.2 | AsSpan rejects an invalid slice for size2, start 1, length 2.
+call Text("中文", 1, 2)
+# @scenario slices.text.size2.1.2147483647 | AsSpan rejects an invalid slice for size2, start 1, length 2147483647.
+call Text("中文", 1, 2147483647)
+# @scenario slices.text.size2.2.neg1 | AsSpan rejects an invalid slice for size2, start 2, length -1.
+call Text("中文", 2, -1)
+# @scenario slices.text.size2.2.0 | AsSpan copies the exact UTF-16 slice for size2, start 2, length 0.
+call Text("中文", 2, 0)
+# @scenario slices.text.size2.2.1 | AsSpan rejects an invalid slice for size2, start 2, length 1.
+call Text("中文", 2, 1)
+# @scenario slices.text.size2.2.2147483647 | AsSpan rejects an invalid slice for size2, start 2, length 2147483647.
+call Text("中文", 2, 2147483647)
+# @scenario slices.text.size2.3.neg1 | AsSpan rejects an invalid slice for size2, start 3, length -1.
+call Text("中文", 3, -1)
+# @scenario slices.text.size2.3.0 | AsSpan rejects an invalid slice for size2, start 3, length 0.
+call Text("中文", 3, 0)
+# @scenario slices.text.size2.3.1 | AsSpan rejects an invalid slice for size2, start 3, length 1.
+call Text("中文", 3, 1)
+# @scenario slices.text.size2.3.2147483647 | AsSpan rejects an invalid slice for size2, start 3, length 2147483647.
+call Text("中文", 3, 2147483647)
+# @scenario slices.text.size3.neg1.neg1 | AsSpan rejects an invalid slice for size3, start -1, length -1.
+call Text("a b", -1, -1)
+# @scenario slices.text.size3.neg1.0 | AsSpan rejects an invalid slice for size3, start -1, length 0.
+call Text("a b", -1, 0)
+# @scenario slices.text.size3.neg1.1 | AsSpan rejects an invalid slice for size3, start -1, length 1.
+call Text("a b", -1, 1)
+# @scenario slices.text.size3.neg1.4 | AsSpan rejects an invalid slice for size3, start -1, length 4.
+call Text("a b", -1, 4)
+# @scenario slices.text.size3.neg1.5 | AsSpan rejects an invalid slice for size3, start -1, length 5.
+call Text("a b", -1, 5)
+# @scenario slices.text.size3.neg1.2147483647 | AsSpan rejects an invalid slice for size3, start -1, length 2147483647.
+call Text("a b", -1, 2147483647)
+# @scenario slices.text.size3.0.neg1 | AsSpan rejects an invalid slice for size3, start 0, length -1.
+call Text("a b", 0, -1)
+# @scenario slices.text.size3.0.0 | AsSpan copies the exact UTF-16 slice for size3, start 0, length 0.
+call Text("a b", 0, 0)
+# @scenario slices.text.size3.0.1 | AsSpan copies the exact UTF-16 slice for size3, start 0, length 1.
+call Text("a b", 0, 1)
+# @scenario slices.text.size3.0.3 | AsSpan copies the exact UTF-16 slice for size3, start 0, length 3.
+call Text("a b", 0, 3)
+# @scenario slices.text.size3.0.4 | AsSpan rejects an invalid slice for size3, start 0, length 4.
+call Text("a b", 0, 4)
+# @scenario slices.text.size3.0.2147483647 | AsSpan rejects an invalid slice for size3, start 0, length 2147483647.
+call Text("a b", 0, 2147483647)
+# @scenario slices.text.size3.1.neg1 | AsSpan rejects an invalid slice for size3, start 1, length -1.
+call Text("a b", 1, -1)
+# @scenario slices.text.size3.1.0 | AsSpan copies the exact UTF-16 slice for size3, start 1, length 0.
+call Text("a b", 1, 0)
+# @scenario slices.text.size3.1.1 | AsSpan copies the exact UTF-16 slice for size3, start 1, length 1.
+call Text("a b", 1, 1)
+# @scenario slices.text.size3.1.2 | AsSpan copies the exact UTF-16 slice for size3, start 1, length 2.
+call Text("a b", 1, 2)
+# @scenario slices.text.size3.1.3 | AsSpan rejects an invalid slice for size3, start 1, length 3.
+call Text("a b", 1, 3)
+# @scenario slices.text.size3.1.2147483647 | AsSpan rejects an invalid slice for size3, start 1, length 2147483647.
+call Text("a b", 1, 2147483647)
+# @scenario slices.text.size3.2.neg1 | AsSpan rejects an invalid slice for size3, start 2, length -1.
+call Text("a b", 2, -1)
+# @scenario slices.text.size3.2.0 | AsSpan copies the exact UTF-16 slice for size3, start 2, length 0.
+call Text("a b", 2, 0)
+# @scenario slices.text.size3.2.1 | AsSpan copies the exact UTF-16 slice for size3, start 2, length 1.
+call Text("a b", 2, 1)
+# @scenario slices.text.size3.2.2 | AsSpan rejects an invalid slice for size3, start 2, length 2.
+call Text("a b", 2, 2)
+# @scenario slices.text.size3.2.2147483647 | AsSpan rejects an invalid slice for size3, start 2, length 2147483647.
+call Text("a b", 2, 2147483647)
+# @scenario slices.text.size3.3.neg1 | AsSpan rejects an invalid slice for size3, start 3, length -1.
+call Text("a b", 3, -1)
+# @scenario slices.text.size3.3.0 | AsSpan copies the exact UTF-16 slice for size3, start 3, length 0.
+call Text("a b", 3, 0)
+# @scenario slices.text.size3.3.1 | AsSpan rejects an invalid slice for size3, start 3, length 1.
+call Text("a b", 3, 1)
+# @scenario slices.text.size3.3.2147483647 | AsSpan rejects an invalid slice for size3, start 3, length 2147483647.
+call Text("a b", 3, 2147483647)
+# @scenario slices.text.size3.4.neg1 | AsSpan rejects an invalid slice for size3, start 4, length -1.
+call Text("a b", 4, -1)
+# @scenario slices.text.size3.4.0 | AsSpan rejects an invalid slice for size3, start 4, length 0.
+call Text("a b", 4, 0)
+# @scenario slices.text.size3.4.1 | AsSpan rejects an invalid slice for size3, start 4, length 1.
+call Text("a b", 4, 1)
+# @scenario slices.text.size3.4.2147483647 | AsSpan rejects an invalid slice for size3, start 4, length 2147483647.
+call Text("a b", 4, 2147483647)
+# @scenario slices.text.size4.neg1.neg1 | AsSpan rejects an invalid slice for size4, start -1, length -1.
+call Text("A,B!", -1, -1)
+# @scenario slices.text.size4.neg1.0 | AsSpan rejects an invalid slice for size4, start -1, length 0.
+call Text("A,B!", -1, 0)
+# @scenario slices.text.size4.neg1.1 | AsSpan rejects an invalid slice for size4, start -1, length 1.
+call Text("A,B!", -1, 1)
+# @scenario slices.text.size4.neg1.5 | AsSpan rejects an invalid slice for size4, start -1, length 5.
+call Text("A,B!", -1, 5)
+# @scenario slices.text.size4.neg1.6 | AsSpan rejects an invalid slice for size4, start -1, length 6.
+call Text("A,B!", -1, 6)
+# @scenario slices.text.size4.neg1.2147483647 | AsSpan rejects an invalid slice for size4, start -1, length 2147483647.
+call Text("A,B!", -1, 2147483647)
+# @scenario slices.text.size4.0.neg1 | AsSpan rejects an invalid slice for size4, start 0, length -1.
+call Text("A,B!", 0, -1)
+# @scenario slices.text.size4.0.0 | AsSpan copies the exact UTF-16 slice for size4, start 0, length 0.
+call Text("A,B!", 0, 0)
+# @scenario slices.text.size4.0.1 | AsSpan copies the exact UTF-16 slice for size4, start 0, length 1.
+call Text("A,B!", 0, 1)
+# @scenario slices.text.size4.0.4 | AsSpan copies the exact UTF-16 slice for size4, start 0, length 4.
+call Text("A,B!", 0, 4)
+# @scenario slices.text.size4.0.5 | AsSpan rejects an invalid slice for size4, start 0, length 5.
+call Text("A,B!", 0, 5)
+# @scenario slices.text.size4.0.2147483647 | AsSpan rejects an invalid slice for size4, start 0, length 2147483647.
+call Text("A,B!", 0, 2147483647)
+# @scenario slices.text.size4.1.neg1 | AsSpan rejects an invalid slice for size4, start 1, length -1.
+call Text("A,B!", 1, -1)
+# @scenario slices.text.size4.1.0 | AsSpan copies the exact UTF-16 slice for size4, start 1, length 0.
+call Text("A,B!", 1, 0)
+# @scenario slices.text.size4.1.1 | AsSpan copies the exact UTF-16 slice for size4, start 1, length 1.
+call Text("A,B!", 1, 1)
+# @scenario slices.text.size4.1.3 | AsSpan copies the exact UTF-16 slice for size4, start 1, length 3.
+call Text("A,B!", 1, 3)
+# @scenario slices.text.size4.1.4 | AsSpan rejects an invalid slice for size4, start 1, length 4.
+call Text("A,B!", 1, 4)
+# @scenario slices.text.size4.1.2147483647 | AsSpan rejects an invalid slice for size4, start 1, length 2147483647.
+call Text("A,B!", 1, 2147483647)
+# @scenario slices.text.size4.2.neg1 | AsSpan rejects an invalid slice for size4, start 2, length -1.
+call Text("A,B!", 2, -1)
+# @scenario slices.text.size4.2.0 | AsSpan copies the exact UTF-16 slice for size4, start 2, length 0.
+call Text("A,B!", 2, 0)
+# @scenario slices.text.size4.2.1 | AsSpan copies the exact UTF-16 slice for size4, start 2, length 1.
+call Text("A,B!", 2, 1)
+# @scenario slices.text.size4.2.2 | AsSpan copies the exact UTF-16 slice for size4, start 2, length 2.
+call Text("A,B!", 2, 2)
+# @scenario slices.text.size4.2.3 | AsSpan rejects an invalid slice for size4, start 2, length 3.
+call Text("A,B!", 2, 3)
+# @scenario slices.text.size4.2.2147483647 | AsSpan rejects an invalid slice for size4, start 2, length 2147483647.
+call Text("A,B!", 2, 2147483647)
+# @scenario slices.text.size4.3.neg1 | AsSpan rejects an invalid slice for size4, start 3, length -1.
+call Text("A,B!", 3, -1)
+# @scenario slices.text.size4.3.0 | AsSpan copies the exact UTF-16 slice for size4, start 3, length 0.
+call Text("A,B!", 3, 0)
+# @scenario slices.text.size4.3.1 | AsSpan copies the exact UTF-16 slice for size4, start 3, length 1.
+call Text("A,B!", 3, 1)
+# @scenario slices.text.size4.3.2 | AsSpan rejects an invalid slice for size4, start 3, length 2.
+call Text("A,B!", 3, 2)
+# @scenario slices.text.size4.3.2147483647 | AsSpan rejects an invalid slice for size4, start 3, length 2147483647.
+call Text("A,B!", 3, 2147483647)
+# @scenario slices.text.size4.4.neg1 | AsSpan rejects an invalid slice for size4, start 4, length -1.
+call Text("A,B!", 4, -1)
+# @scenario slices.text.size4.4.0 | AsSpan copies the exact UTF-16 slice for size4, start 4, length 0.
+call Text("A,B!", 4, 0)
+# @scenario slices.text.size4.4.1 | AsSpan rejects an invalid slice for size4, start 4, length 1.
+call Text("A,B!", 4, 1)
+# @scenario slices.text.size4.4.2147483647 | AsSpan rejects an invalid slice for size4, start 4, length 2147483647.
+call Text("A,B!", 4, 2147483647)
+# @scenario slices.text.size4.5.neg1 | AsSpan rejects an invalid slice for size4, start 5, length -1.
+call Text("A,B!", 5, -1)
+# @scenario slices.text.size4.5.0 | AsSpan rejects an invalid slice for size4, start 5, length 0.
+call Text("A,B!", 5, 0)
+# @scenario slices.text.size4.5.1 | AsSpan rejects an invalid slice for size4, start 5, length 1.
+call Text("A,B!", 5, 1)
+# @scenario slices.text.size4.5.2147483647 | AsSpan rejects an invalid slice for size4, start 5, length 2147483647.
+call Text("A,B!", 5, 2147483647)
+# @scenario slices.text.size5.neg1.neg1 | AsSpan rejects an invalid slice for size5, start -1, length -1.
+call Text("ab\tcd", -1, -1)
+# @scenario slices.text.size5.neg1.0 | AsSpan rejects an invalid slice for size5, start -1, length 0.
+call Text("ab\tcd", -1, 0)
+# @scenario slices.text.size5.neg1.1 | AsSpan rejects an invalid slice for size5, start -1, length 1.
+call Text("ab\tcd", -1, 1)
+# @scenario slices.text.size5.neg1.6 | AsSpan rejects an invalid slice for size5, start -1, length 6.
+call Text("ab\tcd", -1, 6)
+# @scenario slices.text.size5.neg1.7 | AsSpan rejects an invalid slice for size5, start -1, length 7.
+call Text("ab\tcd", -1, 7)
+# @scenario slices.text.size5.neg1.2147483647 | AsSpan rejects an invalid slice for size5, start -1, length 2147483647.
+call Text("ab\tcd", -1, 2147483647)
+# @scenario slices.text.size5.0.neg1 | AsSpan rejects an invalid slice for size5, start 0, length -1.
+call Text("ab\tcd", 0, -1)
+# @scenario slices.text.size5.0.0 | AsSpan copies the exact UTF-16 slice for size5, start 0, length 0.
+call Text("ab\tcd", 0, 0)
+# @scenario slices.text.size5.0.1 | AsSpan copies the exact UTF-16 slice for size5, start 0, length 1.
+call Text("ab\tcd", 0, 1)
+# @scenario slices.text.size5.0.5 | AsSpan copies the exact UTF-16 slice for size5, start 0, length 5.
+call Text("ab\tcd", 0, 5)
+# @scenario slices.text.size5.0.6 | AsSpan rejects an invalid slice for size5, start 0, length 6.
+call Text("ab\tcd", 0, 6)
+# @scenario slices.text.size5.0.2147483647 | AsSpan rejects an invalid slice for size5, start 0, length 2147483647.
+call Text("ab\tcd", 0, 2147483647)
+# @scenario slices.text.size5.1.neg1 | AsSpan rejects an invalid slice for size5, start 1, length -1.
+call Text("ab\tcd", 1, -1)
+# @scenario slices.text.size5.1.0 | AsSpan copies the exact UTF-16 slice for size5, start 1, length 0.
+call Text("ab\tcd", 1, 0)
+# @scenario slices.text.size5.1.1 | AsSpan copies the exact UTF-16 slice for size5, start 1, length 1.
+call Text("ab\tcd", 1, 1)
+# @scenario slices.text.size5.1.4 | AsSpan copies the exact UTF-16 slice for size5, start 1, length 4.
+call Text("ab\tcd", 1, 4)
+# @scenario slices.text.size5.1.5 | AsSpan rejects an invalid slice for size5, start 1, length 5.
+call Text("ab\tcd", 1, 5)
+# @scenario slices.text.size5.1.2147483647 | AsSpan rejects an invalid slice for size5, start 1, length 2147483647.
+call Text("ab\tcd", 1, 2147483647)
+# @scenario slices.text.size5.2.neg1 | AsSpan rejects an invalid slice for size5, start 2, length -1.
+call Text("ab\tcd", 2, -1)
+# @scenario slices.text.size5.2.0 | AsSpan copies the exact UTF-16 slice for size5, start 2, length 0.
+call Text("ab\tcd", 2, 0)
+# @scenario slices.text.size5.2.1 | AsSpan copies the exact UTF-16 slice for size5, start 2, length 1.
+call Text("ab\tcd", 2, 1)
+# @scenario slices.text.size5.2.3 | AsSpan copies the exact UTF-16 slice for size5, start 2, length 3.
+call Text("ab\tcd", 2, 3)
+# @scenario slices.text.size5.2.4 | AsSpan rejects an invalid slice for size5, start 2, length 4.
+call Text("ab\tcd", 2, 4)
+# @scenario slices.text.size5.2.2147483647 | AsSpan rejects an invalid slice for size5, start 2, length 2147483647.
+call Text("ab\tcd", 2, 2147483647)
+# @scenario slices.text.size5.4.neg1 | AsSpan rejects an invalid slice for size5, start 4, length -1.
+call Text("ab\tcd", 4, -1)
+# @scenario slices.text.size5.4.0 | AsSpan copies the exact UTF-16 slice for size5, start 4, length 0.
+call Text("ab\tcd", 4, 0)
+# @scenario slices.text.size5.4.1 | AsSpan copies the exact UTF-16 slice for size5, start 4, length 1.
+call Text("ab\tcd", 4, 1)
+# @scenario slices.text.size5.4.2 | AsSpan rejects an invalid slice for size5, start 4, length 2.
+call Text("ab\tcd", 4, 2)
+# @scenario slices.text.size5.4.2147483647 | AsSpan rejects an invalid slice for size5, start 4, length 2147483647.
+call Text("ab\tcd", 4, 2147483647)
+# @scenario slices.text.size5.5.neg1 | AsSpan rejects an invalid slice for size5, start 5, length -1.
+call Text("ab\tcd", 5, -1)
+# @scenario slices.text.size5.5.0 | AsSpan copies the exact UTF-16 slice for size5, start 5, length 0.
+call Text("ab\tcd", 5, 0)
+# @scenario slices.text.size5.5.1 | AsSpan rejects an invalid slice for size5, start 5, length 1.
+call Text("ab\tcd", 5, 1)
+# @scenario slices.text.size5.5.2147483647 | AsSpan rejects an invalid slice for size5, start 5, length 2147483647.
+call Text("ab\tcd", 5, 2147483647)
+# @scenario slices.text.size5.6.neg1 | AsSpan rejects an invalid slice for size5, start 6, length -1.
+call Text("ab\tcd", 6, -1)
+# @scenario slices.text.size5.6.0 | AsSpan rejects an invalid slice for size5, start 6, length 0.
+call Text("ab\tcd", 6, 0)
+# @scenario slices.text.size5.6.1 | AsSpan rejects an invalid slice for size5, start 6, length 1.
+call Text("ab\tcd", 6, 1)
+# @scenario slices.text.size5.6.2147483647 | AsSpan rejects an invalid slice for size5, start 6, length 2147483647.
+call Text("ab\tcd", 6, 2147483647)
+# @scenario slices.text.size7.neg1.neg1 | AsSpan rejects an invalid slice for size7, start -1, length -1.
+call Text("abcdefg", -1, -1)
+# @scenario slices.text.size7.neg1.0 | AsSpan rejects an invalid slice for size7, start -1, length 0.
+call Text("abcdefg", -1, 0)
+# @scenario slices.text.size7.neg1.1 | AsSpan rejects an invalid slice for size7, start -1, length 1.
+call Text("abcdefg", -1, 1)
+# @scenario slices.text.size7.neg1.8 | AsSpan rejects an invalid slice for size7, start -1, length 8.
+call Text("abcdefg", -1, 8)
+# @scenario slices.text.size7.neg1.9 | AsSpan rejects an invalid slice for size7, start -1, length 9.
+call Text("abcdefg", -1, 9)
+# @scenario slices.text.size7.neg1.2147483647 | AsSpan rejects an invalid slice for size7, start -1, length 2147483647.
+call Text("abcdefg", -1, 2147483647)
+# @scenario slices.text.size7.0.neg1 | AsSpan rejects an invalid slice for size7, start 0, length -1.
+call Text("abcdefg", 0, -1)
+# @scenario slices.text.size7.0.0 | AsSpan copies the exact UTF-16 slice for size7, start 0, length 0.
+call Text("abcdefg", 0, 0)
+# @scenario slices.text.size7.0.1 | AsSpan copies the exact UTF-16 slice for size7, start 0, length 1.
+call Text("abcdefg", 0, 1)
+# @scenario slices.text.size7.0.7 | AsSpan copies the exact UTF-16 slice for size7, start 0, length 7.
+call Text("abcdefg", 0, 7)
+# @scenario slices.text.size7.0.8 | AsSpan rejects an invalid slice for size7, start 0, length 8.
+call Text("abcdefg", 0, 8)
+# @scenario slices.text.size7.0.2147483647 | AsSpan rejects an invalid slice for size7, start 0, length 2147483647.
+call Text("abcdefg", 0, 2147483647)
+# @scenario slices.text.size7.1.neg1 | AsSpan rejects an invalid slice for size7, start 1, length -1.
+call Text("abcdefg", 1, -1)
+# @scenario slices.text.size7.1.0 | AsSpan copies the exact UTF-16 slice for size7, start 1, length 0.
+call Text("abcdefg", 1, 0)
+# @scenario slices.text.size7.1.1 | AsSpan copies the exact UTF-16 slice for size7, start 1, length 1.
+call Text("abcdefg", 1, 1)
+# @scenario slices.text.size7.1.6 | AsSpan copies the exact UTF-16 slice for size7, start 1, length 6.
+call Text("abcdefg", 1, 6)
+# @scenario slices.text.size7.1.7 | AsSpan rejects an invalid slice for size7, start 1, length 7.
+call Text("abcdefg", 1, 7)
+# @scenario slices.text.size7.1.2147483647 | AsSpan rejects an invalid slice for size7, start 1, length 2147483647.
+call Text("abcdefg", 1, 2147483647)
+# @scenario slices.text.size7.3.neg1 | AsSpan rejects an invalid slice for size7, start 3, length -1.
+call Text("abcdefg", 3, -1)
+# @scenario slices.text.size7.3.0 | AsSpan copies the exact UTF-16 slice for size7, start 3, length 0.
+call Text("abcdefg", 3, 0)
+# @scenario slices.text.size7.3.1 | AsSpan copies the exact UTF-16 slice for size7, start 3, length 1.
+call Text("abcdefg", 3, 1)
+# @scenario slices.text.size7.3.4 | AsSpan copies the exact UTF-16 slice for size7, start 3, length 4.
+call Text("abcdefg", 3, 4)
+# @scenario slices.text.size7.3.5 | AsSpan rejects an invalid slice for size7, start 3, length 5.
+call Text("abcdefg", 3, 5)
+# @scenario slices.text.size7.3.2147483647 | AsSpan rejects an invalid slice for size7, start 3, length 2147483647.
+call Text("abcdefg", 3, 2147483647)
+# @scenario slices.text.size7.6.neg1 | AsSpan rejects an invalid slice for size7, start 6, length -1.
+call Text("abcdefg", 6, -1)
+# @scenario slices.text.size7.6.0 | AsSpan copies the exact UTF-16 slice for size7, start 6, length 0.
+call Text("abcdefg", 6, 0)
+# @scenario slices.text.size7.6.1 | AsSpan copies the exact UTF-16 slice for size7, start 6, length 1.
+call Text("abcdefg", 6, 1)
+# @scenario slices.text.size7.6.2 | AsSpan rejects an invalid slice for size7, start 6, length 2.
+call Text("abcdefg", 6, 2)
+# @scenario slices.text.size7.6.2147483647 | AsSpan rejects an invalid slice for size7, start 6, length 2147483647.
+call Text("abcdefg", 6, 2147483647)
+# @scenario slices.text.size7.7.neg1 | AsSpan rejects an invalid slice for size7, start 7, length -1.
+call Text("abcdefg", 7, -1)
+# @scenario slices.text.size7.7.0 | AsSpan copies the exact UTF-16 slice for size7, start 7, length 0.
+call Text("abcdefg", 7, 0)
+# @scenario slices.text.size7.7.1 | AsSpan rejects an invalid slice for size7, start 7, length 1.
+call Text("abcdefg", 7, 1)
+# @scenario slices.text.size7.7.2147483647 | AsSpan rejects an invalid slice for size7, start 7, length 2147483647.
+call Text("abcdefg", 7, 2147483647)
+# @scenario slices.text.size7.8.neg1 | AsSpan rejects an invalid slice for size7, start 8, length -1.
+call Text("abcdefg", 8, -1)
+# @scenario slices.text.size7.8.0 | AsSpan rejects an invalid slice for size7, start 8, length 0.
+call Text("abcdefg", 8, 0)
+# @scenario slices.text.size7.8.1 | AsSpan rejects an invalid slice for size7, start 8, length 1.
+call Text("abcdefg", 8, 1)
+# @scenario slices.text.size7.8.2147483647 | AsSpan rejects an invalid slice for size7, start 8, length 2147483647.
+call Text("abcdefg", 8, 2147483647)
+# @scenario slices.text.nul.neg1.neg1 | AsSpan rejects an invalid slice for nul, start -1, length -1.
+call Text("x\0y", -1, -1)
+# @scenario slices.text.nul.neg1.0 | AsSpan rejects an invalid slice for nul, start -1, length 0.
+call Text("x\0y", -1, 0)
+# @scenario slices.text.nul.neg1.1 | AsSpan rejects an invalid slice for nul, start -1, length 1.
+call Text("x\0y", -1, 1)
+# @scenario slices.text.nul.neg1.4 | AsSpan rejects an invalid slice for nul, start -1, length 4.
+call Text("x\0y", -1, 4)
+# @scenario slices.text.nul.neg1.5 | AsSpan rejects an invalid slice for nul, start -1, length 5.
+call Text("x\0y", -1, 5)
+# @scenario slices.text.nul.neg1.2147483647 | AsSpan rejects an invalid slice for nul, start -1, length 2147483647.
+call Text("x\0y", -1, 2147483647)
+# @scenario slices.text.nul.0.neg1 | AsSpan rejects an invalid slice for nul, start 0, length -1.
+call Text("x\0y", 0, -1)
+# @scenario slices.text.nul.0.0 | AsSpan copies the exact UTF-16 slice for nul, start 0, length 0.
+call Text("x\0y", 0, 0)
+# @scenario slices.text.nul.0.1 | AsSpan copies the exact UTF-16 slice for nul, start 0, length 1.
+call Text("x\0y", 0, 1)
+# @scenario slices.text.nul.0.3 | AsSpan copies the exact UTF-16 slice for nul, start 0, length 3.
+call Text("x\0y", 0, 3)
+# @scenario slices.text.nul.0.4 | AsSpan rejects an invalid slice for nul, start 0, length 4.
+call Text("x\0y", 0, 4)
+# @scenario slices.text.nul.0.2147483647 | AsSpan rejects an invalid slice for nul, start 0, length 2147483647.
+call Text("x\0y", 0, 2147483647)
+# @scenario slices.text.nul.1.neg1 | AsSpan rejects an invalid slice for nul, start 1, length -1.
+call Text("x\0y", 1, -1)
+# @scenario slices.text.nul.1.0 | AsSpan copies the exact UTF-16 slice for nul, start 1, length 0.
+call Text("x\0y", 1, 0)
+# @scenario slices.text.nul.1.1 | AsSpan copies the exact UTF-16 slice for nul, start 1, length 1.
+call Text("x\0y", 1, 1)
+# @scenario slices.text.nul.1.2 | AsSpan copies the exact UTF-16 slice for nul, start 1, length 2.
+call Text("x\0y", 1, 2)
+# @scenario slices.text.nul.1.3 | AsSpan rejects an invalid slice for nul, start 1, length 3.
+call Text("x\0y", 1, 3)
+# @scenario slices.text.nul.1.2147483647 | AsSpan rejects an invalid slice for nul, start 1, length 2147483647.
+call Text("x\0y", 1, 2147483647)
+# @scenario slices.text.nul.2.neg1 | AsSpan rejects an invalid slice for nul, start 2, length -1.
+call Text("x\0y", 2, -1)
+# @scenario slices.text.nul.2.0 | AsSpan copies the exact UTF-16 slice for nul, start 2, length 0.
+call Text("x\0y", 2, 0)
+# @scenario slices.text.nul.2.1 | AsSpan copies the exact UTF-16 slice for nul, start 2, length 1.
+call Text("x\0y", 2, 1)
+# @scenario slices.text.nul.2.2 | AsSpan rejects an invalid slice for nul, start 2, length 2.
+call Text("x\0y", 2, 2)
+# @scenario slices.text.nul.2.2147483647 | AsSpan rejects an invalid slice for nul, start 2, length 2147483647.
+call Text("x\0y", 2, 2147483647)
+# @scenario slices.text.nul.3.neg1 | AsSpan rejects an invalid slice for nul, start 3, length -1.
+call Text("x\0y", 3, -1)
+# @scenario slices.text.nul.3.0 | AsSpan copies the exact UTF-16 slice for nul, start 3, length 0.
+call Text("x\0y", 3, 0)
+# @scenario slices.text.nul.3.1 | AsSpan rejects an invalid slice for nul, start 3, length 1.
+call Text("x\0y", 3, 1)
+# @scenario slices.text.nul.3.2147483647 | AsSpan rejects an invalid slice for nul, start 3, length 2147483647.
+call Text("x\0y", 3, 2147483647)
+# @scenario slices.text.nul.4.neg1 | AsSpan rejects an invalid slice for nul, start 4, length -1.
+call Text("x\0y", 4, -1)
+# @scenario slices.text.nul.4.0 | AsSpan rejects an invalid slice for nul, start 4, length 0.
+call Text("x\0y", 4, 0)
+# @scenario slices.text.nul.4.1 | AsSpan rejects an invalid slice for nul, start 4, length 1.
+call Text("x\0y", 4, 1)
+# @scenario slices.text.nul.4.2147483647 | AsSpan rejects an invalid slice for nul, start 4, length 2147483647.
+call Text("x\0y", 4, 2147483647)
+# @scenario slices.offset.0.neg1.false | Index -1 with fromEnd=false on length 0 checks construction and offset independently of bounds.
+call Offset(-1, false, 0)
+# @scenario slices.offset.0.neg1.true | Index -1 with fromEnd=true on length 0 checks construction and offset independently of bounds.
+call Offset(-1, true, 0)
+# @scenario slices.arraywindow.0.neg1.neg1 | Sum a read-only window at -1 of length -1 within 0 elements, checking both bounds.
+call ArrayWindow(0, -1, -1)
+# @scenario slices.rangecopy.0.neg1.neg1 | Array range -1..^-1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, -1, -1)
+# @scenario slices.arraywindow.0.neg1.0 | Sum a read-only window at -1 of length 0 within 0 elements, checking both bounds.
+call ArrayWindow(0, -1, 0)
+# @scenario slices.rangecopy.0.neg1.0 | Array range -1..^0 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, -1, 0)
+# @scenario slices.arraywindow.0.neg1.1 | Sum a read-only window at -1 of length 1 within 0 elements, checking both bounds.
+call ArrayWindow(0, -1, 1)
+# @scenario slices.rangecopy.0.neg1.1 | Array range -1..^1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, -1, 1)
+# @scenario slices.arraywindow.0.neg1.2 | Sum a read-only window at -1 of length 2 within 0 elements, checking both bounds.
+call ArrayWindow(0, -1, 2)
+# @scenario slices.rangecopy.0.neg1.2 | Array range -1..^2 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, -1, 2)
+# @scenario slices.offset.0.0.false | Index 0 with fromEnd=false on length 0 checks construction and offset independently of bounds.
+call Offset(0, false, 0)
+# @scenario slices.offset.0.0.true | Index 0 with fromEnd=true on length 0 checks construction and offset independently of bounds.
+call Offset(0, true, 0)
+# @scenario slices.arraywindow.0.0.neg1 | Sum a read-only window at 0 of length -1 within 0 elements, checking both bounds.
+call ArrayWindow(0, 0, -1)
+# @scenario slices.rangecopy.0.0.neg1 | Array range 0..^-1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 0, -1)
+# @scenario slices.arraywindow.0.0.0 | Sum a read-only window at 0 of length 0 within 0 elements, checking both bounds.
+call ArrayWindow(0, 0, 0)
+# @scenario slices.rangecopy.0.0.0 | Array range 0..^0 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 0, 0)
+# @scenario slices.arraywindow.0.0.1 | Sum a read-only window at 0 of length 1 within 0 elements, checking both bounds.
+call ArrayWindow(0, 0, 1)
+# @scenario slices.rangecopy.0.0.1 | Array range 0..^1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 0, 1)
+# @scenario slices.offset.0.1.false | Index 1 with fromEnd=false on length 0 checks construction and offset independently of bounds.
+call Offset(1, false, 0)
+# @scenario slices.offset.0.1.true | Index 1 with fromEnd=true on length 0 checks construction and offset independently of bounds.
+call Offset(1, true, 0)
+# @scenario slices.arraywindow.0.1.neg1 | Sum a read-only window at 1 of length -1 within 0 elements, checking both bounds.
+call ArrayWindow(0, 1, -1)
+# @scenario slices.rangecopy.0.1.neg1 | Array range 1..^-1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 1, -1)
+# @scenario slices.arraywindow.0.1.0 | Sum a read-only window at 1 of length 0 within 0 elements, checking both bounds.
+call ArrayWindow(0, 1, 0)
+# @scenario slices.rangecopy.0.1.0 | Array range 1..^0 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 1, 0)
+# @scenario slices.arraywindow.0.1.1 | Sum a read-only window at 1 of length 1 within 0 elements, checking both bounds.
+call ArrayWindow(0, 1, 1)
+# @scenario slices.rangecopy.0.1.1 | Array range 1..^1 at size 0 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(0, 1, 1)
+# @scenario slices.offset.1.neg1.false | Index -1 with fromEnd=false on length 1 checks construction and offset independently of bounds.
+call Offset(-1, false, 1)
+# @scenario slices.offset.1.neg1.true | Index -1 with fromEnd=true on length 1 checks construction and offset independently of bounds.
+call Offset(-1, true, 1)
+# @scenario slices.arraywindow.1.neg1.neg1 | Sum a read-only window at -1 of length -1 within 1 elements, checking both bounds.
+call ArrayWindow(1, -1, -1)
+# @scenario slices.rangecopy.1.neg1.neg1 | Array range -1..^-1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, -1, -1)
+# @scenario slices.arraywindow.1.neg1.0 | Sum a read-only window at -1 of length 0 within 1 elements, checking both bounds.
+call ArrayWindow(1, -1, 0)
+# @scenario slices.rangecopy.1.neg1.0 | Array range -1..^0 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, -1, 0)
+# @scenario slices.arraywindow.1.neg1.1 | Sum a read-only window at -1 of length 1 within 1 elements, checking both bounds.
+call ArrayWindow(1, -1, 1)
+# @scenario slices.rangecopy.1.neg1.1 | Array range -1..^1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, -1, 1)
+# @scenario slices.arraywindow.1.neg1.2 | Sum a read-only window at -1 of length 2 within 1 elements, checking both bounds.
+call ArrayWindow(1, -1, 2)
+# @scenario slices.rangecopy.1.neg1.2 | Array range -1..^2 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, -1, 2)
+# @scenario slices.arraywindow.1.neg1.3 | Sum a read-only window at -1 of length 3 within 1 elements, checking both bounds.
+call ArrayWindow(1, -1, 3)
+# @scenario slices.rangecopy.1.neg1.3 | Array range -1..^3 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, -1, 3)
+# @scenario slices.offset.1.0.false | Index 0 with fromEnd=false on length 1 checks construction and offset independently of bounds.
+call Offset(0, false, 1)
+# @scenario slices.offset.1.0.true | Index 0 with fromEnd=true on length 1 checks construction and offset independently of bounds.
+call Offset(0, true, 1)
+# @scenario slices.arraywindow.1.0.neg1 | Sum a read-only window at 0 of length -1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 0, -1)
+# @scenario slices.rangecopy.1.0.neg1 | Array range 0..^-1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 0, -1)
+# @scenario slices.arraywindow.1.0.0 | Sum a read-only window at 0 of length 0 within 1 elements, checking both bounds.
+call ArrayWindow(1, 0, 0)
+# @scenario slices.rangecopy.1.0.0 | Array range 0..^0 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 0, 0)
+# @scenario slices.arraywindow.1.0.1 | Sum a read-only window at 0 of length 1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 0, 1)
+# @scenario slices.rangecopy.1.0.1 | Array range 0..^1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 0, 1)
+# @scenario slices.arraywindow.1.0.2 | Sum a read-only window at 0 of length 2 within 1 elements, checking both bounds.
+call ArrayWindow(1, 0, 2)
+# @scenario slices.rangecopy.1.0.2 | Array range 0..^2 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 0, 2)
+# @scenario slices.offset.1.1.false | Index 1 with fromEnd=false on length 1 checks construction and offset independently of bounds.
+call Offset(1, false, 1)
+# @scenario slices.offset.1.1.true | Index 1 with fromEnd=true on length 1 checks construction and offset independently of bounds.
+call Offset(1, true, 1)
+# @scenario slices.arraywindow.1.1.neg1 | Sum a read-only window at 1 of length -1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 1, -1)
+# @scenario slices.rangecopy.1.1.neg1 | Array range 1..^-1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 1, -1)
+# @scenario slices.arraywindow.1.1.0 | Sum a read-only window at 1 of length 0 within 1 elements, checking both bounds.
+call ArrayWindow(1, 1, 0)
+# @scenario slices.rangecopy.1.1.0 | Array range 1..^0 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 1, 0)
+# @scenario slices.arraywindow.1.1.1 | Sum a read-only window at 1 of length 1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 1, 1)
+# @scenario slices.rangecopy.1.1.1 | Array range 1..^1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 1, 1)
+# @scenario slices.offset.1.2.false | Index 2 with fromEnd=false on length 1 checks construction and offset independently of bounds.
+call Offset(2, false, 1)
+# @scenario slices.offset.1.2.true | Index 2 with fromEnd=true on length 1 checks construction and offset independently of bounds.
+call Offset(2, true, 1)
+# @scenario slices.arraywindow.1.2.neg1 | Sum a read-only window at 2 of length -1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 2, -1)
+# @scenario slices.rangecopy.1.2.neg1 | Array range 2..^-1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 2, -1)
+# @scenario slices.arraywindow.1.2.0 | Sum a read-only window at 2 of length 0 within 1 elements, checking both bounds.
+call ArrayWindow(1, 2, 0)
+# @scenario slices.rangecopy.1.2.0 | Array range 2..^0 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 2, 0)
+# @scenario slices.arraywindow.1.2.1 | Sum a read-only window at 2 of length 1 within 1 elements, checking both bounds.
+call ArrayWindow(1, 2, 1)
+# @scenario slices.rangecopy.1.2.1 | Array range 2..^1 at size 1 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(1, 2, 1)
+# @scenario slices.offset.2.neg1.false | Index -1 with fromEnd=false on length 2 checks construction and offset independently of bounds.
+call Offset(-1, false, 2)
+# @scenario slices.offset.2.neg1.true | Index -1 with fromEnd=true on length 2 checks construction and offset independently of bounds.
+call Offset(-1, true, 2)
+# @scenario slices.arraywindow.2.neg1.neg1 | Sum a read-only window at -1 of length -1 within 2 elements, checking both bounds.
+call ArrayWindow(2, -1, -1)
+# @scenario slices.rangecopy.2.neg1.neg1 | Array range -1..^-1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, -1, -1)
+# @scenario slices.arraywindow.2.neg1.0 | Sum a read-only window at -1 of length 0 within 2 elements, checking both bounds.
+call ArrayWindow(2, -1, 0)
+# @scenario slices.rangecopy.2.neg1.0 | Array range -1..^0 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, -1, 0)
+# @scenario slices.arraywindow.2.neg1.1 | Sum a read-only window at -1 of length 1 within 2 elements, checking both bounds.
+call ArrayWindow(2, -1, 1)
+# @scenario slices.rangecopy.2.neg1.1 | Array range -1..^1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, -1, 1)
+# @scenario slices.arraywindow.2.neg1.3 | Sum a read-only window at -1 of length 3 within 2 elements, checking both bounds.
+call ArrayWindow(2, -1, 3)
+# @scenario slices.rangecopy.2.neg1.3 | Array range -1..^3 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, -1, 3)
+# @scenario slices.arraywindow.2.neg1.4 | Sum a read-only window at -1 of length 4 within 2 elements, checking both bounds.
+call ArrayWindow(2, -1, 4)
+# @scenario slices.rangecopy.2.neg1.4 | Array range -1..^4 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, -1, 4)
+# @scenario slices.offset.2.0.false | Index 0 with fromEnd=false on length 2 checks construction and offset independently of bounds.
+call Offset(0, false, 2)
+# @scenario slices.offset.2.0.true | Index 0 with fromEnd=true on length 2 checks construction and offset independently of bounds.
+call Offset(0, true, 2)
+# @scenario slices.arraywindow.2.0.neg1 | Sum a read-only window at 0 of length -1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 0, -1)
+# @scenario slices.rangecopy.2.0.neg1 | Array range 0..^-1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 0, -1)
+# @scenario slices.arraywindow.2.0.0 | Sum a read-only window at 0 of length 0 within 2 elements, checking both bounds.
+call ArrayWindow(2, 0, 0)
+# @scenario slices.rangecopy.2.0.0 | Array range 0..^0 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 0, 0)
+# @scenario slices.arraywindow.2.0.1 | Sum a read-only window at 0 of length 1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 0, 1)
+# @scenario slices.rangecopy.2.0.1 | Array range 0..^1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 0, 1)
+# @scenario slices.arraywindow.2.0.2 | Sum a read-only window at 0 of length 2 within 2 elements, checking both bounds.
+call ArrayWindow(2, 0, 2)
+# @scenario slices.rangecopy.2.0.2 | Array range 0..^2 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 0, 2)
+# @scenario slices.arraywindow.2.0.3 | Sum a read-only window at 0 of length 3 within 2 elements, checking both bounds.
+call ArrayWindow(2, 0, 3)
+# @scenario slices.rangecopy.2.0.3 | Array range 0..^3 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 0, 3)
+# @scenario slices.offset.2.1.false | Index 1 with fromEnd=false on length 2 checks construction and offset independently of bounds.
+call Offset(1, false, 2)
+# @scenario slices.offset.2.1.true | Index 1 with fromEnd=true on length 2 checks construction and offset independently of bounds.
+call Offset(1, true, 2)
+# @scenario slices.arraywindow.2.1.neg1 | Sum a read-only window at 1 of length -1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 1, -1)
+# @scenario slices.rangecopy.2.1.neg1 | Array range 1..^-1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 1, -1)
+# @scenario slices.arraywindow.2.1.0 | Sum a read-only window at 1 of length 0 within 2 elements, checking both bounds.
+call ArrayWindow(2, 1, 0)
+# @scenario slices.rangecopy.2.1.0 | Array range 1..^0 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 1, 0)
+# @scenario slices.arraywindow.2.1.1 | Sum a read-only window at 1 of length 1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 1, 1)
+# @scenario slices.rangecopy.2.1.1 | Array range 1..^1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 1, 1)
+# @scenario slices.arraywindow.2.1.2 | Sum a read-only window at 1 of length 2 within 2 elements, checking both bounds.
+call ArrayWindow(2, 1, 2)
+# @scenario slices.rangecopy.2.1.2 | Array range 1..^2 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 1, 2)
+# @scenario slices.offset.2.2.false | Index 2 with fromEnd=false on length 2 checks construction and offset independently of bounds.
+call Offset(2, false, 2)
+# @scenario slices.offset.2.2.true | Index 2 with fromEnd=true on length 2 checks construction and offset independently of bounds.
+call Offset(2, true, 2)
+# @scenario slices.arraywindow.2.2.neg1 | Sum a read-only window at 2 of length -1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 2, -1)
+# @scenario slices.rangecopy.2.2.neg1 | Array range 2..^-1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 2, -1)
+# @scenario slices.arraywindow.2.2.0 | Sum a read-only window at 2 of length 0 within 2 elements, checking both bounds.
+call ArrayWindow(2, 2, 0)
+# @scenario slices.rangecopy.2.2.0 | Array range 2..^0 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 2, 0)
+# @scenario slices.arraywindow.2.2.1 | Sum a read-only window at 2 of length 1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 2, 1)
+# @scenario slices.rangecopy.2.2.1 | Array range 2..^1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 2, 1)
+# @scenario slices.offset.2.3.false | Index 3 with fromEnd=false on length 2 checks construction and offset independently of bounds.
+call Offset(3, false, 2)
+# @scenario slices.offset.2.3.true | Index 3 with fromEnd=true on length 2 checks construction and offset independently of bounds.
+call Offset(3, true, 2)
+# @scenario slices.arraywindow.2.3.neg1 | Sum a read-only window at 3 of length -1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 3, -1)
+# @scenario slices.rangecopy.2.3.neg1 | Array range 3..^-1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 3, -1)
+# @scenario slices.arraywindow.2.3.0 | Sum a read-only window at 3 of length 0 within 2 elements, checking both bounds.
+call ArrayWindow(2, 3, 0)
+# @scenario slices.rangecopy.2.3.0 | Array range 3..^0 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 3, 0)
+# @scenario slices.arraywindow.2.3.1 | Sum a read-only window at 3 of length 1 within 2 elements, checking both bounds.
+call ArrayWindow(2, 3, 1)
+# @scenario slices.rangecopy.2.3.1 | Array range 3..^1 at size 2 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(2, 3, 1)
+# @scenario slices.offset.5.neg1.false | Index -1 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(-1, false, 5)
+# @scenario slices.offset.5.neg1.true | Index -1 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(-1, true, 5)
+# @scenario slices.arraywindow.5.neg1.neg1 | Sum a read-only window at -1 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, -1, -1)
+# @scenario slices.rangecopy.5.neg1.neg1 | Array range -1..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, -1, -1)
+# @scenario slices.arraywindow.5.neg1.0 | Sum a read-only window at -1 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, -1, 0)
+# @scenario slices.rangecopy.5.neg1.0 | Array range -1..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, -1, 0)
+# @scenario slices.arraywindow.5.neg1.1 | Sum a read-only window at -1 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, -1, 1)
+# @scenario slices.rangecopy.5.neg1.1 | Array range -1..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, -1, 1)
+# @scenario slices.arraywindow.5.neg1.6 | Sum a read-only window at -1 of length 6 within 5 elements, checking both bounds.
+call ArrayWindow(5, -1, 6)
+# @scenario slices.rangecopy.5.neg1.6 | Array range -1..^6 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, -1, 6)
+# @scenario slices.arraywindow.5.neg1.7 | Sum a read-only window at -1 of length 7 within 5 elements, checking both bounds.
+call ArrayWindow(5, -1, 7)
+# @scenario slices.rangecopy.5.neg1.7 | Array range -1..^7 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, -1, 7)
+# @scenario slices.offset.5.0.false | Index 0 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(0, false, 5)
+# @scenario slices.offset.5.0.true | Index 0 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(0, true, 5)
+# @scenario slices.arraywindow.5.0.neg1 | Sum a read-only window at 0 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 0, -1)
+# @scenario slices.rangecopy.5.0.neg1 | Array range 0..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 0, -1)
+# @scenario slices.arraywindow.5.0.0 | Sum a read-only window at 0 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 0, 0)
+# @scenario slices.rangecopy.5.0.0 | Array range 0..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 0, 0)
+# @scenario slices.arraywindow.5.0.1 | Sum a read-only window at 0 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 0, 1)
+# @scenario slices.rangecopy.5.0.1 | Array range 0..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 0, 1)
+# @scenario slices.arraywindow.5.0.5 | Sum a read-only window at 0 of length 5 within 5 elements, checking both bounds.
+call ArrayWindow(5, 0, 5)
+# @scenario slices.rangecopy.5.0.5 | Array range 0..^5 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 0, 5)
+# @scenario slices.arraywindow.5.0.6 | Sum a read-only window at 0 of length 6 within 5 elements, checking both bounds.
+call ArrayWindow(5, 0, 6)
+# @scenario slices.rangecopy.5.0.6 | Array range 0..^6 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 0, 6)
+# @scenario slices.offset.5.1.false | Index 1 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(1, false, 5)
+# @scenario slices.offset.5.1.true | Index 1 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(1, true, 5)
+# @scenario slices.arraywindow.5.1.neg1 | Sum a read-only window at 1 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 1, -1)
+# @scenario slices.rangecopy.5.1.neg1 | Array range 1..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 1, -1)
+# @scenario slices.arraywindow.5.1.0 | Sum a read-only window at 1 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 1, 0)
+# @scenario slices.rangecopy.5.1.0 | Array range 1..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 1, 0)
+# @scenario slices.arraywindow.5.1.1 | Sum a read-only window at 1 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 1, 1)
+# @scenario slices.rangecopy.5.1.1 | Array range 1..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 1, 1)
+# @scenario slices.arraywindow.5.1.4 | Sum a read-only window at 1 of length 4 within 5 elements, checking both bounds.
+call ArrayWindow(5, 1, 4)
+# @scenario slices.rangecopy.5.1.4 | Array range 1..^4 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 1, 4)
+# @scenario slices.arraywindow.5.1.5 | Sum a read-only window at 1 of length 5 within 5 elements, checking both bounds.
+call ArrayWindow(5, 1, 5)
+# @scenario slices.rangecopy.5.1.5 | Array range 1..^5 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 1, 5)
+# @scenario slices.offset.5.2.false | Index 2 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(2, false, 5)
+# @scenario slices.offset.5.2.true | Index 2 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(2, true, 5)
+# @scenario slices.arraywindow.5.2.neg1 | Sum a read-only window at 2 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 2, -1)
+# @scenario slices.rangecopy.5.2.neg1 | Array range 2..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 2, -1)
+# @scenario slices.arraywindow.5.2.0 | Sum a read-only window at 2 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 2, 0)
+# @scenario slices.rangecopy.5.2.0 | Array range 2..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 2, 0)
+# @scenario slices.arraywindow.5.2.1 | Sum a read-only window at 2 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 2, 1)
+# @scenario slices.rangecopy.5.2.1 | Array range 2..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 2, 1)
+# @scenario slices.arraywindow.5.2.3 | Sum a read-only window at 2 of length 3 within 5 elements, checking both bounds.
+call ArrayWindow(5, 2, 3)
+# @scenario slices.rangecopy.5.2.3 | Array range 2..^3 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 2, 3)
+# @scenario slices.arraywindow.5.2.4 | Sum a read-only window at 2 of length 4 within 5 elements, checking both bounds.
+call ArrayWindow(5, 2, 4)
+# @scenario slices.rangecopy.5.2.4 | Array range 2..^4 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 2, 4)
+# @scenario slices.offset.5.4.false | Index 4 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(4, false, 5)
+# @scenario slices.offset.5.4.true | Index 4 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(4, true, 5)
+# @scenario slices.arraywindow.5.4.neg1 | Sum a read-only window at 4 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 4, -1)
+# @scenario slices.rangecopy.5.4.neg1 | Array range 4..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 4, -1)
+# @scenario slices.arraywindow.5.4.0 | Sum a read-only window at 4 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 4, 0)
+# @scenario slices.rangecopy.5.4.0 | Array range 4..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 4, 0)
+# @scenario slices.arraywindow.5.4.1 | Sum a read-only window at 4 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 4, 1)
+# @scenario slices.rangecopy.5.4.1 | Array range 4..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 4, 1)
+# @scenario slices.arraywindow.5.4.2 | Sum a read-only window at 4 of length 2 within 5 elements, checking both bounds.
+call ArrayWindow(5, 4, 2)
+# @scenario slices.rangecopy.5.4.2 | Array range 4..^2 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 4, 2)
+# @scenario slices.offset.5.5.false | Index 5 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(5, false, 5)
+# @scenario slices.offset.5.5.true | Index 5 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(5, true, 5)
+# @scenario slices.arraywindow.5.5.neg1 | Sum a read-only window at 5 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 5, -1)
+# @scenario slices.rangecopy.5.5.neg1 | Array range 5..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 5, -1)
+# @scenario slices.arraywindow.5.5.0 | Sum a read-only window at 5 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 5, 0)
+# @scenario slices.rangecopy.5.5.0 | Array range 5..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 5, 0)
+# @scenario slices.arraywindow.5.5.1 | Sum a read-only window at 5 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 5, 1)
+# @scenario slices.rangecopy.5.5.1 | Array range 5..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 5, 1)
+# @scenario slices.offset.5.6.false | Index 6 with fromEnd=false on length 5 checks construction and offset independently of bounds.
+call Offset(6, false, 5)
+# @scenario slices.offset.5.6.true | Index 6 with fromEnd=true on length 5 checks construction and offset independently of bounds.
+call Offset(6, true, 5)
+# @scenario slices.arraywindow.5.6.neg1 | Sum a read-only window at 6 of length -1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 6, -1)
+# @scenario slices.rangecopy.5.6.neg1 | Array range 6..^-1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 6, -1)
+# @scenario slices.arraywindow.5.6.0 | Sum a read-only window at 6 of length 0 within 5 elements, checking both bounds.
+call ArrayWindow(5, 6, 0)
+# @scenario slices.rangecopy.5.6.0 | Array range 6..^0 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 6, 0)
+# @scenario slices.arraywindow.5.6.1 | Sum a read-only window at 6 of length 1 within 5 elements, checking both bounds.
+call ArrayWindow(5, 6, 1)
+# @scenario slices.rangecopy.5.6.1 | Array range 6..^1 at size 5 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(5, 6, 1)
+# @scenario slices.offset.8.neg1.false | Index -1 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(-1, false, 8)
+# @scenario slices.offset.8.neg1.true | Index -1 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(-1, true, 8)
+# @scenario slices.arraywindow.8.neg1.neg1 | Sum a read-only window at -1 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, -1, -1)
+# @scenario slices.rangecopy.8.neg1.neg1 | Array range -1..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, -1, -1)
+# @scenario slices.arraywindow.8.neg1.0 | Sum a read-only window at -1 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, -1, 0)
+# @scenario slices.rangecopy.8.neg1.0 | Array range -1..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, -1, 0)
+# @scenario slices.arraywindow.8.neg1.1 | Sum a read-only window at -1 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, -1, 1)
+# @scenario slices.rangecopy.8.neg1.1 | Array range -1..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, -1, 1)
+# @scenario slices.arraywindow.8.neg1.9 | Sum a read-only window at -1 of length 9 within 8 elements, checking both bounds.
+call ArrayWindow(8, -1, 9)
+# @scenario slices.rangecopy.8.neg1.9 | Array range -1..^9 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, -1, 9)
+# @scenario slices.arraywindow.8.neg1.10 | Sum a read-only window at -1 of length 10 within 8 elements, checking both bounds.
+call ArrayWindow(8, -1, 10)
+# @scenario slices.rangecopy.8.neg1.10 | Array range -1..^10 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, -1, 10)
+# @scenario slices.offset.8.0.false | Index 0 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(0, false, 8)
+# @scenario slices.offset.8.0.true | Index 0 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(0, true, 8)
+# @scenario slices.arraywindow.8.0.neg1 | Sum a read-only window at 0 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 0, -1)
+# @scenario slices.rangecopy.8.0.neg1 | Array range 0..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 0, -1)
+# @scenario slices.arraywindow.8.0.0 | Sum a read-only window at 0 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 0, 0)
+# @scenario slices.rangecopy.8.0.0 | Array range 0..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 0, 0)
+# @scenario slices.arraywindow.8.0.1 | Sum a read-only window at 0 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 0, 1)
+# @scenario slices.rangecopy.8.0.1 | Array range 0..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 0, 1)
+# @scenario slices.arraywindow.8.0.8 | Sum a read-only window at 0 of length 8 within 8 elements, checking both bounds.
+call ArrayWindow(8, 0, 8)
+# @scenario slices.rangecopy.8.0.8 | Array range 0..^8 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 0, 8)
+# @scenario slices.arraywindow.8.0.9 | Sum a read-only window at 0 of length 9 within 8 elements, checking both bounds.
+call ArrayWindow(8, 0, 9)
+# @scenario slices.rangecopy.8.0.9 | Array range 0..^9 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 0, 9)
+# @scenario slices.offset.8.1.false | Index 1 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(1, false, 8)
+# @scenario slices.offset.8.1.true | Index 1 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(1, true, 8)
+# @scenario slices.arraywindow.8.1.neg1 | Sum a read-only window at 1 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 1, -1)
+# @scenario slices.rangecopy.8.1.neg1 | Array range 1..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 1, -1)
+# @scenario slices.arraywindow.8.1.0 | Sum a read-only window at 1 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 1, 0)
+# @scenario slices.rangecopy.8.1.0 | Array range 1..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 1, 0)
+# @scenario slices.arraywindow.8.1.1 | Sum a read-only window at 1 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 1, 1)
+# @scenario slices.rangecopy.8.1.1 | Array range 1..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 1, 1)
+# @scenario slices.arraywindow.8.1.7 | Sum a read-only window at 1 of length 7 within 8 elements, checking both bounds.
+call ArrayWindow(8, 1, 7)
+# @scenario slices.rangecopy.8.1.7 | Array range 1..^7 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 1, 7)
+# @scenario slices.arraywindow.8.1.8 | Sum a read-only window at 1 of length 8 within 8 elements, checking both bounds.
+call ArrayWindow(8, 1, 8)
+# @scenario slices.rangecopy.8.1.8 | Array range 1..^8 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 1, 8)
+# @scenario slices.offset.8.4.false | Index 4 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(4, false, 8)
+# @scenario slices.offset.8.4.true | Index 4 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(4, true, 8)
+# @scenario slices.arraywindow.8.4.neg1 | Sum a read-only window at 4 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 4, -1)
+# @scenario slices.rangecopy.8.4.neg1 | Array range 4..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 4, -1)
+# @scenario slices.arraywindow.8.4.0 | Sum a read-only window at 4 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 4, 0)
+# @scenario slices.rangecopy.8.4.0 | Array range 4..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 4, 0)
+# @scenario slices.arraywindow.8.4.1 | Sum a read-only window at 4 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 4, 1)
+# @scenario slices.rangecopy.8.4.1 | Array range 4..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 4, 1)
+# @scenario slices.arraywindow.8.4.4 | Sum a read-only window at 4 of length 4 within 8 elements, checking both bounds.
+call ArrayWindow(8, 4, 4)
+# @scenario slices.rangecopy.8.4.4 | Array range 4..^4 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 4, 4)
+# @scenario slices.arraywindow.8.4.5 | Sum a read-only window at 4 of length 5 within 8 elements, checking both bounds.
+call ArrayWindow(8, 4, 5)
+# @scenario slices.rangecopy.8.4.5 | Array range 4..^5 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 4, 5)
+# @scenario slices.offset.8.7.false | Index 7 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(7, false, 8)
+# @scenario slices.offset.8.7.true | Index 7 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(7, true, 8)
+# @scenario slices.arraywindow.8.7.neg1 | Sum a read-only window at 7 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 7, -1)
+# @scenario slices.rangecopy.8.7.neg1 | Array range 7..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 7, -1)
+# @scenario slices.arraywindow.8.7.0 | Sum a read-only window at 7 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 7, 0)
+# @scenario slices.rangecopy.8.7.0 | Array range 7..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 7, 0)
+# @scenario slices.arraywindow.8.7.1 | Sum a read-only window at 7 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 7, 1)
+# @scenario slices.rangecopy.8.7.1 | Array range 7..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 7, 1)
+# @scenario slices.arraywindow.8.7.2 | Sum a read-only window at 7 of length 2 within 8 elements, checking both bounds.
+call ArrayWindow(8, 7, 2)
+# @scenario slices.rangecopy.8.7.2 | Array range 7..^2 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 7, 2)
+# @scenario slices.offset.8.8.false | Index 8 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(8, false, 8)
+# @scenario slices.offset.8.8.true | Index 8 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(8, true, 8)
+# @scenario slices.arraywindow.8.8.neg1 | Sum a read-only window at 8 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 8, -1)
+# @scenario slices.rangecopy.8.8.neg1 | Array range 8..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 8, -1)
+# @scenario slices.arraywindow.8.8.0 | Sum a read-only window at 8 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 8, 0)
+# @scenario slices.rangecopy.8.8.0 | Array range 8..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 8, 0)
+# @scenario slices.arraywindow.8.8.1 | Sum a read-only window at 8 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 8, 1)
+# @scenario slices.rangecopy.8.8.1 | Array range 8..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 8, 1)
+# @scenario slices.offset.8.9.false | Index 9 with fromEnd=false on length 8 checks construction and offset independently of bounds.
+call Offset(9, false, 8)
+# @scenario slices.offset.8.9.true | Index 9 with fromEnd=true on length 8 checks construction and offset independently of bounds.
+call Offset(9, true, 8)
+# @scenario slices.arraywindow.8.9.neg1 | Sum a read-only window at 9 of length -1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 9, -1)
+# @scenario slices.rangecopy.8.9.neg1 | Array range 9..^-1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 9, -1)
+# @scenario slices.arraywindow.8.9.0 | Sum a read-only window at 9 of length 0 within 8 elements, checking both bounds.
+call ArrayWindow(8, 9, 0)
+# @scenario slices.rangecopy.8.9.0 | Array range 9..^0 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 9, 0)
+# @scenario slices.arraywindow.8.9.1 | Sum a read-only window at 9 of length 1 within 8 elements, checking both bounds.
+call ArrayWindow(8, 9, 1)
+# @scenario slices.rangecopy.8.9.1 | Array range 9..^1 at size 8 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(8, 9, 1)
+# @scenario slices.offset.17.neg1.false | Index -1 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(-1, false, 17)
+# @scenario slices.offset.17.neg1.true | Index -1 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(-1, true, 17)
+# @scenario slices.arraywindow.17.neg1.neg1 | Sum a read-only window at -1 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, -1, -1)
+# @scenario slices.rangecopy.17.neg1.neg1 | Array range -1..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, -1, -1)
+# @scenario slices.arraywindow.17.neg1.0 | Sum a read-only window at -1 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, -1, 0)
+# @scenario slices.rangecopy.17.neg1.0 | Array range -1..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, -1, 0)
+# @scenario slices.arraywindow.17.neg1.1 | Sum a read-only window at -1 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, -1, 1)
+# @scenario slices.rangecopy.17.neg1.1 | Array range -1..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, -1, 1)
+# @scenario slices.arraywindow.17.neg1.18 | Sum a read-only window at -1 of length 18 within 17 elements, checking both bounds.
+call ArrayWindow(17, -1, 18)
+# @scenario slices.rangecopy.17.neg1.18 | Array range -1..^18 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, -1, 18)
+# @scenario slices.arraywindow.17.neg1.19 | Sum a read-only window at -1 of length 19 within 17 elements, checking both bounds.
+call ArrayWindow(17, -1, 19)
+# @scenario slices.rangecopy.17.neg1.19 | Array range -1..^19 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, -1, 19)
+# @scenario slices.offset.17.0.false | Index 0 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(0, false, 17)
+# @scenario slices.offset.17.0.true | Index 0 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(0, true, 17)
+# @scenario slices.arraywindow.17.0.neg1 | Sum a read-only window at 0 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 0, -1)
+# @scenario slices.rangecopy.17.0.neg1 | Array range 0..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 0, -1)
+# @scenario slices.arraywindow.17.0.0 | Sum a read-only window at 0 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 0, 0)
+# @scenario slices.rangecopy.17.0.0 | Array range 0..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 0, 0)
+# @scenario slices.arraywindow.17.0.1 | Sum a read-only window at 0 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 0, 1)
+# @scenario slices.rangecopy.17.0.1 | Array range 0..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 0, 1)
+# @scenario slices.arraywindow.17.0.17 | Sum a read-only window at 0 of length 17 within 17 elements, checking both bounds.
+call ArrayWindow(17, 0, 17)
+# @scenario slices.rangecopy.17.0.17 | Array range 0..^17 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 0, 17)
+# @scenario slices.arraywindow.17.0.18 | Sum a read-only window at 0 of length 18 within 17 elements, checking both bounds.
+call ArrayWindow(17, 0, 18)
+# @scenario slices.rangecopy.17.0.18 | Array range 0..^18 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 0, 18)
+# @scenario slices.offset.17.1.false | Index 1 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(1, false, 17)
+# @scenario slices.offset.17.1.true | Index 1 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(1, true, 17)
+# @scenario slices.arraywindow.17.1.neg1 | Sum a read-only window at 1 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 1, -1)
+# @scenario slices.rangecopy.17.1.neg1 | Array range 1..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 1, -1)
+# @scenario slices.arraywindow.17.1.0 | Sum a read-only window at 1 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 1, 0)
+# @scenario slices.rangecopy.17.1.0 | Array range 1..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 1, 0)
+# @scenario slices.arraywindow.17.1.1 | Sum a read-only window at 1 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 1, 1)
+# @scenario slices.rangecopy.17.1.1 | Array range 1..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 1, 1)
+# @scenario slices.arraywindow.17.1.16 | Sum a read-only window at 1 of length 16 within 17 elements, checking both bounds.
+call ArrayWindow(17, 1, 16)
+# @scenario slices.rangecopy.17.1.16 | Array range 1..^16 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 1, 16)
+# @scenario slices.arraywindow.17.1.17 | Sum a read-only window at 1 of length 17 within 17 elements, checking both bounds.
+call ArrayWindow(17, 1, 17)
+# @scenario slices.rangecopy.17.1.17 | Array range 1..^17 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 1, 17)
+# @scenario slices.offset.17.8.false | Index 8 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(8, false, 17)
+# @scenario slices.offset.17.8.true | Index 8 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(8, true, 17)
+# @scenario slices.arraywindow.17.8.neg1 | Sum a read-only window at 8 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 8, -1)
+# @scenario slices.rangecopy.17.8.neg1 | Array range 8..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 8, -1)
+# @scenario slices.arraywindow.17.8.0 | Sum a read-only window at 8 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 8, 0)
+# @scenario slices.rangecopy.17.8.0 | Array range 8..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 8, 0)
+# @scenario slices.arraywindow.17.8.1 | Sum a read-only window at 8 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 8, 1)
+# @scenario slices.rangecopy.17.8.1 | Array range 8..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 8, 1)
+# @scenario slices.arraywindow.17.8.9 | Sum a read-only window at 8 of length 9 within 17 elements, checking both bounds.
+call ArrayWindow(17, 8, 9)
+# @scenario slices.rangecopy.17.8.9 | Array range 8..^9 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 8, 9)
+# @scenario slices.arraywindow.17.8.10 | Sum a read-only window at 8 of length 10 within 17 elements, checking both bounds.
+call ArrayWindow(17, 8, 10)
+# @scenario slices.rangecopy.17.8.10 | Array range 8..^10 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 8, 10)
+# @scenario slices.offset.17.16.false | Index 16 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(16, false, 17)
+# @scenario slices.offset.17.16.true | Index 16 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(16, true, 17)
+# @scenario slices.arraywindow.17.16.neg1 | Sum a read-only window at 16 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 16, -1)
+# @scenario slices.rangecopy.17.16.neg1 | Array range 16..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 16, -1)
+# @scenario slices.arraywindow.17.16.0 | Sum a read-only window at 16 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 16, 0)
+# @scenario slices.rangecopy.17.16.0 | Array range 16..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 16, 0)
+# @scenario slices.arraywindow.17.16.1 | Sum a read-only window at 16 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 16, 1)
+# @scenario slices.rangecopy.17.16.1 | Array range 16..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 16, 1)
+# @scenario slices.arraywindow.17.16.2 | Sum a read-only window at 16 of length 2 within 17 elements, checking both bounds.
+call ArrayWindow(17, 16, 2)
+# @scenario slices.rangecopy.17.16.2 | Array range 16..^2 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 16, 2)
+# @scenario slices.offset.17.17.false | Index 17 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(17, false, 17)
+# @scenario slices.offset.17.17.true | Index 17 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(17, true, 17)
+# @scenario slices.arraywindow.17.17.neg1 | Sum a read-only window at 17 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 17, -1)
+# @scenario slices.rangecopy.17.17.neg1 | Array range 17..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 17, -1)
+# @scenario slices.arraywindow.17.17.0 | Sum a read-only window at 17 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 17, 0)
+# @scenario slices.rangecopy.17.17.0 | Array range 17..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 17, 0)
+# @scenario slices.arraywindow.17.17.1 | Sum a read-only window at 17 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 17, 1)
+# @scenario slices.rangecopy.17.17.1 | Array range 17..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 17, 1)
+# @scenario slices.offset.17.18.false | Index 18 with fromEnd=false on length 17 checks construction and offset independently of bounds.
+call Offset(18, false, 17)
+# @scenario slices.offset.17.18.true | Index 18 with fromEnd=true on length 17 checks construction and offset independently of bounds.
+call Offset(18, true, 17)
+# @scenario slices.arraywindow.17.18.neg1 | Sum a read-only window at 18 of length -1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 18, -1)
+# @scenario slices.rangecopy.17.18.neg1 | Array range 18..^-1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 18, -1)
+# @scenario slices.arraywindow.17.18.0 | Sum a read-only window at 18 of length 0 within 17 elements, checking both bounds.
+call ArrayWindow(17, 18, 0)
+# @scenario slices.rangecopy.17.18.0 | Array range 18..^0 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 18, 0)
+# @scenario slices.arraywindow.17.18.1 | Sum a read-only window at 18 of length 1 within 17 elements, checking both bounds.
+call ArrayWindow(17, 18, 1)
+# @scenario slices.rangecopy.17.18.1 | Array range 18..^1 at size 17 validates endpoints and isolates writes to a non-empty copy.
+call RangeCopy(17, 18, 1)

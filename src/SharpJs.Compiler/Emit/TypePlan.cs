@@ -141,9 +141,25 @@ public static class TypePlan
         return name;
     }
 
+    internal static string ModuleMethodName(LoadedAssembly assembly, MethodDefinitionHandle handle,
+        string rawName, ImmutableArray<TypeInfo> methodArgs, TypeNameFormatter formatter)
+    {
+        if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly)) return JsNaming.EscapeIdentifier(rawName);
+        var metadata = assembly.Metadata;
+        var method = metadata.GetMethodDefinition(handle);
+        if (!method.Attributes.HasFlag(MethodAttributes.Public))
+        {
+            foreach (var sibling in metadata.GetTypeDefinition(method.GetDeclaringType()).GetMethods())
+                if (sibling != handle && metadata.StringComparer.Equals(metadata.GetMethodDefinition(sibling).Name, rawName))
+                    return JsNaming.HashName(assembly.MethodDisplayName(handle, formatter, Instantiation.Empty)
+                        + new Instantiation([], methodArgs).Key);
+        }
+        return MangledModuleGenericMethodName(rawName, methodArgs);
+    }
+
     public static string MangledModuleGenericMethodName(string rawName, ImmutableArray<TypeInfo> methodArgs)
     {
-        var basePart = JsNaming.EscapeIdentifier(rawName);
+        var basePart = JsNaming.EscapeModuleMember(rawName);
         if (methodArgs.IsDefaultOrEmpty) return basePart;
         return basePart + "__G_" + string.Join("_", methodArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
     }

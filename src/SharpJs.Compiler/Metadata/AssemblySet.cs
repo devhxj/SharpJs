@@ -13,6 +13,8 @@ public sealed class AssemblySet : IDisposable
     private readonly List<LoadedAssembly> _assemblies = [];
     private readonly Dictionary<string, int> _byName = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<MetadataReader, LoadedAssembly> _byReader = [];
+    private readonly Dictionary<string, LoadedAssembly> _byPath = new(ModuleOutputPath.Comparer);
+    private readonly Dictionary<(MetadataReader, TypeReferenceHandle), (LoadedAssembly Assembly, TypeDefinitionHandle Definition)> _resolvedTypes = [];
     private readonly string[] _searchDirectories;
 
     private AssemblySet(IEnumerable<string> searchDirectories) => _searchDirectories = searchDirectories.ToArray();
@@ -55,8 +57,7 @@ public sealed class AssemblySet : IDisposable
     public LoadedAssembly LoadFile(string path)
     {
         path = System.IO.Path.GetFullPath(path);
-        var existing = _assemblies.FirstOrDefault(assembly => string.Equals(assembly.Path, path, StringComparison.OrdinalIgnoreCase));
-        if (existing is not null) return existing;
+        if (_byPath.TryGetValue(path, out var existing)) return existing;
         var loaded = LoadedAssembly.Open(path);
         if (_byName.TryGetValue(loaded.Name, out var index))
         {
@@ -64,6 +65,7 @@ public sealed class AssemblySet : IDisposable
             return _assemblies[index];
         }
         _byName.Add(loaded.Name, _assemblies.Count);
+        _byPath.Add(path, loaded);
         _byReader.Add(loaded.Metadata, loaded);
         _assemblies.Add(loaded);
         return loaded;
@@ -91,6 +93,19 @@ public sealed class AssemblySet : IDisposable
 
     /// <summary>Resolves a type reference, following type forwarders, to a definition inside the set.</summary>
     public bool TryResolveType(MetadataReader from, TypeReferenceHandle handle, out LoadedAssembly assembly, out TypeDefinitionHandle definition)
+    {
+        // A missing reference can become available after another image is loaded.
+        if (_resolvedTypes.TryGetValue((from, handle), out var cached))
+        {
+            (assembly, definition) = cached;
+            return true;
+        }
+        if (!TryResolveUncached(from, handle, out assembly, out definition)) return false;
+        _resolvedTypes.Add((from, handle), (assembly, definition));
+        return true;
+    }
+
+    private bool TryResolveUncached(MetadataReader from, TypeReferenceHandle handle, out LoadedAssembly assembly, out TypeDefinitionHandle definition)
     {
         var reference = from.GetTypeReference(handle);
         if (reference.ResolutionScope.Kind == HandleKind.TypeReference)
@@ -129,7 +144,8 @@ public sealed class AssemblySet : IDisposable
     private bool TryFindWithForwarders(LoadedAssembly target, string fullName, out LoadedAssembly assembly, out TypeDefinitionHandle definition)
     {
         var current = target;
-        for (var depth = 0; depth < 8; depth++)
+        HashSet<LoadedAssembly>? visited = null;
+        while (true)
         {
             if (current.TryFindType(fullName, out definition))
             {
@@ -140,6 +156,8 @@ public sealed class AssemblySet : IDisposable
             if (exported is null) break;
             var implementation = current.Metadata.GetExportedType(exported.Value).Implementation;
             if (implementation.Kind != HandleKind.AssemblyReference) break;
+            visited ??= [];
+            if (!visited.Add(current)) break;
             var next = ResolveAssembly(current.Metadata, (AssemblyReferenceHandle)implementation);
             if (next is null || ReferenceEquals(next, current)) break;
             current = next;

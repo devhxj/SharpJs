@@ -5,6 +5,8 @@
     <Description>SharpJs CIL to JavaScript compiler library.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Acornima.Extras" Version="$(AcornimaVersion)" />
     <ProjectReference Include="..\SharpJs.Bindings.Core\SharpJs.Bindings.Core.csproj" />
+    <ProjectReference Include="..\SharpJs.Runtime.Core\SharpJs.Runtime.Core.csproj" />
   </ItemGroup>
 </Project>

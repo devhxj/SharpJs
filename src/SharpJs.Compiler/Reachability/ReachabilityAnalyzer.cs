@@ -38,6 +38,7 @@ public sealed class ReachabilityResult
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
     public required int StringLiterals { get; init; }
     public required int Instructions { get; init; }
+    internal bool HasExceptionFilters { get; init; }
 
     public int InstantiatedMethods => Methods.Count(method => !method.Inst.IsEmpty);
 }
@@ -67,8 +68,7 @@ public static class ReachabilityAnalyzer
         private readonly TypeNameFormatter _formatter = new(set);
         private readonly Dictionary<(int Assembly, int Type), ModuleRecord> _moduleByType = [];
         private readonly Queue<MethodItem> _queue = new();
-        private readonly HashSet<string> _visited = [];
-        private readonly List<ReachedMethod> _methods = [];
+        private readonly Dictionary<(int Assembly, int Token, string Inst), ReachedMethod> _methods = [];
         private readonly Dictionary<string, ReachedField> _fields = [];
         private readonly Dictionary<string, ReachedType> _types = [];
         private readonly Dictionary<string, ExternalReference> _external = [];
@@ -80,6 +80,7 @@ public static class ReachabilityAnalyzer
         private readonly HashSet<string> _cctorsQueued = [];
         private int _stringLiterals;
         private int _instructions;
+        private bool _hasExceptionFilters;
         private ModuleRecord? _currentModule;
 
         public void Run()
@@ -131,6 +132,8 @@ public static class ReachabilityAnalyzer
             }
 
             _instructions += body.Instructions.Length;
+            if (!_hasExceptionFilters && !body.ExceptionRegions.IsDefaultOrEmpty)
+                _hasExceptionFilters = body.ExceptionRegions.Any(r => r.Kind == ExceptionRegionKind.Filter);
 
             if (body.LocalSignatureToken != 0)
             {
@@ -261,7 +264,7 @@ public static class ReachabilityAnalyzer
             if (binding.SelfHosted is { } sh && fromModule is not null)
             {
                 var declaring = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).GetDeclaringType();
-                EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule);
+                EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule, isBinding: true);
             }
         }
 
@@ -405,14 +408,19 @@ public static class ReachabilityAnalyzer
             }
         }
 
-        private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule)
+        private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule, bool isBinding = false)
         {
             var assemblyIndex = set.IndexOf(target.Assembly);
             var token = MetadataTokens.GetToken(target.Handle);
-            if (!_visited.Add($"{assemblyIndex}|{token:X8}|{target.Inst.Key}")) return;
-
-            var display = target.Assembly.MethodDisplayName(target.Handle, _formatter, target.Inst);
-            _methods.Add(new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
+            var key = (assemblyIndex, token, target.Inst.Key);
+            _moduleByType.TryGetValue((assemblyIndex, MetadataTokens.GetToken(target.DeclaringType)), out var module);
+            // Export roots are queued before calls are visited. Deduplicate bodies, never their incoming edges.
+            _methods.TryGetValue(key, out var existing);
+            var display = existing?.DisplayName ?? target.Assembly.MethodDisplayName(target.Handle, _formatter, target.Inst);
+            if (module is not null && module != fromModule)
+                _edges.Add(new ModuleEdge(fromModule.OutputPath, module.OutputPath, display));
+            if (existing is not null) return;
+            _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
 
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
             if (method.RelativeVirtualAddress == 0)
@@ -422,13 +430,13 @@ public static class ReachabilityAnalyzer
                 return;
             }
 
-            if (_moduleByType.TryGetValue((assemblyIndex, MetadataTokens.GetToken(target.DeclaringType)), out var module))
-            {
-                if (module != fromModule) _edges.Add(new ModuleEdge(fromModule.OutputPath, module.OutputPath, display));
-                _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, module));
-                return;
-            }
-            _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, fromModule));
+            // A static call may be the only reference to its owning type. No newobj or
+            // field token will register that type or pull in its static initializer.
+            if (module is null && !isBinding && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static)
+                && !IsFrameworkAssembly(target.Assembly.Name))
+                MarkTypeInfo(new TypeInfo(target.Assembly.TypeName(target.DeclaringType), TypeSource.Definition,
+                    target.DeclaringType, target.Assembly, target.Inst.TypeArgs), target.Assembly.Metadata, fromModule);
+            _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, module ?? fromModule));
         }
 
         /// <summary>
@@ -680,7 +688,7 @@ public static class ReachabilityAnalyzer
         public ReachabilityResult BuildResult() => new()
         {
             Modules = [.. modules],
-            Methods = [.. _methods.OrderBy(method => method.Assembly.Name, StringComparer.Ordinal).ThenBy(method => method.DisplayName, StringComparer.Ordinal).ThenBy(method => method.Inst.Key, StringComparer.Ordinal)],
+            Methods = [.. _methods.Values.OrderBy(method => method.Assembly.Name, StringComparer.Ordinal).ThenBy(method => method.DisplayName, StringComparer.Ordinal).ThenBy(method => method.Inst.Key, StringComparer.Ordinal)],
             Fields = [.. _fields.Values.OrderBy(field => field.Assembly.Name, StringComparer.Ordinal).ThenBy(field => field.DisplayName, StringComparer.Ordinal).ThenBy(field => field.Inst.Key, StringComparer.Ordinal)],
             Types = [.. _types.Values.OrderBy(type => type.Assembly.Name, StringComparer.Ordinal).ThenBy(type => type.DisplayName, StringComparer.Ordinal).ThenBy(type => type.InstantiationKey, StringComparer.Ordinal)],
             ExternalReferences = [.. _external.Values.OrderBy(reference => reference.Assembly, StringComparer.Ordinal).ThenBy(reference => reference.Kind, StringComparer.Ordinal).ThenBy(reference => reference.FullName, StringComparer.Ordinal)],
@@ -689,6 +697,7 @@ public static class ReachabilityAnalyzer
             Diagnostics = [.. diagnostics],
             StringLiterals = _stringLiterals,
             Instructions = _instructions,
+            HasExceptionFilters = _hasExceptionFilters,
         };
     }
 }

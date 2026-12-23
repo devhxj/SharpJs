@@ -1,0 +1,125 @@
+# 场景清单：每条 `# @scenario <id> | <intent>` 后紧跟一行 call/field。
+assembly: scenario-decimal.dll
+module: DecimalScenarios
+# @scenario decimal.implicit.uint-high | Implicit conversion keeps the uint sign bit as magnitude.
+call FromUnsigned(4294967295)
+# @scenario decimal.implicit.ulong-high | Implicit conversion keeps all 64 unsigned bits beyond JS Number precision.
+call FromUnsignedLong(18446744073709551615)
+# @scenario decimal.ctor.int-min | The signed constructor accepts the smallest Int32 without negating it in Int32.
+call CreateSigned(-2147483648)
+# @scenario decimal.ctor.uint-sign | The unsigned constructor preserves a set high bit.
+call CreateUnsigned(2147483648)
+# @scenario decimal.ctor.long-min | Negative 2^63 survives conversion to a signed 96-bit coefficient.
+call CreateLong(-9223372036854775808)
+# @scenario decimal.ctor.ulong-sign | The UInt64 constructor preserves values one above Int64.MaxValue.
+call CreateUnsignedLong(9223372036854775808)
+# @scenario decimal.ge.equal-scales | Greater-or-equal compares equal numbers independently of scale.
+call AtLeast(1.200m, 1.2m)
+# @scenario decimal.ge.negative | A more negative operand is strictly below the floor.
+call AtLeast(-1.001m, -1.00m)
+# @scenario decimal.ge.tiny | The minimum positive decimal exceeds zero.
+call AtLeast(0.0000000000000000000000000001m, 0m)
+# @scenario decimal.constant.zero | Decimal.Zero carries no fractional digits.
+call Zero()
+# @scenario decimal.constant.max | All 96 magnitude bits are set on the positive limit.
+call UpperLimit()
+# @scenario decimal.constant.min | The negative limit preserves the sign of the full coefficient.
+call LowerLimit()
+# @scenario decimal.add.exact | decimal addition avoids binary floating error
+call Add(0.1m, 0.2m)
+# @scenario decimal.add.negative | decimal addition handles a negative operand
+call Add(100.50m, -0.25m)
+# @scenario decimal.add.scale | adding values with different scales preserves trailing zeros
+call Add(1.0m, 2.00m)
+# @scenario decimal.add.large | decimal addition handles large magnitudes
+call Add(79228162514264337593543950330m, 1m)
+# @scenario decimal.add.overflow | decimal addition past max throws OverflowException
+call Add(79228162514264337593543950335m, 1m)
+# @scenario decimal.add.negative-overflow | decimal addition past min throws OverflowException
+call Add(-79228162514264337593543950335m, -1m)
+# @scenario decimal.sub.exact | decimal subtraction avoids binary floating error
+call Sub(0.3m, 0.1m)
+# @scenario decimal.sub.negative-result | decimal subtraction can produce a negative value
+call Sub(0.1m, 0.3m)
+# @scenario decimal.sub.zero | subtracting equal decimals yields zero
+call Sub(123.45m, 123.45m)
+# @scenario decimal.sub.scale | subtracting preserves the larger scale
+call Sub(1.00m, 1.0m)
+# @scenario decimal.mul.exact | decimal multiplication avoids binary floating error
+call Mul(0.1m, 0.2m)
+# @scenario decimal.mul.negative | decimal multiplication handles negative operands
+call Mul(-1.5m, 4.0m)
+# @scenario decimal.mul.zero | decimal multiplication by zero yields zero
+call Mul(123456.789m, 0m)
+# @scenario decimal.mul.overflow | decimal multiplication past max throws OverflowException
+call Mul(79228162514264337593543950335m, 2m)
+# @scenario decimal.div.third | decimal division rounds to 28-29 significant digits
+call Div(1m, 3m)
+# @scenario decimal.div.exact | exact decimal division preserves the quotient
+call Div(1.5m, 0.5m)
+# @scenario decimal.div.by-zero | decimal division by zero throws DivideByZeroException
+call Div(1m, 0m)
+# @scenario decimal.div.zero-by-zero | decimal zero divided by zero throws DivideByZeroException
+call Div(0m, 0m)
+# @scenario decimal.div.rounding | decimal division rounds half away from zero at the last digit
+call Div(2m, 3m)
+# @scenario decimal.neg.positive | negating a positive decimal flips sign
+call Neg(1.5m)
+# @scenario decimal.neg.negative | negating a negative decimal flips sign
+call Neg(-1.5m)
+# @scenario decimal.neg.zero | negating zero yields zero
+call Neg(0m)
+# @scenario decimal.from-int | int converts exactly to decimal
+call FromInt(2147483647)
+# @scenario decimal.from-int-negative | negative int converts exactly to decimal
+call FromInt(-2147483648)
+# @scenario decimal.from-long | int64 converts exactly to decimal
+call FromLong(9223372036854775807L)
+# @scenario decimal.from-long-negative | negative int64 converts exactly to decimal
+call FromLong(-9223372036854775808L)
+# @scenario decimal.to-int.truncate | decimal to int truncates toward zero
+call ToInt(3.9m)
+# @scenario decimal.to-int.negative-truncate | negative decimal to int truncates toward zero
+call ToInt(-3.9m)
+# @scenario decimal.to-int-checked.overflow | checked decimal to int throws on overflow
+call ToIntChecked(2147483648m)
+# @scenario decimal.to-int-checked.valid | checked decimal to int returns truncated value
+call ToIntChecked(42.75m)
+# @scenario decimal.to-long.truncate | decimal to long truncates toward zero
+call ToLong(123456789012.75m)
+# @scenario decimal.to-long.overflow | unchecked decimal to long throws on overflow
+call ToLong(9223372036854775808m)
+# @scenario decimal.to-double | decimal converts to double
+call ToDouble(0.1m)
+# @scenario decimal.compare.less | decimal less-than comparison reports its branch
+call Compare(-1.5m, 1.5m)
+# @scenario decimal.compare.equal | decimal equality ignores scale differences
+call Compare(1.0m, 1.00m)
+# @scenario decimal.compare.greater | decimal greater-than comparison reports its branch
+call Compare(2m, -2m)
+# @scenario decimal.equal.same-scale | equal decimal operands return true
+call Equal(0.25m, 0.25m)
+# @scenario decimal.equal.different-scale | decimals equal by value despite trailing zeros
+call Equal(1m, 1.000m)
+# @scenario decimal.equal.different | different decimal operands return false
+call Equal(0.25m, 0.5m)
+# @scenario decimal.not-equal.different | different decimal operands return true for inequality
+call NotEqual(1m, 2m)
+# @scenario decimal.not-equal.same | equal decimals return false for inequality
+call NotEqual(1.0m, 1.00m)
+# @scenario decimal.totext.integer | decimal ToString preserves integer form
+call ToText(42m)
+# @scenario decimal.totext.fraction | decimal ToString preserves the fractional scale
+call ToText(1.50m)
+# @scenario decimal.totext.negative | decimal ToString includes the negative sign
+call ToText(-0.125m)
+# @scenario decimal.totext.zero-scale | decimal ToString preserves trailing zeros
+call ToText(0.000m)
+# @scenario decimal.loop.sum | summing 1..100 in decimal is exact
+call SumLoop(100)
+# @scenario decimal.loop.harmonic | harmonic sum of 1..10 rounds in decimal
+call Harmonic(10)
+# @scenario decimal.algorithm.compound | compounding interest in decimal stays exact
+call Compounding(1000m, 0.05m, 3)
+# @scenario decimal.algorithm.compound-zero | zero periods leaves the principal unchanged
+call Compounding(1000m, 0.05m, 0)
