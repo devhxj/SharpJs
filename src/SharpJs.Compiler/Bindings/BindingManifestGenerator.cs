@@ -111,8 +111,31 @@ public static class BindingManifestGenerator
                 if (ContainsUnsupportedPointer(sig)) continue;
 
                 var fullSig = Naming.MethodSignatureText(sig, displayTypeName + "::" + methodName);
-                var hashName = JsNaming.HashName(fullSig);
                 var paramNames = ReadParameterNames(metadata, method, sig.ParameterTypes.Length);
+                AddRow(fullSig, sig, methodName, methodGenericParams, paramNames);
+            }
+
+            foreach (var fieldHandle in typeDef.GetFields())
+            {
+                var field = metadata.GetFieldDefinition(fieldHandle);
+                if ((field.Attributes & FieldAttributes.Literal) != 0 ||
+                    (field.Attributes & FieldAttributes.FieldAccessMask) is not
+                        (FieldAttributes.Public or FieldAttributes.Family or FieldAttributes.FamORAssem)) continue;
+                var type = field.DecodeSignature(formatter, new Instantiation(typeArgs, []));
+                if (IsPointerType(type)) continue;
+                var name = metadata.GetString(field.Name);
+                var isStatic = (field.Attributes & FieldAttributes.Static) != 0;
+                var operation = isStatic ? "ldsfld" : "ldfld";
+                var header = new SignatureHeader(SignatureKind.Method, SignatureCallingConvention.Default,
+                    isStatic ? SignatureAttributes.None : SignatureAttributes.Instance);
+                var read = new MethodSignature<TypeInfo>(header, type, 0, 0, []);
+                AddRow(FieldBindings.Signature(operation, type, displayTypeName, name), read, name, [], []);
+            }
+
+            void AddRow(string fullSig, MethodSignature<TypeInfo> sig, string methodName,
+                ImmutableArray<string> methodGenericParams, string[] paramNames)
+            {
+                var hashName = JsNaming.HashName(fullSig);
                 var isBound = activeBindings.TryGet(fullSig, out var existing);
                 var status = !isBound
                     ? "Discard"
@@ -243,9 +266,10 @@ public static class BindingManifestGenerator
             if (IsPointerType(param)) return true;
         return false;
 
-        static bool IsPointerType(TypeInfo t)
-            => t.Display.EndsWith('*') || t.Display.StartsWith("method ", StringComparison.Ordinal) || t.Display == "typedref";
     }
+
+    private static bool IsPointerType(TypeInfo t)
+        => t.Display.EndsWith('*') || t.Display.StartsWith("method ", StringComparison.Ordinal) || t.Display == "typedref";
 
     private static ImmutableArray<string> ReadGenericParameterNames(MetadataReader metadata, GenericParameterHandleCollection handles)
     {

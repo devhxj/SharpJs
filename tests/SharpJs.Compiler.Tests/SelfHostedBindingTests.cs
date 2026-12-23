@@ -60,14 +60,14 @@ public sealed class SelfHostedBindingTests
         Assert.DoesNotContain(result.Reachability.Methods, static m => m.Assembly.Name == "System.Private.CoreLib");
 
         var userJs = Assert.Single(result.Files, static f => f.RelativePath == "user.js").Content;
-        Assert.Contains("./__bindings.js", userJs, StringComparison.Ordinal);
+        Assert.Contains("./bindings.mjs", userJs, StringComparison.Ordinal);
         // BindingOp.Alias and BindingOp.Inline expand directly at call site with zero wrapper overhead.
         Assert.Contains("Math.sqrt(", userJs, StringComparison.Ordinal);
         Assert.Contains("Math.pow(2,", userJs, StringComparison.Ordinal);
 
         var absExport = JsNaming.HashName("int32 System.Math::Abs(int32)");
         Assert.Matches("^_[0-9a-f]{16}$", absExport);
-        var bindingsJs = Assert.Single(result.Files, static f => f.RelativePath == BindingTable.SelfHostedModulePath).Content;
+        var bindingsJs = Assert.Single(result.Files, static f => f.RelativePath == "bindings.mjs").Content;
         Assert.DoesNotContain("$bind_", bindingsJs, StringComparison.Ordinal);
         Assert.Contains($"export function {absExport}(", bindingsJs, StringComparison.Ordinal);
         Assert.Contains($"export function {JsNaming.HashName("bool System.String::IsNullOrEmpty(string)")}(", bindingsJs, StringComparison.Ordinal);
@@ -76,7 +76,7 @@ public sealed class SelfHostedBindingTests
         Assert.Contains($" * Source: `SharpJs.Bindings.Core::SharpJs.Bindings.Core.MathModule.{absExport}`\n", bindingsJs, StringComparison.Ordinal);
         Assert.Contains(" * @param {number} x\n", bindingsJs, StringComparison.Ordinal);
         Assert.Contains(" * @returns {number}\n", bindingsJs, StringComparison.Ordinal);
-        // Private [ESInline] / SharpJs.Web primitives inline directly inside __bindings.js without importing String_Length/String_Eq.
+        // Private [ESInline] / SharpJs.Web primitives inline directly inside bindings.mjs without importing String_Length/String_Eq.
         Assert.DoesNotContain("String_Length", bindingsJs, StringComparison.Ordinal);
         Assert.DoesNotContain("String_Eq", bindingsJs, StringComparison.Ordinal);
         Assert.Contains(".length | 0", bindingsJs, StringComparison.Ordinal);
@@ -137,11 +137,11 @@ public sealed class SelfHostedBindingTests
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var expectedWriteLineExport = JsNaming.HashName("void System.Console::WriteLine(string)");
         Assert.Contains(result.Files, f =>
-            f.RelativePath == BindingTable.SelfHostedModulePath &&
+            f.RelativePath == "bindings.mjs" &&
             f.Content.Contains($"export function {expectedWriteLineExport}(", StringComparison.Ordinal) &&
             f.Content.Contains("Source: `CustomBind::Custom.ConsolePolyfill.WriteLine`", StringComparison.Ordinal));
         Assert.Contains(result.Reachability.BoundReferences, static r => r.FullSignature == "void System.Console::WriteLine(string)" && r.Binding.SelfHosted is not null);
-        Assert.Contains(result.Files, static f => f.RelativePath == "log.js" && f.Content.Contains("./__bindings.js", StringComparison.Ordinal));
+        Assert.Contains(result.Files, static f => f.RelativePath == "log.js" && f.Content.Contains("./bindings.mjs", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -218,6 +218,51 @@ public sealed class SelfHostedBindingTests
     }
 
     [Fact]
+    public void DecimalBindingsMatchFrameworkSignaturesAndGeneratedExports()
+    {
+        using var set = AssemblySet.Open(Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll"));
+        var formatter = new TypeNameFormatter(set);
+        var diagnostics = new List<Diagnostic>();
+        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
+        var files = BindingManifestGenerator.Generate(set, ["System.Decimal"], formatter, bindings, diagnostics);
+        Assert.Empty(diagnostics);
+        var scaffold = Assert.Single(files, f => f.RelativePath == "module/DecimalModule.cs").Content;
+        var entries = bindings.Entries.Where(e => e.SelfHosted?.SourceName.Contains(".DecimalModule.", StringComparison.Ordinal) == true).ToArray();
+        Assert.Equal(29, entries.Length);
+        foreach (var entry in entries)
+        {
+            var name = JsNaming.HashName(entry.FullSignature);
+            Assert.Equal(name, entry.RuntimeExport);
+            Assert.EndsWith("." + name, entry.SelfHosted!.SourceName);
+            Assert.Contains($"// [Import] {name} {entry.FullSignature}\n", scaffold);
+        }
+    }
+
+    [Fact]
+    public void ManifestAndBindingTableAgreeOnEmptyStringReadOnly()
+    {
+        const string signature = "ldsfld string System.String::Empty";
+        var coreLib = Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll");
+        using var set = AssemblySet.Open(coreLib, [AssemblySet.FrameworkDirectory]);
+        var formatter = new TypeNameFormatter(set);
+        var diagnostics = new List<Diagnostic>();
+        var scaffold = BindingManifestGenerator.Generate(set, ["System.String"], formatter, BindingTable.Default, diagnostics);
+        var source = Assert.Single(scaffold, f => f.RelativePath == "module/StringModule.cs").Content;
+        Assert.Contains($"[ESBinding(BindingOp.Discard, \"{signature}\")]\n    public static extern string {JsNaming.HashName(signature)}();", source);
+
+        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, includeCoreBindings: true);
+        var manifest = BindingManifestGenerator.Generate(set, ["System.String"], formatter, bindings, diagnostics);
+        Assert.Empty(diagnostics);
+        Assert.Contains($"// [Inline] {JsNaming.HashName(signature)} {signature}",
+            Assert.Single(manifest, f => f.RelativePath == "module/StringModule.cs").Content);
+        Assert.True(bindings.TryGet(signature, out var entry));
+        Assert.Equal("Strings.Empty", entry.DifferentialCase);
+        Assert.False(bindings.TryGet("stsfld string System.String::Empty", out _));
+        Assert.False(bindings.TryGet("ldsflda string System.String::Empty", out _));
+        Assert.False(bindings.TryGet("ldfld string System.String::Empty", out _));
+    }
+
+    [Fact]
     public void BindingManifestGenerator_EmitsHashNamedManifestAndDiscardScaffold()
     {
         var coreLib = Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll");
@@ -240,9 +285,10 @@ public sealed class SelfHostedBindingTests
 
         Assert.Contains($"| `{JsNaming.HashName("int32 System.Math::Max(int32, int32)")}` | `Import` | `int32 System.Math::Max(int32, int32)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Sqrt(float64)")}` | `Alias` | `float64 System.Math::Sqrt(float64)` |", mathMd, StringComparison.Ordinal);
-        Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acos(float64)")}` | `Discard` | `float64 System.Math::Acos(float64)` |", mathMd, StringComparison.Ordinal);
+        Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acos(float64)")}` | `Alias` | `float64 System.Math::Acos(float64)` |", mathMd, StringComparison.Ordinal);
+        Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acosh(float64)")}` | `Discard` | `float64 System.Math::Acosh(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"// [Import] {JsNaming.HashName("int32 System.Math::Max(int32, int32)")} int32 System.Math::Max(int32, int32)", mathCs, StringComparison.Ordinal);
-        Assert.Contains($"[ESBinding(BindingOp.Discard, \"float64 System.Math::Acos(float64)\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acos(float64)")}(", mathCs, StringComparison.Ordinal);
+        Assert.Contains($"[ESBinding(BindingOp.Discard, \"float64 System.Math::Acosh(float64)\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acosh(float64)")}(", mathCs, StringComparison.Ordinal);
 
         Assert.Contains("internal static class ListT1Module<T>", listCs, StringComparison.Ordinal);
         Assert.Contains("instance void System.Collections.Generic.List<T>::Add(T)", listMd, StringComparison.Ordinal);
@@ -359,10 +405,56 @@ public sealed class SelfHostedBindingTests
         var result = SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: [bindingPath]);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == TypePlan.InternalTypesModulePath);
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "types.mjs");
         var appJs = Assert.Single(result.Files, static f => f.RelativePath == "app.js").Content;
         Assert.Contains("new Set", appJs, StringComparison.Ordinal);
         Assert.Contains(".add(", appJs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Compile_NumberConversions_UseSignedAndUnsignedBigIntNarrowing()
+    {
+        using var fixture = new MetadataFixture();
+        var webPath = BindingScanner.FindCoreWebPath();
+        Assert.NotNull(webPath);
+        var appPath = fixture.WriteAssembly("NumberConversionUser", b =>
+        {
+            var webAssembly = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("SharpJs.Web"),
+                new Version(1, 0, 0, 0), default, default, 0, default);
+            var number = b.AddTypeRef(webAssembly, "SharpJs.Web", "Number");
+            var toSigned = b.AddMemberRef(number, "op_Explicit", b.MethodSig(false, 0,
+                result => result.Type().Int64(), parameter => parameter.Type(number, isValueType: true)));
+            var toUnsigned = b.AddMemberRef(number, "op_Explicit", b.MethodSig(false, 0,
+                result => result.Type().UInt64(), parameter => parameter.Type(number, isValueType: true)));
+            b.AddStaticClass("", "NumberMod",
+            [
+                new("ToSigned", b.MethodSig(false, 0, result => result.Type().Int64(),
+                    parameter => parameter.Type(number, isValueType: true)), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Call);
+                    enc.Token(toSigned);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+                new("ToUnsigned", b.MethodSig(false, 0, result => result.Type().UInt64(),
+                    parameter => parameter.Type(number, isValueType: true)), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Call);
+                    enc.Token(toUnsigned);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+            ], modulePath: "number-conversions.js");
+        });
+
+        using var set = AssemblySet.Open(appPath,
+            [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, AssemblySet.FrameworkDirectory]);
+        var result = SharpJsCompiler.Compile(set);
+
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var javascript = Assert.Single(result.Files, static file => file.RelativePath == "number-conversions.js").Content;
+        Assert.Contains("BigInt.asIntN(64, BigInt(", javascript, StringComparison.Ordinal);
+        Assert.Contains("BigInt.asUintN(64, BigInt(", javascript, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -389,7 +481,8 @@ public sealed class SelfHostedBindingTests
                 g.AddArgument().GenericTypeParameter(0);
                 g.AddArgument().GenericTypeParameter(1);
             }, p => p.GenericTypeParameter(0), p => p.GenericTypeParameter(1)));
-            var mapSize = b.AddMemberRef(mapSpec, "get_Size", b.MethodSig(true, 0, r => r.Type().Int32()));
+            var number = b.AddTypeRef(webAsm, "SharpJs.Web", "Number");
+            var mapSize = b.AddMemberRef(mapSpec, "get_Size", b.MethodSig(true, 0, r => r.Type().Type(number, true)));
             var regexRef = b.AddTypeRef(webAsm, "SharpJs.Web", "RegExp");
             var regexCtor = b.AddMemberRef(regexRef, ".ctor", b.VoidMethodSig(true, 0, p => p.String(), p => p.String()));
             var regexTest = b.AddMemberRef(regexRef, "Test", b.MethodSig(true, 0, r => r.Type().Boolean(), p => p.String()));
@@ -398,7 +491,8 @@ public sealed class SelfHostedBindingTests
             var consoleRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Console");
             var consoleLog = b.AddMemberRef(consoleRef, "Log", b.VoidMethodSig(false, 0, p => p.Object()));
             var dateRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Date");
-            var dateCtor = b.AddMemberRef(dateRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Double()));
+            var dateCtor = b.AddMemberRef(dateRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Type(number, true)));
+            var toNumber = b.AddMemberRef(number, "op_Implicit", b.MethodSig(false, 0, r => r.Type().Type(number, true), p => p.Double()));
             var dateIso = b.AddMemberRef(dateRef, "ToISOString", b.MethodSig(true, 0, r => r.Type().String()));
             var mathRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Math");
             var mathPi = b.AddMemberRef(mathRef, "get_PI", b.MethodSig(false, 0, r => r.Type().Double()));
@@ -428,6 +522,8 @@ public sealed class SelfHostedBindingTests
 
                     enc.OpCode(ILOpCode.Ldc_r8);
                     enc.CodeBuilder.WriteDouble(0.0);
+                    enc.OpCode(ILOpCode.Call);
+                    enc.Token(toNumber);
                     enc.OpCode(ILOpCode.Newobj);
                     enc.Token(dateCtor);
                     enc.OpCode(ILOpCode.Callvirt);
@@ -449,15 +545,15 @@ public sealed class SelfHostedBindingTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == TypePlan.InternalTypesModulePath);
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == BindingTable.SelfHostedModulePath);
-        // Only the conv.i4 opcode itself pulls __sjs_floatToI32 from runtime.mjs; zero JS host wrappers are emitted.
-        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == BindingTable.RuntimeModulePath).Content;
-        Assert.Contains("__sjs_floatToI32", runtimeJs, StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "types.mjs");
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "bindings.mjs");
+        // Only the conv.i4 opcode itself pulls FloatToInt32 from runtime.mjs; zero JS host wrappers are emitted.
+        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == "runtime.mjs").Content;
+        Assert.Contains("FloatToInt32", runtimeJs, StringComparison.Ordinal);
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
         Assert.Contains("new Map", webJs, StringComparison.Ordinal);
         Assert.Contains(".set(", webJs, StringComparison.Ordinal);
-        Assert.Contains(".size | 0", webJs, StringComparison.Ordinal);
+        Assert.Contains(".size;", webJs, StringComparison.Ordinal);
         Assert.Contains("new RegExp(", webJs, StringComparison.Ordinal);
         Assert.Contains(".test(", webJs, StringComparison.Ordinal);
         Assert.Contains("new Date(", webJs, StringComparison.Ordinal);
@@ -532,11 +628,9 @@ public sealed class SelfHostedBindingTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == TypePlan.InternalTypesModulePath);
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == BindingTable.SelfHostedModulePath);
-        // Only passing the readonly struct RequestInfo pulls __sjs_clone from runtime.mjs; zero JS host wrappers are emitted.
-        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == BindingTable.RuntimeModulePath).Content;
-        Assert.Contains("__sjs_clone", runtimeJs, StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "types.mjs");
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "bindings.mjs");
+        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "runtime.mjs");
         var js = Assert.Single(result.Files, static f => f.RelativePath == "webidl.js").Content;
         Assert.Contains("new URL(", js, StringComparison.Ordinal);
         Assert.Contains("?? undefined", js, StringComparison.Ordinal);

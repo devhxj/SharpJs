@@ -1,5 +1,7 @@
 assembly: BclBindings.dll
 module: Strings
+# @scenario bcl-bindings.strings.empty | Reading string.Empty returns the empty string.
+call Empty()
 # @scenario bcl-bindings.strings.concat3.a-null-c | Strings.Concat3 with arguments "a", null, "c" matches CoreCLR.
 call Concat3("a", null, "c")
 # @scenario bcl-bindings.strings.concat4.a-b-null-d | Strings.Concat4 with arguments "a", "b", null, "d" matches CoreCLR.
@@ -93,6 +95,48 @@ call LongOps(-42, 10)
 call LongAbsMin
 # @scenario bcl-bindings.mathops.doubleops.n2.25 | MathOps.DoubleOps with arguments -2.25 matches CoreCLR.
 call DoubleOps(-2.25)
+# @scenario bcl-bindings.mathops.acos | Math.Acos on a finite input.
+call Acos(0.5)
+# @scenario bcl-bindings.mathops.asin | Math.Asin on a finite input.
+call Asin(0.5)
+# @scenario bcl-bindings.mathops.asinh | Math.Asinh on a finite input.
+call Asinh(1.0)
+# @scenario bcl-bindings.mathops.atan | Math.Atan on a finite input.
+call Atan(1.0)
+# @scenario bcl-bindings.mathops.atan2 | Math.Atan2 on a finite input.
+call Atan2(1.0, 2.0)
+# @scenario bcl-bindings.mathops.cbrt | Math.Cbrt on a finite input.
+call Cbrt(8.0)
+# @scenario bcl-bindings.mathops.cos | Math.Cos on a finite input.
+call Cos(1.0)
+# @scenario bcl-bindings.mathops.cosh | Math.Cosh on a finite input.
+call Cosh(1.0)
+# @scenario bcl-bindings.mathops.exp | Math.Exp on a finite input.
+call Exp(1.0)
+# @scenario bcl-bindings.mathops.log | Math.Log on a finite input.
+call Log(2.0)
+# @scenario bcl-bindings.mathops.log10 | Math.Log10 on a finite input.
+call Log10(100.0)
+# @scenario bcl-bindings.mathops.log2 | Math.Log2 on a finite input.
+call Log2(8.0)
+# @scenario bcl-bindings.mathops.max | Math.Max on a finite input.
+call Max(2.5, -1.5)
+# @scenario bcl-bindings.mathops.min | Math.Min on a finite input.
+call Min(2.5, -1.5)
+# @scenario bcl-bindings.mathops.sinh | Math.Sinh on a finite input.
+call Sinh(1.0)
+# @scenario bcl-bindings.mathops.tan | Math.Tan on a finite input.
+call Tan(1.0)
+# @scenario bcl-bindings.mathops.tanh | Math.Tanh on a finite input.
+call Tanh(1.0)
+# @scenario bcl-bindings.mathops.doubleflags.finite | Classify a finite double.
+call DoubleFlags(1.0)
+# @scenario bcl-bindings.mathops.doubleflags.nonfinite | Classify double infinities and NaN.
+call DoubleFlags(0.0)
+# @scenario bcl-bindings.mathops.singleflags.finite | Classify a finite float.
+call SingleFlags(1.0f)
+# @scenario bcl-bindings.mathops.singleflags.nonfinite | Classify float infinities and NaN.
+call SingleFlags(0.0f)
 module: Collections
 # @scenario bcl-bindings.collections.listops | Collections.ListOps() matches CoreCLR for the recorded call.
 call ListOps

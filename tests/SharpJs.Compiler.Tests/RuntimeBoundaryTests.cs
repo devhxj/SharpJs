@@ -15,18 +15,19 @@ namespace SharpJs.Compiler.Tests;
 public sealed class RuntimeBoundaryTests
 {
     [Theory]
-    [InlineData("System.Decimal", "i", "__sjs_decFromInt")]
-    [InlineData("System.Decimal", "l", "__sjs_decFromInt")]
-    [InlineData("System.Decimal", "u", "__sjs_decFromU32")]
-    [InlineData("System.Decimal", "q", "__sjs_decFromU64")]
-    [InlineData("System.Decimal", "iiibB", "__sjs_decFromParts")]
-    [InlineData("System.Threading.Tasks.ValueTask", "", "__sjs_taskCompleted")]
-    [InlineData("System.Threading.Tasks.ValueTask", "t", "__sjs_valueTaskWrap")]
-    [InlineData("System.Index", "ib", "__sjs_indexNew")]
-    [InlineData("System.Range", "xx", "__sjs_rangeNew")]
-    [InlineData("System.ReadOnlySpan", "", "__sjs_spanEmpty")]
-    [InlineData("System.Span", "a", "__sjs_spanFromArray")]
-    [InlineData("System.ReadOnlySpan", "aii", "__sjs_spanFromSlice")]
+    [InlineData("System.Decimal", "i", null, "int32")]
+    [InlineData("System.Decimal", "l", null, "int64")]
+    [InlineData("System.Decimal", "u", null, "uint32")]
+    [InlineData("System.Decimal", "q", null, "uint64")]
+    [InlineData("System.Decimal", "iiibB", null, "int32, int32, int32, bool, uint8")]
+    [InlineData("System.Decimal", "iiibi", null)]
+    [InlineData("System.Threading.Tasks.ValueTask", "", RuntimeOp.TaskCompleted)]
+    [InlineData("System.Threading.Tasks.ValueTask", "t", RuntimeOp.ValueTaskWrap)]
+    [InlineData("System.Index", "ib", RuntimeOp.IndexCreate)]
+    [InlineData("System.Range", "xx", RuntimeOp.RangeCreate)]
+    [InlineData("System.ReadOnlySpan", "", RuntimeOp.SpanEmpty)]
+    [InlineData("System.Span", "a", RuntimeOp.SpanFromArray)]
+    [InlineData("System.ReadOnlySpan", "aii", RuntimeOp.SpanFromSlice)]
     [InlineData("System.Decimal", "d", null)]
     [InlineData("System.Decimal", "ii", null)]
     [InlineData("System.Span", "i", null)]
@@ -35,7 +36,7 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Span", "aid", null)]
     [InlineData("System.Index", "ii", null)]
     [InlineData("Other.External", "", null)]
-    public void ConstructorWithNoFrameworkResolution_UsesOnlySupportedSignatures(string type, string shape, string? helper)
+    public void ConstructorWithNoFrameworkResolution_UsesOnlySupportedSignatures(string type, string shape, RuntimeOp? helper, string? parametersText = null)
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("NoFramework", b =>
@@ -68,8 +69,19 @@ public sealed class RuntimeBoundaryTests
             }, MaxStack: 5)], modulePath: "api.js");
         });
         var diagnostics = new List<Diagnostic>();
+        var formatter = new TypeNameFormatter(set);
+        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
         var method = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
-            MetadataTokens.MethodDefinitionHandle(1), new TypeNameFormatter(set), BindingTable.Default, diagnostics);
+            MetadataTokens.MethodDefinitionHandle(1), formatter, bindings, diagnostics);
+        if (parametersText is not null)
+        {
+            Assert.Empty(diagnostics);
+            Assert.NotNull(method);
+            var bound = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrCall>());
+            Assert.Equal($"instance void {type}::.ctor({parametersText})", Assert.IsType<IrBoundCallTarget>(bound.Target).Binding.FullSignature);
+            Assert.Equal(Enumerable.Range(0, shape.Length), bound.ArgSlots);
+            return;
+        }
         if (helper is null)
         {
             Assert.Null(method);
@@ -79,7 +91,7 @@ public sealed class RuntimeBoundaryTests
         Assert.Empty(diagnostics);
         Assert.NotNull(method);
         var call = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrRuntimeCall>());
-        Assert.Equal(helper, call.HelperName);
+        Assert.Equal(helper, call.Operation);
         Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
     }
 

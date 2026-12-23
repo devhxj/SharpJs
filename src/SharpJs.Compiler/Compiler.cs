@@ -15,6 +15,7 @@ public sealed class CompilationResult
     public required ImmutableArray<EmittedFile> Files { get; init; }
     /// <summary>Static dependencies in the generated ESTree, including support modules.</summary>
     public ImmutableArray<ModuleDependency> ModuleDependencies { get; init; } = [];
+    public GeneratedModules GeneratedModules { get; init; } = GeneratedModules.Defaults;
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
 
     public bool Success => !Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
@@ -36,7 +37,7 @@ public sealed class CompilationResult
     }
 }
 
-/// <summary>End-to-end compiler entry point: scan bindings → scan modules → reachability (RTA + truncation) → IR → JS + __bindings.js + __types.js + .d.ts + runtime.mjs.</summary>
+/// <summary>End-to-end compiler entry point: scan bindings → scan modules → reachability (RTA + truncation) → IR → JS + bindings.mjs + types.mjs + .d.ts + runtime.mjs.</summary>
 public static class SharpJsCompiler
 {
     public static CompilationResult Compile(
@@ -44,7 +45,8 @@ public static class SharpJsCompiler
         BindingTable? bindings = null,
         IReadOnlySet<string>? topLevelAwaitModules = null,
         IEnumerable<string>? extraBindingAssemblyPaths = null,
-        bool sourceMap = false)
+        bool sourceMap = false,
+        string? typesModulePath = null)
     {
         if (BindingScanner.FindCoreRuntimePath() is { } runtimePath)
             set.LoadFile(runtimePath);
@@ -60,7 +62,8 @@ public static class SharpJsCompiler
             : (extraBindingAssemblyPaths is not null
                 ? BindingScanner.LoadAndScan(set, bindings, formatter, diagnostics, extraBindingAssemblyPaths, includeCoreBindings: false)
                 : bindings);
-        var modules = ModuleScanner.Scan(set, formatter, diagnostics);
+        var catalog = ModuleCatalog.Discover(set, formatter, diagnostics, typesModulePath);
+        var modules = ModuleScanner.Scan(set, formatter, diagnostics, catalog.Outputs);
         if (modules.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [ESModule] 模块类。"));
 
@@ -70,12 +73,13 @@ public static class SharpJsCompiler
         ImmutableArray<EmittedFile> files = [];
         ImmutableArray<ModuleDependency> dependencies = [];
         if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
-            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules, out dependencies, sourceMap);
+            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules, out dependencies, catalog, sourceMap);
 
         return new CompilationResult
         {
             Reachability = reachability,
             ModuleDependencies = dependencies,
+            GeneratedModules = catalog.Outputs,
             Files = emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error) ? [] : files,
             Diagnostics = [.. emitDiagnostics],
         };

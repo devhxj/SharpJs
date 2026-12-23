@@ -4,14 +4,14 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [ESName("__sjs_inlineArrNew")]
+    [RuntimeIntrinsic(RuntimeOp.InlineArrayCreate)]
     public static object? CreateInlineArray() => JsRuntime.NewArray();
 
-    [ESName("__sjs_inlineArrElemRef")]
+    [RuntimeIntrinsic(RuntimeOp.InlineArrayElementRef)]
     public static object? GetInlineArrayElementReference(object? buffer, int index)
         => ElementRef(Deref(buffer), index, false, false);
 
-    [ESName("__sjs_inlineArrAsReadOnlySpan")]
+    [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlySpan)]
     public static object? InlineArrayAsReadOnlySpan(object? buffer, int length)
         => SpanFromSlice(Deref(buffer), 0, length);
 
@@ -32,14 +32,14 @@ public static partial class RuntimeModule
             ThrowException("System.ArgumentOutOfRangeException", "length");
     }
 
-    [ESName("__sjs_spanEmpty")]
+    [RuntimeIntrinsic(RuntimeOp.SpanEmpty)]
     public static object? CreateEmptySpan() => MakeSpan(JsRuntime.NewArray(), 0, 0, false);
 
-    [ESName("__sjs_spanFromArray")]
+    [RuntimeIntrinsic(RuntimeOp.SpanFromArray)]
     public static object? SpanFromArray(object? array)
         => JsRuntime.IsNullish(array) ? CreateEmptySpan() : MakeSpan(array, 0, JsRuntime.Length(array), false);
 
-    [ESName("__sjs_spanFromSlice")]
+    [RuntimeIntrinsic(RuntimeOp.SpanFromSlice)]
     public static object? SpanFromSlice(object? array, int start, int length)
     {
         if (JsRuntime.IsNullish(array))
@@ -51,17 +51,17 @@ public static partial class RuntimeModule
         return MakeSpan(array, start, length, false);
     }
 
-    [ESName("__sjs_spanLen")]
+    [RuntimeIntrinsic(RuntimeOp.SpanLength)]
     public static int GetSpanLength(object? span)
     {
         var s = Deref(span);
         return JsRuntime.IsNullish(s) ? 0 : JsRuntime.GetInt32(s, "$len");
     }
 
-    [ESName("__sjs_spanIsEmpty")]
+    [RuntimeIntrinsic(RuntimeOp.SpanIsEmpty)]
     public static bool IsSpanEmpty(object? span) => GetSpanLength(span) == 0;
 
-    [ESName("__sjs_spanSlice1")]
+    [RuntimeIntrinsic(RuntimeOp.SpanSliceFrom)]
     public static object? SliceSpanFrom(object? span, int start)
     {
         var s = Deref(span);
@@ -70,7 +70,7 @@ public static partial class RuntimeModule
         return SliceSpan(s, start, size - start);
     }
 
-    [ESName("__sjs_spanSlice2")]
+    [RuntimeIntrinsic(RuntimeOp.SpanSlice)]
     public static object? SliceSpan(object? span, int start, int length)
     {
         var s = Deref(span);
@@ -80,7 +80,7 @@ public static partial class RuntimeModule
             JsRuntime.GetBoolean(s, "$str"));
     }
 
-    [ESName("__sjs_spanItemRef")]
+    [RuntimeIntrinsic(RuntimeOp.SpanItemRef)]
     public static object? GetSpanItemReference(object? span, int index)
     {
         var s = Deref(span);
@@ -109,7 +109,7 @@ public static partial class RuntimeModule
         return copy;
     }
 
-    [ESName("__sjs_spanToArray")]
+    [RuntimeIntrinsic(RuntimeOp.SpanToArray)]
     public static object? SpanToArray(object? span)
     {
         var s = Deref(span);
@@ -125,11 +125,13 @@ public static partial class RuntimeModule
         return chars;
     }
 
-    [ESName("__sjs_strAsSpan")]
+    [RuntimeIntrinsic(RuntimeOp.StringAsSpan, Binds = "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string)",
+        DifferentialCase = "Ranges.CharSpanNullEmpty")]
     public static object? StringAsSpan(string? text)
         => StringAsSpanFrom(text, 0);
 
-    [ESName("__sjs_strAsSpan1")]
+    [RuntimeIntrinsic(RuntimeOp.StringAsSpanFrom, Binds = "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32)",
+        DifferentialCase = "Ranges.SliceStringSpan1")]
     public static object? StringAsSpanFrom(string? text, int start)
     {
         var size = JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text);
@@ -137,14 +139,15 @@ public static partial class RuntimeModule
         return MakeSpan(text ?? "", start, size - start, true);
     }
 
-    [ESName("__sjs_strAsSpan2")]
+    [RuntimeIntrinsic(RuntimeOp.StringAsSpanSlice, Binds = "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32, int32)",
+        DifferentialCase = "Ranges.SliceStringSpan")]
     public static object? StringAsSpanSlice(string? text, int start, int length)
     {
         CheckSlice(JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text), start, length);
         return MakeSpan(text ?? "", start, length, true);
     }
 
-    [ESName("__sjs_spanToString")]
+    [RuntimeIntrinsic(RuntimeOp.SpanToString)]
     public static string SpanToString(object? span)
     {
         var s = Deref(span);
@@ -162,14 +165,18 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [ESName("__sjs_indexDefault")]
+    [RuntimeIntrinsic(RuntimeOp.IndexDefault, DefaultValueFor = "System.Index", Binds = "System.Index System.Index::get_Start()",
+        DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? DefaultIndex() => CreateIndex(0, false);
-    [ESName("__sjs_indexEnd")]
+    [RuntimeIntrinsic(RuntimeOp.IndexEnd, Binds = "System.Index System.Index::get_End()",
+        DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? EndIndex() => CreateIndex(0, true);
-    [ESName("__sjs_indexFromStart")]
+    [RuntimeIntrinsic(RuntimeOp.IndexFromStart, Binds = "System.Index System.Index::op_Implicit(int32)",
+        DifferentialCase = "Ranges.RangeWithVars")]
     public static object? IndexFromStart(int value) => CreateIndex(value, false);
 
-    [ESName("__sjs_indexNew")]
+    [RuntimeIntrinsic(RuntimeOp.IndexCreate, Binds = "instance void System.Index::.ctor(int32, bool)",
+        DifferentialCase = "Ranges.IndexNegativeThrows")]
     public static object? CreateIndex(int value, bool fromEnd)
     {
         if (value < 0) ThrowException("System.ArgumentOutOfRangeException", "value");
@@ -180,21 +187,24 @@ public static partial class RuntimeModule
         return index;
     }
 
-    [ESName("__sjs_indexValue")]
+    [RuntimeIntrinsic(RuntimeOp.IndexValue, Binds = "instance int32 System.Index::get_Value()",
+        DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static int GetIndexValue(object? index)
     {
         var x = Deref(index);
         return JsRuntime.IsNullish(x) ? 0 : JsRuntime.GetInt32(x, "$val");
     }
 
-    [ESName("__sjs_indexIsFromEnd")]
+    [RuntimeIntrinsic(RuntimeOp.IndexIsFromEnd, Binds = "instance bool System.Index::get_IsFromEnd()",
+        DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static bool IsIndexFromEnd(object? index)
     {
         var x = Deref(index);
         return JsRuntime.IsNotNullish(x) && JsRuntime.GetBoolean(x, "$fromEnd");
     }
 
-    [ESName("__sjs_indexGetOffset")]
+    [RuntimeIntrinsic(RuntimeOp.IndexOffset, Binds = "instance int32 System.Index::GetOffset(int32)",
+        DifferentialCase = "Ranges.RangeWithVars")]
     public static int GetIndexOffset(object? index, int length)
     {
         var x = Deref(index);
@@ -202,12 +212,14 @@ public static partial class RuntimeModule
         return IsIndexFromEnd(x) ? length - value : value;
     }
 
-    [ESName("__sjs_rangeDefault")]
+    [RuntimeIntrinsic(RuntimeOp.RangeDefault, DefaultValueFor = "System.Range")]
     public static object? DefaultRange() => CreateRange(DefaultIndex(), DefaultIndex());
-    [ESName("__sjs_rangeAll")]
+    [RuntimeIntrinsic(RuntimeOp.RangeAll, Binds = "System.Range System.Range::get_All()",
+        DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? FullRange() => CreateRange(DefaultIndex(), EndIndex());
 
-    [ESName("__sjs_rangeNew")]
+    [RuntimeIntrinsic(RuntimeOp.RangeCreate, Binds = "instance void System.Range::.ctor(System.Index, System.Index)",
+        DifferentialCase = "Ranges.RangeWithVars")]
     public static object? CreateRange(object? start, object? end)
     {
         var range = JsRuntime.NewObject();
@@ -217,21 +229,24 @@ public static partial class RuntimeModule
         return range;
     }
 
-    [ESName("__sjs_rangeStart")]
+    [RuntimeIntrinsic(RuntimeOp.RangeStart, Binds = "instance System.Index System.Range::get_Start()",
+        DifferentialCase = "Ranges.RangeWithVars")]
     public static object? GetRangeStart(object? range)
     {
         var r = Deref(range);
         return JsRuntime.IsNullish(r) ? DefaultIndex() : JsRuntime.Get(r, "$start");
     }
 
-    [ESName("__sjs_rangeEnd")]
+    [RuntimeIntrinsic(RuntimeOp.RangeEnd, Binds = "instance System.Index System.Range::get_End()",
+        DifferentialCase = "Ranges.RangeWithVars")]
     public static object? GetRangeEnd(object? range)
     {
         var r = Deref(range);
         return JsRuntime.IsNullish(r) ? DefaultIndex() : JsRuntime.Get(r, "$end");
     }
 
-    [ESName("__sjs_getSubArray")]
+    [RuntimeIntrinsic(RuntimeOp.ArraySlice, Binds = "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)",
+        DifferentialCase = "Ranges.ArrayRange")]
     public static object? GetSubArray(object? array, object? range)
     {
         if (JsRuntime.IsNullish(array)) ThrowException("System.ArgumentNullException", "array");

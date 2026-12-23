@@ -4,10 +4,30 @@ using Range = System.Range;
 [ESModule("decimals.js")]
 public static class DecimalOps
 {
+    public static decimal Zero() => decimal.Zero;
+    private static T Empty<T>() where T : struct => default;
+    public static decimal DefaultValue() => Empty<decimal>();
+    public static decimal One() => decimal.One;
+    public static decimal MinusOne() => decimal.MinusOne;
+    public static decimal MinValue() => decimal.MinValue;
+    public static decimal MaxValue() => decimal.MaxValue;
+    public static decimal NewInt(int value) => new decimal(value);
+    public static decimal NewLong(long value) => new decimal(value);
+    public static decimal NewUInt(uint value) => new decimal(value);
+    public static decimal NewULong(ulong value) => new decimal(value);
+    public static decimal FromLong(long value) => value;
+    public static decimal FromUInt(uint value) => value;
+    public static decimal FromULong(ulong value) => value;
+    public static string Parts(int lo, int mid, int hi, bool negative, int scale)
+    {
+        var value = new decimal(lo, mid, hi, negative, (byte)scale);
+        return value.ToString();
+    }
     public static decimal Add(decimal a, decimal b) => a + b;
     public static decimal Sub(decimal a, decimal b) => a - b;
     public static decimal Mul(decimal a, decimal b) => a * b;
     public static decimal Div(decimal a, decimal b) => a / b;
+    public static string DivideText(decimal a, decimal b) => (a / b).ToString();
     public static decimal Neg(decimal a) => -a;
     public static decimal AddMaxOverflow()
     {
@@ -25,7 +45,10 @@ public static class DecimalOps
         var eq = a == b ? "1" : "0";
         var lt = a < b ? "1" : "0";
         var gt = a > b ? "1" : "0";
-        return string.Concat(eq, lt, gt);
+        var ne = a != b ? "1" : "0";
+        var le = a <= b ? "1" : "0";
+        var ge = a >= b ? "1" : "0";
+        return string.Concat(string.Concat(eq, lt, gt), string.Concat(ne, le, ge));
     }
 
     public static string LiteralExact()

@@ -7,6 +7,7 @@ using Math = System.Math;
 [ESModule("strings.js")]
 public static class Strings
 {
+    public static string Empty() => string.Empty;
     public static string Concat3(string a, string? b, string c) => string.Concat(a, b, c);
     public static string Concat4(string a, string b, string? c, string d) => string.Concat(a, b, c, d);
     public static string Concat5(string a, string? b, string c, string? d, string e) => string.Concat(a, b, c, d, e);
@@ -55,6 +56,39 @@ public static class MathOps
     public static long LongOps(long a, long b) => Math.Abs(a) + Math.Max(a, b) - Math.Min(a, b);
     public static long LongAbsMin() => Math.Abs(long.MinValue);
     public static double DoubleOps(double x) => Math.Sqrt(Math.Abs(x)) + Math.Pow(2.0, 3.0) + Math.Floor(x) + Math.Ceiling(x) + Math.Truncate(x) + Math.Sin(0.0) + Math.ScaleB(1.5, 2);
+    public static double Acos(double x) => Math.Acos(x);
+    public static double Asin(double x) => Math.Asin(x);
+    public static double Asinh(double x) => Math.Asinh(x);
+    public static double Atan(double x) => Math.Atan(x);
+    public static double Atan2(double x, double y) => Math.Atan2(x, y);
+    public static double Cbrt(double x) => Math.Cbrt(x);
+    public static double Cos(double x) => Math.Cos(x);
+    public static double Cosh(double x) => Math.Cosh(x);
+    public static double Exp(double x) => Math.Exp(x);
+    public static double Log(double x) => Math.Log(x);
+    public static double Log10(double x) => Math.Log10(x);
+    public static double Log2(double x) => Math.Log2(x);
+    public static double Max(double x, double y) => Math.Max(x, y);
+    public static double Min(double x, double y) => Math.Min(x, y);
+    public static double Sinh(double x) => Math.Sinh(x);
+    public static double Tan(double x) => Math.Tan(x);
+    public static double Tanh(double x) => Math.Tanh(x);
+
+    public static int DoubleFlags(double x)
+    {
+        var value = 1.0 / x;
+        return (double.IsFinite(value) ? 1 : 0) | (double.IsInfinity(value) ? 2 : 0) |
+            (double.IsNaN(x / x) ? 4 : 0) | (double.IsNegativeInfinity(-value) ? 8 : 0) |
+            (double.IsPositiveInfinity(value) ? 16 : 0);
+    }
+
+    public static int SingleFlags(float x)
+    {
+        var value = 1f / x;
+        return (float.IsFinite(value) ? 1 : 0) | (float.IsInfinity(value) ? 2 : 0) |
+            (float.IsNaN(x / x) ? 4 : 0) | (float.IsNegativeInfinity(-value) ? 8 : 0) |
+            (float.IsPositiveInfinity(value) ? 16 : 0);
+    }
 }
 
 [ESModule("collections.js")]

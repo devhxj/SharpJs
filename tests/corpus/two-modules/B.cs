@@ -17,7 +17,7 @@ public static class B
     public static int s0;
 
     public static int Math(int x) => x * s0;
-    public static int __sjs_i32Div(int x) => Math(x) / 2;
+    public static int DivideInt32(int x) => Math(x) / 2;
     public static readonly int Step = 2;
 
     public static int Peek() => Counter;
@@ -45,4 +45,26 @@ public static class B
             Trace = Trace * 10 + 2;
         }
     }
+
+    [ESName("balance")]
+    public static int Account;
+
+    [ESName("snapshot")]
+    public static int Snapshot
+    {
+        get => Account;
+        [ESName("restore")] set => Account = value;
+    }
+
+    [ESName("readText")]
+    public static string Read(string text) => text;
+
+    [ESName("readNumber")]
+    public static int Read(int value) => Account + value;
+
+    [ESName("readWide")]
+    public static long Read(long value) => value - Account;
+
+    [ESName("identity")]
+    public static T Identity<T>(T value) => value;
 }

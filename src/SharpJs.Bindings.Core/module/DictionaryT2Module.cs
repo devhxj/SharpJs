@@ -3,6 +3,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings built over <see cref="SharpJs.Web.Map{TKey, TValue}"/>.</summary>
+[ESBindingType("System.Collections.Generic.Dictionary")]
 internal static class DictionaryT2Module
 {
     [ESInline("(typeof __arg1 === \"bigint\" ? 0n : (typeof __arg1 === \"number\" ? 0 : (typeof __arg1 === \"boolean\" ? false : null)))")]

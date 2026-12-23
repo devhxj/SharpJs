@@ -6,49 +6,8 @@ namespace SharpJs.Bindings.Core;
 /// System.Math bindings organized after Jazor's <c>MathModule.cs</c>:
 /// method names use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
 /// </summary>
-internal static class MathModule
+internal static partial class MathModule
 {
-    /// <summary>float64 System.Math::Sqrt(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Sqrt(float64)", "Math.sqrt",
-        FidelityNote = "Direct alias to JS Math.sqrt (IEEE-754 double).",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _10540bd52780b2b7(double d);
-
-    /// <summary>float64 System.Math::Pow(float64, float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Pow(float64, float64)", "Math.pow",
-        FidelityNote = "Direct alias to JS Math.pow (IEEE-754 double).",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _f1dbb49eab2284ca(double x, double y);
-
-    /// <summary>float64 System.Math::Floor(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Floor(float64)", "Math.floor",
-        FidelityNote = "Direct alias to JS Math.floor.",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _d74c7ead483d2871(double d);
-
-    /// <summary>float64 System.Math::Ceiling(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Ceiling(float64)", "Math.ceil",
-        FidelityNote = "Direct alias to JS Math.ceil.",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _1c485b96c78a55dd(double d);
-
-    /// <summary>float64 System.Math::Truncate(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Truncate(float64)", "Math.trunc",
-        FidelityNote = "Direct alias to JS Math.trunc.",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _3fa138cb758abc79(double d);
-
-    /// <summary>float64 System.Math::Abs(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Abs(float64)", "Math.abs",
-        FidelityNote = "Direct alias to JS Math.abs.",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _a567d0717dd24844(double value);
-
-    /// <summary>float64 System.Math::Sin(float64)</summary>
-    [ESBinding(BindingOp.Alias, "float64 System.Math::Sin(float64)", "Math.sin",
-        FidelityNote = "Direct alias to JS Math.sin.",
-        DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _6767d32f6697ce3a(double a);
 
     /// <summary>float64 System.Math::ScaleB(float64, int32)</summary>
     [ESBinding(BindingOp.Inline, "float64 System.Math::ScaleB(float64, int32)", "((__arg1) * Math.pow(2, __arg2))",

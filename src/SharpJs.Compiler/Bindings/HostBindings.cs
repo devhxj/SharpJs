@@ -1,0 +1,109 @@
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Metadata;
+
+namespace SharpJs.Compiler.Bindings;
+
+/// <summary>Only explicitly named extern members of registered host types have native semantics.</summary>
+internal sealed class HostBindings
+{
+    private readonly Dictionary<LoadedAssembly, IReadOnlyDictionary<int, HostMember>> _members;
+
+    public HostBindings(HostBindings? previous = null) =>
+        _members = previous is null ? [] : new(previous._members);
+
+    public bool TryGet(LoadedAssembly assembly, MethodDefinitionHandle handle, out HostMember target)
+    {
+        target = null!;
+        return _members.TryGetValue(assembly, out var members) && members.TryGetValue(MetadataTokens.GetToken(handle), out target!);
+    }
+
+    public void Add(LoadedAssembly assembly, IReadOnlyDictionary<int, HostMember> members) => _members[assembly] = members;
+
+    public static void Register(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter,
+        Dictionary<int, HostMember> members)
+    {
+        var reader = assembly.Metadata;
+        var definition = reader.GetTypeDefinition(handle);
+        var global = Name(handle);
+        foreach (var methodHandle in definition.GetMethods())
+        {
+            var method = reader.GetMethodDefinition(methodHandle);
+            if (global is not null && reader.StringComparer.Equals(method.Name, ".ctor"))
+                Add(methodHandle, HostOperation.Construct, global);
+            else if (Name(methodHandle) is { } member)
+            {
+                var operation = reader.GetString(method.Name) switch
+                {
+                    var accessor when accessor.StartsWith("get_", StringComparison.Ordinal) => HostOperation.Read,
+                    var accessor when accessor.StartsWith("set_", StringComparison.Ordinal) => HostOperation.Write,
+                    _ => HostOperation.Invoke,
+                };
+                Add(methodHandle, operation, member);
+            }
+        }
+        foreach (var propertyHandle in definition.GetProperties())
+        {
+            var property = reader.GetPropertyDefinition(propertyHandle);
+            var accessors = property.GetAccessors();
+            var keyCount = property.DecodeSignature(formatter, Instantiation.Empty).ParameterTypes.Length;
+            if (keyCount > 0)
+            {
+                // C# indexers are represented by property metadata rather than a custom
+                // attribute on get_Item/set_Item. A one-key indexer has the same runtime
+                // shape as JavaScript's computed property access. Multi-key indexers are
+                // intentionally left unmapped because one JS property expression cannot
+                // preserve their semantics.
+                if (keyCount == 1)
+                {
+                    Add(accessors.Getter, HostOperation.Read, string.Empty, isComputed: true);
+                    Add(accessors.Setter, HostOperation.Write, string.Empty, isComputed: true);
+                }
+                continue;
+            }
+            if (Name(propertyHandle) is not { } name) continue;
+            Add(accessors.Getter, HostOperation.Read, name);
+            Add(accessors.Setter, HostOperation.Write, name);
+        }
+
+        string? Name(EntityHandle member)
+        {
+            foreach (var attr in AttributeDecoder.Decode(assembly, reader.GetCustomAttributes(member), formatter,
+                         "SharpJs.Web.ESNameAttribute"))
+                if (attr.ArgumentsComplete && attr.Arguments is [string { Length: > 0 } name]) return name;
+            return null;
+        }
+
+        void Add(MethodDefinitionHandle methodHandle, HostOperation operation, string name, bool isComputed = false)
+        {
+            if (methodHandle.IsNil) return;
+            var method = reader.GetMethodDefinition(methodHandle);
+            if (method.RelativeVirtualAddress != 0 || (method.Attributes & MethodAttributes.MemberAccessMask) != MethodAttributes.Public)
+                return;
+            var needsGlobal = operation == HostOperation.Construct || method.Attributes.HasFlag(MethodAttributes.Static);
+            if (needsGlobal && global is null) return;
+            if (AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, "SharpJs.Web.ESInlineAttribute").Any()) return;
+            var spread = false;
+            var optionalCount = 0;
+            foreach (var parameterHandle in method.GetParameters())
+            {
+                var parameter = reader.GetParameter(parameterHandle);
+                if (parameter.SequenceNumber == 0) continue;
+                var attributes = parameter.GetCustomAttributes();
+                spread = AttributeDecoder.Decode(assembly, attributes, formatter, "System.ParamArrayAttribute").Any() &&
+                    !AttributeDecoder.Decode(assembly, attributes, formatter, "SharpJs.Web.ESPreserveAttribute").Any();
+                optionalCount = parameter.Attributes.HasFlag(ParameterAttributes.Optional) ? optionalCount + 1 : 0;
+            }
+            var owner = needsGlobal ? global : null;
+            if (owner == "globalThis" && name.IndexOf('.') is > 0 and var separator)
+            {
+                var receiver = name[..separator];
+                owner = receiver == "this" ? null : receiver;
+                name = name[(separator + 1)..];
+            }
+            members.TryAdd(MetadataTokens.GetToken(methodHandle), new HostMember(operation, owner,
+                name, isComputed, spread, optionalCount));
+        }
+    }
+}

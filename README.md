@@ -47,9 +47,9 @@
 | M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
 | M3 | 已完成 | 原生 `try/catch/finally`、`rethrow`、`leave` 和 `Error.cause`。可恢复的同步调用链支持跨模块过滤。遇到 `fault` 或复杂跳转时保留两遍异常分派 |
 | M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`SJS0013`） |
-| M5 | 已完成 | 高频 BCL 绑定活表（88 项全量迁入 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 宿主投影之上；`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + 响亮失败 + MSBuild 增量任务 |
+| M5 | 已完成 | 从宿主、绑定和运行时声明生成白名单，逐 API 核验差分证据，拒绝未支持的调用，支持 MSBuild 增量任务。参见 [Jazor 迁移进度](docs/JAZOR-ECMASCRIPT-REUSE.md) |
 | M6 | 已完成 | Acornima AST 发射、C# 自举运行时模块、821 个差分场景、行和分支覆盖率各 70% 的门禁 |
-| M7 | 已完成 | 2267 个差分场景逐项纳入 xUnit，行和分支覆盖率门槛均提高到 95% |
+| M7 | 已完成 | 2280 个差分场景逐项纳入 xUnit，行和分支覆盖率门槛均提高到 95% |
 
 详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
 
@@ -68,10 +68,10 @@ public static class Greetings
 编译产物 `features/greetings.js` 与伴随 `features/greetings.d.ts`：
 
 ```js
-import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
+import { _ed4005d0c4e10889 } from "../bindings.mjs";
 
 export function Create(name) {
-  return _ab191f65561df436("Hello, ", name);
+  return _ed4005d0c4e10889("Hello, ", name);
 }
 ```
 
@@ -84,6 +84,8 @@ export function Create(name: string): string;
 ## 公开特性与源码参照测试
 
 业务代码通过 `[ESModule]` 声明输出模块，通过 `[ESName]` 指定成员名称，通过 `[ESInline]` 给 `extern` 成员指定单个 JS 表达式。引用另一个托管模块时直接调用其 C# 方法，编译器负责导入、别名和依赖裁剪。
+
+同名重载可以分别用 `[ESName]` 指定不同的导出名。属性上的 `[ESName("snapshot")]` 会生成 `get_snapshot` 和 `set_snapshot`，单独在 setter 上标注 `[ESName("restore")]` 只会将写入函数改名为 `restore`。与具体类型无关的公开泛型方法共享一个 JS 导出，声明文件保留泛型参数。
 
 原运行时项目及命名空间已改为 `SharpJs.Runtime`。旧的 `ESImport` 声明需要移除，例如绑定项目直接调用 `RuntimeModule.CreateQuery`。当前没有公开的任意第三方 ESM 包导入特性。开发独立绑定项目时，将 `manifest` 输出的 `BindingContract.cs` 与所选脚手架一起编译，通过 `--binding` 注册 DLL。
 
@@ -111,7 +113,7 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
 
 ```
 SharpJs/
-├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus，33 个项目）
+├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
 ├── ROADMAP.md               # 精简路线图（M0–M7、验收与复现命令）
@@ -124,12 +126,13 @@ SharpJs/
 │   ├── SharpJs.Web/       # ES2022 宿主投影、WebIDL 绑定及三个公开特性
 │   ├── SharpJs.Runtime/ # 以 C# 实现的辅助函数，按需编译到 runtime.mjs
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory 采集与 [ESHost]/[ESInline]/[ESName] 生成器（sharpjs-webidl）
-│   ├── SharpJs.Bindings.Core/ # 声明式/自举绑定（10 个 module/*Module.cs，88 项全量核心绑定）
+│   ├── SharpJs.Bindings.Core/ # BCL 模块声明与自举实现
+│   ├── SharpJs.Bindings.Generator/ # 从程序集元数据生成白名单
 │   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
 │   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，13 用例）
-│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2569 用例）
+│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2600 用例）
 │   ├── corpus/              # 18 个差分项目，含 11 个 scenario-* 专项项目
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
@@ -140,7 +143,7 @@ SharpJs/
 
 ## 状态
 
-M0–M7 已在 Linux x64 本地验证。2582 项测试全部通过，含 18 个项目的 2267 个差分场景。编译器行覆盖率 98.32%，分支覆盖率 96.73%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
+M0–M7 已在 Linux x64 本地验证。2613 项测试全部通过，含 18 个项目的 2280 个差分场景。编译器行覆盖率 98.34%，分支覆盖率 96.92%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

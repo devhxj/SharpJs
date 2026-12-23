@@ -1,5 +1,37 @@
 assembly: Extensions.dll
 module: DecimalOps
+# @scenario extensions.decimalops.zero | Read Decimal.Zero.
+call Zero()
+# @scenario extensions.decimalops.generic-default | Initialize default(T) with a closed decimal type.
+call DefaultValue()
+# @scenario extensions.decimalops.one | Read Decimal.One.
+call One()
+# @scenario extensions.decimalops.minus-one | Read Decimal.MinusOne.
+call MinusOne()
+# @scenario extensions.decimalops.min | Preserve all 96 coefficient bits of Decimal.MinValue.
+call MinValue()
+# @scenario extensions.decimalops.max | Preserve all 96 coefficient bits of Decimal.MaxValue.
+call MaxValue()
+# @scenario extensions.decimalops.new-int | Construct from a negative int.
+call NewInt(-2147483648)
+# @scenario extensions.decimalops.new-long | Construct from a long outside the safe JS number range.
+call NewLong(-9223372036854775807L)
+# @scenario extensions.decimalops.new-uint | Construct from uint.MaxValue.
+call NewUInt(4294967295U)
+# @scenario extensions.decimalops.new-ulong | Construct from ulong.MaxValue.
+call NewULong(18446744073709551615UL)
+# @scenario extensions.decimalops.from-long | Convert long.MaxValue implicitly.
+call FromLong(9223372036854775807L)
+# @scenario extensions.decimalops.from-uint | Convert uint.MaxValue implicitly.
+call FromUInt(4294967295U)
+# @scenario extensions.decimalops.from-ulong | Convert ulong.MaxValue implicitly.
+call FromULong(18446744073709551615UL)
+# @scenario extensions.decimalops.parts | Construct a negative decimal in place and retain the trailing zero.
+call Parts(120, 0, 0, true, 2)
+# @scenario extensions.decimalops.parts-96 | Use all 96 coefficient bits at the largest allowed scale.
+call Parts(-1, -1, -1, false, 28)
+# @scenario extensions.decimalops.parts-invalid-scale | Reject scales above 28.
+call Parts(1, 0, 0, false, 29)
 # @scenario extensions.decimalops.add.0.1m-0.2m | DecimalOps.Add with arguments 0.1m, 0.2m matches CoreCLR.
 call Add(0.1m, 0.2m)
 # @scenario extensions.decimalops.add.1.20m-0.30m | DecimalOps.Add with arguments 1.20m, 0.30m matches CoreCLR.
@@ -10,6 +42,12 @@ call Sub(10.5m, 3.25m)
 call Mul(2.5m, 4.0m)
 # @scenario extensions.decimalops.div.1m-3m | DecimalOps.Div with arguments 1m, 3m matches CoreCLR.
 call Div(1m, 3m)
+# @scenario extensions.decimalops.div-single-rounding | Round the exact quotient once at the representable scale.
+call Div(1000m, 19m)
+# @scenario extensions.decimalops.div-repeating | Keep the remainder when reducing a repeating quotient to 96 bits.
+call Div(93m, 11m)
+# @scenario extensions.decimalops.div-scale | Preserve the scale of an exact division.
+call DivideText(1.00m, 2m)
 # @scenario extensions.decimalops.div.6.0m-2.0m | DecimalOps.Div with arguments 6.0m, 2.0m matches CoreCLR.
 call Div(6.0m, 2.0m)
 # @scenario extensions.decimalops.div.10m-0m | DecimalOps.Div with arguments 10m, 0m matches CoreCLR.

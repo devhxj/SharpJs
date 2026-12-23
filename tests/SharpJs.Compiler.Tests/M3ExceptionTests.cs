@@ -36,20 +36,20 @@ public sealed class M3ExceptionTests
             }
 
             var script = """
-                import { __sjs_newEx, __sjs_exInner, __sjs_exMessage } from "./runtime.mjs";
-                const inner = __sjs_newEx("System.ArgumentException", "inner-msg", null);
-                const outer = __sjs_newEx("System.InvalidOperationException", "outer-msg", inner);
+                import { CreateException, GetInnerException, GetExceptionMessage } from "./runtime.mjs";
+                const inner = CreateException("System.ArgumentException", "inner-msg", null);
+                const outer = CreateException("System.InvalidOperationException", "outer-msg", inner);
                 if (!(outer instanceof Error)) throw new Error("outer is not Error");
                 if (outer.cause !== inner) throw new Error("outer.cause mismatch");
-                if (__sjs_exInner(outer) !== inner) throw new Error("exInner mismatch");
-                if (__sjs_exInner(inner) !== null) throw new Error("inner should have null InnerException");
-                if (__sjs_exMessage(outer) !== "outer-msg") throw new Error("outer message mismatch");
+                if (GetInnerException(outer) !== inner) throw new Error("exInner mismatch");
+                if (GetInnerException(inner) !== null) throw new Error("inner should have null InnerException");
+                if (GetExceptionMessage(outer) !== "outer-msg") throw new Error("outer message mismatch");
                 if (!outer.$types.includes("System.SystemException")) throw new Error("missing SystemException");
                 if (!outer.$types.includes("System.Exception")) throw new Error("missing Exception");
                 if (!outer.$types.includes("System.Object")) throw new Error("missing Object");
-                const ovf = __sjs_newEx("System.OverflowException", "ovf", null);
+                const ovf = CreateException("System.OverflowException", "ovf", null);
                 if (!ovf.$types.includes("System.ArithmeticException")) throw new Error("OverflowException missing ArithmeticException");
-                const sysEx = __sjs_newEx("System.SystemException", "sys", null);
+                const sysEx = CreateException("System.SystemException", "sys", null);
                 if (sysEx.$types.filter(t => t === "System.SystemException").length !== 1) throw new Error("duplicate SystemException");
                 process.stdout.write("ok\n");
                 """;

@@ -52,8 +52,8 @@ public sealed class ScenarioTests
         var temp = Directory.CreateTempSubdirectory("sharpjs-scenarios-");
         try
         {
-            var expected = CoreClrLeg.Run(file);
-            var actual = SharpJsLeg.Run(file, Path.Combine(temp.FullName, file.Name));
+            var (expected, bindings) = CoreClrLeg.Run(file);
+            var actual = SharpJsLeg.Run(file, bindings, Path.Combine(temp.FullName, file.Name));
             Assert.Equal(file.Steps.Count, expected.Count);
             Assert.Equal(file.Steps.Count, actual.Count);
             return new Observations(expected, actual);

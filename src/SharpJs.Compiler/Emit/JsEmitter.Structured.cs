@@ -26,7 +26,7 @@ public static partial class JsEmitter
         public IrTerminator? Exit = block.Terminator is IrReturn ? null : block.Terminator;
     }
 
-    private static bool TryRenderStructured(StatementBuilder output, IrMethod ir, ModuleImports imports, bool isExport)
+    private static bool TryRenderStructured(StatementBuilder output, IrMethod ir, ModuleScope imports, bool isExport)
     {
         // Bound both the reduction work and nesting depth of the generated syntax tree.
         if (ir.Blocks.Length is < 2 or > 128) return false;
@@ -222,7 +222,7 @@ public static partial class JsEmitter
     // A shared forward destination is the end of a labelled block. Topologically
     // order every remaining region before emitting, so breaks never jump backwards
     // and a residual cycle can still fall back without allocating any import aliases.
-    private static bool TryRenderForwardGraph(StatementBuilder output, IrMethod ir, ModuleImports imports,
+    private static bool TryRenderForwardGraph(StatementBuilder output, IrMethod ir, ModuleScope imports,
         bool isExport, Dictionary<int, Region> regions, Dictionary<IrSwitch, ILookup<int, int>>? switches)
     {
         var ready = new Stack<int>();
@@ -371,7 +371,7 @@ public static partial class JsEmitter
         return true;
     }
 
-    private static void RenderFlow(StatementBuilder output, Flow flow, IrMethod ir, ModuleImports imports, bool isExport)
+    private static void RenderFlow(StatementBuilder output, Flow flow, IrMethod ir, ModuleScope imports, bool isExport)
     {
         switch (flow)
         {

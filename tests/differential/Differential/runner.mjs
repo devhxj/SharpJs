@@ -58,10 +58,13 @@ async function callStep(step, fn) {
 const out = [];
 for (const step of plan.steps) {
   const module = modules.get(step.module);
+  if (!module || !Object.hasOwn(module, step.member)) throw new Error(step.prefix + "missing export " + step.member);
   const member = module[step.member];
+  if (step.args !== null && typeof member !== "function") throw new TypeError(step.prefix + "not callable: " + step.member);
+  const args = step.args?.map(argument);
   const result = step.args === null
     ? fmt(step, member)
-    : await callStep(step, () => member(...step.args.map(argument)));
+    : await callStep(step, () => member(...args));
   out.push(step.prefix + result);
 }
 process.stdout.write(out.join("\n") + "\n");

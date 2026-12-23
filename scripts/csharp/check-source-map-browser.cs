@@ -21,7 +21,7 @@ var page = await browser.NewPageAsync();
 await page.RouteAsync("**/*", route => route.Request.Url switch
 {
     site => route.FulfillAsync(new() { ContentType = "text/html", Body = "<!doctype html><title>SharpJs</title>" }),
-    site + module or site + "__bindings.js" or site + module + ".map" => route.FulfillAsync(new()
+    site + module or site + "bindings.mjs" or site + module + ".map" => route.FulfillAsync(new()
     {
         ContentType = route.Request.Url.EndsWith(".map", StringComparison.Ordinal) ? "application/json" : "text/javascript",
         Body = File.ReadAllText(Path.Combine(root, route.Request.Url[site.Length..]))

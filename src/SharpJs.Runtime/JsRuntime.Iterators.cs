@@ -1,6 +1,8 @@
-namespace SharpJs.Web;
+using SharpJs.Web;
 
-public static partial class JsRuntime
+namespace SharpJs.Runtime;
+
+internal static partial class JsRuntime
 {
     [ESInline("__arg1[Symbol.iterator]()")]
     public static extern object Iterator(object? source);

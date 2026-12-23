@@ -102,8 +102,8 @@
 
 | 内部特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `__types.js` |
-| `SharpJs.Web.ESBindingAttribute("fullSignature")` / `(BindingOp op, "fullSignature", target = null)` | 绑定程序集中的 `static` 方法 | 声明绑定策略（可选命名属性 `FidelityNote`、`DifferentialCase`）：`Import` 编译自举 C# 方法体至 `__bindings.js`，`Inline` 展开单表达式模板（1-based `__argN`），`Alias` 直连原生 JS 调用名（如 `Math.sqrt`），`Discard` 显式拒绝并报 `SJS0009` |
+| `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `types.mjs` |
+| `SharpJs.Web.ESBindingAttribute("fullSignature")` / `(BindingOp op, "fullSignature", target = null)` | 绑定程序集中的 `static` 方法 | 声明绑定策略（可选命名属性 `FidelityNote`、`DifferentialCase`）：`Import` 编译自举 C# 方法体至 `bindings.mjs`，`Inline` 展开单表达式模板（1-based `__argN`），`Alias` 直连原生 JS 调用名（如 `Math.sqrt`），`Discard` 显式拒绝并报 `SJS0009` |
 | `SharpJs.Web.ESBindingTypeAttribute("fullTypeName")` | 绑定程序集/类/结构 | 声明需在可达性阶段截断的运行时类型（无需加载绑定程序集） |
 
 匹配与校验规则：
@@ -118,13 +118,13 @@
 | --- | --- |
 | `static class`（`abstract + sealed`）+ 特性 | 一个 `.js` / `.mjs`，路径取自特性 |
 | `public static` 非泛型方法 | `export function` |
-| `public static` 泛型方法 | 扫描期发 **`SJS0007`** 警告（无调用点，无法静态单态化）；若方法体类型无关（如 `B.Echo<T>(T x) => x`）则按类型擦除 JS 函数 + 泛型 `.d.ts` 发射；若依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）则在发射前报编译期错误 |
+| `public static` 泛型方法 | 扫描期发 **`SJS0007`** 警告。若方法体与具体类型无关（如 `B.Echo<T>(T x) => x`），则发射一个擦除类型参数的 JS 函数及泛型 `.d.ts`。同模块、跨模块调用和委托引用均使用该导出名。依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）时在发射前报编译期错误 |
 | `private` / `internal static` 方法 | 模块私有函数（可达才编译） |
 | `public static` 可写字段 | `export let` + 导出 `__set_<Name>`（仅用于跨模块写，不进 `.d.ts`） |
 | `public static readonly` 字段 | `export let`（仅 `.cctor` 内写） |
 | `private static` 字段 | 模块级 `let` |
 | `const` / literal 字段 | `export const`，调用点内联 |
-| `public static` 属性（O6 已关闭） | 直接按元数据方法名导出 `get_<Prop>` / `set_<Prop>` 函数 |
+| `public static` 属性（O6 已关闭） | 使用属性的 `ESName` 或原名导出 `get_<Prop>` / `set_<Prop>`。访问器上单独声明的 `ESName` 覆盖该访问器的完整导出名 |
 | `.cctor` | 模块顶层 eager 初始化语句（ESM 单次求值；O5 已关闭） |
 | 对另一模块类的引用 | `import { … } from "./that.js"` |
 | `partial static class` | 一个 TypeDef → 一个模块 |
@@ -134,7 +134,7 @@
 - **导出名唯一**。模块成员按 `ESName` 或默认规则取名。重载可显式指定不同名称，最终名称冲突报 **`SJS0008`**。内部/私有方法与单态化泛型实例按签名做确定性命名。
 - **JS 保留字与非法标识符转义**：与 ECMAScript 关键字、严格模式保留字、`arguments`、`eval` 或编译器保留前缀（`__set_`、`$pc`、`$type`）冲突的标识符统一加前缀 `$`；非 JS 合法标识符字符（如 `<`、`>`、`` ` ``、`/`）做确定性编码；公开导出面在转义后仍须唯一。
 
-用户模块的成员名还需避开栈槽和局部名（`s` 或 `l` 后接数字）、`__sjs_` 前缀和发射器使用的内建名字。命中时加 `$` 前缀，具体名单由编译器和分析器共享的 [JsIdentifier](src/SharpJs.Compiler/Emit/JsIdentifier.cs) 定义。参数也要避开所在模块成员，字段和方法转义后冲突报 `SJS0008`。自举运行时模块保留其内部导出契约。
+用户模块的成员名还需避开栈槽和局部名（`s` 或 `l` 后接数字）和发射器使用的内建名字。命中时加 `$` 前缀，具体名单由编译器和分析器共享的 [JsIdentifier](src/SharpJs.Compiler/Emit/JsIdentifier.cs) 定义。参数也要避开所在模块成员，字段和方法转义后冲突报 `SJS0008`。自举运行时模块保留其内部导出契约。
 
 ### 4.3 编组表（边界默认值，O3 已关闭）
 
@@ -268,19 +268,21 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 
 ## 7. 模块代数
 
-1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成带 `_<hash>` 本地别名的具名导入，发生冲突时追加 `$1`、`$2`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
-2. **字段读写与取址**。跨模块 `ldsfld` 读取实时导入绑定，`stsfld` 调用目标模块导出的 `__set_<Field>`。`ldsflda` 通过 `__sjs_ref` 捕获读取函数和可写字段的 setter，取址产生的模块依赖也参与循环检查。导入在本地使用别名，setter 不进声明文件。
+1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成具名导入，优先使用原名，冲突时采用 `_<hash>`，仍冲突时追加 `$1`、`$2`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
+2. **字段读写与取址**。跨模块 `ldsfld` 读取实时导入绑定，`stsfld` 调用目标模块导出的 `__set_<Field>`。`ldsflda` 通过运行时引用对象捕获读取函数和可写字段的 setter，取址产生的模块依赖也参与循环检查。导入按需分配本地别名，setter 不进声明文件。
 3. **运行时导入**。绑定项目直接引用 `SharpJs.Runtime`，例如调用 `RuntimeModule.CreateQuery`。从方法引用推导依赖，和隐式 IL 操作需要的入口合并为一条导入。旧 `ESImport` 已移除。业务代码当前不能通过特性直接导入任意第三方 ESM 包。
 4. **循环初始化规则（TLA 死锁与同步 TDZ）**：
    - **TLA × 循环（硬规则）**：带 TLA 的模块进入依赖循环会死锁。发射前做初始化图循环检测，命中即报编译期**错误**，绝不产出死锁产物。
-   - 静态图覆盖用户模块、`__types.js`、`__bindings.js` 与 `runtime.mjs`。从最终 ESTree 读取静态导入、具名及星号再导出，按本地产物路径判定强连通分量。仅依赖循环而自身未入环的模块允许有 TLA。动态 `import()`、外部包的内部依赖不在这张图中。
+   - 静态图覆盖用户模块、`types.mjs`、`bindings.mjs` 与 `runtime.mjs`。从最终 ESTree 读取静态导入、具名及星号再导出，按本地产物路径判定强连通分量。仅依赖循环而自身未入环的模块允许有 TLA。动态 `import()`、外部包的内部依赖不在这张图中。
    - **同步循环 × TDZ**：同步 `.cctor` 循环仅保证**函数调用与求值后的 live binding 读写**安全；若模块顶层 `.cctor` 在循环中直接读取对方尚未求值完毕的 `export let`，JS 会抛 `ReferenceError`（暂时性死区）。发射前分析检测到该模式时发编译期警告并登记为已知限制。
 
 ## 8. 绑定治理（M5）
 
 - 绑定活表 schema：`API 全名 | 策略(IL编译 / JS绑定 / 自举 C# 绑定) | 保真注记 | 差分用例集 | 状态(supported/bound/refused)`。
 - 键为 **API 全名**，与外来特性无关（符合 D3）。
-- **声明式与自举（吸收 Jazor 绑定策略）**：`SharpJs.Web` 提供框架无关的 ES2022 宿主投影（18 个 `internal/*.cs`）、全部 332 个 WebIDL 规范绑定（`webidl/generate/**/*.cs`，22 个文件，由 `SharpJs.WebIDL.Generator` 生成 `[ESHost]`/`[ESInline]`/`[ESName]`）以及三个公开特性；`BindingTable.Default` 已清零（0 条手写 JS BCL 串，运行时入口由独立的 C# 模块提供）；`SharpJs.Bindings.Core` 按一类型一文件的 10 个 `module/*Module.cs` 布局，通过 `BindingOp`（`Import`/`Inline`/`Alias`/`Discard`）、`[ESBinding]`、`[ESInline]`（1-based `__argN`）基于 `SharpJs.Web` 承载全部 **88 项**核心 BCL 绑定（`Import` 项由 SharpJs 编译产出至 `__bindings.js`，导出名与 C# 入口名均对齐 Jazor `Format.HashName` 的 `_` + SHA-256 前 8 字节 16 位小写十六进制并附 JSDoc，无需 Roslyn 源生成器；严格保持 `runtime.mjs ← __bindings.js ← __types.js ← 用户模块` 无环依赖）；外部项目可通过 `--binding <dll>` 扩展或覆盖绑定而不改编译器源码。
+- **框架设计原则**。优先让特例通过通用机制和声明表达。新增一个 BCL 重载、宿主投影、类型别名或默认值工厂，应只需修改对应的生产模块及其用例。遇到无法表达的语义，先辨明可复用的操作和实际依赖的 CIL 上下文，再扩展契约。禁止为单一 API 在可达性、IR 和发射器各维护一份名称判断。
+- **声明式与自举**。宿主库提供 `ESModule`、`ESName`、`ESInline` 三个公开特性。WebIDL 生成和 Jazor 源码同步独立执行。构建时 `SharpJs.Bindings.Generator` 用 S.R.M 读取宿主、绑定和运行时程序集，生成类型、成员、宿主调用、默认值和全局名称表。编译器按规范 CIL 签名或经 MVID 校验的本地元数据令牌查表，分析器消费同源的拒绝记录。扩展程序集使用同一解码器。
+- **策略**。类型声明提供宿主身份或原生别名。成员可由 `Inline`、`Alias`、`Import`、`Compile`、`Discard` 处理。`Compile` 通过自举入口的操作标识绑定 IR。`Import` 的长 BCL 签名用 SHA-256 前 8 字节生成稳定导出名，普通模块保留导出名。详见 [迁移记录](docs/JAZOR-ECMASCRIPT-REUSE.md)。
 - **硬规则**：每一行放宽（含 JS 原语行与 `SharpJs.Bindings.Core` 绑定行，显式拒绝的 `Discard` 除外）都必须挂有逐 API 差分用例；没有差分证据的 API 不进活表。
 - 未列入活表且 IL 不可编译（如 `extern`/P/Invoke、外来 `[JSImport]` 可达）统一报含全名的编译期错误。
 
@@ -298,7 +300,7 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 | `SJS0004` | Error | IL 方法体格式无效、签名解码失败或合并点栈校验失败 |
 | `SJS0005` | Error | 输入程序集中未发现任何 `[ESModule]` 模块类 |
 | `SJS0006` | Warning | 目标特性（如 `[ESModule]`）参数 blob 无法完整解码 |
-| `SJS0007` | Warning | 模块类导出了泛型方法（无调用点，无法静态单态化） |
+| `SJS0007` | Warning | 公开泛型导出共享一个擦除类型参数的 JS 函数，方法体须与具体类型无关 |
 | `SJS0008` | Error | 模块公开导出面出现同名方法重载或转义冲突 |
 | `SJS0009` | Error | 可达且未命中绑定活表的外部/无体 API |
 | `SJS0010` | Error | 方法使用了当前阶段尚未支持的 IL 指令或异常区域 |
@@ -379,10 +381,10 @@ public static class Greetings
 产物 `features/greetings.js` 与 `features/greetings.d.ts`：
 
 ```js
-import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
+import { _ed4005d0c4e10889 } from "../bindings.mjs";
 
 export function Create(name) {
-  return _ab191f65561df436("Hello, ", name);
+  return _ed4005d0c4e10889("Hello, ", name);
 }
 ```
 

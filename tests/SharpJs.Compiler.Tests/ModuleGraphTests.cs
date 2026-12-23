@@ -27,10 +27,10 @@ public sealed class ModuleGraphTests
 
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
-        Assert.Contains("__types.js", error.Message, StringComparison.Ordinal);
+        Assert.Contains("types.mjs", error.Message, StringComparison.Ordinal);
         Assert.Contains(awaited, error.Message, StringComparison.Ordinal);
-        Assert.Contains(new ModuleDependency(Entry, "__types.js"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("__types.js", "target.js"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency(Entry, "types.mjs"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("types.mjs", "target.js"), result.ModuleDependencies);
         Assert.Contains(new ModuleDependency("target.js", Entry), result.ModuleDependencies);
         Assert.Empty(result.Files);
     }
@@ -43,8 +43,8 @@ public sealed class ModuleGraphTests
         var result = SharpJsCompiler.Compile(set, topLevelAwaitModules: new HashSet<string> { "upstream.js" });
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains("await Promise.resolve()", result.Files.Single(f => f.RelativePath == "upstream.js").Content, StringComparison.Ordinal);
-        Assert.Contains("../__types.js", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
-        Assert.Contains("./target.js", result.Files.Single(f => f.RelativePath == "__types.js").Content, StringComparison.Ordinal);
+        Assert.Contains("../types.mjs", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
+        Assert.Contains("./target.js", result.Files.Single(f => f.RelativePath == "types.mjs").Content, StringComparison.Ordinal);
         Assert.Contains("./sub/entry%231%25.js", result.Files.Single(f => f.RelativePath == "target.js").Content, StringComparison.Ordinal);
     }
 
@@ -79,9 +79,9 @@ public sealed class ModuleGraphTests
             SelfHosted: new SelfHostedBinding(set.Main, method, MetadataTokens.GetToken(method), name))]);
         var result = SharpJsCompiler.Compile(set, table);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains(new ModuleDependency("entry.mjs", "__bindings.js"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("__bindings.js", "__types.js"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("__types.js", "entry.mjs"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("entry.mjs", "bindings.mjs"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("bindings.mjs", "types.mjs"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("types.mjs", "entry.mjs"), result.ModuleDependencies);
         var dir = Path.GetDirectoryName(set.Main.Path)!;
         result.WriteTo(dir);
         var file = Path.Combine(dir, "bridge.mjs");
@@ -93,7 +93,7 @@ public sealed class ModuleGraphTests
 
         var blocked = SharpJsCompiler.Compile(set, table, new HashSet<string> { "entry.mjs" });
         Assert.Empty(blocked.Files);
-        Assert.Contains(blocked.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle && d.Message.Contains("__bindings.js", StringComparison.Ordinal));
+        Assert.Contains(blocked.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle && d.Message.Contains("bindings.mjs", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class ModuleGraphTests
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var warning = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.SyncCycleCctorTdz);
-        Assert.Contains("__types.js", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("types.mjs", warning.Message, StringComparison.Ordinal);
         Assert.Contains("entry.js", warning.Message, StringComparison.Ordinal);
     }
 
@@ -187,7 +187,7 @@ public sealed class ModuleGraphTests
     private static AssemblySet CreateBridge(MetadataFixture fixture, bool readField) =>
         fixture.OpenSingle("ViaInternal", b =>
         {
-            // entry -> __types.js (Bridge) -> target -> entry. Upstream only points into the cycle.
+            // entry -> types.mjs (Bridge) -> target -> entry. Upstream only points into the cycle.
             var sig = b.VoidMethodSig(false, 0);
             var field = new BlobBuilder();
             new BlobEncoder(field).FieldSignature().Int32();
@@ -240,10 +240,10 @@ public sealed class ModuleGraphTests
     public void MissingReservedModuleFailsBeforePrinting()
     {
         using var fixture = new MetadataFixture();
-        var result = CompileWithAsset(fixture, "./__types.js");
+        var result = CompileWithAsset(fixture, "./types.mjs");
         Assert.Empty(result.Files);
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
-        Assert.Contains("__types.js", error.Message, StringComparison.Ordinal);
+        Assert.Contains("types.mjs", error.Message, StringComparison.Ordinal);
     }
 
     private static CompilationResult CompileWithAsset(MetadataFixture fixture, string specifier)

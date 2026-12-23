@@ -88,7 +88,7 @@ public static partial class JsEmitter
             if (nested is not null) return true;
             foreach (var op in block.Ops)
                 if (op is not (IrLoadConst or IrCopy or IrNewException or IrThrow or IrRethrow or
-                    IrRuntimeCall { HelperName: "__sjs_nullCheck" } or
+                    IrRuntimeCall { Operation: RuntimeOp.NullCheck } or
                     IrLoadArg { NeedsClone: false } or IrStoreArg { NeedsClone: false } or
                     IrLoadLocal { NeedsClone: false } or IrStoreLocal { NeedsClone: false })) return true;
         }
@@ -210,7 +210,7 @@ public static partial class JsEmitter
         }
     }
 
-    private static void RenderExceptionScopes(StatementBuilder output, IrMethod ir, ModuleImports imports,
+    private static void RenderExceptionScopes(StatementBuilder output, IrMethod ir, ModuleScope imports,
         bool isExport, ExceptionPlan plan)
     {
         Render(plan.Root, -1);
@@ -220,7 +220,7 @@ public static partial class JsEmitter
         {
             var writer = scope.Forward.Writer;
             var loop = scope.Loop;
-            var resume = loop?.Resume is null ? null : new Identifier("__sjs_resume");
+            var resume = loop?.Resume is null ? null : new Identifier("$resume");
             // Forward labels can wrap the guard without also wrapping the loop.
             // Keep the flag alive across both lexical blocks.
             if (resume is not null)
@@ -295,7 +295,7 @@ public static partial class JsEmitter
                 var cleanup = range.Handlers[0].Body;
                 Render(cleanup, -1);
                 var finalizer = Block([.. cleanup.Forward.Writer.Items]);
-                return plan.SearchBeforeCleanup ? SearchBeforeFinally(body, finalizer) : new TryStatement(body, null, finalizer);
+                return plan.SearchBeforeCleanup ? SearchBeforeFinally(body, finalizer, imports) : new TryStatement(body, null, finalizer);
             }
 
             if (range.Register)
@@ -305,7 +305,7 @@ public static partial class JsEmitter
                     if (filter is not null) Render(filter, -1);
                     Render(handler, next);
                 }
-                return SearchableCatch(body, range.Handlers, ir.MaxStackSlots);
+                return SearchableCatch(body, range.Handlers, ir.MaxStackSlots, imports);
             }
 
             // Only one JS catch. Select the first matching CLR clause. A throw
@@ -318,12 +318,12 @@ public static partial class JsEmitter
                 var arm = Block([.. handler.Forward.Writer.Items]);
                 fallback = clause.CatchTypeTag is { } type
                     ? new IfStatement(Binary(Operator.StrictInequality,
-                        Helper("__sjs_isInst", new Identifier(CaughtException), Literal(type)), Null()), arm, fallback)
+                        imports.RuntimeCall(RuntimeOp.IsInst, new Identifier(CaughtException), Literal(type)), Null()), arm, fallback)
                     : arm;
             }
             return new TryStatement(body, new CatchClause(new Identifier(CaughtException), Block(fallback)), null);
         }
     }
 
-    private const string CaughtException = "__sjs_caught";
+    private const string CaughtException = "$caught";
 }

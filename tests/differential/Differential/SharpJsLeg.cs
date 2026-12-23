@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Reflection;
-using System.Reflection.Metadata;
 using Acornima;
 using Ast = Acornima.Ast;
 using SharpJs.Compiler;
@@ -18,7 +16,7 @@ namespace Differential;
 /// </summary>
 internal static partial class SharpJsLeg
 {
-    public static IReadOnlyList<string> Run(CaseFile file, string outputDirectory, bool sourceMap = false)
+    public static IReadOnlyList<string> Run(CaseFile file, IReadOnlyList<StepBinding> bindings, string outputDirectory, bool sourceMap = false)
     {
         var path = CoreClrLeg.LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var searchDirs = new[] { Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory };
@@ -31,7 +29,7 @@ internal static partial class SharpJsLeg
             first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap);
             if (!first.Success)
                 throw new InvalidOperationException($"{file.Name}: SharpJs compilation failed:\n{string.Join("\n", first.Diagnostics)}");
-            plan = BuildPlan(file, set1, first);
+            plan = BuildPlan(file, bindings, first);
         }
         using (var set2 = AssemblySet.Open(path, searchDirs))
             second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap);
@@ -39,7 +37,7 @@ internal static partial class SharpJsLeg
         AssertDeterministic(file.Name, first, second);
         var modules = ParseModules(file.Name, first);
         AssertOutputGraph(file.Name, first, modules);
-        modules = modules.Where(static p => IsUserModule(p.Key)).ToDictionary(StringComparer.Ordinal);
+        modules = modules.Where(p => !first.GeneratedModules.Contains(p.Key)).ToDictionary(StringComparer.Ordinal);
         AssertModuleGraphIsomorphic(file.Name, first, modules);
         AssertDtsConsistent(file.Name, first, modules);
 
@@ -55,7 +53,7 @@ internal static partial class SharpJsLeg
 
     private static void AssertDeterministic(string caseName, CompilationResult first, CompilationResult second)
     {
-        if (!first.ModuleDependencies.SequenceEqual(second.ModuleDependencies))
+        if (first.GeneratedModules != second.GeneratedModules || !first.ModuleDependencies.SequenceEqual(second.ModuleDependencies))
             throw new InvalidOperationException($"{caseName}: non-deterministic module dependencies.");
         if (first.Files.Length != second.Files.Length)
             throw new InvalidOperationException($"{caseName}: non-deterministic output file count ({first.Files.Length} vs {second.Files.Length}).");
@@ -107,7 +105,7 @@ internal static partial class SharpJsLeg
                 if (specifier is null || !IsRelative(specifier)) continue;
                 var target = ResolveRelativePosix(path, specifier);
                 if (modules.ContainsKey(target)) actual.Add(new ModuleDependency(path, target));
-                else if (target is TypePlan.InternalTypesModulePath or BindingTable.SelfHostedModulePath or BindingTable.RuntimeModulePath)
+                else if (result.GeneratedModules.Contains(target))
                     throw new InvalidOperationException($"{caseName}: missing generated dependency {path} -> {target}.");
             }
         }
@@ -208,75 +206,25 @@ internal static partial class SharpJsLeg
         return (functions, variables);
     }
 
-    private static string BuildPlan(CaseFile file, AssemblySet set, CompilationResult result)
+    private static string BuildPlan(CaseFile file, IReadOnlyList<StepBinding> bindings, CompilationResult result)
     {
-        var formatter = new TypeNameFormatter(set);
-        var moduleByName = result.Reachability.Modules.ToDictionary(static m => SimpleTypeName(m.TypeName), StringComparer.Ordinal);
         var modules = result.Reachability.Modules.OrderBy(static m => m.OutputPath, StringComparer.Ordinal)
             .ToDictionary(static m => SimpleTypeName(m.TypeName),
                 static m => JsNaming.RelativeSpecifier("__runner.mjs", m.OutputPath), StringComparer.Ordinal);
-        var steps = new List<object>();
-
-        for (var sequence = 0; sequence < file.Steps.Count; sequence++)
+        var steps = file.Steps.Select((step, sequence) =>
         {
-            var step = file.Steps[sequence];
-            var module = moduleByName[step.Module];
-            var member = JsNaming.EscapeModuleMember(step.Member);
-            var prefix = $"{sequence}\t{step.Display} => ";
-            var metadata = module.Assembly.Metadata;
-            var typeDef = metadata.GetTypeDefinition(module.TypeHandle);
-
-            if (step.IsField)
+            var binding = bindings[sequence];
+            return new
             {
-                var fieldHandle = typeDef.GetFields().First(h => metadata.GetString(metadata.GetFieldDefinition(h).Name) == step.Member);
-                var fieldType = metadata.GetFieldDefinition(fieldHandle).DecodeSignature(formatter, Instantiation.Empty);
-                var tag = CanonicalTagOf(fieldType.Display);
-                steps.Add(new { module = step.Module, member, prefix, tag, args = (object?)null });
-                continue;
-            }
-
-            var methodHandle = typeDef.GetMethods().First(h =>
-            {
-                var md = metadata.GetMethodDefinition(h);
-                if (metadata.GetString(md.Name) != step.Member) return false;
-                return md.DecodeSignature(formatter, Instantiation.Empty).ParameterTypes.Length == step.Arguments.Count;
-            });
-            var methodDef = metadata.GetMethodDefinition(methodHandle);
-            var sig = methodDef.DecodeSignature(formatter, Instantiation.Empty);
-
-            var inferredTags = sig.GenericParameterCount > 0
-                ? step.Arguments.Select(InferLiteralTag).ToArray()
-                : null;
-
-            var jsArgs = new List<object>(step.Arguments.Count);
-            for (var i = 0; i < step.Arguments.Count; i++)
-            {
-                var paramTag = sig.ParameterTypes[i].Source == TypeSource.GenericMethodParameter && inferredTags is not null
-                    ? inferredTags[sig.ParameterTypes[i].GenericParameterIndex]
-                    : CanonicalTagOf(sig.ParameterTypes[i].Display);
-                jsArgs.Add(new { tag = paramTag, value = ArgumentValue(step.Arguments[i], paramTag) });
-            }
-
-            var rawRetType = sig.ReturnType;
-            var isAsync = false;
-            if (rawRetType.Display is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask")
-            {
-                isAsync = true;
-                rawRetType = new SharpJs.Compiler.Metadata.TypeInfo("void", TypeSource.Other);
-            }
-            else if ((rawRetType.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) ||
-                      rawRetType.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal)) && rawRetType.Args.Length == 1)
-            {
-                isAsync = true;
-                rawRetType = rawRetType.Args[0];
-            }
-
-            var retTag = rawRetType.Source == TypeSource.GenericMethodParameter && inferredTags is not null
-                ? inferredTags[rawRetType.GenericParameterIndex]
-                : CanonicalTagOf(rawRetType.Display);
-
-            steps.Add(new { module = step.Module, member, prefix, tag = retTag, isAsync, args = jsArgs });
-        }
+                module = step.Module,
+                member = binding.Export,
+                prefix = $"{sequence}\t{step.Display} => ",
+                tag = binding.ReturnTag,
+                isAsync = binding.IsAsync,
+                args = step.IsField ? null : binding.ParameterTags.Select((tag, i) =>
+                    new { tag, value = ArgumentValue(step.Arguments[i], tag) }),
+            };
+        });
         return System.Text.Json.JsonSerializer.Serialize(new { modules, steps });
     }
 
@@ -294,39 +242,6 @@ internal static partial class SharpJsLeg
         return dot < 0 ? fullName : fullName[(dot + 1)..];
     }
 
-    private static string CanonicalTagOf(string display) => display switch
-    {
-        "void" => "void",
-        "bool" => "bool",
-        "char" => "char",
-        "int8" => "int8",
-        "uint8" => "uint8",
-        "int16" => "int16",
-        "uint16" => "uint16",
-        "int32" => "int32",
-        "uint32" => "uint32",
-        "int64" or "native int" => "int64",
-        "uint64" or "native uint" => "uint64",
-        "float32" => "float32",
-        "float64" => "float64",
-        "decimal" or "System.Decimal" => "decimal",
-        "string" => "string",
-        _ => "unsupported:" + display,
-    };
-
-    private static string InferLiteralTag(string literal)
-    {
-        if (literal.Length >= 2 && literal[0] == '"' && literal[^1] == '"') return "string";
-        if (literal.Length >= 3 && literal[0] == '\'' && literal[^1] == '\'') return "char";
-        if (literal is "true" or "false") return "bool";
-        var suffix = literal[^1];
-        if (suffix is 'f' or 'F') return "float32";
-        if (suffix is 'd' or 'D') return "float64";
-        if (suffix is 'L' or 'l') return "int64";
-        if (suffix is 'U' or 'u') return "uint32";
-        return literal.Contains('.') || literal.Contains('e', StringComparison.OrdinalIgnoreCase) ? "float64" : "int32";
-    }
-
     private static object? ArgumentValue(string literal, string tag)
     {
         if (literal == "null") return null;
@@ -335,10 +250,9 @@ internal static partial class SharpJsLeg
             "string" or "char" => CaseFile.UnescapeLiteral(literal[1..^1]),
             "bool" => bool.Parse(literal),
             "int64" or "uint64" => literal.TrimEnd('L', 'l', 'U', 'u'),
-            "float32" => literal.TrimEnd('f', 'F'),
-            "float64" => literal.TrimEnd('d', 'D'),
+            "float32" or "float64" => literal.TrimEnd('f', 'F', 'd', 'D'),
             "decimal" => DecimalParts(literal),
-            _ => literal.TrimEnd('U', 'u'),
+            _ => literal.TrimEnd('L', 'l', 'U', 'u'),
         };
     }
 
@@ -352,10 +266,6 @@ internal static partial class SharpJsLeg
         var signed = isNeg ? -mag : mag;
         return new { v = signed.ToString(CultureInfo.InvariantCulture), s = scale };
     }
-
-    private static bool IsUserModule(string path)
-        => path != TypePlan.InternalTypesModulePath && path != BindingTable.SelfHostedModulePath && path != BindingTable.RuntimeModulePath &&
-           (path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase));
 
     private static bool IsRelative(string specifier) =>
         specifier.StartsWith("./", StringComparison.Ordinal) || specifier.StartsWith("../", StringComparison.Ordinal);

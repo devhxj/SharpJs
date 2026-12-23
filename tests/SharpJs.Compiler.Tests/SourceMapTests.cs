@@ -24,7 +24,7 @@ public sealed class SourceMapTests
     [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-reference", 424, 13)]
     [InlineData("two-modules", "TwoModules.dll", "a.js", "A.cs", "s0 = accept;", 54, 42)]
     [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "return a + b | 0;", 7, 44)]
-    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "s0 = __sjs_i32Rem(s0, s1);", 80, 13)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "s0 = RemainderInt32(s0, s1);", 80, 13)]
     [InlineData("scenario-boolean", "scenario-boolean.dll", "scenario-boolean.js", "ScenarioBoolean.cs", "s0 = 24;", 128, 9)]
     public async Task NodeReadsOriginalStatementPosition(string project, string dll, string jsPath,
         string sourceFile, string marker, int expectedLine, int expectedColumn)
@@ -112,7 +112,7 @@ public sealed class SourceMapTests
     {
         var result = Compile(Corpus("extensions", "Extensions.dll"));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var types = result.Files.Single(f => f.RelativePath == "__types.js.map");
+        var types = result.Files.Single(f => f.RelativePath == "types.mjs.map");
         Assert.Contains("Extensions.cs", types.Content, StringComparison.Ordinal);
         Assert.DoesNotContain(result.Files, f => f.RelativePath == "async-ext.js.map");
         var js = result.Files.Single(f => f.RelativePath == "async-ext.js");
@@ -127,7 +127,7 @@ public sealed class SourceMapTests
         var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs.map").Content;
         Assert.Contains("RuntimeModule.", runtime, StringComparison.Ordinal);
         Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
-        var bindings = result.Files.Single(f => f.RelativePath == "__bindings.js.map").Content;
+        var bindings = result.Files.Single(f => f.RelativePath == "bindings.mjs.map").Content;
         Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
     }
 }

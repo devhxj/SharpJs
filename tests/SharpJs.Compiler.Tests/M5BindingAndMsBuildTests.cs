@@ -45,13 +45,28 @@ public sealed class M5BindingAndMsBuildTests
         var corePath = BindingScanner.FindCoreBindingsPath();
         Assert.NotNull(corePath);
         using var coreSet = AssemblySet.Open(corePath);
-        var (coreEntries, _) = BindingScanner.ScanAssembly(coreSet.Main, new TypeNameFormatter(coreSet));
-        Assert.NotEmpty(coreEntries);
-
+        var formatter = new TypeNameFormatter(coreSet);
+        var runtime = coreSet.LoadFile(BindingScanner.FindCoreRuntimePath()!);
+        var expected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var assembly in new[] { coreSet.Main, runtime })
+        foreach (var handle in assembly.Metadata.MethodDefinitions)
+        foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
+        {
+            var signature = attr.FullTypeName switch
+            {
+                BindingScanner.BindingAttributeFullName => attr.Arguments.Length == 1 ? attr.Arguments[0] : attr.Arguments[1],
+                "SharpJs.Runtime.RuntimeIntrinsicAttribute" => attr.Named.GetValueOrDefault("Binds"),
+                _ => null
+            };
+            if (signature is string key) Assert.True(expected.Add(key), $"Duplicate declaration {key}");
+        }
+        Assert.NotEmpty(expected);
         Assert.Empty(BindingTable.Default.Entries);
-        var allBindings = BindingTable.Default.Merge(coreEntries);
-        Assert.Equal(88, allBindings.Entries.Count(static e => e.Status == BindingStatus.Bound));
-        Assert.Equal(88, coreEntries.Count);
+        var diagnostics = new List<Diagnostic>();
+        var allBindings = BindingScanner.LoadAndScan(coreSet, BindingTable.Default, formatter, diagnostics);
+        Assert.Empty(diagnostics);
+        Assert.Equal(expected.Order(StringComparer.Ordinal), allBindings.Entries.Select(e => e.FullSignature).Order(StringComparer.Ordinal));
+        Assert.Contains(allBindings.Entries, e => e.Kind == BindingKind.Compile);
 
         foreach (var entry in allBindings.Entries.Where(static e => e.Status == BindingStatus.Bound))
         {

@@ -1,5 +1,7 @@
 # SharpJs 路线图
 
+**M5 后续，2026-12-23**。新增构建期白名单生成与编译器、分析器共享的声明来源。已迁移首批 BCL 模块和宿主库，完整 BCL 对齐待推进。见 [迁移范围与定向验证](docs/JAZOR-ECMASCRIPT-REUSE.md)。
+
 配合 [GOAL.md](GOAL.md)（v0.5）使用：本文件汇总全部里程碑、验收标准、当前实测状态与复现命令，替代原先拆分的 14 份 `plan/` 文档。
 
 ## 里程碑总览
@@ -11,9 +13,9 @@
 | **M2** | **已完成** | 数值全量（`i32`/`i64` `BigInt.asIntN(64)`/`nint` 64 位/`f32`/ovf/unsigned/`conv.*`）+ `struct` 全量 clone 与 `byref` 两级降级 + 装箱 `{ $type, value }` + 最小 RTA/`constrained.`/非模块 `.cctor` + 内部类（ES2022）+ 属性导出（`get_Prop`/`set_Prop`）+ 同步循环 TDZ 警告（`SJS0012`） | 数值与 struct 定向向量 + fuzz 二方差分绿 |
 | **M3** | **已完成** | 原生异常区域与两遍分派回退，支持 `filter`、`fault`、`rethrow`、`leave` 和 `InnerException → Error.cause` | 异常语料 41 步、原生 AST、迭代器清理、`fault`、ES2022 `Error.cause` 及 `GraphCases` 降级回归通过 |
 | **M4** | **已完成** | `async` 状态机（`Promise` builder）+ 委托（静态/实例/虚/捕获/多播/null 检查）+ 泛型单态化 + TLA×循环编译期诊断（`SJS0013`） | 29 步 `async`/委托/泛型差分 + `SJS0013` 硬规则/阻塞式调用 `SJS0009` 单测全绿 |
-| **M5** | **已完成** | 高频 BCL 绑定活表（88 项全量迁入 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 之上；`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `SharpJs.targets` MSBuild 增量任务 | 95 步 `bcl-bindings` 差分 + 43 步 `extensions` 差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
+| **M5** | **已完成** | 高频 BCL 绑定活表（89 项位于 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 之上，`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `SharpJs.targets` MSBuild 增量任务 | 96 步 `bcl-bindings` 差分 + 43 步 `extensions` 差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
 | **M6** | **已完成** | Acornima AST 发射、C# 自举 ES 模块、至少 500 个新增差分场景、编译器行和分支覆盖率各 ≥70% | 15 个项目、821 个场景一致，行覆盖率 92.37%，分支覆盖率 83.53%。本地门禁通过，远端 CI 待运行 |
-| **M7** | **已完成** | 编译器行、分支覆盖率各 ≥95%，差分场景 ≥2000 | 2026-12-23 复验通过 2582 项测试，含 2267 个场景。行 98.32%，分支 96.73%。CI 已设门禁，远端待运行 |
+| **M7** | **已完成** | 编译器行、分支覆盖率各 ≥95%，差分场景 ≥2000 | 2026-12-23 复验通过 2613 项测试，含 2280 个场景。行 98.34%，分支 96.92%。CI 已设门禁，远端待运行 |
 
 > **移出主干的内容**（详见 GOAL §2）：Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化/`import()` 分割/双 word 逃逸分析、`dynamic`/表达式树 `Compile()`/任意成员反射。
 
@@ -158,18 +160,18 @@
 
 ### M7 后架构审查与复验（2026-12-23）
 
-运行时改名和契约收敛后，新增 [40 项源码参照与契约测试](tests/SharpJs.Compiler.Tests/Translation)和 2 项分析器测试。原有 2267 个差分场景维持原统计范围。下表反映本次复验。前文关于 `ESImport` 的记录为旧版本历史，迁移说明见 [公开特性与源码参照测试](README.md#公开特性与源码参照测试)。
+运行时改名和契约收敛后，新增 [40 项源码参照与契约测试](tests/SharpJs.Compiler.Tests/Translation)和 2 项分析器测试。随后为跨模块泛型和别名新增 12 个差分场景、3 项源码参照和 9 项运行器测试。下表反映本次复验。前文关于 `ESImport` 的记录为旧版本历史，迁移说明见 [公开特性与源码参照测试](README.md#公开特性与源码参照测试)。
 
 详见 [架构审查、Jazor 比对及基准](docs/ARCHITECTURE-REVIEW.md)。保留上表的 M7 验收快照。首轮补充 36 个差分场景和 9 项定向测试，续审模块图再补充 20 项测试，源码调试和结构化控制流前两轮共新增 23 项测试。布尔边界与短路循环增加 12 个差分场景和 9 项定向测试。异常与迭代器清理增加 3 个差分场景和 11 项定向测试。跨方法过滤器、跨模块清理和异步循环再增加 15 个差分场景和 6 项定向测试。
 
 | 验证 | Linux x64 本地实测 |
 | --- | --- |
-| Release 全量构建及测试 | 33 个项目，0 警告、0 错误。编译器 2569 项，分析器 13 项，0 失败、0 跳过 |
-| 差分 | 18 个项目，默认与开启源码映射两种模式各 2267 个场景，0 差异。模块图、声明与确定性验证通过 |
+| Release 全量构建及测试 | 33 个项目，0 警告、0 错误。编译器 2600 项，分析器 13 项，0 失败、0 跳过 |
+| 差分 | 18 个项目，默认与开启源码映射两种模式各 2280 个场景，0 差异。模块图、声明与确定性验证通过 |
 | 源码调试 | 59 个模块生成 57 份 Source Map v3。扣除映射注释，两种模式的 JS 逐字节一致。嵌入式 Node 反查 C# 行列和 Chrome 158 调试协议断点通过 |
-| 控制流 | 双模式差分后运行 `dotnet run -c Release --file scripts/csharp/inspect-emission.cs`。59 个模块共 702459 字节。仅 `TwoLoopsAndCatch` 的同一保护区含两个循环，使用异常分派器 |
-| 编译器原生 MTP Cobertura | 行 6508/6619（98.32%），分支 7428/7679（96.73%），双门禁通过 |
-| IL 双重对照 | SyntaxCases 自检通过，24 个 DLL、23948 个方法、269861 条指令、203 个异常区域，0 差异、0 未核对 |
+| 控制流 | 双模式差分后运行 `dotnet run -c Release --file scripts/csharp/inspect-emission.cs`。59 个模块共 698855 字节。仅 `TwoLoopsAndCatch` 的同一保护区含两个循环，使用异常分派器 |
+| 编译器原生 MTP Cobertura | 行 6638/6750（98.34%），分支 7588/7829（96.92%），双门禁通过 |
+| IL 双重对照 | SyntaxCases 自检通过，24 个 DLL、23961 个方法、269910 条指令、203 个异常区域，0 差异、0 未核对 |
 | WebIDL | 采集器 2 项自测通过，离线生成的 22 个文件与工作区逐字节一致 |
 | 相同输入的首轮性能对照 | 18 个项目编译中位数 385.816 → 243.616 ms，当前线程托管分配 620546248 → 265038776 B，产物摘要一致 |
 
@@ -180,7 +182,7 @@
 前置条件：.NET SDK `11.0.100`（`global.json`，已启用 `Microsoft.Testing.Platform`）、随验证项目按 RID 还原的 Microsoft `ildasm`（`--ildasm=<path>` 或 `ILDASM`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，无需本机 `node`；仅刷新 WebRef 依赖需 `pnpm`）。从仓库根目录运行：
 
 ```sh
-# 构建全部 33 个项目（含 SharpJs.Analyzer 与进程内 LibNode 宿主 SharpJs.NodeHost）
+# 构建解决方案（含白名单生成器、SharpJs.Analyzer 与进程内 LibNode 宿主 SharpJs.NodeHost）
 dotnet build SharpJs.slnx -c Release
 
 # 运行 WebIDL 采集器自测

@@ -19,7 +19,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { __sjs_arrGet } from "./runtime.mjs";
+            import { GetArrayElement } from "./runtime.mjs";
 
             export function Read(items, index) {
               index = index | 0;
@@ -27,7 +27,7 @@ public sealed class RuntimeTests : TranslationTest
               let s1;
               s0 = items;
               s1 = index;
-              s0 = __sjs_arrGet(s0, s1, false) | 0;
+              s0 = GetArrayElement(s0, s1, false) | 0;
               return s0;
             }
 
@@ -48,14 +48,14 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { __sjs_nullCheck } from "./runtime.mjs";
+            import { EnsureNotNull } from "./runtime.mjs";
 
             export function Apply(fn, value) {
               let s0;
               let s1;
               s0 = fn;
               s1 = value;
-              s0 = __sjs_nullCheck(s0)(s1);
+              s0 = EnsureNotNull(s0)(s1);
               return s0;
             }
 
@@ -77,14 +77,14 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         var files = CompileAndEmitAll(code);
-        Assert.DoesNotContain("__types.js", files.Keys);
+        Assert.DoesNotContain("types.mjs", files.Keys);
         AssertScriptEqual("""
-            import { __sjs_taskFromResult } from "./runtime.mjs";
+            import { TaskFromResult } from "./runtime.mjs";
 
             export function Echo(text) {
               let s0;
               s0 = text;
-              s0 = __sjs_taskFromResult(s0);
+              s0 = TaskFromResult(s0);
               return s0;
             }
 
@@ -109,12 +109,12 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { __sjs_newEx } from "./runtime.mjs";
+            import { CreateException } from "./runtime.mjs";
 
             export function Fail() {
               let s0;
               s0 = "closed";
-              s0 = __sjs_newEx("System.InvalidOperationException", s0, null);
+              s0 = CreateException("System.InvalidOperationException", s0, null);
               throw s0;
             }
 

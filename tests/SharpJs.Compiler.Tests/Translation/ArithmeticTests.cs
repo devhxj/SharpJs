@@ -42,12 +42,12 @@ public sealed class ArithmeticTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { __sjs_i32AddOvf } from "../runtime.mjs";
+            import { AddCheckedInt32 } from "../runtime.mjs";
 
             export function Add(a, b) {
               a = a | 0;
               b = b | 0;
-              return __sjs_i32AddOvf(a, b);
+              return AddCheckedInt32(a, b);
             }
 
             """, CompileAndEmit(code, "numbers/add.mjs"));

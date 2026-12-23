@@ -7,20 +7,20 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    private static IReadOnlyList<Statement> RenderExceptionDispatcherAst(IrMethod ir, ModuleImports imports, bool isExport)
+    private static IReadOnlyList<Statement> RenderExceptionDispatcherAst(IrMethod ir, ModuleScope imports, bool isExport)
     {
         var statements = ExceptionDispatcher.Render(ir, imports, isExport);
         if (!imports.HasFilters) return statements;
 
         // This method owns its two-pass search. A nested native finally must
         // stop here until the dispatcher has checked its own handlers.
-        var boundary = new Identifier("__sjs_boundary");
+        var boundary = new Identifier("$boundary");
         var stop = new ArrowFunctionExpression(NodeList.Empty<Node>(), Integer(0), expression: true, async: false);
         return [
             new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
-                new VariableDeclarator(boundary, Helper("__sjs_enterHandler", stop)))),
+                new VariableDeclarator(boundary, imports.RuntimeCall(RuntimeOp.HandlerEnter, stop)))),
             new TryStatement(Block([.. statements]), null,
-                Block(new NonSpecialExpressionStatement(Helper("__sjs_leaveHandler", boundary))))
+                Block(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.HandlerLeave, boundary))))
         ];
     }
 
@@ -100,7 +100,7 @@ public static partial class JsEmitter
         private static Expression Push(Expression array, Expression value) =>
             CallOf(Member(array, "push"), value);
 
-        public static IReadOnlyList<Statement> Render(IrMethod ir, ModuleImports imports, bool isExport)
+        public static IReadOnlyList<Statement> Render(IrMethod ir, ModuleScope imports, bool isExport)
         {
             var blockOffsetById = new Dictionary<int, int>(ir.Blocks.Length);
             foreach (var b in ir.Blocks) blockOffsetById[b.Id] = b.StartOffset;
@@ -118,7 +118,7 @@ public static partial class JsEmitter
                 EnterCatchHelper(),
                 QueueFinallyHelper(),
                 UnwindAndEnterHelper(),
-                DispatchHelper(),
+                DispatchHelper(imports),
                 EndFilterHelper(),
                 EndFinallyHelper(),
                 LeaveHelper(),
@@ -243,7 +243,7 @@ public static partial class JsEmitter
                     ("match", match))))));
         }
 
-        private static VariableDeclaration DispatchHelper()
+        private static VariableDeclaration DispatchHelper(ModuleScope imports)
         {
             var filterStack = Id("$filterStack");
             var regions = Id("$regions");
@@ -300,7 +300,7 @@ public static partial class JsEmitter
                                         Operator.LogicalOr,
                                         Binary(Operator.StrictEquality, Member(r, "catchType"), NullValue()),
                                         Binary(Operator.StrictInequality,
-                                            CallOf(Id("__sjs_isInst"), Id("err"), Member(r, "catchType")), NullValue())),
+                                            imports.RuntimeCall(RuntimeOp.IsInst, Id("err"), Member(r, "catchType")), NullValue())),
                                     Block(
                                         ExpressionStatementOf(CallOf(Id("$unwindAndEnter"), Id("err"), i, Id("off"))),
                                         Return()))),
@@ -440,7 +440,7 @@ public static partial class JsEmitter
                     ("pc", Id("targetPc")))))));
         }
 
-        private static Statement DispatcherLoop(IrMethod ir, ModuleImports imports, bool isExport, IReadOnlyDictionary<int, int> blockOffsetById)
+        private static Statement DispatcherLoop(IrMethod ir, ModuleScope imports, bool isExport, IReadOnlyDictionary<int, int> blockOffsetById)
         {
             var cases = new List<SwitchCase>(ir.Blocks.Length);
             foreach (var block in ir.Blocks)

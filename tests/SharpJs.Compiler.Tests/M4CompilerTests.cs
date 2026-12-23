@@ -85,7 +85,7 @@ public sealed class M4CompilerTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var typesJs = result.Files.Single(static f => f.RelativePath == "__types.js").Content;
+        var typesJs = result.Files.Single(static f => f.RelativePath == "types.mjs").Content;
         Assert.Contains("class $AsyncDelegatesGenerics_GenericBox_601__int32", typesJs, StringComparison.Ordinal);
         Assert.Contains("class $AsyncDelegatesGenerics_GenericBox_601__string", typesJs, StringComparison.Ordinal);
         var delegatesJs = result.Files.Single(static f => f.RelativePath == "delegates.js").Content;

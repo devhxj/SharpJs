@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Acornima.Ast;
-using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Modules;
 using SharpJs.Compiler.Diagnostics;
 
 namespace SharpJs.Compiler.Emit;
@@ -11,7 +11,7 @@ public readonly record struct ModuleDependency(string FromModule, string ToModul
 internal static class ModuleGraph
 {
     public static ImmutableArray<ModuleDependency> Analyze(
-        IReadOnlyList<ModuleDocument> documents, List<Diagnostic> diagnostics)
+        IReadOnlyList<ModuleDocument> documents, List<Diagnostic> diagnostics, GeneratedModules generated)
     {
         var paths = documents.ToDictionary(m => m.Path, m => m.Path, ModuleOutputPath.Comparer);
         var edges = new HashSet<ModuleDependency>();
@@ -29,7 +29,7 @@ internal static class ModuleGraph
                 if (source is null || Resolve(document.Path, source.Value) is not { } path) continue;
                 if (paths.TryGetValue(path, out var target))
                     edges.Add(new ModuleDependency(document.Path, target));
-                else if (path is TypePlan.InternalTypesModulePath or BindingTable.SelfHostedModulePath or BindingTable.RuntimeModulePath &&
+                else if (generated.Contains(path) &&
                     !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                         $"模块 {document.Path} 引用了未生成的编译器保留文件 {path}。"));

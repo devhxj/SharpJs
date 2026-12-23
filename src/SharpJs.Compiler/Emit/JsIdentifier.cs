@@ -40,15 +40,19 @@ internal static class JsIdentifier
 
     internal static bool IsEmitterName(string name)
     {
-        if (name.StartsWith("__sjs_", StringComparison.Ordinal) ||
-            name is "Math" or "BigInt" or "Number" or "String" or "Boolean" or "Array" or "Object" or
-                "Symbol" or "Promise" or "Error" or "NaN" or "Infinity" or "undefined")
+        if (name is "NaN" or "Infinity" or "undefined" or "Boolean" || SharpJs.Compiler.Bindings.WhiteList.Globals.Contains(name))
             return true;
         if (name.Length < 2 || name[0] is not ('s' or 'l')) return false;
         for (var i = 1; i < name.Length; i++)
             if (name[i] is < '0' or > '9') return false;
         return true;
     }
+
+    // Generated setters are legal imports even though user declarations cannot use their prefix.
+    internal static bool CanBindImport(string name) =>
+        name.Length > 0 && name[0] is not (>= '0' and <= '9') &&
+        name.All(static c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '$') &&
+        !ReservedWords.Contains(name) && !IsEmitterName(name);
 
     internal static string EncodeCharacters(string value)
     {

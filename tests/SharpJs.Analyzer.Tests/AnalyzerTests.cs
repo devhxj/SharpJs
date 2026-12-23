@@ -203,6 +203,31 @@ public sealed class AnalyzerTests
     }
 
     [Fact]
+    public async Task ModuleContract_GeneratedDiscardRowsApplyOnlyToMatchingModuleCalls()
+    {
+        var diagnostics = await RunAsync("""
+            using SharpJs.Web;
+            [ESModule("math.js")]
+            public static class Numbers
+            {
+                public static double Allowed(double x) => System.Math.Acos(x);
+                public static double First() => System.Math.Acosh(2.0);
+                public static double Second() => System.Math.Atanh(0.5);
+                public static string Check(string text) => string.IsInterned(text);
+            }
+            public static class Other
+            {
+                public static double Native() => System.Math.Acosh(2.0);
+            }
+            """, new ModuleContractAnalyzer());
+        var blocked = diagnostics.Where(d => d.Id == "SJS0009").ToArray();
+        Assert.Equal(3, blocked.Length);
+        Assert.Contains(blocked, d => d.GetMessage().Contains("Acosh"));
+        Assert.Contains(blocked, d => d.GetMessage().Contains("Atanh"));
+        Assert.Contains(blocked, d => d.GetMessage().Contains("IsInterned"));
+    }
+
+    [Fact]
     public async Task ModuleContract_JsImportAndBlockingAsync_ReportsSJS0009OnlyInsideModule()
     {
         const string source = """

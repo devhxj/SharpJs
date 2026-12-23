@@ -75,7 +75,7 @@ public static class Canonical
 /// </summary>
 internal static class CoreClrLeg
 {
-    public static IReadOnlyList<string> Run(CaseFile file)
+    public static (IReadOnlyList<string> Lines, IReadOnlyList<StepBinding> Bindings) Run(CaseFile file)
     {
         var path = LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var context = new AssemblyLoadContext(file.Name, isCollectible: true);
@@ -90,6 +90,7 @@ internal static class CoreClrLeg
             var assembly = context.LoadFromAssemblyPath(path);
 
             var lines = new List<string>(file.Steps.Count);
+            var bindings = new List<StepBinding>(file.Steps.Count);
             for (var sequence = 0; sequence < file.Steps.Count; sequence++)
             {
                 var step = file.Steps[sequence];
@@ -98,11 +99,14 @@ internal static class CoreClrLeg
                 {
                     var field = type.GetField(step.Member, BindingFlags.Public | BindingFlags.Static)
                         ?? throw new MissingMemberException($"{step.Display}: no public static field.");
+                    bindings.Add(StepBinding.From(field));
                     lines.Add(Line(sequence, step, Canonical.Format(field.GetValue(null))));
                     continue;
                 }
 
                 var (method, arguments) = Resolve(type, step);
+                var binding = StepBinding.From(method);
+                bindings.Add(binding);
                 try
                 {
                     var result = method.Invoke(null, arguments);
@@ -141,12 +145,12 @@ internal static class CoreClrLeg
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception.InnerException ?? exception)));
                 }
-                catch (Exception exception) when (IsAsyncReturn(method.ReturnType))
+                catch (Exception exception) when (binding.IsAsync)
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception)));
                 }
             }
-            return lines;
+            return (lines, bindings);
         }
         finally
         {
@@ -164,45 +168,54 @@ internal static class CoreClrLeg
         return Directory.GetDirectories(release).OrderBy(static d => d, StringComparer.Ordinal).Select(directory => Path.Combine(directory, assemblyName)).FirstOrDefault(File.Exists);
     }
 
-    private static bool IsAsyncReturn(Type rt)
-        => rt == typeof(Task) || rt == typeof(ValueTask) ||
-           (rt.IsGenericType && (rt.GetGenericTypeDefinition() == typeof(Task<>) || rt.GetGenericTypeDefinition() == typeof(ValueTask<>)));
-
     private static string Line(int sequence, Step step, string value) => $"{sequence}\t{step.Display} => {value}";
 
     private static Type FindType(Assembly assembly, string name, CaseFile file)
         => assembly.GetTypes().SingleOrDefault(type => type.Name == name)
             ?? throw new MissingMemberException($"{file.Name}: type '{name}' not found in {assembly.GetName().Name}.");
 
-    private static (MethodInfo Method, object?[] Arguments) Resolve(Type type, Step step)
+    internal static (MethodInfo Method, object?[] Arguments) Resolve(Type type, Step step)
     {
         var candidates = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(method => method.Name == step.Member && method.GetParameters().Length == step.Arguments.Count)
             .ToList();
         if (candidates.Count == 0) throw new MissingMethodException($"{step.Display}: no public static overload with {step.Arguments.Count} argument(s).");
         List<string>? failures = null;
+        (MethodInfo Method, object?[] Arguments)? best = null;
+        var bestRank = (Conversions: int.MaxValue, Generic: true);
+        var ambiguous = false;
         foreach (var definition in candidates)
         {
-            // Generic methods are instantiated from the literal kinds, the way C# infers types for the same arguments.
-            var candidate = definition.IsGenericMethodDefinition ? Instantiate(definition, step) : definition;
-            var parameters = candidate.GetParameters();
-            var arguments = new object?[parameters.Length];
-            var ok = true;
-            for (var i = 0; i < parameters.Length && ok; i++)
+            try
             {
-                try
+                var candidate = definition.IsGenericMethodDefinition ? Instantiate(definition, step) : definition;
+                var parameters = candidate.GetParameters();
+                var arguments = new object?[parameters.Length];
+                var conversions = 0;
+                for (var i = 0; i < parameters.Length; i++)
                 {
-                    arguments[i] = ParseArgument(step.Arguments[i], parameters[i].ParameterType);
+                    var literal = step.Arguments[i];
+                    var target = parameters[i].ParameterType;
+                    arguments[i] = ParseArgument(literal, target);
+                    if (candidates.Count > 1 && LiteralType(literal) != target) conversions++;
                 }
-                catch (FormatException exception)
+                // The manifest supports literal matching, not the full C# overload binder.
+                var rank = (conversions, definition.IsGenericMethodDefinition);
+                if (rank.CompareTo(bestRank) < 0)
                 {
-                    ok = false;
-                    (failures ??= []).Add(exception.Message);
+                    best = (candidate, arguments);
+                    bestRank = rank;
+                    ambiguous = false;
                 }
+                else if (rank == bestRank) ambiguous = true;
             }
-            if (ok) return (candidate, arguments);
+            catch (Exception exception) when (exception is FormatException or OverflowException)
+            {
+                (failures ??= []).Add(exception.Message);
+            }
         }
-        throw new FormatException($"{step.Display}: arguments do not fit any overload. {string.Join(" ", failures ?? [])}".TrimEnd());
+        if (ambiguous) throw new AmbiguousMatchException($"{step.Display}: multiple matching overloads.");
+        return best ?? throw new FormatException($"{step.Display}: arguments do not fit any overload. {string.Join(" ", failures ?? [])}".TrimEnd());
     }
 
     private static object? ParseArgument(string literal, Type parameterType)
@@ -215,7 +228,7 @@ internal static class CoreClrLeg
             return null;
         }
         if (target == typeof(string)) return Unquote(literal, '"');
-        if (target == typeof(char)) return Unquote(literal, '\'')[0];
+        if (target == typeof(char)) return Unquote(literal, '\'') is [var unit] ? unit : throw new FormatException($"'{literal}' is not one UTF-16 code unit.");
         if (target == typeof(bool)) return literal is "true" or "false" ? literal == "true" : throw new FormatException($"'{literal}' is not bool.");
         if (target == typeof(decimal)) return decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture);
         if (target == typeof(float) || target == typeof(double))
@@ -248,9 +261,18 @@ internal static class CoreClrLeg
 
     private static MethodInfo Instantiate(MethodInfo definition, Step step)
     {
-        if (definition.GetGenericArguments().Length != step.Arguments.Count)
+        var arguments = new Type[definition.GetGenericArguments().Length];
+        foreach (var parameter in definition.GetParameters())
+        {
+            if (!parameter.ParameterType.IsGenericMethodParameter) continue;
+            if (LiteralType(step.Arguments[parameter.Position]) is not { } type) continue;
+            var index = parameter.ParameterType.GenericParameterPosition;
+            if (arguments[index] is { } previous && previous != type)
+                throw new FormatException($"{step.Display}: conflicting literal types for {parameter.ParameterType.Name}.");
+            arguments[index] = type;
+        }
+        if (arguments.Contains(null))
             throw new FormatException($"{step.Display}: cannot infer the type arguments of {definition.Name}.");
-        var arguments = step.Arguments.Select(literal => LiteralType(literal)).ToArray();
         try
         {
             return definition.MakeGenericMethod(arguments);
@@ -261,8 +283,9 @@ internal static class CoreClrLeg
         }
     }
 
-    private static Type LiteralType(string literal)
+    private static Type? LiteralType(string literal)
     {
+        if (literal == "null") return null;
         if (literal.Length >= 2 && literal[0] == '"' && literal[^1] == '"') return typeof(string);
         if (literal.Length >= 3 && literal[0] == '\'' && literal[^1] == '\'') return typeof(char);
         if (literal is "true" or "false") return typeof(bool);
@@ -270,9 +293,13 @@ internal static class CoreClrLeg
         if (suffix is 'f' or 'F') return typeof(float);
         if (suffix is 'm' or 'M') return typeof(decimal);
         if (suffix is 'd' or 'D') return typeof(double);
-        if (suffix is 'L' or 'l' || literal.EndsWith("UL", StringComparison.OrdinalIgnoreCase) || literal.EndsWith("Ul", StringComparison.OrdinalIgnoreCase) || literal.EndsWith("uL", StringComparison.OrdinalIgnoreCase) || literal.EndsWith("ul", StringComparison.OrdinalIgnoreCase)) return typeof(long);
+        if (literal.EndsWith("UL", StringComparison.OrdinalIgnoreCase) || literal.EndsWith("LU", StringComparison.OrdinalIgnoreCase)) return typeof(ulong);
+        if (suffix is 'L' or 'l') return typeof(long);
         if (suffix is 'U' or 'u') return typeof(uint);
-        return double.TryParse(literal, NumberStyles.Float, CultureInfo.InvariantCulture, out _) ? (literal.Contains('.') || literal.Contains('e', StringComparison.OrdinalIgnoreCase) || literal.Contains('E') ? typeof(double) : typeof(int)) : typeof(string);
+        if (literal is "NaN" or "Infinity" or "-Infinity" || literal.Contains('.') || literal.Contains('e', StringComparison.OrdinalIgnoreCase)) return typeof(double);
+        if (int.TryParse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return typeof(int);
+        if (uint.TryParse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return typeof(uint);
+        return long.TryParse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture, out _) ? typeof(long) : typeof(ulong);
     }
 
     private static string Unquote(string literal, char quote)

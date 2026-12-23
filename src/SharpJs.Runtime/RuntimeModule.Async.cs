@@ -4,7 +4,6 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [ESName("__sjs_taskNew")]
     public static object CreateTask()
     {
         // The Promise constructor calls its executor synchronously in ES2022.
@@ -33,7 +32,6 @@ public static partial class RuntimeModule
         JsRuntime.PromiseThen(promise, JsRuntime.BindReceiver(resolve, task), JsRuntime.BindReceiver(reject, task));
     }
 
-    [ESName("__sjs_taskResolve")]
     public static object? ResolveTask(object? task, object? value)
     {
         var t = EnsureNotNull(task);
@@ -45,7 +43,6 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_taskReject")]
     public static object? RejectTask(object? task, object? error)
     {
         var t = EnsureNotNull(task);
@@ -57,7 +54,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_taskCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskCompleted)]
     public static object? CreateCompletedTask()
     {
         var task = CreateTask();
@@ -65,7 +62,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [ESName("__sjs_taskFromResult")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromResult)]
     public static object? TaskFromResult(object? value)
     {
         var task = CreateTask();
@@ -73,7 +70,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [ESName("__sjs_taskDelay")]
+    [RuntimeIntrinsic(RuntimeOp.TaskDelay)]
     public static object? DelayTask(int milliseconds)
     {
         var task = CreateTask();
@@ -82,7 +79,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [ESName("__sjs_yield")]
+    [RuntimeIntrinsic(RuntimeOp.TaskYield)]
     public static object? Yield()
     {
         var value = JsRuntime.NewObject();
@@ -90,7 +87,7 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [ESName("__sjs_asyncCreate")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate)]
     public static object? CreateAsyncBuilder()
     {
         var builder = JsRuntime.NewObject();
@@ -98,7 +95,7 @@ public static partial class RuntimeModule
         return builder;
     }
 
-    [ESName("__sjs_asyncStart")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart)]
     public static object? StartAsyncBuilder(object? builder, object? stateMachine)
     {
         var sm = EnsureNotNull(Deref(stateMachine));
@@ -106,14 +103,14 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_asyncGetTask")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask)]
     public static object? GetAsyncTask(object? builder)
     {
         var b = EnsureNotNull(Deref(builder));
         return JsRuntime.Get(b, "$task");
     }
 
-    [ESName("__sjs_asyncSetResult")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult)]
     public static object? SetAsyncResult(object? builder, object? value)
     {
         var b = EnsureNotNull(Deref(builder));
@@ -121,7 +118,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_asyncSetException")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException)]
     public static object? SetAsyncException(object? builder, object? error)
     {
         var b = EnsureNotNull(Deref(builder));
@@ -129,7 +126,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_asyncAwait")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait)]
     public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine)
     {
         var aw = EnsureNotNull(Deref(awaiter));
@@ -147,7 +144,7 @@ public static partial class RuntimeModule
 
     private static void ResumeStateMachine(object? sm) => JsRuntime.InvokeMethod0(sm, "MoveNext__");
 
-    [ESName("__sjs_getAwaiter")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter)]
     public static object? GetAwaiter(object? task)
     {
         var t = EnsureNotNull(Deref(task));
@@ -161,7 +158,7 @@ public static partial class RuntimeModule
         return Awaiter(wrapper);
     }
 
-    [ESName("__sjs_awaiterIsCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted)]
     public static bool IsAwaiterCompleted(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
@@ -170,7 +167,7 @@ public static partial class RuntimeModule
         return !SharpJs.Web.String.Equal(JsRuntime.GetText(task, "$status"), "pending");
     }
 
-    [ESName("__sjs_awaiterGetResult")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult)]
     public static object? GetAwaiterResult(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
@@ -185,7 +182,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [ESName("__sjs_taskWhenAll")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAll)]
     public static object? WhenAll(object? tasks)
     {
         var list = EnsureNotNull(tasks);
@@ -194,10 +191,10 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [ESName("__sjs_configureAwait")]
+    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait)]
     public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => task;
 
-    [ESName("__sjs_valueTaskWrap")]
+    [RuntimeIntrinsic(RuntimeOp.ValueTaskWrap)]
     public static object? WrapValueTask(object? value)
     {
         if (JsRuntime.IsNullish(value)) return TaskFromResult(value);

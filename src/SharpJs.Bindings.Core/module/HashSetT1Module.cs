@@ -3,6 +3,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.HashSet&lt;T&gt; bindings built over <see cref="SharpJs.Web.Set{T}"/>.</summary>
+[ESBindingType("System.Collections.Generic.HashSet")]
 internal static class HashSetT1Module
 {
     /// <summary>instance void System.Collections.Generic.HashSet&lt;T&gt;::.ctor()</summary>

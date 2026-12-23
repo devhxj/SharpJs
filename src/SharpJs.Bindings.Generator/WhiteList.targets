@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)SharpJs.Bindings.Generator.csproj"
+                      PrivateAssets="all" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="_WhiteListGenerator" />
+  </ItemGroup>
+  <Target Name="IncludeWhiteList" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <Compile Include="@(_WhiteListGenerator->'%(RootDir)%(Directory)WhiteList.g.cs')" Link="WhiteList.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

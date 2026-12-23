@@ -4,6 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Linq.Enumerable bindings composed over the ES2022 iterator protocol.</summary>
+[ESBindingType("System.Linq.Enumerable")]
 internal static class EnumerableModule
 {
     /// <summary>generic&lt;1&gt; System.Collections.Generic.IEnumerable&lt;T&gt; System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, bool&gt;)</summary>

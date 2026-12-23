@@ -7,10 +7,10 @@ internal static class ModuleOutputPath
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
 
-    private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "runtime.mjs", "__types.js", "__types.d.ts", "__bindings.js", "__bindings.d.ts", ".sharpjs.hash",
-    };
+    // The standalone analyzer and metadata-only scans may run without the support assemblies.
+    internal enum Role { Runtime, Bindings, Types }
+    internal static string DefaultName(Role role) => role.ToString().ToLowerInvariant() + ".mjs";
+    private static readonly string[] Defaults = Enum.GetValues(typeof(Role)).Cast<Role>().Select(DefaultName).ToArray();
 
     internal static string DeclarationPath(string path)
     {
@@ -19,7 +19,8 @@ internal static class ModuleOutputPath
         return path + ".d.ts";
     }
 
-    internal static bool TryNormalize(string? rawPath, out string normalized, out string? reason)
+    internal static bool TryNormalize(string? rawPath, out string normalized, out string? reason,
+        IEnumerable<string>? generated = null)
     {
         normalized = string.Empty;
         reason = "输出路径为空";
@@ -56,7 +57,8 @@ internal static class ModuleOutputPath
             reason = "规范化后的输出路径首尾不能含有空白字符";
             return false;
         }
-        if (Reserved.Contains(segments[0]) || Reserved.Contains(DeclarationPath(candidate)))
+        if (segments[0].Equals(".sharpjs.hash", StringComparison.OrdinalIgnoreCase) ||
+            (generated ?? Defaults).Any(path => Conflicts(candidate, path)))
         {
             reason = $"输出路径 '{candidate}' 与编译器保留产物文件名冲突";
             return false;
@@ -65,6 +67,18 @@ internal static class ModuleOutputPath
         normalized = candidate;
         reason = null;
         return true;
+    }
+
+    internal static bool Conflicts(string left, string right)
+    {
+        var leftDeclaration = DeclarationPath(left);
+        var rightDeclaration = DeclarationPath(right);
+        return Overlaps(left, right) || Overlaps(leftDeclaration, right) ||
+            Overlaps(left, rightDeclaration) || Overlaps(leftDeclaration, rightDeclaration);
+
+        static bool Overlaps(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase) ||
+            a.StartsWith(b + "/", StringComparison.OrdinalIgnoreCase) ||
+            b.StartsWith(a + "/", StringComparison.OrdinalIgnoreCase);
     }
 
     internal static IEnumerable<(string Path, List<T> Owners)> FindConflicts<T>(IEnumerable<T> modules, Func<T, string> pathOf)

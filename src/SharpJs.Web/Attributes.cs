@@ -21,11 +21,15 @@ internal sealed class ESHostAttribute : Attribute
 }
 
 /// <summary>
-/// Names an ES module member or parameter, or preserves a WebIDL wire name.
+/// Names a host type, module member or parameter, or preserves a WebIDL wire name.
 /// </summary>
-[AttributeUsage(AttributeTargets.Enum | AttributeTargets.Field | AttributeTargets.Property |
-    AttributeTargets.Parameter | AttributeTargets.Method, Inherited = false)]
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface | AttributeTargets.Enum |
+    AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Parameter | AttributeTargets.Method, Inherited = false)]
 public sealed class ESNameAttribute(string name) : Attribute
 {
     public string Name { get; } = name;
 }
+
+/// <summary>Preserve an array supplied to an iterable API instead of expanding it as varargs.</summary>
+[AttributeUsage(AttributeTargets.Parameter)]
+internal sealed class ESPreserveAttribute : Attribute;

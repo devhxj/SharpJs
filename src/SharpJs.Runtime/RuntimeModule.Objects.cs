@@ -4,7 +4,7 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [ESName("__sjs_box")]
+    [RuntimeIntrinsic(RuntimeOp.Box)]
     public static object? Box(string typeName, object? value, bool isValueType)
     {
         if (!isValueType) return value;
@@ -14,7 +14,7 @@ public static partial class RuntimeModule
         return boxed;
     }
 
-    [ESName("__sjs_unboxAny")]
+    [RuntimeIntrinsic(RuntimeOp.UnboxAny)]
     public static object? UnboxAny(object? value, string typeName, bool isValueType)
     {
         if (isValueType)
@@ -30,7 +30,7 @@ public static partial class RuntimeModule
         return CastClass(value, typeName);
     }
 
-    [ESName("__sjs_isInst")]
+    [RuntimeIntrinsic(RuntimeOp.IsInst)]
     public static object? IsInstance(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
@@ -48,7 +48,7 @@ public static partial class RuntimeModule
         return SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
     }
 
-    [ESName("__sjs_castClass")]
+    [RuntimeIntrinsic(RuntimeOp.CastClass)]
     public static object? CastClass(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
@@ -57,7 +57,7 @@ public static partial class RuntimeModule
         return null;
     }
 
-    [ESName("__sjs_clone")]
+    [RuntimeIntrinsic(RuntimeOp.CopyValue)]
     public static object? Clone(object? value)
     {
         if (value is not null && SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") &&
@@ -66,7 +66,7 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [ESName("__sjs_ref")]
+    [RuntimeIntrinsic(RuntimeOp.ManagedReference)]
     public static object? CreateReference(object? get, object? set)
     {
         var cell = JsRuntime.NewObject();
@@ -80,7 +80,7 @@ public static partial class RuntimeModule
         => value is not null && JsRuntime.GetBoolean(value, "$isRef")
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 
-    [ESName("__sjs_newArr")]
+    [RuntimeIntrinsic(RuntimeOp.NewArr)]
     public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory)
     {
         if (length < 0) ThrowException("System.OverflowException", "Arithmetic operation resulted in an overflow.", null);
@@ -110,10 +110,9 @@ public static partial class RuntimeModule
         return refArray;
     }
 
-    [ESName("__sjs_arrLen")]
-    public static JsBigInt GetArrayLength(object? arr) => JsBigInt.From(JsRuntime.Length(EnsureNotNull(arr)));
+    [RuntimeIntrinsic(RuntimeOp.LdLen)]
+    public static BigInt GetArrayLength(object? arr) => BigInt.From(JsRuntime.Length(EnsureNotNull(arr)));
 
-    [ESName("__sjs_arrCheckIdx")]
     public static int CheckArrayIndex(object? arr, object? idx)
     {
         EnsureNotNull(arr);
@@ -123,14 +122,14 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(raw);
     }
 
-    [ESName("__sjs_arrGet")]
+    [RuntimeIntrinsic(RuntimeOp.LdElem)]
     public static object? GetArrayElement(object? arr, object? idx, bool cloneStruct)
     {
         var value = JsRuntime.GetIndex(arr, CheckArrayIndex(arr, idx));
         return cloneStruct ? Clone(value) : value;
     }
 
-    [ESName("__sjs_arrSet")]
+    [RuntimeIntrinsic(RuntimeOp.StElem)]
     public static object? SetArrayElement(object? arr, object? idx, object? value, bool cloneStruct)
     {
         StoreElement(arr, CheckArrayIndex(arr, idx), cloneStruct, value);
@@ -146,7 +145,7 @@ public static partial class RuntimeModule
         JsRuntime.SetIndex(arr, i, cloneStruct ? Clone(value) : value);
     }
 
-    [ESName("__sjs_arrElemRef")]
+    [RuntimeIntrinsic(RuntimeOp.LdElemA)]
     public static object? GetArrayElementReference(object? arr, object? idx, bool cloneStruct)
     {
         return ElementRef(arr, CheckArrayIndex(arr, idx), cloneStruct, false);

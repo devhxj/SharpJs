@@ -8,7 +8,7 @@ public static class A
     public static int WriteShadowed(int x)
     {
         B.s0 = x;
-        return B.__sjs_i32Div(6);
+        return B.DivideInt32(6);
     }
     public static int Twice(int value) => value * 2;
 
@@ -21,8 +21,8 @@ public static class A
         return Scale(increment(value), 3);
     }
 
-    public static int Shadow(int s0, int l0, int Math, int __sjs_i32Div, int Twice)
-        => A.Twice(s0 * l0 + Math) / __sjs_i32Div + Twice;
+    public static int Shadow(int s0, int l0, int Math, int DivideInt32, int Twice)
+        => A.Twice(s0 * l0 + Math) / DivideInt32 + Twice;
 
     public static int Peek() => B.Peek() + 10;
 
@@ -60,5 +60,24 @@ public static class A
             B.Trace = B.Trace * 10 + 4;
         }
         return B.Trace;
+    }
+
+    public static int AdjustAccount(int delta)
+    {
+        Add(ref B.Account, in delta);
+        return B.Snapshot;
+    }
+
+    public static int ReadThroughDelegate(int value)
+    {
+        var read = new System.Func<int, int>(B.Read);
+        return read(value);
+    }
+
+    public static int ViaGeneric(int value) => B.Identity(value);
+    public static string ViaGenericDelegate(string value)
+    {
+        var echo = new System.Func<string, string>(B.Echo<string>);
+        return echo(value);
     }
 }

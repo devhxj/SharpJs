@@ -11,6 +11,10 @@ namespace SharpJs.Compiler.Modules;
 /// <summary>A class marked <c>[ESModule]</c>: one output module (GOAL D1). <see cref="OutputPath"/> is empty when the attribute gave none or an invalid path.</summary>
 public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle TypeHandle, int TypeToken, string TypeName, string OutputPath)
 {
+    internal static bool IsExport(MethodDefinition method) =>
+        (method.Attributes & (MethodAttributes.MemberAccessMask | MethodAttributes.Static)) ==
+        (MethodAttributes.Public | MethodAttributes.Static);
+
     // Resolve once per module. All uses, including ldftn, ldsflda and declarations,
     // must see the same spelling even when the declaring assembly is a reference.
     internal IReadOnlyDictionary<EntityHandle, string>? Names { get; init; }
@@ -28,7 +32,6 @@ public static class ModuleScanner
     {
         var metadata = assembly.Metadata;
         var definition = metadata.GetTypeDefinition(handle);
-        var runtime = RuntimeModuleCatalog.IsRuntimeAssembly(assembly);
         Dictionary<EntityHandle, string>? names = null;
         foreach (var field in definition.GetFields()) ReadName(field);
         foreach (var method in definition.GetMethods())
@@ -53,7 +56,7 @@ public static class ModuleScanner
                          formatter, "SharpJs.Web.ESNameAttribute"))
             {
                 if (attribute.ArgumentsComplete && attribute.Arguments is [string name] &&
-                    name.Length > 0 && (runtime ? JsNaming.EscapeIdentifier(name) : JsNaming.EscapeModuleMember(name)) == name)
+                    name.Length > 0 && JsNaming.EscapeModuleMember(name) == name)
                 {
                     (names ??= []).Add(member, name);
                     return name;
@@ -66,7 +69,12 @@ public static class ModuleScanner
     }
 
     public static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
+        => Scan(set, formatter, diagnostics, ModuleCatalog.Discover(set, formatter, diagnostics).Outputs);
+
+    internal static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter,
+        List<Diagnostic> diagnostics, GeneratedModules generated)
     {
+        var reserved = generated.Paths;
         var modules = new List<ModuleRecord>();
         foreach (var assembly in set.Assemblies)
         {
@@ -93,7 +101,7 @@ public static class ModuleScanner
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UndecodableAttribute, DiagnosticSeverity.Warning, $"模块类 {assembly.Name}::{typeName} 的 [ESModule] 特性参数无法完整解码。"));
 
                 var rawPath = attribute.ArgumentsComplete && attribute.Arguments.Length > 0 ? attribute.Arguments[0] as string : null;
-                if (!JsNaming.TryValidateModulePath(rawPath, out var normalizedPath, out var reason))
+                if (!ModuleOutputPath.TryNormalize(rawPath, out var normalizedPath, out var reason, reserved))
                 {
                     diagnostics.Add(new Diagnostic(DiagnosticIds.ModuleWithoutPath, DiagnosticSeverity.Error, $"模块类 {assembly.Name}::{typeName} 输出路径无效（{reason}）；GOAL §4.1 要求有效的相对路径。"));
                 }

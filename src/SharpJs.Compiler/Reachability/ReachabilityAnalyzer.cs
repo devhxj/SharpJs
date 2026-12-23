@@ -95,12 +95,11 @@ public static class ReachabilityAnalyzer
                 foreach (var handle in definition.GetMethods())
                 {
                     var method = metadata.GetMethodDefinition(handle);
-                    var isExport = method.Attributes.HasFlag(System.Reflection.MethodAttributes.Public) && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static);
                     var target = new ResolvedMethod(module.Assembly, handle, Instantiation.Empty, module.TypeHandle);
-                    if (isExport)
+                    if (ModuleRecord.IsExport(method))
                     {
                         if (method.GetGenericParameters().Count > 0)
-                            diagnostics.Add(new Diagnostic(DiagnosticIds.ExportedGenericMethod, DiagnosticSeverity.Warning, $"{module.Assembly.Name}::{module.TypeName}::{metadata.GetString(method.Name)} 是导出的泛型方法：没有调用点，闭包只能到达开放泛型定义，无法静态单态化。"));
+                            diagnostics.Add(new Diagnostic(DiagnosticIds.ExportedGenericMethod, DiagnosticSeverity.Warning, $"{module.Assembly.Name}::{module.TypeName}::{metadata.GetString(method.Name)} 是公开泛型导出，所有调用共享一个擦除类型参数的 JS 函数，方法体须与具体类型无关。"));
                         EnqueueMethod(target, "export", module);
                     }
                     else if (metadata.GetString(method.Name) == ".cctor") EnqueueMethod(target, ".cctor", module);
@@ -173,6 +172,13 @@ public static class ReachabilityAnalyzer
                 }
 
                 var handle = MetadataTokens.EntityHandle(token);
+                if (bindings is not null && bindings.TryResolve(item.Assembly, handle, item.Inst, _formatter,
+                    instruction.OpCode.Mnemonic, out var fieldBinding, out _))
+                {
+                    RecordBindingHit(fieldBinding.FullSignature, fieldBinding, item.Module);
+                    constrainedType = null;
+                    continue;
+                }
                 switch (handle.Kind)
                 {
                     case HandleKind.MethodDefinition:
@@ -224,6 +230,12 @@ public static class ReachabilityAnalyzer
                     case HandleKind.TypeSpecification:
                     {
                         var typeInfo = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
+                        if (instruction.OpCode.Mnemonic == "initobj" && bindings is not null &&
+                            bindings.TryGetDefaultValue(typeInfo.Display, out var factory))
+                        {
+                            RecordBindingHit(factory.FullSignature, factory, item.Module);
+                            break;
+                        }
                         MarkTypeInfo(typeInfo, metadata, item.Module);
                         if (enableRta && instruction.OpCode.Mnemonic is "initobj" or "box" or "newarr" && DefinitionOf(typeInfo, metadata) is { } allocDef)
                             AllocateType(allocDef.Assembly, allocDef.Handle, new Instantiation(typeInfo.Args, ImmutableArray<TypeInfo>.Empty), item.Module);
@@ -498,9 +510,7 @@ public static class ReachabilityAnalyzer
         }
 
         private static bool IsTargetedRuntimeMethod(string fullTypeName, string methodName, string fullSignature)
-            => (fullTypeName == "System.MemoryExtensions" && methodName == "AsSpan") ||
-               (fullTypeName == "System.Runtime.CompilerServices.RuntimeHelpers" && methodName == "GetSubArray") ||
-               (fullTypeName == "System.String" && methodName == ".ctor" && fullSignature.EndsWith("::.ctor(System.ReadOnlySpan<char>)", StringComparison.Ordinal));
+            => fullTypeName == "System.String" && methodName == ".ctor" && fullSignature.EndsWith("::.ctor(System.ReadOnlySpan<char>)", StringComparison.Ordinal);
 
         private bool IsDelegateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle)
         {
@@ -564,7 +574,7 @@ public static class ReachabilityAnalyzer
         {
             if (IsFrameworkAssembly(assembly.Name)) return;
             var fullName = assembly.TypeName(typeHandle);
-            if ((bindings is not null && bindings.IsRuntimeInterceptedType(fullName)) || BindingTable.IsCollectionRuntimeType(fullName)) return;
+            if (bindings is not null && bindings.IsRuntimeInterceptedType(fullName)) return;
             var key = $"{set.IndexOf(assembly)}|{MetadataTokens.GetToken(typeHandle):X8}|{inst.Key}";
             if (!_allocatedKeys.Add(key)) return;
             var typeToken = MetadataTokens.GetToken(typeHandle);

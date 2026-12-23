@@ -6,6 +6,129 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class ModuleTests : TranslationTest
 {
     [Fact]
+    public void JazorMapProjectionUsesGenericHostAstForConstructionMethodsAndProperties()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            [ESModule("collections.js")]
+            public static class Collections
+            {
+                public static int Run()
+                {
+                    var map = new Map<string, int>();
+                    map["item"] = 40;
+                    return map["item"] + (int)map.Size;
+                }
+            }
+            """);
+        AssertScriptEqual("""
+            export function Run() {
+              let l0 = null;
+              let s0;
+              let s1;
+              let s2;
+              s0 = new Map;
+              l0 = s0;
+              s0 = l0;
+              s1 = "item";
+              s2 = 40;
+              s0.set(s1, s2);
+              s0 = l0;
+              s1 = "item";
+              s0 = s0.get(s1) ?? null;
+              s1 = l0;
+              s1 = s1.size;
+              s1 = s1 | 0;
+              s0 = s0 + s1 | 0;
+              return s0;
+            }
+
+            """, files["collections.js"]);
+        Assert.DoesNotContain("types.mjs", files.Keys);
+    }
+
+    [Fact]
+    public void DecimalComparisonAndConversionDoNotEmitTheBindingClassTwice()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            [ESModule("ledger.js")]
+            public static class Ledger
+            {
+                public static bool EqualsAmount(decimal amount, int other) => amount == other;
+            }
+            """);
+        Assert.DoesNotContain("types.mjs", files.Keys);
+        Assert.Contains("CompareDecimal(", files["bindings.mjs"]);
+        Assert.Contains("export function CompareDecimal(", files["runtime.mjs"]);
+    }
+
+    [Fact]
+    public void DecimalFieldDefaultImportsOnlyTheZeroFactory()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            [ESModule("ledger.js")]
+            public static class Ledger
+            {
+                public static readonly decimal Balance;
+            }
+            """);
+
+        AssertScriptEqual("""
+            import { _d98990037e09c84c } from "./bindings.mjs";
+
+            export let Balance = _d98990037e09c84c();
+
+            """, files["ledger.js"]);
+        Assert.Contains("export function _d98990037e09c84c()", files["bindings.mjs"]);
+        Assert.DoesNotContain("op_Addition", files["bindings.mjs"]);
+    }
+
+    [Fact]
+    public void DecimalAdditionUsesTheSignatureExportWithoutAnotherAlias()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            [ESModule("ledger.js")]
+            public static class Ledger
+            {
+                public static decimal Add(decimal a, decimal b) => a + b;
+            }
+            """);
+
+        AssertScriptEqual("""
+            import { _706c89c107aeb3d3 } from "./bindings.mjs";
+
+            export function Add(a, b) {
+              return _706c89c107aeb3d3(a, b);
+            }
+
+            """, files["ledger.js"]);
+    }
+
+    [Fact]
+    public void EmptyStringFieldIsInlinedWithoutImportingItsModule()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            [ESModule("strings.js")]
+            public static class Strings
+            {
+                public static string Empty() => string.Empty;
+            }
+            """);
+
+        AssertScriptEqual("""
+            export function Empty() {
+              return "";
+            }
+
+            """, files["strings.js"]);
+        Assert.DoesNotContain("bindings.mjs", files.Keys);
+    }
+
+    [Fact]
     public void TypedRuntimeReferenceAndImplicitOperationShareOneImport()
     {
         var code = """
@@ -22,22 +145,22 @@ public sealed class ModuleTests : TranslationTest
 
         var files = CompileAndEmitAll(code);
         AssertScriptEqual("""
-            import { __sjs_i32Div, __sjs_taskNew as _79d67df45a182497 } from "./runtime.mjs";
+            import { CreateTask, DivideInt32 } from "./runtime.mjs";
 
             export function Divide(x, y) {
               x = x | 0;
               y = y | 0;
-              return __sjs_i32Div(x, y);
+              return DivideInt32(x, y);
             }
             export function Start() {
-              return _79d67df45a182497();
+              return CreateTask();
             }
 
             """, files["app.js"]);
-        Assert.Contains("export function __sjs_taskNew(", files["runtime.mjs"]);
+        Assert.Contains("export function CreateTask(", files["runtime.mjs"]);
         Assert.Contains("function SavePromiseCallbacks(", files["runtime.mjs"]);
-        Assert.DoesNotContain("__sjs_taskDelay", files["runtime.mjs"]);
-        Assert.DoesNotContain("__types.js", files.Keys);
+        Assert.DoesNotContain("export function DelayTask(", files["runtime.mjs"]);
+        Assert.DoesNotContain("types.mjs", files.Keys);
     }
 
     [Fact]
@@ -60,12 +183,12 @@ public sealed class ModuleTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { __set_current as _b58332e92c736100 } from "./counter.js";
+            import { __set_current } from "./counter.js";
 
             export function Clear() {
               let s0;
               s0 = 0;
-              _b58332e92c736100(s0);
+              __set_current(s0);
               return;
             }
 
@@ -106,13 +229,13 @@ public sealed class ModuleTests : TranslationTest
 
             """, files["math.d.ts"]);
         AssertScriptEqual("""
-            import { square as _9e0ba8b26315400a } from "./math.js";
+            import { square } from "./math.js";
 
             export function Area(side) {
-              return _9e0ba8b26315400a(side);
+              return square(side);
             }
             export function Four() {
-              return _9e0ba8b26315400a(2);
+              return square(2);
             }
 
             """, files["app.js"]);
@@ -134,6 +257,7 @@ public sealed class ModuleTests : TranslationTest
             [ESModule("app.js")]
             public static class App
             {
+                [ESName("read")] public static string Local() => "local";
                 public static string Get(string _b5f6fc235f860ec3) => Shared.Read(_b5f6fc235f860ec3);
             }
             """;
@@ -143,6 +267,9 @@ public sealed class ModuleTests : TranslationTest
 
             export function Get(_b5f6fc235f860ec3) {
               return _b5f6fc235f860ec3$1(_b5f6fc235f860ec3);
+            }
+            export function read() {
+              return "local";
             }
 
             """, CompileAndEmit(code, "app.js"));
@@ -205,10 +332,10 @@ public sealed class ModuleTests : TranslationTest
 
             """, files["counter.js"]);
         AssertScriptEqual("""
-            import { current as _a6028b3175aaa19e } from "./counter.js";
+            import { current } from "./counter.js";
 
             export function Read() {
-              return _a6028b3175aaa19e;
+              return current;
             }
 
             """, files["view.js"]);
@@ -245,10 +372,10 @@ public sealed class ModuleTests : TranslationTest
 
             """, files["strings.js"]);
         AssertScriptEqual("""
-            import { get_label as _a79de0b2d24ad37d } from "./strings.js";
+            import { get_label } from "./strings.js";
 
             export function Caption() {
-              return _a79de0b2d24ad37d();
+              return get_label();
             }
 
             """, files["ui.js"]);
@@ -278,6 +405,136 @@ public sealed class ModuleTests : TranslationTest
             export function Identity<T0>(value: T0): T0;
 
             """, files["generic.d.ts"]);
+    }
+
+    [Fact]
+    public void ClosedCallsUseOneErasedPublicExport()
+    {
+        var code = """
+            using SharpJs.Web;
+
+            [ESModule("generic.js")]
+            public static class Generic
+            {
+                [ESName("identity")]
+                public static T Identity<T>(T value) => value;
+                public static string Local(string value) => Identity(value);
+            }
+
+            [ESModule("app.js")]
+            public static class App
+            {
+                public static double Number(double x) => Generic.Identity(x);
+                public static string Text(string s) => Generic.Identity(s);
+            }
+            """;
+
+        var files = CompileAndEmitAll(code);
+        AssertScriptEqual("""
+            export function Local(value) {
+              return identity(value);
+            }
+            export function identity(value) {
+              return value;
+            }
+
+            """, files["generic.js"]);
+        AssertScriptEqual("""
+            export function Local(value: string): string;
+            export function identity<T0>(value: T0): T0;
+
+            """, files["generic.d.ts"]);
+        AssertScriptEqual("""
+            import { identity } from "./generic.js";
+
+            export function $Number(x) {
+              return identity(x);
+            }
+            export function Text(s) {
+              return identity(s);
+            }
+
+            """, files["app.js"]);
+    }
+
+    [Fact]
+    public void PrivateGenericAliasStillDistinguishesClosedInstances()
+    {
+        var code = """
+            using SharpJs.Web;
+
+            [ESModule("app.js")]
+            public static class App
+            {
+                [ESName("copy")]
+                private static T Copy<T>(T value) => value;
+                public static double Numeric(double x) => Copy(x);
+                public static string Text(string s) => Copy(s);
+            }
+            """;
+
+        AssertScriptEqual("""
+            export function Numeric(x) {
+              return copy__G_float64(x);
+            }
+            export function Text(s) {
+              return copy__G_string(s);
+            }
+            function copy__G_float64(value) {
+              return value;
+            }
+            function copy__G_string(value) {
+              return value;
+            }
+
+            """, CompileAndEmit(code, "app.js"));
+    }
+
+    [Fact]
+    public void ExplicitSetterNameOverridesOnlyItsOwnAccessor()
+    {
+        var code = """
+            using SharpJs.Web;
+
+            [ESModule("state.js")]
+            public static class State
+            {
+                [ESName("snapshot")]
+                public static string Value
+                {
+                    get => "ready";
+                    [ESName("restore")] set { }
+                }
+            }
+
+            [ESModule("app.js")]
+            public static class App
+            {
+                public static void Reset() => State.Value = "ready";
+            }
+            """;
+
+        var files = CompileAndEmitAll(code);
+        AssertScriptEqual("""
+            export function get_snapshot() {
+              return "ready";
+            }
+            export function restore(value) {
+              return;
+            }
+
+            """, files["state.js"]);
+        AssertScriptEqual("""
+            import { restore } from "./state.js";
+
+            export function Reset() {
+              let s0;
+              s0 = "ready";
+              restore(s0);
+              return;
+            }
+
+            """, files["app.js"]);
     }
 
     [Fact]

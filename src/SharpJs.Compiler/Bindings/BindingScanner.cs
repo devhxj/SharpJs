@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
@@ -14,10 +13,10 @@ namespace SharpJs.Compiler.Bindings;
 /// </summary>
 public static class BindingScanner
 {
-    public const string BindingAttributeFullName = "SharpJs.Web.ESBindingAttribute";
-    public const string BindingTypeAttributeFullName = "SharpJs.Web.ESBindingTypeAttribute";
+    public const string BindingAttributeFullName = BindingDeclarations.MemberAttribute;
+    public const string BindingTypeAttributeFullName = BindingDeclarations.TypeAttribute;
     public const string InlineAttributeFullName = "SharpJs.Web.ESInlineAttribute";
-    public const string HostAttributeFullName = "SharpJs.Web.ESHostAttribute";
+    public const string HostAttributeFullName = BindingDeclarations.HostAttribute;
     public const string CoreWebAssemblyFileName = "SharpJs.Web.dll";
     public const string CoreBindingsAssemblyFileName = "SharpJs.Bindings.Core.dll";
     public const string CoreRuntimeAssemblyFileName = RuntimeModuleCatalog.AssemblyName + ".dll";
@@ -85,128 +84,89 @@ public static class BindingScanner
                 loaded.Add(asm);
         }
 
-        if (loaded.Count == 0) return baseTable;
+        if (set.Find(RuntimeModuleCatalog.AssemblyName) is { } runtime && !loaded.Contains(runtime))
+            loaded.Add(runtime);
 
         var discoveredEntries = new List<BindingEntry>();
         var discoveredTypes = new List<string>();
         var usedExportNames = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var asm in loaded)
+        var hosts = new HostBindings(baseTable.Hosts);
+        foreach (var asm in loaded.OrderByDescending(RuntimeModuleCatalog.IsRuntimeAssembly))
         {
-            var (entries, types) = ScanAssembly(asm, formatter, usedExportNames);
-            discoveredEntries.AddRange(entries);
-            discoveredTypes.AddRange(types);
+            try
+            {
+                var (entries, types) = ScanAssembly(asm, formatter, usedExportNames, hosts);
+                discoveredEntries.AddRange(entries);
+                discoveredTypes.AddRange(types);
+            }
+            catch (InvalidDataException ex)
+            {
+                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, ex.Message));
+            }
         }
-        return baseTable.Merge(discoveredEntries, discoveredTypes);
+        var table = baseTable.Merge(discoveredEntries, discoveredTypes, hosts);
+        var defaults = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in table.Entries)
+        {
+            if (entry.DefaultValueFor is not { } type || entry.SelfHosted is not { } implementation) continue;
+            var method = implementation.Assembly.Metadata.GetMethodDefinition(implementation.Handle);
+            var signature = method.DecodeSignature(formatter, Instantiation.Empty);
+            if (string.IsNullOrWhiteSpace(type) || !signature.ParameterTypes.IsEmpty ||
+                signature.GenericParameterCount != 0 || signature.ReturnType.Display == "void")
+                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"DefaultValueFor 需要有效类型名和无参、非泛型、有返回值的静态方法：{implementation.SourceName}。"));
+            else if (!defaults.Add(type))
+                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"DefaultValueFor 重复声明类型 {type} 的默认值工厂。"));
+        }
+        return table;
     }
 
     public static (List<BindingEntry> Entries, List<string> RuntimeTypes) ScanAssembly(
         LoadedAssembly assembly,
         TypeNameFormatter formatter,
         HashSet<string>? usedExportNames = null)
+        => ScanAssembly(assembly, formatter, usedExportNames, null);
+
+    private static (List<BindingEntry> Entries, List<string> RuntimeTypes) ScanAssembly(
+        LoadedAssembly assembly, TypeNameFormatter formatter, HashSet<string>? usedExportNames, HostBindings? hosts)
     {
         var entries = new List<BindingEntry>();
-        var runtimeTypes = new List<string>();
         var metadata = assembly.Metadata;
-
-        foreach (var attr in AttributeDecoder.Decode(assembly, metadata.GetAssemblyDefinition().GetCustomAttributes(), formatter, BindingTypeAttributeFullName))
-        {
-            if (attr.ArgumentsComplete && attr.Arguments.Length > 0 && attr.Arguments[0] is string fullTypeName && !string.IsNullOrEmpty(fullTypeName))
-                runtimeTypes.Add(fullTypeName);
-        }
-
+        var source = WhiteList.Find(assembly.Name, metadata.GetGuid(metadata.GetModuleDefinition().Mvid))
+            ?? BindingDeclarations.Read(assembly, formatter);
+        if (source.Hosts.Count > 0) hosts?.Add(assembly, source.Hosts);
         usedExportNames ??= new HashSet<string>(StringComparer.Ordinal);
-        foreach (var typeHandle in metadata.TypeDefinitions)
+        foreach (var row in source.Members)
         {
-            var typeDef = metadata.GetTypeDefinition(typeHandle);
-            foreach (var attr in AttributeDecoder.Decode(assembly, typeDef.GetCustomAttributes(), formatter, BindingTypeAttributeFullName))
+            var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(row.Token);
+            var method = metadata.GetMethodDefinition(handle);
+            var sourceName = $"{assembly.Name}::{assembly.TypeName(method.GetDeclaringType())}.{metadata.GetString(method.Name)}";
+            var export = string.Empty;
+            SelfHostedBinding? implementation = null;
+            var target = row.Target;
+            if (row.Kind == BindingKind.Import)
             {
-                if (attr.ArgumentsComplete && attr.Arguments.Length > 0 && attr.Arguments[0] is string fullTypeName && !string.IsNullOrEmpty(fullTypeName))
-                    runtimeTypes.Add(fullTypeName);
+                var stem = JsNaming.HashName(row.Signature);
+                export = stem;
+                for (var suffix = 2; !usedExportNames.Add(export); suffix++)
+                    export = stem + "_" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                implementation = new(assembly, handle, row.Token, export, sourceName);
             }
-
-            var typeName = assembly.TypeName(typeHandle);
-            if (assembly.Name == "SharpJs.Web" &&
-                AttributeDecoder.Decode(assembly, typeDef.GetCustomAttributes(), formatter, HostAttributeFullName).Any())
-                runtimeTypes.Add(typeName);
-            foreach (var methodHandle in typeDef.GetMethods())
+            else if (row.Kind == BindingKind.Alias && target != null && !target.Contains('.') &&
+                SignatureTemplate.TryParse(row.Signature, true, out var signature) &&
+                source.Types.GetValueOrDefault(signature.DeclaringTypeBase) is { } owner)
+                target = owner + "." + target;
+            entries.Add(new BindingEntry(row.Signature, export, string.Empty,
+                row.Note ?? $"Self-hosted binding ({sourceName}).", row.DifferentialCase ?? string.Empty,
+                row.Kind == BindingKind.Discard ? BindingStatus.Refused : BindingStatus.Bound,
+                SelfHosted: implementation, Kind: row.Kind, InlineTemplate: target)
             {
-                var method = metadata.GetMethodDefinition(methodHandle);
-                if (!method.Attributes.HasFlag(MethodAttributes.Static)) continue;
-
-                foreach (var attr in AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, BindingAttributeFullName))
-                {
-                    if (!attr.ArgumentsComplete) continue;
-                    var (kind, targetSig, targetExpr) = ParseBindingAttributeArgs(attr.Arguments);
-                    if (string.IsNullOrWhiteSpace(targetSig)) continue;
-
-                    var methodName = metadata.GetString(method.Name);
-                    var fidelity = attr.Named.TryGetValue("FidelityNote", out var fn) && fn is string fs ? fs : $"Self-hosted binding ({assembly.Name}::{typeName}.{methodName}).";
-                    var diffCase = attr.Named.TryGetValue("DifferentialCase", out var dc) && dc is string ds ? ds : string.Empty;
-
-                    if (kind == BindingKind.Discard)
-                    {
-                        entries.Add(new BindingEntry(
-                            targetSig,
-                            string.Empty,
-                            string.Empty,
-                            fidelity,
-                            diffCase,
-                            BindingStatus.Refused,
-                            Kind: BindingKind.Discard));
-                        continue;
-                    }
-
-                    if (kind is BindingKind.Inline or BindingKind.Alias)
-                    {
-                        entries.Add(new BindingEntry(
-                            targetSig,
-                            string.Empty,
-                            string.Empty,
-                            fidelity,
-                            diffCase,
-                            BindingStatus.Bound,
-                            Kind: kind,
-                            InlineTemplate: targetExpr));
-                        continue;
-                    }
-
-                    // BindingKind.Import requires a real IL method body compiled into __bindings.js.
-                    if (method.RelativeVirtualAddress == 0) continue;
-
-                    var sourceName = $"{assembly.Name}::{typeName}.{methodName}";
-                    var baseExport = JsNaming.HashName(targetSig);
-                    var exportName = baseExport;
-                    var suffix = 2;
-                    while (!usedExportNames.Add(exportName))
-                        exportName = baseExport + "_" + (suffix++).ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-                    entries.Add(new BindingEntry(
-                        targetSig,
-                        exportName,
-                        string.Empty,
-                        fidelity,
-                        diffCase,
-                        BindingStatus.Bound,
-                        SelfHosted: new SelfHostedBinding(assembly, methodHandle, MetadataTokens.GetToken(methodHandle), exportName, sourceName),
-                        Kind: BindingKind.Import));
-                }
-            }
+                DefaultValueFor = row.DefaultValueFor,
+                CompileOperation = row.Operation
+            });
         }
-
-        return (entries, runtimeTypes);
-    }
-
-    private static (BindingKind Kind, string? FullSignature, string? Target) ParseBindingAttributeArgs(System.Collections.Immutable.ImmutableArray<object?> args)
-    {
-        if (args.Length == 1 && args[0] is string singleSig)
-            return (BindingKind.Import, singleSig, null);
-        if (args.Length >= 2 && args[0] is int opVal && args[1] is string fullSig)
-        {
-            var kind = opVal is >= 0 and <= 3 ? (BindingKind)opVal : BindingKind.Import;
-            var target = args.Length >= 3 ? args[2] as string : null;
-            return (kind, fullSig, target);
-        }
-        return (BindingKind.Import, null, null);
+        return (entries, [.. source.Types.Keys]);
     }
 
     public static bool TryReadInlineAttribute(

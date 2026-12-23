@@ -5,7 +5,6 @@ namespace SharpJs.Runtime;
 public static partial class RuntimeModule
 {
     // Each enumeration gets a fresh cursor, including nested Where/Select pipelines.
-    [ESName("__sjs_query")]
     public static object CreateQuery(object? source, object? callback, bool filter)
     {
         var query = JsRuntime.NewObject();
@@ -67,7 +66,6 @@ public static partial class RuntimeModule
         }
     }
 
-    [ESName("__sjs_stringComparer")]
     public static object CreateStringComparer(bool ignoreCase)
     {
         var comparer = JsRuntime.NewObject();
@@ -79,7 +77,6 @@ public static partial class RuntimeModule
     private static object? NormalizeKey(object? key)
         => SharpJs.Web.String.Equal(JsRuntime.TypeOf(key), "string") ? JsRuntime.Lowercase(key) : key;
 
-    [ESName("__sjs_concatSpan")]
     public static string ConcatSpan(object? span)
     {
         var s = Deref(span);

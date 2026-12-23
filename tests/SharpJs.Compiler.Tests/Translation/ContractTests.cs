@@ -8,6 +8,48 @@ namespace SharpJs.Compiler.Tests.Translation;
 
 public sealed class ContractTests : TranslationTest
 {
+    [Theory]
+    [InlineData("public static int Other(int value) => value;")]
+    [InlineData("public static void Other() { }")]
+    [InlineData("public static int Other<T>() => 0;")]
+    [InlineData("public static int Other() => 1;")]
+    public void InvalidOrDuplicateDefaultFactoryStopsEmission(string declaration)
+    {
+        var dir = Directory.CreateTempSubdirectory("sharpjs-default-");
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Factories.dll");
+            EmitAssembly(path, """
+                namespace SharpJs.Web;
+                internal sealed class ESBindingAttribute(string signature) : System.Attribute
+                {
+                    public string? DefaultValueFor { get; set; }
+                }
+                """, $$"""
+                using SharpJs.Web;
+                internal static class Factories
+                {
+                    [ESBinding("ldsfld int32 Demo::Zero", DefaultValueFor = "Demo")]
+                    public static int Zero() => 0;
+
+                    [ESBinding("ldsfld int32 Demo::Other", DefaultValueFor = "Demo")]
+                    {{declaration}}
+                }
+                """);
+            var result = Compile("""
+                [SharpJs.Web.ESModule("app.js")]
+                public static class App { public static int Get() => 1; }
+                """, path);
+            Assert.False(result.Success);
+            Assert.Empty(result.Files);
+            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("DefaultValueFor", StringComparison.Ordinal));
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void AssemblyNameCollisionCannotSelectTheWrongBindingProducer()
     {
@@ -35,7 +77,7 @@ public sealed class ContractTests : TranslationTest
     [InlineData("new")]
     [InlineData("a.b")]
     [InlineData("__set_value")]
-    [InlineData("__sjs_box")]
+    [InlineData("Math")]
     public void InvalidOrReservedExplicitNameIsRejected(string name)
     {
         var code = $$"""

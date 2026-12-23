@@ -3,6 +3,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Stack&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
+[ESBindingType("System.Collections.Generic.Stack")]
 internal static class StackT1Module
 {
     /// <summary>instance void System.Collections.Generic.Stack&lt;T&gt;::.ctor()</summary>

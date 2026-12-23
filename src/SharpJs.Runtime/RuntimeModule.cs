@@ -6,7 +6,7 @@ namespace SharpJs.Runtime;
 [ESModule("runtime.mjs")]
 public static partial class RuntimeModule
 {
-    [ESName("__sjs_newEx")]
+    [RuntimeIntrinsic(RuntimeOp.NewException)]
     public static Error CreateException(string typeName, string? message, object? inner)
     {
         var msg = message;
@@ -39,14 +39,14 @@ public static partial class RuntimeModule
         return error;
     }
 
-    [ESName("__sjs_exMessage")]
+    [RuntimeIntrinsic(RuntimeOp.ExceptionMessage)]
     public static string GetExceptionMessage(Error ex)
     {
         if (ex is null) throw new NullReferenceException("Object reference not set to an instance of an object.");
         return ex.Message ?? "";
     }
 
-    [ESName("__sjs_exInner")]
+    [RuntimeIntrinsic(RuntimeOp.ExceptionInner)]
     public static object? GetInnerException(Error ex)
     {
         if (ex is null) throw new NullReferenceException("Object reference not set to an instance of an object.");
@@ -54,7 +54,7 @@ public static partial class RuntimeModule
     }
 
     /// <summary>Returns a non-null object reference or throws the CLR null-reference exception.</summary>
-    [ESName("__sjs_nullCheck")]
+    [RuntimeIntrinsic(RuntimeOp.NullCheck)]
     public static object? EnsureNotNull(object? value)
     {
         if (value is null)
@@ -62,7 +62,6 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [ESName("__sjs_throw")]
     public static void ThrowException(string typeName, string? message, object? inner = null)
         => throw JsRuntime.AsException(CreateException(typeName, message, inner));
 }

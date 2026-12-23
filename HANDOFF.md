@@ -1,14 +1,20 @@
 # 工作交接
 
+## 2026-12-23 白名单与宿主迁移
+
+以 [GOAL §8](GOAL.md#8-绑定治理m5) 为准。已有项目构建时生成的白名单、34 份同步投影、四个 BCL 模块的同步入口和 15 条切片相关 Compile 映射。两组定向差分共 179 个场景通过。本轮按要求未跑整套测试。同步命令、限制与验证范围见 [迁移记录](docs/JAZOR-ECMASCRIPT-REUSE.md)。后续优先继续收敛异步、异常和 Span 的类型分支。
+
 **2026-12-23 · `master` · [GOAL v0.5](GOAL.md) · [ROADMAP.md](ROADMAP.md)**
 
 **SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 Jazor）。此前 GOAL v0.10（C# 对象图与编译期释放）与旧 `plan/00–13` 拆分计划已退役，历史保留在 Git 中。
 
 ## 1. 当前状态
 
-运行时项目、程序集和命名空间改为 `SharpJs.Runtime`。C# 方法使用 PascalCase，`ESName` 保留既有 JS 导出名。业务代码公开特性仅有 `ESModule`、`ESName`、`ESInline`。原有三个 `ESImport` 桥接改为直接调用。外部绑定通过 `manifest` 生成内部声明与脚手架，显式指定 `--binding`。旧版特性清单仅作历史记录。
+运行时项目、程序集和命名空间改为 `SharpJs.Runtime`。C# 方法使用 PascalCase，默认以方法名导出。业务代码公开特性仅有 `ESModule`、`ESName`、`ESInline`。原有三个 `ESImport` 桥接改为直接调用。外部绑定通过 `manifest` 生成内部声明与脚手架，显式指定 `--binding`。旧版特性清单仅作历史记录。
 
-新增 [40 项源码参照与契约测试](tests/SharpJs.Compiler.Tests/Translation)和 2 项分析器测试。可先看 [ModuleTests](tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 中跨模块调用、重载和字段读写的 C# 与 JS 对照。验证结果见 [ROADMAP](ROADMAP.md#复现与验证命令)。
+本轮修复公开泛型导出的调用名和声明名不一致的问题。同模块、跨模块及委托调用共用一个导出，私有泛型仍按类型实参特化。差分运行器按 C# 签名选择重载，独立读取字段、属性和访问器的 `ESName`。新增 12 个差分场景、9 项运行器测试和 3 项源码参照测试。
+
+[源码参照与契约测试](tests/SharpJs.Compiler.Tests/Translation)共 44 项。可先看 [ModuleTests](tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 中跨模块调用、重载和字段读写的 C# 与 JS 对照。验证结果见 [ROADMAP](ROADMAP.md#复现与验证命令)。
 
 本轮新增 15 个差分场景和 6 项定向测试。修复同步跨方法、跨模块过滤器晚于清理执行的问题，并恢复 `LoopAwaitSum` 的原生循环。原有 5 处分派器已消除，新增的双循环用例 `TwoLoopsAndCatch` 仍走两遍分派。分派器先完成本地捕获，避免误触发外层过滤器。若异常跨越分派器、宿主 JS 或独立运行时，外层过滤器与内层清理的全局顺序仍有限制。详见[异常处理和迭代器清理](docs/ARCHITECTURE-REVIEW.md#异常处理和迭代器清理)。
 
@@ -16,7 +22,7 @@
 
 前轮新增共享前向跳转、组合短路循环和循环中段提前返回。修复布尔返回值、字段、异步结果和数组与声明不一致的问题，运行器新增严格布尔类型检查。
 
-可选 `--source-map` 或 `SharpJsSourceMap=true` 读取外置及嵌入式 Portable PDB。调试产物包含文档路径，默认关闭。两种模式均通过 2267 个差分场景，Chrome 调试协议断点实测通过。详见 [源码调试和控制流](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流)。
+可选 `--source-map` 或 `SharpJsSourceMap=true` 读取外置及嵌入式 Portable PDB。调试产物包含文档路径，默认关闭。两种模式均通过 2280 个差分场景，Chrome 调试协议断点实测通过。详见 [源码调试和控制流](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流)。
 
 2026-12-23 完成 [架构审查与 Jazor 比对](docs/ARCHITECTURE-REVIEW.md)。修复浮点分支及饱和转换、字面量字段、命名与重载、模块图、程序集解析及增量命中问题，新增 36 个差分场景和 9 项定向测试。相同的 18 组输入下，首轮元数据与绑定优化使编译耗时中位数下降 36.9%，线程托管分配下降 57.3%。基准见 [measure-compiler.cs](scripts/csharp/measure-compiler.cs)。留意用户模块导出名转义和增量戳格式的变化。
 
@@ -26,7 +32,7 @@
 - 本次续审新增 20 项测试，补齐静态调用独占的内部类型、自举绑定引用内部类型、间接 TLA 循环、静态构造函数读字段、再导出与路径转义。详见 [模块图验证](docs/ARCHITECTURE-REVIEW.md#整模块发射和初始化图)。
 
 - 引入 `Acornima.Extras` `1.9.5`，形成 `CIL → typed stack IR/CFG → ESTree/Acornima → JavaScript` 分层。控制流和异常语义保留在 IR，导入、调用、内联表达式、委托函数指针和运行时辅助调用使用 AST 节点构造。
-- 导入绑定统一生成稳定 `_<hash>` 本地别名，仅在同一作用域发生冲突时追加 `$1`、`$2`，解决跨模块同名方法与参数遮蔽。`.d.ts` 和导出名不变。
+- 导入优先使用原名，冲突时使用稳定的 `_<hash>` 本地别名，仍冲突时追加 `$1`、`$2`，解决跨模块同名方法与参数遮蔽。`.d.ts` 和导出名不变。
 - `[ESInline]` 和 `BindingOp.Inline/Alias` 通过 Acornima 解析和 AST 替换占位符。字符串字面量中的 `__arg1` 不再误替换，无效模板产生 `SJS0015`。分析器与 CIL 编译器共用校验逻辑。
 - `two-modules` 差分语料补充同名 `Peek` 方法和跨模块委托调用。
 - 差分 runner 使用 Acornima AST 校验全部 `.js`/`.mjs` 产物、模块图和导出面，不再用正则解析 JavaScript。
@@ -35,8 +41,8 @@
 |---|---|
 | 设计 | [GOAL.md](GOAL.md) v0.5（SharpJs 第一人称；**O1–O8 全部关闭**；已补齐 CoreLib 截断、`BigInt` 64 位截断/`nint`/`byref`/最小 RTA/CFG 兜底/重载 `SJS0008`/装箱/`null`/TDZ 七项契约） |
 | 路线图 | [ROADMAP.md](ROADMAP.md)（M0–M7 已完成） |
-| 编译器源码 | `SharpJs.Compiler` 从 CIL 构建类型化 IR、CFG 和 Acornima AST。`SharpJs.Web` 提供契约及宿主投影，`SharpJs.Runtime` 和 `SharpJs.Bindings.Core` 分别提供运行时模块与 88 项核心 BCL 绑定。分析器和编译器共享内联模板校验 |
-| 验证代码 | 33 个项目，2582 项测试通过，含 18 组共 2267 个差分场景。24 个 DLL 通过 IL 对照，行覆盖率 98.32%，分支覆盖率 96.73%。复现命令见 [ROADMAP.md](ROADMAP.md) |
+| 编译器源码 | `SharpJs.Compiler` 从 CIL 构建类型化 IR、CFG 和 Acornima AST。`SharpJs.Web` 提供契约及宿主投影，`SharpJs.Runtime` 和 `SharpJs.Bindings.Core` 分别提供运行时模块与 89 项核心 BCL 绑定。分析器和编译器共享内联模板校验 |
+| 验证代码 | 33 个项目，2613 项测试通过，含 18 组共 2280 个差分场景。24 个 DLL 通过 IL 对照，行覆盖率 98.34%，分支覆盖率 96.92%。复现命令见 [ROADMAP.md](ROADMAP.md) |
 | 工具链 | `global.json` 钉定 .NET SDK `11.0.100` 并启用原生 `Microsoft.Testing.Platform`（`xunit.v3 4.0.4` / `xunit.runner.visualstudio 4.0.2`），目标 TFM `net11.0`（C# 15 / `TreatWarningsAsErrors`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0），无本机 `node` 依赖 |
 
 ## 2. 最近完成项
@@ -83,7 +89,7 @@
 
 ## 3. 后续可选方向
 
-核心主干 M0–M7、数组指令、CI 工作流、`decimal`、异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、`SharpJs.Web` 框架无关宿主投影库与全部 88 项核心 BCL 绑定迁入 `SharpJs.Bindings.Core`（`BindingTable.Default` 清零）均已完成。后续可按真实需求推进：
+核心主干 M0–M7、数组指令、CI 工作流、`decimal`、异步扩展、`Span`/`ReadOnlySpan`/`InlineArray`/`StringComparer`/`Index`/`Range`、`HashSet<T>`/`StringBuilder`/`Stack<T>`/`Queue<T>`、`SharpJs.Web` 框架无关宿主投影库与 89 项核心 BCL 绑定接入 `SharpJs.Bindings.Core`（`BindingTable.Default` 清零）均已完成。后续可按真实需求推进：
 1. 提交当前重命名、`SharpJs.Analyzer` 与审计修复改动并推送（此前基线 `42d049e` 已推送到 `origin/master`）；按需将工作区根目录从 `Disguiser` 重命名为 `SharpJs`，并按需触发 GitHub Actions 实跑。
 2. 持续按需扩充 `SharpJs.Web` 宿主方法或运行 `sharpjs-webidl` 刷新 WebRef inventory（依赖已在 `src/SharpJs.WebIDL.Generator/node` 安装；`--skip-spec-prose` 离线直跑 `@webref/*` 已验证通过，抓取 W3C/WHATWG 源码 XML 正文的默认模式尚未实跑），或在 `SharpJs.Bindings.Core/module/` 上继续扩充 BCL 切片（`EqualityComparer<T>`/`IEqualityComparer<T>`、日期时间等）与 NuGet 工具/SDK 打包。
 

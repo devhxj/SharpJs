@@ -42,7 +42,7 @@ internal static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor ExportedGenericMethod = new(
         "SJS0007",
         "Exported generic method",
-        "'{0}.{1}' is an exported generic method and cannot be statically monomorphized without call sites",
+        "'{0}.{1}' exports one type-erased JavaScript function for all type arguments and requires a type-independent body",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true);

@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using SharpJs.Compiler.Bindings;
 
 namespace SharpJs.Analyzer;
 
@@ -95,7 +96,14 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
                         return;
                     }
 
-                    if (IsBlockingAwaitOrWaitCall(method))
+                    if (IsDiscarded(method))
+                    {
+                        opContext.ReportDiagnostic(Diagnostic.Create(
+                            DiagnosticDescriptors.BlockedApiInModule, invocation.Syntax.GetLocation(),
+                            method.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat),
+                            "the binding module explicitly rejects this overload"));
+                    }
+                    else if (IsBlockingAwaitOrWaitCall(method))
                     {
                         opContext.ReportDiagnostic(Diagnostic.Create(
                             DiagnosticDescriptors.BlockedApiInModule,
@@ -189,6 +197,38 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
         }
         return false;
     }
+
+    private static bool IsDiscarded(IMethodSymbol method)
+    {
+        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
+        var owner = definition.ContainingType;
+        if (owner.Locations.Any(location => location.IsInSource) || !WhiteList.DiscardNames.Contains(definition.MetadataName)) return false;
+        var name = owner.ContainingNamespace.ToDisplayString() + "." + owner.Name;
+        if (owner.Arity > 0) name += "<" + string.Join(", ", owner.TypeParameters.Select(p => p.Name)) + ">";
+        var prefix = definition.Arity == 0 ? "" : $"generic<{definition.Arity}> ";
+        if (!definition.IsStatic) prefix += "instance ";
+        var args = string.Join(", ", definition.Parameters.Select(p => CilType(p.Type) + (p.RefKind == RefKind.None ? "" : "&")));
+        var key = $"{prefix}{CilType(definition.ReturnType)} {name}::{definition.MetadataName}({args})";
+        return WhiteList.Members.TryGetValue(key, out var operation) && operation == "Discard";
+    }
+
+    private static string CilType(ITypeSymbol type) => type.SpecialType switch
+    {
+        SpecialType.System_SByte => "int8",
+        SpecialType.System_Byte => "uint8",
+        SpecialType.System_Int16 => "int16",
+        SpecialType.System_UInt16 => "uint16",
+        SpecialType.System_Int32 => "int32",
+        SpecialType.System_UInt32 => "uint32",
+        SpecialType.System_Int64 => "int64",
+        SpecialType.System_UInt64 => "uint64",
+        SpecialType.System_Single => "float32",
+        SpecialType.System_Double => "float64",
+        SpecialType.System_Decimal => "System.Decimal",
+        _ when type is IArrayTypeSymbol { Rank: 1 } array => CilType(array.ElementType) + "[]",
+        _ => type.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat
+            .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.UseSpecialTypes))
+    };
 
     private static bool IsBlockingAwaitOrWaitCall(IMethodSymbol method)
     {

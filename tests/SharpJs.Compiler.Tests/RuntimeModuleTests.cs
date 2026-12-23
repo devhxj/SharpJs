@@ -41,7 +41,8 @@ public sealed class RuntimeModuleTests
     public void RuntimeAndCoreProjections_DoNotHideFunctionsInInlineTemplates()
     {
         var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
-        var types = new[] { typeof(SharpJs.Web.JsRuntime), typeof(SharpJs.Web.JsBigInt), typeof(SharpJs.Web.Error) }
+        var types = new[] { typeof(SharpJs.Web.BigInt), typeof(SharpJs.Web.Error) }
+            .Concat(typeof(RuntimeModule).Assembly.GetTypes())
             .Concat(Assembly.Load("SharpJs.Bindings.Core").GetTypes());
         foreach (var type in types)
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
@@ -106,9 +107,10 @@ public sealed class RuntimeModuleTests
         {
             Assert.NotNull(method.GetMethodBody());
             Assert.Null(method.GetCustomAttribute<SharpJs.Web.ESInlineAttribute>());
+            Assert.Null(method.GetCustomAttribute<SharpJs.Web.ESNameAttribute>());
             Assert.DoesNotContain("__sjs_", method.Name, StringComparison.Ordinal);
         });
-        var names = methods.Select(static m => m.GetCustomAttribute<SharpJs.Web.ESNameAttribute>()?.Name ?? m.Name)
+        var names = methods.Select(static m => m.Name)
             .Order(StringComparer.Ordinal).ToArray();
         using var fixture = new MetadataFixture();
         using var set = OpenConsumer(fixture);
@@ -118,8 +120,8 @@ public sealed class RuntimeModuleTests
     }
 
     [Theory]
-    [InlineData("__sjs_missingHelper")]
-    [InlineData("__sjs_decRoundDrop")]
+    [InlineData("MissingHelper")]
+    [InlineData("RoundDecimalDigits")]
     [InlineData("Deref")]
     public void MissingOrPrivateHelper_ProducesDiagnosticAndNoOutput(string name)
     {
@@ -136,21 +138,21 @@ public sealed class RuntimeModuleTests
         using var fixture = new MetadataFixture();
         using var set = OpenConsumer(fixture);
         var directory = Path.GetDirectoryName(set.Main.Path)!;
-        var module = CompileRuntime(set, ["__sjs_arrElemRef", "__sjs_decStr"], directory);
-        Assert.Equal(["__sjs_arrElemRef", "__sjs_decStr"], ExportedFunctions(module));
+        var module = CompileRuntime(set, ["GetArrayElementReference", "DecimalToString"], directory);
+        Assert.Equal(["DecimalToString", "GetArrayElementReference"], ExportedFunctions(module));
         var internals = module.Body.OfType<FunctionDeclaration>().Select(static f => f.Id!.Name).ToArray();
-        Assert.Contains("__sjs_ref", internals);
+        Assert.Contains("CreateReference", internals);
         Assert.Contains("Deref", internals);
-        Assert.DoesNotContain("__sjs_decMake", internals);
+        Assert.DoesNotContain("CreateDecimal", internals);
         var script = Path.Combine(directory, "probe.mjs");
         File.WriteAllText(script, """
-            import { __sjs_arrElemRef, __sjs_decStr } from "./runtime.mjs";
+            import { GetArrayElementReference, DecimalToString } from "./runtime.mjs";
             const values = [{v: 123n, s: 2, get() { throw new Error("unmarked object dereferenced"); }}];
-            const ref = __sjs_arrElemRef(values, 0, false);
+            const ref = GetArrayElementReference(values, 0, false);
             if (ref.$isRef !== true || ref.get() !== values[0]) throw new Error("bad element reference");
-            if (__sjs_decStr(values[0]) !== "1.23") throw new Error("bad decimal object");
+            if (DecimalToString(values[0]) !== "1.23") throw new Error("bad decimal object");
             ref.set({v: -7n, s: 3});
-            if (values[0].v !== -7n || __sjs_decStr(ref) !== "-0.007") throw new Error("bad write through reference");
+            if (values[0].v !== -7n || DecimalToString(ref) !== "-0.007") throw new Error("bad write through reference");
             console.log("ok");
             """);
         var result = await NodeHostClient.RunFileAsync(script, directory, TestContext.Current.CancellationToken);

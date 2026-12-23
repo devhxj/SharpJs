@@ -8,7 +8,7 @@ public static partial class JsEmitter
 {
     // A strict push/pop tree preserves CIL evaluation order in JS. Reject aliasing,
     // short-circuit object comparisons and deep expressions before allocating AST nodes.
-    private static bool TryRenderExpressionReturn(StatementBuilder output, IrMethod ir, ModuleImports imports, bool isExport)
+    private static bool TryRenderExpressionReturn(StatementBuilder output, IrMethod ir, ModuleScope imports, bool isExport)
     {
         var block = ir.Blocks[0];
         if (block.Terminator is not IrReturn { ValueSlot: 0 } || block.Ops.Length is 0 or > 64)
@@ -29,7 +29,7 @@ public static partial class JsEmitter
                     break;
                 // Inline templates may repeat, reorder or drop operands. Only substitute
                 // simple loads. Keep all calls, conversions and field reads in CIL order.
-                case IrCall { ResultSlot: 0, CloneReturn: false, Target: IrModuleCallTarget or IrInlineCallTarget or IrBoundCallTarget } call
+                case IrCall { ResultSlot: 0, CloneReturn: false, Target: IrModuleCallTarget or IrInlineCallTarget or IrBoundCallTarget or IrHostCallTarget } call
                     when ReferenceEquals(op, block.Ops[^1]) && depth == block.Ops.Length - 1 && call.ArgSlots.Length == depth:
                     for (var i = 0; i < depth; i++)
                         if (call.ArgSlots[i] != i) return false;
@@ -57,8 +57,8 @@ public static partial class JsEmitter
                 case IrLoadStaticField field: stack[0] = new Identifier(imports.ModuleMember(field.FromModulePath, field.JsName)); break;
                 case IrLoadArg a: stack[a.Slot] = a.ArgName == "this" ? new ThisExpression() : new Identifier(a.ArgName); break;
                 case IrUnary u: stack[u.Slot] = RenderUnary(u, stack[u.SourceSlot]); break;
-                case IrConv cv: stack[cv.Slot] = RenderConv(cv, stack[cv.SourceSlot]); break;
-                case IrBinary b: stack[b.Slot] = RenderBinary(b, stack[b.LeftSlot], stack[b.RightSlot]); break;
+                case IrConv cv: stack[cv.Slot] = RenderConv(imports, cv, stack[cv.SourceSlot]); break;
+                case IrBinary b: stack[b.Slot] = RenderBinary(imports, b, stack[b.LeftSlot], stack[b.RightSlot]); break;
             }
         }
         output.Origin = block.Origins?.LastOrDefault(p => p is not null) ?? block.TerminatorOrigin;
@@ -67,47 +67,47 @@ public static partial class JsEmitter
         return true;
     }
 
-    private static string? BinaryHelperName(IrBinary b) => (b.Type, b.Op) switch
+    private static RuntimeOp? BinaryOperation(IrBinary b) => (b.Type, b.Op) switch
     {
-        (StackType.Int32, IrBinaryOp.Div) => "__sjs_i32Div",
-        (StackType.Int32, IrBinaryOp.Rem) => "__sjs_i32Rem",
-        (StackType.Int32, IrBinaryOp.DivUn) => "__sjs_u32Div",
-        (StackType.Int32, IrBinaryOp.RemUn) => "__sjs_u32Rem",
-        (StackType.Int32, IrBinaryOp.AddOvf) => "__sjs_i32AddOvf",
-        (StackType.Int32, IrBinaryOp.AddOvfUn) => "__sjs_u32AddOvf",
-        (StackType.Int32, IrBinaryOp.SubOvf) => "__sjs_i32SubOvf",
-        (StackType.Int32, IrBinaryOp.SubOvfUn) => "__sjs_u32SubOvf",
-        (StackType.Int32, IrBinaryOp.MulOvf) => "__sjs_i32MulOvf",
-        (StackType.Int32, IrBinaryOp.MulOvfUn) => "__sjs_u32MulOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Div) => "__sjs_i64Div",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Rem) => "__sjs_i64Rem",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.DivUn) => "__sjs_u64Div",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.RemUn) => "__sjs_u64Rem",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvf) => "__sjs_i64AddOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvfUn) => "__sjs_u64AddOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvf) => "__sjs_i64SubOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvfUn) => "__sjs_u64SubOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvf) => "__sjs_i64MulOvf",
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvfUn) => "__sjs_u64MulOvf",
+        (StackType.Int32, IrBinaryOp.Div) => RuntimeOp.DivI4,
+        (StackType.Int32, IrBinaryOp.Rem) => RuntimeOp.RemI4,
+        (StackType.Int32, IrBinaryOp.DivUn) => RuntimeOp.DivU4,
+        (StackType.Int32, IrBinaryOp.RemUn) => RuntimeOp.RemU4,
+        (StackType.Int32, IrBinaryOp.AddOvf) => RuntimeOp.AddOvfI4,
+        (StackType.Int32, IrBinaryOp.AddOvfUn) => RuntimeOp.AddOvfU4,
+        (StackType.Int32, IrBinaryOp.SubOvf) => RuntimeOp.SubOvfI4,
+        (StackType.Int32, IrBinaryOp.SubOvfUn) => RuntimeOp.SubOvfU4,
+        (StackType.Int32, IrBinaryOp.MulOvf) => RuntimeOp.MulOvfI4,
+        (StackType.Int32, IrBinaryOp.MulOvfUn) => RuntimeOp.MulOvfU4,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Div) => RuntimeOp.DivI8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Rem) => RuntimeOp.RemI8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.DivUn) => RuntimeOp.DivU8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.RemUn) => RuntimeOp.RemU8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvf) => RuntimeOp.AddOvfI8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvfUn) => RuntimeOp.AddOvfU8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvf) => RuntimeOp.SubOvfI8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvfUn) => RuntimeOp.SubOvfU8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvf) => RuntimeOp.MulOvfI8,
+        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvfUn) => RuntimeOp.MulOvfU8,
         _ => null,
     };
 
-    private static string? ConvHelperName(IrConv c) => c.Kind switch
+    private static RuntimeOp? ConversionOperation(IrConv c) => c.Kind switch
     {
-        IrConvKind.I8 or IrConvKind.I when c.SourceType == StackType.Float64 => "__sjs_floatToI64",
-        IrConvKind.U8 or IrConvKind.U when c.SourceType == StackType.Float64 => "__sjs_floatToU64",
-        IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 when c.SourceType == StackType.Float64 => "__sjs_floatToI32",
+        IrConvKind.I8 or IrConvKind.I when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatI8,
+        IrConvKind.U8 or IrConvKind.U when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatU8,
+        IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatI4,
         IrConvKind.OvfI1 or IrConvKind.OvfU1 or IrConvKind.OvfI2 or IrConvKind.OvfU2 or IrConvKind.OvfI4 or IrConvKind.OvfU4 or
         IrConvKind.OvfI8 or IrConvKind.OvfU8 or IrConvKind.OvfI or IrConvKind.OvfU or
         IrConvKind.OvfI1Un or IrConvKind.OvfU1Un or IrConvKind.OvfI2Un or IrConvKind.OvfU2Un or IrConvKind.OvfI4Un or IrConvKind.OvfU4Un or
-        IrConvKind.OvfI8Un or IrConvKind.OvfU8Un or IrConvKind.OvfIUn or IrConvKind.OvfUUn => "__sjs_convOvf",
+        IrConvKind.OvfI8Un or IrConvKind.OvfU8Un or IrConvKind.OvfIUn or IrConvKind.OvfUUn => RuntimeOp.ConvOvf,
         _ => null,
     };
 
-    private static Expression RenderBinary(IrBinary b, Expression l, Expression r)
+    private static Expression RenderBinary(ModuleScope imports, IrBinary b, Expression l, Expression r)
     {
-        if (BinaryHelperName(b) is { } helper)
-            return Helper(helper, l, r);
+        if (BinaryOperation(b) is { } helper)
+            return imports.RuntimeCall(helper, l, r);
 
         if (b.Op is IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn)
             return new ConditionalExpression(RenderComparison(l, r, b.Type, b.Op), Integer(1), Integer(0));
@@ -191,7 +191,7 @@ public static partial class JsEmitter
         };
     }
 
-    private static Expression RenderConv(IrConv cv, Expression s)
+    private static Expression RenderConv(ModuleScope imports, IrConv cv, Expression s)
     {
         // Roslyn commonly encodes small long constants as ldc.i4 followed by conv.i8.
         // Preserve the distinction between sign extension and zero extension.
@@ -209,7 +209,7 @@ public static partial class JsEmitter
         var fromBig = cv.SourceType is StackType.Int64 or StackType.NativeInt;
         var fromFloat = cv.SourceType == StackType.Float64;
         var numExpr = fromBig ? NumberCall(BigIntAsIntN(32, s)) : Int32Value(s);
-        Expression Saturate(int min, Expression max) => Helper("__sjs_floatToI32", s, Integer(min), max);
+        Expression Saturate(int min, Expression max) => imports.RuntimeCall(RuntimeOp.ConvFloatI4, s, Integer(min), max);
         return cv.Kind switch
         {
             IrConvKind.I1 when fromFloat => Saturate(sbyte.MinValue, Integer(sbyte.MaxValue)),
@@ -225,32 +225,32 @@ public static partial class JsEmitter
             IrConvKind.I4 => Int32Value(numExpr),
             IrConvKind.U4 => Int32Value(numExpr),
             IrConvKind.I8 or IrConvKind.I => fromBig ? BigIntAsIntN(64, s)
-                : fromFloat ? Helper("__sjs_floatToI64", s)
+                : fromFloat ? imports.RuntimeCall(RuntimeOp.ConvFloatI8, s)
                 : Invoke(new Identifier("BigInt"), Int32Value(s)),
             IrConvKind.U8 or IrConvKind.U => fromBig ? BigIntAsIntN(64, BigIntAsUintN(64, s))
-                : fromFloat ? Helper("__sjs_floatToU64", s)
+                : fromFloat ? imports.RuntimeCall(RuntimeOp.ConvFloatU8, s)
                 : Invoke(new Identifier("BigInt"), Uint32Value(s)),
             IrConvKind.R4 => fromBig ? MathMethod("fround", NumberCall(BigIntAsIntN(64, s))) : MathMethod("fround", s),
             IrConvKind.R8 => fromBig ? NumberCall(BigIntAsIntN(64, s)) : NumberCall(s),
             IrConvKind.RUn => fromBig ? NumberCall(BigIntAsUintN(64, s)) : NumberCall(Uint32Value(s)),
-            IrConvKind.OvfI1 => Helper("__sjs_convOvf", s, Integer(-128), Integer(127), ExprBoolean(false)),
-            IrConvKind.OvfU1 => Helper("__sjs_convOvf", s, Integer(0), Integer(255), ExprBoolean(false)),
-            IrConvKind.OvfI2 => Helper("__sjs_convOvf", s, Integer(-32768), Integer(32767), ExprBoolean(false)),
-            IrConvKind.OvfU2 => Helper("__sjs_convOvf", s, Integer(0), Integer(65535), ExprBoolean(false)),
-            IrConvKind.OvfI4 => Helper("__sjs_convOvf", s, Integer(-2147483648), Integer(2147483647), ExprBoolean(false)),
-            IrConvKind.OvfU4 => Helper("__sjs_convOvf", s, Integer(0), new NumericLiteral(4294967295d, "4294967295"), ExprBoolean(false)),
-            IrConvKind.OvfI8 or IrConvKind.OvfI => Helper("__sjs_convOvf", s, BigIntegerValue(long.MinValue), BigIntegerValue(long.MaxValue), ExprBoolean(true)),
-            IrConvKind.OvfU8 or IrConvKind.OvfU => Helper("__sjs_convOvf", s, BigIntegerValue(0), BigIntegerValue(ulong.MaxValue), ExprBoolean(true)),
-            IrConvKind.OvfI1Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(-128), Integer(127), ExprBoolean(false)),
-            IrConvKind.OvfU1Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(0), Integer(255), ExprBoolean(false)),
-            IrConvKind.OvfI2Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(-32768), Integer(32767), ExprBoolean(false)),
-            IrConvKind.OvfU2Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(0), Integer(65535), ExprBoolean(false)),
-            IrConvKind.OvfI4Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(-2147483648), Integer(2147483647), ExprBoolean(false)),
-            IrConvKind.OvfU4Un => Helper("__sjs_convOvf", UnsignedSource(s, fromBig), Integer(0), new NumericLiteral(4294967295d, "4294967295"), ExprBoolean(false)),
-            IrConvKind.OvfI8Un or IrConvKind.OvfIUn => Helper("__sjs_convOvf",
+            IrConvKind.OvfI1 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(-128), Integer(127), ExprBoolean(false)),
+            IrConvKind.OvfU1 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(0), Integer(255), ExprBoolean(false)),
+            IrConvKind.OvfI2 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(-32768), Integer(32767), ExprBoolean(false)),
+            IrConvKind.OvfU2 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(0), Integer(65535), ExprBoolean(false)),
+            IrConvKind.OvfI4 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(-2147483648), Integer(2147483647), ExprBoolean(false)),
+            IrConvKind.OvfU4 => imports.RuntimeCall(RuntimeOp.ConvOvf, s, Integer(0), new NumericLiteral(4294967295d, "4294967295"), ExprBoolean(false)),
+            IrConvKind.OvfI8 or IrConvKind.OvfI => imports.RuntimeCall(RuntimeOp.ConvOvf, s, BigIntegerValue(long.MinValue), BigIntegerValue(long.MaxValue), ExprBoolean(true)),
+            IrConvKind.OvfU8 or IrConvKind.OvfU => imports.RuntimeCall(RuntimeOp.ConvOvf, s, BigIntegerValue(0), BigIntegerValue(ulong.MaxValue), ExprBoolean(true)),
+            IrConvKind.OvfI1Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(-128), Integer(127), ExprBoolean(false)),
+            IrConvKind.OvfU1Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(0), Integer(255), ExprBoolean(false)),
+            IrConvKind.OvfI2Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(-32768), Integer(32767), ExprBoolean(false)),
+            IrConvKind.OvfU2Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(0), Integer(65535), ExprBoolean(false)),
+            IrConvKind.OvfI4Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(-2147483648), Integer(2147483647), ExprBoolean(false)),
+            IrConvKind.OvfU4Un => imports.RuntimeCall(RuntimeOp.ConvOvf, UnsignedSource(s, fromBig), Integer(0), new NumericLiteral(4294967295d, "4294967295"), ExprBoolean(false)),
+            IrConvKind.OvfI8Un or IrConvKind.OvfIUn => imports.RuntimeCall(RuntimeOp.ConvOvf,
                 fromBig ? BigIntAsUintN(64, s) : Invoke(new Identifier("BigInt"), Uint32Value(s)),
                 BigIntegerValue(long.MinValue), BigIntegerValue(long.MaxValue), ExprBoolean(true)),
-            IrConvKind.OvfU8Un or IrConvKind.OvfUUn => Helper("__sjs_convOvf",
+            IrConvKind.OvfU8Un or IrConvKind.OvfUUn => imports.RuntimeCall(RuntimeOp.ConvOvf,
                 fromBig ? BigIntAsUintN(64, s) : Invoke(new Identifier("BigInt"), Uint32Value(s)),
                 BigIntegerValue(0), BigIntegerValue(ulong.MaxValue), ExprBoolean(true)),
             _ => numExpr,

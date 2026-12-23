@@ -1,0 +1,68 @@
+{
+  "StaticExtensionOwners": {
+    "string": "String",
+    "object": "Object",
+    "Console": "console",
+    "Math": "Math",
+    "Array": "Array"
+  },
+  "PartialTypes": [
+    "Error",
+    "BigInt",
+    "Number"
+  ],
+  "MethodTemplates": {
+    "Global.Undefined/0": "void 0",
+    "Global.TypeOf/1": "typeof __arg1",
+    "Array.Clear/0": "__arg1.length = 0",
+    "Array.Add/1": "__arg1.push(__arg2)",
+    "Array.Contains/1": "__arg1.includes(__arg2)"
+  },
+  "ConstructorTemplates": {
+    "Number/1": "Number(__arg1)"
+  },
+  "IndexerTemplates": {
+    "Map": {
+      "Get": "__arg1.get(__arg2) ?? null",
+      "Set": "__arg1.set(__arg2, __arg3)"
+    }
+  },
+  "OperatorTypes": {
+    "Number": { "One": "1", "Equality": "===", "Inequality": "!==" },
+    "BigInt": { "One": "1n", "Equality": "===", "Inequality": "!==" },
+    "Date": { "One": "1", "Equality": "===", "Inequality": "!==" }
+  },
+  "ConversionTemplates": {
+    "Number|Number|byte": "__arg1",
+    "Number|Number|sbyte": "__arg1",
+    "Number|Number|short": "__arg1",
+    "Number|Number|ushort": "__arg1",
+    "Number|Number|int": "__arg1",
+    "Number|Number|uint": "__arg1",
+    "Number|Number|float": "__arg1",
+    "Number|Number|double": "__arg1",
+    "Number|Number|long": "__arg1",
+    "Number|Number|ulong": "__arg1",
+    "Number|double|Number": "__arg1",
+    "Number|int|Number": "__arg1 | 0",
+    "Number|uint|Number": "__arg1 >>> 0",
+    "Number|float|Number": "Math.fround(__arg1)",
+    "Number|short|Number": "__arg1 << 16 >> 16",
+    "Number|sbyte|Number": "__arg1 << 24 >> 24",
+    "Number|byte|Number": "__arg1 & 255",
+    "Number|ushort|Number": "__arg1 & 65535",
+    "Number|long|Number": "BigInt.asIntN(64, BigInt(__arg1))",
+    "Number|ulong|Number": "BigInt.asUintN(64, BigInt(__arg1))",
+    "Date|Date|*": "new Date(__arg1)",
+    "Date|Number|Date": "Number(__arg1)",
+    "Date|string|Date": "String(__arg1)",
+    "NullableValue|*|*": "__arg1",
+    "PropertyKeyRef|*|*": "__arg1",
+    "DatePrimitive|*|*": "__arg1",
+    "IntlNumberInput|*|*": "__arg1",
+    "IntlDateTimeInput|*|*": "__arg1",
+    "Array|T[]|*": "__arg1",
+    "Array|Array<T>|T[]": "__arg1",
+    "Array|Array<T>|Array": "__arg1"
+  }
+}

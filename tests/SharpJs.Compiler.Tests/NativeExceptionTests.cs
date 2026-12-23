@@ -54,11 +54,11 @@ public sealed class NativeExceptionTests
             foreach (var child in node.ChildNodes) pending.Push(child);
         }
         Assert.Equal(filters, predicates);
-        Assert.Equal(frames, calls.Count(n => n == "__sjs_enterHandler"));
-        Assert.Equal(frames, calls.Count(n => n == "__sjs_leaveHandler"));
-        Assert.Equal(frames, calls.Count(n => n == "__sjs_matchHandler"));
-        Assert.Equal(cleanups, calls.Count(n => n == "__sjs_beforeUnwind"));
-        Assert.Equal(cleanups, calls.Count(n => n == "__sjs_resumeUnwind"));
+        Assert.Equal(frames, calls.Count(n => n == "EnterHandler"));
+        Assert.Equal(frames, calls.Count(n => n == "LeaveHandler"));
+        Assert.Equal(frames, calls.Count(n => n == "MatchHandler"));
+        Assert.Equal(cleanups, calls.Count(n => n == "BeforeUnwind"));
+        Assert.Equal(cleanups, calls.Count(n => n == "ResumeUnwind"));
         Assert.Equal(catches + cleanups, handlers);
         Assert.Equal(cleanups + frames, finalizers);
     }
@@ -67,13 +67,13 @@ public sealed class NativeExceptionTests
     public void AsyncLoopResumesWithoutDispatcherOrFilterRuntime()
     {
         var result = Compile("async-delegates-generics", "AsyncDelegatesGenerics");
-        var types = result.Files.Single(f => f.RelativePath == "__types.js").Content;
+        var types = result.Files.Single(f => f.RelativePath == "types.mjs").Content;
         Assert.Contains("while (true)", types);
-        Assert.Contains("__sjs_resume = false", types);
+        Assert.Contains("$resume = false", types);
         Assert.DoesNotContain("switch ($pc)", types);
         var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs").Content;
         Assert.DoesNotContain("_activeHandler", runtime);
-        Assert.DoesNotContain("__sjs_enterHandler", runtime);
+        Assert.DoesNotContain("EnterHandler", runtime);
     }
 
     [Fact]
@@ -93,24 +93,24 @@ public sealed class NativeExceptionTests
             assert.equal("_activeHandler" in runtime, false);
             for (let i = 0; i < 3; i++) {
               assert.throws(cases.CrossFrameDecline, e => e.$type === "System.ArgumentException");
-              assert.equal(runtime.__sjs_beforeUnwind(error), null);
+              assert.equal(runtime.BeforeUnwind(error), null);
               assert.equal(cases.CrossFrameLocalCatch(), "AABBTFITWFC");
               assert.equal(cases.CrossFrameReentrantFilter(), "TTFWFC");
               assert.equal(cases.CrossFrame(2), "TW:innerW:firstFW:secondMC");
-              assert.equal(runtime.__sjs_beforeUnwind(error), null);
+              assert.equal(runtime.BeforeUnwind(error), null);
             }
             let visits = 0;
-            const frame = runtime.__sjs_enterHandler(e => {
+            const frame = runtime.EnterHandler(e => {
               visits++;
               assert.equal(e, error);
               return 7;
             });
-            const result = runtime.__sjs_beforeUnwind(error);
-            runtime.__sjs_resumeUnwind(result);
-            runtime.__sjs_leaveHandler(frame);
-            assert.equal(runtime.__sjs_matchHandler(frame, error), 7);
+            const result = runtime.BeforeUnwind(error);
+            runtime.ResumeUnwind(result);
+            runtime.LeaveHandler(frame);
+            assert.equal(runtime.MatchHandler(frame, error), 7);
             assert.equal(visits, 1);
-            assert.equal(runtime.__sjs_beforeUnwind(error), null);
+            assert.equal(runtime.BeforeUnwind(error), null);
             process.stdout.write("ok");
             """, cancellation);
         var node = await NodeHostClient.RunFileAsync(file, cancellationToken: cancellation);
@@ -131,7 +131,7 @@ public sealed class NativeExceptionTests
             import assert from "node:assert/strict";
             import { _8a74d26540912628 as count, _ab4af6687b953815 as sum,
                      _b1166f8aa648e20c as first, _f536c7d7b3e1ce40 as list,
-                     _628092e4f4b1d083 as where, _decac836516a89d1 as select } from "./__bindings.js";
+                     _628092e4f4b1d083 as where, _decac836516a89d1 as select } from "./bindings.mjs";
             const readError = new Error("read"), closeError = new Error("close");
             function observe(action, mode, expected, error = null) {
               let closeCount = 0, reads = 0;

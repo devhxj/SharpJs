@@ -57,7 +57,7 @@ field s0
 # @scenario two-modules.b.math | exported Math does not hide the intrinsic used for multiplication
 call Math(-2)
 # @scenario two-modules.b.div | exported helper-like name calls runtime division with signed truncation
-call __sjs_i32Div(-3)
+call DivideInt32(-3)
 # @scenario two-modules.b.peek-2 | B.Peek() matches CoreCLR for the recorded call.
 call Peek
 module: A
@@ -65,3 +65,31 @@ module: A
 call FilterAcrossModules(true)
 # @scenario two-modules.filter.reject | A rejected cross-module predicate runs once before cleanup and the fallback handler.
 call FilterAcrossModules(false)
+module: B
+# @scenario two-modules.name.accessor | The explicit setter alias overrides the name inherited from the property.
+call set_Snapshot(40)
+# @scenario two-modules.name.getter | The property name supplies the getter export and sees the setter's write.
+call get_Snapshot
+module: A
+# @scenario two-modules.name.address | A ref argument uses the renamed field's imported reader and setter together.
+call AdjustAccount(2)
+# @scenario two-modules.name.delegate | An imported method pointer selects the integer overload and reads live state.
+call ReadThroughDelegate(-2)
+module: B
+# @scenario two-modules.name.field | The exported field retains the cross-module by-reference mutation.
+field Account
+# @scenario two-modules.name.text | A quoted numeric literal selects the string overload without conversion.
+call Read("007")
+# @scenario two-modules.name.integer | The integer overload adds the live account balance.
+call Read(7)
+# @scenario two-modules.name.wide | A long suffix selects the wide overload even for a value that fits in Int32.
+call Read(7L)
+# @scenario two-modules.name.generic-export | A renamed erased generic export is callable by its managed name.
+call Identity("renamed")
+# @scenario two-modules.name.generic-ulong | A generic argument with a UL suffix retains all 64 unsigned bits across the JS boundary.
+call Identity(18446744073709551615UL)
+module: A
+# @scenario two-modules.name.generic-import | A closed call imports the one erased generic export by its explicit name.
+call ViaGeneric(43)
+# @scenario two-modules.name.generic-pointer | A closed generic delegate references the public declaration without a type suffix.
+call ViaGenericDelegate("closed")

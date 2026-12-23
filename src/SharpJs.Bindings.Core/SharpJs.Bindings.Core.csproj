@@ -2,9 +2,10 @@
   <PropertyGroup>
     <RootNamespace>SharpJs.Bindings.Core</RootNamespace>
     <AssemblyName>SharpJs.Bindings.Core</AssemblyName>
-    <Description>Self-hosted C# BCL bindings compiled directly by SharpJs into __bindings.js.</Description>
+    <Description>Self-hosted C# BCL bindings compiled directly by SharpJs into bindings.mjs.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="SharpJs.BindingsModule" Value="bindings.mjs" />
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
     <ProjectReference Include="..\SharpJs.Runtime\SharpJs.Runtime.csproj" />
   </ItemGroup>

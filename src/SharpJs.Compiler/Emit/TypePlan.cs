@@ -15,8 +15,6 @@ namespace SharpJs.Compiler.Emit;
 /// </summary>
 public static class TypePlan
 {
-    public const string InternalTypesModulePath = "__types.js";
-
     public static bool IsValueType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
         if (type.Display is "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" or "int64" or "uint64" or "float32" or "float64" or "native int" or "native uint" or "System.IntPtr" or "System.UIntPtr" or "System.Decimal")
@@ -42,12 +40,18 @@ public static class TypePlan
         => !IsPrimitiveValueType(type) &&
            !BindingTable.IsAsyncRuntimeType(type.Display) &&
            !BindingTable.IsDelegateRuntimeType(type.Display) &&
-           !BindingTable.IsDecimalRuntimeType(type.Display) &&
+           MarshallingTable.For(type).Kind != ValueKind.Decimal &&
            !BindingTable.IsSpanRuntimeType(type.Display) &&
-           !BindingTable.IsRangeRuntimeType(type.Display) &&
+           !WhiteList.Defaults.ContainsKey(type.Display) &&
            !type.Display.EndsWith('&') &&
            !type.Display.EndsWith("[]", StringComparison.Ordinal) &&
-           IsValueType(set, type, formatter);
+           IsValueType(set, type, formatter) &&
+           !IsHostValue(set, type, formatter);
+
+    private static bool IsHostValue(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
+        type.Owner is { } owner && TryResolve(set, owner, type, out var assembly, out var handle) &&
+        AttributeDecoder.Decode(assembly,
+            assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes(), formatter, BindingDeclarations.HostAttribute).Any();
 
     public static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
     {
@@ -92,7 +96,7 @@ public static class TypePlan
     public static bool IsInterfaceDefinition(LoadedAssembly assembly, TypeDefinitionHandle handle)
         => assembly.Metadata.GetTypeDefinition(handle).Attributes.HasFlag(TypeAttributes.Interface);
 
-    /// <summary>Deterministic JS class name for an internal type emitted in <c>__types.js</c>.</summary>
+    /// <summary>Deterministic JS class name for an internal type emitted in <c>types.mjs</c>.</summary>
     public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs = default)
     {
         var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + assembly.TypeName(handle));
@@ -146,17 +150,17 @@ public static class TypePlan
         string rawName, ImmutableArray<TypeInfo> methodArgs, TypeNameFormatter formatter)
     {
         var assembly = module.Assembly;
-        if (module.Names?.TryGetValue(handle, out var alias) == true)
-            return methodArgs.IsDefaultOrEmpty ? alias : MangledModuleGenericMethodName(alias, methodArgs);
         var metadata = assembly.Metadata;
         var method = metadata.GetMethodDefinition(handle);
-        if (!method.Attributes.HasFlag(MethodAttributes.Public))
-        {
-            foreach (var sibling in metadata.GetTypeDefinition(method.GetDeclaringType()).GetMethods())
-                if (sibling != handle && metadata.StringComparer.Equals(metadata.GetMethodDefinition(sibling).Name, rawName))
-                    return JsNaming.HashName(assembly.MethodDisplayName(handle, formatter, Instantiation.Empty)
-                        + new Instantiation([], methodArgs).Key);
-        }
+        // PlanModule emits one erased declaration per public export, including for closed calls and ldftn.
+        var isExport = ModuleRecord.IsExport(method);
+        if (module.Names?.TryGetValue(handle, out var alias) == true)
+            return isExport || methodArgs.IsDefaultOrEmpty ? alias : MangledModuleGenericMethodName(alias, methodArgs);
+        if (isExport) return JsNaming.EscapeModuleMember(rawName);
+        foreach (var sibling in metadata.GetTypeDefinition(method.GetDeclaringType()).GetMethods())
+            if (sibling != handle && metadata.StringComparer.Equals(metadata.GetMethodDefinition(sibling).Name, rawName))
+                return JsNaming.HashName(assembly.MethodDisplayName(handle, formatter, Instantiation.Empty)
+                    + new Instantiation([], methodArgs).Key);
         return MangledModuleGenericMethodName(rawName, methodArgs);
     }
 

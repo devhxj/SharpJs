@@ -4,7 +4,7 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [ESName("__sjs_delCreate")]
+    [RuntimeIntrinsic(RuntimeOp.DelegateCreate)]
     public static object CreateDelegate(object? target, object fn, string key, string typeTag)
     {
         var entry = JsRuntime.NewObject();
@@ -50,7 +50,7 @@ public static partial class RuntimeModule
         return DecorateDelegate(invoker, list, typeTag);
     }
 
-    [ESName("__sjs_delCombine")]
+    [RuntimeIntrinsic(RuntimeOp.DelegateCombine)]
     public static object? CombineDelegates(object? left, object? right)
     {
         if (JsRuntime.IsNullish(left)) return JsRuntime.IsNullish(right) ? null : right;
@@ -59,7 +59,7 @@ public static partial class RuntimeModule
         return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
     }
 
-    [ESName("__sjs_delRemove")]
+    [RuntimeIntrinsic(RuntimeOp.DelegateRemove)]
     public static object? RemoveDelegate(object? source, object? value)
     {
         if (JsRuntime.IsNullish(source)) return null;

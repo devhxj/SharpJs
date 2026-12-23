@@ -46,7 +46,7 @@ public static partial class JsEmitter
 
     private static Identifier Slot(int index) => new("s" + index.ToString(CultureInfo.InvariantCulture));
 
-    private static StringLiteral Literal(string text) => new(text, JsQuote(text));
+    internal static StringLiteral Literal(string text) => new(text, JsQuote(text));
 
     private static Expression Integer(int value) => FloatingPoint(value);
 
@@ -92,9 +92,8 @@ public static partial class JsEmitter
             Items.Add(statement);
         }
 
-        public void Result(int? slot, Expression value, bool clone = false)
+        public void Result(int? slot, Expression value)
         {
-            if (clone) value = Helper("__sjs_clone", value);
             if (slot is int index) value = new AssignmentExpression(Operator.Assignment, Slot(index), value);
             Add(new NonSpecialExpressionStatement(value));
         }
@@ -133,10 +132,6 @@ public static partial class JsEmitter
         ValueKind.Boolean => ExprBoolean(false),
         ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => Integer(0),
         ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => BigIntegerValue(0),
-        ValueKind.Decimal => new ObjectExpression(NodeList.From<Node>(
-            new ObjectProperty(PropertyKind.Init, new Identifier("$type"), Literal("System.Decimal"), false, false, false),
-            new ObjectProperty(PropertyKind.Init, new Identifier("v"), BigIntegerValue(0), false, false, false),
-            new ObjectProperty(PropertyKind.Init, new Identifier("s"), Integer(0), false, false, false))),
         _ => Null(),
     };
 
@@ -277,41 +272,64 @@ public static partial class JsEmitter
     private static void WriteImport(ModuleDocument.Builder output, string specifier, IEnumerable<string> names) =>
         WriteImport(output, specifier, names.Select(static name => new ImportSpecifier(new Identifier(name))));
 
-    private static Expression RenderCall(IrCall call, ModuleImports imports, Expression[]? arguments = null)
+    private static Expression RenderCall(IrCall call, ModuleScope imports, Expression[]? arguments = null)
     {
         var args = arguments ?? call.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray();
         Expression value = call.Target switch
         {
-            IrBoundCallTarget b => Helper(b.Binding.SelfHosted is null
-                ? b.Binding.RuntimeExport : imports.SelfHostedMember(b.Binding.RuntimeExport), args),
+            IrBoundCallTarget b => Helper(imports.ModuleMember(b.Binding.SelfHosted is null
+                ? imports.Outputs.Runtime : imports.Outputs.Bindings, b.Binding.RuntimeExport), args),
             IrInlineCallTarget i => i.Template.Expand(args),
+            IrHostCallTarget host => HostCall(host.Member, args),
             IrModuleCallTarget m => Helper(imports.ModuleMember(m.FromModulePath, m.JsName), args),
             IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
-            IrInstanceCallTarget i => InstanceCall(i, args),
+            IrInstanceCallTarget i => InstanceCall(i, args, imports),
             _ => throw new InvalidOperationException($"Unknown call target {call.Target.GetType().Name}"),
         };
         return value;
     }
 
-    private static Expression InstanceCall(IrInstanceCallTarget target, Expression[] args)
+    private static Expression HostCall(HostMember target, Expression[] args)
+    {
+        for (var i = args.Length - target.OptionalCount; i < args.Length; i++)
+            args[i] = Logical(Operator.NullishCoalescing, args[i], Unary(Operator.Void, Integer(0)));
+        if (target.SpreadLast) args[^1] = new SpreadElement(args[^1]);
+        var owner = target.Global is { } name ? new Identifier(name) : args[0];
+        if (target.Operation == HostOperation.Construct)
+            return new NewExpression(owner, NodeList.From(args));
+        var member = target.IsComputed
+            ? new MemberExpression(owner, args[1], computed: true, optional: false)
+            : target.Name.StartsWith("@@", StringComparison.Ordinal)
+                ? new MemberExpression(owner, Member(new Identifier("Symbol"), target.Name[2..]), computed: true, optional: false)
+                : Member(owner, target.Name);
+        return target.Operation switch
+        {
+            HostOperation.Read => member,
+            HostOperation.Write => Assign(member, args[^1]),
+            HostOperation.Invoke => Invoke(member, target.Global is null ? args[1..] : args),
+            _ => throw new InvalidOperationException(),
+        };
+    }
+
+    private static Expression InstanceCall(IrInstanceCallTarget target, Expression[] args, ModuleScope imports)
     {
         var receiver = target.ReceiverIsByRef ? Invoke(Member(args[0], "get")) : args[0];
         if (target.ConstrainedNeedsBox)
-            receiver = Helper("__sjs_box", Literal(target.ConstrainedTypeTag!), receiver, new BooleanLiteral(true, "true"));
+            receiver = imports.RuntimeCall(RuntimeOp.Box, Literal(target.ConstrainedTypeTag!), receiver, new BooleanLiteral(true, "true"));
         else if (!target.IsVirtual)
         {
             args[0] = receiver;
             return Invoke(PrototypeCall(target.DeclaringTypeJsName, target.MethodJsName), args);
         }
         else if (!target.ReceiverIsValueType)
-            receiver = Helper("__sjs_nullCheck", receiver);
+            receiver = imports.RuntimeCall(RuntimeOp.NullCheck, receiver);
         return Invoke(Member(receiver, target.MethodJsName), args[1..]);
     }
 
     private static MemberExpression PrototypeCall(string type, string method) =>
         Member(Member(Member(new Identifier(type), "prototype"), method), "call");
 
-    private static Expression FunctionPointer(IrLoadFunction method, ModuleImports imports)
+    private static Expression FunctionPointer(IrLoadFunction method, ModuleScope imports)
     {
         var receiver = new Identifier("$t");
         var args = new Identifier("$a");
@@ -321,7 +339,7 @@ public static partial class JsEmitter
         {
             null => Helper(imports.ModuleMember(method.FromModulePath, name), spread),
             var type when !method.IsInstance => Invoke(Member(new Identifier(type), name), spread),
-            _ when method.IsVirtual => Invoke(Member(Helper("__sjs_nullCheck", receiver), name), spread),
+            _ when method.IsVirtual => Invoke(Member(imports.RuntimeCall(RuntimeOp.NullCheck, receiver), name), spread),
             var type => Invoke(PrototypeCall(type, name), receiver, spread),
         };
         var fn = new ArrowFunctionExpression(NodeList.From<Node>(receiver, new RestElement(args)), body, expression: true, async: false);

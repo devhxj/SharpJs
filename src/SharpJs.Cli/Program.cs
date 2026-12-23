@@ -224,7 +224,7 @@ internal static class Program
                   Find [ESModule] classes and compute the reachability closure.
                   --framework resolves references into the shared framework's IL; without it they are external.
               sharpjs emit <dll> --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental] [--source-map]
-                  Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, __bindings.js, and runtime.mjs.
+                  Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, bindings.mjs, and runtime.mjs.
               sharpjs manifest <typeName>... --out <dir> [--dll <path>] [--ref <dir>]... [--binding <dll>]... [--framework]
                   Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal BindingContract.cs for a binding project.
             """);

@@ -80,6 +80,8 @@ public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodD
 
 internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
+internal sealed record IrHostCallTarget(HostMember Member) : IrCallTarget;
+
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,
     MethodDefinitionHandle Handle,
@@ -154,7 +156,7 @@ public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
 
 public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
-public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, string HelperName, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
 public sealed record IrLoadFunction(
     int Slot,
@@ -292,7 +294,7 @@ public sealed class IrMethod
         IrConv c => $"s{c.Slot}:{c.TargetType} = conv.{c.Kind} s{c.SourceSlot}",
         IrCopy c => $"s{c.Slot}:{c.Type} = copy s{c.SourceSlot}",
         IrCall c => FormatCall(c),
-        IrRuntimeCall rc => rc.ResultSlot is { } rcs ? $"s{rcs} = runtime {rc.HelperName}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})" : $"runtime {rc.HelperName}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})",
+        IrRuntimeCall rc => rc.ResultSlot is { } rcs ? $"s{rcs} = runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})" : $"runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})",
         IrLoadFunction lf => $"s{lf.Slot}:NativeInt = {(lf.IsVirtual ? "ldvirtftn" : "ldftn")} {lf.MethodKey}",
         IrNewDelegate nd => $"s{nd.Slot}:Object = newdel (s{nd.TargetSlot}, s{nd.FnSlot})",
         IrInvokeDelegate id => id.ResultSlot is { } ids ? $"s{ids} = invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})" : $"invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})",
@@ -318,6 +320,7 @@ public sealed class IrMethod
         var target = call.Target switch
         {
             IrBoundCallTarget b => $"bound:{b.Binding.RuntimeExport}",
+            IrHostCallTarget h => $"host:{h.Member.Operation} {h.Member.Global ?? "this"}.{h.Member.Name}",
             IrModuleCallTarget m => (m.IsCrossModule ? m.FromModulePath + ":" : string.Empty) + m.JsName,
             IrInternalStaticCallTarget i => $"{i.TypeJsName}.{i.MethodJsName}",
             IrInstanceCallTarget inst => $"{(inst.IsVirtual ? "virt " : "")}{inst.DeclaringTypeJsName}.{inst.MethodJsName}",

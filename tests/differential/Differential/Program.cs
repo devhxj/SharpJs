@@ -65,10 +65,10 @@ internal static class Program
         {
             if (build) Build(directory);
 
-            var coreLines = CoreClrLeg.Run(file);
+            var (coreLines, bindings) = CoreClrLeg.Run(file);
             File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
 
-            var sharpjsLines = SharpJsLeg.Run(file, Path.Combine(sharpjsDir, file.Name), sourceMap);
+            var sharpjsLines = SharpJsLeg.Run(file, bindings, Path.Combine(sharpjsDir, file.Name), sourceMap);
             File.WriteAllLines(Path.Combine(sharpjsDir, file.Name + ".txt"), sharpjsLines);
 
             if (coreLines.Count != file.Steps.Count || sharpjsLines.Count != file.Steps.Count)

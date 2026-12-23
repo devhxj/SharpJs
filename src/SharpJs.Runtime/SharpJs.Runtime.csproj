@@ -2,9 +2,12 @@
   <PropertyGroup>
     <RootNamespace>SharpJs.Runtime</RootNamespace>
     <AssemblyName>SharpJs.Runtime</AssemblyName>
+    <DefineConstants>$(DefineConstants);SHARPJS_RUNTIME</DefineConstants>
     <Description>Self-hosted C# runtime helpers compiled by SharpJs into runtime.mjs.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SharpJs.Bindings.Core" />
+    <Compile Include="../SharpJs.Compiler/Ir/RuntimeOp.cs" Link="RuntimeOp.cs" />
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.List&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
+[ESBindingType("System.Collections.Generic.List")]
 internal static class ListT1Module
 {
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::.ctor()</summary>

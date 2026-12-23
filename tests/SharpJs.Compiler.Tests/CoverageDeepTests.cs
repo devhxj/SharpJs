@@ -86,8 +86,8 @@ public sealed class CoverageDeepTests
                     new IrCall(4, StackType.Int32, new IrInternalStaticCallTarget(null!, default, "T", "M", false), []),
                     new IrCall(4, StackType.Int32, new IrInstanceCallTarget(null!, default, "T", "M", true, false, false, false, null, false, false), []),
                     new IrCall(null, null, new IrInstanceCallTarget(null!, default, "T", "M", false, false, false, false, null, false, false), []),
-                    new IrRuntimeCall(4, StackType.Int32, "h", [0, 1]),
-                    new IrRuntimeCall(null, null, "h", []),
+                    new IrRuntimeCall(4, StackType.Int32, RuntimeOp.DivI4, [0, 1]),
+                    new IrRuntimeCall(null, null, RuntimeOp.HandlerLeave, []),
                     new IrLoadFunction(4, false, "T::M", false, null, null, false, "M", null, false),
                     new IrNewDelegate(4, 0, 1, "System.Action"),
                     new IrInvokeDelegate(4, StackType.Int32, 0, [1]),
@@ -114,7 +114,7 @@ public sealed class CoverageDeepTests
         Assert.Contains("newdel", text, StringComparison.Ordinal);
         Assert.Contains("endfilter", text, StringComparison.Ordinal);
         Assert.Contains("switch", text, StringComparison.Ordinal);
-        Assert.Contains("runtime h()", text, StringComparison.Ordinal);
+        Assert.Contains("runtime HandlerLeave()", text, StringComparison.Ordinal);
         Assert.Contains("invoke s0()", text, StringComparison.Ordinal);
         var unknown = new IrMethod
         {

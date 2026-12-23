@@ -7,8 +7,13 @@ namespace SharpJs.Bindings.Core;
 /// System.String bindings built directly over <c>SharpJs.Web</c>'s <see cref="SharpJs.Web.String"/> host projection.
 /// Bound entry points use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
 /// </summary>
-internal static class StringModule
+internal static partial class StringModule
 {
+    [ESBinding(BindingOp.Inline, "ldsfld string System.String::Empty", "\"\"",
+        FidelityNote = "Reading the immutable empty string has no observable side effects.",
+        DifferentialCase = "Strings.Empty")]
+    public static extern string _2ec7f43f56a03a17();
+
     /// <summary>string System.String::Concat(string, string)</summary>
     [ESBinding(
         "string System.String::Concat(string, string)",

@@ -9,16 +9,7 @@ public enum BindingStatus
     Refused,
 }
 
-/// <summary>Matches Jazor's <c>Op</c> lowering strategy: runtime helper/self-hosted <see cref="Import"/>, expression <see cref="Inline"/>, native <see cref="Alias"/>, or refused <see cref="Discard"/>.</summary>
-public enum BindingKind
-{
-    Import = 0,
-    Inline = 1,
-    Alias = 2,
-    Discard = 3,
-}
-
-/// <summary>Points a <see cref="BindingEntry"/> to a self-hosted C# static method compiled by SharpJs into <c>__bindings.js</c>.</summary>
+/// <summary>Points a <see cref="BindingEntry"/> to a self-hosted C# static method compiled by SharpJs into <c>bindings.mjs</c>.</summary>
 public sealed record SelfHostedBinding(
     LoadedAssembly Assembly,
     MethodDefinitionHandle Handle,
@@ -44,6 +35,8 @@ public sealed record BindingEntry(
     string? InlineTemplate = null)
 {
     internal string? OriginalRuntimeExport { get; init; }
+    internal string? DefaultValueFor { get; init; }
+    internal Ir.RuntimeOp? CompileOperation { get; init; }
 }
 
 /// <summary>
@@ -53,11 +46,11 @@ public sealed record BindingEntry(
 /// </summary>
 public sealed class BindingTable
 {
-    public const string RuntimeModulePath = "runtime.mjs";
-    public const string SelfHostedModulePath = "__bindings.js";
-
+    internal HostBindings Hosts { get; init; } = new();
+    internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
     private readonly Dictionary<string, BindingEntry> _byExport;
+    private readonly Dictionary<string, BindingEntry> _defaultValues = new(StringComparer.Ordinal);
     private readonly Dictionary<SignatureBucketKey, List<(SignatureTemplate Template, BindingEntry Entry)>> _openTemplates;
     private readonly HashSet<string> _boundCtorTypeBases;
     private readonly HashSet<string> _extraRuntimeTypes;
@@ -73,6 +66,7 @@ public sealed class BindingTable
         {
             var entry = NormalizeRuntimePrimitiveExport(rawEntry);
             _entries[entry.FullSignature] = entry;
+            if (FieldBindings.IsFieldSignature(entry.FullSignature)) HasFieldBindings = true;
             if (entry.SelfHosted is null && !string.IsNullOrEmpty(entry.RuntimeExport))
                 _byExport[entry.RuntimeExport] = entry;
 
@@ -94,6 +88,9 @@ public sealed class BindingTable
             list.Sort(static (l, r) => string.CompareOrdinal(l.Entry.FullSignature, r.Entry.FullSignature));
 
         _extraRuntimeTypes = new HashSet<string>(extraRuntimeTypes ?? [], StringComparer.Ordinal);
+        foreach (var entry in _entries.Values)
+            if (entry.DefaultValueFor is { Length: > 0 } type)
+                _defaultValues[type] = entry;
     }
 
     private static BindingEntry NormalizeRuntimePrimitiveExport(BindingEntry entry)
@@ -115,6 +112,9 @@ public sealed class BindingTable
 
     /// <summary>Merges declarative binding overrides and extra runtime-intercepted type names on top of this table.</summary>
     public BindingTable Merge(IEnumerable<BindingEntry> overrides, IEnumerable<string>? extraRuntimeTypes = null)
+        => Merge(overrides, extraRuntimeTypes, Hosts);
+
+    internal BindingTable Merge(IEnumerable<BindingEntry> overrides, IEnumerable<string>? extraRuntimeTypes, HostBindings hosts)
     {
         var merged = new Dictionary<string, BindingEntry>(_entries, StringComparer.Ordinal);
         foreach (var entry in overrides)
@@ -123,11 +123,14 @@ public sealed class BindingTable
         if (extraRuntimeTypes is not null)
             foreach (var t in extraRuntimeTypes)
                 types.Add(t);
-        return new BindingTable(merged.Values, types);
+        return new BindingTable(merged.Values, types) { Hosts = hosts };
     }
 
     public bool TryGetByExport(string runtimeExport, out BindingEntry entry)
         => _byExport.TryGetValue(runtimeExport, out entry!);
+
+    internal bool TryGetDefaultValue(string type, out BindingEntry entry)
+        => _defaultValues.TryGetValue(type, out entry!);
 
     public bool IsRuntimeInterceptedType(string fullTypeName)
     {
@@ -135,9 +138,8 @@ public sealed class BindingTable
         return IsStandardExceptionType(fullTypeName) ||
                IsAsyncRuntimeType(fullTypeName) ||
                IsDelegateRuntimeType(fullTypeName) ||
-               IsDecimalRuntimeType(fullTypeName) ||
                IsSpanRuntimeType(fullTypeName) ||
-               IsRangeRuntimeType(fullTypeName) ||
+               WhiteList.Defaults.ContainsKey(fullTypeName) ||
                _boundCtorTypeBases.Contains(baseName) ||
                _extraRuntimeTypes.Contains(fullTypeName) ||
                _extraRuntimeTypes.Contains(baseName);
@@ -153,9 +155,7 @@ public sealed class BindingTable
     public IReadOnlyCollection<string> ExtraRuntimeTypes => _extraRuntimeTypes;
 
     /// <summary>
-    /// Built-in compiler binding table. All 88 core BCL bindings now live declaratively in
-    /// <c>SharpJs.Bindings.Core/module/*Module.cs</c> (built on top of <c>SharpJs.Web</c>), leaving zero
-    /// hand-written JS BCL wrapper strings inside the compiler library.
+    /// BindingScanner combines this empty base with the generated producer catalogs.
     /// </summary>
     public static BindingTable Default { get; } = new([]);
 
@@ -199,9 +199,6 @@ public sealed class BindingTable
             "System.Runtime.CompilerServices.IAsyncStateMachine";
     }
 
-    public static bool IsDecimalRuntimeType(string fullTypeName)
-        => fullTypeName is "System.Decimal" or "decimal";
-
     public static bool IsSpanRuntimeType(string fullTypeName)
     {
         var genericTick = fullTypeName.IndexOf('<');
@@ -211,9 +208,6 @@ public sealed class BindingTable
         return baseName is "System.Span" or "System.ReadOnlySpan" or "System.StringComparer" ||
                baseName.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal);
     }
-
-    public static bool IsRangeRuntimeType(string fullTypeName)
-        => fullTypeName is "System.Index" or "System.Range";
 
     public static bool IsDelegateRuntimeType(string fullTypeName)
     {
@@ -230,20 +224,6 @@ public sealed class BindingTable
             "System.Comparison";
     }
 
-    public static bool IsCollectionRuntimeType(string fullTypeName)
-    {
-        var genericTick = fullTypeName.IndexOf('<');
-        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
-        var tick = baseName.IndexOf('`');
-        if (tick >= 0) baseName = baseName[..tick];
-        return baseName is
-            "System.Collections.Generic.List" or
-            "System.Collections.Generic.Dictionary" or
-            "System.Collections.Generic.HashSet" or
-            "System.Collections.Generic.Stack" or
-            "System.Collections.Generic.Queue" or
-            "System.Linq.Enumerable";
-    }
 
     public bool TryGet(string fullSignature, out BindingEntry entry)
     {

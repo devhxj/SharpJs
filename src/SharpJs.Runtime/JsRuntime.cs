@@ -1,11 +1,12 @@
-namespace SharpJs.Web;
+using SharpJs.Web;
+
+namespace SharpJs.Runtime;
 
 /// <summary>
 /// Minimal JS host primitives used by the self-hosted runtime module. These are boundary operations
 /// (property access, calls, allocation, and typed conversions), not runtime helper implementations.
 /// </summary>
-[ESHost]
-public static partial class JsRuntime
+internal static partial class JsRuntime
 {
     [ESInline("undefined")]
     public static extern object? Undefined();
@@ -98,7 +99,7 @@ public static partial class JsRuntime
     public static extern Array<object?> GetArray(object? target, string key);
 
     [ESInline("(__arg1)[__arg2]")]
-    public static extern JsBigInt GetBigInt(object? target, string key);
+    public static extern BigInt GetBigInt(object? target, string key);
 
     [ESInline("(__arg1)[__arg2]")]
     public static extern int GetInt32(object? target, string key);
@@ -128,7 +129,7 @@ public static partial class JsRuntime
     public static extern double ToNumber(object? value);
 
     [ESInline("BigInt(__arg1)")]
-    public static extern JsBigInt ToBigInt(object? value);
+    public static extern BigInt ToBigInt(object? value);
 
     [ESInline("Number.isFinite(__arg1)")]
     public static extern bool IsFinite(double value);
