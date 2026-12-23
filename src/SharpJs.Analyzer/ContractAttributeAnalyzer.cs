@@ -36,11 +36,6 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
         var fullName = ctor.ContainingType.ToDisplayString();
         switch (fullName)
         {
-            case "SharpJs.Web.ESImportAttribute":
-                CheckStringArgument(context, list, 0, "ESImport", "module", allowEmpty: false);
-                CheckStringArgument(context, list, 1, "ESImport", "name", allowEmpty: false);
-                break;
-
             case "SharpJs.Web.ESInlineAttribute":
                 CheckStringArgument(context, list, 0, "ESInline", "template", allowEmpty: false);
                 break;
@@ -112,6 +107,12 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
         if (attributeLabel != "ESInline" || list.Parent?.Parent?.Parent is not { } declaration ||
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IMethodSymbol method)
             return;
+        if (!method.IsExtern)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidInlineTemplate,
+                argument.GetLocation(), "ESInline requires an extern member"));
+            return;
+        }
         var count = method.Parameters.Length + (method.IsStatic || method.MethodKind == MethodKind.Constructor ? 0 : 1);
         if (!InlineTemplate.TryParse(value!, count, out _, out var error))
             context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidInlineTemplate, argument.GetLocation(), error));

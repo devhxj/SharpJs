@@ -1,11 +1,12 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
     // Each enumeration gets a fresh cursor, including nested Where/Select pipelines.
-    public static object? __sjs_query(object? source, object? callback, bool filter)
+    [ESName("__sjs_query")]
+    public static object CreateQuery(object? source, object? callback, bool filter)
     {
         var query = JsRuntime.NewObject();
         JsRuntime.Set(query, "source", source);
@@ -66,7 +67,8 @@ public static partial class RuntimeModule
         }
     }
 
-    public static object? __sjs_stringComparer(bool ignoreCase)
+    [ESName("__sjs_stringComparer")]
+    public static object CreateStringComparer(bool ignoreCase)
     {
         var comparer = JsRuntime.NewObject();
         JsRuntime.Set(comparer, "$kind", ignoreCase ? "ordinalIgnoreCase" : "ordinal");
@@ -77,10 +79,11 @@ public static partial class RuntimeModule
     private static object? NormalizeKey(object? key)
         => SharpJs.Web.String.Equal(JsRuntime.TypeOf(key), "string") ? JsRuntime.Lowercase(key) : key;
 
-    public static string __sjs_concatSpan(object? span)
+    [ESName("__sjs_concatSpan")]
+    public static string ConcatSpan(object? span)
     {
         var s = Deref(span);
-        var size = __sjs_spanLen(s);
+        var size = GetSpanLength(s);
         if (size == 0) return "";
         var source = JsRuntime.Get(s, "$arr");
         var start = JsRuntime.GetInt32(s, "$start");

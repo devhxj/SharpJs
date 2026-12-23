@@ -385,9 +385,14 @@ public static partial class JsEmitter
                 RenderFlow(output, next, ir, imports, isExport);
                 break;
             case Choice(var test, var yes, var no):
-                output.Add(yes is null
-                    ? new IfStatement(Condition(test, false), Nested(no!), null)
-                    : new IfStatement(Condition(test, true), Nested(yes), no is null ? null : Nested(no)));
+                // Roslyn frequently branches to the else arm on false. Keep a
+                // positive condition when both arms are present.
+                var condition = Condition(test, yes is not null);
+                if (yes is not null && no is not null &&
+                    condition is UnaryExpression { Operator: Operator.LogicalNot } negated)
+                    output.Add(new IfStatement(negated.Argument, Nested(no), Nested(yes)));
+                else
+                    output.Add(new IfStatement(condition, Nested(yes ?? no!), yes is null || no is null ? null : Nested(no)));
                 break;
             case Forever(var body):
                 output.Origin = null;

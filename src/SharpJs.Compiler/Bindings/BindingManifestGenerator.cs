@@ -141,6 +141,14 @@ public static class BindingManifestGenerator
             files.Add(new EmittedFile($"module/{moduleName}.cs", RenderScaffold(scaffoldNamespace, moduleName, displayTypeName, typeGenericParams, uniqueRows)));
         }
 
+        // A producer compiles this contract into its own assembly. Consumer projects
+        // never need a reference to a public binding API or friend access to SharpJs.Web.
+        if (files.Count > 0)
+        {
+            using var stream = typeof(BindingManifestGenerator).Assembly.GetManifestResourceStream("BindingContract.cs")!;
+            using var reader = new StreamReader(stream);
+            files.Add(new EmittedFile("BindingContract.cs", reader.ReadToEnd().ReplaceLineEndings("\n")));
+        }
         return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];
     }
 

@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
+    <ProjectReference Include="..\SharpJs.Runtime\SharpJs.Runtime.csproj" />
   </ItemGroup>
 </Project>

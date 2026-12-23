@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
@@ -11,8 +10,8 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>Index the runtime module without making every public method a compilation root.</summary>
 internal sealed class RuntimeModuleCatalog(ModuleRecord module)
 {
-    public const string AssemblyName = "SharpJs.Runtime.Core";
-    public const string TypeName = "SharpJs.Runtime.Core.RuntimeModule";
+    public const string AssemblyName = "SharpJs.Runtime";
+    public const string TypeName = AssemblyName + ".RuntimeModule";
     public ModuleRecord Module { get; } = module;
     private readonly Dictionary<string, MethodDefinitionHandle> _methods = new(StringComparer.Ordinal);
     private readonly HashSet<string> _exports = new(StringComparer.Ordinal);
@@ -35,17 +34,17 @@ internal sealed class RuntimeModuleCatalog(ModuleRecord module)
                 $"{TypeName} 缺少有效的 [ESModule(\"runtime.mjs\")] 声明。"));
             return null;
         }
-        var catalog = new RuntimeModuleCatalog(new ModuleRecord(assembly, runtimeType,
-            MetadataTokens.GetToken(runtimeType), TypeName, BindingTable.RuntimeModulePath));
+        var catalog = new RuntimeModuleCatalog(ModuleScanner.Describe(assembly, runtimeType,
+            BindingTable.RuntimeModulePath, formatter, diagnostics));
         foreach (var handle in type.GetMethods())
         {
             var method = metadata.GetMethodDefinition(handle);
             if (!method.Attributes.HasFlag(MethodAttributes.Static) || method.RelativeVirtualAddress == 0) continue;
-            var name = JsNaming.EscapeIdentifier(metadata.GetString(method.Name));
+            var name = TypePlan.ModuleMethodName(catalog.Module, handle, metadata.GetString(method.Name), [], formatter);
             if (!catalog._methods.TryAdd(name, handle))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                     $"运行时方法名重复 '{name}'。"));
-            if (method.Attributes.HasFlag(MethodAttributes.Public) && name.StartsWith("__sjs_", StringComparison.Ordinal))
+            if (method.Attributes.HasFlag(MethodAttributes.Public))
                 catalog._exports.Add(name);
         }
         return catalog;

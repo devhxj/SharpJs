@@ -1,3 +1,4 @@
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
@@ -8,9 +9,6 @@ namespace SharpJs.Bindings.Core;
 /// </summary>
 internal static class StringModule
 {
-    [ESImport("runtime.mjs", "__sjs_concatSpan")]
-    private static extern string ConcatSpanCore(object? span);
-
     /// <summary>string System.String::Concat(string, string)</summary>
     [ESBinding(
         "string System.String::Concat(string, string)",
@@ -25,7 +23,7 @@ internal static class StringModule
         FidelityNote = "Handles C# 13+ / .NET 11 params ReadOnlySpan<string> lowering; null elements coerce to empty string.",
         DifferentialCase = "Strings.Concat5")]
     public static string _e4f1f762e29aa63f(object? span)
-        => ConcatSpanCore(span);
+        => RuntimeModule.ConcatSpan(span);
 
     /// <summary>instance int32 System.String::get_Length()</summary>
     [ESBinding(

@@ -24,6 +24,7 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
         DiagnosticDescriptors.DuplicateModulePath,
         DiagnosticDescriptors.ExportedGenericMethod,
         DiagnosticDescriptors.ExportedMethodOverload,
+        DiagnosticDescriptors.EmptyContractArgument,
         DiagnosticDescriptors.BlockedApiInModule,
     ];
 
@@ -154,7 +155,14 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
                     method.Name));
             }
 
-            var jsName = JsIdentifier.ModuleMember(member.Name);
+            var alias = Alias(member);
+            if (alias is null && member is IMethodSymbol { AssociatedSymbol: IPropertySymbol property } accessor &&
+                Alias(property) is { } propertyName)
+                alias = (accessor.MethodKind == MethodKind.PropertyGet ? "get_" : "set_") + propertyName;
+            var jsName = JsIdentifier.ModuleMember(alias ?? member.Name);
+            if (!string.IsNullOrWhiteSpace(alias) && alias != jsName && type.ContainingAssembly.Name != "SharpJs.Runtime")
+                context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EmptyContractArgument,
+                    location, "ESName", "name"));
             if (!seenExportNames.Add(jsName))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -163,6 +171,12 @@ public sealed class ModuleContractAnalyzer : DiagnosticAnalyzer
                     typeDisplayName,
                     jsName));
             }
+        }
+
+        static string? Alias(ISymbol symbol)
+        {
+            var attribute = FindAttribute(symbol, "SharpJs.Web.ESNameAttribute");
+            return attribute?.ConstructorArguments.Length == 1 ? attribute.ConstructorArguments[0].Value as string : null;
         }
     }
 

@@ -1,34 +1,37 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    public static object? __sjs_box(string typeName, object? value, bool isValueType)
+    [ESName("__sjs_box")]
+    public static object? Box(string typeName, object? value, bool isValueType)
     {
         if (!isValueType) return value;
         var boxed = JsRuntime.NewObject();
         JsRuntime.Set(boxed, "$type", typeName);
-        JsRuntime.Set(boxed, "value", __sjs_clone(value));
+        JsRuntime.Set(boxed, "value", Clone(value));
         return boxed;
     }
 
-    public static object? __sjs_unboxAny(object? value, string typeName, bool isValueType)
+    [ESName("__sjs_unboxAny")]
+    public static object? UnboxAny(object? value, string typeName, bool isValueType)
     {
         if (isValueType)
         {
-            if (JsRuntime.IsNullish(value)) __sjs_throw("System.NullReferenceException", "Object reference not set to an instance of an object.", null);
+            if (JsRuntime.IsNullish(value)) ThrowException("System.NullReferenceException", "Object reference not set to an instance of an object.", null);
             if (!SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") ||
                 !SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName))
-                __sjs_throw("System.InvalidCastException", "Specified cast is not valid.", null);
+                ThrowException("System.InvalidCastException", "Specified cast is not valid.", null);
 
-            return __sjs_clone(JsRuntime.Get(value, "value"));
+            return Clone(JsRuntime.Get(value, "value"));
         }
 
-        return __sjs_castClass(value, typeName);
+        return CastClass(value, typeName);
     }
 
-    public static object? __sjs_isInst(object? value, string typeName)
+    [ESName("__sjs_isInst")]
+    public static object? IsInstance(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
         if (SharpJs.Web.String.Equal(typeName, "System.Object")) return value;
@@ -45,15 +48,17 @@ public static partial class RuntimeModule
         return SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
     }
 
-    public static object? __sjs_castClass(object? value, string typeName)
+    [ESName("__sjs_castClass")]
+    public static object? CastClass(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
-        if (__sjs_isInst(value, typeName) is not null) return value;
-        __sjs_throw("System.InvalidCastException", "Specified cast is not valid.", null);
+        if (IsInstance(value, typeName) is not null) return value;
+        ThrowException("System.InvalidCastException", "Specified cast is not valid.", null);
         return null;
     }
 
-    public static object? __sjs_clone(object? value)
+    [ESName("__sjs_clone")]
+    public static object? Clone(object? value)
     {
         if (value is not null && SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") &&
             JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
@@ -61,7 +66,8 @@ public static partial class RuntimeModule
         return value;
     }
 
-    public static object? __sjs_ref(object? get, object? set)
+    [ESName("__sjs_ref")]
+    public static object? CreateReference(object? get, object? set)
     {
         var cell = JsRuntime.NewObject();
         JsRuntime.SetBoolean(cell, "$isRef", true);
@@ -74,9 +80,10 @@ public static partial class RuntimeModule
         => value is not null && JsRuntime.GetBoolean(value, "$isRef")
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 
-    public static object? __sjs_newArr(object? ctor, int length, string elemTag, object? structFactory)
+    [ESName("__sjs_newArr")]
+    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory)
     {
-        if (length < 0) __sjs_throw("System.OverflowException", "Arithmetic operation resulted in an overflow.", null);
+        if (length < 0) ThrowException("System.OverflowException", "Arithmetic operation resulted in an overflow.", null);
         if (ctor is not null)
         {
             var array = JsRuntime.Construct(ctor, length);
@@ -103,26 +110,30 @@ public static partial class RuntimeModule
         return refArray;
     }
 
-    public static JsBigInt __sjs_arrLen(object? arr) => JsBigInt.From(JsRuntime.Length(__sjs_nullCheck(arr)));
+    [ESName("__sjs_arrLen")]
+    public static JsBigInt GetArrayLength(object? arr) => JsBigInt.From(JsRuntime.Length(EnsureNotNull(arr)));
 
-    public static int __sjs_arrCheckIdx(object? arr, object? idx)
+    [ESName("__sjs_arrCheckIdx")]
+    public static int CheckArrayIndex(object? arr, object? idx)
     {
-        __sjs_nullCheck(arr);
+        EnsureNotNull(arr);
         var raw = JsRuntime.ToNumber(idx);
         if (!JsRuntime.IsInteger(raw) || raw < 0 || raw >= JsRuntime.Length(arr))
-            __sjs_throw("System.IndexOutOfRangeException", "Index was outside the bounds of the array.", null);
+            ThrowException("System.IndexOutOfRangeException", "Index was outside the bounds of the array.", null);
         return JsRuntime.ToInt32(raw);
     }
 
-    public static object? __sjs_arrGet(object? arr, object? idx, bool cloneStruct)
+    [ESName("__sjs_arrGet")]
+    public static object? GetArrayElement(object? arr, object? idx, bool cloneStruct)
     {
-        var value = JsRuntime.GetIndex(arr, __sjs_arrCheckIdx(arr, idx));
-        return cloneStruct ? __sjs_clone(value) : value;
+        var value = JsRuntime.GetIndex(arr, CheckArrayIndex(arr, idx));
+        return cloneStruct ? Clone(value) : value;
     }
 
-    public static object? __sjs_arrSet(object? arr, object? idx, object? value, bool cloneStruct)
+    [ESName("__sjs_arrSet")]
+    public static object? SetArrayElement(object? arr, object? idx, object? value, bool cloneStruct)
     {
-        StoreElement(arr, __sjs_arrCheckIdx(arr, idx), cloneStruct, value);
+        StoreElement(arr, CheckArrayIndex(arr, idx), cloneStruct, value);
         return null;
     }
 
@@ -130,14 +141,15 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.GetBoolean(arr, "$isRefArray") && JsRuntime.IsNotNullish(value) &&
             !SharpJs.Web.String.Equal(JsRuntime.GetText(arr, "$elemType"), "System.Object") &&
-            __sjs_isInst(value, JsRuntime.GetText(arr, "$elemType")) is null)
-            __sjs_throw("System.ArrayTypeMismatchException", "Attempted to access an element as a type incompatible with the array.", null);
-        JsRuntime.SetIndex(arr, i, cloneStruct ? __sjs_clone(value) : value);
+            IsInstance(value, JsRuntime.GetText(arr, "$elemType")) is null)
+            ThrowException("System.ArrayTypeMismatchException", "Attempted to access an element as a type incompatible with the array.", null);
+        JsRuntime.SetIndex(arr, i, cloneStruct ? Clone(value) : value);
     }
 
-    public static object? __sjs_arrElemRef(object? arr, object? idx, bool cloneStruct)
+    [ESName("__sjs_arrElemRef")]
+    public static object? GetArrayElementReference(object? arr, object? idx, bool cloneStruct)
     {
-        return ElementRef(arr, __sjs_arrCheckIdx(arr, idx), cloneStruct, false);
+        return ElementRef(arr, CheckArrayIndex(arr, idx), cloneStruct, false);
     }
 
     private static object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
@@ -146,12 +158,12 @@ public static partial class RuntimeModule
         var set = readOnlyText
             ? new Action<object?>(RejectTextWrite)
             : JsRuntime.BindElement(new Action<object?, int, bool, object?>(StoreElement), array, index, cloneStruct);
-        return __sjs_ref(get, set);
+        return CreateReference(get, set);
     }
 
     private static object? ReadElement(object? array, int index, bool readOnlyText)
         => readOnlyText ? JsRuntime.ToI32Object(JsRuntime.CharCodeAt(array, index)) : JsRuntime.GetIndex(array, index);
 
     private static void RejectTextWrite(object? value)
-        => __sjs_throw("System.NotSupportedException", "ReadOnlySpan<char> is read-only.");
+        => ThrowException("System.NotSupportedException", "ReadOnlySpan<char> is read-only.");
 }

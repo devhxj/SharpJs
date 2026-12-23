@@ -1,12 +1,13 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 /// <summary>SharpJs runtime helpers implemented in C# and emitted as an ES module.</summary>
 [ESModule("runtime.mjs")]
 public static partial class RuntimeModule
 {
-    public static Error __sjs_newEx(string typeName, string? message, object? inner)
+    [ESName("__sjs_newEx")]
+    public static Error CreateException(string typeName, string? message, object? inner)
     {
         var msg = message;
         if (inner is null && SharpJs.Web.String.Equal(typeName, "System.ArgumentNullException"))
@@ -38,26 +39,30 @@ public static partial class RuntimeModule
         return error;
     }
 
-    public static string __sjs_exMessage(Error ex)
+    [ESName("__sjs_exMessage")]
+    public static string GetExceptionMessage(Error ex)
     {
         if (ex is null) throw new NullReferenceException("Object reference not set to an instance of an object.");
         return ex.Message ?? "";
     }
 
-    public static object? __sjs_exInner(Error ex)
+    [ESName("__sjs_exInner")]
+    public static object? GetInnerException(Error ex)
     {
         if (ex is null) throw new NullReferenceException("Object reference not set to an instance of an object.");
         return ex.Cause;
     }
 
     /// <summary>Returns a non-null object reference or throws the CLR null-reference exception.</summary>
-    public static object? __sjs_nullCheck(object? value)
+    [ESName("__sjs_nullCheck")]
+    public static object? EnsureNotNull(object? value)
     {
         if (value is null)
             throw new NullReferenceException("Object reference not set to an instance of an object.");
         return value;
     }
 
-    public static void __sjs_throw(string typeName, string? message, object? inner = null)
-        => throw JsRuntime.AsException(__sjs_newEx(typeName, message, inner));
+    [ESName("__sjs_throw")]
+    public static void ThrowException(string typeName, string? message, object? inner = null)
+        => throw JsRuntime.AsException(CreateException(typeName, message, inner));
 }

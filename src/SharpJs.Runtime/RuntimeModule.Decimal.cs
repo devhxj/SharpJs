@@ -1,10 +1,11 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    public static string __sjs_decStr(object? d)
+    [ESName("__sjs_decStr")]
+    public static string DecimalToString(object? d)
     {
         var x = Deref(d);
         var v = JsRuntime.GetBigInt(x, "v");
@@ -25,7 +26,8 @@ public static partial class RuntimeModule
                 SharpJs.Web.String.Concat2(".", JsRuntime.SliceText(digits, split, scale))));
     }
 
-    private static JsBigInt __sjs_decRoundDrop(JsBigInt value, int drop)
+    [ESName("__sjs_decRoundDrop")]
+    private static JsBigInt RoundDecimalDigits(JsBigInt value, int drop)
     {
         if (drop <= 0) return value;
         var neg = value < JsBigInt.Zero;
@@ -39,57 +41,49 @@ public static partial class RuntimeModule
         return neg ? -q : q;
     }
 
-    public static object? __sjs_decMake(object? v, int scale)
+    [ESName("__sjs_decMake")]
+    public static object? CreateDecimal(object? v, int scale)
     {
         var val = JsRuntime.ToBigInt(v);
         if (scale > 28)
         {
-            val = __sjs_decRoundDrop(val, scale - 28);
+            val = RoundDecimalDigits(val, scale - 28);
             scale = 28;
         }
         while (scale > 0 && (val < -JsBigInt.DecimalMax || val > JsBigInt.DecimalMax))
         {
-            val = __sjs_decRoundDrop(val, 1);
+            val = RoundDecimalDigits(val, 1);
             scale -= 1;
         }
         if (val < -JsBigInt.DecimalMax || val > JsBigInt.DecimalMax)
-            __sjs_throw("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
+            ThrowException("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
         if (JsBigInt.Equal(val, JsBigInt.Zero) && scale < 0) scale = 0;
         var result = JsRuntime.NewObject();
         JsRuntime.Set(result, "$type", "System.Decimal");
         JsRuntime.Set(result, "v", val);
         JsRuntime.SetInt32(result, "s", scale);
-        JsRuntime.Set(result, "toString", JsRuntime.BindReceiver(new Func<object?, string>(__sjs_decStr), result));
+        JsRuntime.Set(result, "toString", JsRuntime.BindReceiver(new Func<object?, string>(DecimalToString), result));
         return result;
     }
 
-    public static object? __sjs_decFromParts(object? lo, object? mid, object? hi, bool isNeg, int scale)
+    [ESName("__sjs_decFromParts")]
+    public static object? DecimalFromParts(object? lo, object? mid, object? hi, bool isNeg, int scale)
     {
         var loValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(lo));
         var midValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(mid));
         var hiValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(hi));
         var mag = (JsBigInt.From(hiValue) << 64) | (JsBigInt.From(midValue) << 32) | JsBigInt.From(loValue);
-        return __sjs_decMake(isNeg ? -mag : mag, scale & 255);
+        return CreateDecimal(isNeg ? -mag : mag, scale & 255);
     }
 
-    public static object? __sjs_decFromInt(object? x)
+    [ESName("__sjs_decFromInt")]
+    public static object? DecimalFromInteger(object? x)
     {
-        return __sjs_decMake(JsRuntime.ToBigInt(x), 0);
+        return CreateDecimal(JsRuntime.ToBigInt(x), 0);
     }
 
-    public static object? __sjs_decAdd(object? a, object? b)
-    {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var bv = JsRuntime.GetBigInt(b, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
-        var sb = JsRuntime.GetInt32(b, "s");
-        var s = sa >= sb ? sa : sb;
-        var scaledA = av * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sa));
-        var scaledB = bv * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sb));
-        return __sjs_decMake(scaledA + scaledB, s);
-    }
-
-    public static object? __sjs_decSub(object? a, object? b)
+    [ESName("__sjs_decAdd")]
+    public static object? AddDecimal(object? a, object? b)
     {
         var av = JsRuntime.GetBigInt(a, "v");
         var bv = JsRuntime.GetBigInt(b, "v");
@@ -98,27 +92,42 @@ public static partial class RuntimeModule
         var s = sa >= sb ? sa : sb;
         var scaledA = av * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sa));
         var scaledB = bv * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sb));
-        return __sjs_decMake(scaledA - scaledB, s);
+        return CreateDecimal(scaledA + scaledB, s);
     }
 
-    public static object? __sjs_decMul(object? a, object? b)
+    [ESName("__sjs_decSub")]
+    public static object? SubtractDecimal(object? a, object? b)
     {
         var av = JsRuntime.GetBigInt(a, "v");
         var bv = JsRuntime.GetBigInt(b, "v");
         var sa = JsRuntime.GetInt32(a, "s");
         var sb = JsRuntime.GetInt32(b, "s");
-        return __sjs_decMake(av * bv, sa + sb);
+        var s = sa >= sb ? sa : sb;
+        var scaledA = av * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sa));
+        var scaledB = bv * JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s - sb));
+        return CreateDecimal(scaledA - scaledB, s);
     }
 
-    public static object? __sjs_decDiv(object? a, object? b)
+    [ESName("__sjs_decMul")]
+    public static object? MultiplyDecimal(object? a, object? b)
+    {
+        var av = JsRuntime.GetBigInt(a, "v");
+        var bv = JsRuntime.GetBigInt(b, "v");
+        var sa = JsRuntime.GetInt32(a, "s");
+        var sb = JsRuntime.GetInt32(b, "s");
+        return CreateDecimal(av * bv, sa + sb);
+    }
+
+    [ESName("__sjs_decDiv")]
+    public static object? DivideDecimal(object? a, object? b)
     {
         var av = JsRuntime.GetBigInt(a, "v");
         var bv = JsRuntime.GetBigInt(b, "v");
         var sa = JsRuntime.GetInt32(a, "s");
         var sb = JsRuntime.GetInt32(b, "s");
         if (JsBigInt.Equal(bv, JsBigInt.Zero))
-            __sjs_throw("System.DivideByZeroException", "Attempted to divide by zero.", null);
-        if (JsBigInt.Equal(av, JsBigInt.Zero)) return __sjs_decMake(JsBigInt.Zero, 0);
+            ThrowException("System.DivideByZeroException", "Attempted to divide by zero.", null);
+        if (JsBigInt.Equal(av, JsBigInt.Zero)) return CreateDecimal(JsBigInt.Zero, 0);
         var neg = (av < JsBigInt.Zero) != (bv < JsBigInt.Zero);
         var absA = av < JsBigInt.Zero ? -av : av;
         var absB = bv < JsBigInt.Zero ? -bv : bv;
@@ -143,28 +152,30 @@ public static partial class RuntimeModule
             q = q + JsBigInt.One;
         while (s > 0 && q > JsBigInt.DecimalMax)
         {
-            q = __sjs_decRoundDrop(neg ? -q : q, 1);
+            q = RoundDecimalDigits(neg ? -q : q, 1);
             if (q < JsBigInt.Zero) q = -q;
             s -= 1;
         }
         if (q > JsBigInt.DecimalMax)
-            __sjs_throw("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
+            ThrowException("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
         while (s > 0 && JsBigInt.Equal(q % JsBigInt.From(10), JsBigInt.Zero))
         {
             q = q / JsBigInt.From(10);
             s -= 1;
         }
-        return __sjs_decMake(neg ? -q : q, s);
+        return CreateDecimal(neg ? -q : q, s);
     }
 
-    public static object? __sjs_decNeg(object? a)
+    [ESName("__sjs_decNeg")]
+    public static object? NegateDecimal(object? a)
     {
         var av = JsRuntime.GetBigInt(a, "v");
         var sa = JsRuntime.GetInt32(a, "s");
-        return __sjs_decMake(-av, sa);
+        return CreateDecimal(-av, sa);
     }
 
-    public static int __sjs_decCmp(object? a, object? b)
+    [ESName("__sjs_decCmp")]
+    public static int CompareDecimal(object? a, object? b)
     {
         var av = JsRuntime.GetBigInt(a, "v");
         var bv = JsRuntime.GetBigInt(b, "v");
@@ -176,69 +187,80 @@ public static partial class RuntimeModule
         return scaledA < scaledB ? -1 : (scaledA > scaledB ? 1 : 0);
     }
 
-    public static bool __sjs_decEq(object? a, object? b)
+    [ESName("__sjs_decEq")]
+    public static bool DecimalEquals(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) == 0;
+        return CompareDecimal(a, b) == 0;
     }
 
-    public static bool __sjs_decNe(object? a, object? b)
+    [ESName("__sjs_decNe")]
+    public static bool DecimalNotEquals(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) != 0;
+        return CompareDecimal(a, b) != 0;
     }
 
-    public static bool __sjs_decLt(object? a, object? b)
+    [ESName("__sjs_decLt")]
+    public static bool DecimalLessThan(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) < 0;
+        return CompareDecimal(a, b) < 0;
     }
 
-    public static bool __sjs_decGt(object? a, object? b)
+    [ESName("__sjs_decGt")]
+    public static bool DecimalGreaterThan(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) > 0;
+        return CompareDecimal(a, b) > 0;
     }
 
-    public static bool __sjs_decLe(object? a, object? b)
+    [ESName("__sjs_decLe")]
+    public static bool DecimalLessThanOrEqual(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) <= 0;
+        return CompareDecimal(a, b) <= 0;
     }
 
-    public static bool __sjs_decGe(object? a, object? b)
+    [ESName("__sjs_decGe")]
+    public static bool DecimalGreaterThanOrEqual(object? a, object? b)
     {
-        return __sjs_decCmp(a, b) >= 0;
+        return CompareDecimal(a, b) >= 0;
     }
 
-    public static object? __sjs_decFromU32(object? x)
+    [ESName("__sjs_decFromU32")]
+    public static object? DecimalFromUInt32(object? x)
     {
         var value = JsRuntime.ToUInt32(JsRuntime.ToNumber(x));
-        return __sjs_decMake(JsBigInt.From(value), 0);
+        return CreateDecimal(JsBigInt.From(value), 0);
     }
 
-    public static object? __sjs_decFromU64(JsBigInt x)
+    [ESName("__sjs_decFromU64")]
+    public static object? DecimalFromUInt64(JsBigInt x)
     {
-        return __sjs_decMake(JsBigInt.AsUintN(64, x), 0);
+        return CreateDecimal(JsBigInt.AsUintN(64, x), 0);
     }
 
-    public static int __sjs_decToI32(object? d)
+    [ESName("__sjs_decToI32")]
+    public static int DecimalToInt32(object? d)
     {
         var v = JsRuntime.GetBigInt(d, "v");
         var s = JsRuntime.GetInt32(d, "s");
         var t = v / JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s));
         if (t < JsBigInt.From(-2147483648) || t > JsBigInt.From(2147483647))
-            __sjs_throw("System.OverflowException", "Value was either too large or too small for an Int32.", null);
+            ThrowException("System.OverflowException", "Value was either too large or too small for an Int32.", null);
         return JsRuntime.ToInt32(JsBigInt.ToNumber(t));
     }
 
-    public static JsBigInt __sjs_decToI64(object? d)
+    [ESName("__sjs_decToI64")]
+    public static JsBigInt DecimalToInt64(object? d)
     {
         var v = JsRuntime.GetBigInt(d, "v");
         var s = JsRuntime.GetInt32(d, "s");
         var t = v / JsBigInt.Pow(JsBigInt.From(10), JsBigInt.From(s));
         if (t < JsBigInt.Int64Min || t > JsBigInt.Int64Max)
-            __sjs_throw("System.OverflowException", "Value was either too large or too small for an Int64.", null);
+            ThrowException("System.OverflowException", "Value was either too large or too small for an Int64.", null);
         return JsBigInt.AsIntN(64, t);
     }
 
-    public static double __sjs_decToF64(object? d)
+    [ESName("__sjs_decToF64")]
+    public static double DecimalToDouble(object? d)
     {
-        return JsRuntime.ToNumber(__sjs_decStr(d));
+        return JsRuntime.ToNumber(DecimalToString(d));
     }
 }

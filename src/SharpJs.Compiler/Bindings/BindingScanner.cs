@@ -9,19 +9,18 @@ namespace SharpJs.Compiler.Bindings;
 
 /// <summary>
 /// Metadata-driven scanner for declarative <c>[ESBinding]</c> (<c>Import</c>/<c>Inline</c>/<c>Alias</c>/<c>Discard</c>),
-/// <c>[ESBindingType]</c>, <c>[ESInline]</c>, and <c>[ESImport]</c> contracts.
+/// <c>[ESBindingType]</c> and host contracts from framework or explicitly supplied binding assemblies.
 /// Never loads or executes binding assemblies (GOAL D3, D8, §8).
 /// </summary>
 public static class BindingScanner
 {
     public const string BindingAttributeFullName = "SharpJs.Web.ESBindingAttribute";
     public const string BindingTypeAttributeFullName = "SharpJs.Web.ESBindingTypeAttribute";
-    public const string ImportAttributeFullName = "SharpJs.Web.ESImportAttribute";
     public const string InlineAttributeFullName = "SharpJs.Web.ESInlineAttribute";
     public const string HostAttributeFullName = "SharpJs.Web.ESHostAttribute";
     public const string CoreWebAssemblyFileName = "SharpJs.Web.dll";
     public const string CoreBindingsAssemblyFileName = "SharpJs.Bindings.Core.dll";
-    public const string CoreRuntimeAssemblyFileName = "SharpJs.Runtime.Core.dll";
+    public const string CoreRuntimeAssemblyFileName = RuntimeModuleCatalog.AssemblyName + ".dll";
 
     public static string? FindCoreWebPath() => FindAdjacentAssembly(CoreWebAssemblyFileName);
 
@@ -54,8 +53,9 @@ public static class BindingScanner
             paths.Add(webPath);
         if (includeCoreBindings && FindCoreBindingsPath() is { } corePath)
             paths.Add(corePath);
+        // Runtime methods are ordinary C# module methods, never binding declarations.
         if (FindCoreRuntimePath() is { } runtimePath)
-            paths.Add(runtimePath);
+            set.LoadFile(runtimePath);
         if (extraBindingAssemblyPaths is not null)
             paths.AddRange(extraBindingAssemblyPaths);
 
@@ -68,6 +68,19 @@ public static class BindingScanner
                 continue;
             }
             var asm = set.LoadFile(path);
+            // AssemblySet unifies by simple name. An input with the same assembly
+            // name must not silently become the selected binding producer.
+            if (!ModuleOutputPath.Comparer.Equals(asm.Path, Path.GetFullPath(path)))
+            {
+                using var requested = LoadedAssembly.Open(path);
+                if (asm.Metadata.GetGuid(asm.Metadata.GetModuleDefinition().Mvid) !=
+                    requested.Metadata.GetGuid(requested.Metadata.GetModuleDefinition().Mvid))
+                {
+                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                        $"绑定程序集 {path} 与已加载的同名程序集 {asm.Path} 不一致。"));
+                    continue;
+                }
+            }
             if (!loaded.Contains(asm))
                 loaded.Add(asm);
         }
@@ -112,7 +125,8 @@ public static class BindingScanner
             }
 
             var typeName = assembly.TypeName(typeHandle);
-            if (AttributeDecoder.Decode(assembly, typeDef.GetCustomAttributes(), formatter, HostAttributeFullName).Any())
+            if (assembly.Name == "SharpJs.Web" &&
+                AttributeDecoder.Decode(assembly, typeDef.GetCustomAttributes(), formatter, HostAttributeFullName).Any())
                 runtimeTypes.Add(typeName);
             foreach (var methodHandle in typeDef.GetMethods())
             {
@@ -193,30 +207,6 @@ public static class BindingScanner
             return (kind, fullSig, target);
         }
         return (BindingKind.Import, null, null);
-    }
-
-    public static bool TryReadImportAttribute(
-        LoadedAssembly assembly,
-        MethodDefinitionHandle handle,
-        TypeNameFormatter formatter,
-        out string moduleSpecifier,
-        out string exportName)
-    {
-        moduleSpecifier = string.Empty;
-        exportName = string.Empty;
-        var method = assembly.Metadata.GetMethodDefinition(handle);
-        if (!method.Attributes.HasFlag(MethodAttributes.Static)) return false;
-
-        foreach (var attr in AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, ImportAttributeFullName))
-        {
-            if (!attr.ArgumentsComplete || attr.Arguments.Length < 2) return false;
-            if (attr.Arguments[0] is not string mod || string.IsNullOrWhiteSpace(mod)) return false;
-            if (attr.Arguments[1] is not string name || string.IsNullOrWhiteSpace(name)) return false;
-            moduleSpecifier = mod;
-            exportName = name;
-            return true;
-        }
-        return false;
     }
 
     public static bool TryReadInlineAttribute(

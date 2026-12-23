@@ -129,7 +129,8 @@ public sealed class RuntimeBoundaryTests
         var diagnostics = new List<Diagnostic>();
         var files = BindingManifestGenerator.Generate(set, ["B.Api", "C.Missing", "A.Api"], new TypeNameFormatter(set),
             BindingTable.Default, diagnostics);
-        Assert.Equal(2, files.Length);
+        Assert.Equal(3, files.Length);
+        Assert.Contains(files, file => file.RelativePath == "BindingContract.cs");
         var source = Assert.Single(files, f => f.RelativePath == "module/ApiModule.cs").Content;
         Assert.Contains("A.Api::Read", source);
         Assert.Contains("extern object ", source);

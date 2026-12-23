@@ -84,7 +84,6 @@ public sealed class CoverageDeepTests
                     new IrCall(4, StackType.Int32, new IrBoundCallTarget(binding), [0, 1]),
                     new IrCall(4, StackType.Int32, new IrModuleCallTarget(null!, default, "f", "m.js", true, MarshallingTable.For(TypeInfo.Void), []), []),
                     new IrCall(4, StackType.Int32, new IrInternalStaticCallTarget(null!, default, "T", "M", false), []),
-                    new IrCall(4, StackType.Int32, new IrImportCallTarget("m.js", "f"), []),
                     new IrCall(4, StackType.Int32, new IrInstanceCallTarget(null!, default, "T", "M", true, false, false, false, null, false, false), []),
                     new IrCall(null, null, new IrInstanceCallTarget(null!, default, "T", "M", false, false, false, false, null, false, false), []),
                     new IrRuntimeCall(4, StackType.Int32, "h", [0, 1]),

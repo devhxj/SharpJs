@@ -68,7 +68,7 @@ public static partial class JsRuntime
     public static extern object? InvokeSpread(object? fn, object? self, Array<object?> args);
 
     [ESInline("({})")]
-    public static extern object? NewObject();
+    public static extern object NewObject();
 
     [ESInline("[]")]
     public static extern object? NewArray();

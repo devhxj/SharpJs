@@ -280,8 +280,6 @@ public static class ReachabilityAnalyzer
                     var mName = metadata.GetString(mDef.Name);
                     if (bindings is not null && mName is "InlineArrayElementRef" or "InlineArrayAsReadOnlySpan")
                         return null;
-                    if (BindingScanner.TryReadImportAttribute(from, methodHandle, _formatter, out _, out _))
-                        return null;
                     if (BindingScanner.TryReadInlineAttribute(from, methodHandle, _formatter, out _))
                         return null;
                     var declaringType = mDef.GetDeclaringType();
@@ -347,7 +345,8 @@ public static class ReachabilityAnalyzer
                         External(assembly.Name, "method", resolvedFullSignature);
                         return null;
                     }
-                    if (BindingScanner.TryReadImportAttribute(assembly, match, _formatter, out _, out _))
+                    // The runtime closure is built separately from the actual emitted calls.
+                    if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly))
                         return null;
                     if (BindingScanner.TryReadInlineAttribute(assembly, match, _formatter, out _))
                         return null;

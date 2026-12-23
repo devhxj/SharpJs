@@ -1,12 +1,20 @@
 # SharpJs 与 Jazor 架构审查
 
-2026-12-23 · SharpJs `master` 基于 `2d0b57a`，Jazor `main` 基于 `10dc49ac`。两边都包含本地未提交的实现。本文记录工作区快照，设计约束以 [GOAL](../GOAL.md) 为准。Jazor 路径从兄弟仓库 `../Jazor/src/` 起算。本轮只读 Jazor 源码，没有修改、构建或跑分 Jazor。
+2026-12-23 · SharpJs `master` 基于 `45e41c4`，Jazor `main` 基于 `10dc49ac`。两边都包含本地未提交的实现。本文记录工作区快照，设计约束以 [GOAL](../GOAL.md) 为准。Jazor 路径从兄弟仓库 `../Jazor/src/` 起算。本轮只读 Jazor 源码，没有修改、构建或跑分 Jazor。
 
 ## 结论
 
 保留 SharpJs 直接消费实现 DLL 的架构。最值得从 Jazor 借鉴的是把名字、模板、来源位置和产物身份集中管理。用现成的 CIL 表达装箱、取地址、异常表和虚调用，可以省掉把 DLL 还原成 C# 再绑定的步骤。代价是需要自己维护栈、控制流、调试位置，生成的多块方法也更难读。
 
 本次把几项经过验证的做法用到了 SharpJs，包括按作用域处理重名、复用已解析模板，以及校验增量构建产物。续审时已将模块声明和导入收拢到整棵 ESTree，依赖分析和打印读取同一棵树。已沿 IL 偏移保存 Portable PDB 序列点，降级诊断和 Source Map 共享位置。
+
+## 公开契约和可读转译测试
+
+参考 Jazor 的 `ECMAScript.Contract/attribute/JazorAttribute.cs`，映射规则只在绑定项目内部声明。SharpJs 对外保留 `ESModule`、`ESName`、`ESInline`。Jazor 还通过 `ECMAScriptAttribute` 表达外部模块来源，SharpJs 本轮只处理托管模块的类型化引用，未增加任意第三方包导入特性。
+
+运行时的 121 个公开方法和 1 个私有方法改用 C# 常规名称。例如 `CreateTask` 通过 `ESName` 保留既有 JS 名称。运行时导出资格由静态方法的可见性决定，最终只导出被请求的入口。LINQ、Span 拼接和字符串比较器直接调用运行时的 C# 实现。模块成员命名表供定义、调用、委托、字段读写与取址共用。
+
+参考 `Jazor.CompilerTest/AstConverterTests.cs` 的完整文本断言，[TranslationTest](../tests/SharpJs.Compiler.Tests/Infrastructure/TranslationTest.cs) 在测试中用 Roslyn 编译真实源码，随后执行生产 DLL 转译流程。新增 40 项参照与契约测试。完整模块比较暴露出小整数转换成 BigInt 时的冗余操作和反向条件。现直接生成 `1n`，两支都存在时优先打印正向条件。仅当末尾调用的实参是简单参数或常量时才直接代入，重复使用带副作用的表达式仍先求值一次。
 
 ## 从输入到输出
 
@@ -19,7 +27,7 @@ flowchart TD
     E --> F[IL 解码与控制流图]
     F --> G[带类型栈槽的 IR]
     G --> H[模块计划与依赖收集]
-    R[Runtime.Core / Bindings.Core] -->|按需读取 CIL| F
+    R[Runtime / Bindings.Core] -->|按需读取 CIL| F
     W[Web 宿主投影] -->|解析内联模板| G
     H --> I[Acornima ESTree]
     I --> M[静态依赖图与初始化诊断]
@@ -45,11 +53,11 @@ flowchart TD
 | 模块所有权 | [ModuleScanner](../src/SharpJs.Compiler/Modules/ModuleScanner.cs) 处理已装载程序集上的静态类，排除自举运行时，校验路径、声明文件和父目录冲突 | `SourceTypeClosure.Collect` 与 `ValidateModuleOwnership` 计算并验证普通源码类型的归属 | SharpJs 共享内部类型文件可避免重复定义。初始化图已覆盖内部类型引入的间接循环 |
 | 可达闭包 | 导出、静态构造、实例化、状态机入口、最小 RTA 和绑定截断共同决定闭包 | `AstConverter.cs` 和 `SourceTypeClosure.cs` 根据源符号、成员引用和模块策略扩展源码依赖 | 保留方法体与调用边两套身份。最小 RTA 对复杂接口映射仍需独立样例 |
 | 控制流与优化 | 从类型化 IR 按入边归并条件、循环及 switch，单块表达式按栈顺序构建 AST | `SemanticWalker.cs.Loop.cs`、`Switch.cs`、`LabelDispatch.cs` 利用源码结构，`Optimizer.cs` 在逻辑表达式上检查副作用 | 借鉴 Jazor 对求值顺序的约束。CIL 可能丢失源码块边界，先证明整图可归并，保留任意跳转兜底 |
-| 数值 | [MarshallingTable](../src/SharpJs.Compiler/Emit/MarshallingTable.cs) 决定边界类型。栈内以 32 位整形、BigInt、浮点运算配合 [Numeric](../src/SharpJs.Runtime.Core/RuntimeModule.Numeric.cs) 实现窄化和溢出 | `SemanticWalker.cs.Integral.cs`、`Operator.cs` 根据 Roslyn 已绑定运算和转换选择发射形式 | 栈类型会抹掉部分有符号性，SharpJs 还要查看 opcode、源类型和目标位宽，特别是浮点无序比较 |
+| 数值 | [MarshallingTable](../src/SharpJs.Compiler/Emit/MarshallingTable.cs) 决定边界类型。栈内以 32 位整形、BigInt、浮点运算配合 [Numeric](../src/SharpJs.Runtime/RuntimeModule.Numeric.cs) 实现窄化和溢出 | `SemanticWalker.cs.Integral.cs`、`Operator.cs` 根据 Roslyn 已绑定运算和转换选择发射形式 | 栈类型会抹掉部分有符号性，SharpJs 还要查看 opcode、源类型和目标位宽，特别是浮点无序比较 |
 | 值类型、对象和接口 | [TypePlan](../src/SharpJs.Compiler/Emit/TypePlan.cs) 管理内部类型，IR 区分结构体复制、装箱、引用和 constrained 调用 | `ReadonlySourceStruct.cs`、`SourceInterfaceSlot.cs`、`SemanticWalker.cs.SupportBoundary.cs` 区分可直接降级的只读结构体、接口槽以及必须拒绝的装箱情形 | 保留 CIL 地址与身份模型。借鉴按具体操作给出拒绝原因，不能仅凭类型名判定可支持 |
 | ref、out 和副作用 | 直接引用或带读写访问器的引用对象。跨模块字段写使用 setter，取址保留接收者 | `RefOutReturnProtocol.cs` 为普通方法返回包含返回值和回写值的数组，调用点按顺序写回 | 不把返回数组协议套到共享地址。测试重点是同一地址传入两次、异常前写入和接收者只求值一次 |
 | 泛型 | 内部方法按实例化键生成，导出擦除前检查依赖具体类型的 IL，必要时报告 SJS0011 | `GenericRuntimeWitness.cs` 和 `SemanticWalker.cs.GenericRuntimeWitness.cs` 为部分泛型操作转发运行时信息，包括 default 和运算约束 | 继续以闭合实例为主。若引入额外信息参数，先限定公开 ABI 和可验证的操作集合 |
-| 异常与异步 | [异常区域](../src/SharpJs.Compiler/Emit/JsEmitter.Exceptions.cs) 恢复原生 try 语句。[异常搜索](../src/SharpJs.Runtime.Core/RuntimeModule.ExceptionSearch.cs) 在清理前筛选。[两遍分派](../src/SharpJs.Compiler/Emit/JsEmitter.Dispatcher.cs) 处理 fault 和复杂 CFG。[Async](../src/SharpJs.Runtime.Core/RuntimeModule.Async.cs) 承接状态机与 Promise | `SemanticWalker.cs.TryCatch.cs`、`Ordinary.cs` 的 VisitAwait、`Using.cs` 可以直接使用 try、await 和异步释放结构 | 借鉴把多个捕获子句合并进单个 catch 的方式。SharpJs 用 CIL 区域表和实际跳转验证边界，保留已降级的异步状态机 |
+| 异常与异步 | [异常区域](../src/SharpJs.Compiler/Emit/JsEmitter.Exceptions.cs) 恢复原生 try 语句。[异常搜索](../src/SharpJs.Runtime/RuntimeModule.ExceptionSearch.cs) 在清理前筛选。[两遍分派](../src/SharpJs.Compiler/Emit/JsEmitter.Dispatcher.cs) 处理 fault 和复杂 CFG。[Async](../src/SharpJs.Runtime/RuntimeModule.Async.cs) 承接状态机与 Promise | `SemanticWalker.cs.TryCatch.cs`、`Ordinary.cs` 的 VisitAwait、`Using.cs` 可以直接使用 try、await 和异步释放结构 | 借鉴把多个捕获子句合并进单个 catch 的方式。SharpJs 用 CIL 区域表和实际跳转验证边界，保留已降级的异步状态机 |
 | BCL 与宿主 | [BindingScanner](../src/SharpJs.Compiler/Bindings/BindingScanner.cs) 读取元数据，精确签名优先，开放泛型再做结构匹配。核心绑定和运行时用 C# 自举 | `WhiteListLookup.cs` 查符号和泛型等价映射，`Jazor.CLR.Generator/Program.cs` 与 `Jazor.CLR/module/` 组织 Alias、Inline、Import、Discard | 借鉴映射生成与边界分层。不能按模块文件数判断 API 等价，新增行必须经过逐 API 差分 |
 | 内联与导入 | [InlineTemplate](../src/SharpJs.Compiler/Bindings/InlineTemplate.cs) 用 AST 验证和替换，闭包捕获保留参数。模块导入基名是 `_<16位十六进制>`，冲突才加后缀 | `SemanticWalker.cs.InlineTemplate.cs` 缓存并重写模板，`ImportDeclarationFactory.cs` 规范化、去重并排序不同种类的导入 | 采用模块级缓存。保留对实参数量、别名模式和捕获时机的独立检查 |
 | 命名 | [JsIdentifier](../src/SharpJs.Compiler/Emit/JsIdentifier.cs) 在编译器和分析器间共享，参数、内部栈槽和模块导入有不同作用域 | `UniqueNameSession.cs` 用版本、所有者、操作身份和作用域产生稳定名字，`LoweringNameOwner.cs` 保存身份 | SharpJs 可用方法身份、IL 偏移和用途标识合成位置。没有必要给每个栈槽都加长哈希 |
@@ -102,7 +110,7 @@ flowchart TD
 
 两种模式各 2,267 个场景均通过。59 个 JS 模块剔除映射注释后内容一致，57 份映射均可解析。两个无映射文件分别是 extensions 的异步入口包装和 two-modules 的合成委托缓存。异步业务代码的映射位于状态机所在的 `__types.js.map`。
 
-**浏览器断点。** 可选脚本使用 Microsoft.Playwright 1.65.1，通过本地拦截加载语料，不需要启动网站。在无头 Chrome 158.0.8127.88 中，脚本从浏览器报告的映射 URL 读取文件，解码 Greetings.cs(7,49) 对应的 greetings.js(6,3)，通过 CDP 在该位置设断点。实际暂停在 `Create`，形参 `name` 为 `SharpJs`，恢复后返回 `Hello, SharpJs`。此检查没有操作 DevTools 图形界面。
+**浏览器断点。** 可选脚本使用 Microsoft.Playwright 1.65.1，通过本地拦截加载语料，不需要启动网站。在无头 Chrome 158.0.8127.88 中，脚本从浏览器报告的映射 URL 读取文件，解码 Greetings.cs(7,49) 对应的 greetings.js(4,3)，通过 CDP 在该位置设断点。实际暂停在 `Create`，形参 `name` 为 `SharpJs`，恢复后返回 `Hello, SharpJs`。此检查没有操作 DevTools 图形界面。
 
 先按[差分运行器](../tests/differential/README.md)运行默认和映射模式，再从仓库根目录复验。第二条命令需要提供本机 Chrome 或 Chromium 可执行文件路径。
 
@@ -117,7 +125,7 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -- /path/to/chrome
 
 **跨方法筛选。** Jazor 的 `SemanticWalker.cs.TryCatch.cs` 能从源码直接取得捕获条件。SharpJs 也将同一保护区的子句合入单个 catch，但如果等到 JS 进入调用方的 catch 才计算条件，被调用方的 finally 已经执行。`CrossFrame(0)` 原来记录 `TFW:innerMW:firstC`，CoreCLR 记录 `TW:innerW:firstFMC`。其中 T 为抛出前的记录，W 为谓词，F 和 M 为两层清理，C 为外层捕获。两端现在都先执行两个谓词。
 
-[处理器发射](../src/SharpJs.Compiler/Emit/JsEmitter.ExceptionSearch.cs)用 Acornima 构造选择函数，独立分配计算栈槽，保留对方法参数和局部变量的访问。仅当存在可达过滤器时，[自举运行时](../src/SharpJs.Runtime.Core/RuntimeModule.ExceptionSearch.cs)才维护模块私有的同步处理器栈。第一次展开前完成搜索，谓词抛错按拒绝处理。清理正常结束才传递结果，清理改抛或再次抛出原对象时重新搜索。异常对象可以被冻结。跨模块用例由 B 抛出并清理，A 接受和拒绝时两端分别得到 123 和 124。
+[处理器发射](../src/SharpJs.Compiler/Emit/JsEmitter.ExceptionSearch.cs)用 Acornima 构造选择函数，独立分配计算栈槽，保留对方法参数和局部变量的访问。仅当存在可达过滤器时，[自举运行时](../src/SharpJs.Runtime/RuntimeModule.ExceptionSearch.cs)才维护模块私有的同步处理器栈。第一次展开前完成搜索，谓词抛错按拒绝处理。清理正常结束才传递结果，清理改抛或再次抛出原对象时重新搜索。异常对象可以被冻结。跨模块用例由 B 抛出并清理，A 接受和拒绝时两端分别得到 123 和 124。
 
 **分派边界。** 原有四个过滤器方法均通过原生结构验证。新增 `TwoLoopsAndCatch` 在同一保护区内含两个循环，仍走两遍分派。首次混合测试中，本地已捕获的异常错误触发调用方的过滤器，轨迹多出一个 W。现在分派器在本地检查完毕前阻止搜索越过当前方法，退出时恢复调用方状态，轨迹与 CoreCLR 同为 `AABBTFITWFC`。穿过回退方法、未插桩的宿主或独立运行时实例时，尚不能保证外层筛选先于所有内层清理。`fault`、复杂过滤器和超过 128 块的异常方法也保留回退。
 
@@ -208,7 +216,11 @@ dotnet run -c Release --file scripts/csharp/measure-exceptions.cs -- \
 
 普通返回路径下降约 68%。清理路径中位数增加 0.078 ms，两组范围分别为 1.451–1.590 ms 和 1.534–1.649 ms。样本重叠，仍需在更长的应用负载中观察。
 
-最终 18 个项目、2,267 个场景生成 59 个模块，共 705,221 B。AST 检查发现 1 个异常分派器、0 个其他分派器、2,405 个栈槽声明。31 轮全量编译中位数 253.473 ms（234.918–290.998 ms），线程分配 250,868,432 B，摘要为 `C3404C25BB564BE38FED90CFFBD4486C79B4C48DE0A4306E2EC9B361A078AE29`。语料和输出均已变化，不据此推断全量编译速度变化。
+调整运行时命名前，18 个项目、2,267 个场景生成 59 个模块，共 705,221 B。AST 检查发现 1 个异常分派器、0 个其他分派器、2,405 个栈槽声明。31 轮全量编译中位数 253.473 ms（234.918–290.998 ms），线程分配 250,868,432 B，摘要为 `C3404C25BB564BE38FED90CFFBD4486C79B4C48DE0A4306E2EC9B361A078AE29`。语料和输出均已变化，不据此推断全量编译速度变化。
+
+### 运行时和契约调整后复测
+
+相同 18 个项目和 2,267 个差分场景共生成 59 个模块、702,459 B，栈槽声明由 2,405 减少至 2,306。31 轮编译中位数为 226.862 ms（216.157–244.487 ms），线程分配 252,073,480 B，摘要为 `CA41104991006C7A59495B4C3097272ADAC7B07EA4672EA81374663094E21352`。本轮同时调整了绑定、命名与表达式发射。耗时中位数下降，线程分配略有增加，无法将差异单独归因于某一项优化。
 
 ### 静态扫描和处理
 
@@ -234,10 +246,10 @@ dotnet run -c Release --file scripts/csharp/measure-exceptions.cs -- \
 | 验证 | 结果 |
 | --- | --- |
 | Release 构建 | 33 个项目，0 警告、0 错误 |
-| 原生 MTP 全套 | 2,540 项通过，编译器 2,529 项、分析器 11 项，0 失败、0 跳过 |
+| 原生 MTP 全套 | 2,582 项通过，编译器 2,569 项、分析器 13 项，0 失败、0 跳过 |
 | CoreCLR 与嵌入式 Node 26.15.0 | 18 个项目、2,267 个唯一场景，0 差异。比 M7 新增 66 个场景，已包含在测试总数中。模块图、声明、确定性检查通过 |
-| SharpJs.Compiler Cobertura | 行 6,461/6,574，98.28%。分支 7,324/7,583，96.58%。原有 95% 双门槛通过 |
-| IL 读取 | SyntaxCases 自检通过。Microsoft ildasm 11.0.1 与 ILSpy 11.3.0.10298 核对 24 个 DLL、23,951 个方法、269,876 条指令和 203 个异常区域，0 差异、0 未核对 |
+| SharpJs.Compiler Cobertura | 行 6,508/6,619，98.32%。分支 7,428/7,679，96.73%。原有 95% 双门槛通过 |
+| IL 读取 | SyntaxCases 自检通过。Microsoft ildasm 11.0.1 与 ILSpy 11.3.0.10298 核对 24 个 DLL、23,948 个方法、269,861 条指令和 203 个异常区域，0 差异、0 未核对 |
 | WebIDL | 使用 pnpm 10.28.0 按锁文件安装采集器依赖并禁用安装脚本。两项采集器自测通过，离线生成 22 个文件与工作区逐字节一致 |
 
 WebIDL 复测时将输出指向临时目录，生成器会重建所选目录下的 generate 子目录。

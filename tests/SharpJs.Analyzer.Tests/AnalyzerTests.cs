@@ -18,11 +18,10 @@ public sealed class AnalyzerTests
             .Select(static path => (MetadataReference)MetadataReference.CreateFromFile(path))
             .ToList();
 
-        // Ensure SharpJs.Compiler (ESModuleAttribute), SharpJs.Web, and JSImportAttribute assemblies are present.
+        // Reference the public SharpJs.Web contract and the BCL's JS interop attributes.
         foreach (var path in new[]
         {
             typeof(ESModuleAttribute).Assembly.Location,
-            typeof(ESImportAttribute).Assembly.Location,
             typeof(JSImportAttribute).Assembly.Location,
         })
         {
@@ -257,23 +256,17 @@ public sealed class AnalyzerTests
 
             public static class Contracts
             {
-                [ESImport("", "fn")]
-                public static extern void BadModule();
+                [ESName("")]
+                public static void BadMethod() { }
 
                 [ESInline("  ")]
                 public static extern void BadInline();
 
-                [ESBinding(BindingOp.Import, "")]
-                public static void BadBinding() { }
-
                 [ESName("")]
                 public static int BadNonEnumName { get; set; }
 
-                [ESImport(module: " ", name: "fn")]
-                public static extern void BadNamedModule();
-
-                [ESImport(name: "", module: "mod.js")]
-                public static extern void BadNamedName();
+                [ESInline(template: " ")]
+                public static extern void BadNamedTemplate();
 
                 [ESName(name: "   ")]
                 public static int BadNamedESName { get; set; }
@@ -281,7 +274,40 @@ public sealed class AnalyzerTests
             """;
 
         var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
-        Assert.Equal(8, diagnostics.Count(static d => d.Id == "SJS0014"));
+        Assert.Equal(6, diagnostics.Count(static d => d.Id == "SJS0014"));
+    }
+
+    [Fact]
+    public async Task ModuleContract_UsesMappedNamesForOverloadsAndCollisions()
+    {
+        const string source = """
+            using SharpJs.Web;
+            [ESModule("api.js")]
+            public static class Api
+            {
+                [ESName("readNumber")] public static int Read(int a) => a;
+                [ESName("readText")] public static string Read(string a) => a;
+                [ESName("readText")] public static int Current;
+                [ESName("not-a-name")] public static void Invalid() { }
+                [ESInline("__arg1")] private static int Shadow(int a) => 0;
+            }
+            """;
+        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
+        Assert.Contains("readText", Assert.Single(diagnostics, d => d.Id == "SJS0008").GetMessage());
+        Assert.Single(diagnostics, d => d.Id == "SJS0014");
+        Assert.Single(diagnostics, d => d.Id == "SJS0015");
+        Assert.Equal(3, diagnostics.Length);
+    }
+
+    [Fact]
+    public void ConsumerContract_OnlyExposesModuleNameAndInline()
+    {
+        var web = typeof(ESModuleAttribute).Assembly;
+        Assert.Equal(["ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute"],
+            web.GetExportedTypes().Where(t => typeof(Attribute).IsAssignableFrom(t))
+                .Select(t => t.Name).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name == "BindingOp");
+        Assert.Null(web.GetType("SharpJs.Web.ESImportAttribute"));
     }
 
     [Fact]

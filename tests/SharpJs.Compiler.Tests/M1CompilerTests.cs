@@ -93,13 +93,13 @@ public sealed class M1CompilerTests
             f.RelativePath == BindingTable.SelfHostedModulePath &&
             f.Content.Contains($"export function {concatExport}(", StringComparison.Ordinal) &&
             f.Content.Contains(" * string System.String::Concat(string, string)\n", StringComparison.Ordinal) &&
-            f.Content.Contains("s0 = (s0 ?? \"\") + (s1 ?? \"\");", StringComparison.Ordinal));
+            f.Content.Contains("return (a ?? \"\") + (b ?? \"\");", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Files, static f => f.RelativePath == BindingTable.RuntimeModulePath);
         var moduleJs = Assert.Single(result.Files, static f => f.RelativePath == "features/greetings.js").Content;
         Assert.Contains("from \"../__bindings.js\"", moduleJs, StringComparison.Ordinal);
         var alias = JsNaming.HashName("../__bindings.js\0" + concatExport);
         Assert.Contains($"{concatExport} as {alias} }}", moduleJs, StringComparison.Ordinal);
-        Assert.Contains($"{alias}(s0, s1)", moduleJs, StringComparison.Ordinal);
+        Assert.Contains($"return {alias}(\"Hello, \", arg0);", moduleJs, StringComparison.Ordinal);
     }
 
     [Fact]

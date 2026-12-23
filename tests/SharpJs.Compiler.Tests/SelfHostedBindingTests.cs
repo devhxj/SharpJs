@@ -183,7 +183,7 @@ public sealed class SelfHostedBindingTests
     }
 
     [Fact]
-    public void Compile_ESImportAttribute_EmitsNamedEsImportWithoutSJS0009()
+    public void Compile_LegacyESImportOnConsumerCannotInjectAnImport()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("EsImportMod", b =>
@@ -212,17 +212,9 @@ public sealed class SelfHostedBindingTests
 
         var result = SharpJsCompiler.Compile(set);
 
-        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Empty(result.Reachability.ExternalReferences);
-        var hostJs = Assert.Single(result.Files, static f => f.RelativePath == "host.js").Content;
-        Assert.Contains("import { triple as _", hostJs, StringComparison.Ordinal);
-        Assert.Contains("from \"./native-math.js\";", hostJs, StringComparison.Ordinal);
-        var importStart = hostJs.IndexOf("triple as _", StringComparison.Ordinal);
-        Assert.True(importStart >= 0);
-        var aliasStart = importStart + "triple as ".Length;
-        var alias = hostJs.Substring(aliasStart, 17);
-        Assert.StartsWith("_", alias, StringComparison.Ordinal);
-        Assert.Contains(alias + "(", hostJs, StringComparison.Ordinal);
+        Assert.False(result.Success);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains("NativeTriple", StringComparison.Ordinal));
+        Assert.Empty(result.Files);
     }
 
     [Fact]
@@ -238,7 +230,7 @@ public sealed class SelfHostedBindingTests
         var run2 = BindingManifestGenerator.Generate(set, ["System.Collections.Generic.List`1", "System.Math"], formatter, bindings, diagnostics);
 
         Assert.Empty(diagnostics);
-        Assert.Equal(4, run1.Length);
+        Assert.Equal(5, run1.Length);
         Assert.Equal(run1, run2);
 
         var mathMd = Assert.Single(run1, static f => f.RelativePath == "doc/MathModule.md").Content;

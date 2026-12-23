@@ -8,7 +8,7 @@ public static partial class JsEmitter
 {
     // A strict push/pop tree preserves CIL evaluation order in JS. Reject aliasing,
     // short-circuit object comparisons and deep expressions before allocating AST nodes.
-    private static bool TryRenderExpressionReturn(StatementBuilder output, IrMethod ir, bool isExport)
+    private static bool TryRenderExpressionReturn(StatementBuilder output, IrMethod ir, ModuleImports imports, bool isExport)
     {
         var block = ir.Blocks[0];
         if (block.Terminator is not IrReturn { ValueSlot: 0 } || block.Ops.Length is 0 or > 64)
@@ -16,14 +16,24 @@ public static partial class JsEmitter
 
         var depth = 0;
         var peak = 0;
+        IrCall? tail = null;
         foreach (var op in block.Ops)
         {
             switch (op)
             {
                 case IrLoadConst c when c.Slot == depth:
+                case IrLoadStaticField { Slot: 0, IsInternalTypeField: false, NeedsClone: false } when block.Ops.Length == 1:
                 case IrLoadArg { NeedsClone: false } a when a.Slot == depth &&
                     a.Type is not (StackType.ManagedRef or StackType.ValueType) && !ir.Parameters[a.Index].IsByRef:
                     peak = Math.Max(peak, ++depth);
+                    break;
+                // Inline templates may repeat, reorder or drop operands. Only substitute
+                // simple loads. Keep all calls, conversions and field reads in CIL order.
+                case IrCall { ResultSlot: 0, CloneReturn: false, Target: IrModuleCallTarget or IrInlineCallTarget or IrBoundCallTarget } call
+                    when ReferenceEquals(op, block.Ops[^1]) && depth == block.Ops.Length - 1 && call.ArgSlots.Length == depth:
+                    for (var i = 0; i < depth; i++)
+                        if (call.ArgSlots[i] != i) return false;
+                    tail = call;
                     break;
                 case IrUnary u when depth >= 1 && u.Slot == depth - 1 && u.SourceSlot == u.Slot:
                 case IrConv cv when depth >= 1 && cv.Slot == depth - 1 && cv.SourceSlot == cv.Slot:
@@ -36,7 +46,7 @@ public static partial class JsEmitter
                     return false;
             }
         }
-        if (depth != 1) return false;
+        if (depth != 1 && tail is null) return false;
 
         var stack = new Expression[peak];
         foreach (var op in block.Ops)
@@ -44,6 +54,7 @@ public static partial class JsEmitter
             switch (op)
             {
                 case IrLoadConst c: stack[c.Slot] = Constant(c.Value); break;
+                case IrLoadStaticField field: stack[0] = new Identifier(imports.ModuleMember(field.FromModulePath, field.JsName)); break;
                 case IrLoadArg a: stack[a.Slot] = a.ArgName == "this" ? new ThisExpression() : new Identifier(a.ArgName); break;
                 case IrUnary u: stack[u.Slot] = RenderUnary(u, stack[u.SourceSlot]); break;
                 case IrConv cv: stack[cv.Slot] = RenderConv(cv, stack[cv.SourceSlot]); break;
@@ -51,7 +62,8 @@ public static partial class JsEmitter
             }
         }
         output.Origin = block.Origins?.LastOrDefault(p => p is not null) ?? block.TerminatorOrigin;
-        output.Add(new ReturnStatement(isExport ? WrapOutbound(stack[0], ir.ReturnMarshal) : stack[0]));
+        var value = tail is null ? stack[0] : RenderCall(tail, imports, stack);
+        output.Add(new ReturnStatement(isExport ? WrapOutbound(value, ir.ReturnMarshal) : value));
         return true;
     }
 
@@ -181,6 +193,19 @@ public static partial class JsEmitter
 
     private static Expression RenderConv(IrConv cv, Expression s)
     {
+        // Roslyn commonly encodes small long constants as ldc.i4 followed by conv.i8.
+        // Preserve the distinction between sign extension and zero extension.
+        if (cv.SourceType == StackType.Int32 && cv.Kind is IrConvKind.I8 or IrConvKind.U8)
+        {
+            int? literal = s switch
+            {
+                NumericLiteral number => (int)number.Value,
+                UnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral number } => (int)-number.Value,
+                _ => null
+            };
+            if (literal is int value)
+                return BigIntegerValue(cv.Kind == IrConvKind.U8 ? (long)unchecked((uint)value) : value);
+        }
         var fromBig = cv.SourceType is StackType.Int64 or StackType.NativeInt;
         var fromFloat = cv.SourceType == StackType.Float64;
         var numExpr = fromBig ? NumberCall(BigIntAsIntN(32, s)) : Int32Value(s);

@@ -9,12 +9,61 @@ using SharpJs.Compiler.Metadata;
 namespace SharpJs.Compiler.Modules;
 
 /// <summary>A class marked <c>[ESModule]</c>: one output module (GOAL D1). <see cref="OutputPath"/> is empty when the attribute gave none or an invalid path.</summary>
-public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle TypeHandle, int TypeToken, string TypeName, string OutputPath);
+public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle TypeHandle, int TypeToken, string TypeName, string OutputPath)
+{
+    // Resolve once per module. All uses, including ldftn, ldsflda and declarations,
+    // must see the same spelling even when the declaring assembly is a reference.
+    internal IReadOnlyDictionary<EntityHandle, string>? Names { get; init; }
+    internal string NameOf(EntityHandle handle, string fallback) =>
+        Names is not null && Names.TryGetValue(handle, out var name) ? name : fallback;
+}
 
 /// <summary>Pipeline stage [2]: finds module classes by attribute full name (GOAL §4.1).</summary>
 public static class ModuleScanner
 {
     public const string AttributeFullName = "SharpJs.Web.ESModuleAttribute";
+
+    internal static ModuleRecord Describe(LoadedAssembly assembly, TypeDefinitionHandle handle, string path,
+        TypeNameFormatter formatter, List<Diagnostic> diagnostics)
+    {
+        var metadata = assembly.Metadata;
+        var definition = metadata.GetTypeDefinition(handle);
+        var runtime = RuntimeModuleCatalog.IsRuntimeAssembly(assembly);
+        Dictionary<EntityHandle, string>? names = null;
+        foreach (var field in definition.GetFields()) ReadName(field);
+        foreach (var method in definition.GetMethods())
+        {
+            ReadName(method);
+            foreach (var parameter in metadata.GetMethodDefinition(method).GetParameters())
+                ReadName(parameter);
+        }
+        foreach (var property in definition.GetProperties())
+        {
+            if (ReadName(property) is not { } name) continue;
+            var accessors = metadata.GetPropertyDefinition(property).GetAccessors();
+            if (!accessors.Getter.IsNil) names!.TryAdd(accessors.Getter, "get_" + name);
+            if (!accessors.Setter.IsNil) names!.TryAdd(accessors.Setter, "set_" + name);
+        }
+        return new ModuleRecord(assembly, handle, MetadataTokens.GetToken(handle), assembly.TypeName(handle), path)
+            { Names = names };
+
+        string? ReadName(EntityHandle member)
+        {
+            foreach (var attribute in AttributeDecoder.Decode(assembly, metadata.GetCustomAttributes(member),
+                         formatter, "SharpJs.Web.ESNameAttribute"))
+            {
+                if (attribute.ArgumentsComplete && attribute.Arguments is [string name] &&
+                    name.Length > 0 && (runtime ? JsNaming.EscapeIdentifier(name) : JsNaming.EscapeModuleMember(name)) == name)
+                {
+                    (names ??= []).Add(member, name);
+                    return name;
+                }
+                diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidContractArgument, DiagnosticSeverity.Error,
+                    $"{assembly.TypeName(handle)} 的成员 0x{MetadataTokens.GetToken(member):X8} 的 [ESName] 需要有效且未保留的 JS 标识符。"));
+            }
+            return null;
+        }
+    }
 
     public static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
     {
@@ -49,7 +98,7 @@ public static class ModuleScanner
                     diagnostics.Add(new Diagnostic(DiagnosticIds.ModuleWithoutPath, DiagnosticSeverity.Error, $"模块类 {assembly.Name}::{typeName} 输出路径无效（{reason}）；GOAL §4.1 要求有效的相对路径。"));
                 }
 
-                modules.Add(new ModuleRecord(assembly, handle, MetadataTokens.GetToken(handle), typeName, normalizedPath));
+                modules.Add(Describe(assembly, handle, normalizedPath, formatter, diagnostics));
             }
         }
 

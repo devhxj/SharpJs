@@ -226,7 +226,7 @@ internal static class Program
               sharpjs emit <dll> --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental] [--source-map]
                   Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, __bindings.js, and runtime.mjs.
               sharpjs manifest <typeName>... --out <dir> [--dll <path>] [--ref <dir>]... [--binding <dll>]... [--framework]
-                  Generate Jazor-style signature manifests (doc/<Module>.md) and BindingOp.Discard scaffolds (module/<Module>.cs) from metadata.
+                  Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal BindingContract.cs for a binding project.
             """);
         return 2;
     }

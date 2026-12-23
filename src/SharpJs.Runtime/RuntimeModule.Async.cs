@@ -1,10 +1,11 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    public static object __sjs_taskNew()
+    [ESName("__sjs_taskNew")]
+    public static object CreateTask()
     {
         // The Promise constructor calls its executor synchronously in ES2022.
         var callbacks = JsRuntime.NewObject();
@@ -27,14 +28,15 @@ public static partial class RuntimeModule
 
     private static void ForwardPromise(object? promise, object? task)
     {
-        var resolve = new Func<object?, object?, object?>(__sjs_taskResolve);
-        var reject = new Func<object?, object?, object?>(__sjs_taskReject);
+        var resolve = new Func<object?, object?, object?>(ResolveTask);
+        var reject = new Func<object?, object?, object?>(RejectTask);
         JsRuntime.PromiseThen(promise, JsRuntime.BindReceiver(resolve, task), JsRuntime.BindReceiver(reject, task));
     }
 
-    public static object? __sjs_taskResolve(object? task, object? value)
+    [ESName("__sjs_taskResolve")]
+    public static object? ResolveTask(object? task, object? value)
     {
-        var t = __sjs_nullCheck(task);
+        var t = EnsureNotNull(task);
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$settled"))) return JsRuntime.Undefined();
         JsRuntime.SetBoolean(t, "$settled", true);
         JsRuntime.Set(t, "$status", "fulfilled");
@@ -43,9 +45,10 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_taskReject(object? task, object? error)
+    [ESName("__sjs_taskReject")]
+    public static object? RejectTask(object? task, object? error)
     {
-        var t = __sjs_nullCheck(task);
+        var t = EnsureNotNull(task);
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$settled"))) return JsRuntime.Undefined();
         JsRuntime.SetBoolean(t, "$settled", true);
         JsRuntime.Set(t, "$status", "rejected");
@@ -54,73 +57,83 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_taskCompleted()
+    [ESName("__sjs_taskCompleted")]
+    public static object? CreateCompletedTask()
     {
-        var task = __sjs_taskNew();
-        __sjs_taskResolve(task, JsRuntime.Undefined());
+        var task = CreateTask();
+        ResolveTask(task, JsRuntime.Undefined());
         return task;
     }
 
-    public static object? __sjs_taskFromResult(object? value)
+    [ESName("__sjs_taskFromResult")]
+    public static object? TaskFromResult(object? value)
     {
-        var task = __sjs_taskNew();
-        __sjs_taskResolve(task, value);
+        var task = CreateTask();
+        ResolveTask(task, value);
         return task;
     }
 
-    public static object? __sjs_taskDelay(int milliseconds)
+    [ESName("__sjs_taskDelay")]
+    public static object? DelayTask(int milliseconds)
     {
-        var task = __sjs_taskNew();
-        var resolve = new Func<object?, object?, object?>(__sjs_taskResolve);
+        var task = CreateTask();
+        var resolve = new Func<object?, object?, object?>(ResolveTask);
         JsRuntime.SetTimeout(JsRuntime.BindReceiver(resolve, task), milliseconds < 0 ? 0 : milliseconds);
         return task;
     }
 
-    public static object? __sjs_yield()
+    [ESName("__sjs_yield")]
+    public static object? Yield()
     {
         var value = JsRuntime.NewObject();
         JsRuntime.SetBoolean(value, "$isYield", true);
         return value;
     }
 
-    public static object? __sjs_asyncCreate()
+    [ESName("__sjs_asyncCreate")]
+    public static object? CreateAsyncBuilder()
     {
         var builder = JsRuntime.NewObject();
-        JsRuntime.Set(builder, "$task", __sjs_taskNew());
+        JsRuntime.Set(builder, "$task", CreateTask());
         return builder;
     }
 
-    public static object? __sjs_asyncStart(object? builder, object? stateMachine)
+    [ESName("__sjs_asyncStart")]
+    public static object? StartAsyncBuilder(object? builder, object? stateMachine)
     {
-        var sm = __sjs_nullCheck(Deref(stateMachine));
+        var sm = EnsureNotNull(Deref(stateMachine));
         JsRuntime.InvokeMethod0(sm, "MoveNext__");
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_asyncGetTask(object? builder)
+    [ESName("__sjs_asyncGetTask")]
+    public static object? GetAsyncTask(object? builder)
     {
-        var b = __sjs_nullCheck(Deref(builder));
+        var b = EnsureNotNull(Deref(builder));
         return JsRuntime.Get(b, "$task");
     }
 
-    public static object? __sjs_asyncSetResult(object? builder, object? value)
+    [ESName("__sjs_asyncSetResult")]
+    public static object? SetAsyncResult(object? builder, object? value)
     {
-        var b = __sjs_nullCheck(Deref(builder));
-        __sjs_taskResolve(JsRuntime.Get(b, "$task"), value);
+        var b = EnsureNotNull(Deref(builder));
+        ResolveTask(JsRuntime.Get(b, "$task"), value);
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_asyncSetException(object? builder, object? error)
+    [ESName("__sjs_asyncSetException")]
+    public static object? SetAsyncException(object? builder, object? error)
     {
-        var b = __sjs_nullCheck(Deref(builder));
-        __sjs_taskReject(JsRuntime.Get(b, "$task"), error);
+        var b = EnsureNotNull(Deref(builder));
+        RejectTask(JsRuntime.Get(b, "$task"), error);
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_asyncAwait(object? builder, object? awaiter, object? stateMachine)
+    [ESName("__sjs_asyncAwait")]
+    public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine)
     {
-        var aw = __sjs_nullCheck(Deref(awaiter));
-        var sm = __sjs_nullCheck(Deref(stateMachine));
+        var aw = EnsureNotNull(Deref(awaiter));
+        var sm = EnsureNotNull(Deref(stateMachine));
         var resume = JsRuntime.BindReceiver(new Action<object?>(ResumeStateMachine), sm);
         if (JsRuntime.Truthy(JsRuntime.Get(aw, "$isYield")))
         {
@@ -134,57 +147,63 @@ public static partial class RuntimeModule
 
     private static void ResumeStateMachine(object? sm) => JsRuntime.InvokeMethod0(sm, "MoveNext__");
 
-    public static object? __sjs_getAwaiter(object? task)
+    [ESName("__sjs_getAwaiter")]
+    public static object? GetAwaiter(object? task)
     {
-        var t = __sjs_nullCheck(Deref(task));
+        var t = EnsureNotNull(Deref(task));
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$isYield"))) return t;
         var status = JsRuntime.Get(t, "$status");
         if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(status), "string"))
             return Awaiter(t);
 
-        var wrapper = __sjs_taskNew();
+        var wrapper = CreateTask();
         ForwardPromise(JsRuntime.PromiseResolve(t), wrapper);
         return Awaiter(wrapper);
     }
 
-    public static bool __sjs_awaiterIsCompleted(object? awaiter)
+    [ESName("__sjs_awaiterIsCompleted")]
+    public static bool IsAwaiterCompleted(object? awaiter)
     {
-        var a = __sjs_nullCheck(Deref(awaiter));
+        var a = EnsureNotNull(Deref(awaiter));
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return false;
-        var task = __sjs_nullCheck(JsRuntime.Get(a, "$task"));
+        var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
         return !SharpJs.Web.String.Equal(JsRuntime.GetText(task, "$status"), "pending");
     }
 
-    public static object? __sjs_awaiterGetResult(object? awaiter)
+    [ESName("__sjs_awaiterGetResult")]
+    public static object? GetAwaiterResult(object? awaiter)
     {
-        var a = __sjs_nullCheck(Deref(awaiter));
+        var a = EnsureNotNull(Deref(awaiter));
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return JsRuntime.Undefined();
-        var task = __sjs_nullCheck(JsRuntime.Get(a, "$task"));
+        var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
         var status = JsRuntime.GetText(task, "$status");
         if (SharpJs.Web.String.Equal(status, "rejected"))
             throw JsRuntime.AsException(JsRuntime.Get(task, "$error"));
         if (SharpJs.Web.String.Equal(status, "fulfilled"))
             return JsRuntime.Get(task, "$result");
-        __sjs_throw("System.InvalidOperationException", "Task is not yet completed (blocking-over-async is not supported).", null);
+        ThrowException("System.InvalidOperationException", "Task is not yet completed (blocking-over-async is not supported).", null);
         return JsRuntime.Undefined();
     }
 
-    public static object? __sjs_taskWhenAll(object? tasks)
+    [ESName("__sjs_taskWhenAll")]
+    public static object? WhenAll(object? tasks)
     {
-        var list = __sjs_nullCheck(tasks);
-        var task = __sjs_taskNew();
+        var list = EnsureNotNull(tasks);
+        var task = CreateTask();
         ForwardPromise(JsRuntime.PromiseAll(list), task);
         return task;
     }
 
-    public static object? __sjs_configureAwait(object? task, bool continueOnCapturedContext) => task;
+    [ESName("__sjs_configureAwait")]
+    public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => task;
 
-    public static object? __sjs_valueTaskWrap(object? value)
+    [ESName("__sjs_valueTaskWrap")]
+    public static object? WrapValueTask(object? value)
     {
-        if (JsRuntime.IsNullish(value)) return __sjs_taskFromResult(value);
+        if (JsRuntime.IsNullish(value)) return TaskFromResult(value);
         var status = JsRuntime.Get(value, "$status");
         return SharpJs.Web.String.Equal(JsRuntime.TypeOf(status), "string")
-            ? value : __sjs_taskFromResult(value);
+            ? value : TaskFromResult(value);
     }
 
     private static object? Awaiter(object? task)

@@ -78,8 +78,6 @@ public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitio
 
 public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeJsName, string MethodJsName, bool NeedsTypesImport) : IrCallTarget;
 
-public sealed record IrImportCallTarget(string ModuleSpecifier, string ExportName) : IrCallTarget;
-
 internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
 public sealed record IrInstanceCallTarget(

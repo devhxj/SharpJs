@@ -6,6 +6,10 @@
 
 ## 1. 当前状态
 
+运行时项目、程序集和命名空间改为 `SharpJs.Runtime`。C# 方法使用 PascalCase，`ESName` 保留既有 JS 导出名。业务代码公开特性仅有 `ESModule`、`ESName`、`ESInline`。原有三个 `ESImport` 桥接改为直接调用。外部绑定通过 `manifest` 生成内部声明与脚手架，显式指定 `--binding`。旧版特性清单仅作历史记录。
+
+新增 [40 项源码参照与契约测试](tests/SharpJs.Compiler.Tests/Translation)和 2 项分析器测试。可先看 [ModuleTests](tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 中跨模块调用、重载和字段读写的 C# 与 JS 对照。验证结果见 [ROADMAP](ROADMAP.md#复现与验证命令)。
+
 本轮新增 15 个差分场景和 6 项定向测试。修复同步跨方法、跨模块过滤器晚于清理执行的问题，并恢复 `LoopAwaitSum` 的原生循环。原有 5 处分派器已消除，新增的双循环用例 `TwoLoopsAndCatch` 仍走两遍分派。分派器先完成本地捕获，避免误触发外层过滤器。若异常跨越分派器、宿主 JS 或独立运行时，外层过滤器与内层清理的全局顺序仍有限制。详见[异常处理和迭代器清理](docs/ARCHITECTURE-REVIEW.md#异常处理和迭代器清理)。
 
 上一轮恢复原生 `try/catch/finally`，修复 `throw null` 的捕获类型及 LINQ 迭代器清理，增加 3 个差分场景和 11 项定向测试。
@@ -31,8 +35,8 @@
 |---|---|
 | 设计 | [GOAL.md](GOAL.md) v0.5（SharpJs 第一人称；**O1–O8 全部关闭**；已补齐 CoreLib 截断、`BigInt` 64 位截断/`nint`/`byref`/最小 RTA/CFG 兜底/重载 `SJS0008`/装箱/`null`/TDZ 七项契约） |
 | 路线图 | [ROADMAP.md](ROADMAP.md)（M0–M7 已完成） |
-| 编译器源码 | `SharpJs.Compiler` 从 CIL 构建类型化 IR、CFG 和 Acornima AST。`SharpJs.Web` 提供契约及宿主投影，`SharpJs.Runtime.Core` 和 `SharpJs.Bindings.Core` 分别提供运行时模块与 88 项核心 BCL 绑定。分析器和编译器共享内联模板校验 |
-| 验证代码 | 33 个项目，2540 项测试通过，含 18 组共 2267 个差分场景。24 个 DLL 通过 IL 对照，行覆盖率 98.28%，分支覆盖率 96.58%。复现命令见 [ROADMAP.md](ROADMAP.md) |
+| 编译器源码 | `SharpJs.Compiler` 从 CIL 构建类型化 IR、CFG 和 Acornima AST。`SharpJs.Web` 提供契约及宿主投影，`SharpJs.Runtime` 和 `SharpJs.Bindings.Core` 分别提供运行时模块与 88 项核心 BCL 绑定。分析器和编译器共享内联模板校验 |
+| 验证代码 | 33 个项目，2582 项测试通过，含 18 组共 2267 个差分场景。24 个 DLL 通过 IL 对照，行覆盖率 98.32%，分支覆盖率 96.73%。复现命令见 [ROADMAP.md](ROADMAP.md) |
 | 工具链 | `global.json` 钉定 .NET SDK `11.0.100` 并启用原生 `Microsoft.Testing.Platform`（`xunit.v3 4.0.4` / `xunit.runner.visualstudio 4.0.2`），目标 TFM `net11.0`（C# 15 / `TreatWarningsAsErrors`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0），无本机 `node` 依赖 |
 
 ## 2. 最近完成项
@@ -69,7 +73,7 @@
 13. **自举绑定扩容 + `HashSet<T>` / `StringBuilder` + `brtrue`/`Object::ToString` 修复（已完成，2026-12-22）**：修复 `IrBranchIf`（`""` 非 `null`）与 `Object::ToString()` 精确类型分发。
 14. **声明式自举绑定架构（已完成，2026-12-22）**：`AttributeDecoder` 命名参数、`BindingScanner`、`[ESBinding]`/`[ESBindingType]`/`[ESImport]`、`__bindings.js`、CLI `--binding <dll>` 与 `IncrementalCache` 绑定哈希。
 15. **`ReadOnlySpan<char>`/`Index`/`Range`（commit `e236450`）**、**`decimal`/异步扩展（commit `368d84f`）**、**数组与 CI（commit `b7433c2`）**、**M5（commit `11184cb`）**、**M4–M1（commit `3f2f720`）**、**M0 基线（commit `f3bdf47`）**。
-16. **M6 自举 ES 模块与 AST（2026-12-22）**。已移除 `RuntimeHelpers.cs`。116 个公开入口及私有依赖位于 `SharpJs.Runtime.Core/RuntimeModule*.cs`。模块只引用 Web，从调用和函数指针递归发现依赖，仅导出使用方需要的入口。LINQ 惰性迭代、委托与 Promise 回调也由 C# 实现。增量输入包含运行时程序集。外部 JS 绑定与宿主表达式在边界解析，常规发射直接构造 AST。
+16. **M6 自举 ES 模块与 AST（2026-12-22）**。已移除 `RuntimeHelpers.cs`。116 个公开入口及私有依赖位于 `SharpJs.Runtime/RuntimeModule*.cs`。模块只引用 Web，从调用和函数指针递归发现依赖，仅导出使用方需要的入口。LINQ 惰性迭代、委托与 Promise 回调也由 C# 实现。增量输入包含运行时程序集。外部 JS 绑定与宿主表达式在边界解析，常规发射直接构造 AST。
     - M6 版本执行了 Release 构建、123 项测试、821 个带 ID 的差分场景、IL 自检和双 oracle，全部通过。MTP Cobertura 行覆盖率 92.37%，分支覆盖率 83.53%。此前包装 JS 的版本不计入验收。
     - 编译器不要求每个入口都出现在同一份产物。检查 `RuntimeModuleTests` 中的导出面与私有函数断言。检查差分时，`__runner.mjs` 是固定测试脚本，输入在 `__steps.json`。
 

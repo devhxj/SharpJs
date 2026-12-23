@@ -4,6 +4,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
 using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
 
 namespace SharpJs.Compiler.Emit;
@@ -141,10 +142,12 @@ public static class TypePlan
         return name;
     }
 
-    internal static string ModuleMethodName(LoadedAssembly assembly, MethodDefinitionHandle handle,
+    internal static string ModuleMethodName(ModuleRecord module, MethodDefinitionHandle handle,
         string rawName, ImmutableArray<TypeInfo> methodArgs, TypeNameFormatter formatter)
     {
-        if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly)) return JsNaming.EscapeIdentifier(rawName);
+        var assembly = module.Assembly;
+        if (module.Names?.TryGetValue(handle, out var alias) == true)
+            return methodArgs.IsDefaultOrEmpty ? alias : MangledModuleGenericMethodName(alias, methodArgs);
         var metadata = assembly.Metadata;
         var method = metadata.GetMethodDefinition(handle);
         if (!method.Attributes.HasFlag(MethodAttributes.Public))

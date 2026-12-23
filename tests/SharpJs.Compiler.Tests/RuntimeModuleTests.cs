@@ -8,7 +8,7 @@ using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using SharpJs.NodeHost;
-using SharpJs.Runtime.Core;
+using SharpJs.Runtime;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
@@ -27,7 +27,7 @@ public sealed class RuntimeModuleTests
         const string signature = "void External::Count()";
         var bindings = new BindingTable([new BindingEntry(signature, "count", prefix + "\nexport function count() {}", "test asset")]);
         using var fixture = new MetadataFixture();
-        using var set = OpenConsumer(fixture, JsNaming.HashName(signature));
+        using var set = OpenConsumer(fixture);
         var result = SharpJsCompiler.Compile(set, bindings);
         Assert.Equal(!blocked, result.Success);
         Assert.Equal(blocked, result.Files.IsEmpty);
@@ -69,7 +69,7 @@ public sealed class RuntimeModuleTests
         var hash = JsNaming.HashName(signature);
         var bindings = new BindingTable([new BindingEntry(signature, "count", source, "test asset")]);
         using var fixture = new MetadataFixture();
-        using var set = OpenConsumer(fixture, hash);
+        using var set = OpenConsumer(fixture, withArgument: true);
         var result = SharpJsCompiler.Compile(set, bindings);
         if (!valid)
         {
@@ -98,7 +98,7 @@ public sealed class RuntimeModuleTests
         Assert.NotEmpty(methods);
         Assert.All(methods, static method =>
         {
-            Assert.StartsWith("__sjs_", method.Name, StringComparison.Ordinal);
+            Assert.True(char.IsUpper(method.Name[0]), method.Name);
             Assert.NotNull(method.GetMethodBody());
         });
         Assert.All(typeof(RuntimeModule).GetMethods(BindingFlags.Static | BindingFlags.NonPublic |
@@ -106,12 +106,13 @@ public sealed class RuntimeModuleTests
         {
             Assert.NotNull(method.GetMethodBody());
             Assert.Null(method.GetCustomAttribute<SharpJs.Web.ESInlineAttribute>());
-            Assert.Null(method.GetCustomAttribute<SharpJs.Web.ESImportAttribute>());
+            Assert.DoesNotContain("__sjs_", method.Name, StringComparison.Ordinal);
         });
-        var names = methods.Select(static m => m.Name).Order(StringComparer.Ordinal).ToArray();
+        var names = methods.Select(static m => m.GetCustomAttribute<SharpJs.Web.ESNameAttribute>()?.Name ?? m.Name)
+            .Order(StringComparer.Ordinal).ToArray();
         using var fixture = new MetadataFixture();
-        using var set = OpenConsumer(fixture, names);
-        var module = CompileRuntime(set);
+        using var set = OpenConsumer(fixture);
+        var module = CompileRuntime(set, names);
         Assert.Equal(names, ExportedFunctions(module));
         Assert.DoesNotContain(module.Body, static node => node is ImportDeclaration);
     }
@@ -123,8 +124,8 @@ public sealed class RuntimeModuleTests
     public void MissingOrPrivateHelper_ProducesDiagnosticAndNoOutput(string name)
     {
         using var fixture = new MetadataFixture();
-        using var set = OpenConsumer(fixture, name);
-        var result = SharpJsCompiler.Compile(set);
+        using var set = OpenConsumer(fixture);
+        var result = SharpJsCompiler.Compile(set, WithDependencies([name]));
         Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains(name, StringComparison.Ordinal));
         Assert.Empty(result.Files);
     }
@@ -133,9 +134,9 @@ public sealed class RuntimeModuleTests
     public async Task ReferenceHelpers_KeepDependenciesPrivateAndDistinguishRegularObjects()
     {
         using var fixture = new MetadataFixture();
-        using var set = OpenConsumer(fixture, "__sjs_arrElemRef", "__sjs_decStr");
+        using var set = OpenConsumer(fixture);
         var directory = Path.GetDirectoryName(set.Main.Path)!;
-        var module = CompileRuntime(set, directory);
+        var module = CompileRuntime(set, ["__sjs_arrElemRef", "__sjs_decStr"], directory);
         Assert.Equal(["__sjs_arrElemRef", "__sjs_decStr"], ExportedFunctions(module));
         var internals = module.Body.OfType<FunctionDeclaration>().Select(static f => f.Id!.Name).ToArray();
         Assert.Contains("__sjs_ref", internals);
@@ -157,9 +158,14 @@ public sealed class RuntimeModuleTests
         Assert.Equal("ok", result.Stdout.Trim());
     }
 
-    private static Acornima.Ast.Module CompileRuntime(AssemblySet set, string? output = null)
+    private static BindingTable WithDependencies(string[] names) => new([
+        new BindingEntry("void External::Count()", "count", "export function count() {}", "test root",
+            HelperDependencies: names)
+    ]);
+
+    private static Acornima.Ast.Module CompileRuntime(AssemblySet set, string[] names, string? output = null)
     {
-        var result = SharpJsCompiler.Compile(set);
+        var result = SharpJsCompiler.Compile(set, WithDependencies(names));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var runtime = Assert.Single(result.Files, static file => file.RelativePath == "runtime.mjs");
         if (output is not null) result.WriteTo(output);
@@ -168,36 +174,26 @@ public sealed class RuntimeModuleTests
 
     private static string[] ExportedFunctions(Acornima.Ast.Module module) =>
         module.Body.OfType<ExportNamedDeclaration>()
+            .Where(static e => e.Declaration is not null)
             .Select(static e => Assert.IsType<FunctionDeclaration>(e.Declaration).Id!.Name)
             .Order(StringComparer.Ordinal).ToArray();
 
-    // Each import is reachable through a synthetic consumer. Only linkage is tested here.
-    private static AssemblySet OpenConsumer(MetadataFixture fixture, params string[] exports) =>
+    // A real call to the external API activates its binding and declared runtime dependencies.
+    private static AssemblySet OpenConsumer(MetadataFixture fixture, bool withArgument = false) =>
         fixture.OpenSingle("RuntimeConsumer", b =>
         {
-            var attribute = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESImportAttribute");
-            var ctor = b.AddMemberRef(attribute, ".ctor", b.VoidMethodSig(true, 0, p => p.String(), p => p.String()));
-            var signature = b.VoidMethodSig(false, 0);
-            var methods = exports.Select((_, i) => new AssemblyBuilder.MethodSpec("Import" + i, signature,
-                MethodAttributes.Private | MethodAttributes.Static)).ToList();
-            methods.Add(new("Run", signature, Body: enc =>
-            {
-                for (var row = 1; row <= exports.Length; row++)
+            var signature = withArgument ? b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32())
+                : b.VoidMethodSig(false, 0);
+            b.AddStaticClass("", "External", [new("Count", signature)], addModuleAttr: false);
+            b.AddStaticClass("", "Consumer",
+            [
+                new("Run", signature, Body: enc =>
                 {
+                    if (withArgument) enc.LoadArgument(0);
                     enc.OpCode(ILOpCode.Call);
-                    enc.Token(MetadataTokens.MethodDefinitionHandle(row));
-                }
-                enc.OpCode(ILOpCode.Ret);
-            }));
-            b.AddStaticClass("", "Consumer", methods, modulePath: "consumer.js");
-            for (var i = 0; i < exports.Length; i++)
-            {
-                var blob = new BlobBuilder();
-                blob.WriteUInt16(1);
-                blob.WriteSerializedString("runtime.mjs");
-                blob.WriteSerializedString(exports[i]);
-                blob.WriteUInt16(0);
-                b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(i + 1), ctor, b.Metadata.GetOrAddBlob(blob));
-            }
+                    enc.Token(MetadataTokens.MethodDefinitionHandle(1));
+                    enc.OpCode(ILOpCode.Ret);
+                })
+            ], modulePath: "consumer.js");
         });
 }

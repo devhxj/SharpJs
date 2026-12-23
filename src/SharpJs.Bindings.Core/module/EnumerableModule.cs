@@ -1,3 +1,4 @@
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
@@ -5,9 +6,6 @@ namespace SharpJs.Bindings.Core;
 /// <summary>System.Linq.Enumerable bindings composed over the ES2022 iterator protocol.</summary>
 internal static class EnumerableModule
 {
-    [ESImport("runtime.mjs", "__sjs_query")]
-    private static extern object Query(object source, object callback, bool filter);
-
     /// <summary>generic&lt;1&gt; System.Collections.Generic.IEnumerable&lt;T&gt; System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, bool&gt;)</summary>
     [ESBinding(
         "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
@@ -17,7 +15,7 @@ internal static class EnumerableModule
     {
         if (source is null) throw new ArgumentNullException("source");
         if (predicate is null) throw new ArgumentNullException("predicate");
-        return Query(source, predicate, true);
+        return RuntimeModule.CreateQuery(source, predicate, true);
     }
 
     /// <summary>generic&lt;2&gt; System.Collections.Generic.IEnumerable&lt;R&gt; System.Linq.Enumerable::Select(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, R&gt;)</summary>
@@ -29,7 +27,7 @@ internal static class EnumerableModule
     {
         if (source is null) throw new ArgumentNullException("source");
         if (selector is null) throw new ArgumentNullException("selector");
-        return Query(source, selector, false);
+        return RuntimeModule.CreateQuery(source, selector, false);
     }
 
     /// <summary>generic&lt;1&gt; int32 System.Linq.Enumerable::Count(System.Collections.Generic.IEnumerable&lt;T&gt;)</summary>

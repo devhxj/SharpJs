@@ -71,12 +71,7 @@ public static class Greetings
 import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
 
 export function Create(name) {
-  let s0;
-  let s1;
-  s0 = "Hello, ";
-  s1 = name;
-  s0 = _ab191f65561df436(s0, s1);
-  return s0;
+  return _ab191f65561df436("Hello, ", name);
 }
 ```
 
@@ -85,6 +80,18 @@ export function Create(name: string): string;
 ```
 
 更多见 [GOAL.md](GOAL.md) 附录 A、B。
+
+## 公开特性与源码参照测试
+
+业务代码通过 `[ESModule]` 声明输出模块，通过 `[ESName]` 指定成员名称，通过 `[ESInline]` 给 `extern` 成员指定单个 JS 表达式。引用另一个托管模块时直接调用其 C# 方法，编译器负责导入、别名和依赖裁剪。
+
+原运行时项目及命名空间已改为 `SharpJs.Runtime`。旧的 `ESImport` 声明需要移除，例如绑定项目直接调用 `RuntimeModule.CreateQuery`。当前没有公开的任意第三方 ESM 包导入特性。开发独立绑定项目时，将 `manifest` 输出的 `BindingContract.cs` 与所选脚手架一起编译，通过 `--binding` 注册 DLL。
+
+[源码参照测试](tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs)在同一个用例中并排展示 C# 输入和预期 JS。可单独运行整个参照测试目录。
+
+```sh
+dotnet test --project tests/SharpJs.Compiler.Tests -c Release --filter-namespace SharpJs.Compiler.Tests.Translation
+```
 
 ## 源码调试
 
@@ -114,15 +121,15 @@ SharpJs/
 │   ├── Directory.Build.props # 编译器共用属性（net11.0 / C# 15 / TreatWarningsAsErrors）
 │   ├── SharpJs.Analyzer/  # 独立 netstandard2.0 Roslyn IDE 预诊断分析器（SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015）
 │   ├── SharpJs.NodeHost/  # 进程内 Microsoft LibNode 26 宿主库（零本机 node 依赖；Windows 宿主项目需设 CETCompat=false）
-│   ├── SharpJs.Web/       # ES2022 宿主投影、WebIDL 绑定及包含 [ESModule] 在内的 7 项契约特性
-│   ├── SharpJs.Runtime.Core/ # 以 C# 实现的辅助函数，按需编译到 runtime.mjs
+│   ├── SharpJs.Web/       # ES2022 宿主投影、WebIDL 绑定及三个公开特性
+│   ├── SharpJs.Runtime/ # 以 C# 实现的辅助函数，按需编译到 runtime.mjs
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory 采集与 [ESHost]/[ESInline]/[ESName] 生成器（sharpjs-webidl）
 │   ├── SharpJs.Bindings.Core/ # 声明式/自举绑定（10 个 module/*Module.cs，88 项全量核心绑定）
 │   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，11 用例）
-│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2529 用例）
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，13 用例）
+│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2569 用例）
 │   ├── corpus/              # 18 个差分项目，含 11 个 scenario-* 专项项目
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
 │   └── conformance/il-reader/
@@ -133,7 +140,7 @@ SharpJs/
 
 ## 状态
 
-M0–M7 已在 Linux x64 本地验证。2540 项测试全部通过，含 18 个项目的 2267 个差分场景。编译器行覆盖率 98.28%，分支覆盖率 96.58%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
+M0–M7 已在 Linux x64 本地验证。2582 项测试全部通过，含 18 个项目的 2267 个差分场景。编译器行覆盖率 98.32%，分支覆盖率 96.73%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

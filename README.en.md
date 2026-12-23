@@ -71,12 +71,7 @@ Output `features/greetings.js` with its companion `features/greetings.d.ts`:
 import { _ed4005d0c4e10889 as _ab191f65561df436 } from "../__bindings.js";
 
 export function Create(name) {
-  let s0;
-  let s1;
-  s0 = "Hello, ";
-  s1 = name;
-  s0 = _ab191f65561df436(s0, s1);
-  return s0;
+  return _ab191f65561df436("Hello, ", name);
 }
 ```
 
@@ -85,6 +80,18 @@ export function Create(name: string): string;
 ```
 
 See [GOAL.md](GOAL.md) Appendices A and B for more.
+
+## Public attributes and translation tests
+
+Use `[ESModule]` to declare an output module, `[ESName]` to name a member and `[ESInline]` to supply a single JS expression for an `extern` member. Call other managed modules through C# references. The compiler handles imports, aliases and dependency pruning.
+
+The runtime project and namespace are now `SharpJs.Runtime`. Remove legacy `ESImport` declarations and call the C# implementation directly, for example `RuntimeModule.CreateQuery` in a binding project. There is currently no public attribute for importing arbitrary third-party ESM packages. To build a separate binding project, compile the generated `BindingContract.cs` alongside the selected `manifest` scaffolds and register the DLL with `--binding`.
+
+The [translation tests](tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) show C# input and expected JS together in each test. Run the suite separately with the following command.
+
+```sh
+dotnet test --project tests/SharpJs.Compiler.Tests -c Release --filter-namespace SharpJs.Compiler.Tests.Translation
+```
 
 ## Source debugging
 
@@ -114,15 +121,15 @@ SharpJs/
 │   ├── Directory.Build.props # Shared compiler props (net11.0 / C# 15 / TreatWarningsAsErrors)
 │   ├── SharpJs.Analyzer/  # Standalone netstandard2.0 Roslyn IDE pre-diagnostic analyzer (SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015)
 │   ├── SharpJs.NodeHost/  # In-process Microsoft LibNode 26 host library (no local node required; Windows host projects set CETCompat=false)
-│   ├── SharpJs.Web/       # ES2022 host projections, WebIDL bindings and all seven contract attributes including [ESModule]
-│   ├── SharpJs.Runtime.Core/ # C# helpers compiled on demand into runtime.mjs
+│   ├── SharpJs.Web/       # ES2022 host projections, WebIDL bindings and three public attributes
+│   ├── SharpJs.Runtime/ # C# helpers compiled on demand into runtime.mjs
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory collector & [ESHost]/[ESInline]/[ESName] generator (sharpjs-webidl)
 │   ├── SharpJs.Bindings.Core/ # Declarative/self-hosted bindings (10 module/*Module.cs files, all 88 core bindings)
 │   ├── SharpJs.Compiler/       # Compiler library: metadata, IL reader, reachability, binding scanner, IR, JS/.d.ts emit
 │   └── SharpJs.Cli/   # CLI tool sharpjs (il / scan / emit / manifest)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3, 11 cases)
-│   ├── SharpJs.Compiler.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 2529 cases)
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3, 13 cases)
+│   ├── SharpJs.Compiler.Tests/ # Regression, unit & numeric fuzz tests (xUnit v3, 2569 cases)
 │   ├── corpus/              # 18 differential corpora, including eleven scenario-* projects
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node green)
 │   └── conformance/il-reader/
@@ -133,7 +140,7 @@ SharpJs/
 
 ## Status
 
-M0–M7 passed local verification on Linux x64. All 2540 tests passed, including 2267 differential scenarios across 18 projects. Compiler line coverage reached 98.28% and branch coverage reached 96.58%. The two IL oracles checked 24 assemblies. See [ROADMAP.md](ROADMAP.md) for commands and [HANDOFF.md](HANDOFF.md) for limitations.
+M0–M7 passed local verification on Linux x64. All 2582 tests passed, including 2267 differential scenarios across 18 projects. Compiler line coverage reached 98.32% and branch coverage reached 96.73%. The two IL oracles checked 24 assemblies. See [ROADMAP.md](ROADMAP.md) for commands and [HANDOFF.md](HANDOFF.md) for limitations.
 
 ## Environment
 

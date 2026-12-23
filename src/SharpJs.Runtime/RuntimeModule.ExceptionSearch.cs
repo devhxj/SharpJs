@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
@@ -8,7 +8,8 @@ public static partial class RuntimeModule
     // The head is private to this compilation's runtime ES module.
     private static object? _activeHandler;
 
-    public static object? __sjs_enterHandler(object? select)
+    [ESName("__sjs_enterHandler")]
+    public static object? EnterHandler(object? select)
     {
         var frame = JsRuntime.NewObject();
         JsRuntime.Set(frame, "outer", _activeHandler);
@@ -17,7 +18,8 @@ public static partial class RuntimeModule
         return frame;
     }
 
-    public static void __sjs_leaveHandler(object? frame)
+    [ESName("__sjs_leaveHandler")]
+    public static void LeaveHandler(object? frame)
         => _activeHandler = JsRuntime.Get(frame, "outer");
 
     private static int SelectClause(object? frame, object? error)
@@ -47,7 +49,8 @@ public static partial class RuntimeModule
 
     // Search before the first finally. The selection travels separately from the
     // exception so even frozen host errors keep their original identity.
-    public static object? __sjs_beforeUnwind(object? error)
+    [ESName("__sjs_beforeUnwind")]
+    public static object? BeforeUnwind(object? error)
     {
         var frame = _activeHandler;
         if (frame is null) return null;
@@ -69,19 +72,21 @@ public static partial class RuntimeModule
 
     // Called only on normal completion of cleanup. If cleanup throws, its new
     // exception starts an independent search and the old selection is discarded.
-    public static void __sjs_resumeUnwind(object? result)
+    [ESName("__sjs_resumeUnwind")]
+    public static void ResumeUnwind(object? result)
     {
         if (result is not null && _activeHandler is not null)
             JsRuntime.Set(_activeHandler, "pending", result);
     }
 
-    public static int __sjs_matchHandler(object? frame, object? error)
+    [ESName("__sjs_matchHandler")]
+    public static int MatchHandler(object? frame, object? error)
     {
         var pending = TakeSelection(frame, error);
         if (pending is null) return SelectClause(frame, error);
         if (JsRuntime.StrictEquals(JsRuntime.Get(pending, "target"), frame))
             return JsRuntime.GetInt32(pending, "clause");
-        __sjs_resumeUnwind(pending);
+        ResumeUnwind(pending);
         return -1;
     }
 }

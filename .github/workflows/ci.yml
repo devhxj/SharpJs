@@ -46,7 +46,7 @@ jobs:
           dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
             src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
             src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
-            src/SharpJs.Runtime.Core/bin/Release/net11.0/SharpJs.Runtime.Core.dll \
+            src/SharpJs.Runtime/bin/Release/net11.0/SharpJs.Runtime.dll \
             tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
             tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
             tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \

@@ -219,17 +219,18 @@ public sealed class ModuleGraphTests
         });
 
     [Theory]
-    [InlineData("./entry%231%25.js", true)]
-    [InlineData("../sub/entry%231%25.js", true)]
-    [InlineData("./entry%231%25.js?copy=1", true)]
-    [InlineData("entry%231%25.js", false)]
+    [InlineData("./sub/entry%231%25.js", true)]
+    [InlineData("./other/../sub/entry%231%25.js", true)]
+    [InlineData("./sub/entry%231%25.js?copy=1", true)]
+    [InlineData("sub/entry%231%25.js", false)]
     [InlineData("../../sub/entry%231%25.js", false)]
-    [InlineData("./entry#1%.js", false)]
+    [InlineData("./sub/entry#1%.js", false)]
     public void RelativeImportResolvesLocalUrlWithoutTreatingPackageNamesAsPaths(string specifier, bool cyclic)
     {
         using var fixture = new MetadataFixture();
-        using var set = Import(fixture, specifier);
-        var result = SharpJsCompiler.Compile(set, topLevelAwaitModules: new HashSet<string> { Entry });
+        var result = CompileWithAsset(fixture, specifier);
+        Assert.Contains(new ModuleDependency(Entry, "runtime.mjs"), result.ModuleDependencies);
+        Assert.Equal(cyclic, result.ModuleDependencies.Contains(new ModuleDependency("runtime.mjs", Entry)));
         Assert.Equal(cyclic, result.Diagnostics.Any(d => d.Id == DiagnosticIds.TlaInCycle));
         Assert.Equal(cyclic, result.Files.IsEmpty);
         Assert.Equal(!cyclic, result.Success);
@@ -239,15 +240,15 @@ public sealed class ModuleGraphTests
     public void MissingReservedModuleFailsBeforePrinting()
     {
         using var fixture = new MetadataFixture();
-        using var set = Import(fixture, "../__types.js");
-        var result = SharpJsCompiler.Compile(set);
+        var result = CompileWithAsset(fixture, "./__types.js");
         Assert.Empty(result.Files);
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
         Assert.Contains("__types.js", error.Message, StringComparison.Ordinal);
     }
 
-    private static AssemblySet Import(MetadataFixture fixture, string specifier) =>
-        fixture.OpenSingle("ExplicitImport", b =>
+    private static CompilationResult CompileWithAsset(MetadataFixture fixture, string specifier)
+    {
+        using var set = fixture.OpenSingle("ExplicitImport", b =>
         {
             var sig = b.VoidMethodSig(false, 0);
             b.AddStaticClass("", "Entry",
@@ -255,13 +256,9 @@ public sealed class ModuleGraphTests
                 new("External", sig, Attributes: MethodAttributes.Private | MethodAttributes.Static, Body: null),
                 new("Run", sig, Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(1)))
             ], modulePath: Entry);
-            var attr = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESImportAttribute");
-            var ctor = b.AddMemberRef(attr, ".ctor", b.VoidMethodSig(true, 0, p => p.String(), p => p.String()));
-            var data = new BlobBuilder();
-            data.WriteUInt16(1);
-            data.WriteSerializedString(specifier);
-            data.WriteSerializedString("Run");
-            data.WriteUInt16(0);
-            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(1), ctor, b.Metadata.GetOrAddBlob(data));
         });
+        var asset = $"import '{specifier}'; export function external() {{}}";
+        var table = new BindingTable([new BindingEntry("void Entry::External()", "external", asset, "test asset")]);
+        return SharpJsCompiler.Compile(set, table, topLevelAwaitModules: new HashSet<string> { Entry });
+    }
 }

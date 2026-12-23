@@ -48,6 +48,10 @@ public static class SharpJsCompiler
     {
         if (BindingScanner.FindCoreRuntimePath() is { } runtimePath)
             set.LoadFile(runtimePath);
+        // Even callers supplying their own binding table need the host projections
+        // referenced by the C# runtime. Loading metadata does not opt into BCL mappings.
+        if (bindings is not null && BindingScanner.FindCoreWebPath() is { } webPath)
+            set.LoadFile(webPath);
 
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();

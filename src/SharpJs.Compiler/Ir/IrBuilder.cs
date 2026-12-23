@@ -113,6 +113,13 @@ public static class IrBuilder
         var isConstructor = methodName == ".ctor";
         var isStaticCtor = methodName == ".cctor";
 
+        if (method.RelativeVirtualAddress != 0 && BindingScanner.TryReadInlineAttribute(ownerAssembly, handle, formatter, out _))
+        {
+            diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidInlineTemplate, DiagnosticSeverity.Error,
+                $"{display} 的 [ESInline] 只能标在 extern 成员上。"));
+            return null;
+        }
+
         if (method.RelativeVirtualAddress == 0)
         {
             diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, $"{display} 没有 IL 方法体且未命中绑定活表。"));
@@ -136,7 +143,7 @@ public static class IrBuilder
 
         var signature = method.DecodeSignature(formatter, inst);
         var isInstance = signature.Header.IsInstance;
-        var paramNames = ReadParameterNames(metadata, method);
+        var paramNames = ReadParameterNames(metadata, method, ownerModule);
 
         var paramCount = signature.ParameterTypes.Length + (isInstance ? 1 : 0);
         var parameters = ImmutableArray.CreateBuilder<IrParameter>(paramCount);
@@ -249,7 +256,7 @@ public static class IrBuilder
         var paramList = parameters.ToImmutable();
         var localList = locals.ToImmutable();
         var jsName = ownerModule is not null && !isConstructor && !isStaticCtor
-            ? TypePlan.ModuleMethodName(ownerAssembly, handle, methodName, inst.MethodArgs, formatter)
+            ? TypePlan.ModuleMethodName(ownerModule, handle, methodName, inst.MethodArgs, formatter)
             : TypePlan.MangledMethodName(methodName, signature, inst.MethodArgs);
 
         while (worklist.Count > 0)
@@ -1063,7 +1070,7 @@ public static class IrBuilder
 
     private static bool LowerLoadStaticField(ref LowerContext ctx, IlInstruction insn)
     {
-        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out _, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
+        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
 
         if (BindingTable.IsDecimalRuntimeType(fieldAsm.TypeName(declaringType)))
@@ -1095,6 +1102,7 @@ public static class IrBuilder
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
+            fieldName = targetModule.NameOf(fieldHandle, fieldName);
             ctx.Ops.Add(new IrLoadStaticField(ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType), st, JsNaming.EscapeModuleMember(fieldName), isCross ? targetModule.OutputPath : null, isCross, false, null, isStruct));
             return true;
         }
@@ -1105,7 +1113,7 @@ public static class IrBuilder
 
     private static bool LowerStoreStaticField(ref LowerContext ctx, IlInstruction insn)
     {
-        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out _, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
+        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
         if (!ctx.TryPop(insn, out var src, out var srcState)) return false;
 
@@ -1113,6 +1121,7 @@ public static class IrBuilder
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
+            fieldName = targetModule.NameOf(fieldHandle, fieldName);
             ctx.Ops.Add(new IrStoreStaticField(JsNaming.EscapeModuleMember(fieldName), fieldName, isCross ? targetModule.OutputPath : null, isCross, false, null, src, srcState.Type, MarshallingTable.For(fieldType), isStruct));
             return true;
         }
@@ -1130,6 +1139,7 @@ public static class IrBuilder
         var slot = ctx.Push(StackType.ManagedRef, exactType: fieldType);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
+            fieldName = targetModule.NameOf(fieldHandle, fieldName);
             var jsField = JsNaming.EscapeModuleMember(fieldName);
             if (targetModule != ctx.OwnerModule)
             {
@@ -1206,7 +1216,7 @@ public static class IrBuilder
         if (!sig.Header.IsInstance && ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            var jsName = TypePlan.ModuleMethodName(targetAsm, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
+            var jsName = TypePlan.ModuleMethodName(targetModule, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
             ctx.Ops.Add(new IrLoadFunction(
                 ctx.Push(StackType.NativeInt),
                 IsInstance: false,
@@ -1287,6 +1297,8 @@ public static class IrBuilder
 
         if (BindingScanner.TryReadInlineAttribute(targetAsm, targetHandle, ctx.Formatter, out var inlineCtorTemplate))
         {
+            if (targetAsm.Metadata.GetMethodDefinition(targetHandle).RelativeVirtualAddress != 0)
+                return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{fullSig} 的 [ESInline] 只能标在 extern 构造函数上。");
             var cArgs = new int[sig.ParameterTypes.Length];
             for (var i = cArgs.Length - 1; i >= 0; i--)
                 if (!ctx.TryPop(insn, out cArgs[i], out _)) return false;
@@ -1514,26 +1526,13 @@ public static class IrBuilder
 
         if (BindingScanner.TryReadInlineAttribute(targetAsm, targetHandle, ctx.Formatter, out var inlineTemplate))
         {
+            if (targetAsm.Metadata.GetMethodDefinition(targetHandle).RelativeVirtualAddress != 0)
+                return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{fullSig} 的 [ESInline] 只能标在 extern 成员上。");
             var iArgCount = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
             var iArgs = new int[iArgCount];
             for (var i = iArgs.Length - 1; i >= 0; i--)
                 if (!ctx.TryPop(insn, out iArgs[i], out _)) return false;
             return LowerInline(ref ctx, insn, fullSig, inlineTemplate, iArgs, sig.ReturnType, isConstructor: false);
-        }
-
-        if (BindingScanner.TryReadImportAttribute(targetAsm, targetHandle, ctx.Formatter, out var importMod, out var importName))
-        {
-            var iArgs = new int[sig.ParameterTypes.Length];
-            for (var i = iArgs.Length - 1; i >= 0; i--)
-                if (!ctx.TryPop(insn, out iArgs[i], out _)) return false;
-            if (sig.ReturnType.Display == "void")
-            {
-                ctx.Ops.Add(new IrCall(null, null, new IrImportCallTarget(importMod, importName), [.. iArgs]));
-                return true;
-            }
-            var rt = StackTypeOf(sig.ReturnType);
-            ctx.Ops.Add(new IrCall(ctx.Push(rt, sig.ReturnType.Display == "float32"), rt, new IrImportCallTarget(importMod, importName), [.. iArgs]));
-            return true;
         }
 
         if (ctx.Bindings.TryGet(fullSig, out var bound) &&
@@ -1576,7 +1575,7 @@ public static class IrBuilder
             if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
             {
                 var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-                var jsName = TypePlan.ModuleMethodName(targetAsm, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
+                var jsName = TypePlan.ModuleMethodName(targetModule, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
                 target = new IrModuleCallTarget(targetAsm, targetHandle, jsName, isCross ? targetModule.OutputPath : null, isCross, MarshallingTable.For(sig.ReturnType), [.. sig.ParameterTypes.Select(MarshallingTable.For)]);
             }
             else if (!TypePlan.IsFrameworkAssembly(targetAsm.Name))
@@ -2362,13 +2361,17 @@ public static class IrBuilder
         _ => IrCmpKind.LtUn,
     };
 
-    private static string[] ReadParameterNames(MetadataReader metadata, MethodDefinition method)
+    private static string[] ReadParameterNames(MetadataReader metadata, MethodDefinition method, ModuleRecord? module)
     {
         var list = new List<(int Sequence, string Name)>();
         foreach (var handle in method.GetParameters())
         {
             var p = metadata.GetParameter(handle);
-            if (p.SequenceNumber > 0) list.Add((p.SequenceNumber, metadata.GetString(p.Name)));
+            if (p.SequenceNumber > 0)
+            {
+                var raw = metadata.GetString(p.Name);
+                list.Add((p.SequenceNumber, module?.NameOf(handle, raw) ?? raw));
+            }
         }
         if (list.Count == 0) return [];
         var max = list.Max(static p => p.Sequence);

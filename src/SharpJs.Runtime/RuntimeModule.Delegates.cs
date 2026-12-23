@@ -1,10 +1,11 @@
 using SharpJs.Web;
 
-namespace SharpJs.Runtime.Core;
+namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    public static object __sjs_delCreate(object? target, object fn, string key, string typeTag)
+    [ESName("__sjs_delCreate")]
+    public static object CreateDelegate(object? target, object fn, string key, string typeTag)
     {
         var entry = JsRuntime.NewObject();
         JsRuntime.Set(entry, "target", target);
@@ -49,7 +50,8 @@ public static partial class RuntimeModule
         return DecorateDelegate(invoker, list, typeTag);
     }
 
-    public static object? __sjs_delCombine(object? left, object? right)
+    [ESName("__sjs_delCombine")]
+    public static object? CombineDelegates(object? left, object? right)
     {
         if (JsRuntime.IsNullish(left)) return JsRuntime.IsNullish(right) ? null : right;
         if (JsRuntime.IsNullish(right)) return left;
@@ -57,7 +59,8 @@ public static partial class RuntimeModule
         return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
     }
 
-    public static object? __sjs_delRemove(object? source, object? value)
+    [ESName("__sjs_delRemove")]
+    public static object? RemoveDelegate(object? source, object? value)
     {
         if (JsRuntime.IsNullish(source)) return null;
         if (JsRuntime.IsNullish(value)) return source;

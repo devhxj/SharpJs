@@ -65,8 +65,8 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor EmptyContractArgument = new(
         "SJS0014",
-        "Empty contract attribute argument",
-        "Attribute '[{0}]' argument '{1}' cannot be null, empty, or whitespace",
+        "Invalid contract attribute argument",
+        "Attribute '[{0}]' argument '{1}' is missing or invalid",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);

@@ -277,22 +277,13 @@ public static partial class JsEmitter
     private static void WriteImport(ModuleDocument.Builder output, string specifier, IEnumerable<string> names) =>
         WriteImport(output, specifier, names.Select(static name => new ImportSpecifier(new Identifier(name))));
 
-    private static void WriteRuntimeImports(ModuleDocument.Builder output, string fromModulePath, IEnumerable<string> names)
+    private static Expression RenderCall(IrCall call, ModuleImports imports, Expression[]? arguments = null)
     {
-        var helpers = names.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
-        if (helpers.Length > 0)
-            WriteImport(output, JsNaming.RelativeSpecifier(fromModulePath, BindingTable.RuntimeModulePath), helpers);
-    }
-
-    private static Expression RenderCall(IrCall call, ModuleImports imports)
-    {
-        var args = call.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray();
+        var args = arguments ?? call.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray();
         Expression value = call.Target switch
         {
             IrBoundCallTarget b => Helper(b.Binding.SelfHosted is null
                 ? b.Binding.RuntimeExport : imports.SelfHostedMember(b.Binding.RuntimeExport), args),
-            IrImportCallTarget i => Helper(i.ModuleSpecifier == BindingTable.RuntimeModulePath
-                ? i.ExportName : imports.Local(i.ModuleSpecifier, i.ExportName), args),
             IrInlineCallTarget i => i.Template.Expand(args),
             IrModuleCallTarget m => Helper(imports.ModuleMember(m.FromModulePath, m.JsName), args),
             IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
