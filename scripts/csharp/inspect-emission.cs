@@ -5,14 +5,15 @@ using Acornima;
 using Acornima.Ast;
 
 // Inspect the two differential runs. Generated entry shims for the runner are not compiler output.
-const string plain = "tests/differential/out/sharpjs";
-const string mapped = "tests/differential/out/mapped/sharpjs";
+var plain = args.Length >= 1 ? args[0] : "tests/differential/out/sharpjs";
+var mapped = args.Length >= 2 ? args[1] : "tests/differential/out/mapped/sharpjs";
 var modules = Modules(plain);
 if (modules.Count == 0 || !modules.SetEquals(Modules(mapped)))
     throw new InvalidDataException("Build both differential outputs from the same input set.");
 
 var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
 long bytes = 0;
+int clones = 0, nullChecks = 0;
 int dispatchers = 0, exceptionDispatchers = 0, slots = 0, maps = 0;
 foreach (var path in modules.Order(StringComparer.Ordinal))
 {
@@ -23,7 +24,14 @@ foreach (var path in modules.Order(StringComparer.Ordinal))
     stack.Push(parser.ParseModule(script));
     while (stack.TryPop(out var node))
     {
-        if (node is SwitchStatement { Discriminant: Identifier { Name: "$pc" } }) dispatchers++;
+        if (node is CallExpression { Callee: Identifier helper })
+        {
+            if (helper.Name == "Clone") clones++;
+            if (helper.Name == "EnsureNotNull") nullChecks++;
+        }
+        if (node is SwitchStatement { Discriminant: Identifier { Name: var state } } &&
+            (state == "$pc" || state.StartsWith("$pc", StringComparison.Ordinal) &&
+                int.TryParse(state.AsSpan(3), out _))) dispatchers++;
         if (node is TryStatement { Block.Body: [SwitchStatement { Discriminant: Identifier { Name: "$pc" } }] })
             exceptionDispatchers++;
         if (node is VariableDeclarator { Id: Identifier id } && id.Name.Length > 1 &&
@@ -53,7 +61,10 @@ foreach (var path in modules.Order(StringComparer.Ordinal))
 if (maps == 0 || Directory.GetFiles(mapped, "*.map", SearchOption.AllDirectories).Length != maps)
     throw new InvalidDataException("Missing or unpaired maps.");
 Console.WriteLine($"modules={modules.Count} bytes={bytes} dispatchers={dispatchers} " +
-    $"exceptionDispatchers={exceptionDispatchers} otherDispatchers={dispatchers - exceptionDispatchers} slotDecls={slots} maps={maps}");
+    $"exceptionDispatchers={exceptionDispatchers} otherDispatchers={dispatchers - exceptionDispatchers} slotDecls={slots} maps={maps} cloneCalls={clones} nullCheckCalls={nullChecks}");
+
+if (dispatchers != 0 || slots != 0)
+    throw new InvalidDataException("Unexpected dispatcher or typed stack variable in the ordinary corpus.");
 
 static HashSet<string> Modules(string root) => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
     .Where(path => Path.GetExtension(path) is ".js" or ".mjs" && Path.GetFileName(path) != "__runner.mjs")

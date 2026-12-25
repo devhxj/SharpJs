@@ -50,6 +50,8 @@ call FilterFalseRunsInnerFinallyAndFallsThrough
 call FilterExceptionTreatedAsFalse
 # @scenario exceptions.exceptions.innerexceptionmessage | Exceptions.InnerExceptionMessage() matches CoreCLR for the recorded call.
 call InnerExceptionMessage
+# @scenario exceptions.base-exception-identity | Following nested exceptions returns the original leaf reference.
+call BaseExceptionIdentity
 # @scenario exceptions.exceptions.leavenestedloopfinally | Exceptions.LeaveNestedLoopFinally() matches CoreCLR for the recorded call.
 call LeaveNestedLoopFinally
 # @scenario exceptions.exceptions.nestedrethrowusesownexception | Exceptions.NestedRethrowUsesOwnException() matches CoreCLR for the recorded call.
@@ -82,3 +84,63 @@ call CrossFrameSameObject
 call CrossFrameDecline
 # @scenario exceptions.search.decline-trace | The rejected predicate left one trace before the cleanup even with no matching handler.
 call AfterDecline
+module: ExceptionConstructors
+# @scenario exceptions.constructors.nested | A wrapped arithmetic error escapes with the outer type.
+call ThrowNested
+# @scenario exceptions.constructors.null-messages | Explicit null messages can differ from a parameterless constructor.
+call NullMessages
+# @scenario exceptions.constructors.null-inner | A typed null cause leaves the first string as a message.
+call NullInner
+# @scenario exceptions.constructors.empty-parameter | Empty parameter names do not add a suffix.
+call EmptyParameter
+# @scenario exceptions.constructors.parameter-order | The two-string overloads preserve their distinct parameter order.
+call ParameterOrder
+# @scenario exceptions.constructors.parameter-and-cause | A parameter name, default message and the original cause coexist.
+call ParameterAndCause
+# @scenario exceptions.constructors.unsupported-operation | NotSupportedException is caught by its SystemException base.
+call UnsupportedOperation
+# @scenario exceptions.ctors.applicationexception | ApplicationException preserves its type, message and inner exception identity.
+call CreateApplicationException
+# @scenario exceptions.ctors.argumentexception | ArgumentException preserves its type, message and inner exception identity.
+call CreateArgumentException
+# @scenario exceptions.ctors.argumentnullexception | ArgumentNullException preserves its type, message and inner exception identity.
+call CreateArgumentNullException
+# @scenario exceptions.ctors.argumentoutofrangeexception | ArgumentOutOfRangeException preserves its type, message and inner exception identity.
+call CreateArgumentOutOfRangeException
+# @scenario exceptions.ctors.arithmeticexception | ArithmeticException preserves its type, message and inner exception identity.
+call CreateArithmeticException
+# @scenario exceptions.ctors.arraytypemismatchexception | ArrayTypeMismatchException preserves its type, message and inner exception identity.
+call CreateArrayTypeMismatchException
+# @scenario exceptions.ctors.dividebyzeroexception | DivideByZeroException preserves its type, message and inner exception identity.
+call CreateDivideByZeroException
+# @scenario exceptions.ctors.exception | Exception preserves its type, message and inner exception identity.
+call CreateException
+# @scenario exceptions.ctors.indexoutofrangeexception | IndexOutOfRangeException preserves its type, message and inner exception identity.
+call CreateIndexOutOfRangeException
+# @scenario exceptions.ctors.invalidcastexception | InvalidCastException preserves its type, message and inner exception identity.
+call CreateInvalidCastException
+# @scenario exceptions.ctors.invalidoperationexception | InvalidOperationException preserves its type, message and inner exception identity.
+call CreateInvalidOperationException
+# @scenario exceptions.ctors.keynotfoundexception | KeyNotFoundException preserves its type, message and inner exception identity.
+call CreateKeyNotFoundException
+# @scenario exceptions.ctors.nullreferenceexception | NullReferenceException preserves its type, message and inner exception identity.
+call CreateNullReferenceException
+# @scenario exceptions.ctors.overflowexception | OverflowException preserves its type, message and inner exception identity.
+call CreateOverflowException
+# @scenario exceptions.ctors.systemexception | SystemException preserves its type, message and inner exception identity.
+call CreateSystemException
+module: Exceptions
+# @scenario exceptions.cursor.0 | Two full enumerations open separate cursors and dispose each once.
+call CursorLifetime(0)
+# @scenario exceptions.cursor.1 | An early break still disposes each cursor.
+call CursorLifetime(1)
+# @scenario exceptions.cursor.2 | A failed MoveNext runs Dispose before catch.
+call CursorLifetime(2)
+# @scenario exceptions.cursor.3 | A failing Dispose escapes normal iteration.
+call CursorLifetime(3)
+# @scenario exceptions.cursor.4 | A second exception in Dispose supersedes the failed read.
+call CursorLifetime(4)
+# @scenario exceptions.dispatch.identity | DispatchInfo.Throw preserves the captured exception object.
+call DispatchIdentity(false)
+# @scenario exceptions.dispatch.null | Capturing a null exception fails at capture time.
+call DispatchIdentity(true)

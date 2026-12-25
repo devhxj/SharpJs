@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using SharpJs.Web;
 using Range = System.Range;
 
@@ -90,6 +91,25 @@ public static class AsyncExt
         return v * 2;
     }
 
+    public static async Task<int> ConfigureValueTask(int value)
+    {
+        await new ValueTask(Task.Delay(1)).ConfigureAwait(false);
+        var first = await ValueTask.FromResult(value).ConfigureAwait(true);
+        return await new ValueTask<int>(DelayedValue(first + 1)).ConfigureAwait(false);
+    }
+
+    public static async ValueTask FailVoidValueTask()
+    {
+        await Task.Yield();
+        throw new InvalidOperationException("void");
+    }
+
+    public static async ValueTask<int> FailValueTask()
+    {
+        await Task.Yield();
+        throw new ArgumentException("generic");
+    }
+
     public static async Task<int> WhenAllSum(int a, int b)
     {
         var tasks = new Task<int>[2];
@@ -97,6 +117,36 @@ public static class AsyncExt
         tasks[1] = DelayedValue(b);
         var results = await Task.WhenAll(tasks);
         return results[0] + results[1];
+    }
+
+    public static async Task<int> WhenAllVoidTasks()
+    {
+        var values = new int[2];
+        Task[] tasks = [StoreLater(values, 0, 19), StoreLater(values, 1, 23)];
+        await Task.WhenAll(tasks);
+        return values[0] + values[1];
+    }
+
+    private static async Task StoreLater(int[] values, int index, int value)
+    {
+        await Task.Delay(1);
+        values[index] = value;
+    }
+
+    public static async Task<int> WhenAllArrays()
+    {
+        Task<int[]>[] tasks = [Task.FromResult(new int[] { 19 }), Task.FromResult(new int[] { 23 })];
+        var result = await Task.WhenAll(tasks);
+        return result[0][0] + result[1][0];
+    }
+
+    public static async Task<int> WhenAllWaitsForSibling()
+    {
+        var values = new int[1];
+        Task[] tasks = [FailAsync(), StoreLater(values, 0, 42)];
+        try { await Task.WhenAll(tasks); }
+        catch (InvalidOperationException) { return values[0]; }
+        return -1;
     }
 
     public static async Task<int> WhenAllRejects()
@@ -121,6 +171,62 @@ public static class AsyncExt
     }
 }
 
+[ESModule("task-probes.js")]
+public static class TaskProbes
+{
+    public static ValueTask<int> DefaultNumber() => default;
+    public static ValueTask<long> DefaultLong() => default;
+    public static ValueTask<string?> DefaultText() => default;
+
+    public static ValueTask<int> NullTask() => new((Task<int>)null!);
+
+    public static bool DelayCompleted(int milliseconds) => Task.Delay(milliseconds).GetAwaiter().IsCompleted;
+
+    public static bool EmptyWhenAll() => Task.WhenAll(new Task[0]).GetAwaiter().IsCompleted;
+    public static bool CompletedWhenAll() => Task.WhenAll(new Task<int>[] { Task.FromResult(1) }).GetAwaiter().IsCompleted;
+    public static Task NullTasks() => Task.WhenAll((Task[])null!);
+    public static Task NullElement() => Task.WhenAll(new Task[1]);
+
+    public static Task<int> ManualResume(int kind)
+    {
+        var machine = new ResumeProbe();
+        // Materialize the builder's lazy task before another thread can call SetResult.
+        var completion = machine.Completion.Task;
+        var awaiter = Task.Yield().GetAwaiter();
+        switch (kind)
+        {
+            case 0:
+                var task = AsyncTaskMethodBuilder.Create();
+                task.SetStateMachine(machine);
+                task.AwaitOnCompleted(ref awaiter, ref machine);
+                break;
+            case 1:
+                var result = AsyncTaskMethodBuilder<int>.Create();
+                result.SetStateMachine(machine);
+                result.AwaitOnCompleted(ref awaiter, ref machine);
+                break;
+            case 2:
+                var valueTask = AsyncValueTaskMethodBuilder.Create();
+                valueTask.SetStateMachine(machine);
+                valueTask.AwaitOnCompleted(ref awaiter, ref machine);
+                break;
+            default:
+                var valueResult = AsyncValueTaskMethodBuilder<int>.Create();
+                valueResult.SetStateMachine(machine);
+                valueResult.AwaitOnCompleted(ref awaiter, ref machine);
+                break;
+        }
+        return completion;
+    }
+
+    private sealed class ResumeProbe : IAsyncStateMachine
+    {
+        public AsyncTaskMethodBuilder<int> Completion = AsyncTaskMethodBuilder<int>.Create();
+        public void MoveNext() => Completion.SetResult(42);
+        public void SetStateMachine(IAsyncStateMachine stateMachine) { }
+    }
+}
+
 internal struct RangePoint
 {
     public int X;
@@ -129,6 +235,50 @@ internal struct RangePoint
 [ESModule("ranges.js")]
 public static class Ranges
 {
+    public static int MutableWindow()
+    {
+        var data = new int[4];
+        var all = new Span<int>(data);
+        var pair = new Span<int>(data, 1, 2);
+        var slice = all.Slice(1).Slice(0, 2);
+        pair[0] = 19;
+        slice[1] = 23;
+        var copy = slice.ToArray();
+        pair[0] = 0;
+        return slice.IsEmpty ? -1 : slice.Length * 100 + copy[0] + pair[1];
+    }
+
+    public static int ReadOnlyWindow()
+    {
+        var data = new int[2];
+        data[1] = 42;
+        var span = new ReadOnlySpan<int>(data);
+        return span.Slice(1)[0];
+    }
+
+    public static int SharedView()
+    {
+        Span<int> writable = new int[2];
+        ReadOnlySpan<int> view = writable;
+        writable[1] = 42;
+        return view[1];
+    }
+
+    public static string CharWindow()
+    {
+        Span<char> letters = new char[2];
+        letters[0] = 'o';
+        letters[1] = 'k';
+        return letters.ToString();
+    }
+
+    public static bool EmptyWindows()
+    {
+        Span<int> writable = default;
+        ReadOnlySpan<int> view = default;
+        return writable.IsEmpty && view.IsEmpty;
+    }
+
     public static char StringFromEnd(string s) => s[^1];
 
     public static char StringCharAt(string s, int i) => s[i];

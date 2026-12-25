@@ -1,8 +1,9 @@
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
-/// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings built over <see cref="SharpJs.Web.Map{TKey, TValue}"/>.</summary>
+/// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
 [ESBindingType("System.Collections.Generic.Dictionary")]
 internal static class DictionaryT2Module
 {
@@ -12,32 +13,28 @@ internal static class DictionaryT2Module
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor()</summary>
     [ESBinding(
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor()",
-        FidelityNote = "Backed by ES Map; reference/primitive equality matches default comparer for primitives and strings.",
+        FidelityNote = "Preserves input keys and tracks normalized lookup keys separately.",
         DifferentialCase = "Collections.DictOps")]
-    public static SharpJs.Web.Map<object?, object?> _9a7c46b53a340073()
-        => new();
+    public static object? _9a7c46b53a340073()
+        => RuntimeModule.CreateDictionary(null);
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor(System.Collections.Generic.IEqualityComparer&lt;K&gt;)</summary>
     [ESBinding(
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
         FidelityNote = "Supports StringComparer.Ordinal and StringComparer.OrdinalIgnoreCase; other custom comparers not yet mapped.",
         DifferentialCase = "Collections.DictIgnoreCase")]
-    public static SharpJs.Web.Map<object?, object?> _20bfe3d8dd3547a3(object? comparer)
-    {
-        var map = new SharpJs.Web.Map<object?, object?>();
-        map.AttachNorm(comparer);
-        return map;
-    }
+    public static object? _20bfe3d8dd3547a3(object? comparer)
+        => RuntimeModule.CreateDictionary(comparer);
 
     /// <summary>instance int32 System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Count()</summary>
     [ESBinding(
         "instance int32 System.Collections.Generic.Dictionary<K, V>::get_Count()",
-        FidelityNote = "Returns Map size as int32.",
+        FidelityNote = "Returns the number of entries as int32.",
         DifferentialCase = "Collections.DictOps")]
-    public static int _e192e2389ce3d101(SharpJs.Web.Map<object?, object?> map)
+    public static int _e192e2389ce3d101(object? map)
     {
         if (map is null) throw new NullReferenceException();
-        return map.Size;
+        return RuntimeModule.GetDictionaryCount(map);
     }
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::set_Item(K, V)</summary>
@@ -45,11 +42,9 @@ internal static class DictionaryT2Module
         "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)",
         FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
-    public static void _4782117440ef72b9(SharpJs.Web.Map<object?, object?> map, object? key, object? value)
+    public static void _4782117440ef72b9(object? map, object? key, object? value)
     {
-        if (map is null) throw new NullReferenceException();
-        if (key is null) throw new ArgumentNullException("key");
-        map.Set(map.NormalizeKey(key), value);
+        RuntimeModule.DictionarySetValue(map, key, value);
     }
 
     /// <summary>instance V System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Item(K)</summary>
@@ -57,14 +52,9 @@ internal static class DictionaryT2Module
         "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)",
         FidelityNote = "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictMissing")]
-    public static object? _e34658edc6032aec(SharpJs.Web.Map<object?, object?> map, object? key)
+    public static object? _e34658edc6032aec(object? map, object? key)
     {
-        if (map is null) throw new NullReferenceException();
-        if (key is null) throw new ArgumentNullException("key");
-        var normalized = map.NormalizeKey(key);
-        if (!map.Has(normalized))
-            throw new KeyNotFoundException("The given key was not present in the dictionary.");
-        return map.Get(normalized);
+        return RuntimeModule.DictionaryGetValue(map, key);
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::ContainsKey(K)</summary>
@@ -72,11 +62,9 @@ internal static class DictionaryT2Module
         "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)",
         FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
-    public static bool _9dc906f2fcaaecb3(SharpJs.Web.Map<object?, object?> map, object? key)
+    public static bool _9dc906f2fcaaecb3(object? map, object? key)
     {
-        if (map is null) throw new NullReferenceException();
-        if (key is null) throw new ArgumentNullException("key");
-        return map.Has(map.NormalizeKey(key));
+        return RuntimeModule.DictionaryContainsKey(map, key);
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::TryGetValue(K, V&amp;)</summary>
@@ -84,14 +72,11 @@ internal static class DictionaryT2Module
         "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)",
         FidelityNote = "Writes through M2 byref cell; resets default on miss; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictTryGet")]
-    public static bool _6835c9a31fdb7c74(SharpJs.Web.Map<object?, object?> map, object? key, ref object? outValue)
+    public static bool _6835c9a31fdb7c74(object? map, object? key, ref object? outValue)
     {
-        if (map is null) throw new NullReferenceException();
-        if (key is null) throw new ArgumentNullException("key");
-        var normalized = map.NormalizeKey(key);
-        if (map.Has(normalized))
+        if (RuntimeModule.DictionaryContainsKey(map, key))
         {
-            outValue = map.Get(normalized);
+            outValue = RuntimeModule.DictionaryGetValue(map, key);
             return true;
         }
         outValue = DefaultLike(outValue);
@@ -103,21 +88,18 @@ internal static class DictionaryT2Module
         "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)",
         FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictExtras")]
-    public static bool _ae1fd75f376453a3(SharpJs.Web.Map<object?, object?> map, object? key)
+    public static bool _ae1fd75f376453a3(object? map, object? key)
     {
-        if (map is null) throw new NullReferenceException();
-        if (key is null) throw new ArgumentNullException("key");
-        return map.Delete(map.NormalizeKey(key));
+        return RuntimeModule.DictionaryRemoveValue(map, key);
     }
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::Clear()</summary>
     [ESBinding(
         "instance void System.Collections.Generic.Dictionary<K, V>::Clear()",
-        FidelityNote = "Clears backing ES Map.",
+        FidelityNote = "Clears keys, values and normalized lookup keys.",
         DifferentialCase = "Collections.DictExtras")]
-    public static void _3ad350097ad5e164(SharpJs.Web.Map<object?, object?> map)
+    public static void _3ad350097ad5e164(object? map)
     {
-        if (map is null) throw new NullReferenceException();
-        map.Clear();
+        RuntimeModule.DictionaryClear(map);
     }
 }

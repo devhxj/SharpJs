@@ -45,14 +45,20 @@ public abstract class TranslationTest
         }
     }
 
-    protected static void EmitAssembly(string path, params string[] sources)
+    protected static void EmitAssembly(string path, params string[] sources) => EmitAssembly(path, false, sources);
+
+    protected static void EmitAssembly(string path, bool symbols, params string[] sources)
     {
         var trees = sources.Select((source, index) => CSharpSyntaxTree.ParseText(source,
-            new CSharpParseOptions(LanguageVersion.CSharp15), path: $"Example{index}.cs"));
+            new CSharpParseOptions(LanguageVersion.CSharp15), path: $"Example{index}.cs", encoding: System.Text.Encoding.UTF8));
         var compilation = CSharpCompilation.Create(Path.GetFileNameWithoutExtension(path), trees,
             References.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
-                optimizationLevel: OptimizationLevel.Release, deterministic: true));
-        var result = compilation.Emit(path);
+                optimizationLevel: OptimizationLevel.Release, deterministic: true, allowUnsafe: true));
+        using var output = File.Create(path);
+        using var pdb = symbols ? File.Create(Path.ChangeExtension(path, ".pdb")) : null;
+        var result = compilation.Emit(output, pdb, options: symbols ? new Microsoft.CodeAnalysis.Emit.EmitOptions(
+            debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb,
+            pdbFilePath: Path.ChangeExtension(path, ".pdb")) : null);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
     }
 

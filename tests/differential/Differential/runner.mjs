@@ -49,6 +49,24 @@ async function callStep(step, fn) {
   let val;
   try {
     val = step.isAsync ? await fn() : fn();
+    if (step.take != null) {
+      const asyncIterator = val[Symbol.asyncIterator]?.();
+      const iterator = asyncIterator ?? val[Symbol.iterator]?.() ?? val;
+      const values = [];
+      try {
+        while (values.length < step.take) {
+          const item = asyncIterator ? await iterator.next() : iterator.next();
+          if (item.done) break;
+          if (!Number.isInteger(item.value) || (item.value | 0) !== item.value)
+            throw new TypeError("take requires an integer sequence");
+          values.push("int32:" + item.value);
+        }
+      } finally {
+        if (asyncIterator) await iterator.return();
+        else iterator.return();
+      }
+      return "[" + values.join(",") + "]";
+    }
   } catch (err) {
     return "ex:" + (err && err.$type ? err.$type : (err && err.name ? err.name : "Error"));
   }

@@ -1,0 +1,219 @@
+# C# 语言覆盖语料
+
+当前有 263 个独立输入，包括 111 个 M12 基线样本、96 个审查样本和 56 个新增组合样本。参阅 [M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
+
+以 [cases.txt](cases.txt) 为完整输入清单。每个文件独立编译为一个程序集，驱动检查文件缺失、额外输入和重名。新增用例时按路径序号排序并同步更新清单。
+
+M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分组。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单，并为 96 个审查输入额外传入 1、2、255、256。两种模式共用 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
+
+## M12 基线
+
+原有 111 个独立 C# 样本来自 M11 语言审查的 `data`、`more`、`check` 三组输入。
+每个 `.cs` 文件都是可单独编译的完整样本，保留 `[ESModule("probe.js")]`、`Entry`、`Run(int x)` 以及样本内的全部辅助类型，不按片段拆分。
+目录名表示语义领域；`scripts/csharp/check-language.cs` 按领域汇总编译通过率、运行或链接失败、静默错译和诊断分类。
+
+执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language`。脚本逐个编译程序集，依次传入 `-1`、`0`、`3`，对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。验收范围见 [M12](../../../docs/M12-ILAST.md)。
+
+| 领域 | 样本数 | 原审计分组 |
+| --- | ---: | --- |
+| `arrays` | 21 | check、data、more |
+| `type-tests` | 16 | check |
+| `patterns` | 2 | data |
+| `records-tuples` | 4 | data |
+| `nullable` | 5 | data、more |
+| `generics` | 7 | data、more |
+| `collections` | 8 | data、more |
+| `linq` | 12 | data、more |
+| `strings` | 6 | data、more |
+| `async-iterators` | 9 | data |
+| `exceptions` | 3 | data、more |
+| `enums` | 3 | data、more |
+| `objects-members` | 9 | data、more |
+| `bcl` | 4 | data |
+| `arithmetic` | 2 | data、more |
+
+## arrays（21）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `ArrayAs` | [`arrays/ArrayAs.cs`](arrays/ArrayAs.cs) | `check` |
+| `ArrayAsIEnumerable` | [`arrays/ArrayAsIEnumerable.cs`](arrays/ArrayAsIEnumerable.cs) | `more` |
+| `ArrayCovariance` | [`arrays/ArrayCovariance.cs`](arrays/ArrayCovariance.cs) | `data` |
+| `ArraySizes` | [`arrays/ArraySizes.cs`](arrays/ArraySizes.cs) | `more` |
+| `ArraySpan` | [`arrays/ArraySpan.cs`](arrays/ArraySpan.cs) | `data` |
+| `ArrayTyped` | [`arrays/ArrayTyped.cs`](arrays/ArrayTyped.cs) | `check` |
+| `ArraysSort` | [`arrays/ArraysSort.cs`](arrays/ArraysSort.cs) | `more` |
+| `Coord` | [`arrays/Coord.cs`](arrays/Coord.cs) | `more` |
+| `Covariance` | [`arrays/Covariance.cs`](arrays/Covariance.cs) | `more` |
+| `CovariantOK` | [`arrays/CovariantOK.cs`](arrays/CovariantOK.cs) | `more` |
+| `IntArrBox` | [`arrays/IntArrBox.cs`](arrays/IntArrBox.cs) | `more` |
+| `IsArray` | [`arrays/IsArray.cs`](arrays/IsArray.cs) | `check` |
+| `IsObjectArray` | [`arrays/IsObjectArray.cs`](arrays/IsObjectArray.cs) | `check` |
+| `IsStringArray` | [`arrays/IsStringArray.cs`](arrays/IsStringArray.cs) | `check` |
+| `Jagged` | [`arrays/Jagged.cs`](arrays/Jagged.cs) | `data` |
+| `JaggedObject` | [`arrays/JaggedObject.cs`](arrays/JaggedObject.cs) | `more` |
+| `NewJagged` | [`arrays/NewJagged.cs`](arrays/NewJagged.cs) | `more` |
+| `Rectangular` | [`arrays/Rectangular.cs`](arrays/Rectangular.cs) | `data` |
+| `StackallocSpan` | [`arrays/StackallocSpan.cs`](arrays/StackallocSpan.cs) | `data` |
+| `StringJagged` | [`arrays/StringJagged.cs`](arrays/StringJagged.cs) | `more` |
+| `Utf8` | [`arrays/Utf8.cs`](arrays/Utf8.cs) | `data` |
+
+## type-tests（16）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `IsBasic` | [`type-tests/IsBasic.cs`](type-tests/IsBasic.cs) | `check` |
+| `IsBasicInverse` | [`type-tests/IsBasicInverse.cs`](type-tests/IsBasicInverse.cs) | `check` |
+| `IsGeneric` | [`type-tests/IsGeneric.cs`](type-tests/IsGeneric.cs) | `check` |
+| `IsInterface` | [`type-tests/IsInterface.cs`](type-tests/IsInterface.cs) | `check` |
+| `IsNumber` | [`type-tests/IsNumber.cs`](type-tests/IsNumber.cs) | `check` |
+| `IsObject` | [`type-tests/IsObject.cs`](type-tests/IsObject.cs) | `check` |
+| `IsString` | [`type-tests/IsString.cs`](type-tests/IsString.cs) | `check` |
+| `IsStringObject` | [`type-tests/IsStringObject.cs`](type-tests/IsStringObject.cs) | `check` |
+| `IsTask` | [`type-tests/IsTask.cs`](type-tests/IsTask.cs) | `check` |
+| `IsType` | [`type-tests/IsType.cs`](type-tests/IsType.cs) | `check` |
+| `IsTypeBool` | [`type-tests/IsTypeBool.cs`](type-tests/IsTypeBool.cs) | `check` |
+| `IsTypeIf` | [`type-tests/IsTypeIf.cs`](type-tests/IsTypeIf.cs) | `check` |
+| `IsTypeNot` | [`type-tests/IsTypeNot.cs`](type-tests/IsTypeNot.cs) | `check` |
+| `IsTypePattern` | [`type-tests/IsTypePattern.cs`](type-tests/IsTypePattern.cs) | `check` |
+| `IsTypeTernary` | [`type-tests/IsTypeTernary.cs`](type-tests/IsTypeTernary.cs) | `check` |
+| `NullBool` | [`type-tests/NullBool.cs`](type-tests/NullBool.cs) | `check` |
+
+## patterns（2）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `ListPattern` | [`patterns/ListPattern.cs`](patterns/ListPattern.cs) | `data` |
+| `SlicePattern` | [`patterns/SlicePattern.cs`](patterns/SlicePattern.cs) | `data` |
+
+## records-tuples（4）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `RecordClass` | [`records-tuples/RecordClass.cs`](records-tuples/RecordClass.cs) | `data` |
+| `RecordStruct` | [`records-tuples/RecordStruct.cs`](records-tuples/RecordStruct.cs) | `data` |
+| `RecordWith` | [`records-tuples/RecordWith.cs`](records-tuples/RecordWith.cs) | `data` |
+| `Tuple` | [`records-tuples/Tuple.cs`](records-tuples/Tuple.cs) | `data` |
+
+## nullable（5）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `NullBox` | [`nullable/NullBox.cs`](nullable/NullBox.cs) | `data` |
+| `NullCompare` | [`nullable/NullCompare.cs`](nullable/NullCompare.cs) | `data` |
+| `NullDecimal` | [`nullable/NullDecimal.cs`](nullable/NullDecimal.cs) | `data` |
+| `NullLifting` | [`nullable/NullLifting.cs`](nullable/NullLifting.cs) | `data` |
+| `NullableStruct` | [`nullable/NullableStruct.cs`](nullable/NullableStruct.cs) | `more` |
+
+## generics（7）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `BoxedInterface` | [`generics/BoxedInterface.cs`](generics/BoxedInterface.cs) | `data` |
+| `EqComparer` | [`generics/EqComparer.cs`](generics/EqComparer.cs) | `more` |
+| `GenericArray` | [`generics/GenericArray.cs`](generics/GenericArray.cs) | `more` |
+| `GenericMath` | [`generics/GenericMath.cs`](generics/GenericMath.cs) | `data` |
+| `GenericValue` | [`generics/GenericValue.cs`](generics/GenericValue.cs) | `more` |
+| `StaticAbstract` | [`generics/StaticAbstract.cs`](generics/StaticAbstract.cs) | `data` |
+| `StaticVirtual` | [`generics/StaticVirtual.cs`](generics/StaticVirtual.cs) | `more` |
+
+## collections（8）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `DictEnum` | [`collections/DictEnum.cs`](collections/DictEnum.cs) | `more` |
+| `DictGet` | [`collections/DictGet.cs`](collections/DictGet.cs) | `more` |
+| `DictSet` | [`collections/DictSet.cs`](collections/DictSet.cs) | `more` |
+| `DictionaryForeach` | [`collections/DictionaryForeach.cs`](collections/DictionaryForeach.cs) | `data` |
+| `DictionaryTryGet` | [`collections/DictionaryTryGet.cs`](collections/DictionaryTryGet.cs) | `data` |
+| `ListForeach` | [`collections/ListForeach.cs`](collections/ListForeach.cs) | `data` |
+| `ListSimple` | [`collections/ListSimple.cs`](collections/ListSimple.cs) | `more` |
+| `ListSort` | [`collections/ListSort.cs`](collections/ListSort.cs) | `data` |
+
+## linq（12）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `LINQAnyZero` | [`linq/LINQAnyZero.cs`](linq/LINQAnyZero.cs) | `more` |
+| `LINQContains` | [`linq/LINQContains.cs`](linq/LINQContains.cs) | `more` |
+| `LINQDistinct` | [`linq/LINQDistinct.cs`](linq/LINQDistinct.cs) | `more` |
+| `LINQFirst` | [`linq/LINQFirst.cs`](linq/LINQFirst.cs) | `more` |
+| `LINQReverse` | [`linq/LINQReverse.cs`](linq/LINQReverse.cs) | `more` |
+| `LINQTake` | [`linq/LINQTake.cs`](linq/LINQTake.cs) | `more` |
+| `LINQToList` | [`linq/LINQToList.cs`](linq/LINQToList.cs) | `more` |
+| `LinqAny` | [`linq/LinqAny.cs`](linq/LinqAny.cs) | `data` |
+| `LinqGroupBy` | [`linq/LinqGroupBy.cs`](linq/LinqGroupBy.cs) | `data` |
+| `LinqOrderBy` | [`linq/LinqOrderBy.cs`](linq/LinqOrderBy.cs) | `data` |
+| `LinqSelect` | [`linq/LinqSelect.cs`](linq/LinqSelect.cs) | `data` |
+| `LinqSum` | [`linq/LinqSum.cs`](linq/LinqSum.cs) | `data` |
+
+## strings（6）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `StringInterpolation` | [`strings/StringInterpolation.cs`](strings/StringInterpolation.cs) | `data` |
+| `StringJoin` | [`strings/StringJoin.cs`](strings/StringJoin.cs) | `data` |
+| `StringNull` | [`strings/StringNull.cs`](strings/StringNull.cs) | `more` |
+| `StringReplace` | [`strings/StringReplace.cs`](strings/StringReplace.cs) | `more` |
+| `StringSimple` | [`strings/StringSimple.cs`](strings/StringSimple.cs) | `more` |
+| `StringSplit` | [`strings/StringSplit.cs`](strings/StringSplit.cs) | `data` |
+
+## async-iterators（9）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `Cancellation` | [`async-iterators/Cancellation.cs`](async-iterators/Cancellation.cs) | `data` |
+| `ConfigureAwait` | [`async-iterators/ConfigureAwait.cs`](async-iterators/ConfigureAwait.cs) | `data` |
+| `IteratorExport` | [`async-iterators/IteratorExport.cs`](async-iterators/IteratorExport.cs) | `data` |
+| `IteratorPrivate` | [`async-iterators/IteratorPrivate.cs`](async-iterators/IteratorPrivate.cs) | `data` |
+| `IteratorText` | [`async-iterators/IteratorText.cs`](async-iterators/IteratorText.cs) | `data` |
+| `TaskDelay` | [`async-iterators/TaskDelay.cs`](async-iterators/TaskDelay.cs) | `data` |
+| `TaskWhenAll` | [`async-iterators/TaskWhenAll.cs`](async-iterators/TaskWhenAll.cs) | `data` |
+| `TaskYield` | [`async-iterators/TaskYield.cs`](async-iterators/TaskYield.cs) | `data` |
+| `ValueTask` | [`async-iterators/ValueTask.cs`](async-iterators/ValueTask.cs) | `data` |
+
+## exceptions（3）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `Div` | [`exceptions/Div.cs`](exceptions/Div.cs) | `more` |
+| `ExceptionFilter` | [`exceptions/ExceptionFilter.cs`](exceptions/ExceptionFilter.cs) | `data` |
+| `Rem` | [`exceptions/Rem.cs`](exceptions/Rem.cs) | `more` |
+
+## enums（3）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `EnumFlags` | [`enums/EnumFlags.cs`](enums/EnumFlags.cs) | `data` |
+| `EnumString` | [`enums/EnumString.cs`](enums/EnumString.cs) | `data` |
+| `SwitchEnum` | [`enums/SwitchEnum.cs`](enums/SwitchEnum.cs) | `more` |
+
+## objects-members（9）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `Event` | [`objects-members/Event.cs`](objects-members/Event.cs) | `data` |
+| `LockClass` | [`objects-members/LockClass.cs`](objects-members/LockClass.cs) | `more` |
+| `MonitorProbe` | [`objects-members/MonitorProbe.cs`](objects-members/MonitorProbe.cs) | `data` |
+| `ObjectGetType` | [`objects-members/ObjectGetType.cs`](objects-members/ObjectGetType.cs) | `more` |
+| `ObjectToString` | [`objects-members/ObjectToString.cs`](objects-members/ObjectToString.cs) | `more` |
+| `PlainObject` | [`objects-members/PlainObject.cs`](objects-members/PlainObject.cs) | `more` |
+| `StaticInit` | [`objects-members/StaticInit.cs`](objects-members/StaticInit.cs) | `more` |
+| `StructPropertyCopy` | [`objects-members/StructPropertyCopy.cs`](objects-members/StructPropertyCopy.cs) | `more` |
+| `StructToString` | [`objects-members/StructToString.cs`](objects-members/StructToString.cs) | `more` |
+
+## bcl（4）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `DateTimeProbe` | [`bcl/DateTimeProbe.cs`](bcl/DateTimeProbe.cs) | `data` |
+| `GuidProbe` | [`bcl/GuidProbe.cs`](bcl/GuidProbe.cs) | `data` |
+| `IntParse` | [`bcl/IntParse.cs`](bcl/IntParse.cs) | `data` |
+| `Json` | [`bcl/Json.cs`](bcl/Json.cs) | `data` |
+
+## arithmetic（2）
+
+| 样本 | 源文件 | 原审计分组 |
+| --- | --- | --- |
+| `Control` | [`arithmetic/Control.cs`](arithmetic/Control.cs) | `data` |
+| `UInt` | [`arithmetic/UInt.cs`](arithmetic/UInt.cs) | `more` |

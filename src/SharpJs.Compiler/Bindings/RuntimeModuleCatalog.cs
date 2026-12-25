@@ -56,9 +56,11 @@ internal sealed class RuntimeModuleCatalog(ModuleRecord module)
                     attribute.Arguments is not [int id] || !Enum.IsDefined((RuntimeOp)id))
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                         $"运行时方法 '{rawName}' 的操作声明无效，必须指定已知操作并提供公开静态方法体。"));
-                else if (!catalog._operations.TryAdd((RuntimeOp)id, name))
+                else if (catalog._operations.TryGetValue((RuntimeOp)id, out var existing) && existing != name)
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                        $"运行时操作 {(RuntimeOp)id} 重复映射到 '{catalog._operations[(RuntimeOp)id]}' 和 '{name}'。"));
+                        $"运行时操作 {(RuntimeOp)id} 重复映射到 '{existing}' 和 '{name}'。"));
+                else
+                    catalog._operations[(RuntimeOp)id] = name;
             }
             if (!method.Attributes.HasFlag(MethodAttributes.Static) || method.RelativeVirtualAddress == 0) continue;
             if (!catalog._methods.TryAdd(name, handle))

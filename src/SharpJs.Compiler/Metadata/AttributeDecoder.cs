@@ -70,8 +70,8 @@ public static class AttributeDecoder
                 var parent = metadata.GetMemberReference((MemberReferenceHandle)constructor).Parent;
                 return parent.Kind switch
                 {
-                    HandleKind.TypeReference => Naming.TypeReferenceFullName(metadata, (TypeReferenceHandle)parent),
-                    HandleKind.TypeDefinition => Naming.TypeDefinitionFullName(metadata, (TypeDefinitionHandle)parent),
+                    HandleKind.TypeReference => assembly.ReferenceType((TypeReferenceHandle)parent).Display,
+                    HandleKind.TypeDefinition => assembly.TypeName((TypeDefinitionHandle)parent),
                     _ => "?",
                 };
             default:
@@ -101,9 +101,10 @@ public static class AttributeDecoder
             break;
         }
 
-        var named = ImmutableDictionary.CreateBuilder<string, object?>(StringComparer.Ordinal);
+        ImmutableDictionary<string, object?> named = ImmutableDictionary<string, object?>.Empty;
         if (complete && blob.RemainingBytes >= 2)
         {
+            ImmutableDictionary<string, object?>.Builder? builder = null;
             var namedCount = blob.ReadUInt16();
             for (var i = 0; i < namedCount; i++)
             {
@@ -115,10 +116,11 @@ public static class AttributeDecoder
                 if (name is null) { complete = false; break; }
                 var (val, ok) = ReadNamedValue(ref blob, elemType);
                 if (!ok) { complete = false; break; }
-                named[name] = val;
+                (builder ??= ImmutableDictionary.CreateBuilder<string, object?>(StringComparer.Ordinal))[name] = val;
             }
+            if (builder is not null) named = builder.ToImmutable();
         }
-        return (ImmutableArray.Create(values), named.ToImmutable(), complete);
+        return (ImmutableArray.Create(values), named, complete);
     }
 
     private static (object? Value, bool Decoded) ReadNamedValue(ref BlobReader reader, byte elemType) => elemType switch

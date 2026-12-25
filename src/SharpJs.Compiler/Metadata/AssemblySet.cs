@@ -15,6 +15,7 @@ public sealed class AssemblySet : IDisposable
     private readonly Dictionary<MetadataReader, LoadedAssembly> _byReader = [];
     private readonly Dictionary<string, LoadedAssembly> _byPath = new(ModuleOutputPath.Comparer);
     private readonly Dictionary<(MetadataReader, TypeReferenceHandle), (LoadedAssembly Assembly, TypeDefinitionHandle Definition)> _resolvedTypes = [];
+    private readonly Dictionary<(MetadataReader, AssemblyReferenceHandle), LoadedAssembly?> _resolvedAssemblies = [];
     private readonly string[] _searchDirectories;
 
     private AssemblySet(IEnumerable<string> searchDirectories) => _searchDirectories = searchDirectories.ToArray();
@@ -73,15 +74,25 @@ public sealed class AssemblySet : IDisposable
 
     public LoadedAssembly? ResolveAssembly(MetadataReader from, AssemblyReferenceHandle handle)
     {
+        // Missing names may become loadable after a later LoadFile call; cache
+        // only hits. A second reference to the same image still resolves via Find.
+        var key = (from, handle);
+        if (_resolvedAssemblies.TryGetValue(key, out var cached)) return cached;
         var name = from.GetString(from.GetAssemblyReference(handle).Name);
-        if (Find(name) is { } loaded) return loaded;
+        if (Find(name) is { } loaded)
+        {
+            _resolvedAssemblies[key] = loaded;
+            return loaded;
+        }
         foreach (var directory in _searchDirectories)
         {
             var candidate = System.IO.Path.Combine(directory, name + ".dll");
             if (!File.Exists(candidate)) continue;
             try
             {
-                return LoadFile(candidate);
+                var resolved = LoadFile(candidate);
+                _resolvedAssemblies[key] = resolved;
+                return resolved;
             }
             catch (BadImageFormatException)
             {

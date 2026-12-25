@@ -1,0 +1,272 @@
+using SharpJs.Compiler.Ir.ILAst;
+using IL = ICSharpCode.Decompiler.IL;
+
+namespace SharpJs.Compiler.Ir;
+
+internal sealed partial class ILAstTranslation
+{
+    private sealed partial class Expressions
+    {
+        protected override ILInstruction VisitLdVirtDelegate(IL.LdVirtDelegate inst, List<StLoc> prefix)
+        {
+            BoundLoadFunction? pointer = null;
+            BoundNewDelegate? creation = null;
+            for (int i = inst.StartILOffset; i < inst.EndILOffset; i++)
+            {
+                if (!owner.Sites.TryGetValue(i, out var site)) continue;
+                if (site is [BoundLoadFunction { IsVirtual: true } p] &&
+                    owner.source.OriginalMembers.TryGetValue(i, out var method) && method.Equals(inst.Method))
+                {
+                    if (pointer != null) throw new Rejected(inst, "ambiguous virtual delegate");
+                    pointer = p;
+                }
+                if (site is [BoundNewDelegate c])
+                {
+                    if (creation != null) throw new Rejected(inst, "ambiguous delegate constructor");
+                    creation = c;
+                }
+            }
+            if (pointer == null || creation == null) throw new Rejected(inst, "unverified virtual delegate");
+            return new DelegateValue(pointer, creation.TypeTag, Read(inst.Argument, prefix), owner.Origin(inst));
+        }
+
+        protected override ILInstruction VisitUserDefinedLogicOperator(IL.UserDefinedLogicOperator inst, List<StLoc> prefix)
+        {
+            var predicate = inst.Method.Name switch
+            {
+                "op_BitwiseAnd" => "op_False",
+                "op_BitwiseOr" => "op_True",
+                _ => throw new Rejected(inst, "unknown conditional operator")
+            };
+            BoundCall? check = null, combine = null;
+            foreach (var (offset, member) in owner.source.OriginalMembers)
+            {
+                if (offset < inst.StartILOffset || offset >= inst.EndILOffset ||
+                    !owner.Sites.TryGetValue(offset, out var site) || site is not [BoundCall call]) continue;
+                if (member.Equals(inst.Method) && call.Arity == 2)
+                {
+                    if (combine != null) throw new Rejected(inst, "ambiguous binary operator");
+                    combine = call;
+                }
+                if (member.Name == predicate && Equals(member.DeclaringType, inst.Method.DeclaringType) && call.Arity == 1)
+                {
+                    if (check != null) throw new Rejected(inst, "ambiguous truth operator");
+                    check = call;
+                }
+            }
+            combine ??= FindCombineBinding(inst);
+            if (check == null || combine == null) throw new Rejected(inst, "missing short circuit binding");
+            var origin = owner.Origin(inst);
+            var left = owner.Snapshot(Read(inst.Left, prefix), prefix, "conditional operator");
+            ILInstruction Load() => inst.Method.DeclaringType?.IsReferenceType == false
+                ? new CopyValue(new LdLoc(left.Variable), left.Variable.StackType, origin) : new LdLoc(left.Variable);
+            var test = new Transfer(new Predicate(true), [Operation(check, origin, Load())], origin);
+            return new ConditionalValue(test, left, Operation(combine, origin, Load(), Lazy(inst.Right)));
+        }
+
+        // UserDefinedLogicTransform keeps the condition range on the logic node
+        // and removes the bitwise call node. Recover that call through its
+        // preserved operands instead of restricting lookup to the node range.
+        private BoundCall? FindCombineBinding(IL.UserDefinedLogicOperator inst)
+        {
+            var left = RangeOf(inst.Left);
+            var right = RangeOf(inst.Right);
+            BoundCall? combine = null;
+            foreach (var (node, range) in owner.source.OriginalRanges)
+            {
+                if (node is not IL.CallInstruction call || call.Arguments.Count != 2 ||
+                    !call.Method.Equals(inst.Method) ||
+                    !Matches(call.Arguments[0], inst.Left, left) ||
+                    !Matches(call.Arguments[1], inst.Right, right) ||
+                    !owner.Sites.TryGetValue(range.Start, out var site) ||
+                    site is not [BoundCall bound] || bound.Arity != 2) continue;
+                if (combine != null) throw new Rejected(inst, "ambiguous binary operator");
+                combine = bound;
+            }
+            return combine;
+
+            (int Start, int End)? RangeOf(IL.ILInstruction node)
+            {
+                if (node.ILRangeIsEmpty) return null;
+                return owner.source.OriginalRanges.TryGetValue(node, out var found)
+                    ? found : (node.StartILOffset, node.EndILOffset);
+            }
+
+            bool Matches(IL.ILInstruction actual, IL.ILInstruction expected, (int Start, int End)? expectedRange)
+            {
+                if (ReferenceEquals(actual, expected)) return true;
+                if (expectedRange is null) return false;
+                var want = expectedRange.Value;
+                if (owner.source.OriginalRanges.TryGetValue(actual, out var found))
+                    return found.Start < want.End && want.Start < found.End;
+                return !actual.ILRangeIsEmpty &&
+                    actual.StartILOffset < want.End && want.Start < actual.EndILOffset;
+            }
+        }
+
+        protected override ILInstruction VisitMatchInstruction(IL.MatchInstruction inst, List<StLoc> prefix)
+        {
+            if (inst.IsDeconstructCall || inst.IsDeconstructTuple)
+                throw new Rejected(inst, "positional condition requires the original out arguments");
+            var variable = owner.Variable(inst.Variable);
+            var value = Read(inst.TestedOperand, prefix);
+            var origin = owner.Origin(inst) ?? value.Origin;
+            var success = Constant(1, StackType.Int32, origin);
+            var test = new Transfer(new Predicate(true), [success], origin);
+            if (inst.CheckType)
+            {
+                string tag = inst.Variable.Type.ReflectionName.Replace('+', '/');
+                var check = owner.Sites.Values.SelectMany(s => s).OfType<BoundIsInst>().FirstOrDefault(c => c.TypeTag == tag)
+                    ?? throw new Rejected(inst, "no verified pattern type");
+                value = Operation(check, origin, value);
+            }
+            if (inst.CheckType || inst.CheckNotNull)
+            {
+                if (value.ResultType != StackType.Object) throw new Rejected(inst, "non-object pattern input");
+                var matched = owner.Snapshot(value, prefix, "pattern input");
+                test = new Transfer(new Predicate(true, StackType.Object), [matched], origin);
+                value = new LdLoc(matched.Variable, origin);
+                if (inst.CheckType && inst.Variable.Type.IsReferenceType == false)
+                {
+                    string tag = inst.Variable.Type.ReflectionName.Replace('+', '/');
+                    var unbox = owner.Sites.Values.SelectMany(s => s).OfType<BoundUnboxAny>().FirstOrDefault(c => c.TypeTag == tag)
+                        ?? throw new Rejected(inst, "no verified unbox for pattern");
+                    value = Operation(unbox, origin, value);
+                }
+                if (inst.Variable.LoadCount + inst.Variable.AddressCount != 0)
+                {
+                    var bind = new OrderedValue([new StLoc(variable, value, origin)], success);
+                    Append(new Transfer(new Predicate(true), [bind], origin));
+                }
+            }
+            else prefix.Add(new StLoc(variable, value, origin));
+            foreach (var child in inst.SubPatterns) Append(LazyTest(child));
+            return new ComparisonValue(test);
+
+            void Append(Transfer part) => test = new Transfer(new Predicate(true), [new LogicalTest(test, part, true, true)], origin);
+        }
+
+        protected override ILInstruction VisitDeconstructInstruction(IL.DeconstructInstruction inst, List<StLoc> prefix)
+        {
+            foreach (var init in inst.Init) owner.statements.Effect(init, prefix);
+            Invoke(inst.Pattern);
+            foreach (var conversion in inst.Conversions.Instructions) owner.statements.Effect(conversion, prefix);
+            foreach (var store in inst.Assignments.Instructions) owner.statements.Effect(store, prefix);
+            return Constant(0, StackType.Int32, owner.Origin(inst));
+
+            void Invoke(IL.MatchInstruction match)
+            {
+                if (!match.IsDeconstructCall || owner.source.Recovery is not { } sites)
+                    throw new Rejected(match, "deconstruction without method");
+                IL.CallInstruction? original = null;
+                foreach (var call in sites.Deconstructors)
+                {
+                    if (!call.Method.Equals(match.Method) || call.Arguments.Count != match.SubPatterns.Count + 1) continue;
+                    int i = 0;
+                    while (i < match.SubPatterns.Count && match.SubPatterns[i] is IL.MatchInstruction child &&
+                        child.TestedOperand is IL.DeconstructResultInstruction result && result.Index == i &&
+                        call.Arguments[i + 1] is IL.LdLoca address && child.Variable == address.Variable) i++;
+                    if (i != match.SubPatterns.Count) continue;
+                    if (original != null) throw new Rejected(match, "ambiguous Deconstruct call");
+                    original = call;
+                }
+                if (original == null) throw new Rejected(match, "missing original out arguments");
+                if (match == inst.Pattern && !ReferenceEquals(original.Arguments[0], match.TestedOperand))
+                {
+                    // A folded temporary may no longer have a definition.
+                    // Only reference receivers can use the replacement without
+                    // changing defensive copy or managed-address semantics.
+                    if (original.Method.IsStatic || original.Method.DeclaringType?.IsReferenceType != true ||
+                        owner.Site(original) is not [BoundCall bound])
+                        throw new Rejected(match, "deconstruction receiver requires its original storage");
+                    owner.visited.Add(original.GetType().Name);
+                    var call = Apply(original, bound, [match.TestedOperand, .. original.Arguments.Skip(1)], prefix);
+                    prefix.Add(new StLoc(null, call, owner.Origin(original)));
+                }
+                else owner.statements.Effect(original, prefix);
+                owner.visited.Add(nameof(IL.MatchInstruction));
+                owner.visited.Add(nameof(IL.DeconstructResultInstruction));
+                foreach (var child in match.SubPatterns.OfType<IL.MatchInstruction>())
+                    if (child.IsDeconstructCall) Invoke(child);
+            }
+        }
+
+        protected override ILInstruction VisitNumericCompoundAssign(IL.NumericCompoundAssign inst, List<StLoc> prefix) =>
+            Update(inst, prefix);
+
+        protected override ILInstruction VisitUserDefinedCompoundAssign(IL.UserDefinedCompoundAssign inst, List<StLoc> prefix) =>
+            Update(inst, prefix);
+
+        private ILInstruction Update(IL.CompoundAssignmentInstruction inst, List<StLoc> prefix)
+        {
+            // A postfix update of a local has no original stobj. ILSpy
+            // creates an ldloca over the old ldloc range and keeps the
+            // operator's range on the compound assignment itself.
+            if (inst.Target is IL.LdLoca target &&
+                owner.Site(target) is [BoundLoadLocal { Type: StackType.Int32 } local] &&
+                target.Variable.Index == local.Index && owner.Site(inst) is [BoundBinary { Type: StackType.Int32 } binary])
+            {
+                var variable = owner.Variable(target.Variable);
+                var position = owner.Origin(inst);
+                var previous = owner.Snapshot(new LdLoc(variable, owner.Origin(target)), prefix, "postfix local");
+                var assigned = Operation(binary, position, previous, Read(inst.Value, prefix));
+                prefix.Add(new StLoc(variable, assigned, position));
+                return inst.EvalMode == IL.CompoundEvalMode.EvaluatesToNewValue
+                    ? new LdLoc(variable, position) : new LdLoc(previous.Variable, previous.Origin);
+            }
+            if (owner.source.Recovery is not { } sites) throw new Rejected(inst, "missing assignment recovery");
+            // ILInlining can replace a dup temporary with the original byref
+            // after TransformAssignment. Its operator still owns the CIL range.
+            if (!sites.Updates.TryGetValue(inst.Target, out var update) && !inst.ILRangeIsEmpty)
+                update = sites.Updates.Values.FirstOrDefault(u => !u.Operator.ILRangeIsEmpty &&
+                    u.Operator.StartILOffset == inst.StartILOffset && u.Operator.EndILOffset == inst.EndILOffset);
+            if (update == null || owner.Site(update.Load) is not [var load] || owner.Site(update.Store) is not [var store] ||
+                owner.Site(update.Operator) is not [BoundBinary or BoundCall] ops ||
+                owner.projection.Omitted.Contains(load) || owner.projection.Omitted.Contains(store))
+                throw new Rejected(inst, "compound assignment lost verified operation");
+            IL.ILInstruction[] operands = (load, store, inst.Target) switch
+            {
+                (BoundLoadField, BoundStoreField, IL.LdFlda field) => [field.Target],
+                (BoundLoadStaticField, BoundStoreStaticField, IL.LdsFlda) => [],
+                (BoundLoadIndirect, BoundStoreIndirect, _) => [inst.Target],
+                (BoundRuntimeCall { Operation: RuntimeOp.MemoryLoad } read,
+                    BoundRuntimeCall { Operation: RuntimeOp.MemoryStore } writeMemory, _)
+                    when read.ElementTag == writeMemory.ElementTag => [inst.Target],
+                (BoundLoadElem, BoundStoreElem, IL.LdElema element) => [element.Array, .. element.Indices],
+                (BoundCall, BoundCall, IL.CallInstruction getter) => [.. getter.Arguments],
+                _ => throw new Rejected(inst, "compound assignment to unsupported storage")
+            };
+            if (operands.Length != load.OperandCount || store.OperandCount != operands.Length + 1 ||
+                ops[0].OperandCount is not (1 or 2)) throw new Rejected(inst, "compound assignment arity mismatch");
+            // Freeze receiver and indices before the getter. The getter can
+            // throw, and the RHS can mutate the same object or reference.
+            var address = new LdLoc[operands.Length];
+            for (int i = 0; i < operands.Length; i++)
+            {
+                var value = Read(operands[i], prefix);
+                // A read of the same unaliased local can be used twice. No
+                // user code can replace the reference during the getter.
+                address[i] = operands[i] is IL.LdLoc { Variable: { AddressCount: 0 } v } &&
+                    (v.IsSingleDefinition || v.Kind == IL.VariableKind.Parameter && v.StoreInstructions.Count == 0) &&
+                    value is LdLoc { Variable.AddressCount: 0 } stable
+                    ? stable : owner.Snapshot(value, prefix, "compound target");
+            }
+            var old = owner.Snapshot(Operation(load, owner.Origin(update.Load), [.. address]), prefix, "compound load");
+            var origin = owner.Origin(update.Operator);
+            ILInstruction next = ops[0].OperandCount == 1 ? Operation(ops[0], origin, old)
+                : Operation(ops[0], origin, old, Read(inst.Value, prefix));
+            if (update.Conversion is { } conversion)
+            {
+                if (owner.Site(conversion) is not [BoundConv conv]) throw new Rejected(inst, "missing narrowing conversion");
+                next = Operation(conv, owner.Origin(conversion), next);
+            }
+            var result = new LdLoc(old.Variable, old.Origin);
+            if (inst.EvalMode == IL.CompoundEvalMode.EvaluatesToNewValue && inst.Parent is not IL.Block)
+                next = result = owner.Snapshot(next, prefix, "compound result");
+            var write = owner.Origin(update.Store);
+            prefix.Add(new StLoc(null, Operation(store, write,
+                [.. address.Select(a => new LdLoc(a.Variable, a.Origin)), next]), write));
+            return inst.Parent is IL.Block ? Constant(0, StackType.Int32, origin) : result;
+        }
+    }
+}

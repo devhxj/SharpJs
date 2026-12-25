@@ -6,13 +6,15 @@ namespace Differential;
 /// <summary>One observation of a case: a static field read, or a call to an exported static method with literal arguments.</summary>
 public sealed record Step(string Module, string Member, IReadOnlyList<string> Arguments, bool IsField, string? ScenarioId = null, string? ScenarioIntent = null)
 {
-    public string Display => IsField ? $"{Module}.{Member}" : $"{Module}.{Member}({string.Join(", ", Arguments)})";
+    public int? Take { get; init; }
+    public string Display => IsField ? $"{Module}.{Member}" :
+        (Take is int count ? $"take {count} " : "") + $"{Module}.{Member}({string.Join(", ", Arguments)})";
 }
 
 /// <summary>
 /// The per-case manifest (<c>case.txt</c>): the two legs share it so neither picks its own inputs.
 /// Lines: <c>assembly: X.dll</c> (optional, default &lt;directory&gt;.dll), <c>module: Name</c> (switches the target),
-/// <c>field Name</c>, <c>call Name(args)</c>. Lines starting with <c>#</c> are comments.
+/// <c>field Name</c>, <c>call Name(args)</c>, <c>take N Name(args)</c> for bounded enumeration and disposal.
 /// </summary>
 public sealed class CaseFile
 {
@@ -62,10 +64,19 @@ public sealed class CaseFile
                 continue;
             }
             var separator = line.IndexOfAny([' ', '\t']);
-            if (separator < 0 || line[..separator] is not ("field" or "call")) throw Error($"unreadable line '{line}'");
+            if (separator < 0 || line[..separator] is not ("field" or "call" or "take")) throw Error($"unreadable line '{line}'");
             if (module.Length == 0) throw Error("missing module");
             var isField = line[..separator] == "field";
             var target = line[separator..].TrimStart();
+            int? take = null;
+            if (line[..separator] == "take")
+            {
+                var space = target.IndexOfAny([' ', '\t']);
+                if (space <= 0 || !int.TryParse(target.AsSpan(0, space), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var count)) throw Error("expected take <count> Name(args)");
+                take = count;
+                target = target[space..].TrimStart();
+            }
             var open = target.IndexOf('(');
             var member = open < 0 ? target : target[..open].TrimEnd();
             if (member.Length == 0 || char.IsAsciiDigit(member[0]) ||
@@ -73,7 +84,7 @@ public sealed class CaseFile
                 throw Error("invalid member name");
             if (open >= 0 && (isField || !target.EndsWith(')'))) throw Error("invalid argument list");
             var args = open < 0 ? [] : SplitArguments(target[(open + 1)..^1]);
-            file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent));
+            file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent) { Take = take });
             pendingScenario = null;
         }
         if (pendingScenario is not null) throw new FormatException($"{file.Name}/case.txt: scenario '{pendingScenario.Value.Id}' has no observation.");

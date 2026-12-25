@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class ControlFlowTests : TranslationTest
 {
     [Fact]
-    public void ConditionalReturnsUseNativeIfElse()
+    public void ConditionalReturnsUseConditionalExpression()
     {
         var code = """
             using SharpJs.Web;
@@ -24,20 +24,14 @@ public sealed class ControlFlowTests : TranslationTest
 
         AssertScriptEqual("""
             export function Pick(first, a, b) {
-              let s0;
-              s0 = first;
-              if (s0) {
-                return a;
-              } else {
-                return b;
-              }
+              return first ? a : b;
             }
 
             """, CompileAndEmit(code, "choice.js"));
     }
 
     [Fact]
-    public void VoidMethodUsesExplicitReturn()
+    public void VoidMethodFallsThroughAtMethodExit()
     {
         var code = """
             using SharpJs.Web;
@@ -50,9 +44,7 @@ public sealed class ControlFlowTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            export function Run() {
-              return;
-            }
+            export function Run() { }
 
             """, CompileAndEmit(code, "empty.js"));
     }

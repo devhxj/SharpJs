@@ -27,6 +27,16 @@ internal sealed record ModuleDocument(
         public Formatter(StringWriter writer, IReadOnlyDictionary<int, string>? trivia, SourceMapWriter? map) : base(writer, OptionsForModules)
             => (_writer, _trivia, _map) = (writer, trivia, map);
 
+        public override void StartExpression(ExpressionFlags flags, ref WriteContext context)
+        {
+            base.StartExpression(flags, ref context);
+            if (_map == null || context.NodePropertyName == null) return;
+            var node = context.NodePropertyHasListValue ? context.GetNodePropertyListItem<Node>() :
+                context.GetNodePropertyValue<Node>();
+            if (node is CallExpression or NewExpression or AssignmentExpression && node.UserData is SourcePosition origin)
+                _map.Mark(_writer.GetStringBuilder().Length, origin);
+        }
+
         public override void StartStatementListItem(int index, int count, StatementFlags flags, ref WriteContext context)
         {
             base.StartStatementListItem(index, count, flags, ref context);
@@ -61,6 +71,7 @@ internal sealed record ModuleDocument(
             _prefix += jsDoc;
             foreach (var statement in statements)
             {
+                statement.UserData = new EstreeOptimizer.ExternalAssetMarker();
                 _hasAwait |= ContainsTopLevelAwait(statement);
                 Add(statement);
             }
@@ -81,6 +92,6 @@ internal sealed record ModuleDocument(
         }
 
         public ModuleDocument Build(string path, IReadOnlySet<string>? reads = null, bool hasAwait = false)
-            => new(path, new Module(NodeList.From(_body.ToArray())), hasAwait || _hasAwait, reads, _trivia);
+            => new(path, EstreeOptimizer.Optimize(new Module(NodeList.From(_body.ToArray()))), hasAwait || _hasAwait, reads, _trivia);
     }
 }

@@ -93,3 +93,9 @@ module: A
 call ViaGeneric(43)
 # @scenario two-modules.name.generic-pointer | A closed generic delegate references the public declaration without a type suffix.
 call ViaGenericDelegate("closed")
+# @scenario two-modules.cache.null | The owning module accepts null via its setter.
+call CachePeer(null, true)
+# @scenario two-modules.cache.fill | A new value initializes the still-empty imported field.
+call CachePeer("owner", false)
+# @scenario two-modules.cache.skip | An already populated imported field is not assigned.
+call CachePeer("ignored", false)

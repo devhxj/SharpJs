@@ -645,4 +645,86 @@ public static class Exceptions
     }
 
     public static string AfterDecline() => _log;
+
+    public static bool BaseExceptionIdentity()
+    {
+        var root = new ArgumentException("root");
+        var middle = new Exception("middle", root);
+        var outer = new InvalidOperationException("outer", middle);
+        return outer.GetBaseException() == root && root.GetBaseException() == root;
+    }
+
+    internal static void Note(string text) => Log(text);
+
+    public static string CursorLifetime(int mode)
+    {
+        _log = "";
+        var sequence = new NumberSequence();
+        Log("A");
+        try
+        {
+            for (int round = 0; round < 2; round++)
+            {
+                using var cursor = sequence.GetEnumerator(mode);
+                while (cursor.MoveNext())
+                {
+                    Log(cursor.Current == 1 ? "1" : "2");
+                    if (mode == 1) break;
+                }
+            }
+        }
+        catch (ArgumentException)
+        {
+            Log("R");
+        }
+        catch (InvalidOperationException)
+        {
+            Log("C");
+        }
+        return _log;
+    }
+
+    public static bool DispatchIdentity(bool missing)
+    {
+        var error = new InvalidOperationException("captured");
+        try
+        {
+            var dispatch = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(missing ? null! : error);
+            dispatch.Throw();
+        }
+        catch (ArgumentNullException) { return missing; }
+        catch (InvalidOperationException caught) { return !missing && error == caught; }
+        return false;
+    }
+}
+
+internal sealed class NumberSequence
+{
+    public NumberCursor GetEnumerator(int mode) => new NumberCursor(mode);
+}
+
+internal ref struct NumberCursor
+{
+    private readonly int mode;
+    private int current;
+    public NumberCursor(int mode)
+    {
+        this.mode = mode;
+        current = 0;
+        Exceptions.Note("O");
+    }
+
+    public int Current => current;
+
+    public bool MoveNext()
+    {
+        if (mode == 2 || mode == 4) throw new ArgumentException("next");
+        return ++current <= 2;
+    }
+
+    public void Dispose()
+    {
+        Exceptions.Note("D");
+        if (mode == 3 || mode == 4) throw new InvalidOperationException("dispose");
+    }
 }

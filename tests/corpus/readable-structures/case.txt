@@ -1,0 +1,580 @@
+assembly: ReadableStructures.dll
+module: ReadableStructures
+# @scenario readable.conditional.negative | An if return takes the negative branch and preserves integer arithmetic.
+call Conditional(-7)
+# @scenario readable.conditional.positive | An if return takes the positive branch.
+call Conditional(8)
+# @scenario readable.short-circuit.false-left | Short-circuit skips the second side effect when the first operand is false.
+call ShortCircuit(0)
+# @scenario readable.short-circuit.true-left-false-right | Both side effects run when the first operand is true.
+call ShortCircuit(1)
+# @scenario readable.for-loop.sum | A recovered for loop sums the half-open integer range.
+call ForLoop(7)
+# @scenario readable.while-loop.count | A recovered while loop counts down to zero.
+call WhileLoop(5)
+# @scenario readable.do-while-loop.minimum-once | A recovered do-while loop executes once for a non-positive input.
+call DoWhileLoop(0)
+# @scenario readable.switch.zero | A switch selects its first constant arm.
+call Select(0)
+# @scenario readable.switch.one | A switch selects its second constant arm.
+call Select(1)
+# @scenario readable.switch.default | A switch selects its default arm.
+call Select(9)
+# @scenario readable.constructor.instance-call | Constructor and instance method calls preserve the stored value.
+call ConstructAndCall(19, 23)
+# @scenario readable.short-circuit.true | Both probes succeed and the result is true.
+call ShortCircuit(4)
+# @scenario readable.or.left | The first probe succeeds.
+call Either(2)
+# @scenario readable.or.skipped | Only the first probe was called.
+call CleanupCount()
+# @scenario readable.or.right | The second probe succeeds.
+call Either(-2)
+# @scenario readable.or.evaluated | The second probe was evaluated exactly once.
+call CleanupCount()
+# @scenario readable.or.false | Both probes fail.
+call Either(0)
+# @scenario readable.counter.live | A for counter is still available on exit.
+call EscapingCounter(3)
+# @scenario readable.guard.zero | Skip division by zero and the call.
+call Guard(0)
+# @scenario readable.guard.false | Evaluate the guard once and skip the body.
+call Guard(-1)
+# @scenario readable.guard.true | Evaluate both tests and run the body.
+call Guard(1)
+# @scenario readable.for.empty | The pre-test loop can execute zero iterations.
+call ForLoop(0)
+# @scenario readable.while.empty | No decrement on a negative input.
+call WhileLoop(-1)
+# @scenario readable.do.repeat | Repeat until the counter reaches zero.
+call DoWhileLoop(4)
+# @scenario readable.array.sum | A foreach over an array visits both elements.
+call SumArray(-3, 8)
+# @scenario readable.order | Constructor and instance argument execute once in order.
+call Order()
+# @scenario readable.alias | Read the original parameter before the ref mutation.
+call Alias(4)
+# @scenario readable.protected.success | Protected return runs cleanup.
+call Protected(2)
+# @scenario readable.cleanup.success | Observe exactly one finally after normal return.
+call CleanupCount()
+# @scenario readable.protected.failure | Catch division by zero and run cleanup.
+call Protected(0)
+# @scenario readable.cleanup.failure | Observe exactly one finally after caught exception.
+call CleanupCount()
+# @scenario readable.null-receiver | The argument executes before a null receiver throws.
+call NullReceiver()
+# @scenario readable.switch.two | Match the third label.
+call Select(2)
+# @scenario readable.switch.three | Match the last label.
+call Select(3)
+# @scenario readable.comparison.unordered | Negating an ordered comparison on NaN yields true.
+call NegatedComparison(0, 0)
+# @scenario readable.comparison.positive | A positive quotient fails the negated test.
+call NegatedComparison(9, 2)
+# @scenario readable.comparison.negative | A negative quotient passes the negated test.
+call NegatedComparison(-9, 2)
+# @scenario readable.conditional.first | The first arm performs just one call.
+call ConditionalProbe(true, 3)
+# @scenario readable.conditional.first-count | No calls from the other arm were evaluated.
+call CleanupCount()
+# @scenario readable.conditional.skip | A false first test skips the second probe.
+call ConditionalProbe(false, 3)
+# @scenario readable.conditional.skip-count | The guarded arm ran only once.
+call CleanupCount()
+# @scenario readable.conditional.both | Both probes in the second arm succeed.
+call ConditionalProbe(false, -2)
+# @scenario readable.conditional.both-count | Both calls were evaluated exactly once.
+call CleanupCount()
+# @scenario readable.struct.receiver | Mutating a local struct copy by address leaves the original intact.
+call CopyAndMutate(4, 3)
+# @scenario readable.counter.wrap | An equality guard permits the increment to wrap to Int32.MinValue.
+call WrapCounter(2147483647)
+# @scenario readable.counter.nested | A descending loop skips a branch and reinitializes its nested local on each visit.
+call NestedScope(0)
+# @scenario readable.counter.effects | Each visited iteration ran both calls in order.
+call CleanupCount()
+# @scenario readable.counter.nested-empty | The descending loop skips its whole body on equality.
+call NestedScope(3)
+# @scenario readable.counter.skipped | No calls ran in the empty loop.
+call CleanupCount()
+# @scenario readable.switch.effect-first | A scoped local captures the first call across the second call.
+call SelectEffect(0)
+# @scenario readable.switch.effect-first-count | The first arm executed both calls once.
+call CleanupCount()
+# @scenario readable.switch.effect-shared | A second label reaches the same body with the same initialization.
+call SelectEffect(2)
+# @scenario readable.switch.effect-shared-count | The shared arm executed both calls once.
+call CleanupCount()
+# @scenario readable.switch.effect-second | The adjacent arm has an independent return.
+call SelectEffect(1)
+# @scenario readable.switch.effect-third | The third distinct arm returns its own call.
+call SelectEffect(3)
+# @scenario readable.switch.effect-fourth | The last label runs the selected call only.
+call SelectEffect(4)
+# @scenario readable.switch.effect-negative | A negative selector reaches the default arm.
+call SelectEffect(-1)
+# @scenario readable.switch.effect-default-count | No case evaluation ran before the default result.
+call CleanupCount()
+# @scenario readable.conditional.minimum | Negating Int32.MinValue retains i4 wrap semantics.
+call Conditional(-2147483648)
+# @scenario readable.protected-loops.success | Run two consecutive loops inside a try and finalize once.
+call ProtectedLoops(2, 3)
+# @scenario readable.protected-loops.throw | The second loop throws before its call and runs catch before finally.
+call ProtectedLoops(2, 0)
+# @scenario readable.protected-loops.empty | Neither loop evaluates its body, including the throwing division.
+call ProtectedLoops(0, 0)
+# @scenario readable.do-probe.once | A local used by the do-while condition survives the body scope.
+call DoWhileProbe(1)
+# @scenario readable.do-probe.repeat | The condition observes each iteration's newly saved local.
+call DoWhileProbe(3)
+# @scenario readable.default.null | A null argument selects the default string.
+call DefaultText(null)
+# @scenario readable.default.empty | The empty string is a non-null object.
+call DefaultText("")
+# @scenario readable.coalesce.null | A null call result selects the fallback call.
+call ChooseText(null)
+# @scenario readable.coalesce.null-order | Both calls execute once in left-to-right order.
+call CleanupCount()
+# @scenario readable.coalesce.empty | Keep an empty string from an effectful call.
+call ChooseText("")
+# @scenario readable.coalesce.empty-order | The fallback call was skipped.
+call CleanupCount()
+# @scenario readable.coalesce.text | Preserve the first non-null text.
+call ChooseText("first")
+# @scenario readable.coalesce.text-order | The left call executed once.
+call CleanupCount()
+# @scenario readable.coalesce.argument | Compute the fallback before invoking the consumer.
+call UseText(null)
+# @scenario readable.coalesce.argument-order | The fallback preceded the outer call.
+call CleanupCount()
+# @scenario readable.coalesce.skip | Pass an empty string to the outer call unchanged.
+call UseText("")
+# @scenario readable.coalesce.skip-order | Only the consumer ran.
+call CleanupCount()
+# @scenario readable.getter.value | Both uses observe the same saved value even with a naming collision.
+call Twice(3)
+# @scenario readable.getter.order | Evaluate the getter once before the intervening call.
+call CleanupCount()
+# @scenario readable.ranges.loops | Consecutive loops each initialize their own counter.
+call TwoRanges(3)
+# @scenario readable.ranges.empty | Neither counter visits the body at zero.
+call TwoRanges(0)
+# @scenario readable.shifted.first | The first negative label is recovered from an offset table.
+call Shifted(-12)
+# @scenario readable.shifted.second | Select the second negative label.
+call Shifted(-11)
+# @scenario readable.shifted.hole | The missing key goes to the default arm.
+call Shifted(-10)
+# @scenario readable.shifted.third | A label after the missing key still uses its original value.
+call Shifted(-9)
+# @scenario readable.shifted.last | Select the final negative label.
+call Shifted(-8)
+# @scenario readable.shifted.outside | Wrapping the original offset cannot enter the table.
+call Shifted(2147483647)
+# @scenario readable.sparse.min | The lowest signed value selects the first arm.
+call Sparse(-2147483648)
+# @scenario readable.sparse.negative | The negative equality is distinct from the default branch.
+call Sparse(-100)
+# @scenario readable.sparse.zero | A branch on zero becomes a case.
+call Sparse(0)
+# @scenario readable.sparse.shared | The first shared label executes its body once.
+call Sparse(9)
+# @scenario readable.sparse.order | The selector and selected call each ran once.
+call CleanupCount()
+# @scenario readable.sparse.other | The second shared label executes the same body.
+call Sparse(50000)
+# @scenario readable.sparse.other-order | No other arm or second selector call ran.
+call CleanupCount()
+# @scenario readable.sparse.max | The largest signed value selects the last explicit arm.
+call Sparse(2147483647)
+# @scenario readable.sparse.default | A gap between distant keys uses the default arm.
+call Sparse(10)
+# @scenario readable.sparse.default-order | The default call followed evaluation of the selector.
+call CleanupCount()
+# @scenario readable.checked-selector.first | Checked subtraction remains in the discriminant.
+call CheckedSelector(1)
+# @scenario readable.checked-selector.overflow | Checked subtraction throws before any case is entered.
+call CheckedSelector(-2147483648)
+# @scenario readable.separate.first | A match before a call exits immediately.
+call SeparateTests(-5)
+# @scenario readable.separate.first-order | Neither intervening effect ran.
+call CleanupCount()
+# @scenario readable.separate.middle | Select the middle equality after one call.
+call SeparateTests(0)
+# @scenario readable.separate.middle-order | The second effect was skipped.
+call CleanupCount()
+# @scenario readable.separate.last | Reach the final equality after both calls.
+call SeparateTests(20)
+# @scenario readable.separate.last-order | All intervening effects ran in order.
+call CleanupCount()
+# @scenario readable.void.skip | A void guard skips both effects.
+call GuardedVoid(0)
+# @scenario readable.void.skip-count | The first guard stopped the method.
+call CleanupCount()
+# @scenario readable.void.early | Only the initial effect runs for negative inputs.
+call GuardedVoid(-1)
+# @scenario readable.void.early-count | The second guard stopped the method.
+call CleanupCount()
+# @scenario readable.void.both | Fall through after both effects.
+call GuardedVoid(1)
+# @scenario readable.void.both-count | Observe both effects once.
+call CleanupCount()
+# @scenario readable.void.loop-return | Returning from inside a loop skips the final effect.
+call StopInsideLoop(4)
+# @scenario readable.void.loop-return-count | Observe the effects before the early return.
+call CleanupCount()
+# @scenario readable.void.loop-exit | Normal loop completion reaches the final effect.
+call StopInsideLoop(2)
+# @scenario readable.void.loop-exit-count | Observe the loop and final effects.
+call CleanupCount()
+# @scenario readable.optional.field-null | A missing receiver evaluates the lazy fallback.
+call OptionalField(false, 9)
+# @scenario readable.optional.field-null-order | Receiver selection precedes the fallback.
+call CleanupCount()
+# @scenario readable.optional.field-zero | Zero is a valid field value.
+call OptionalField(true, 0)
+# @scenario readable.optional.field-zero-order | Only receiver selection ran.
+call CleanupCount()
+# @scenario readable.optional.field-negative | Return the actual signed value.
+call OptionalField(true, -9)
+# @scenario readable.optional.call-null | Neither invocation runs when the receiver is missing.
+call OptionalCall(false, 5)
+# @scenario readable.optional.call-null-order | The effectful receiver and fallback each ran once.
+call CleanupCount()
+# @scenario readable.optional.call-zero | The first call mutates the instance and the second returns zero.
+call OptionalCall(true, -7)
+# @scenario readable.optional.call-zero-order | The fallback did not run on a zero result.
+call CleanupCount()
+# @scenario readable.optional.call-value | Both calls use the same instance and retain their arguments.
+call OptionalCall(true, 5)
+# @scenario readable.optional.dispatch-base | A virtual call selects the base implementation.
+call Dispatch(false)
+# @scenario readable.optional.dispatch-derived | The guarded call selects the override.
+call Dispatch(true)
+# @scenario readable.optional.direct-present | A direct call on the derived instance retains its declared target.
+call Direct(true)
+# @scenario readable.optional.direct-absent | Skip the direct call on a missing receiver.
+call Direct(false)
+# @scenario readable.optional.label-absent | Missing receiver runs the reference fallback.
+call OptionalLabel(false, "unused")
+# @scenario readable.optional.label-absent-order | Observe both calls in order.
+call CleanupCount()
+# @scenario readable.optional.label-null | A present receiver with a null member returns null.
+call OptionalLabel(true, null)
+# @scenario readable.optional.label-null-order | A null member cannot trigger the receiver fallback.
+call CleanupCount()
+# @scenario readable.optional.label-empty | Preserve a non-null empty string.
+call OptionalLabel(true, "")
+# @scenario readable.optional.delegate-absent | A missing delegate skips division by zero and argument effects.
+call OptionalDelegate(false, 0)
+# @scenario readable.optional.delegate-present | Evaluate the argument exactly once before invoking the delegate.
+call OptionalDelegate(true, 4)
+# @scenario readable.optional.delegate-throw | The present delegate evaluates its throwing argument.
+call OptionalDelegate(true, 0)
+# @scenario readable.optional.delegate-throw-order | Division failed before the argument or callback could record.
+call CleanupCount()
+# @scenario readable.cache.null | A lazy initializer returning null leaves the cache empty.
+call CacheText(null, true)
+# @scenario readable.cache.null-read | The initializer still ran exactly once.
+call CleanupCount()
+# @scenario readable.cache.empty | An empty string fills the previously null cache.
+call CacheText("", false)
+# @scenario readable.cache.hit | Do not replace a non-null falsy value.
+call CacheText("changed", false)
+# @scenario readable.cache.skipped | A hit must not perform the read.
+call CleanupCount()
+# @scenario readable.cache.reset | The explicit reset permits a new initializer.
+call CacheText("next", true)
+# @scenario readable.cache.reset-read | Reset invokes the initializer once.
+call CleanupCount()
+# @scenario readable.cache.delegate | Both calls share one newly created static delegate.
+call CachedMethod(4)
+# @scenario readable.cache.delegate-reuse | Subsequent method entry reuses the retained callback.
+call CachedMethod(7)
+# @scenario readable.delegate.virtual | The delegate dispatches to the override.
+call VirtualDelegate(true, 5)
+# @scenario readable.delegate.null | Creating a closed delegate requires a non-null virtual receiver.
+call VirtualDelegate(false, 8)
+# @scenario readable.delegate.creation-order | The argument did not execute before creation failed.
+call CleanupCount()
+# @scenario readable.initialize.object | Object initializer writes the field on the constructed instance.
+call InitializeObject(39)
+# @scenario readable.initialize.order | Constructor and method argument run once in order.
+call CleanupCount()
+# @scenario readable.struct.parameter | A byref field mutation and a struct call affect the copy only.
+call ParameterCopy(3, 4)
+# @scenario readable.nested.left | Evaluate only the first leaf.
+call NestedReturn(-1)
+# @scenario readable.nested.middle | Evaluate only the middle leaf.
+call NestedReturn(0)
+# @scenario readable.nested.middle-effects | Nested selection has no speculative calls.
+call CleanupCount()
+# @scenario readable.nested.right | Evaluate only the last leaf.
+call NestedReturn(1)
+# @scenario readable.loop.exits | Continue skips both effects and break skips the second one.
+call LoopExits(5)
+# @scenario readable.loop.fallthrough | A final normal iteration reaches the test.
+call LoopExits(1)
+# @scenario readable.loop.skip | The loop test fails immediately.
+call LoopExits(0)
+# @scenario readable.array.index-used | The index participates in the sum and cannot be removed.
+call IndexedArray(8, -3)
+# @scenario readable.array.wrap | Iteration must preserve int32 overflow.
+call SumArray(2147483647, 1)
+# @scenario readable.bits.negative | A negative count uses its low five bits and a narrower explicit mask survives.
+call Bits(-111, -28)
+# @scenario readable.bits.wide | A large shift count still wraps before the signed shift.
+call Bits(17, 43)
+# @scenario readable.shift.wide | A wide shift count retains the sixth bit.
+call ShiftWide(3L, 97)
+# @scenario readable.shift.negative | A negative count wraps in 64 bits.
+call ShiftWide(1L, -1)
+# @scenario readable.single.round | Addition rounds to single precision at the value boundary.
+call SingleAdd(16777216f, 1f)
+# @scenario readable.ordinal.0 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("cat")
+# @scenario readable.ordinal.1 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("dog")
+# @scenario readable.ordinal.2 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("😀")
+# @scenario readable.ordinal.3 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("bat")
+# @scenario readable.ordinal.4 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("")
+# @scenario readable.ordinal.5 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey(null)
+# @scenario readable.ordinal.6 | Ordinal string comparisons preserve null, code units, case and shared results.
+call StringKey("Cat")
+# @scenario readable.partition.0 | Length partitions retain exact comparisons and a common default.
+call StringPartition(null)
+# @scenario readable.partition.1 | Length partitions retain exact comparisons and a common default.
+call StringPartition("")
+# @scenario readable.partition.2 | Length partitions retain exact comparisons and a common default.
+call StringPartition("x")
+# @scenario readable.partition.3 | Length partitions retain exact comparisons and a common default.
+call StringPartition("ab")
+# @scenario readable.partition.4 | Length partitions retain exact comparisons and a common default.
+call StringPartition("cd")
+# @scenario readable.partition.5 | Length partitions retain exact comparisons and a common default.
+call StringPartition("😀")
+# @scenario readable.partition.6 | Length partitions retain exact comparisons and a common default.
+call StringPartition("test")
+# @scenario readable.partition.7 | Length partitions retain exact comparisons and a common default.
+call StringPartition("case")
+# @scenario readable.partition.8 | Length partitions retain exact comparisons and a common default.
+call StringPartition("testing")
+# @scenario readable.partition.9 | Length partitions retain exact comparisons and a common default.
+call StringPartition("switch")
+# @scenario readable.partition.10 | Length partitions retain exact comparisons and a common default.
+call StringPartition("partition")
+# @scenario readable.partition.11 | Length partitions retain exact comparisons and a common default.
+call StringPartition("abc")
+# @scenario readable.partition.12 | Length partitions retain exact comparisons and a common default.
+call StringPartition("😀x")
+# @scenario readable.partition.13 | Length partitions retain exact comparisons and a common default.
+call StringPartition("ac")
+# @scenario readable.concat.null | A null concatenation operand contributes no characters.
+call Joined(null)
+# @scenario readable.concat.text | Nonempty concatenation remains in operand order.
+call Joined("c")
+# @scenario readable.assignment.dup | One evaluation supplies both parameter stores.
+call Chain(4, 3)
+# @scenario readable.local.static | Two calls reach the same nonescaping local function.
+call LocalScale(5)
+# @scenario readable.local.capture | A generated local reads the same capture on both calls.
+call CapturedOffset(12)
+# @scenario readable.delegate.snapshot | The first callback replaces the field while its local snapshot remains unchanged.
+call CachedSnapshot(1)
+# @scenario readable.capture.empty | No iteration creates a delegate.
+call IterationCaptures(0)
+# @scenario readable.capture.loop | Each closure owns the value from its iteration.
+call IterationCaptures(4)
+# @scenario readable.capture.shared | Two delegates observe the same evolving storage.
+call SharedCapture(2)
+# @scenario readable.copy.nested | A byref write into a nested copy cannot modify the original.
+call NestedCopy(4)
+# @scenario readable.loop.switch.0 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(0)
+# @scenario readable.loop.switch.1 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(1)
+# @scenario readable.loop.switch.2 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(2)
+# @scenario readable.loop.switch.3 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(3)
+# @scenario readable.loop.switch.4 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(4)
+# @scenario readable.loop.switch.5 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(5)
+# @scenario readable.loop.switch.8 | A switch can return, break the switch, continue or leave its enclosing loop.
+call SwitchInLoop(8)
+# @scenario readable.loop.step.0 | One branch skips the step and another reaches it.
+call TestAndStep(0)
+# @scenario readable.loop.step.2 | One branch skips the step and another reaches it.
+call TestAndStep(2)
+# @scenario readable.loop.step.3 | One branch skips the step and another reaches it.
+call TestAndStep(3)
+# @scenario readable.loop.step.5 | One branch skips the step and another reaches it.
+call TestAndStep(5)
+# @scenario readable.loop.step.9 | One branch skips the step and another reaches it.
+call TestAndStep(9)
+# @scenario readable.array.unsigned | Uint32 high bits become an i4 on the evaluation stack.
+call SumUnsigned(4294967295U, 2147483648U)
+# @scenario readable.array.wide | BigUint64 reads normalize to signed i8 without losing low bits.
+call SumWide(18446744073709551615UL, 2UL)
+# @scenario readable.array.single | TypedArray reads and addition both preserve single precision.
+call SumSingles(16777216f, 1f)
+# @scenario readable.array.empty | Zero-length buffers do not read element zero.
+call SumEmpty()
+# @scenario readable.address.direct | A nonescaping address store overwrites the earlier value.
+call Reassign(9)
+# @scenario readable.map.fault | An inlined quotient still throws at the original evaluation.
+call MappedFailure(0)
+# @scenario readable.map.normal | The successful quotient contributes to the result once.
+call MappedFailure(4)
+# @scenario readable.shift.boundary.31 | A wide shift masks the shift count to six bits.
+call ShiftWide(1L, 31)
+# @scenario readable.shift.boundary.32 | A wide shift masks the shift count to six bits.
+call ShiftWide(1L, 32)
+# @scenario readable.shift.boundary.63 | A wide shift masks the shift count to six bits.
+call ShiftWide(1L, 63)
+# @scenario readable.shift.boundary.64 | A wide shift masks the shift count to six bits.
+call ShiftWide(1L, 64)
+# @scenario readable.capture.mutable | Two mutations share the hidden ref frame.
+call MutableOffset(3)
+# @scenario readable.proxy.effect | The forwarded argument records exactly once.
+call ForwardValue(2)
+# @scenario readable.proxy.overflow | Unchecked addition wraps before the outer arithmetic.
+call ForwardValue(2147483647)
+# @scenario readable.proxy.identity | A method pointer keeps the original target callable.
+call ForwardIdentity(4)
+# @scenario readable.type.0 | A repeated cast must use the same successful receiver.
+call CheckType(0)
+# @scenario readable.type.1 | A repeated cast must use the same successful receiver.
+call CheckType(1)
+# @scenario readable.type.2 | A repeated cast must use the same successful receiver.
+call CheckType(2)
+# @scenario readable.protected.shift.minus4 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(-4)
+# @scenario readable.protected.shift.minus3 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(-3)
+# @scenario readable.protected.shift.minus2 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(-2)
+# @scenario readable.protected.shift.minus1 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(-1)
+# @scenario readable.protected.shift.0 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(0)
+# @scenario readable.protected.shift.1 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(1)
+# @scenario readable.protected.shift.2 | Shifted dispatch remains inside the protected scope and cleanup executes once.
+call ProtectedSwitch(2)
+# @scenario readable.setters.normal | Setter calls alternate with right-hand-side evaluation.
+call OrderedSetters(2)
+# @scenario readable.setters.throw | The first setter runs before the second operand throws.
+call OrderedSetters(0)
+# @scenario readable.setters.trace | Failed initialization does not evaluate or store the second value.
+call CleanupCount()
+# @scenario readable.swap.rhs | Both right-hand operands run before any writeback.
+call SwapValues(3, 6)
+# @scenario readable.competition.0 | Division precedes a potentially throwing receiver lookup.
+call CompetingFailure(false, 0)
+# @scenario readable.competition.trace.0 | The argument was evaluated exactly once.
+call CleanupCount()
+# @scenario readable.competition.1 | Division precedes a potentially throwing receiver lookup.
+call CompetingFailure(true, 0)
+# @scenario readable.competition.trace.1 | The argument was evaluated exactly once.
+call CleanupCount()
+# @scenario readable.competition.2 | Division precedes a potentially throwing receiver lookup.
+call CompetingFailure(false, 1)
+# @scenario readable.competition.trace.2 | The argument was evaluated exactly once.
+call CleanupCount()
+# @scenario readable.competition.3 | Division precedes a potentially throwing receiver lookup.
+call CompetingFailure(true, 1)
+# @scenario readable.competition.trace.3 | The argument was evaluated exactly once.
+call CleanupCount()
+# @scenario readable.hash.null | Null skips the length and bucket calculation.
+call HashBucket(null)
+# @scenario readable.hash.null-trace | No bucket was read on the null path.
+call CleanupCount()
+# @scenario readable.hash.hit | The final string comparison selects the exact key.
+call HashBucket("two")
+# @scenario readable.hash.collision | An unlisted key in the same bucket still misses.
+call HashBucket("ten")
+# @scenario readable.hash.trace | A collision executes the effectful bucket calculation exactly once.
+call CleanupCount()
+# @scenario readable.hash.different | A different bucket takes the early exit.
+call HashBucket("four")
+# @scenario readable.ref.reinitialize | An address taken before initobj must still update the same storage.
+call ResetAliased(5)
+# @scenario readable.loop.switch.negative | A non-positive count skips the loop and all switch transfers.
+call SwitchInLoop(-1)
+# @scenario readable.loop.switch.6 | A default break runs the shared tail before a later case continues the loop.
+call SwitchInLoop(6)
+# @scenario readable.loop.switch.7 | Repeated switch breaks preserve the shared tail before a continue leaves the switch.
+call SwitchInLoop(7)
+# @scenario readable.short-circuit.receiver-skip | A true left operand skips the null receiver and its side-effectful argument.
+call ShortCircuitReceiver(true, false, 0)
+# @scenario readable.short-circuit.receiver-skip-trace | The skipped short-circuit branch records no argument effect.
+call CleanupCount()
+# @scenario readable.short-circuit.receiver-divide-first | Evaluating the argument throws divide-by-zero before the null receiver is checked.
+call ShortCircuitReceiver(false, false, 0)
+# @scenario readable.short-circuit.receiver-divide-trace | The argument side effect ran once before the division failure.
+call CleanupCount()
+# @scenario readable.short-circuit.receiver-null-after-arg | The side-effectful argument runs before the null receiver throws.
+call ShortCircuitReceiver(false, false, 1)
+# @scenario readable.short-circuit.receiver-null-trace | The null receiver did not suppress or repeat argument evaluation.
+call CleanupCount()
+# @scenario readable.short-circuit.receiver-present | A non-null receiver observes the side-effectful argument once.
+call ShortCircuitReceiver(false, true, 1)
+# @scenario readable.short-circuit.receiver-present-trace | The successful receiver branch records one argument effect.
+call CleanupCount()
+# @scenario readable.ref.shared-counter | Two byref parameters alias one struct instance across interleaved mutations and reads.
+call SharedCounterAliases(5, 3, 4)
+# @scenario readable.ref.shared-counter-negative | A negative mutation through the first alias is visible to the second alias.
+call SharedCounterAliases(1, -5, 9)
+# @scenario readable.ref.shared-accumulator | Reassigning one byref alias updates the variable observed through the other alias.
+call SharedReferenceAliases(4, 3, 10)
+# @scenario readable.switch.step.zero | The loop body is skipped.
+call SwitchWithStep(0)
+# @scenario readable.switch.step.continue | A continue runs the step and skips the shared call.
+call SwitchWithStep(3)
+# @scenario readable.switch.step.first.trace | Only case one executed the shared call.
+call CleanupCount()
+# @scenario readable.switch.step.return | Case four returns without executing the tail.
+call SwitchWithStep(9)
+# @scenario readable.switch.step.last.trace | Case one and case three executed the shared call once each.
+call CleanupCount()
+# @scenario readable.wide.min | Select the signed minimum without rounding to number.
+call WideSelection(-9223372036854775808L)
+# @scenario readable.wide.negative | Preserve the negative key beyond the exact Number range.
+call WideSelection(-9007199254740993L)
+# @scenario readable.wide.zero | Evaluate only the zero arm.
+call WideSelection(0L)
+# @scenario readable.wide.neighbor | A key one below the positive case must reach default.
+call WideSelection(9007199254740992L)
+# @scenario readable.wide.positive | Evaluate the positive arm after the left operand.
+call WideSelection(9007199254740993L)
+# @scenario readable.wide.max | Select the signed maximum exactly.
+call WideSelection(9223372036854775807L)
+# @scenario readable.range.before | First interval just before its upper boundary.
+call RangeSelection(-1000001)
+# @scenario readable.range.low | Second interval starts on the boundary.
+call RangeSelection(-1000000)
+# @scenario readable.range.end | Last value of the second interval.
+call RangeSelection(-20)
+# @scenario readable.range.middle | Default between two intervals.
+call RangeSelection(-19)
+# @scenario readable.range.first | First value of the positive interval.
+call RangeSelection(20)
+# @scenario readable.range.last | Last value of the positive interval.
+call RangeSelection(1000000)
+# @scenario readable.range.after | Final interval starts on next integer.
+call RangeSelection(1000001)
+# @scenario readable.step.empty | Do not evaluate an increment on an empty loop.
+call StepAndExit(0, -1)
+# @scenario readable.step.return | Leave the protected loop before the first increment.
+call StepAndExit(6, 0)
+# @scenario readable.step.continue | Continue executes cleanup and increment before a later nonlocal exit.
+call StepAndExit(6, 3)
+# @scenario readable.step.finish | All increments run in order alongside cleanup.
+call StepAndExit(6, -1)

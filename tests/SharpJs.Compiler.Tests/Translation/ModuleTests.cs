@@ -23,24 +23,9 @@ public sealed class ModuleTests : TranslationTest
             """);
         AssertScriptEqual("""
             export function Run() {
-              let l0 = null;
-              let s0;
-              let s1;
-              let s2;
-              s0 = new Map;
-              l0 = s0;
-              s0 = l0;
-              s1 = "item";
-              s2 = 40;
-              s0.set(s1, s2);
-              s0 = l0;
-              s1 = "item";
-              s0 = s0.get(s1) ?? null;
-              s1 = l0;
-              s1 = s1.size;
-              s1 = s1 | 0;
-              s0 = s0 + s1 | 0;
-              return s0;
+              const map = new Map;
+              map.set("item", 40);
+              return (map.get("item") ?? null) + (map.size | 0) | 0;
             }
 
             """, files["collections.js"]);
@@ -186,10 +171,7 @@ public sealed class ModuleTests : TranslationTest
             import { __set_current } from "./counter.js";
 
             export function Clear() {
-              let s0;
-              s0 = 0;
-              __set_current(s0);
-              return;
+              __set_current(0);
             }
 
             """, CompileAndEmit(code, "view.js"));
@@ -258,18 +240,22 @@ public sealed class ModuleTests : TranslationTest
             public static class App
             {
                 [ESName("read")] public static string Local() => "local";
-                public static string Get(string _b5f6fc235f860ec3) => Shared.Read(_b5f6fc235f860ec3);
+                [ESName("read$1")] public static string Other() => "other";
+                public static string Get(string key) => Shared.Read(key);
             }
             """;
 
         AssertScriptEqual("""
-            import { read as _b5f6fc235f860ec3$1 } from "./shared.js";
+            import { read as read$2 } from "./shared.js";
 
-            export function Get(_b5f6fc235f860ec3) {
-              return _b5f6fc235f860ec3$1(_b5f6fc235f860ec3);
+            export function Get(key) {
+              return read$2(key);
             }
             export function read() {
               return "local";
+            }
+            export function read$1() {
+              return "other";
             }
 
             """, CompileAndEmit(code, "app.js"));
@@ -519,19 +505,14 @@ public sealed class ModuleTests : TranslationTest
             export function get_snapshot() {
               return "ready";
             }
-            export function restore(value) {
-              return;
-            }
+            export function restore(value) { }
 
             """, files["state.js"]);
         AssertScriptEqual("""
             import { restore } from "./state.js";
 
             export function Reset() {
-              let s0;
-              s0 = "ready";
-              restore(s0);
-              return;
+              restore("ready");
             }
 
             """, files["app.js"]);

@@ -137,6 +137,73 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Fact]
+    public void CompilerGeneratedHelperNamesDoNotInterceptBusinessMethods()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [ESModule("app.js")]
+            public static class Api
+            {
+                public static int Read(int index) => InlineArrayElementRef(42, index);
+                private static int InlineArrayElementRef(int value, int index) => value + index;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains(result.Reachability.Methods, m => m.DisplayName.Contains("InlineArrayElementRef", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Reachability.BoundReferences, b => b.FullSignature.Contains("InlineArrayElementRef", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Files, f => f.RelativePath == "runtime.mjs");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ExplicitHostRegistrationUsesTheProducingAssemblyAndType(bool mapped)
+    {
+        var dir = Directory.CreateTempSubdirectory("sharpjs-host-");
+        try
+        {
+            var path = Path.Combine(dir.FullName, "ExternalProjection.dll");
+            EmitAssembly(path, $$"""
+                using SharpJs.Web;
+                namespace SharpJs.Web
+                {
+                    internal sealed class ESHostAttribute : System.Attribute { }
+                }
+                [ESHost, ESName("Math")]
+                internal static class ExternalMath
+                {
+                    {{(mapped ? "[ESName(\"sqrt\")]" : "")}}
+                    public static extern double Root(double x);
+                }
+                [ESModule("app.js")]
+                public static class App
+                {
+                    public static double Read(double x) => ExternalMath.Root(x);
+                }
+                """);
+            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            var result = SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: [path]);
+            if (!mapped)
+            {
+                Assert.Empty(result.Files);
+                Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("ExternalMath::Root", StringComparison.Ordinal));
+                return;
+            }
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            AssertScriptEqual("""
+                export function Read(x) {
+                  return Math.sqrt(x);
+                }
+
+                """, Assert.Single(result.Files, f => f.RelativePath == "app.js").Content);
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void ConsumerDefinedBindingMetadataDoesNotChangeBclSemantics()
     {
         var code = """

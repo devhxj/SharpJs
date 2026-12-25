@@ -12,6 +12,10 @@ call VirtualDelegate(true, "b")
 call LambdaCapture(10, 5)
 # @scenario async-delegates-generics.delegates.multicastcombineandremove | Delegates.MulticastCombineAndRemove() matches CoreCLR for the recorded call.
 call MulticastCombineAndRemove
+# @scenario async-delegates-generics.delegates.combine-mismatch | Combining distinct closed delegate types throws.
+call MismatchedDelegates(false)
+# @scenario async-delegates-generics.delegates.remove-mismatch | Removing a different closed delegate type throws.
+call MismatchedDelegates(true)
 # @scenario async-delegates-generics.delegates.nulldelegatethrows | Delegates.NullDelegateThrows() matches CoreCLR for the recorded call.
 call NullDelegateThrows
 # @scenario async-delegates-generics.delegates.nullvirtualdelegatethrows | Delegates.NullVirtualDelegateThrows() matches CoreCLR for the recorded call.
@@ -55,7 +59,28 @@ call LoopAwaitSum(0)
 call LoopAwaitSum(1)
 # @scenario async-delegates-generics.asynccases.voidcompleted | AsyncCases.VoidCompleted() matches CoreCLR for the recorded call.
 call VoidCompleted
+# @scenario async-delegates-generics.asynccases.valuetaskcompleted | AsyncCases.ValueTaskCompleted() matches CoreCLR for the recorded call.
+call ValueTaskCompleted
 # @scenario async-delegates-generics.asynccases.genericasyncechostring.async-ok | AsyncCases.GenericAsyncEchoString with arguments "async-ok" matches CoreCLR.
 call GenericAsyncEchoString("async-ok")
 # @scenario async-delegates-generics.asynccases.genericasyncechoint.99 | AsyncCases.GenericAsyncEchoInt with arguments 99 matches CoreCLR.
 call GenericAsyncEchoInt(99)
+# @scenario async.resume.clean | A completed await then a yield avoids replaying initialization and disposes once.
+call ResumeCleanup(false)
+# @scenario async.resume.fault | A resumed exception enters the catch before the shared cleanup.
+call ResumeCleanup(true)
+# @scenario generic.box.null | Reference box preserves null.
+call NullStringBox(null)
+# @scenario generic.box.empty | The empty string is a non-null object.
+call NullStringBox("")
+# @scenario generic.box.zero | A boxed integer zero remains a non-null object.
+call NullIntegerBox(0)
+module: AsyncOrder
+# @scenario async.order.complete | Reuse a yield awaiter across two separate suspensions.
+call Compute(3)
+# @scenario async.order.complete.trace | Cleanup runs once after the second continuation.
+call Trace()
+# @scenario async.order.throw | Division after the first continuation faults the task.
+call Compute(0)
+# @scenario async.order.throw.trace | Cleanup runs before the fault is observed and the second yield is skipped.
+call Trace()

@@ -295,6 +295,22 @@ public sealed class SelfHostedBindingTests
     }
 
     [Fact]
+    public void GenericTemplatesKeepArrayRanksAndRequireExplicitByRefAndPointerModifiers()
+    {
+        var table = new BindingTable([
+            new BindingEntry("generic<1> T[] Api::Wrap(T)", "wrap", "", "generic"),
+            new BindingEntry("instance void Box<T>::Write(T[]&)", "write", "", "byref"),
+        ]);
+        Assert.True(table.TryGet("generic<1> int32[,][] Api::Wrap(int32[,])", out _));
+        Assert.True(table.TryGet("instance void Box<int32[]>::Write(int32[][]&)", out _));
+        Assert.False(table.TryGet("instance void Box<int32[]>::Write(int32[]&)", out _));
+        Assert.False(table.TryGet("instance void Box<int32[]>::Write(int32[][])", out _));
+        Assert.False(table.TryGet("generic<1> int32[][] Api::Wrap(int32[,])", out _));
+        Assert.False(table.TryGet("generic<1> int32&[] Api::Wrap(int32&)", out _));
+        Assert.False(table.TryGet("generic<1> int32*[] Api::Wrap(int32*)", out _));
+    }
+
+    [Fact]
     public void BindingTable_GenericTemplateMatching_HandlesArbitraryTypesOverloadsSpecificityAndCtors()
     {
         var table = new BindingTable(

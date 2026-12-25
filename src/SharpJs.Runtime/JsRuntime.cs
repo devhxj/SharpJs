@@ -44,14 +44,14 @@ internal static partial class JsRuntime
     [ESInline("(__arg1[__arg2] = __arg3)")]
     public static extern void SetIndexInt32(object? target, int index, int value);
 
-    [ESInline("__arg1")]
-    public static extern System.Exception AsException(object? value);
-
     [ESInline("__arg1.bind(null, __arg2, __arg3, __arg4)")]
     public static extern object BindElement(object callback, object? array, int index, bool flag);
 
     [ESInline("__arg1.bind(null, __arg2)")]
     public static extern object BindReceiver(object callback, object? receiver);
+
+    [ESInline("Object.assign(__arg1, __arg2)")]
+    public static extern void CopyFields(object? destination, object? source);
 
     [ESInline("((__arg1)[(__arg2) | 0] = __arg3)")]
     public static extern object? SetIndex(object? target, int index, object? value);
@@ -110,6 +110,9 @@ internal static partial class JsRuntime
     [ESInline("(__arg1)[__arg2]")]
     public static extern string GetText(object? target, string key);
 
+    [ESInline("__arg1")]
+    public static extern System.Exception AsException(object? value);
+
     [ESInline("(__arg1).charCodeAt((__arg2) | 0)")]
     public static extern int CharCodeAt(object? text, int index);
 
@@ -127,6 +130,9 @@ internal static partial class JsRuntime
 
     [ESInline("Number(__arg1)")]
     public static extern double ToNumber(object? value);
+
+    [ESInline("(__arg1) < (__arg2)")]
+    public static extern bool PrimitiveLess(object? left, object? right);
 
     [ESInline("BigInt(__arg1)")]
     public static extern BigInt ToBigInt(object? value);
@@ -160,9 +166,6 @@ internal static partial class JsRuntime
 
     [ESInline("Promise.resolve(__arg1)")]
     public static extern object? PromiseResolve(object? value);
-
-    [ESInline("Promise.all(__arg1)")]
-    public static extern object? PromiseAll(object? values);
 
     [ESInline("(__arg1).then(__arg2, __arg3)")]
     public static extern object? PromiseThen(object? promise, object fulfilled, object rejected);

@@ -44,8 +44,6 @@ public static partial class JsEmitter
         return value.Sign < 0 ? Unary(Operator.UnaryNegation, literal) : literal;
     }
 
-    private static Identifier Slot(int index) => new("s" + index.ToString(CultureInfo.InvariantCulture));
-
     internal static StringLiteral Literal(string text) => new(text, JsQuote(text));
 
     private static Expression Integer(int value) => FloatingPoint(value);
@@ -56,13 +54,6 @@ public static partial class JsEmitter
 
     private static MemberExpression Member(Expression receiver, string name) =>
         new(receiver, new Identifier(name), computed: false, optional: false);
-
-    private static Expression ReferenceTargetExpression(IrReferenceTarget target) => target switch
-    {
-        IrNamedReferenceTarget named => new Identifier(named.Name),
-        IrMemberReferenceTarget member => Member(new Identifier(member.ReceiverName), member.MemberName),
-        _ => throw new InvalidOperationException($"Unknown reference target {target.GetType().Name}"),
-    };
 
     private static CallExpression Invoke(Expression callee, params Expression[] arguments) =>
         new(callee, NodeList.From(arguments), optional: false);
@@ -92,32 +83,6 @@ public static partial class JsEmitter
             Items.Add(statement);
         }
 
-        public void Result(int? slot, Expression value)
-        {
-            if (slot is int index) value = new AssignmentExpression(Operator.Assignment, Slot(index), value);
-            Add(new NonSpecialExpressionStatement(value));
-        }
-
-        // Only fold an immediately returned, unobservable stack temporary. Keep calls,
-        // property reads, conversions and exception dispatch in their original statements.
-        public Expression ReturnValue(int slot)
-        {
-            var target = Slot(slot);
-            if (Items.LastOrDefault() is NonSpecialExpressionStatement
-                {
-                    Expression: AssignmentExpression
-                    {
-                        Operator: Operator.Assignment, Left: Identifier left,
-                        Right: Identifier or Acornima.Ast.Literal or ThisExpression
-                    } assignment
-                } statement && left.Name == target.Name)
-            {
-                Items.RemoveAt(Items.Count - 1);
-                Origin = statement.UserData as Metadata.SourcePosition ?? Origin;
-                return assignment.Right;
-            }
-            return target;
-        }
     }
 
     private static Expression NewExpressionOf(string callee) => new NewExpression(new Identifier(callee), NodeList.Empty<Expression>());
@@ -147,7 +112,7 @@ public static partial class JsEmitter
             Binary(Operator.StrictEquality, Unary(Operator.TypeOf, value), Literal("string")),
             Invoke(Member(value, "charCodeAt"), Integer(0)),
             value),
-        ValueKind.Int32 or ValueKind.UInt32 => Binary(Operator.BitwiseOr, value, Integer(0)),
+        ValueKind.Int32 or ValueKind.UInt32 => Int32Value(value),
         ValueKind.Int64 or ValueKind.NativeInt or ValueKind.UInt64 or ValueKind.NativeUInt => BigIntAsIntN(64, value),
         ValueKind.Float32 => MathMethod("fround", value),
         _ => value,
@@ -197,8 +162,9 @@ public static partial class JsEmitter
     private static FunctionBody BodyOf(IEnumerable<Statement> statements) =>
         new(NodeList.From(statements.ToArray()), strict: false);
 
-    private static MethodDefinition MethodOf(string name, IEnumerable<string> parameters, FunctionBody body, bool isStatic) =>
-        new(PropertyKind.Method,
+    private static MethodDefinition MethodOf(string name, IEnumerable<string> parameters, FunctionBody body, bool isStatic,
+        PropertyKind kind = PropertyKind.Method) =>
+        new(kind,
             new Identifier(name),
             new FunctionExpression(null,
                 NodeList.From(parameters.Select(static p => (Node)new Identifier(p)).ToArray()),
@@ -219,6 +185,10 @@ public static partial class JsEmitter
     private static AssignmentExpression Assign(Expression target, Expression value) =>
         new(Operator.Assignment, target, value);
 
+    private static ConditionalExpression Conditional(Expression condition, Expression consequent, Expression alternate) =>
+        condition is UnaryExpression { Operator: Operator.LogicalNot } inverted
+            ? new(inverted.Argument, alternate, consequent) : new(condition, consequent, alternate);
+
     private static NonLogicalBinaryExpression Binary(Operator op, Expression left, Expression right) =>
         new(op, left, right);
 
@@ -232,14 +202,22 @@ public static partial class JsEmitter
     // the comparison itself is sufficient, including for NaN and unordered tests.
     private static Expression BooleanValue(Expression value) => value switch
     {
-        BooleanLiteral => value,
+        _ when IsBooleanExpression(value) => value,
         NumericLiteral { Value: 0 } => ExprBoolean(false),
         NumericLiteral { Value: 1 } => ExprBoolean(true),
-        ConditionalExpression { Consequent: NumericLiteral { Value: 1 }, Alternate: NumericLiteral { Value: 0 },
-            Test: BinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality or
-                Operator.GreaterThan or Operator.LessThan or Operator.GreaterThanOrEqual or Operator.LessThanOrEqual }
-                or UnaryExpression { Operator: Operator.LogicalNot } } comparison => comparison.Test,
-        _ => Unary(Operator.LogicalNot, Unary(Operator.LogicalNot, value))
+        ConditionalExpression { Consequent: NumericLiteral { Value: 1 }, Alternate: NumericLiteral { Value: 0 } } comparison =>
+            BooleanValue(comparison.Test),
+        _ => Invoke(new Identifier("Boolean"), value)
+    };
+
+    private static bool IsBooleanExpression(Expression value) => value switch
+    {
+        BooleanLiteral or UnaryExpression { Operator: Operator.LogicalNot } => true,
+        BinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality or
+            Operator.GreaterThan or Operator.LessThan or Operator.GreaterThanOrEqual or Operator.LessThanOrEqual } => true,
+        LogicalExpression logical => IsBooleanExpression(logical.Left) && IsBooleanExpression(logical.Right),
+        ConditionalExpression conditional => IsBooleanExpression(conditional.Consequent) && IsBooleanExpression(conditional.Alternate),
+        _ => false
     };
 
     private static Expression WrapOutbound(Expression value, MarshalSpec spec) => spec.Kind switch
@@ -255,7 +233,7 @@ public static partial class JsEmitter
     private static Expression CoerceForField(Expression value, MarshalSpec spec) => spec.Kind switch
     {
         ValueKind.Boolean => BooleanValue(value),
-        ValueKind.Int32 or ValueKind.UInt32 => Binary(Operator.BitwiseOr, value, Integer(0)),
+        ValueKind.Int32 or ValueKind.UInt32 => Int32Value(value),
         ValueKind.Int64 or ValueKind.NativeInt or ValueKind.UInt64 or ValueKind.NativeUInt =>
             BigIntMethod("asIntN", Integer(64), value),
         ValueKind.Float32 => MathMethod("fround", value),
@@ -272,18 +250,18 @@ public static partial class JsEmitter
     private static void WriteImport(ModuleDocument.Builder output, string specifier, IEnumerable<string> names) =>
         WriteImport(output, specifier, names.Select(static name => new ImportSpecifier(new Identifier(name))));
 
-    private static Expression RenderCall(IrCall call, ModuleScope imports, Expression[]? arguments = null)
+    private static Expression RenderCall(BoundCall call, ModuleScope imports, Expression[] args)
     {
-        var args = arguments ?? call.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray();
         Expression value = call.Target switch
         {
             IrBoundCallTarget b => Helper(imports.ModuleMember(b.Binding.SelfHosted is null
                 ? imports.Outputs.Runtime : imports.Outputs.Bindings, b.Binding.RuntimeExport), args),
             IrInlineCallTarget i => i.Template.Expand(args),
             IrHostCallTarget host => HostCall(host.Member, args),
+            IrModuleCallTarget { IsCrossModule: false } m when imports.NestedFunctions is { } nested &&
+                nested.Names.TryGetValue(m.JsName, out var local) => Helper(local, args),
             IrModuleCallTarget m => Helper(imports.ModuleMember(m.FromModulePath, m.JsName), args),
             IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
-            IrInstanceCallTarget i => InstanceCall(i, args, imports),
             _ => throw new InvalidOperationException($"Unknown call target {call.Target.GetType().Name}"),
         };
         return value;
@@ -311,25 +289,10 @@ public static partial class JsEmitter
         };
     }
 
-    private static Expression InstanceCall(IrInstanceCallTarget target, Expression[] args, ModuleScope imports)
-    {
-        var receiver = target.ReceiverIsByRef ? Invoke(Member(args[0], "get")) : args[0];
-        if (target.ConstrainedNeedsBox)
-            receiver = imports.RuntimeCall(RuntimeOp.Box, Literal(target.ConstrainedTypeTag!), receiver, new BooleanLiteral(true, "true"));
-        else if (!target.IsVirtual)
-        {
-            args[0] = receiver;
-            return Invoke(PrototypeCall(target.DeclaringTypeJsName, target.MethodJsName), args);
-        }
-        else if (!target.ReceiverIsValueType)
-            receiver = imports.RuntimeCall(RuntimeOp.NullCheck, receiver);
-        return Invoke(Member(receiver, target.MethodJsName), args[1..]);
-    }
-
     private static MemberExpression PrototypeCall(string type, string method) =>
         Member(Member(Member(new Identifier(type), "prototype"), method), "call");
 
-    private static Expression FunctionPointer(IrLoadFunction method, ModuleScope imports)
+    private static ArrowFunctionExpression DelegateAdapter(BoundLoadFunction method, ModuleScope imports)
     {
         var receiver = new Identifier("$t");
         var args = new Identifier("$a");
@@ -342,7 +305,12 @@ public static partial class JsEmitter
             _ when method.IsVirtual => Invoke(Member(imports.RuntimeCall(RuntimeOp.NullCheck, receiver), name), spread),
             var type => Invoke(PrototypeCall(type, name), receiver, spread),
         };
-        var fn = new ArrowFunctionExpression(NodeList.From<Node>(receiver, new RestElement(args)), body, expression: true, async: false);
+        return new ArrowFunctionExpression(NodeList.From<Node>(receiver, new RestElement(args)), body, expression: true, async: false);
+    }
+
+    private static Expression FunctionPointer(BoundLoadFunction method, ModuleScope imports)
+    {
+        var fn = DelegateAdapter(method, imports);
         return new ObjectExpression(NodeList.From<Node>(
             new ObjectProperty(PropertyKind.Init, new Identifier("fn"), fn, computed: false, shorthand: false, method: false),
             new ObjectProperty(PropertyKind.Init, new Identifier("key"), Literal(method.MethodKey), computed: false, shorthand: false, method: false)));

@@ -34,6 +34,7 @@ public sealed class NativeExceptionTests
     [InlineData("FilterExceptionTreatedAsFalse", 1, 1, 1, 1)]
     [InlineData("CrossFrameThrowingFilter", 1, 0, 1, 2)]
     [InlineData("CrossFrameTypedBarrier", 2, 0, 2, 1)]
+    [InlineData("TwoLoopsAndCatch", 1, 0, 1)]
     public void UsesNativeScopesOnlyWhenSearchAndUnwindOrderCanBePreserved(
         string name, int catches, int cleanups, int frames = 0, int filters = 0)
     {
@@ -64,12 +65,60 @@ public sealed class NativeExceptionTests
     }
 
     [Fact]
+    public void ProtocolSitesKeepSearchCleanupAndResumptionDistinct()
+    {
+        var result = Compile("exceptions", "Exceptions");
+        var filter = Assert.Single(result.MethodTranslations, t => t.Method.Contains("FilterExceptionTreatedAsFalse(", StringComparison.Ordinal));
+        var accepted = Assert.Single(filter.Protocols, p => p.Kind == "filter.accept");
+        Assert.NotNull(accepted.Target);
+        Assert.NotNull(accepted.Clause);
+        Assert.Contains(filter.Protocols, p => p.Kind == "filter.decision");
+        Assert.Contains(filter.Protocols, p => p.Kind == "filter.reject" && p.Target == null);
+        var cursor = Assert.Single(result.MethodTranslations, t => t.Method.Contains("CursorLifetime(", StringComparison.Ordinal));
+        Assert.Contains(cursor.Protocols, p => p.Kind == "iterator.acquire");
+        Assert.Contains(cursor.Protocols, p => p.Kind == "iterator.MoveNext");
+        Assert.Contains(cursor.Protocols, p => p.Kind == "iterator.get_Current");
+        Assert.Single(cursor.Protocols, p => p.Kind == "resource.dispose");
+        Assert.Contains(cursor.Protocols, p => p.Kind == "leave.cleanup" && p.Target.HasValue);
+        Assert.Contains(cursor.Protocols, p => p.Kind == "cleanup.resume");
+        Assert.Contains(cursor.Protocols, p => p.Kind == "cleanup.propagate");
+        var asyncResult = Compile("async-delegates-generics", "AsyncDelegatesGenerics");
+        var state = Assert.Single(asyncResult.MethodTranslations, m =>
+            m.Method.Contains("LoopAwaitSum", StringComparison.Ordinal) && m.Protocols.Any(p => p.Kind == "await.suspend"));
+        Assert.Contains(state.Protocols, p => p.Kind == "await.test" && p.Target.HasValue);
+        Assert.Contains(state.Protocols, p => p.Kind == "await.resume" && p.Target != null && p.Target != p.Block);
+        Assert.Contains(state.Protocols, p => p.Kind == "await.result");
+        Assert.Contains(state.Protocols, p => p.Kind == "async.fault");
+        Assert.Contains(state.Protocols, p => p.Kind == "async.complete");
+        var cleanup = Assert.Single(asyncResult.MethodTranslations, m =>
+            m.Method.Contains("ResumeCleanup", StringComparison.Ordinal) && m.Protocols.Any(p => p.Kind == "await.suspend"));
+        var restored = cleanup.Protocols.Where(p => p.Kind == "await.restore").ToArray();
+        Assert.Equal(2, restored.Length);
+        Assert.NotEqual(restored[0].Target, restored[1].Target);
+        foreach (var point in restored)
+        {
+            Assert.Contains(cleanup.Protocols, p => p.Kind == "await.test" && p.Target == point.Target);
+            Assert.Contains(cleanup.Protocols, p => p.Kind == "await.result" && p.Block == point.Target);
+        }
+    }
+
+    [Fact]
     public void AsyncLoopResumesWithoutDispatcherOrFilterRuntime()
     {
         var result = Compile("async-delegates-generics", "AsyncDelegatesGenerics");
         var types = result.Files.Single(f => f.RelativePath == "types.mjs").Content;
-        Assert.Contains("while (true)", types);
-        Assert.Contains("$resume = false", types);
+        var script = result.Files.Single(f => f.RelativePath == "async-cases.js").Content;
+        Assert.Contains("export async function LoopAwaitSum(n)", script);
+        Assert.Contains("await 0", script);
+        Assert.DoesNotContain("LoopAwaitSum", types);
+        Assert.Contains(result.MethodTranslations, t => t.Method.Contains(" LoopAwaitSum(") &&
+            t.CompletedStages.Contains("NativeAsync") && t.VisitedNodes.Contains("Await"));
+        var loop = Assert.Single(result.MethodTranslations, t => t.Method.Contains("LoopAwaitSum", StringComparison.Ordinal) &&
+            t.Method.Contains("MoveNext", StringComparison.Ordinal));
+        Assert.Equal("ILSpy", loop.Provider);
+        Assert.Contains("ILFunction", loop.VisitedNodes);
+        Assert.Contains("BlockContainer", loop.VisitedNodes);
+        Assert.Contains(loop.Protocols, p => p.Kind == "await.resume");
         Assert.DoesNotContain("switch ($pc)", types);
         var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs").Content;
         Assert.DoesNotContain("_activeHandler", runtime);
@@ -169,6 +218,21 @@ public sealed class NativeExceptionTests
             observe(source => list(query(source)), "close", null, closeError);
             observe(source => count(where(source, () => { throw readError; })), "normal", null, readError);
             observe(source => first(select(source, () => { throw readError; })), "close", null, closeError);
+            const events = [];
+            const repeated = query({
+              [Symbol.iterator]() {
+                events.push("open");
+                let i = 0;
+                return {
+                  next() { events.push("next"); return { done: i === 2, value: ++i }; },
+                  return() { events.push("close"); return { done: true }; }
+                };
+              }
+            });
+            assert.deepEqual(events, []);
+            assert.equal(first(repeated), 6);
+            assert.deepEqual(list(repeated), [6]);
+            assert.deepEqual(events, ["open","next","next","close","open","next","next","next","close"]);
             process.stdout.write("ok");
             """, cancellation);
         var node = await NodeHostClient.RunFileAsync(file, cancellationToken: cancellation);

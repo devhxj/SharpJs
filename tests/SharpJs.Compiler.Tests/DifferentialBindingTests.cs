@@ -8,6 +8,20 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class DifferentialBindingTests
 {
+    [Theory]
+    [InlineData("take -1 Values(3)")]
+    [InlineData("take 2147483648 Values(3)")]
+    [InlineData("take Values(3)")]
+    [InlineData("take 0 ")]
+    public void EnumerationRejectsInvalidCountsBeforeRunningTheCase(string line)
+    {
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        File.WriteAllText(Path.Combine(dir, "case.txt"), $"module: Example\n{line}\n");
+        var error = Assert.Throws<FormatException>(() => CaseFile.Load(dir));
+        Assert.Contains("case.txt:2:", error.Message);
+    }
+
     private static class Api
     {
         public static byte Read(byte value) => value;

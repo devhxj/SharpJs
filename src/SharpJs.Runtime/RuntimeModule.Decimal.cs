@@ -13,7 +13,7 @@ public static partial class RuntimeModule
         var s = sa >= sb ? sa : sb;
         var scaledA = av * BigInt.Pow(BigInt.From(10), BigInt.From(s - sa));
         var scaledB = bv * BigInt.Pow(BigInt.From(10), BigInt.From(s - sb));
-        return scaledA < scaledB ? -1 : (scaledA > scaledB ? 1 : 0);
+        return NullableCompare(scaledA, scaledB);
     }
 
     public static string DecimalToString(object? d)
@@ -70,7 +70,7 @@ public static partial class RuntimeModule
             scale -= 1;
         }
         if (val < -BigInt.DecimalMax || val > BigInt.DecimalMax)
-            ThrowException("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
+            throw new OverflowException("Value was either too large or too small for a Decimal.");
         if (BigInt.Equal(val, BigInt.Zero) && scale < 0) scale = 0;
         var result = JsRuntime.NewObject();
         JsRuntime.Set(result, "$type", "System.Decimal");

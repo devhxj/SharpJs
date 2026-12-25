@@ -1,0 +1,150 @@
+assembly: HighLevel.dll
+module: HighLevel
+# @scenario highlevel.update.0 | Update(3, 4) preserves CLR result, side effects and exceptions.
+call Update(3, 4)
+# @scenario highlevel.update.1 | Update(2147483647, 1) preserves CLR result, side effects and exceptions.
+call Update(2147483647, 1)
+# @scenario highlevel.operator.0 | Operator(4, 9) preserves CLR result, side effects and exceptions.
+call Operator(4, 9)
+# @scenario highlevel.operator.1 | Operator(-9, 1) preserves CLR result, side effects and exceptions.
+call Operator(-9, 1)
+# @scenario highlevel.logic.0 | Logic(true, -1, 0) preserves CLR result, side effects and exceptions.
+call Logic(true, -1, 0)
+# @scenario highlevel.logic.1 | Logic(false, 1, 0) preserves CLR result, side effects and exceptions.
+call Logic(false, 1, 0)
+# @scenario highlevel.logic.2 | Logic(true, 0, 2) preserves CLR result, side effects and exceptions.
+call Logic(true, 0, 2)
+# @scenario highlevel.logic.3 | Logic(false, 0, 3) preserves CLR result, side effects and exceptions.
+call Logic(false, 0, 3)
+# @scenario highlevel.logic.4 | Logic(true, 1, 0) preserves CLR result, side effects and exceptions.
+call Logic(true, 1, 0)
+# @scenario highlevel.logic.5 | Logic(false, -1, 0) preserves CLR result, side effects and exceptions.
+call Logic(false, -1, 0)
+# @scenario highlevel.pattern.0 | Pattern(0, 0) preserves CLR result, side effects and exceptions.
+call Pattern(0, 0)
+# @scenario highlevel.pattern.1 | Pattern(1, 4) preserves CLR result, side effects and exceptions.
+call Pattern(1, 4)
+# @scenario highlevel.pattern.2 | Pattern(1, -1) preserves CLR result, side effects and exceptions.
+call Pattern(1, -1)
+# @scenario highlevel.pattern.3 | Pattern(2, 0) preserves CLR result, side effects and exceptions.
+call Pattern(2, 0)
+# @scenario highlevel.unpack.0 | Unpack(1, 2) preserves CLR result, side effects and exceptions.
+call Unpack(1, 2)
+# @scenario highlevel.unpack.1 | Unpack(-3, 4) preserves CLR result, side effects and exceptions.
+call Unpack(-3, 4)
+# @scenario highlevel.unpackinto.0 | Capture the source mutation and both target writes.
+call UnpackInto(1, 2)
+# @scenario highlevel.unpackinto.1 | Preserve field and property order with a negative first element.
+call UnpackInto(-3, 4)
+# @scenario highlevel.invoke.0 | Invoke(3, 6) preserves CLR result, side effects and exceptions.
+call Invoke(3, 6)
+# @scenario highlevel.coalesce.0 | Coalesce(0, 0) preserves CLR result, side effects and exceptions.
+call Coalesce(0, 0)
+# @scenario highlevel.coalesce.1 | Coalesce(-1, 2) preserves CLR result, side effects and exceptions.
+call Coalesce(-1, 2)
+# @scenario highlevel.coalesce.2 | Coalesce(-1, 0) preserves CLR result, side effects and exceptions.
+call Coalesce(-1, 0)
+# @scenario highlevel.add.0 | Add(3, 4) preserves CLR result, side effects and exceptions.
+call Add(3, 4)
+# @scenario highlevel.add.1 | Add(0, -1) preserves CLR result, side effects and exceptions.
+call Add(0, -1)
+# @scenario highlevel.add.2 | Add(-1, 1) preserves CLR result, side effects and exceptions.
+call Add(-1, 1)
+# @scenario highlevel.comparison.0 | Comparison(-1, -1) preserves CLR result, side effects and exceptions.
+call Comparison(-1, -1)
+# @scenario highlevel.comparison.1 | Comparison(0, 0) preserves CLR result, side effects and exceptions.
+call Comparison(0, 0)
+# @scenario highlevel.comparison.2 | Comparison(-1, 1) preserves CLR result, side effects and exceptions.
+call Comparison(-1, 1)
+# @scenario highlevel.comparison.3 | Comparison(1, -1) preserves CLR result, side effects and exceptions.
+call Comparison(1, -1)
+# @scenario highlevel.comparison.4 | Comparison(1, 0) preserves CLR result, side effects and exceptions.
+call Comparison(1, 0)
+# @scenario highlevel.comparison.5 | Comparison(0, 1) preserves CLR result, side effects and exceptions.
+call Comparison(0, 1)
+# @scenario highlevel.nullableswitch.0 | NullableSwitch(-1) preserves CLR result, side effects and exceptions.
+call NullableSwitch(-1)
+# @scenario highlevel.nullableswitch.1 | NullableSwitch(0) preserves CLR result, side effects and exceptions.
+call NullableSwitch(0)
+# @scenario highlevel.nullableswitch.2 | NullableSwitch(1) preserves CLR result, side effects and exceptions.
+call NullableSwitch(1)
+# @scenario highlevel.nullableswitch.3 | NullableSwitch(2) preserves CLR result, side effects and exceptions.
+call NullableSwitch(2)
+# @scenario highlevel.nullableswitch.4 | NullableSwitch(3) preserves CLR result, side effects and exceptions.
+call NullableSwitch(3)
+# @scenario highlevel.required.0 | Required(-1) preserves CLR result, side effects and exceptions.
+call Required(-1)
+# @scenario highlevel.required.1 | Required(0) preserves CLR result, side effects and exceptions.
+call Required(0)
+# @scenario highlevel.box.0 | Box(-1) preserves CLR result, side effects and exceptions.
+call Box(-1)
+# @scenario highlevel.box.1 | Box(0) preserves CLR result, side effects and exceptions.
+call Box(0)
+# @scenario highlevel.box.2 | Box(42) preserves CLR result, side effects and exceptions.
+call Box(42)
+# @scenario highlevel.threevalues.0 | ThreeValues(-1, -1) preserves CLR result, side effects and exceptions.
+call ThreeValues(-1, -1)
+# @scenario highlevel.threevalues.1 | ThreeValues(-1, 0) preserves CLR result, side effects and exceptions.
+call ThreeValues(-1, 0)
+# @scenario highlevel.threevalues.2 | ThreeValues(-1, 1) preserves CLR result, side effects and exceptions.
+call ThreeValues(-1, 1)
+# @scenario highlevel.threevalues.3 | ThreeValues(0, -1) preserves CLR result, side effects and exceptions.
+call ThreeValues(0, -1)
+# @scenario highlevel.threevalues.4 | ThreeValues(0, 0) preserves CLR result, side effects and exceptions.
+call ThreeValues(0, 0)
+# @scenario highlevel.threevalues.5 | ThreeValues(0, 1) preserves CLR result, side effects and exceptions.
+call ThreeValues(0, 1)
+# @scenario highlevel.threevalues.6 | ThreeValues(1, -1) preserves CLR result, side effects and exceptions.
+call ThreeValues(1, -1)
+# @scenario highlevel.threevalues.7 | ThreeValues(1, 0) preserves CLR result, side effects and exceptions.
+call ThreeValues(1, 0)
+# @scenario highlevel.threevalues.8 | ThreeValues(1, 1) preserves CLR result, side effects and exceptions.
+call ThreeValues(1, 1)
+# @scenario highlevel.comparenullable.0 | Check ordering and equality of two nullable values.
+call CompareNullable(-1, -1)
+# @scenario highlevel.comparenullable.1 | Check ordering and equality of two nullable values.
+call CompareNullable(-1, 0)
+# @scenario highlevel.comparenullable.2 | Check ordering and equality of two nullable values.
+call CompareNullable(0, -1)
+# @scenario highlevel.comparenullable.3 | Check ordering and equality of two nullable values.
+call CompareNullable(0, 0)
+# @scenario highlevel.comparenullable.4 | Check ordering and equality of two nullable values.
+call CompareNullable(0, 2)
+# @scenario highlevel.comparenullable.5 | Check ordering and equality of two nullable values.
+call CompareNullable(3, 2)
+# @scenario highlevel.comparefloating.0 | Check ordering and equality of two nullable values.
+call CompareFloating(0, 0)
+# @scenario highlevel.comparefloating.1 | Check ordering and equality of two nullable values.
+call CompareFloating(0, 1)
+# @scenario highlevel.comparefloating.2 | Check ordering and equality of two nullable values.
+call CompareFloating(1, 0)
+# @scenario highlevel.comparefloating.3 | Check ordering and equality of two nullable values.
+call CompareFloating(-1, 0)
+# @scenario highlevel.comparefloating.4 | Check ordering and equality of two nullable values.
+call CompareFloating(2, 0)
+# @scenario highlevel.comparefloating.5 | Check ordering and equality of two nullable values.
+call CompareFloating(1, 2)
+# @scenario highlevel.comparewide.0 | Check ordering and equality of two nullable values.
+call CompareWide(9007199254740993, 9007199254740992)
+# @scenario highlevel.comparewide.1 | Check ordering and equality of two nullable values.
+call CompareWide(-1, -1)
+# @scenario highlevel.initializers | Object and array writes and out-of-order named arguments evaluate once.
+call Initializers(9)
+# @scenario highlevel.capture.wide | Internal captured operands retain their 64-bit representation.
+call CaptureLong(9007199254740993L)
+# @scenario highlevel.capture.mixed | The captured integer and double use distinct stack types.
+call CaptureMixed(1.5, 3)
+# @scenario highlevel.capture.shared | Sibling local functions see the same mutable cell.
+call SharedCapture(2)
+# @scenario highlevel.capture.periteration | Escaping closures keep independent per-iteration environments.
+call CapturePerIteration(3)
+# @scenario highlevel.collection.ordered | Add visits each value in lexical order.
+call Collection(1)
+# @scenario highlevel.collection.abort | An exception in the second initializer cancels later writes.
+call Collection(0)
+# @scenario highlevel.named.ordered | Out-of-position arguments keep source evaluation order.
+call Named(2)
+# @scenario highlevel.named.abort | The earlier named argument runs before the later one throws.
+call Named(0)
+# @scenario highlevel.array.gaps | Sparse initialization keeps the original writes and default values.
+call Sparse(9)

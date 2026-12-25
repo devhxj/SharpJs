@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Fastenshtein" Version="1.1.1" />
+    <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
+    <ProjectReference Include="../../../../src/SharpJs.Web/SharpJs.Web.csproj" />
+  </ItemGroup>
+</Project>

@@ -12,6 +12,8 @@ internal sealed class ModuleImports(string fromModulePath)
 
     public bool HasImports => _imports.Count > 0;
 
+    public bool Reserved(string name) => _usedNames.Contains(name) || _imports.Values.Any(set => set.Contains(name));
+
     public void Reserve(string name) => _usedNames.Add(name);
 
     public void AddNamed(string specifier, string symbol)
@@ -25,14 +27,8 @@ internal sealed class ModuleImports(string fromModulePath)
     public string Local(string specifier, string symbol)
     {
         if (_locals.TryGetValue((specifier, symbol), out var existing)) return existing;
-        // Keep ordinary imports readable. A short hash is needed only when the
-        // imported export would collide with a declaration or another import.
-        if (JsIdentifier.CanBindImport(symbol) && _usedNames.Add(symbol))
-        {
-            _locals.Add((specifier, symbol), symbol);
-            return symbol;
-        }
-        var stem = JsNaming.HashName(specifier + "\0" + symbol);
+        // Only the export's spelling and the local scope determine its alias.
+        var stem = JsIdentifier.CanBindImport(symbol) ? symbol : JsIdentifier.ModuleMember(symbol);
         var alias = stem;
         for (var suffix = 1; !_usedNames.Add(alias); suffix++)
             alias = stem + "$" + suffix.ToString(CultureInfo.InvariantCulture);

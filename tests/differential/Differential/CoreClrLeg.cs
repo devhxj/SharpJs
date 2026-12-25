@@ -79,6 +79,7 @@ internal static class CoreClrLeg
     {
         var path = LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var context = new AssemblyLoadContext(file.Name, isCollectible: true);
+        ConcurrentExclusiveSchedulerPair? scheduler = null;
         try
         {
             var resolver = new AssemblyDependencyResolver(path);
@@ -109,8 +110,20 @@ internal static class CoreClrLeg
                 bindings.Add(binding);
                 try
                 {
-                    var result = method.Invoke(null, arguments);
-                    if (result is Task task)
+                    // Model JS run-to-completion on CoreCLR. A Task.Yield
+                    // continuation must not race the synchronous caller on a
+                    // second worker. Wait for the returned task outside the
+                    // scheduler so it can run those queued continuations.
+                    var result = binding.IsAsync
+                        ? Task.Factory.StartNew(() => method.Invoke(null, arguments), CancellationToken.None,
+                            TaskCreationOptions.None, (scheduler ??= new(TaskScheduler.Default)).ExclusiveScheduler)
+                            .GetAwaiter().GetResult()
+                        : method.Invoke(null, arguments);
+                    if (step.Take is int count)
+                    {
+                        lines.Add(Line(sequence, step, ObserveSequence(result, count).GetAwaiter().GetResult()));
+                    }
+                    else if (result is Task task)
                     {
                         task.GetAwaiter().GetResult();
                         var rt = method.ReturnType;
@@ -145,7 +158,7 @@ internal static class CoreClrLeg
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception.InnerException ?? exception)));
                 }
-                catch (Exception exception) when (binding.IsAsync)
+                catch (Exception exception) when (binding.IsAsync || step.Take.HasValue)
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception)));
                 }
@@ -154,8 +167,28 @@ internal static class CoreClrLeg
         }
         finally
         {
+            scheduler?.Complete();
             context.Unload();
         }
+    }
+
+    private static async Task<string> ObserveSequence(object? result, int count)
+    {
+        var items = new List<string>();
+        if (result is IAsyncEnumerable<int> or IAsyncEnumerator<int>)
+        {
+            await using var asyncCursor = result is IAsyncEnumerable<int> source
+                ? source.GetAsyncEnumerator() : (IAsyncEnumerator<int>)result;
+            while (items.Count < count && await asyncCursor.MoveNextAsync())
+                items.Add(Canonical.Format(asyncCursor.Current));
+        }
+        else
+        {
+            using var cursor = result is IEnumerable<int> source ? source.GetEnumerator() :
+                result as IEnumerator<int> ?? throw new InvalidOperationException("take requires an integer sequence");
+            while (items.Count < count && cursor.MoveNext()) items.Add(Canonical.Format(cursor.Current));
+        }
+        return "[" + string.Join(",", items) + "]";
     }
 
     public static string? LocateAssembly(CaseFile file)

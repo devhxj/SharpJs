@@ -6,6 +6,9 @@ namespace SharpJs.Bindings.Core;
 [ESBindingType("System.Collections.Generic.List")]
 internal static class ListT1Module
 {
+    [ESInline("(__arg1.$listVersion = ((__arg1.$listVersion | 0) + 1) | 0)")]
+    private static extern void Changed(SharpJs.Web.Array<object?> list);
+
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::.ctor()</summary>
     [ESBinding(
         "instance void System.Collections.Generic.List<T>::.ctor()",
@@ -34,6 +37,7 @@ internal static class ListT1Module
     {
         if (list is null) throw new NullReferenceException();
         list.Push(item);
+        Changed(list);
     }
 
     /// <summary>instance T System.Collections.Generic.List&lt;T&gt;::get_Item(int32)</summary>
@@ -58,6 +62,7 @@ internal static class ListT1Module
         if (list is null) throw new NullReferenceException();
         if (index < 0 || index >= list.Length) throw new ArgumentOutOfRangeException("index");
         list[index] = value;
+        Changed(list);
     }
 
     /// <summary>instance bool System.Collections.Generic.List&lt;T&gt;::Contains(T)</summary>
@@ -81,6 +86,7 @@ internal static class ListT1Module
         if (list is null) throw new NullReferenceException();
         if (index < 0 || index >= list.Length) throw new ArgumentOutOfRangeException("index");
         list.Splice(index, 1);
+        Changed(list);
     }
 
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::Clear()</summary>
@@ -92,5 +98,6 @@ internal static class ListT1Module
     {
         if (list is null) throw new NullReferenceException();
         list.Clear();
+        Changed(list);
     }
 }

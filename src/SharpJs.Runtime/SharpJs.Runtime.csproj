@@ -3,6 +3,9 @@
     <RootNamespace>SharpJs.Runtime</RootNamespace>
     <AssemblyName>SharpJs.Runtime</AssemblyName>
     <DefineConstants>$(DefineConstants);SHARPJS_RUNTIME</DefineConstants>
+    <!-- These method bodies are compiler inputs. Keep local names available
+         when NuGet copies the assembly without a sidecar Portable PDB. -->
+    <DebugType>embedded</DebugType>
     <Description>Self-hosted C# runtime helpers compiled by SharpJs into runtime.mjs.</Description>
   </PropertyGroup>
   <ItemGroup>

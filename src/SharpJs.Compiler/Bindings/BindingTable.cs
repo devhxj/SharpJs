@@ -3,6 +3,9 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
+internal sealed record ExceptionConstructor(System.Collections.Immutable.ImmutableArray<string> Types,
+    string DefaultMessage, int MessageIndex, int InnerIndex, int ParameterIndex);
+
 public enum BindingStatus
 {
     Bound,
@@ -37,6 +40,7 @@ public sealed record BindingEntry(
     internal string? OriginalRuntimeExport { get; init; }
     internal string? DefaultValueFor { get; init; }
     internal Ir.RuntimeOp? CompileOperation { get; init; }
+    internal ExceptionConstructor? ExceptionConstructor { get; init; }
 }
 
 /// <summary>
@@ -46,6 +50,9 @@ public sealed record BindingEntry(
 /// </summary>
 public sealed class BindingTable
 {
+    // The generated whitelist owns stable signature strings. Reuse only the
+    // immutable parse tree, never an entry referring to a previous PEReader.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, SignatureTemplate?> Templates = new();
     internal HostBindings Hosts { get; init; } = new();
     internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
@@ -70,7 +77,8 @@ public sealed class BindingTable
             if (entry.SelfHosted is null && !string.IsNullOrEmpty(entry.RuntimeExport))
                 _byExport[entry.RuntimeExport] = entry;
 
-            if (SignatureTemplate.TryParse(entry.FullSignature, inferTypeVars: true, out var template))
+            if (Templates.GetValue(entry.FullSignature, static signature =>
+                SignatureTemplate.TryParse(signature, true, out var parsed) ? parsed : null) is { } template)
             {
                 if (entry.Status == BindingStatus.Bound && template.MethodName == ".ctor")
                     _boundCtorTypeBases.Add(template.DeclaringTypeBase);
@@ -132,14 +140,20 @@ public sealed class BindingTable
     internal bool TryGetDefaultValue(string type, out BindingEntry entry)
         => _defaultValues.TryGetValue(type, out entry!);
 
+    internal bool TryGetCall(string declaredSignature, MethodSignature<TypeInfo> signature, string name,
+        TypeInfo? receiver, out string matchedSignature, out BindingEntry entry)
+    {
+        matchedSignature = declaredSignature;
+        if (TryGet(declaredSignature, out entry)) return true;
+        if (!signature.Header.IsInstance || receiver is null || name == ".ctor") return false;
+        matchedSignature = Naming.MethodSignatureText(signature, receiver.Display + "::" + name);
+        return matchedSignature != declaredSignature && TryGet(matchedSignature, out entry);
+    }
+
     public bool IsRuntimeInterceptedType(string fullTypeName)
     {
         var baseName = NormalizeTypeBase(fullTypeName);
-        return IsStandardExceptionType(fullTypeName) ||
-               IsAsyncRuntimeType(fullTypeName) ||
-               IsDelegateRuntimeType(fullTypeName) ||
-               IsSpanRuntimeType(fullTypeName) ||
-               WhiteList.Defaults.ContainsKey(fullTypeName) ||
+        return IsRuntimeProjection(fullTypeName) ||
                _boundCtorTypeBases.Contains(baseName) ||
                _extraRuntimeTypes.Contains(fullTypeName) ||
                _extraRuntimeTypes.Contains(baseName);
@@ -159,70 +173,10 @@ public sealed class BindingTable
     /// </summary>
     public static BindingTable Default { get; } = new([]);
 
-    public static bool IsStandardExceptionType(string fullTypeName) => fullTypeName is
-        "System.Exception" or
-        "System.SystemException" or
-        "System.ApplicationException" or
-        "System.InvalidOperationException" or
-        "System.ArgumentException" or
-        "System.ArgumentNullException" or
-        "System.ArgumentOutOfRangeException" or
-        "System.ArithmeticException" or
-        "System.OverflowException" or
-        "System.DivideByZeroException" or
-        "System.InvalidCastException" or
-        "System.NullReferenceException" or
-        "System.IndexOutOfRangeException" or
-        "System.ArrayTypeMismatchException" or
-        "System.Collections.Generic.KeyNotFoundException";
-
-    public static bool IsAsyncRuntimeType(string fullTypeName)
-    {
-        var genericTick = fullTypeName.IndexOf('<');
-        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
-        var tick = baseName.IndexOf('`');
-        if (tick >= 0) baseName = baseName[..tick];
-        return baseName is
-            "System.Threading.Tasks.Task" or
-            "System.Threading.Tasks.ValueTask" or
-            "System.Runtime.CompilerServices.AsyncTaskMethodBuilder" or
-            "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder" or
-            "System.Runtime.CompilerServices.TaskAwaiter" or
-            "System.Runtime.CompilerServices.ValueTaskAwaiter" or
-            "System.Runtime.CompilerServices.ConfiguredTaskAwaitable" or
-            "System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter" or
-            "System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable" or
-            "System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter" or
-            "System.Runtime.CompilerServices.YieldAwaitable" or
-            "System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter" or
-            "System.Runtime.CompilerServices.YieldAwaiter" or
-            "System.Runtime.CompilerServices.IAsyncStateMachine";
-    }
-
-    public static bool IsSpanRuntimeType(string fullTypeName)
-    {
-        var genericTick = fullTypeName.IndexOf('<');
-        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
-        var tick = baseName.IndexOf('`');
-        if (tick >= 0) baseName = baseName[..tick];
-        return baseName is "System.Span" or "System.ReadOnlySpan" or "System.StringComparer" ||
-               baseName.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal);
-    }
-
-    public static bool IsDelegateRuntimeType(string fullTypeName)
-    {
-        var genericTick = fullTypeName.IndexOf('<');
-        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
-        var tick = baseName.IndexOf('`');
-        if (tick >= 0) baseName = baseName[..tick];
-        return baseName is
-            "System.Delegate" or
-            "System.MulticastDelegate" or
-            "System.Action" or
-            "System.Func" or
-            "System.Predicate" or
-            "System.Comparison";
-    }
+    internal static bool IsRuntimeProjection(string fullTypeName) =>
+        WhiteList.Runtime.Types.ContainsKey(fullTypeName) ||
+        WhiteList.Runtime.Types.ContainsKey(NormalizeTypeBase(fullTypeName)) ||
+        WhiteList.FrameworkInlineArrays.ContainsKey(NormalizeTypeBase(fullTypeName));
 
 
     public bool TryGet(string fullSignature, out BindingEntry entry)

@@ -3,6 +3,7 @@ using System.Text;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using SharpJs.Compiler.Reachability;
@@ -16,6 +17,7 @@ public sealed class CompilationResult
     /// <summary>Static dependencies in the generated ESTree, including support modules.</summary>
     public ImmutableArray<ModuleDependency> ModuleDependencies { get; init; } = [];
     public GeneratedModules GeneratedModules { get; init; } = GeneratedModules.Defaults;
+    public ImmutableArray<MethodTranslation> MethodTranslations { get; init; } = [];
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
 
     public bool Success => !Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
@@ -48,20 +50,10 @@ public static class SharpJsCompiler
         bool sourceMap = false,
         string? typesModulePath = null)
     {
-        if (BindingScanner.FindCoreRuntimePath() is { } runtimePath)
-            set.LoadFile(runtimePath);
-        // Even callers supplying their own binding table need the host projections
-        // referenced by the C# runtime. Loading metadata does not opt into BCL mappings.
-        if (bindings is not null && BindingScanner.FindCoreWebPath() is { } webPath)
-            set.LoadFile(webPath);
-
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
-        var table = bindings is null
-            ? BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, extraBindingAssemblyPaths, includeCoreBindings: true)
-            : (extraBindingAssemblyPaths is not null
-                ? BindingScanner.LoadAndScan(set, bindings, formatter, diagnostics, extraBindingAssemblyPaths, includeCoreBindings: false)
-                : bindings);
+        var table = BindingScanner.LoadAndScan(set, bindings ?? BindingTable.Default, formatter, diagnostics,
+            extraBindingAssemblyPaths, includeCoreBindings: bindings is null);
         var catalog = ModuleCatalog.Discover(set, formatter, diagnostics, typesModulePath);
         var modules = ModuleScanner.Scan(set, formatter, diagnostics, catalog.Outputs);
         if (modules.Count == 0)
@@ -72,13 +64,15 @@ public static class SharpJsCompiler
 
         ImmutableArray<EmittedFile> files = [];
         ImmutableArray<ModuleDependency> dependencies = [];
+        var translations = new List<MethodTranslation>();
         if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
-            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules, out dependencies, catalog, sourceMap);
+            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules, out dependencies, catalog, sourceMap, translations);
 
         return new CompilationResult
         {
             Reachability = reachability,
             ModuleDependencies = dependencies,
+            MethodTranslations = [.. translations],
             GeneratedModules = catalog.Outputs,
             Files = emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error) ? [] : files,
             Diagnostics = [.. emitDiagnostics],

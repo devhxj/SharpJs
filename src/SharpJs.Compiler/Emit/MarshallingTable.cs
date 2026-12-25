@@ -32,6 +32,8 @@ public static class MarshallingTable
 {
     public static MarshalSpec For(TypeInfo type)
     {
+        if (NullableTypeInfo.TryGetUnderlying(type, out var element))
+            return new MarshalSpec(ValueKind.Object, For(element).DtsType + " | null");
         if (type.Source == TypeSource.GenericMethodParameter)
             return new MarshalSpec(ValueKind.GenericParameter, "T" + type.GenericParameterIndex);
         if (type.Source == TypeSource.GenericParameter)

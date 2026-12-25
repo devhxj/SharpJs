@@ -80,4 +80,10 @@ public static class A
         var echo = new System.Func<string, string>(B.Echo<string>);
         return echo(value);
     }
+
+    public static string? CachePeer(string? value, bool reset)
+    {
+        if (reset) B.Cached = null;
+        return B.Cached ??= value;
+    }
 }

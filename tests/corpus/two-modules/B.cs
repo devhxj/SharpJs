@@ -67,4 +67,5 @@ public static class B
 
     [ESName("identity")]
     public static T Identity<T>(T value) => value;
+    public static string? Cached;
 }

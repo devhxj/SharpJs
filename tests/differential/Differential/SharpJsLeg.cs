@@ -221,6 +221,7 @@ internal static partial class SharpJsLeg
                 prefix = $"{sequence}\t{step.Display} => ",
                 tag = binding.ReturnTag,
                 isAsync = binding.IsAsync,
+                take = step.Take,
                 args = step.IsField ? null : binding.ParameterTags.Select((tag, i) =>
                     new { tag, value = ArgumentValue(step.Arguments[i], tag) }),
             };

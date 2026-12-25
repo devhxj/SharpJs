@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Text;
 
@@ -51,9 +52,24 @@ public static class Naming
         return displayName[..index];
     }
 
+    /// <summary>Appends comma-separated type argument display names without LINQ or intermediate strings.</summary>
+    internal static void AppendTypeArguments(StringBuilder builder, ImmutableArray<TypeInfo> typeArgs, string separator = ", ")
+    {
+        if (typeArgs.IsDefaultOrEmpty) return;
+        for (int i = 0; i < typeArgs.Length; i++)
+        {
+            if (i > 0) builder.Append(separator);
+            builder.Append(typeArgs[i].Display);
+        }
+    }
+
     /// <summary>Formats a declaring type name together with its instantiated type arguments when present.</summary>
-    public static string TypeWithArgs(string typeName, System.Collections.Immutable.ImmutableArray<TypeInfo> typeArgs)
-        => typeArgs.IsDefaultOrEmpty
-            ? typeName
-            : StripArity(typeName) + "<" + string.Join(", ", typeArgs.Select(static a => a.Display)) + ">";
+    public static string TypeWithArgs(string typeName, ImmutableArray<TypeInfo> typeArgs)
+    {
+        if (typeArgs.IsDefaultOrEmpty) return typeName;
+        var builder = new StringBuilder(typeName.Length + typeArgs.Length * 8);
+        builder.Append(StripArity(typeName)).Append('<');
+        AppendTypeArguments(builder, typeArgs);
+        return builder.Append('>').ToString();
+    }
 }

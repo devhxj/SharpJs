@@ -1,0 +1,123 @@
+assembly: m11-semantics.dll
+module: Semantics
+# @scenario m11.trace.initial | The shared trace starts at zero before any recorded operation.
+call TraceValue
+# @scenario m11.dispatch.explicit-alias | Direct and explicit interface Dispose calls update separate slots.
+call ExplicitInterfaceAlias
+# @scenario m11.dispatch.nonvirtual.base | A callvirt on a non-virtual base method binds the base declaration.
+call NonVirtualCallvirt(false)
+# @scenario m11.dispatch.nonvirtual.derived | A derived non-virtual hiding method does not capture base callvirt.
+call NonVirtualCallvirt(true)
+# @scenario m11.dispatch.virtual.base | Virtual and non-virtual calls use their own slots on a base instance.
+call VirtualAndBaseDispatch(false)
+# @scenario m11.dispatch.virtual.derived | Virtual override and base callvirt stay distinct on a derived instance.
+call VirtualAndBaseDispatch(true)
+# @scenario m11.dispatch.interface.owner | One class implements two interfaces with different explicit slots.
+call InterfaceMatrix(0)
+# @scenario m11.dispatch.interface.child | A derived class re-implements one interface without changing the other.
+call InterfaceMatrix(1)
+# @scenario m11.dispatch.interface.reimplement | A later explicit interface implementation remaps the closed interface slot.
+call InterfaceMatrix(2)
+# @scenario m11.dispatch.interface.view | Casting to a base class and each interface keeps the original method mappings.
+call InterfaceInheritedView
+# @scenario m11.dispatch.default-interface | A default interface method calls the concrete slot on this.
+call DefaultInterfaceMethod
+# @scenario m11.dispatch.constrained-generic | A closed private generic constrained call mutates the original struct address.
+call ConstrainedGenericInterface(5)
+# @scenario m11.dispatch.boxed-interface | Interface aliases share one box. The source and unboxed copies are independent.
+call BoxedInterface(1)
+# @scenario m11.exception.filter.normal | A completed try/finally records body and cleanup without a filter.
+call FilteredException(0)
+# @scenario m11.exception.filter.accept | A filter side effect runs before the handler and finally.
+call FilteredException(1)
+# @scenario m11.exception.filter.throw | A filter exception is treated as false and reaches the outer handler.
+call FilteredException(2)
+# @scenario m11.order.call.divide-first | Argument evaluation throws divide-by-zero before a null receiver check.
+call OrderedCall(false, 0)
+# @scenario m11.order.call.null-after-arg | The side-effectful argument runs once before the null receiver throws.
+call OrderedCall(false, 1)
+# @scenario m11.order.call.present | A non-null receiver observes the evaluated argument exactly once.
+call OrderedCall(true, 1)
+# @scenario m11.byref.local-alias | Two ref parameters alias one local across interleaved writes.
+call ByRefAliases(5, 3)
+# @scenario m11.byref.reference-alias | Reassigning one ref alias updates the variable observed through the other.
+call ByRefReferenceAliases(5, 9)
+# @scenario m11.byref.return-finally | Returning a ref through finally preserves the address and the final write.
+call ByRefReturnAndFinally
+# @scenario m11.struct.copies | Method, local, nested-field and defensive copies remain independent.
+call StructCopies(3, 4)
+# @scenario m11.struct.array | Array element struct copies isolate in-place mutation.
+call StructArrayIsolation(5)
+# @scenario m11.struct.generic | A generic struct copy preserves the original while the copy mutates.
+call GenericStructCopies(3, 4)
+# @scenario m11.generic.reference-value | Closed generic reference types and string values preserve their type-specific behavior.
+call GenericReferenceAndValue(7, "ab")
+# @scenario m11.generic.reference-empty | An empty generic string still boxes and concatenates as a reference value.
+call GenericReferenceAndValue(7, "")
+# @scenario m11.generic.closed-dispatch | A public entry closes a private generic method containing constrained calls and newobj.
+call GenericDispatch(4)
+# @scenario m11.nullable.coalesce | Nullable coalescing evaluates the fallback only when the value is absent.
+call NullableCombination(5, 2)
+# @scenario m11.nullable.missing | A missing nullable selects the fallback and records HasValue false.
+call NullableCombination(-1, 2)
+# @scenario m11.nullable.missing-divide | A missing nullable still evaluates the fallback expression exactly once.
+call NullableCombination(-1, 0)
+# @scenario m11.pattern.none | A null pattern arm returns the negative sentinel.
+call PatternAndDeconstruction(0, 0)
+# @scenario m11.pattern.struct | A struct type pattern and tuple deconstruction observe the same value.
+call PatternAndDeconstruction(1, 5)
+# @scenario m11.pattern.integer | An integer pattern binds and increments the unboxed value.
+call PatternAndDeconstruction(2, 4)
+# @scenario m11.loop.switch.empty | A zero limit skips the loop and records no side effects.
+call SwitchAndLoop(0)
+# @scenario m11.loop.switch.continue | A switch continue re-enters the loop without executing the shared tail.
+call SwitchAndLoop(2)
+# @scenario m11.loop.switch.default | A default arm and a continue arm preserve the shared tail order.
+call SwitchAndLoop(3)
+# @scenario m11.loop.switch.tail | A later default arm runs the shared tail once before completion.
+call SwitchAndLoop(4)
+# @scenario m11.resource.using.normal | A clean using block disposes once after the body.
+call UsingAndFilteredThrow(false, false)
+# @scenario m11.resource.using.filter-accept | A throwing Dispose reaches a filter and its handler after the body trace.
+call UsingAndFilteredThrow(true, false)
+# @scenario m11.resource.using.filter-throw | A filter exception falls through to the outer catch while preserving disposal order.
+call UsingAndFilteredThrow(true, true)
+# @scenario m11.resource.using.skip-filter | A normal using block never evaluates the exception filter.
+call UsingAndFilteredThrow(false, true)
+# @scenario m11.resource.foreach.clean | A complete custom foreach disposes the enumerator after the final item.
+call ForeachAndDispose(2, false)
+# @scenario m11.resource.foreach.throw | A loop exception still disposes the enumerator before the catch.
+call ForeachAndDispose(2, true)
+# @scenario m11.resource.foreach.empty | An empty custom foreach still disposes its enumerator once.
+call ForeachAndDispose(0, false)
+# @scenario m11.closure.local | A mutable local function captures shared state and records each call.
+call LocalFunctionCombination(1, 2)
+# @scenario m11.closure.mutable | A lambda mutates a shared capture across repeated invocations.
+call MutableClosureCombination(1, 2)
+# @scenario m11.delegate.combine | Multicast delegate combination returns the last result and keeps the first delegate identity.
+call DelegateIdentityAndCombine(2)
+# @scenario m11.async.complete | Await and finally preserve trace order across two suspensions.
+call AsyncCombination(3, false)
+# @scenario m11.async.catch | An exception after an await enters the filtered catch and finally.
+call AsyncCombination(3, true)
+# @scenario m11.async.escape | A rejected async filter lets the original exception escape after finally.
+call AsyncCombination(0, true)
+# @scenario m11.async.generic | An async entry calls a closed private generic constrained helper.
+call AsyncConstrained(2, 3)
+# @scenario m11.combined.divide | A delegate call argument throws before virtual dispatch while struct copies remain isolated.
+call CombinedSemantics(5, 0, false)
+# @scenario m11.combined.base | A combined struct, delegate and non-virtual base call preserves every slot.
+call CombinedSemantics(5, 1, false)
+# @scenario m11.combined.derived | A combined derived virtual delegate and base non-virtual call stay distinct.
+call CombinedSemantics(5, 1, true)
+module: AsyncInterfaces
+# @scenario m11.async.sequence.empty | An empty asynchronous sequence still awaits disposal.
+call Enumerate(0, -1)
+# @scenario m11.async.sequence.normal | Each asynchronous move and final disposal completes in order.
+call Enumerate(3, -1)
+# @scenario m11.async.sequence.break | Breaking out of await foreach disposes the same object.
+call Enumerate(5, 2)
+# @scenario m11.async.resource.normal | Direct DisposeAsync and explicit await using call different targets.
+call Use(false)
+# @scenario m11.async.resource.throw | Awaited disposal completes before the enclosing catch.
+call Use(true)

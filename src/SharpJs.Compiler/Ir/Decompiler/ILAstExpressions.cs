@@ -1,0 +1,222 @@
+using SharpJs.Compiler.Ir.ILAst;
+using IL = ICSharpCode.Decompiler.IL;
+
+namespace SharpJs.Compiler.Ir;
+
+internal sealed partial class ILAstTranslation
+{
+    // A prefix belongs to precisely one evaluation site. Lazy children retain
+    // their own prefix, including when nested inside another call.
+    private sealed partial class Expressions(ILAstTranslation owner) : IL.ILVisitor<List<StLoc>, ILInstruction>
+    {
+        private int depth;
+        internal ILInstruction Read(IL.ILInstruction node, List<StLoc> prefix)
+        {
+            owner.visited.Add(node.GetType().Name);
+            depth++;
+            try
+            {
+                var value = node.AcceptVisitor(this, prefix);
+                return depth % 32 == 0 && value is Instruction { Operation: BoundBinary or BoundUnary or BoundConv }
+                    ? owner.Snapshot(value, prefix, "depth limit") : value;
+            }
+            finally { depth--; }
+        }
+
+        internal ILInstruction Lazy(IL.ILInstruction node)
+        {
+            List<StLoc> prefix = [];
+            var value = Read(node, prefix);
+            return prefix.Count == 0 ? value : new OrderedValue(prefix, value);
+        }
+
+        protected override ILInstruction Default(IL.ILInstruction inst, List<StLoc> prefix) =>
+            throw new Rejected(inst, "unsupported expression");
+
+        protected override ILInstruction VisitLdLoc(IL.LdLoc load, List<StLoc> prefix)
+        {
+            var origin = owner.Origin(load);
+            if (treeParameters != null && treeParameters.TryGetValue(load.Variable, out var nameInTree))
+                return new CapturedValue(nameInTree, origin, Representation(load.ResultType));
+            if (owner.statements.Exceptions.Contains(load.Variable)) return Operation(new BoundLoadException(), origin);
+            var variable = owner.Variable(load.Variable);
+            var op = owner.Site(load).LastOrDefault();
+            if (op != null && owner.projection.Captures.TryGetValue(op, out var name) == true)
+                return new CapturedValue(name, origin);
+            var value = new LdLoc(variable, origin);
+            return op is BoundLoadArg { NeedsClone: true } or BoundLoadLocal { NeedsClone: true }
+                ? new CopyValue(value, variable.StackType, origin) : value;
+        }
+
+        protected override ILInstruction VisitLdLoca(IL.LdLoca address, List<StLoc> prefix)
+        {
+            var origin = owner.Origin(address);
+            // The ILSpy expression pass represents ldfld on an evaluation
+            // temporary by taking its address. There is no escaping cell or
+            // CIL ldloca when the consuming read was verified by value.
+            if (address.ILRangeIsEmpty && address.Variable.Kind == IL.VariableKind.StackSlot &&
+                address.Parent is IL.LdFlda { Parent: IL.LdObj read } &&
+                owner.Site(read) is [BoundLoadField { ReceiverIsByRef: false }])
+                return new LdLoc(owner.Variable(address.Variable), origin);
+            return owner.Site(address).LastOrDefault() switch
+            {
+                BoundMakeRef reference => Operation(reference, origin),
+                BoundLoadLocal or BoundLoadArg => new LdLoc(owner.Variable(address.Variable), origin) { IsAddress = true },
+                _ => throw new Rejected(address, "unverified storage address")
+            };
+        }
+
+        protected override ILInstruction VisitAddressOf(IL.AddressOf address, List<StLoc> prefix) => Read(address.Value, prefix);
+        protected override ILInstruction VisitLdcI4(IL.LdcI4 c, List<StLoc> p) => Constant(c.Value, StackType.Int32, owner.Origin(c));
+        protected override ILInstruction VisitLdcI8(IL.LdcI8 c, List<StLoc> p) => Constant(c.Value, StackType.Int64, owner.Origin(c));
+        protected override ILInstruction VisitLdcF4(IL.LdcF4 c, List<StLoc> p) => Constant(c.Value, StackType.Float64, owner.Origin(c));
+        protected override ILInstruction VisitLdcF8(IL.LdcF8 c, List<StLoc> p) => Constant(c.Value, StackType.Float64, owner.Origin(c));
+        protected override ILInstruction VisitLdNull(IL.LdNull c, List<StLoc> p) => Constant(null, StackType.Object, owner.Origin(c));
+        protected override ILInstruction VisitLdStr(IL.LdStr c, List<StLoc> p) => Constant(c.Value, StackType.Object, owner.Origin(c));
+
+        protected override ILInstruction VisitBinaryNumericInstruction(IL.BinaryNumericInstruction binary, List<StLoc> prefix)
+        {
+            if (treeParameters != null) return Apply(binary, TreeArithmetic(binary), [binary.Left, binary.Right], prefix);
+            var op = owner.Site(binary).LastOrDefault();
+            if (binary.IsLifted && op is BoundBinary or BoundUnary)
+                return Lift(binary, op is BoundBinary ? [binary.Left, binary.Right] : [binary.Right],
+                    prefix, args => Operation(op, owner.Origin(binary), args));
+            if (op is BoundUnary unary)
+                return Operation(unary, owner.Origin(binary), Read(binary.Right, prefix));
+            if (op is not BoundBinary) throw new Rejected(binary, "unverified numeric operation");
+            if (op is BoundBinary { Type: StackType.NativeInt })
+            {
+                var args = Arguments([binary.Left, binary.Right], prefix);
+                for (int i = 0; i < args.Length; i++)
+                    if (args[i].ResultType == StackType.Int32)
+                        args[i] = Operation(new BoundConv(StackType.NativeInt, IrConvKind.I, StackType.Int32), args[i].Origin, args[i]);
+                return Operation(op, owner.Origin(binary), args);
+            }
+            return Apply(binary, op, [binary.Left, binary.Right], prefix);
+        }
+
+        protected override ILInstruction VisitComp(IL.Comp compare, List<StLoc> prefix)
+        {
+            if (compare.IsLifted)
+                return Lift(compare, [compare.Left, compare.Right], prefix, args =>
+                    new ComparisonValue(new Transfer(ComparisonOf(compare), args, owner.Origin(compare))));
+            // ConditionDetection can invert cgt to <= while retaining its IL
+            // range. Only the transformed comparison describes its polarity.
+            return new ComparisonValue(Test(compare, prefix));
+        }
+
+        internal Transfer Test(IL.ILInstruction node, List<StLoc> prefix, bool positive = true)
+        {
+            owner.visited.Add(node.GetType().Name);
+            var origin = owner.Origin(node);
+            if (positive && node is IL.MatchInstruction pattern &&
+                Read(pattern, prefix) is ComparisonValue { Children: [Transfer match] }) return match;
+            if (node is IL.Comp { IsLifted: false } c)
+            {
+                if (c.Right is IL.LdcI4 { Value: 0, ILRangeIsEmpty: true } &&
+                    c.Kind is IL.ComparisonKind.Equality or IL.ComparisonKind.Inequality)
+                    return Test(c.Left, prefix, positive == (c.Kind == IL.ComparisonKind.Inequality));
+                // ILSpy can drop the unsigned sign of an object cgt.un.
+                // With an explicit ldnull this is still a presence test,
+                // including when the comparison itself is returned as I4.
+                if (c.Right is IL.LdNull &&
+                    c.Kind is IL.ComparisonKind.Equality or IL.ComparisonKind.Inequality or IL.ComparisonKind.GreaterThan)
+                {
+                    var operand = Read(c.Left, prefix);
+                    if (operand is not (LdLoc or Instruction { Operation: BoundIsInst or BoundLoadConst }))
+                        operand = owner.Snapshot(operand, prefix, "null test");
+                    return new Transfer(new Predicate(positive == (c.Kind != IL.ComparisonKind.Equality),
+                        StackType.Object), [operand], origin ?? operand.Origin);
+                }
+                var children = Arguments([c.Left, c.Right], prefix);
+                var branch = ComparisonOf(c);
+                var test = new Transfer(branch, children, origin);
+                if (positive) return test;
+                return new Transfer(new Predicate(false), [new ComparisonValue(test)], origin);
+            }
+            if (positive && node is IL.IfInstruction logical &&
+                (logical.FalseInst is IL.LdcI4 { Value: 0 } || logical.TrueInst is IL.LdcI4 { Value: 1 }))
+            {
+                var and = logical.FalseInst is IL.LdcI4 { Value: 0 };
+                var left = Test(logical.Condition, prefix);
+                var right = LazyTest(and ? logical.TrueInst : logical.FalseInst);
+                return new Transfer(new Predicate(true), [new LogicalTest(left, right, and, true)], origin);
+            }
+            var value = Read(node, prefix);
+            if (value.ResultType == StackType.Object && value is not (LdLoc or Instruction { Operation: BoundIsInst or BoundLoadConst }))
+                value = owner.Snapshot(value, prefix, "null test");
+            return new Transfer(new Predicate(positive, value.ResultType ?? StackType.Int32), [value], origin);
+        }
+
+        internal Transfer LazyTest(IL.ILInstruction node)
+        {
+            List<StLoc> prefix = [];
+            var test = Test(node, prefix);
+            if (prefix.Count == 0) return test;
+            var value = new ComparisonValue(test);
+            return new Transfer(new Predicate(true), [new OrderedValue(prefix, value)], test.Origin);
+        }
+
+        protected override ILInstruction VisitIfInstruction(IL.IfInstruction inst, List<StLoc> prefix)
+        {
+            var test = Test(inst.Condition, prefix);
+            return new ConditionalValue(test, Lazy(inst.TrueInst), Lazy(inst.FalseInst));
+        }
+
+        protected override ILInstruction VisitNullCoalescingInstruction(IL.NullCoalescingInstruction inst, List<StLoc> prefix) =>
+            new NullCoalescingValue(Read(inst.ValueInst, prefix), Lazy(inst.FallbackInst), owner.Origin(inst));
+
+        protected override ILInstruction VisitConv(IL.Conv inst, List<StLoc> prefix)
+        {
+            if (inst.IsLifted && owner.Site(inst).LastOrDefault() is BoundConv lifted)
+                return Lift(inst, [inst.Argument], prefix, args => Operation(lifted, owner.Origin(inst), args));
+            var arg = Read(inst.Argument, prefix);
+            if (inst.ILRangeIsEmpty)
+            {
+                // ILSpy inserts width adapters for mixed native-int and i4
+                // comparisons (notably ldlen == 0). JS cannot mix BigInt and Number.
+                if (inst.ResultType == IL.StackType.I && arg.ResultType == StackType.Int32)
+                    return Operation(new BoundConv(StackType.NativeInt,
+                        inst.InputSign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned ? IrConvKind.U : IrConvKind.I,
+                        StackType.Int32), arg.Origin, arg);
+                return arg;
+            }
+            if (owner.Site(inst).LastOrDefault() is BoundConv conversion)
+                return Operation(conversion, owner.Origin(inst), arg);
+            if (owner.Site(inst).LastOrDefault() is BoundRuntimeCall { Operation: RuntimeOp.MemoryPinnedReference } pin)
+                return Operation(pin, owner.Origin(inst), arg);
+            throw new Rejected(inst, "unverified numeric conversion");
+        }
+
+        private ILInstruction Unary(IL.UnaryInstruction inst, List<StLoc> prefix)
+        {
+            var op = owner.Site(inst).LastOrDefault();
+            if (inst is IL.BitNot { IsLifted: true } && op is BoundUnary)
+                return Lift(inst, [inst.Argument], prefix, args => Operation(op, owner.Origin(inst), args));
+            var value = Read(inst.Argument, prefix);
+            return op switch
+            {
+                BoundBox { ReferenceIdentity: true } or BoundCopy => value,
+                BoundUnary or BoundBox or BoundUnboxAny or BoundIsInst or BoundCastClass or BoundLoadFunction =>
+                    Operation(op, owner.Origin(inst), value),
+                _ => throw new Rejected(inst, "unverified unary operation")
+            };
+        }
+
+        protected override ILInstruction VisitBitNot(IL.BitNot inst, List<StLoc> prefix) => Unary(inst, prefix);
+        protected override ILInstruction VisitBox(IL.Box inst, List<StLoc> prefix) =>
+            treeParameters != null && inst.ILRangeIsEmpty
+                ? Operation(new BoundBox(inst.Type.FullName, true, false), owner.Origin(inst), Read(inst.Argument, prefix))
+                : Unary(inst, prefix);
+        protected override ILInstruction VisitUnboxAny(IL.UnboxAny inst, List<StLoc> prefix) => Unary(inst, prefix);
+        protected override ILInstruction VisitUnbox(IL.Unbox inst, List<StLoc> prefix) => Unary(inst, prefix);
+
+        // ILReader inserts this on a constrained receiver. The verified closed
+        // call target already distinguishes a managed pointer from its value.
+        protected override ILInstruction VisitLdObjIfRef(IL.LdObjIfRef inst, List<StLoc> prefix) =>
+            inst.Parent is IL.CallInstruction call && call.Arguments.FirstOrDefault() == inst
+                ? Read(inst.Target, prefix) : throw new Rejected(inst, "unverified constrained receiver");
+        protected override ILInstruction VisitIsInst(IL.IsInst inst, List<StLoc> prefix) => Unary(inst, prefix);
+        protected override ILInstruction VisitCastClass(IL.CastClass inst, List<StLoc> prefix) => Unary(inst, prefix);
+    }
+}

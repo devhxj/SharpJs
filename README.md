@@ -1,8 +1,8 @@
 # SharpJs
 
-查看 [SharpJs 与 Jazor 架构比对、缺陷修复及性能实测](docs/ARCHITECTURE-REVIEW.md)。
+参阅 [M13 组合语义与编译覆盖](docs/M13-ILAST.md)、[M12 语言覆盖与节点实测](docs/M12-ILAST.md)、[M11 统一翻译与分派](docs/M11-ILAST.md)、[M10 生产变换与实测](docs/M10-ILAST.md)、[M9 结构恢复设计](docs/ILSPY-ALGORITHM-REVIEW.md)、[Jazor 绑定迁移](docs/JAZOR-ECMASCRIPT-REUSE.md) 和 [早期架构比对与基准](docs/ARCHITECTURE-REVIEW.md)。
 
-**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.5），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
+**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.11），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
 
 本仓库此前围绕 C# 对象图与编译期内存释放的研究已废弃，只保留了其中一套 C# 15 语法语料，现用作 IL reader 对照的输入。
 
@@ -22,7 +22,7 @@
 - 不可验证 IL 与超出支持模式的裸指针。
 - 桌面 .NET 全量兼容。未映射且 IL 不可编译的 API 响亮失败。
 
-`dynamic`、表达式树 `Compile()`、成员级反射与 Lean 4 形式化证明已移出核心主干；详见 [GOAL.md](GOAL.md) §2。
+支持已验证的动态调用和可恢复的表达式树转换、算术与闭包。完整 DLR、任意表达式树执行、成员级反射与 Lean 4 形式化证明在当前范围外。详见 [GOAL.md](GOAL.md) §2。
 
 ## 核心设计决策
 
@@ -35,7 +35,7 @@
 | D5 | 编组契约自主，correctness-first（如 `long` 默认 BigInt） |
 | D6 | 绑定机制是边界扩展点 |
 | D7 | 封闭世界加泛型单态化 |
-| D8 | 元数据层为 `System.Reflection.Metadata` + 自写 IL reader |
+| D8 | 使用 `System.Reflection.Metadata` 与自写 reader 验证输入，复用 ILSpy 恢复结构，由 SharpJs 直接将 ILAst 转换到 ESTree |
 | D9 | 产物是 `.js` + `.d.ts`，不是 TS |
 
 ## 里程碑
@@ -45,13 +45,19 @@
 | M0 | 已完成 | S.R.M 元数据层 + IL reader + 根扫描 + 可达性闭包 |
 | M1 | 已完成 | 类型化栈槽 IR → `.js`/`.d.ts`；打通 `Greetings` 与 `TwoModules` |
 | M2 | 已完成 | 数值全量 + `struct` 全量 clone/`byref` + 最小 RTA + 内部类 + 属性导出 |
-| M3 | 已完成 | 原生 `try/catch/finally`、`rethrow`、`leave` 和 `Error.cause`。可恢复的同步调用链支持跨模块过滤。遇到 `fault` 或复杂跳转时保留两遍异常分派 |
+| M3 | 已完成 | 原生 `try/catch/finally`、`rethrow`、`leave` 和 `Error.cause`。可恢复的同步调用链支持跨模块过滤。`fault` 仅在异常退出时执行 |
 | M4 | 已完成 | `async` 状态机 + 委托 + 泛型单态化 + TLA×循环诊断（`SJS0013`） |
 | M5 | 已完成 | 从宿主、绑定和运行时声明生成白名单，逐 API 核验差分证据，拒绝未支持的调用，支持 MSBuild 增量任务。参见 [Jazor 迁移进度](docs/JAZOR-ECMASCRIPT-REUSE.md) |
 | M6 | 已完成 | Acornima AST 发射、C# 自举运行时模块、821 个差分场景、行和分支覆盖率各 70% 的门禁 |
 | M7 | 已完成 | 2280 个差分场景逐项纳入 xUnit，行和分支覆盖率门槛均提高到 95% |
+| M8 | 已完成 | 从 ILSpy 的 `ILFunction` 生成 ES2022 表达式、局部变量和控制流 |
+| M9 | 已完成 | 统一异常与状态机翻译，移除旧结构器，验证 [节点策略](docs/M9-NODES.md) 和 [反例](docs/M9-CASES.md) |
+| M10 | 已完成 | 扩展高层运算、可空值、资源释放、局部函数与原生挂起协议。两种模式各 2893 个场景通过 |
+| M11 | 已完成 | 统一方法分派和挂起翻译，恢复初始化器，优化 ESTree。3607 项测试通过，两种差分模式各 2998 个场景一致 |
+| M12 | 已完成 | 111 个独立语言样本通过。全语料与专项测试合计实际转换 98 种有效 ILAst 节点，另两种无效节点报告诊断 |
+| M13 | 已完成 | 263 个独立输入通过，含 96 个审查样本。普通和 Source Map 两轮各 26 组、3152 步一致 |
 
-详情与复现命令见 [ROADMAP.md](ROADMAP.md)。
+各阶段的验收条件、实测范围与复现命令见 [路线图](ROADMAP.md)。
 
 ## 示例
 
@@ -115,8 +121,8 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
 SharpJs/
 ├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus）
 ├── global.json              # 钉定 .NET SDK 11.0.100
-├── GOAL.md                  # 方案文档 v0.5（O1–O8 全部关闭，七项边界契约已定）
-├── ROADMAP.md               # 精简路线图（M0–M7、验收与复现命令）
+├── GOAL.md                  # 方案文档 v0.11（O1–O8 全部关闭，七项边界契约已定）
+├── ROADMAP.md               # 精简路线图（M0–M13、验收与复现命令）
 ├── HANDOFF.md               # 工作交接：当前状态、进展与下一步
 ├── AGENTS.md                # 仓库指南
 ├── src/
@@ -131,10 +137,13 @@ SharpJs/
 │   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
-│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3，13 用例）
-│   ├── SharpJs.Compiler.Tests/ # 回归、单元与数值 fuzz 测试（xUnit v3，2600 用例）
-│   ├── corpus/              # 18 个差分项目，含 11 个 scenario-* 专项项目
-│   ├── differential/        # 二方差分运行器（CoreCLR vs Node 全绿）
+│   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3）
+│   ├── SharpJs.Compiler.Tests/ # 回归、单元、完整模块 golden 与数值 fuzz 测试（xUnit v3）
+│   ├── corpus/              # 26 个差分项目，含 11 个 scenario-* 专项项目
+│   ├── differential/        # 二方差分运行器（CoreCLR vs Node）
+│   ├── conformance/language/     # 263 个独立 C# 语言样本
+│   ├── conformance/large-app/    # ILSpy 算法移植与双端比较
+│   ├── conformance/real-library/ # 直接编译第三方 NuGet 程序集的可达方法
 │   └── conformance/il-reader/
 │       ├── IlReaderConformance/  # ildasm + ILSpy 双 oracle 对照运行器
 │       └── corpus/               # IL reader 对照语料（三个 C# 项目）
@@ -143,7 +152,7 @@ SharpJs/
 
 ## 状态
 
-M0–M7 已在 Linux x64 本地验证。2613 项测试全部通过，含 18 个项目的 2280 个差分场景。编译器行覆盖率 98.34%，分支覆盖率 96.92%。IL 双重对照覆盖 24 个程序集。复现命令见 [ROADMAP.md](ROADMAP.md)，已知限制见 [HANDOFF.md](HANDOFF.md)。
+Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。[2026-12-25 验收记录](docs/M13-ILAST.md) 包含双模式差分、节点见证与已知边界。
 
 ## 环境
 

@@ -1,0 +1,44 @@
+assembly: Suspension.dll
+module: Suspension
+# @scenario suspend.close.unstarted | Closing without a first pull does not enter the protected body.
+take 0 Values(8)
+# @scenario suspend.close.unstarted.trace | Neither finally has executed on a fresh cursor.
+field Trace
+# @scenario suspend.close.first | Closing after one element unwinds both nested scopes.
+take 1 Values(6)
+# @scenario suspend.close.first.trace | Both finalizers ran once in lexical order.
+field Trace
+# @scenario suspend.close.second | Close at the second yield after signed overflow.
+take 2 Values(2147483647)
+# @scenario suspend.close.second.trace | The first finally is not executed a second time.
+field Trace
+# @scenario suspend.close.normal | Resume to natural completion before disposal.
+take 3 Values(-1)
+# @scenario suspend.close.normal.trace | A completed cursor preserves cleanup order.
+field Trace
+# @scenario suspend.range.empty | A loop with no iterations produces no elements.
+take 4 Progression(0)
+# @scenario suspend.range.partial | Iteration stops at the requested prefix.
+take 3 Progression(100)
+# @scenario suspend.range.normal | Consecutive iterations retain the loop induction variable.
+take 6 Progression(4)
+# @scenario suspend.sum.sync | A zero-trip async loop completes synchronously.
+call Sum(0)
+# @scenario suspend.sum.async | Awaited loop resumes with the prior sum.
+call Sum(5)
+# @scenario suspend.reusable | An enumerable produces its elements on demand.
+take 3 Reusable(9)
+# @scenario suspend.async.unstarted | Disposing before next skips initialization.
+take 0 Pulses(2)
+# @scenario suspend.async.unstarted.trace | No cleanup before entering the protected region.
+field Trace
+# @scenario suspend.async.first | Suspend and close the async iterator at the first yield.
+take 1 Pulses(2)
+# @scenario suspend.async.first.trace | Disposal unwinds the protected region without resuming the body.
+field Trace
+# @scenario suspend.async.end | Both awaits interleave with element production.
+take 3 Pulses(2147483647)
+# @scenario suspend.async.end.trace | Natural completion and a final dispose run cleanup exactly once.
+field Trace
+# @scenario suspend.async.cursor | A standalone async cursor supports repeated next and return.
+take 3 Cursor(5)

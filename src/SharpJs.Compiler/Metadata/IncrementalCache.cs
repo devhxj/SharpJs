@@ -20,7 +20,8 @@ public static class IncrementalCache
 
         void Feed(string label, string filePath)
         {
-            sha.AppendData(Encoding.UTF8.GetBytes(label + "\0"));
+            sha.AppendData(Encoding.UTF8.GetBytes(label));
+            sha.AppendData([0]);
             if (!File.Exists(filePath))
             {
                 sha.AppendData([0]);
@@ -40,6 +41,7 @@ public static class IncrementalCache
         // would change which assemblies ModuleScanner sees in incremental builds.
         using var inputs = AssemblySet.Open(set.Main.Path, set.SearchDirectories);
         Feed("compiler", typeof(IncrementalCache).Assembly.Location);
+        Feed(Ir.ILAstPipeline.ExecutionProfile, typeof(ICSharpCode.Decompiler.IL.ILFunction).Assembly.Location);
         Feed("main:" + set.Main.Name, set.Main.Path);
         foreach (var loaded in set.Assemblies.Skip(1))
             inputs.LoadFile(loaded.Path);
@@ -63,14 +65,17 @@ public static class IncrementalCache
         {
             var assembly = inputs.Assemblies[i];
             if (i > 0) Feed("dll:" + assembly.Name, assembly.Path);
-            if (sourceMap)
+            // Both modes consume local names and lexical scopes.
             {
                 // Embedded PDBs already participate through the PE digest.
-                foreach (var entry in assembly.PE.ReadDebugDirectory())
+                if (assembly.PE.PEHeaders.CorHeader is not null)
                 {
-                    if (entry.Type != DebugDirectoryEntryType.CodeView) continue;
-                    var name = Path.GetFileName(assembly.PE.ReadCodeViewDebugDirectoryData(entry).Path.Replace('\\', '/'));
-                    Feed("symbols:" + assembly.Name, Path.Combine(Path.GetDirectoryName(assembly.Path)!, name));
+                    foreach (var entry in assembly.PE.ReadDebugDirectory())
+                    {
+                        if (entry.Type != DebugDirectoryEntryType.CodeView) continue;
+                        var name = Path.GetFileName(assembly.PE.ReadCodeViewDebugDirectoryData(entry).Path.Replace('\\', '/'));
+                        Feed("symbols:" + assembly.Name, Path.Combine(Path.GetDirectoryName(assembly.Path)!, name));
+                    }
                 }
             }
             foreach (var reference in assembly.Metadata.AssemblyReferences)

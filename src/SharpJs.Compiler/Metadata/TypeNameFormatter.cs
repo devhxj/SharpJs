@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
+using System.Text;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -31,7 +32,25 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
         _ => display,
     };
 
-    public TypeInfo GetPrimitiveType(PrimitiveTypeCode typeCode) => typeCode switch
+    // Primitive signatures have no image or generic context. Only cache
+    // defined codes so malformed metadata cannot grow a process-wide cache.
+    private static readonly TypeInfo?[] Primitives = CreatePrimitives();
+    private static readonly TypeInfo?[] OpenTypeParameters = CreateOpenParameters("!", TypeSource.GenericParameter);
+    private static readonly TypeInfo?[] OpenMethodParameters = CreateOpenParameters("!!", TypeSource.GenericMethodParameter);
+
+    private static TypeInfo?[] CreatePrimitives()
+    {
+        var codes = Enum.GetValues<PrimitiveTypeCode>();
+        var table = new TypeInfo?[codes.Max(c => (int)c) + 1];
+        foreach (var code in codes) table[(int)code] = DecodePrimitive(code);
+        return table;
+    }
+
+    public TypeInfo GetPrimitiveType(PrimitiveTypeCode typeCode) =>
+        (uint)typeCode < Primitives.Length && Primitives[(int)typeCode] is { } cached
+            ? cached : DecodePrimitive(typeCode);
+
+    private static TypeInfo DecodePrimitive(PrimitiveTypeCode typeCode) => typeCode switch
     {
         PrimitiveTypeCode.Boolean => Prim("bool"),
         PrimitiveTypeCode.Byte => Prim("uint8"),
@@ -57,23 +76,33 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
     private static TypeInfo Prim(string display) => new(display, TypeSource.Other);
 
     public TypeInfo GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind)
-        => new(Naming.TypeDefinitionFullName(reader, handle), TypeSource.Definition, handle, set[reader]);
+        => set[reader].DefinitionType(handle);
 
     public TypeInfo GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind)
-        => new(Naming.TypeReferenceFullName(reader, handle), TypeSource.Reference, handle, set[reader]);
+        => set[reader].ReferenceType(handle);
 
     public TypeInfo GetTypeFromSpecification(MetadataReader reader, Instantiation? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
         => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
 
+    private static TypeInfo?[] CreateOpenParameters(string prefix, TypeSource source)
+    {
+        var table = new TypeInfo?[32];
+        for (int i = 0; i < table.Length; i++)
+            table[i] = new TypeInfo(prefix + i, source, GenericParameterIndex: i);
+        return table;
+    }
+
     public TypeInfo GetGenericTypeParameter(Instantiation? genericContext, int index)
         => genericContext is { } context && !context.TypeArgs.IsDefaultOrEmpty && index < context.TypeArgs.Length
             ? context.TypeArgs[index]
-            : new TypeInfo("!" + index, TypeSource.GenericParameter, GenericParameterIndex: index);
+            : (uint)index < (uint)OpenTypeParameters.Length ? OpenTypeParameters[index]!
+                : new TypeInfo("!" + index, TypeSource.GenericParameter, GenericParameterIndex: index);
 
     public TypeInfo GetGenericMethodParameter(Instantiation? genericContext, int index)
         => genericContext is { } context && !context.MethodArgs.IsDefaultOrEmpty && index < context.MethodArgs.Length
             ? context.MethodArgs[index]
-            : new TypeInfo("!!" + index, TypeSource.GenericMethodParameter, GenericParameterIndex: index);
+            : (uint)index < (uint)OpenMethodParameters.Length ? OpenMethodParameters[index]!
+                : new TypeInfo("!!" + index, TypeSource.GenericMethodParameter, GenericParameterIndex: index);
 
     public TypeInfo GetArrayType(TypeInfo elementType, ArrayShape shape)
         => new(elementType.Display + "[" + new string(',', shape.Rank - 1) + "]", TypeSource.Other, GenericArgs: [elementType]);
@@ -86,12 +115,17 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
         => new("method " + Naming.MethodSignatureText(signature, "*"), TypeSource.Other);
 
     public TypeInfo GetGenericInstantiation(TypeInfo genericType, ImmutableArray<TypeInfo> typeArguments)
-        => new(
-            Naming.StripArity(genericType.Display) + "<" + string.Join(", ", typeArguments.Select(argument => argument.Display)) + ">",
+    {
+        var builder = new StringBuilder(genericType.Display.Length + 2);
+        builder.Append(Naming.StripArity(genericType.Display)).Append('<');
+        Naming.AppendTypeArguments(builder, typeArguments);
+        return new(
+            builder.Append('>').ToString(),
             genericType.Source,
             genericType.Handle,
             genericType.Owner,
             typeArguments);
+    }
 
     public TypeInfo GetModifiedType(TypeInfo modifier, TypeInfo unmodifiedType, bool isRequired) => unmodifiedType;
 

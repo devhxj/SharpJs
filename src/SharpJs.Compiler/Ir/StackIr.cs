@@ -68,7 +68,10 @@ public enum IrCmpKind
 
 public sealed record IrParameter(int Index, string Name, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32);
 
-public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType);
+public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType)
+{
+    internal bool HasScalarClone { get; init; }
+}
 
 public abstract record IrCallTarget;
 
@@ -93,7 +96,13 @@ public sealed record IrInstanceCallTarget(
     bool ConstrainedNeedsBox,
     string? ConstrainedTypeTag,
     bool IsConstructorCall,
-    bool NeedsTypesImport) : IrCallTarget;
+    bool NeedsTypesImport) : IrCallTarget
+{
+    // callvirt on a nonvirtual member checks the receiver. Hidden methods
+    // have distinct property keys, so that check does not change the slot.
+    internal bool RequiresNullCheck { get; init; } = IsVirtual;
+    internal bool UseMemberAccess => RequiresNullCheck || IsVirtual;
+}
 
 public abstract record IrOp;
 
@@ -109,9 +118,14 @@ public sealed record IrStoreLocal(int Index, int SourceSlot, StackType Type, boo
 
 public abstract record IrReferenceTarget;
 
+public sealed record IrLocalReferenceTarget(int Index) : IrReferenceTarget;
+
 public sealed record IrNamedReferenceTarget(string Name) : IrReferenceTarget;
 
-public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget;
+public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget
+{
+    internal bool InitializeOnAddress { get; init; }
+}
 
 public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
 {
@@ -138,9 +152,18 @@ public sealed record IrNewObj(int Slot, string TypeJsName, string FactoryName, I
 
 public sealed record IrInitObj(int TargetSlot, string TypeJsName, bool IsRefCell) : IrOp;
 
-public sealed record IrBox(int Slot, int SourceSlot, string TypeTag, bool IsValueType) : IrOp;
+public sealed record IrBox(int Slot, int SourceSlot, string TypeTag, bool IsValueType) : IrOp
+{
+    // Resolution must establish a closed reference type. An unresolved
+    // TypeRef also returns false from IsValueType, which alone is insufficient.
+    internal bool ReferenceIdentity { get; init; }
+    internal bool Nullable { get; init; }
+}
 
-public sealed record IrUnboxAny(int Slot, StackType Type, int SourceSlot, string TypeTag, bool IsValueType) : IrOp;
+public sealed record IrUnboxAny(int Slot, StackType Type, int SourceSlot, string TypeTag, bool IsValueType) : IrOp
+{
+    internal bool Nullable { get; init; }
+}
 
 public sealed record IrIsInst(int Slot, int SourceSlot, string TypeTag) : IrOp;
 
@@ -156,7 +179,12 @@ public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
 
 public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
-public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
+{
+    public string? TaskType { get; init; }
+    public string? ElementTag { get; init; }
+    public string? StructFactory { get; init; }
+}
 
 public sealed record IrLoadFunction(
     int Slot,
@@ -174,7 +202,11 @@ public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string 
 
 public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
-public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp;
+public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp
+{
+    internal bool NullableElements { get; init; }
+    internal ImmutableArray<string> CovariantTags { get; init; }
+}
 
 public sealed record IrArrayLength(int Slot, int ArraySlot) : IrOp;
 
@@ -182,7 +214,10 @@ public sealed record IrLoadElem(int Slot, StackType Type, int ArraySlot, int Ind
 
 public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp;
 
-public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrOp;
+public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrOp
+{
+    internal string? ExpectedElementType { get; init; }
+}
 
 public sealed record IrExceptionRegion(
     int Index,
@@ -198,11 +233,8 @@ public sealed record IrExceptionRegion(
 
 public sealed record IrLoadException(int Slot) : IrOp;
 
-public sealed record IrNewException(int Slot, string TypeName, int? MessageSlot, int? InnerSlot) : IrOp;
-
-public sealed record IrGetExceptionMessage(int Slot, int ExceptionSlot) : IrOp;
-
-public sealed record IrGetExceptionInner(int Slot, int ExceptionSlot) : IrOp;
+public sealed record IrNewException(int Slot, ImmutableArray<string> Types, string DefaultMessage,
+    int? MessageSlot, int? InnerSlot, int? ParameterSlot) : IrOp;
 
 public sealed record IrThrow(int ExceptionSlot) : IrOp;
 
@@ -228,6 +260,10 @@ public sealed record IrSwitch(int ValueSlot, ImmutableArray<int> TargetBlockIds,
 
 public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, IrTerminator Terminator)
 {
+    internal ImmutableArray<StackType> EntryStack { get; init; } = [];
+    internal int ExitDepth { get; init; }
+    internal int[]? InstructionOffsets { get; init; }
+    internal int? TerminatorOffset { get; init; }
     internal SourcePosition?[]? Origins { get; init; }
     internal SourcePosition? TerminatorOrigin { get; init; }
 }
@@ -235,6 +271,11 @@ public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, 
 /// <summary>A method lowered to typed stack-slot IR + explicit CFG (no SSA/phi, GOAL §5.2).</summary>
 public sealed class IrMethod
 {
+    internal AssemblySet? Context { get; init; }
+    internal SourceSymbols.MethodPoints? Symbols { get; init; }
+    internal LoadedAssembly? Assembly { get; init; }
+    internal MethodDefinitionHandle MethodHandle { get; init; }
+    internal Instantiation Instantiation { get; init; } = Instantiation.Empty;
     public required string DisplayName { get; init; }
     public required string JsName { get; init; }
     public required bool IsInstance { get; init; }
@@ -249,6 +290,15 @@ public sealed class IrMethod
     public ImmutableArray<IrExceptionRegion> ExceptionRegions { get; init; } = [];
 
     public bool IsSingleBlock => Blocks.Length == 1 && Blocks[0].Terminator is IrReturn && ExceptionRegions.IsDefaultOrEmpty;
+
+    /// <summary>Describe the recovered control flow, including any dispatcher fallback.</summary>
+    public string FormatStructure()
+    {
+        if (Context == null) return $"{DisplayName} verification-only blocks={Blocks.Length} slots={MaxStackSlots}";
+        using var pipeline = new StructuredMethodPipeline(Context);
+        return pipeline.Run(this, ExceptionRegions.IsEmpty ? null :
+            MethodStructurer.PlanExceptionScopes(this, true), null).Describe();
+    }
 
     /// <summary>Deterministic textual dump for diagnostics and unit tests.</summary>
     public string Format()
@@ -305,9 +355,7 @@ public sealed class IrMethod
         IrArrayElemRef ae => $"s{ae.Slot}:ManagedRef = ldelema s{ae.ArraySlot}[s{ae.IndexSlot}]",
         IrThrow t => $"throw s{t.ExceptionSlot}",
         IrLoadException le => $"s{le.Slot}:Object = ldex",
-        IrNewException ne => $"s{ne.Slot}:Object = newex {ne.TypeName}",
-        IrGetExceptionMessage gm => $"s{gm.Slot}:Object = ex.msg s{gm.ExceptionSlot}",
-        IrGetExceptionInner gi => $"s{gi.Slot}:Object = ex.inner s{gi.ExceptionSlot}",
+        IrNewException ne => $"s{ne.Slot}:Object = newex {ne.Types[0]}",
         IrRethrow => "rethrow",
         IrEndFinally => "endfinally",
         IrEndFilter ef => $"endfilter s{ef.ValueSlot}",

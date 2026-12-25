@@ -2,21 +2,27 @@
 
 | | |
 | --- | --- |
-| 版本 | 0.5（补齐 M1–M4 七项关键语义与边界契约，O1–O8 全部关闭） |
-| 日期 | 2026-12-22 |
-| 状态 | M0–M7 与 `SharpJs.Analyzer` 已落地 |
+| 版本 | 0.11（M13 组合语义与编译覆盖，O1–O8 保持关闭） |
+| 日期 | 2026-12-25 |
+| 状态 | M0–M13 已通过本地验收。M13 标准见 §10.13，结果见 [验收报告](docs/M13-ILAST.md) |
 | 品牌与命名 | `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / CLI `sharpjs` / 诊断码 `SJS*`（O4 已关闭） |
 | 目标基线 | .NET 11（`net11.0`，SDK `11.0.100`，O8 已关闭） · ES2022 ESM · 进程内 `LibNode 26.3.28`（Node.js `26.15.0`） |
 | 外部参考 | [devhxj/Jazor](https://github.com/devhxj/Jazor)（类即模块契约参考、绑定操作词汇、`module/*Module.cs` 与 WebIDL 生成器参考；SharpJs 自身契约统一位于 `namespace SharpJs.Web;`，特性前缀为 `[ESModule]` 等） |
 
 **版本沿革**
 
-| 版本 | 变更 |
+| 版本 | 主要变更 |
 | --- | --- |
 | 0.1–0.3 | 初始收敛：类即模块、外来特性惰性、ES2022、closed-world、`.js` + 伴随 `.d.ts` |
 | 0.3.1 | 确立 SharpJs 第一人称定位；关闭 O2（S.R.M + 自写 IL reader）与 O8（`net11.0`） |
 | 0.4 | 关闭 O1/O3/O4/O5/O6/O7；统一命名为 `SharpJs.Compiler` / `sharpjs` / `SJS*`；改二方差分（CoreCLR vs Node）；IR 改为类型化栈槽 + 显式 CFG；将 Lean 4、过早优化、`dynamic`/反射/表达式树移出主干；里程碑收敛为 M0–M5，14 份 `plan/` 合并为 [`ROADMAP.md`](ROADMAP.md) |
 | 0.5 | 补齐七项关键契约：CoreLib 绑定截断边界、`BigInt` 64 位截断与 `nint`/`nuint`/`decimal`、`byref` 两级降级、最小 RTA 与 `constrained.`、CFG 分发循环兜底、重载禁用（`SJS0008`）/保留字转义/装箱与 `null` 语义、同步循环 TDZ 诊断 |
+| 0.6 | M8 保留自写 CIL/CFG 验证，直接复用 ILSpy 的 `ILFunction` 和 IL 变换，由 SharpJs 转换到 ESTree |
+| 0.7 | M9 移除旧结构器，按 IL 位置关联已验证操作，统一异常与状态机方法翻译，限制原生协议替换 |
+| 0.8 | M10 按方法保留 ILSpy 高层节点，验证层隔离栈槽，扩展可空值、资源、局部函数和原生挂起协议 |
+| 0.9 | M11 统一方法槽解析及普通和挂起方法的 ILAst 翻译，新增初始化器恢复、ESTree 优化、组合语义和多引擎对照 |
+| 0.10 | M12 增加 111 个独立语言样本、动态调用和内存操作，按实际生成方法统计全部有效 ILAst 节点 |
+| 0.11 | M13 增加 96 个审查输入和组合用例，区分显式内部类型初始化与 ES 模块求值，按执行结果验证各种操作的组合 |
 
 ---
 
@@ -60,13 +66,13 @@
 - 桌面 .NET 全量兼容；未映射且 IL 不可编译的 API 响亮失败（编译期诊断）。
 - 入口限定是对导出面的限定，不是内部语言子集限定：可达内部代码可自由使用实例、struct、泛型、异常、async。
 
-**非核心扩展方向（不在 M0–M7 主干内，原 O9/O10）**
+**非核心扩展方向（原 O9/O10）**
 
-- 成员级反射、`Activator.CreateInstance` 工厂表、表达式树 `Compile()`、`dynamic`、原生依赖包 JS 绑定。未来如有明确需求再单独设计，不占用主干里程碑。
+- 成员级反射、`Activator.CreateInstance` 工厂表、任意表达式树 `Compile()`、完整 DLR 运行时绑定、原生依赖包 JS 绑定。未来如有明确需求再单独设计，不占用主干里程碑。
 
 **后期优化（待正确性闭环后由 benchmark 驱动）**
 
-- 单字段 struct 标量化、`import()` 代码分割（常规前端生态已由 bundler 处理）、`i64` 双 word 逃逸分析、引用类型共享泛型（`__Canon` 式）、async 状态机还原为原生 `async/await`、.NET 11 runtime-async IL。
+- 单字段 struct 标量化、`import()` 代码分割（常规前端生态已由 bundler 处理）、`i64` 双 word 逃逸分析、引用类型共享泛型（`__Canon` 式）、通用 async 状态机还原为原生 `async/await`、.NET 11 runtime-async IL。
 
 **研究性探索（不在主干里程碑内）**
 
@@ -83,7 +89,7 @@
 | **D5** | 编组契约自主，correctness-first | 不继承历史精度妥协（如 `long`/`ulong` 默认 BigInt） |
 | **D6** | 绑定机制是边界扩展点 | 纯托管代码走 IL 编译；JS 侧实现走绑定活表，逐 API 受差分约束 |
 | **D7** | 封闭世界 + 泛型单态化 | 根 = 模块导出面；按 `(assembly, token, type-args, method-args)` / `(assembly, token, type-args)` 缓存 |
-| **D8** | 元数据层 = `System.Reflection.Metadata` + 自写 IL reader（O2 已关闭） | 零依赖、AOT 友好、语义自主，已通过 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle 校验 |
+| **D8** | 使用 S.R.M 和自写 IL reader 扫描与验证，直接复用 `ICSharpCode.Decompiler` 恢复结构（O2 已关闭） | Compiler 在编译期使用引擎，CLI 通过 Compiler 使用。SharpJs 从 ILAst 直接构造 ESTree，输出模块无 ILSpy 运行时依赖 |
 | **D9** | 产物 = `.js` + 伴随 `.d.ts`，非 TS | 零构建直接 import、无 tsc 进可信基、完全确定性 |
 
 ## 4. 契约规范
@@ -183,32 +189,46 @@ dotnet build（Roslyn，不变）
    ▼
 [4] IL 解码 → 类型化栈槽 IR + 显式 CFG（合并点栈深度与栈类型校验）
    ▼
-[5] 降级 pass：跨模块 setter / 值类型 clone / 异常区域 / async 状态机
+[5] ILSpy 读取同一方法体 → ILFunction → 运行上游 IL 变换，恢复变量、表达式和结构化控制流
    ▼
-[6] 构建整模块 ESTree，按静态导入和再导出分析 TLA 循环与 TDZ（§7.4）
+[6] SharpJs 访问 ILAst → Acornima ESTree，处理调用、作用域、模块绑定、值类型、异常与 async
    ▼
-[7] Acornima 逐模块打印（含 runtime.mjs，确定性排序）+ .d.ts 渲染
+[7] 构建整模块 ESTree，按静态导入和再导出分析 TLA 循环与 TDZ（§7.4）
+   ▼
+[8] Acornima 逐模块打印（含 runtime.mjs，确定性排序）+ .d.ts 渲染
 ```
 
-### 5.2 IR 设计与控制流兜底（类型化栈槽 IR）
+### 5.2 IL 结构恢复与类型化 IR
 
-- **不构建完整 SSA / phi 块参数**：目标语言是带可变局部变量的 JS，直接映射更简洁。
-- **类型化栈槽**。每个虚拟栈槽带 ECMA-335 校验栈类型（`int32`、`int64`、`native int`、`float64`、`&`、`O` 等），通常发射为 `let s0, s1, ...`。无局部变量的单块方法最多检查 64 个 IR 操作，可直接返回数值表达式、无需复制的单个模块字段，或仅以常量和简单参数为实参的模块、绑定及内联调用。遇到重复栈顶、取址、存储或有副作用的实参时保留栈槽，避免重复求值。
-- **显式 CFG 与合并点校验**：构建基本块与跳转边；存在分支/循环/异常时，在块入口合并点校验栈深度与槽位类型兼容，发现不可验证 IL 立即报编译期错误。
-- **两层控制流发射**：
-  1. 无异常区域的多块方法先按入边归并单入口区域。顺序、单臂条件、提前返回、菱形、前测和后测循环可组合。短路循环按原顺序执行各项条件，多个 switch 标签可共享同一目标。若剩余区域能完整拓扑排序，则以带标签的块和 `break` 表达前向跳转，保留每个目标的一份实现。发射前必须完成整图验证。
-  2. 超过 128 块、仍有未处理环路的 CFG 或复杂 `leave` 保留 **`while (true) { switch ($pc) { ... } }` 分发循环**。异常区域在收集导入时按 §6.5 检查词法嵌套和跳转目标，导入和发射共享同一份计划。无法恢复时使用两遍分派器。尚未实现任意可约 CFG 的结构恢复。
-- **稳定转储**：IR 支持确定性文本转储用于调试与断言。
-- **ESTree 发射边界（M6）**：栈槽、CFG、异常区域和 async 状态机仍由 IR 负责。模块/导入/导出、类型与类、函数、局部声明、调用、内联模板、委托、运行时辅助调用、算术表达式、字段/对象/数组操作及控制流终结器均构造 Acornima AST，再由统一打印器输出。IR 保留 CLR 常量值，发射阶段直接构造字面量、一元负号和单精度舍入节点。所有内置辅助函数均由 `SharpJs.Runtime` 的 C# 方法按需编译成唯一 `runtime.mjs`，低层 JavaScript 仅作为 `SharpJs.Web` 宿主投影的原语模板，不再保留 `RuntimeHelpers.cs` 手写 helper 定义或独立 helper 资产。仅真正来自外部绑定资产的 JS 可按 ES2022 模块解析并经统一打印器规范化。`.d.ts` 和 JSDoc 是独立声明/注释输出，不属于 JavaScript 语法树。
+- **输入验证**。自写 reader 为基本块建边，在合并点检查栈深和 ECMA-335 校验栈类型。类型化栈槽 IR 仅负责 CIL/CFG 语义验证。不可验证的输入直接报编译期错误。
+- **结构恢复**。验证成功后，`ICSharpCode.Decompiler.IL.ILReader` 从同一实现映像读取原方法体。使用 `ILFunction.RunTransforms` 执行上游变换，保留组内顺序和重访规则。以变换后的 `ILFunction` 作为独立于 JS 发射器的方法 IR。
+- **语义关联**。按映像、方法、闭合实例、原始 IL 范围和操作种类关联验证结果与绑定。变量和控制流出口按上游对象身份解析，避免按栈槽号或显示名反推含义。
+- **目标转换**。参考 ILSpy 的 `ExpressionBuilder`、`StatementBuilder` 和 `CallBuilder`，由 SharpJs 直接访问 ILAst。表达式携带类型、值或地址、必要的前缀语句和来源。按原路径求值，保留共享结果、别名写入及接收者检查前的实参求值。
+- **回退和诊断**。无法证明某项高层改写安全时，可关闭该改写并从原方法体重读。异常搜索、不可归约控制流和 async 状态机按 §6 保留专用语义。记录实际阶段、方法、位置、节点和回退原因。无法安全转换时明确诊断。
+- **Acornima 发射边界**。模块/导入/导出、类型与类、函数、局部声明、调用、内联模板、委托、运行时辅助调用、算术表达式、字段/对象/数组操作及控制流均构造 Acornima AST，再由统一打印器输出。所有内置辅助函数均由 `SharpJs.Runtime` 的 C# 方法按需编译成唯一 `runtime.mjs`，低层 JavaScript 仅作为 `SharpJs.Web` 宿主投影的原语模板。`.d.ts` 和 JSDoc 是独立声明/注释输出，不属于 JavaScript 语法树。
 - **验证边界**：JavaScript 语法、导入图和导出面必须通过 Acornima AST 检查。正则表达式不得承担 JavaScript 语法或语义匹配。
 
-### 5.3 可达性截断与虚派发（M1/M2）
+### 5.3 反编译质量目标（M8）
+
+[M8–M9 主报告](docs/ILSPY-ALGORITHM-REVIEW.md) 说明上游变换、访问器和反例。[生产管线](src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 对普通方法、异常处理器与异步状态机统一消费真实 ILAst。[BoundMethod](src/SharpJs.Compiler/Ir/BoundMethod.cs) 将验证结果按指令位置转换为无栈槽的语义操作。目标层只保存 JS 的求值顺序、变量、存储、词法范围和来源。验证、绑定证明与协议诊断仍能读取原始 CFG。详见 [M9 实测](docs/ILAST-INTEGRATION.md#8-m9-集中验证)。
+
+验收要求如下。
+
+1. 从正式 Compiler 入口验证普通方法的 ESTree 访问器实际消费库生成的 `ILFunction`。生产编译器直接引用引擎，CLI 发布与 MSBuild 工具能解析依赖。普通方法不再调用自研通用结构恢复。
+2. 恢复求值栈表达式、真实局部变量和可读名称。保留求值顺序、副作用单次求值、别名、异常时机及跨模块绑定。
+3. 恢复 `if`、条件表达式、短路逻辑、`while`、`do/while`、`for`、`foreach` 可识别形状、`switch`、构造器和实例调用。异常、byref、值类型复制、委托与 async 必须保留现有语义。无法安全简化时保留原操作。仍无法翻译时给出可定位诊断，拒绝全部输出。
+4. 使用完整 C# 源码到 JS golden 测试覆盖以上结构，检查整个模块输出。每个语法类别另有 CoreCLR 与 JS 差分证据。常见普通方法不得输出 `s0`/`s1` 临时栈槽或 `$pc` 分派循环。
+5. 功能与样例齐备后集中执行 Release 构建、定向及全量测试、全语料普通和 source map 双模式差分、IL 对照及逐文件确定性检查。核对模块图、声明和映射，记录同输入的 JS 字节数、编译耗时及分配量。
+
+阶段顺序见 §5.1。完整模块快照与语义差分共享 C# 源码，差分运行器对两次独立编译逐文件校验确定性。
+
+### 5.4 可达性截断与虚派发（M1/M2）
 
 - **CoreLib / 共享框架截断边界**：可达性分析**先查绑定活表**（M1 含 `String.Concat` 等最小内置拦截项），**命中即立即停止向下追踪其 IL**。对共享框架程序集（`System.Private.CoreLib`、`System.Runtime` 等）未命中项，仅在显式允许的纯托管范围内跟进 IL，避免爬入 `InternalCall` / `P/Invoke` 撑爆闭包；未命中且含不可编译实现统一报编译期诊断。
 - **最小 RTA 与非模块 `.cctor`（M2）**：维护 `AllocatedTypes`（经 `newobj`/`initobj`/`box`/`newarr` 等可达的具体类型集合）。凡被调用的虚方法/接口槽，自动将 `AllocatedTypes` 中匹配的 override/接口实现入队；凡可达的非模块类型，自动将其 `.cctor` 入队。
 - **`constrained.` 前缀（M2）**：`constrained. T` 须与紧随的 `callvirt` 联合解析（值类型若重写目标方法则免装箱直调，泛型 `T` 在单态化后按实参解析）。
 
-### 5.4 ES2022 特性与运行基线
+### 5.5 ES2022 特性与运行基线
 
 - 特性用途：`BigInt`（i64）、top-level await（无环异步初始化绑定）、`Error.cause`（`InnerException`）、class fields / `#private` / static blocks（内部类型与内部 `.cctor`）、`at()`（`^1`）、`Object.hasOwn`、RegExp `/d`。
 - 运行基线：目标 TFM `net11.0`（SDK `11.0.100`）；JS 测试基线为进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js `26.15.0`，无需本机 `node`）；输出确定性（稳定排序、无时间戳、无随机名、重跑逐字节一致）。
@@ -233,23 +253,23 @@ dotnet build（Roslyn，不变）
 
 ### 6.3 静态字段与 `.cctor`（O5 已关闭）
 
-ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 lazy guard**。与 ECMA-335 精确 `.cctor` 时序的差异永久登记为已知偏差。`.cctor` 默认同步；TLA 仅用于无环异步初始化绑定链（§7.4）。
+导出模块保留 ESM 顶层单次求值，标记为 `beforefieldinit` 的内部类型允许提前初始化。对带显式 `.cctor` 且未标记 `beforefieldinit` 的内部类型，首次访问静态字段或取地址、调用静态方法或实例构造器、调用值类型实例方法时触发初始化。每个闭合类型独立保存状态，递归进入可见已经写入的字段。初始化失败包装为 `TypeInitializationException`，保留原始异常，后续访问重抛且不重试。静态构造同步执行。TLA 仅用于无环异步初始化绑定链（§7.4）。
 
 ### 6.4 调用、委托与装箱（M2/M4）
 
-`callvirt` 发射 null 检查（`NullReferenceException` 等价物）；静态/密封目标免虚派发。`ldftn` + 委托构造：静态目标 → 函数引用，实例目标 → 绑定闭包；多播委托视需要补齐。**装箱（`box`/`unbox.any`）**：值类型装箱产出带类型标记的包装对象 `{ $type, value }`，以区分 `(int)1`、`(short)1`、`(float)1` 并保真 `is`/`as`/`unbox.any`/`GetType()`；引用类型 `box` 为恒等操作。
+先求值接收者和实参，再按 `callvirt` 语义检查 null。非虚方法绑定到声明，虚方法按原虚槽和重写链选择实现。接口槽区分闭合类型，解析 `MethodImpl`、重新实现和适用的默认接口方法。委托保留方法身份、目标对象和多播调用顺序。装箱保留类型标记，结构体复制时保留原型。`unbox` 返回指向箱内值的托管地址，`unbox.any` 按值取副本，引用类型的 `box` 保留对象身份。
 
 ### 6.5 异常（M3）
 
-对连续且严格嵌套的 IL 保护区域，先验证整个方法的控制流，再生成原生 `try`/`catch`/`finally`。同一保护区的多个捕获子句在单个 JS catch 中按元数据顺序匹配类型。未命中和 `rethrow` 均抛出原对象。`leave` 可转为顺序退出或带标签的 `break`，由 JS 执行沿途的 `finally`。每个词法范围最多恢复一条回边。前测循环允许额外一个受条件控制的异步恢复入口，首次恢复跳过初始化和本轮前测，回边重新执行前测。
+对连续且严格嵌套的 IL 保护区域，先验证整个方法的控制流，再生成原生 `try`/`catch`/`finally`。同一保护区的多个捕获子句在单个 JS catch 中按元数据顺序匹配类型。未命中和 `rethrow` 均抛出原对象。`leave` 可转为顺序退出或带标签的 `break`，由 JS 执行沿途的 `finally`。循环、共享出口和恢复入口由 ILSpy 容器与分支目标决定。跨层跳出保留标签。恢复路径跳过首轮初始化和前测，从保存的 awaiter 读取结果。后续迭代执行前测并复用同一结果读取点。
 
-存在可达 `filter` 时，自举运行时模块维护同步调用链上的处理器。原生路径在第一次异常清理前从内向外检查类型和过滤器，过滤器使用独立栈槽并共享原方法的局部变量，谓词抛错视为拒绝。清理正常结束才传递选择结果，清理再次抛出同一对象也要重新搜索。无过滤器且只执行已知局部操作的保护体可省略注册。运行时模块按需声明私有静态字段，只支持默认初值。
+存在可达 `filter` 时，自举运行时模块维护同步调用链上的处理器。原生路径在第一次异常清理前从内向外检查类型和过滤器，过滤器保留异常对象并共享原方法的局部变量，谓词抛错视为拒绝。清理正常结束才传递选择结果，清理再次抛出同一对象也要重新搜索。无过滤器且只执行已知局部操作的保护体可省略注册。运行时模块按需声明私有静态字段，只支持默认初值。
 
-`fault`、含嵌套保护区的过滤器、复杂跳转等仍整方法回退到两遍分派。分派器优先完成本地搜索，防止越过本地捕获触发调用方的过滤器。穿过回退方法、宿主 JS 或不同运行时实例时，不能保证外层过滤器早于所有内层清理。JS 与 CLR 栈轨迹仍有差异。`throw null` 在查找处理器前产生 `NullReferenceException`，`InnerException` 映射为 `Error.cause`。
+`fault` 限于异常退出，使用同一套搜索与清理逻辑。不可归约区域可局部使用分派。无法确定处理器或出口身份时报告错误，不生成部分产物。宿主 JS 或不同运行时实例之间不能保证跨帧搜索顺序。JS 与 CLR 栈轨迹仍有差异。`throw null` 在查找处理器前产生 `NullReferenceException`，`InnerException` 映射为 `Error.cause`。
 
 ### 6.6 async（M4）
 
-字面编译 Roslyn 状态机 + 用 `Promise` 实现 `AsyncTaskMethodBuilder` 运行时，边界表现为原生 `Promise`。（还原原生 `async/await` 与 .NET 11 runtime-async IL 归入后期优化。）
+默认保留 Roslyn 状态机，运行时以 Promise 实现任务协议。独立导出在没有托管调用方或取址、没有泛型和 byref、参数都是 int、上游完整变换与绑定核对均通过时，可将标准 `Task.Yield()` 和受支持的整数运算、分支、循环与清理恢复为原生 async/await。返回类型限 `Task`、`Task<int>`、`ValueTask` 和 `ValueTask<int>`。同步或异步的整数枚举器和可枚举对象可生成惰性生成器，后者每次枚举独立创建游标。保留提前关闭和嵌套 finally。不能保留释放契约时诊断。显式异步接口调用及 `await foreach` 可保留托管协议，当前仅验证默认取消令牌。通用 runtime-async IL 仍在范围外。
 
 ### 6.7 字符串与数组
 
@@ -259,7 +279,7 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 
 | 项 | 处置 |
 | --- | --- |
-| 精确 `.cctor` 时序 | 永久不做 lazy guard（O5 已关闭），采用 ESM eager 顶层初始化 |
+| 模块 `.cctor` 时序 | 导出模块遵循 ESM 顶层求值。显式内部类型的初始化规则见 §6.3 |
 | `filter` 子句 rethrow 形态 | 语义等价，栈轨迹存在差异 |
 | blocking-over-async | JS 无法阻塞，诊断或拒绝 |
 | **TLA × 循环模块初始化** | **禁止**，发射前分析并报编译期错误（§7.4） |
@@ -268,7 +288,7 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 
 ## 7. 模块代数
 
-1. **跨模块引用 = `import`**：`A` 调 `B.Foo()` 生成具名导入，优先使用原名，冲突时采用 `_<hash>`，仍冲突时追加 `$1`、`$2`，相对路径由两模块特性路径计算。生成 import 图必须与 C# 跨模块引用图同构。
+1. **跨模块引用 = `import`**。`A` 调 `B.Foo()` 生成具名导入，合法导出名优先保留，冲突时按本地作用域依次追加 `$1`、`$2`。模块路径只用于计算相对导入地址。BCL 签名哈希只用于绑定标识。生成 import 图必须与 C# 跨模块引用图同构。
 2. **字段读写与取址**。跨模块 `ldsfld` 读取实时导入绑定，`stsfld` 调用目标模块导出的 `__set_<Field>`。`ldsflda` 通过运行时引用对象捕获读取函数和可写字段的 setter，取址产生的模块依赖也参与循环检查。导入按需分配本地别名，setter 不进声明文件。
 3. **运行时导入**。绑定项目直接引用 `SharpJs.Runtime`，例如调用 `RuntimeModule.CreateQuery`。从方法引用推导依赖，和隐式 IL 操作需要的入口合并为一条导入。旧 `ESImport` 已移除。业务代码当前不能通过特性直接导入任意第三方 ESM 包。
 4. **循环初始化规则（TLA 死锁与同步 TDZ）**：
@@ -316,7 +336,7 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 ## 10. 验证体系
 
 1. **二方差分**：同一 C# 语料 → **CoreCLR（权威参考）vs SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）**，逐条比对返回值/stdout，两者一致返回退出码 `0`。布尔观察值在格式化前必须通过 JS 类型检查。格式化错误独立报告，不能冒充被测方法的异常。
-2. **IL reader 对照**：逐 opcode、偏移与异常区域对照 `ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle。
+2. **IL reader 对照**。自写 reader 逐 opcode、偏移与异常范围对照 `ildasm` 和 `ICSharpCode.Decompiler` 11.3.0.10298。生产与测试共用同一上游引擎时，结构一致性检查不能替代 CoreCLR 与 JS 的独立行为差分。
 3. **模块图同构 / `.d.ts` 一致性 / 响亮失败 / TLA×循环 / 绑定差分 / 定向与 fuzz**：按里程碑落地，遵循 YAGNI——**用到再建目录与测试**，优先并入现有测试入口而非为每项检查新建空目录或独立 `.csproj`。
 4. **两条 CI 硬规则**：
    - TLA×循环必须报编译期诊断，不得产出死锁产物。
@@ -340,6 +360,32 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 
 在测试项目中用 Roslyn 将内嵌 C# 源码编译为 Release 实现 DLL，再经生产编译器的 CIL、IR 与 Acornima AST 路径生成产物。[Translation](tests/SharpJs.Compiler.Tests/Translation) 中的预期代码由人工编写，`AssertScriptEqual` 仅统一换行符，逐字符比较整个目标模块。有多个模块时可分别断言文件、依赖和声明。诊断用例同时检查错误编号与无产物。此类测试与行为差分分别统计。
 
+### 10.9 M9 结构与协议验证
+
+[节点矩阵](docs/M9-NODES.md) 核对上游接口、变换工厂、翻译入口和拒绝策略。[反例矩阵](docs/M9-CASES.md) 对应报告中的 15 类行为，区分双端执行、AST 断言与诊断。普通和映射模式各自验证确定性，并核对除映射尾注外的 JS 字节。大应用另检验两端结果、编译分配与不同运行环境的产物摘要。
+
+### 10.10 M10 高层 ILAst 与语义验证
+
+[生产选择与验证](docs/M10-ILAST.md) 记录每组变换的启用条件。验证层把绑定、地址、值复制及控制转移投影为与栈深度无关的操作。检查树、执行树以及保守重读各自独立。目标层从 ILSpy 的 ILFunction 及这些操作构造 ESTree。
+
+完整源码 golden 与差分同时覆盖普通结构、高层语义、挂起和恢复。高层访问器需要节点证据及可观察行为。常规语料检查每个方法的执行配置和生成代码中的栈槽、分派。两种映射模式独立核验确定性。已发布第三方程序集与源码移植的大应用分别执行，跨运行环境对照 CoreCLR 输出和编译产物。
+
+### 10.11 M11 统一 ILAst 翻译与分派
+
+直接消费 ILSpy 的 `ILFunction`。初始化器、命名实参和复合写回需能关联原始 IL 操作，保留实参求值顺序及值复制。方法分派按声明槽、闭合接口和 `MethodImpl` 解析，调用、委托与可达性采用相同规则。普通方法与可证明的原生挂起方法共用结构恢复及 ESTree 生成。优化必须保留副作用、调用接收者、来源位置和外部资产。
+
+[十项实现与验收](docs/M11-ILAST.md) 覆盖完整源码 golden、含提前释放的同步及异步差分、两种映射模式、IL 双对照、结构统计、多个 JS 引擎和跨运行环境的产物摘要。真实性能以固定程序集、独立进程预热与重复编译为准，记录耗时、分配、工作集和 JS 大小。
+
+### 10.12 M12 语言覆盖与 ILAst 节点
+
+按比较与布尔、类型身份、分派与链接、集合与 LINQ、语言值语义、字符串与基础库、挂起与资源、验证矩阵八项核对。固定 111 个完整 C# 输入，逐项比较 CoreCLR 与 JS 结果。有效 ILAst 节点要求有真实转换及行为证据，两个无效节点必须诊断。合并测试与全语料的实际访问记录，保留不同输入集的独立统计。详见 [M12](docs/M12-ILAST.md)。
+
+### 10.13 M13 组合语义与编译覆盖
+
+保留 M12 全部样本并加入 [96 个审查输入](tests/conformance/language/audit/) 和边界组合。分别记录编译诊断、导入与运行错误、静默错译和通过。对照别名与复制、类型与分派、相等性、集合、数值与格式、LINQ 与基础库、异步资源、泛型与表达式树。输入清单、独立程序集、组合语料和真实第三方调用共同参与验证。
+
+要求普通与 Source Map 全语料双端差分、模块图、声明一致、逐字节确定性、完整源码 golden、有效节点见证和零结构回退。对实际生成的 JS 比较结果和异常时机，单独统计编译器行与分支覆盖。性能不作为本阶段验收项。
+
 ## 11. 开放项状态
 
 **O1–O8 全部关闭**；O9/O10 已移出核心开放项（见 §2 非核心扩展方向）。
@@ -347,10 +393,10 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 | 编号 | 结论 |
 | --- | --- |
 | O1 | 已关闭。托管模块依赖来自类型化引用，旧的 `ESImport` 字符串桥接已移除，见 §4.1、§7 |
-| O2 | 已关闭：`System.Reflection.Metadata` + 自写 IL reader（D8） |
+| O2 | 已关闭。S.R.M 与自写 reader 负责扫描和验证，ILSpy 提供 ILAst 与 IL 变换，SharpJs 实现 ILAst → ESTree，见 D8、§5 |
 | O3 | 已关闭：`char → string(1)`、`struct → plain object`、基元数组 `TypedArray`、引用数组 `Array` |
 | O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / `sharpjs` / `SJS*` |
-| O5 | 已关闭：不做 lazy guard，采用 ESM eager 顶层初始化（登记为已知偏差） |
+| O5 | 已关闭。模块采用 ESM 顶层初始化，内部显式静态构造按 §6.3 在首次使用时执行 |
 | O6 | 已关闭：公开静态属性导出 `get_<Prop>` / `set_<Prop>` |
 | O7 | 已关闭：暂不支持 `default export` |
 | O8 | 已关闭：目标基线 `net11.0`（SDK `11.0.100`）；runtime-async IL 归入后期优化 |
@@ -358,6 +404,7 @@ ESM 顶层 eager 求值（类似 `beforefieldinit` 宽松语义），**不做 la
 ## 12. 参考
 
 - ECMA-335（CLI 标准，语义唯一权威）
+- [ILSpy 引擎版本与转换规则](docs/ILSPY-ALGORITHM-REVIEW.md)（M8–M9）
 - [Jazor](https://github.com/devhxj/Jazor)（`[ECMAScriptModule]` 类即模块契约参考）
 - [JSIL](https://github.com/sq/JSIL)、IL2JS、Netjs（历史 CIL→JS/TS）
 - [NetWasm](https://github.com/zion-sati/netwasm)（架构分层参考）

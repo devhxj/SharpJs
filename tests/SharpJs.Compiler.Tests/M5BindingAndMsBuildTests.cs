@@ -356,8 +356,14 @@ public sealed class M5BindingAndMsBuildTests
         Run(false);
         Assert.False(File.Exists(map));
         Assert.DoesNotContain("sourceMappingURL", File.ReadAllText(Path.Combine(output, "features", "greetings.js")), StringComparison.Ordinal);
-        File.Delete(pdb);
         Run(false, skip: true);
+        File.Delete(pdb);
+        Run(false);
+        Run(false, skip: true);
+        File.Copy(Path.Combine(corpus, "Greetings.pdb"), pdb);
+        Run(false);
+        Run(false, skip: true);
+        Assert.False(File.Exists(map));
     }
 
     [Fact]

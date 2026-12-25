@@ -4,6 +4,12 @@ namespace SharpJs.Runtime;
 
 internal static partial class JsRuntime
 {
+    [ESInline("__arg1[Symbol.asyncIterator]()")]
+    public static extern object AsyncIterator(object? source);
+
+    [ESInline("__arg1[__arg2](__arg3)")]
+    public static extern object? InvokeSlot(object? source, string slot, object? value);
+
     [ESInline("__arg1[Symbol.iterator]()")]
     public static extern object Iterator(object? source);
 

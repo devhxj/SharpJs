@@ -4,6 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.StringComparer bindings (Ordinal and OrdinalIgnoreCase).</summary>
+[ESBindingType("System.StringComparer")]
 internal static class StringComparerModule
 {
     /// <summary>System.StringComparer System.StringComparer::get_Ordinal()</summary>

@@ -181,20 +181,23 @@ internal sealed class SignatureTemplate
 
     private bool MatchType(TypeNode pattern, TypeNode candidate, Dictionary<string, TypeNode> bindings, ref int concreteMatches)
     {
-        if (!string.Equals(pattern.Suffix, candidate.Suffix, StringComparison.Ordinal))
-            return false;
-
         if (pattern.Args.Length == 0 && TypeVariables.Contains(pattern.Base))
         {
-            // Match the unsuffixed type node so e.g. V& binds V to the underlying element type.
-            var candidateInner = candidate.WithSuffix(string.Empty);
+            // Strip only the modifiers required by the template. In T[]& matched
+            // against int32[][]&, T is int32[]. T itself cannot be a byref or pointer.
+            if (!candidate.Suffix.EndsWith(pattern.Suffix, StringComparison.Ordinal)) return false;
+            var remaining = candidate.Suffix[..^pattern.Suffix.Length];
+            if (remaining.AsSpan().ContainsAny('&', '*')) return false;
+            if (pattern.Suffix.Length > 0) concreteMatches++;
+            var candidateInner = candidate.WithSuffix(remaining);
             if (bindings.TryGetValue(pattern.Base, out var existing))
                 return existing.Equals(candidateInner);
             bindings[pattern.Base] = candidateInner;
             return true;
         }
 
-        if (!string.Equals(pattern.Base, candidate.Base, StringComparison.Ordinal) ||
+        if (!string.Equals(pattern.Suffix, candidate.Suffix, StringComparison.Ordinal) ||
+            !string.Equals(pattern.Base, candidate.Base, StringComparison.Ordinal) ||
             pattern.Args.Length != candidate.Args.Length)
             return false;
 
@@ -315,7 +318,14 @@ internal sealed class SignatureTemplate
             if (core.EndsWith('>'))
             {
                 var angleOpen = FindMatchingOpenAngle(core);
-                if (angleOpen <= 0) return false;
+                if (angleOpen < 0) return false;
+                // Metadata names such as <PrivateImplementationDetails> are
+                // identifiers in their own right and carry no type arguments.
+                if (angleOpen == 0)
+                {
+                    node = new TypeNode(core, ImmutableArray<TypeNode>.Empty, suffix);
+                    return true;
+                }
                 var baseName = core[..angleOpen].Trim();
                 var argsText = core[(angleOpen + 1)..^1];
                 var argParts = SplitTopLevelArgs(argsText);

@@ -1,0 +1,120 @@
+using SharpJs.Compiler.Ir.ILAst;
+using IL = ICSharpCode.Decompiler.IL;
+using static SharpJs.Compiler.Ir.MethodStructurer;
+
+namespace SharpJs.Compiler.Ir;
+
+internal sealed partial class ILAstTranslation
+{
+    private sealed partial class Statements
+    {
+        // UsingTransform has already proved that this instruction owns one
+        // resource local and one finally region. Recover the exact verified
+        // Dispose call from the original method sites instead of guessing a
+        // method name or receiver. If that proof is unavailable, reject so the
+        // pipeline can retry with the conservative explicit try/finally path.
+        protected override Flow VisitUsingInstruction(IL.UsingInstruction inst)
+        {
+            if (inst.IsAsync)
+                throw new Rejected(inst, "async using requires the explicit resource protocol");
+            if (inst.IsRefStruct)
+                throw new Rejected(inst, "ref-struct using requires the explicit resource protocol");
+            if (inst.Body.ILRangeIsEmpty || inst.Body.EndILOffset <= inst.Body.StartILOffset)
+                throw new Rejected(inst, "using body has no verified IL range");
+            // Preserve the original receiver as a fixed acquisition snapshot:
+            // the body may assign the same source local, but Dispose must still
+            // receive the object obtained before entering the protected region.
+            if (inst.Variable.StoreCount != 1)
+                throw new Rejected(inst, "using resource has multiple stores");
+
+            var variable = owner.Variable(inst.Variable);
+            if (variable.Kind is not (VariableKind.Local or VariableKind.StackSlot))
+                throw new Rejected(inst, "using resource is not a local");
+
+            var clause = FindFinally(inst.Body);
+            if (clause is null)
+                throw new Rejected(inst, "using finally region is missing");
+            if (!Clauses.Add(clause.Index))
+                throw new Rejected(inst, "using finally clause identity");
+            var dispose = FindDisposeCall(clause);
+            if (dispose is null)
+                throw new Rejected(inst, "using dispose binding is not recoverable");
+            // A framework enumerator is a mutable runtime cursor. Its dispose
+            // intrinsic accepts the cursor directly or through a managed ref.
+            bool byValue = inst.Variable.Type.IsReferenceType != true;
+            if (byValue && dispose is not BoundRuntimeCall
+                { Operation: RuntimeOp.CollectionDispose or RuntimeOp.CancellationTokenRegistrationDispose })
+                throw new Rejected(inst, "using requires a verified value-type dispose");
+
+            // The resource acquisition is outside the protected region. Its
+            // value is bound once, before the body and before cleanup can run.
+            List<StLoc> stores = [];
+            var resource = expressions.Read(inst.ResourceExpression, stores);
+            var origin = owner.Origin(inst) ?? resource.Origin;
+            stores.Add(new StLoc(variable, resource, origin));
+            var acquisition = Group(stores);
+
+            var body = Visit(inst.Body);
+            var receiver = new LdLoc(variable, origin);
+            var call = new Instruction(dispose, null, [receiver], origin);
+            var disposeFlow = Group([new StLoc(null, call, origin)]);
+            Flow cleanup = disposeFlow;
+            if (!byValue)
+            {
+                var test = new Transfer(new Predicate(true, StackType.Object), [new LdLoc(variable, origin)], origin);
+                cleanup = new Sequence(Group([]), new Choice(test, disposeFlow, null));
+            }
+            var protectedRegion = new Protected(body, [], cleanup)
+            {
+                Search = owner.plan?.SearchBeforeCleanup == true
+            };
+
+            function.Rewrites++;
+            function.Decisions.Add("using: ILSpy resource protocol");
+            return new Sequence(acquisition, protectedRegion);
+        }
+
+        private IrExceptionRegion? FindFinally(IL.ILInstruction body)
+        {
+            int start = body.StartILOffset;
+            int end = body.EndILOffset;
+            IrExceptionRegion? best = null;
+            foreach (var region in function.Method.ExceptionRegions)
+            {
+                if (region.Kind != System.Reflection.Metadata.ExceptionRegionKind.Finally || Clauses.Contains(region.Index)) continue;
+                if (region.TryOffset <= start && region.TryOffset + region.TryLength >= end &&
+                    (best == null || region.TryLength < best.TryLength)) best = region;
+            }
+            return best;
+        }
+
+        private BoundOperation? FindDisposeCall(IrExceptionRegion clause)
+        {
+            BoundOperation? found = null;
+            int end = clause.HandlerOffset + clause.HandlerLength;
+            foreach (var (offset, site) in owner.Sites)
+            {
+                if (offset < clause.HandlerOffset || offset >= end) continue;
+                foreach (var operation in site)
+                {
+                    // An isinst/cast/type-checked or byref receiver cannot be
+                    // reconstructed as a direct call on the resource local.
+                    if (operation is BoundIsInst or BoundCastClass) return null;
+                    if (operation is BoundRuntimeCall runtime)
+                    {
+                        if (found != null || runtime is not { ResultType: null, Arity: 1,
+                            Operation: RuntimeOp.CollectionDispose or RuntimeOp.CancellationTokenSourceDispose or
+                                RuntimeOp.CancellationTokenRegistrationDispose }) return null;
+                        found = runtime;
+                        continue;
+                    }
+                    if (operation is not BoundCall) continue;
+                    if (!MethodStructurer.IsDisposeCall(operation, out var call)) return null;
+                    if (found is not null) return null;
+                    found = call;
+                }
+            }
+            return found;
+        }
+    }
+}

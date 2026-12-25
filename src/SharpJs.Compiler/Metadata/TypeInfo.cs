@@ -42,6 +42,32 @@ public sealed record TypeInfo(
     public bool IsGenericParameter => Source is TypeSource.GenericParameter or TypeSource.GenericMethodParameter;
 
     public bool IsNamed => Handle is not null && Source is TypeSource.Definition or TypeSource.Reference;
+
+    internal string? ReferenceAssemblyName
+    {
+        get
+        {
+            if (Owner is not { } owner || Handle is not { Kind: HandleKind.TypeReference } handle) return null;
+            var reader = owner.Metadata;
+            var scope = reader.GetTypeReference((TypeReferenceHandle)handle).ResolutionScope;
+            // Nested TypeRefs name their enclosing type, not the assembly.
+            for (int depth = 0; scope.Kind == HandleKind.TypeReference && depth < 64; ++depth)
+                scope = reader.GetTypeReference((TypeReferenceHandle)scope).ResolutionScope;
+            return scope.Kind == HandleKind.AssemblyReference
+                ? reader.GetString(reader.GetAssemblyReference((AssemblyReferenceHandle)scope).Name)
+                : null;
+        }
+    }
+
+    /// <summary>Open metadata identity, including the arity of a constructed type.</summary>
+    internal string DefinitionName => !Args.IsEmpty && Owner is { } owner && Handle is { } handle
+        ? handle.Kind switch
+        {
+            HandleKind.TypeDefinition => owner.TypeName((TypeDefinitionHandle)handle),
+            HandleKind.TypeReference => owner.ReferenceType((TypeReferenceHandle)handle).Display,
+            _ => Display
+        }
+        : Display;
 }
 
 /// <summary>Generic arguments in scope at a method: the declaring type's and the method's own.</summary>
@@ -49,20 +75,36 @@ public sealed record Instantiation(ImmutableArray<TypeInfo> TypeArgs, ImmutableA
 {
     public static readonly Instantiation Empty = new(ImmutableArray<TypeInfo>.Empty, ImmutableArray<TypeInfo>.Empty);
 
+
     public bool IsEmpty => TypeArgs.IsDefaultOrEmpty && MethodArgs.IsDefaultOrEmpty;
 
     /// <summary>Stable key used for the (method, type-args) monomorphization cache: empty, <c>&lt;T1,T2&gt;</c>, <c>::&lt;M1&gt;</c>.</summary>
-    public string Key
+    public string Key => IsEmpty ? string.Empty : BuildKey();
+
+    private string BuildKey()
     {
-        get
+        var typeArgs = TypeArgs;
+        var methodArgs = MethodArgs;
+        var hasTypeArgs = !typeArgs.IsDefaultOrEmpty;
+        var hasMethodArgs = !methodArgs.IsDefaultOrEmpty;
+        if (!hasTypeArgs && !hasMethodArgs) return string.Empty;
+        if (hasTypeArgs && !hasMethodArgs && typeArgs.Length == 1)
+            return "<" + typeArgs[0].Display + ">";
+        if (!hasTypeArgs && hasMethodArgs && methodArgs.Length == 1)
+            return "::<" + methodArgs[0].Display + ">";
+        var builder = new StringBuilder();
+        if (hasTypeArgs)
         {
-            if (IsEmpty) return string.Empty;
-            var builder = new StringBuilder();
-            if (!TypeArgs.IsDefaultOrEmpty)
-                builder.Append('<').Append(string.Join(",", TypeArgs.Select(argument => argument.Display))).Append('>');
-            if (!MethodArgs.IsDefaultOrEmpty)
-                builder.Append("::<").Append(string.Join(",", MethodArgs.Select(argument => argument.Display))).Append('>');
-            return builder.ToString();
+            builder.Append('<');
+            Naming.AppendTypeArguments(builder, typeArgs, ",");
+            builder.Append('>');
         }
+        if (hasMethodArgs)
+        {
+            builder.Append("::<");
+            Naming.AppendTypeArguments(builder, methodArgs, ",");
+            builder.Append('>');
+        }
+        return builder.ToString();
     }
 }

@@ -89,11 +89,64 @@ call ValueTaskVoid
 call ValueTaskFromTask(77)
 # @scenario extensions.asyncext.configureawaitfalse.10 | AsyncExt.ConfigureAwaitFalse with arguments 10 matches CoreCLR.
 call ConfigureAwaitFalse(10)
+# @scenario extensions.asyncext.configure-value-task | Configure both ValueTask shapes and resume after an asynchronous result.
+call ConfigureValueTask(41)
+# @scenario extensions.asyncext.fail-void-value-task | A suspended ValueTask propagates its exception.
+call FailVoidValueTask
+# @scenario extensions.asyncext.fail-value-task | A suspended ValueTask<int> propagates its exception.
+call FailValueTask
 # @scenario extensions.asyncext.whenallsum.19-23 | AsyncExt.WhenAllSum with arguments 19, 23 matches CoreCLR.
 call WhenAllSum(19, 23)
+# @scenario extensions.asyncext.whenallvoidtasks | Both writes are visible after awaiting non-generic WhenAll.
+call WhenAllVoidTasks
+# @scenario extensions.asyncext.when-all-arrays | WhenAll preserves the array element type and input order.
+call WhenAllArrays
 # @scenario extensions.asyncext.whenallrejects | AsyncExt.WhenAllRejects() matches CoreCLR for the recorded call.
 call WhenAllRejects
+# @scenario extensions.asyncext.wait-for-sibling | WhenAll waits for a sibling write even after the first task faults.
+call WhenAllWaitsForSibling
+module: TaskProbes
+# @scenario extensions.taskprobes.empty-when-all | An empty WhenAll completes synchronously.
+call EmptyWhenAll
+# @scenario extensions.taskprobes.completed-when-all | A completed generic task requires no suspension.
+call CompletedWhenAll
+# @scenario extensions.taskprobes.null-tasks | WhenAll rejects a null array.
+call NullTasks
+# @scenario extensions.taskprobes.null-element | WhenAll rejects null elements.
+call NullElement
+# @scenario extensions.taskprobes.default-number | A default ValueTask<int> resolves to zero.
+call DefaultNumber
+# @scenario extensions.taskprobes.default-long | A default ValueTask<long> resolves to a bigint zero.
+call DefaultLong
+# @scenario extensions.taskprobes.default-text | A default ValueTask<string> resolves to null.
+call DefaultText
+# @scenario extensions.taskprobes.null-task | The task constructor rejects null.
+call NullTask
+# @scenario extensions.taskprobes.delay-zero | A zero delay completes synchronously.
+call DelayCompleted(0)
+# @scenario extensions.taskprobes.delay-infinite | An infinite delay is pending and is never awaited.
+call DelayCompleted(-1)
+# @scenario extensions.taskprobes.delay-negative | Invalid delays throw synchronously.
+call DelayCompleted(-2)
+# @scenario extensions.taskprobes.manual-task | AsyncTaskMethodBuilder resumes the registered state machine.
+call ManualResume(0)
+# @scenario extensions.taskprobes.manual-task-result | AsyncTaskMethodBuilder<int> resumes the registered state machine.
+call ManualResume(1)
+# @scenario extensions.taskprobes.manual-value-task | AsyncValueTaskMethodBuilder resumes the registered state machine.
+call ManualResume(2)
+# @scenario extensions.taskprobes.manual-value-task-result | AsyncValueTaskMethodBuilder<int> resumes the registered state machine.
+call ManualResume(3)
 module: Ranges
+# @scenario extensions.ranges.mutable-window | A copied slice stays isolated after a write through another view.
+call MutableWindow
+# @scenario extensions.ranges.read-only-window | A read-only array window preserves the offset.
+call ReadOnlyWindow
+# @scenario extensions.ranges.shared-view | A read-only view observes writes to the same buffer.
+call SharedView
+# @scenario extensions.ranges.char-window | A constrained call on Span<char> returns the written text.
+call CharWindow
+# @scenario extensions.ranges.empty-windows | Both default span shapes are empty.
+call EmptyWindows
 # @scenario extensions.ranges.stringfromend.disguiser | Ranges.StringFromEnd with arguments "disguiser" matches CoreCLR.
 call StringFromEnd("disguiser")
 # @scenario extensions.ranges.stringcharat.abc-5 | Ranges.StringCharAt with arguments "abc", 5 matches CoreCLR.
@@ -126,3 +179,20 @@ call RangeWithVars("disguiser", 2, 2)
 call IndexNegativeThrows(-1)
 # @scenario extensions.ranges.indexandrangeprops | Ranges.IndexAndRangeProps() matches CoreCLR for the recorded call.
 call IndexAndRangeProps
+module: InlineBuffers
+# @scenario extensions.buffers.first-last | A fixed buffer preserves constant-index writes and zeros in between.
+call FirstAndLast
+# @scenario extensions.buffers.window | The mutable span shares all three elements of the generic buffer.
+call Window(1)
+# @scenario extensions.buffers.negative | A negative variable index throws.
+call Window(-1)
+# @scenario extensions.buffers.end | The length itself is not a valid index.
+call Window(3)
+# @scenario extensions.buffers.defaults | Reference and bigint defaults are distinct from undefined.
+call Defaults
+# @scenario extensions.buffers.copy | Copying a buffer creates independent storage.
+call IndependentCopy
+# @scenario extensions.buffers.struct-copy | Inline arrays deep copy mutable struct elements on initialization and value copy.
+call StructElementsAreIndependent
+# @scenario extensions.buffers.readonly | Readonly references resolve first and later elements.
+call ReadOnlyReferences

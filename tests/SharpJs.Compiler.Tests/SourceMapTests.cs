@@ -19,13 +19,19 @@ public sealed class SourceMapTests
     }
 
     [Theory]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield Math.imul(seed, 2)", 60, 9)]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "await 0", 61, 9)]
+    [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "types.mjs", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 304, 13)]
     [InlineData("greetings", "Greetings.dll", "features/greetings.js", "Greetings.cs", "Hello, ", 7, 49)]
+    [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(12, check)", 680, 14)]
+    [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(6, step)", 681, 14)]
+    [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "return Math.imul(x, scale)", 619, 31)]
     [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-arg", 32, 28)]
     [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-reference", 424, 13)]
-    [InlineData("two-modules", "TwoModules.dll", "a.js", "A.cs", "s0 = accept;", 54, 42)]
+    [InlineData("two-modules", "TwoModules.dll", "a.js", "A.cs", "RecordFilter(accept)", 54, 42)]
     [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "return a + b | 0;", 7, 44)]
-    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "s0 = RemainderInt32(s0, s1);", 80, 13)]
-    [InlineData("scenario-boolean", "scenario-boolean.dll", "scenario-boolean.js", "ScenarioBoolean.cs", "s0 = 24;", 128, 9)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", " = RemainderInt32(x, y);", 80, 13)]
+    [InlineData("scenario-boolean", "scenario-boolean.dll", "scenario-boolean.js", "ScenarioBoolean.cs", "DivideInt32(24, value)", 128, 9)]
     public async Task NodeReadsOriginalStatementPosition(string project, string dll, string jsPath,
         string sourceFile, string marker, int expectedLine, int expectedColumn)
     {
@@ -56,8 +62,8 @@ public sealed class SourceMapTests
             const module = new URL("./{{jsPath}}", import.meta.url);
             const sourceMap = new SourceMap(JSON.parse(readFileSync(new URL(module.href + ".map"), "utf8")));
             const lines = readFileSync(module, "utf8").split("\n");
-            const line = lines.findIndex(s => s.includes("{{marker}}"));
-            const column = lines[line].length - lines[line].trimStart().length;
+            const line = lines.findIndex(s => s.includes({{JsonSerializer.Serialize(marker)}}));
+            const column = {{(marker == "RecordFilter(accept)" || marker.StartsWith("DivideInt32(", StringComparison.Ordinal) ? $"lines[line].indexOf({JsonSerializer.Serialize(marker)})" : "lines[line].length - lines[line].trimStart().length")}};
             const hit = sourceMap.findEntry(line, column);
             if (hit.generatedColumn !== column || hit.generatedLine !== line) throw Error("wrong generated location");
             process.stdout.write(JSON.stringify(hit));
@@ -68,6 +74,33 @@ public sealed class SourceMapTests
         Assert.EndsWith("/" + sourceFile, mapped.RootElement.GetProperty("originalSource").GetString(), StringComparison.Ordinal);
         Assert.Equal(expectedLine, mapped.RootElement.GetProperty("originalLine").GetInt32() + 1);
         Assert.Equal(expectedColumn, mapped.RootElement.GetProperty("originalColumn").GetInt32() + 1);
+    }
+
+    [Fact]
+    public async Task InlinedCallMapsToTheThrowingExpression()
+    {
+        var result = Compile(Corpus("readable-structures", "ReadableStructures.dll"));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        result.WriteTo(dir);
+        var runner = Path.Combine(dir, "inlined.mjs");
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(runner, """
+            import { readFileSync } from "node:fs";
+            import { SourceMap } from "node:module";
+            const url = new URL("./readable-structures.js", import.meta.url);
+            const lines = readFileSync(url, "utf8").split("\n");
+            const map = new SourceMap(JSON.parse(readFileSync(new URL(url.href + ".map"), "utf8")));
+            const row = lines.findIndex(line => line.includes("DivideInt32(120, divisor)"));
+            const col = lines[row].indexOf("DivideInt32(");
+            const hit = map.findEntry(row, col);
+            if (hit.generatedColumn <= lines[row].indexOf("return")) throw Error("missing expression mark");
+            process.stdout.write(String(hit.originalLine + 1));
+            """, token);
+        var node = await NodeHostClient.RunFileAsync(runner, cancellationToken: token);
+        Assert.True(node.ExitCode == 0, node.Stderr);
+        Assert.Equal("660", node.Stdout);
     }
 
     [Theory]
@@ -108,15 +141,17 @@ public sealed class SourceMapTests
     }
 
     [Fact]
-    public void AsyncMethodMapsTheStateMachineInsteadOfTheSyntheticWrapper()
+    public void AsyncMethodMapsBothManagedAndRecoveredBodies()
     {
         var result = Compile(Corpus("extensions", "Extensions.dll"));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var types = result.Files.Single(f => f.RelativePath == "types.mjs.map");
         Assert.Contains("Extensions.cs", types.Content, StringComparison.Ordinal);
-        Assert.DoesNotContain(result.Files, f => f.RelativePath == "async-ext.js.map");
+        var native = result.Files.Single(f => f.RelativePath == "async-ext.js.map");
+        Assert.Contains("Extensions.cs", native.Content, StringComparison.Ordinal);
         var js = result.Files.Single(f => f.RelativePath == "async-ext.js");
-        Assert.DoesNotContain("sourceMappingURL", js.Content, StringComparison.Ordinal);
+        Assert.Contains("export async function ValueTaskYield(", js.Content, StringComparison.Ordinal);
+        Assert.Contains("sourceMappingURL=async-ext.js.map", js.Content, StringComparison.Ordinal);
     }
 
     [Fact]

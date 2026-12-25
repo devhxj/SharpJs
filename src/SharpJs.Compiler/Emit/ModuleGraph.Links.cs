@@ -1,0 +1,119 @@
+using Acornima.Ast;
+using SharpJs.Compiler.Diagnostics;
+
+namespace SharpJs.Compiler.Emit;
+
+internal static partial class ModuleGraph
+{
+    private readonly record struct Symbol(string Module, string Name);
+
+    // Follow indirect exports to the actual binding. Two export-star paths to
+    // the same declaration agree, but distinct declarations are ambiguous.
+    private static void CheckLinks(IReadOnlyList<ModuleDocument> documents, Dictionary<string, string> paths,
+        List<Diagnostic> diagnostics)
+    {
+        var direct = new Dictionary<Symbol, Symbol>();
+        var forwarded = new Dictionary<Symbol, Symbol>();
+        var stars = new Dictionary<string, List<string?>>(StringComparer.Ordinal);
+        var requested = new List<(string From, Symbol Target)>();
+        foreach (var document in documents)
+        {
+            var path = document.Path;
+            string? Internal(string source) => Resolve(path, source) is { } resolved ? paths.GetValueOrDefault(resolved) : null;
+            void Declare(string name) => direct[new(path, name)] = new(path, name);
+            var imports = new Dictionary<string, Symbol>(StringComparer.Ordinal);
+            foreach (var import in document.Program.Body.OfType<ImportDeclaration>())
+            {
+                if (Internal(import.Source.Value) is not { } target) continue;
+                foreach (var spec in import.Specifiers)
+                {
+                    if (spec is ImportNamespaceSpecifier) continue;
+                    var symbol = new Symbol(target, spec is ImportSpecifier item ? Name(item.Imported) : "default");
+                    requested.Add((path, symbol));
+                    imports[spec.Local.Name] = symbol;
+                }
+            }
+            foreach (var statement in document.Program.Body)
+            {
+                switch (statement)
+                {
+                    case ExportDefaultDeclaration:
+                        Declare("default");
+                        break;
+                    case ExportAllDeclaration all:
+                        if (all.Exported is { } ns) Declare(Name(ns));
+                        else
+                        {
+                            if (!stars.TryGetValue(path, out var sources)) stars.Add(path, sources = []);
+                            sources.Add(Internal(all.Source.Value));
+                        }
+                        break;
+                    case ExportNamedDeclaration named:
+                        switch (named.Declaration)
+                        {
+                            case ClassDeclaration { Id: { } id }: Declare(id.Name); break;
+                            case FunctionDeclaration { Id: { } id }: Declare(id.Name); break;
+                            case VariableDeclaration vars:
+                                foreach (var variable in vars.Declarations)
+                                    foreach (var name in DeclaredNames(variable.Id)) Declare(name);
+                                break;
+                        }
+                        foreach (var spec in named.Specifiers)
+                        {
+                            var exported = new Symbol(path, Name(spec.Exported));
+                            var local = Name(spec.Local);
+                            if (named.Source != null && Internal(named.Source.Value) is { } target)
+                            {
+                                var symbol = new Symbol(target, local);
+                                forwarded[exported] = symbol;
+                                requested.Add((path, symbol));
+                            }
+                            else if (named.Source == null && imports.TryGetValue(local, out var imported))
+                                forwarded[exported] = imported;
+                            else direct[exported] = new(path, local);
+                        }
+                        break;
+                }
+            }
+        }
+        foreach (var (from, target) in requested.Distinct())
+        {
+            if (direct.ContainsKey(target)) continue;
+            var pending = new Stack<Symbol>();
+            pending.Push(target);
+            var seen = new HashSet<Symbol>();
+            var matches = new HashSet<Symbol>();
+            bool external = false;
+            while (pending.TryPop(out var symbol))
+            {
+                if (!seen.Add(symbol)) continue;
+                if (direct.TryGetValue(symbol, out var binding)) matches.Add(binding);
+                else if (forwarded.TryGetValue(symbol, out var next)) pending.Push(next);
+                else if (symbol.Name != "default" && stars.TryGetValue(symbol.Module, out var sources))
+                    foreach (var source in sources)
+                        if (source == null) external = true;
+                        else pending.Push(new(source, symbol.Name));
+            }
+            if (matches.Count == 1 || matches.Count == 0 && external) continue;
+            var reason = matches.Count == 0 ? "缺少" : "存在歧义的";
+            diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                $"模块 {from} 引用了 {target.Module} 中{reason}导出 {target.Name}。"));
+        }
+
+        static string Name(Node name) => name is Identifier id ? id.Name : ((StringLiteral)name).Value;
+        static IEnumerable<string> DeclaredNames(Node node)
+        {
+            if (node is Identifier id) yield return id.Name;
+            else if (node is AssignmentPattern assignment)
+            {
+                foreach (var name in DeclaredNames(assignment.Left)) yield return name;
+            }
+            else if (node is Property property)
+            {
+                foreach (var name in DeclaredNames(property.Value)) yield return name;
+            }
+            else foreach (var child in node.ChildNodes)
+                foreach (var name in DeclaredNames(child)) yield return name;
+        }
+    }
+}

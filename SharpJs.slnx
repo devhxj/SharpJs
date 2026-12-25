@@ -17,6 +17,14 @@
     <Project Path="tests/differential/Differential/Differential.csproj" />
   </Folder>
   <Folder Name="/Corpus/">
+    <Project Path="tests/corpus/m11-semantics/m11-semantics.csproj" />
+    <Project Path="tests/corpus/m12-types/m12-types.csproj" />
+    <Project Path="tests/corpus/m13-composition/m13-composition.csproj" />
+    <Project Path="tests/corpus/async-m12/async-m12.csproj" />
+    <Project Path="tests/corpus/suspension/Suspension.csproj" />
+    <Project Path="tests/corpus/high-level/HighLevel.csproj" />
+    <Project Path="tests/corpus/ilspy-adoption/ILSpyAdoption.csproj" />
+    <Project Path="tests/corpus/readable-structures/ReadableStructures.csproj" />
     <Project Path="tests/corpus/greetings/Greetings.csproj" />
     <Project Path="tests/corpus/two-modules/TwoModules.csproj" />
     <Project Path="tests/corpus/numerics-and-objects/NumericsAndObjects.csproj" />
@@ -35,6 +43,10 @@
     <Project Path="tests/corpus/scenario-slices/scenario-slices.csproj" />
     <Project Path="tests/corpus/scenario-storage/scenario-storage.csproj" />
     <Project Path="tests/corpus/scenario-uint64/scenario-uint64.csproj" />
+    <Project Path="tests/conformance/real-library/RealLibrary/RealLibrary.csproj" />
+    <Project Path="tests/conformance/real-library/RealLibraryCompare/RealLibraryCompare.csproj" />
+    <Project Path="tests/conformance/large-app/Compare/LargeAppCompare.csproj" />
+    <Project Path="tests/conformance/large-app/LargeApp/LargeApp.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/SyntaxCases/SyntaxCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/GraphCases/GraphCases.csproj" />
     <Project Path="tests/conformance/il-reader/corpus/LegacyInterface/LegacyInterface.csproj" />

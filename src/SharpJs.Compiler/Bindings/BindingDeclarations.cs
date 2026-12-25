@@ -11,6 +11,8 @@ public enum BindingKind { Import, Inline, Alias, Discard, Compile }
 internal sealed record MemberDeclaration(string Signature, BindingKind Kind, int Token, string? Target,
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation);
 
+internal readonly record struct RuntimeDefault(RuntimeOp Operation, int ArgumentIndex);
+
 // Both the build-time generator and explicitly supplied binding assemblies use this decoder.
 internal sealed class BindingDeclarations
 {
@@ -20,7 +22,8 @@ internal sealed class BindingDeclarations
     public Dictionary<string, string?> Types { get; } = new(StringComparer.Ordinal);
     public List<MemberDeclaration> Members { get; } = [];
     public Dictionary<int, HostMember> Hosts { get; } = [];
-    public Dictionary<string, RuntimeOp> Defaults { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, RuntimeDefault> Defaults { get; } = new(StringComparer.Ordinal);
+    public HashSet<int> HostTypes { get; } = [];
 
     public static BindingDeclarations Read(LoadedAssembly assembly, TypeNameFormatter formatter)
     {
@@ -46,6 +49,7 @@ internal sealed class BindingDeclarations
             if (AttributeDecoder.Decode(assembly, type.GetCustomAttributes(), formatter, HostAttribute).Any())
             {
                 result.Types.TryAdd(assembly.TypeName(handle), null);
+                result.HostTypes.Add(MetadataTokens.GetToken(handle));
                 HostBindings.Register(assembly, handle, formatter, result.Hosts);
             }
             foreach (var methodHandle in type.GetMethods())
@@ -58,6 +62,10 @@ internal sealed class BindingDeclarations
                 {
                     var signature = attr.Named.GetValueOrDefault("Binds") as string;
                     var defaultType = attr.Named.GetValueOrDefault("DefaultValueFor") as string;
+                    var argumentIndex = attr.Named.GetValueOrDefault("DefaultArgumentIndex") as int? ?? -1;
+                    if (argumentIndex < -1 || argumentIndex >= 0 && (defaultType == null ||
+                        !int.TryParse(defaultType.AsSpan(defaultType.LastIndexOf('`') + 1), out var arity) || argumentIndex >= arity))
+                        throw new InvalidDataException($"Invalid default type argument for {defaultType}.");
                     if (signature == null && defaultType == null) continue;
                     if (!attr.ArgumentsComplete || attr.Arguments is not [int id] || !Enum.IsDefined((RuntimeOp)id)
                         || method.RelativeVirtualAddress == 0 || signature != null && string.IsNullOrWhiteSpace(signature))
@@ -65,11 +73,11 @@ internal sealed class BindingDeclarations
                     if (defaultType != null)
                     {
                         var factory = method.DecodeSignature(formatter, Instantiation.Empty);
-                        if (string.IsNullOrWhiteSpace(defaultType) || !factory.ParameterTypes.IsEmpty ||
+                        if (string.IsNullOrWhiteSpace(defaultType) || factory.ParameterTypes.Length != (argumentIndex < 0 ? 0 : 1) ||
                             factory.GenericParameterCount != 0 || factory.ReturnType.Display == "void" ||
-                            !result.Defaults.TryAdd(defaultType, (RuntimeOp)id))
+                            !result.Defaults.TryAdd(defaultType, new((RuntimeOp)id, argumentIndex)))
                             throw new InvalidDataException($"Invalid or duplicate default factory for {defaultType}.");
-                        result.Types.TryAdd(defaultType, null);
+                        result.Types.TryAdd(Naming.StripArity(defaultType), null);
                     }
                     if (signature == null) continue;
                     result.Members.Add(new(signature, BindingKind.Compile, token, null, null,

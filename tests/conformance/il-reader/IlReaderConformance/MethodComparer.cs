@@ -70,11 +70,11 @@ internal static class MethodComparer
                 return integer == operand.Integer ? Verdict.Equal : Different(out detail, $"operand ours={operand.Integer} ildasm={text}");
 
             case OperandKind.Float32:
-                if (!TryParseFloat(text, out var single)) return Unverified(out detail, $"unparsed float '{text}'");
+                if (!TryParseFloat(text, sizeof(float), out var single)) return Unverified(out detail, $"unparsed float '{text}'");
                 return SameFloat((float)single, (float)operand.Float, 1e-6f) ? Verdict.Equal : Different(out detail, $"operand ours={operand.Float.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
 
             case OperandKind.Float64:
-                if (!TryParseFloat(text, out var dual)) return Unverified(out detail, $"unparsed float '{text}'");
+                if (!TryParseFloat(text, sizeof(double), out var dual)) return Unverified(out detail, $"unparsed float '{text}'");
                 return SameFloat(dual, operand.Float, 1e-15) ? Verdict.Equal : Different(out detail, $"operand ours={operand.Float.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
 
             case OperandKind.Var:
@@ -165,9 +165,23 @@ internal static class MethodComparer
         return false;
     }
 
-    private static bool TryParseFloat(string text, out double value)
+    private static bool TryParseFloat(string text, int width, out double value)
     {
         value = 0;
+        // ildasm emits NaN and infinity as little-endian byte sequences on
+        // Unix. Require exactly the width of the instruction operand.
+        if (text is ['(', .., ')'])
+        {
+            var parts = text[1..^1].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != width) return false;
+            Span<byte> bytes = stackalloc byte[width];
+            for (var i = 0; i < width; i++)
+                if (parts[i].Length != 2 || !byte.TryParse(parts[i], NumberStyles.HexNumber,
+                    CultureInfo.InvariantCulture, out bytes[i])) return false;
+            value = width == sizeof(float) ? System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(bytes)
+                : System.Buffers.Binary.BinaryPrimitives.ReadDoubleLittleEndian(bytes);
+            return true;
+        }
         if (text.Contains('#'))
         {
             var negative = text.StartsWith('-');

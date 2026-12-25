@@ -9,6 +9,7 @@ using Acornima.Ast;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Ir;
+using static SharpJs.Compiler.Ir.MethodStructurer;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using SharpJs.Compiler.Reachability;
@@ -25,6 +26,8 @@ public sealed record EmittedFile(string RelativePath, string Content);
 /// </summary>
 public static partial class JsEmitter
 {
+    private static readonly System.Diagnostics.DiagnosticListener MethodEvents = new("SharpJs.Compiler.ESTree");
+
     public static ImmutableArray<EmittedFile> Emit(
         AssemblySet set,
         ReachabilityResult reachability,
@@ -38,11 +41,17 @@ public static partial class JsEmitter
     internal static ImmutableArray<EmittedFile> EmitCore(
         AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
-        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, bool sourceMap = false)
+        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, bool sourceMap = false, List<MethodTranslation>? translations = null)
     {
         try
         {
-            return EmitModules(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out dependencies, catalog, sourceMap);
+            return EmitModules(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out dependencies, catalog, sourceMap, translations);
+        }
+        catch (StructuredMethodPipeline.TranslationFailure error)
+        {
+            dependencies = [];
+            diagnostics.Add(new Diagnostic(DiagnosticIds.UnsupportedIL, DiagnosticSeverity.Error, error.Message));
+            return [];
         }
         catch (MissingIntrinsicException error)
         {
@@ -58,9 +67,13 @@ public static partial class JsEmitter
     private static ImmutableArray<EmittedFile> EmitModules(
         AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
-        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, bool sourceMap)
+        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, bool sourceMap, List<MethodTranslation>? translations)
     {
-        using var symbols = sourceMap ? new SourceSymbols(diagnostics) : null;
+        using var symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
+        using var frontend = new StructuredMethodPipeline(set, bindings, sourceMap ? symbols : null)
+        {
+            DelegateConversions = reachability.DelegateConversions
+        };
         var moduleByType = new Dictionary<(int Assembly, int Type), ModuleRecord>();
         foreach (var module in reachability.Modules)
             moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
@@ -91,8 +104,10 @@ public static partial class JsEmitter
             if (string.IsNullOrEmpty(module.OutputPath)) continue;
             var normalizedPath = JsNaming.NormalizePosix(module.OutputPath);
             var isTla = tlaPaths.Contains(normalizedPath);
-            var plan = PlanModule(set, module, normalizedPath, isTla, moduleByType, reachedPrivateMethods, formatter, bindings, usedBindings, usedSelfHosted, usedHelpers, diagnostics, symbols, reachability.HasExceptionFilters, catalog);
+            var plan = PlanModule(set, module, normalizedPath, isTla, moduleByType, reachedPrivateMethods, formatter, bindings, usedBindings, usedSelfHosted, usedHelpers, diagnostics, symbols, reachability.HasExceptionFilters, catalog, frontend);
             if (plan is null) continue;
+            if (reachability.IteratorImplementations != null)
+                plan.TypeImports.ExceptWith(reachability.IteratorImplementations);
             modulePlans.Add(plan);
         }
 
@@ -101,12 +116,12 @@ public static partial class JsEmitter
             plan.Imports.CollectRequiredExports(internalExportsByModule);
 
         var internalTypes = CollectInternalTypes(set, reachability, moduleByType, formatter, bindings);
-        if (internalTypes.Count > 0 && EmitInternalTypes(set, internalTypes, moduleByType, reachedPrivateMethods,
-            formatter, bindings, usedBindings, usedSelfHosted, usedHelpers, internalExportsByModule, diagnostics, symbols, reachability.HasExceptionFilters, catalog) is { } types)
+        if (internalTypes.Count > 0 && EmitInternalTypes(set, internalTypes, reachability, moduleByType, reachedPrivateMethods,
+            formatter, bindings, usedBindings, usedSelfHosted, usedHelpers, internalExportsByModule, diagnostics, symbols, reachability.HasExceptionFilters, catalog, frontend) is { } types)
             documents.Add(types);
 
         if (usedSelfHosted.Count > 0 && EmitSelfHostedBindings(set, moduleByType, formatter, bindings,
-            usedBindings, usedSelfHosted, usedHelpers, internalExportsByModule, diagnostics, symbols, reachability.HasExceptionFilters, catalog) is { } bindingsModule)
+            usedBindings, usedSelfHosted, usedHelpers, internalExportsByModule, diagnostics, symbols, reachability.HasExceptionFilters, catalog, frontend) is { } bindingsModule)
             documents.Add(bindingsModule);
 
         foreach (var plan in modulePlans)
@@ -114,10 +129,13 @@ public static partial class JsEmitter
             internalExportsByModule.TryGetValue(plan.ModulePath, out var requiredExports);
             documents.Add(BuildModule(plan, requiredExports));
         }
+        RuntimeImports.RemoveRecoveredMachines(documents, catalog.Outputs.Types,
+            modulePlans.SelectMany(static plan => plan.Imports.RecoveredMachines));
         if (internalExportsByModule.TryGetValue(catalog.Outputs.Runtime, out var requested))
             usedHelpers.UnionWith(requested);
+        RuntimeImports.Prune(documents, catalog.Outputs.Runtime, usedHelpers, usedBindings.Values);
         if ((usedBindings.Count > 0 || usedHelpers.Count > 0) && EmitRuntime(set, moduleByType, formatter,
-            bindings, usedBindings.Values, usedHelpers, catalog, diagnostics, symbols) is { } runtime)
+            bindings, usedBindings.Values, usedHelpers, catalog, diagnostics, symbols, frontend) is { } runtime)
             documents.Add(runtime);
 
         // Analyze the final ESTree modules before serializing any JavaScript or declarations.
@@ -138,7 +156,7 @@ public static partial class JsEmitter
             files.Add(new EmittedFile(document.Path, js));
         }
         foreach (var plan in modulePlans)
-            files.Add(new EmittedFile(DtsPathFor(plan.ModulePath), RenderDts(plan.Fields, plan.Methods)));
+            files.Add(new EmittedFile(DtsPathFor(plan.ModulePath), RenderDts(plan.Fields, plan.Methods, frontend.NativeIterators)));
         if (sourceMap)
         {
             var paths = files.Select(static f => f.RelativePath).ToHashSet(ModuleOutputPath.Comparer);
@@ -155,6 +173,7 @@ public static partial class JsEmitter
                 return [];
             }
         }
+        translations?.AddRange(frontend.Translations);
         return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];
     }
 
@@ -174,11 +193,15 @@ public static partial class JsEmitter
         {
             if (TypePlan.IsFrameworkAssembly(type.Assembly.Name)) continue;
             if (bindings.IsRuntimeInterceptedType(type.DisplayName)) continue;
-            if (TypePlan.IsInterfaceDefinition(type.Assembly, type.Handle)) continue;
+            if (reachability.IteratorImplementations?.Contains(
+                TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs)) == true) continue;
+            if (TypePlan.IsInterfaceDefinition(type.Assembly, type.Handle) &&
+                !reachability.InterfaceBridges.Any(b => b.DefaultOwner != null &&
+                    b.DefaultOwner == TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs)) &&
+                reachability.StaticInterfaceTypes?.Contains(
+                    TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs)) != true) continue;
             if (TypePlan.IsDelegateDefinition(set, type.Assembly, type.Handle, formatter)) continue;
-            if (TypePlan.IsValueTypeDefinition(set, type.Assembly, type.Handle, formatter) &&
-                type.DisplayName.StartsWith("System.", StringComparison.Ordinal))
-                continue;
+            if (TypeShape.IsInlineArray(type.Assembly, type.Handle, formatter)) continue;
             var def = type.Assembly.Metadata.GetTypeDefinition(type.Handle);
             if (def.GetGenericParameters().Count > 0 && type.TypeArgs.IsDefaultOrEmpty) continue;
             if (TypePlan.IsOpenGeneric(type.TypeArgs)) continue;
@@ -193,6 +216,7 @@ public static partial class JsEmitter
     private static ModuleDocument? EmitInternalTypes(
         AssemblySet set,
         List<ReachedType> types,
+        ReachabilityResult reachability,
         IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
         ILookup<(LoadedAssembly, MethodDefinitionHandle), ReachedMethod> reachedPrivateMethods,
         TypeNameFormatter formatter,
@@ -201,7 +225,7 @@ public static partial class JsEmitter
         SortedDictionary<string, BindingEntry> usedSelfHosted,
         SortedSet<string> usedHelpers,
         Dictionary<string, SortedSet<string>> internalExportsByModule,
-        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog)
+        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog, StructuredMethodPipeline frontend)
     {
         // Topological sort so base classes appear before derived classes in ES2022 class declarations.
         var byKey = types.ToDictionary(t => (set.IndexOf(t.Assembly), t.Token, t.InstantiationKey));
@@ -225,7 +249,10 @@ public static partial class JsEmitter
             ordered.Add(t);
         }
 
-        var moduleImports = new ModuleScope(catalog.Outputs.Types, catalog, bindings, hasFilters);
+        var moduleImports = new ModuleScope(catalog.Outputs.Types, catalog, bindings, hasFilters, frontend)
+        {
+            UncheckedReceivers = reachability.UncheckedReceivers
+        };
         var scope = new IrBuilder.LoweringScope(emittingInternalTypes: true, symbols: symbols);
         // Internal methods are printed as they are lowered. Reserve parameter names
         // across classes first so later methods cannot shadow an earlier import.
@@ -237,6 +264,7 @@ public static partial class JsEmitter
                     moduleImports.Reserve(JsNaming.EscapeIdentifier(metadata.GetString(metadata.GetParameter(handle).Name)));
         }
         var typeStatements = new List<Statement>();
+        var interfaceMap = reachability.InterfaceBridges.ToLookup(static bridge => bridge.Class, StringComparer.Ordinal);
         var initializerReads = new HashSet<string>(StringComparer.Ordinal);
         var failed = false;
 
@@ -264,7 +292,8 @@ public static partial class JsEmitter
                 var fType = f.DecodeSignature(formatter, typeInst);
                 var isVt = TypePlan.IsStructType(set, fType, formatter);
                 Expression initExpr;
-                if (isVt && TypePlan.TryResolve(set, asm, fType, out var fAsm, out var fDef))
+                if (isVt && TypePlan.TryResolve(set, asm, fType, out var fAsm, out var fDef) &&
+                    !TypePlan.IsFrameworkAssembly(fAsm.Name))
                     initExpr = NewExpressionOf(TypePlan.InternalTypeJsName(fAsm, fDef, fType.Args));
                 else
                 {
@@ -279,14 +308,18 @@ public static partial class JsEmitter
             instanceFields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
             staticFields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
 
-            var displayTag = typeArgs.IsEmpty ? asm.TypeName(type.Handle) : asm.TypeName(type.Handle) + "<" + string.Join(", ", typeArgs.Select(static a => a.Display)) + ">";
+            var displayTag = typeTags[0];
+            var preciseInitialization = TypePlan.HasPreciseInitializer(metadata, def);
             var members = new List<Node>
             {
                 FieldOf("$type", Literal(displayTag), isStatic: false),
                 FieldOf("$types", new ArrayExpression(NodeList.From<Expression?>(typeTags.Select(static t => (Expression?)Literal(t)).ToArray())), isStatic: false),
             };
             foreach (var sf in staticFields)
-                members.Add(FieldOf(sf.JsName, sf.InitExpression, isStatic: true));
+            {
+                if (preciseInitialization) AddInitializedField(members, jsClass, sf);
+                else members.Add(FieldOf(sf.JsName, sf.InitExpression, isStatic: true));
+            }
             foreach (var inf in instanceFields)
                 members.Add(FieldOf(inf.JsName, inf.InitExpression, isStatic: false));
 
@@ -306,6 +339,26 @@ public static partial class JsEmitter
                 }
                 cloneBody.Add(new ReturnStatement(new Identifier("$c")));
                 members.Add(MethodOf("$clone", [], BodyOf(cloneBody.Items), isStatic: false));
+                if (reachability.FieldEquality.Contains(jsClass))
+                {
+                    if (instanceFields.Count != 0)
+                    {
+                        var equals = moduleImports.Resolve(RuntimeOp.ValueEquals);
+                        moduleImports.AddPeer(catalog.Outputs.Runtime, equals);
+                        usedHelpers.Add(equals);
+                    }
+                    var checks = new StatementBuilder();
+                    foreach (var field in instanceFields)
+                    {
+                        var comparison = moduleImports.RuntimeCall(RuntimeOp.ValueEquals,
+                            Member(new ThisExpression(), field.JsName), Member(new Identifier("$other"), field.JsName),
+                            Literal(TypePlan.RuntimeTypeTag(field.Type)));
+                        checks.Add(new IfStatement(Unary(Operator.LogicalNot, comparison),
+                            new ReturnStatement(ExprBoolean(false)), null));
+                    }
+                    checks.Add(new ReturnStatement(ExprBoolean(true)));
+                    members.Add(MethodOf("$equals", ["$other"], BodyOf(checks.Items), isStatic: false));
+                }
             }
 
             var typeInstKey = typeInst.TypeArgs.IsEmpty ? string.Empty : string.Join(",", typeInst.TypeArgs.Select(static a => a.Display));
@@ -344,11 +397,21 @@ public static partial class JsEmitter
                         continue;
                     }
 
-                    CollectImports(catalog.Outputs.Types, ir, moduleImports, usedBindings, usedSelfHosted, usedHelpers, out _, isCctor ? initializerReads : null);
+                    CollectImports(catalog.Outputs.Types, ir, moduleImports, usedBindings, usedSelfHosted, usedHelpers,
+                        out _, isCctor && !preciseInitialization ? initializerReads : null);
 
                     if (isCctor)
                     {
-                        var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), RenderIrBody(ir, moduleImports, isExport: false), expression: false, async: false);
+                        var initializer = RenderIrBody(ir, moduleImports, isExport: false);
+                        if (preciseInitialization)
+                        {
+                            var createException = moduleImports.Resolve(RuntimeOp.NewException);
+                            moduleImports.AddPeer(catalog.Outputs.Runtime, createException);
+                            usedHelpers.Add(createException);
+                            AddTypeInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports);
+                            continue;
+                        }
+                        var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), initializer, expression: false, async: false);
                         members.Add(new StaticBlock(NodeList.From<Statement>(new Statement[] { new NonSpecialExpressionStatement(Invoke(arrow)) })));
                         continue;
                     }
@@ -369,27 +432,56 @@ public static partial class JsEmitter
                         members.Add(MethodOf(factory, jsParamNames, BodyOf(factoryBody.Items), isStatic: true));
                     }
 
-                    members.Add(MethodOf(ir.JsName, jsParamNames, RenderIrBody(ir, moduleImports, isExport: false), isStatic: !ir.IsInstance));
+                    var methodBody = RenderIrBody(ir, moduleImports, isExport: false);
+                    if (preciseInitialization && (!ir.IsInstance || isCtor || isStruct))
+                        methodBody = BodyOf([InitializeType(jsClass), .. methodBody.Body]);
+                    members.Add(MethodOf(ir.JsName, jsParamNames, methodBody, isStatic: !ir.IsInstance));
 
-                    // Emit alias for explicit interface implementations (e.g. IFoo.Method -> Method__).
-                    var dot = rawName.LastIndexOf('.');
-                    if (dot > 0 && !isCtor && !isCctor && ir.IsInstance)
+                    // The async builder invokes MoveNext through a fixed runtime protocol.
+                    if (rawName == "System.Runtime.CompilerServices.IAsyncStateMachine.MoveNext" && ir.IsInstance)
                     {
-                        var shortName = rawName[(dot + 1)..];
-                        var alias = TypePlan.MangledMethodName(shortName, sig, mInst.MethodArgs);
-                        if (alias != ir.JsName)
-                        {
-                            var aliasBody = BodyOf([new ReturnStatement(Invoke(Member(new ThisExpression(), ir.JsName), jsParamNames.Select(static n => (Expression)new Identifier(n)).ToArray()))]);
-                            members.Add(MethodOf(alias, jsParamNames, aliasBody, isStatic: false));
-                        }
+                        members.Add(MethodOf("MoveNext__", [], BodyOf([new ReturnStatement(
+                            Invoke(Member(new ThisExpression(), ir.JsName)))]), isStatic: false));
                     }
                 }
+            }
+
+            if (reachability.JsonGetters.TryGetValue(jsClass, out var getters))
+            {
+                var properties = new List<Node>();
+                foreach (var getter in getters)
+                {
+                    Expression read = Invoke(Member(new ThisExpression(), getter.Method));
+                    if (getter.Boolean) read = Unary(Operator.LogicalNot, Unary(Operator.LogicalNot, read));
+                    properties.Add(new ObjectProperty(PropertyKind.Init, Literal(getter.Name), read,
+                        computed: getter.Name == "__proto__", shorthand: false, method: false));
+                }
+                members.Add(MethodOf("toJSON", [], BodyOf([new ReturnStatement(
+                    new ObjectExpression(NodeList.From<Node>(properties)))]), isStatic: false));
+            }
+
+            foreach (var bridge in interfaceMap[jsClass])
+            {
+                var parameters = Enumerable.Range(0, bridge.Arity).Select(static i => "$a" + i).ToArray();
+                var args = parameters.Select(static name => (Expression)new Identifier(name)).ToArray();
+                var call = bridge.DefaultOwner is { } owner
+                    ? Invoke(PrototypeCall(owner, bridge.Method), [new ThisExpression(), .. args])
+                    : Invoke(Member(new ThisExpression(), bridge.Method), args);
+                members.Add(MethodOf(bridge.Slot, parameters, BodyOf([new ReturnStatement(call)]), isStatic: false));
             }
 
             typeStatements.Add(ExportDeclaration(ClassOf(
                 jsClass,
                 hasBase ? TypePlan.InternalTypeJsName(baseAsm, baseDef, baseArgs) : null,
                 members)));
+            if (reachability.DynamicTypes?.Contains(type.DisplayName) == true)
+            {
+                var register = moduleImports.Resolve(RuntimeOp.DynamicRegisterType);
+                moduleImports.AddPeer(catalog.Outputs.Runtime, register);
+                usedHelpers.Add(register);
+                typeStatements.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(
+                    RuntimeOp.DynamicRegisterType, Literal(typeTags[0]), new Identifier(jsClass))));
+            }
         }
 
         if (failed) return null;
@@ -419,7 +511,7 @@ public static partial class JsEmitter
         SortedDictionary<string, BindingEntry> usedBindings,
         SortedDictionary<string, BindingEntry> usedSelfHosted,
         SortedSet<string> usedHelpers,
-        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog)
+        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog, StructuredMethodPipeline frontend)
     {
         var assembly = module.Assembly;
         var metadata = assembly.Metadata;
@@ -506,7 +598,7 @@ public static partial class JsEmitter
         if (hasOverloadError) return null;
         methodsToEmit.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
 
-        var moduleImports = new ModuleScope(modulePath, catalog, bindings, hasFilters);
+        var moduleImports = new ModuleScope(modulePath, catalog, bindings, hasFilters, frontend);
         foreach (var field in fields)
         {
             moduleImports.Reserve(field.JsName);
@@ -562,12 +654,12 @@ public static partial class JsEmitter
         SortedDictionary<string, BindingEntry> usedSelfHosted,
         SortedSet<string> usedHelpers,
         Dictionary<string, SortedSet<string>> internalExportsByModule,
-        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog)
+        List<Diagnostic> diagnostics, SourceSymbols? symbols, bool hasFilters, ModuleCatalog catalog, StructuredMethodPipeline frontend)
     {
         var compiled = new SortedDictionary<string, (BindingEntry Entry, IrMethod Ir)>(StringComparer.Ordinal);
         var queue = new Queue<BindingEntry>(usedSelfHosted.Values);
         var queued = new HashSet<string>(usedSelfHosted.Keys, StringComparer.Ordinal);
-        var moduleImports = new ModuleScope(catalog.Outputs.Bindings, catalog, bindings, hasFilters);
+        var moduleImports = new ModuleScope(catalog.Outputs.Bindings, catalog, bindings, hasFilters, frontend);
         var scope = new IrBuilder.LoweringScope(symbols: symbols);
         var typeImports = new SortedSet<string>(StringComparer.Ordinal);
         var failed = false;
@@ -592,6 +684,7 @@ public static partial class JsEmitter
                     if (queued.Add(exp))
                         queue.Enqueue(added);
             }
+            frontend.Bindings.Observe(entry, ir);
             compiled[entry.RuntimeExport] = (entry, ir);
         }
 
@@ -665,6 +758,8 @@ public static partial class JsEmitter
             usedHelpers.Add(name);
         }
 
+        if (ir.Assembly != null && StateMachineAdoption.Classify(ir.Assembly.Metadata, ir.MethodHandle).Kind == StateMachineKind.AsyncIterator)
+            UseHelper(RuntimeOp.AsyncIterable);
         foreach (var local in ir.Locals)
             if (local.StructInitJsType is { } initType)
                 typeImports.Add(initType);
@@ -677,14 +772,14 @@ public static partial class JsEmitter
 
         if (!ir.ExceptionRegions.IsDefaultOrEmpty)
         {
-            // The import list and the emitted body must agree on native vs fallback handling.
+            // The import list and the emitted body must agree on CLR search and cleanup policy.
             var plan = PlanExceptionScopes(ir, moduleImports.HasFilters);
             moduleImports.ExceptionPlans.Add(ir, plan);
-            if (moduleImports.HasFilters && (plan is null || plan.Register))
+            if (plan.Register)
             {
                 UseHelper(RuntimeOp.HandlerEnter);
                 UseHelper(RuntimeOp.HandlerLeave);
-                if (plan is not null) UseHelper(RuntimeOp.HandlerMatch);
+                UseHelper(RuntimeOp.HandlerMatch);
             }
             if (plan is { SearchBeforeCleanup: true })
             {
@@ -693,96 +788,112 @@ public static partial class JsEmitter
             }
         }
 
-        foreach (var block in ir.Blocks)
+        void UseMemoryScope()
         {
-            foreach (var op in block.Ops)
+            if (!moduleImports.MemoryScopes.Add(ir)) return;
+            UseHelper(RuntimeOp.MemoryMark);
+            UseHelper(RuntimeOp.MemoryRelease);
+        }
+        foreach (var helper in moduleImports.Frontend.RecoveredHelpers(ir))
+        {
+            UseHelper(helper);
+            if (helper is RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryGetPinnableReference) UseMemoryScope();
+        }
+        foreach (var site in moduleImports.Frontend.Prepare(ir).Sites.Values)
+        {
+            foreach (var op in site)
             {
+                if (op is BoundCall { Target: IrModuleCallTarget referenced }) moduleImports.Frontend.ObserveCall(referenced);
+                if (op is BoundLoadFunction pointer) moduleImports.Frontend.ObservePointer(pointer);
                 switch (op)
                 {
-                    case IrLoadArg { NeedsClone: true }:
-                    case IrStoreArg { NeedsClone: true }:
-                    case IrLoadLocal { NeedsClone: true }:
-                    case IrStoreLocal { NeedsClone: true }:
-                    case IrLoadIndirect { NeedsClone: true }:
-                    case IrStoreIndirect { NeedsClone: true }:
-                    case IrLoadField { NeedsClone: true }:
-                    case IrStoreField { NeedsClone: true }:
-                    case IrMakeRef { NeedsClone: true }:
-                    case IrLoadStaticField { NeedsClone: true }:
-                    case IrStoreStaticField { NeedsClone: true, IsCrossModule: false }:
-                    case IrCall { CloneReturn: true }:
+                    case BoundLoadArg { NeedsClone: true }:
+                    case BoundStoreArg { NeedsClone: true }:
+                    case BoundLoadLocal { NeedsClone: true }:
+                    case BoundStoreLocal { NeedsClone: true }:
+                    case BoundLoadIndirect { NeedsClone: true }:
+                    case BoundStoreIndirect { NeedsClone: true }:
+                    case BoundLoadField { NeedsClone: true }:
+                    case BoundStoreField { NeedsClone: true }:
+                    case BoundMakeRef { NeedsClone: true }:
+                    case BoundLoadStaticField { NeedsClone: true }:
+                    case BoundStoreStaticField { NeedsClone: true, IsCrossModule: false }:
+                    case BoundCall { CloneReturn: true }:
                         UseHelper(RuntimeOp.CopyValue);
                         break;
                 }
 
                 switch (op)
                 {
-                    case IrMakeRef r:
+                    case BoundMakeRef r:
                         UseHelper(RuntimeOp.ManagedReference);
                         if (r.NeedsTypesImport && r.TypeJsName is { } rtj) typeImports.Add(rtj);
                         break;
-                    case IrMakeModuleFieldRef r:
+                    case BoundMakeModuleFieldRef r:
                         UseHelper(RuntimeOp.ManagedReference);
                         moduleImports.AddPeer(r.FromModulePath, r.JsName);
                         if (r.SetterName is { } setter)
                             moduleImports.AddPeer(r.FromModulePath, setter);
                         break;
-                    case IrMakeFieldRef mf:
+                    case BoundMakeFieldRef mf:
                         UseHelper(RuntimeOp.ManagedReference);
                         if (mf.FieldIsStruct) UseHelper(RuntimeOp.CopyValue);
                         if (!mf.ReceiverIsByRef && !mf.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                         break;
-                    case IrLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
+                    case BoundLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
                         typeImports.Add(lti);
                         break;
-                    case IrStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti }:
+                    case BoundStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti }:
                         typeImports.Add(sti);
                         break;
-                    case IrLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
+                    case BoundLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
                         moduleImports.AddPeer(target, name);
                         cctorFieldReads?.Add(target);
                         break;
-                    case IrStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
+                    case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
                         moduleImports.AddPeer(target, JsNaming.SetterName(name));
                         break;
-                    case IrLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
-                    case IrStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
+                    case BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
+                    case BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
                         UseHelper(RuntimeOp.NullCheck);
                         break;
-                    case IrNewObj n:
+                    case BoundNewObj n:
                         typeImports.Add(n.TypeJsName);
                         break;
-                    case IrInitObj i:
+                    case BoundInitObj i:
                         typeImports.Add(i.TypeJsName);
                         break;
-                    case IrBox:
+                    case BoundBox { Nullable: true }:
+                        UseHelper(RuntimeOp.NullableBox);
+                        break;
+                    case BoundUnboxAny { Nullable: true }:
+                        UseHelper(RuntimeOp.NullableUnbox);
+                        break;
+                    case BoundBox { ReferenceIdentity: false }:
                         UseHelper(RuntimeOp.Box);
                         break;
-                    case IrUnboxAny:
+                    case BoundUnboxAny { Type: StackType.ManagedRef }:
+                        UseHelper(RuntimeOp.UnboxReference);
+                        break;
+                    case BoundUnboxAny:
                         UseHelper(RuntimeOp.UnboxAny);
                         break;
-                    case IrIsInst:
+                    case BoundIsInst:
                         UseHelper(RuntimeOp.IsInst);
                         break;
-                    case IrCastClass:
+                    case BoundCastClass:
                         UseHelper(RuntimeOp.CastClass);
                         break;
-                    case IrNewException:
+                    case BoundNewException:
                         UseHelper(RuntimeOp.NewException);
                         break;
-                    case IrGetExceptionMessage:
-                        UseHelper(RuntimeOp.ExceptionMessage);
+                    case BoundBinary b:
+                        if (b.RequiredHelper is { } bh) UseHelper(bh);
                         break;
-                    case IrGetExceptionInner:
-                        UseHelper(RuntimeOp.ExceptionInner);
+                    case BoundConv c:
+                        if (c.RequiredHelper is { } ch) UseHelper(ch);
                         break;
-                    case IrBinary b:
-                        if (BinaryOperation(b) is { } bh) UseHelper(bh);
-                        break;
-                    case IrConv c:
-                        if (ConversionOperation(c) is { } ch) UseHelper(ch);
-                        break;
-                    case IrCall { Target: IrBoundCallTarget { Binding: var binding } }:
+                    case BoundCall { Target: IrBoundCallTarget { Binding: var binding } }:
                         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
                             break;
                         if (binding.SelfHosted is not null)
@@ -799,22 +910,26 @@ public static partial class JsEmitter
                                 usedHelpers.UnionWith(deps);
                         }
                         break;
-                    case IrCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
+                    case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                         moduleImports.AddPeer(target, name);
                         break;
-                    case IrCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj, NeedsTypesImport: true } }:
+                    case BoundCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj, NeedsTypesImport: true } }:
                         typeImports.Add(tj);
                         break;
-                    case IrCall { Target: IrInstanceCallTarget inst }:
-                        if (inst.NeedsTypesImport && (!inst.IsVirtual || inst.ConstrainedNeedsBox)) typeImports.Add(inst.DeclaringTypeJsName);
+                    case BoundCall { Target: IrInstanceCallTarget inst }:
+                        if (inst.NeedsTypesImport && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) typeImports.Add(inst.DeclaringTypeJsName);
                         if (inst.ConstrainedNeedsBox) UseHelper(RuntimeOp.Box);
-                        else if (inst.IsVirtual && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
+                        else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                         break;
-                    case IrRuntimeCall rc:
+                    case BoundRuntimeCall rc:
                         UseHelper(rc.Operation);
+                        if (rc.Operation is RuntimeOp.MemoryLocAlloc or RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryRvaPointer)
+                            UseMemoryScope();
+                        if (rc.StructFactory is { } factoryType) typeImports.Add(factoryType);
+                        if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
                         if (rc.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                         break;
-                    case IrLoadFunction lf:
+                    case BoundLoadFunction lf:
                         if (lf.IsCrossModule && lf.FromModulePath is { } lfTarget && lf.MethodJsName is { } lfName)
                         {
                             moduleImports.AddPeer(lfTarget, lfName);
@@ -822,27 +937,28 @@ public static partial class JsEmitter
                         if (lf.NeedsTypesImport && lf.InternalTypeJsName is { } lfType) typeImports.Add(lfType);
                         if (lf.IsVirtual) UseHelper(RuntimeOp.NullCheck);
                         break;
-                    case IrNewDelegate:
+                    case BoundNewDelegate:
                         UseHelper(RuntimeOp.DelegateCreate);
                         break;
-                    case IrInvokeDelegate id:
+                    case BoundInvokeDelegate id:
                         UseHelper(RuntimeOp.NullCheck);
                         if (id.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                         break;
-                    case IrNewArray na:
+                    case BoundNewArray na:
                         UseHelper(RuntimeOp.NewArr);
+                        if (!na.CovariantTags.IsDefaultOrEmpty) UseHelper(RuntimeOp.TagArray);
                         if (na.StructTypeJs is { } nast) typeImports.Add(nast);
                         break;
-                    case IrArrayLength:
+                    case BoundArrayLength:
                         UseHelper(RuntimeOp.LdLen);
                         break;
-                    case IrLoadElem:
+                    case BoundLoadElem:
                         UseHelper(RuntimeOp.LdElem);
                         break;
-                    case IrStoreElem:
+                    case BoundStoreElem:
                         UseHelper(RuntimeOp.StElem);
                         break;
-                    case IrArrayElemRef:
+                    case BoundArrayElemRef:
                         UseHelper(RuntimeOp.LdElemA);
                         break;
                 }
@@ -851,13 +967,19 @@ public static partial class JsEmitter
     }
 
     // Keep module paths and export names separate from URL-encoded specifiers and local aliases.
-    private sealed class ModuleScope(string fromModulePath, ModuleCatalog catalog, BindingTable bindings, bool hasFilters = false)
+    private sealed class ModuleScope(string fromModulePath, ModuleCatalog catalog, BindingTable bindings, bool hasFilters, StructuredMethodPipeline frontend)
     {
+        internal readonly HashSet<IrMethod> MemoryScopes = new(ReferenceEqualityComparer.Instance);
+        public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
+        public List<string> RecoveredMachines { get; } = [];
+        public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
+        public StructuredMethodPipeline Frontend => frontend;
         public GeneratedModules Outputs => catalog.Outputs;
         public bool HasFilters { get; } = hasFilters;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
         public bool HasImports => _imports.HasImports;
+        public bool Reserved(string name) => _imports.Reserved(name);
         public void Reserve(string name) => _imports.Reserve(name);
         public void AddNamed(string specifier, string symbol) => _imports.AddNamed(specifier, symbol);
         public void AddPeer(string path, string symbol) => _imports.AddPeer(path, symbol);
@@ -891,6 +1013,10 @@ public static partial class JsEmitter
     {
         var output = new ModuleDocument.Builder();
         var exportedSymbols = new HashSet<string>(StringComparer.Ordinal);
+        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, requiredExports,
+            name => plan.Imports.Reserved(name) || plan.TypeImports.Contains(name), plan.Imports.Frontend.Inspect);
+        plan.Imports.NestedFunctions = nested;
+        foreach (var name in nested.Names.Values) plan.Imports.Reserve(name);
         if (plan.TypeImports.Count > 0)
             WriteImport(output, JsNaming.RelativeSpecifier(plan.ModulePath, plan.Imports.Outputs.Types), plan.TypeImports);
         plan.Imports.WriteImports(output);
@@ -960,7 +1086,11 @@ public static partial class JsEmitter
         {
             if (i == 0 && hasBody) output.BlankLine();
             var (ir, isExport) = plan.Methods[i];
-            var function = FunctionOf(ir.JsName, ir.Parameters.Select(static p => p.Name), RenderIrBody(ir, plan.Imports, isExport));
+            if (nested.Names.ContainsKey(ir.JsName) || nested.Forwarders.Contains(ir)) continue;
+            var body = RenderIrBody(ir, plan.Imports, isExport, out var nativeAsync);
+            var function = new FunctionDeclaration(new Identifier(ir.JsName),
+                NodeList.From(ir.Parameters.Select(static p => (Node)new Identifier(p.Name)).ToArray()),
+                body, generator: false, async: nativeAsync);
             if (isExport)
             {
                 exportedSymbols.Add(ir.JsName);
@@ -986,8 +1116,12 @@ public static partial class JsEmitter
         return output.Build(plan.ModulePath, plan.CctorFieldReads, plan.HasTopLevelAwait);
     }
 
-    private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport)
+    private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport) =>
+        RenderIrBody(ir, imports, isExport, out _);
+
+    private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport, out bool nativeAsync)
     {
+        nativeAsync = false;
         var w = new StatementBuilder();
         if (isExport)
         {
@@ -998,418 +1132,88 @@ public static partial class JsEmitter
             }
         }
 
-        if (ir.IsSingleBlock && ir.Locals.IsEmpty && TryRenderExpressionReturn(w, ir, imports, isExport))
-            return BodyOf(w.Items);
+        if (imports.NestedFunctions is { } nested && nested.Children.TryGetValue(ir, out var children))
+            foreach (var child in children)
+            {
+                var count = child.Parameters.Length;
+                if (nested.Projections.TryGetValue(child, out var projection) && projection.OmitFrameParameter) count--;
+                w.Add(FunctionOf(nested.Names[child.JsName], child.Parameters.Take(count).Select(p => p.Name),
+                    RenderIrBody(child, imports, isExport: false)));
+            }
 
-        foreach (var local in ir.Locals)
+        var plan = ir.ExceptionRegions.IsDefaultOrEmpty ? null : imports.ExceptionPlans[ir];
+        var function = imports.Frontend.Run(ir, plan, imports.NestedFunctions?.Projections.GetValueOrDefault(ir), isExport);
+        nativeAsync = function.Suspension == StateMachineKind.Async;
+        var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
+        var scoped = !iterator && imports.MemoryScopes.Contains(ir);
+        var body = iterator || scoped ? new StatementBuilder() : w;
+        var writer = new MethodWriter(function, imports, isExport && !iterator)
         {
-            Expression init = local.StructInitJsType is { } stj
-                ? NewExpressionOf(stj)
-                : imports.Initializer(local.Type, local.Marshal);
-            w.Add(new VariableDeclaration(
-                VariableDeclarationKind.Let,
-                NodeList.From(new[] { new VariableDeclarator(new Identifier("l" + local.Index), init) })));
+            NonNullThis = ir.IsInstance && ir.Assembly != null &&
+                imports.UncheckedReceivers?.Contains((ir.Assembly, ir.MethodHandle)) == false
+        };
+        writer.DeclareVariables(body);
+        writer.RenderFlow(body, function.Body!);
+        if (scoped)
+        {
+            var mark = new Identifier("$memoryMark");
+            w.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
+                new VariableDeclarator(mark, imports.RuntimeCall(RuntimeOp.MemoryMark)))));
+            w.Add(new TryStatement(Block([.. body.Items]), null, Block(
+                new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
         }
-        for (var s = 0; s < ir.MaxStackSlots; s++)
-            w.Add(new VariableDeclaration(
-                VariableDeclarationKind.Let,
-                NodeList.From(new[] { new VariableDeclarator(new Identifier("s" + s), null) })));
-
-        if (ir.IsSingleBlock)
+        if (iterator)
         {
-            var block = ir.Blocks[0];
-            RenderOperations(w, block, imports);
-            if (!BlockOpTerminates(block))
-                RenderTerminator(w, block.Terminator, ir.ReturnMarshal, isExport, inDispatcher: false, blockOffsetById: null);
-        }
-        else if (!ir.ExceptionRegions.IsDefaultOrEmpty)
-        {
-            if (imports.ExceptionPlans[ir] is { } plan)
-                RenderExceptionScopes(w, ir, imports, isExport, plan);
-            else
-                foreach (var statement in RenderExceptionDispatcherAst(ir, imports, isExport))
-                    w.Add(statement);
-        }
-        else if (!TryRenderStructured(w, ir, imports, isExport))
-        {
-            w.Add(new VariableDeclaration(
-                VariableDeclarationKind.Let,
-                NodeList.From(new[] { new VariableDeclarator(new Identifier("$pc"), Integer(0)) })));
-            var cases = new List<SwitchCase>(ir.Blocks.Length);
-            foreach (var block in ir.Blocks)
+            var asynchronous = function.Suspension == StateMachineKind.AsyncIterator;
+            var reusable = ir.ReturnType.Display.Contains("Enumerable<", StringComparison.Ordinal);
+            // A new parameter environment on each call prevents interleaved
+            // cursors sharing a parameter mutated by the generator.
+            var parameters = reusable
+                ? NodeList.From(ir.Parameters.Select(static p => (Node)new Identifier(p.Name)).ToArray())
+                : NodeList.Empty<Node>();
+            var generator = new FunctionExpression(null, parameters, BodyOf(body.Items), generator: true, async: asynchronous);
+            Expression cursor = Invoke(generator, reusable
+                ? ir.Parameters.Select(static p => (Expression)new Identifier(p.Name)).ToArray() : []);
+            if (reusable)
             {
-                var caseWriter = new StatementBuilder();
-                RenderOperations(caseWriter, block, imports);
-                if (!BlockOpTerminates(block))
-                    RenderTerminator(caseWriter, block.Terminator, ir.ReturnMarshal, isExport, inDispatcher: true, blockOffsetById: null);
-                cases.Add(new SwitchCase(Integer(block.Id), NodeList.From<Statement>(Block([.. caseWriter.Items]))));
-            }
-            w.Add(new WhileStatement(
-                new BooleanLiteral(true, "true"),
-                Block(new SwitchStatement(new Identifier("$pc"), NodeList.From(cases)))));
-        }
-        return BodyOf(w.Items);
-    }
-
-    private static bool BlockOpTerminates(IrBlock block) =>
-        block.Ops.Length > 0 && block.Ops[^1] is IrThrow or IrRethrow or IrEndFinally or IrEndFilter;
-
-    private static void RenderOperations(StatementBuilder w, IrBlock block, ModuleScope imports, bool nativeExceptions = false)
-    {
-        for (var i = 0; i < block.Ops.Length; i++)
-        {
-            w.Origin = block.Origins?[i];
-            switch (block.Ops[i])
-            {
-                case IrLoadException load when nativeExceptions:
-                    w.Result(load.Slot, new Identifier(CaughtException));
-                    break;
-                case IrRethrow when nativeExceptions:
-                    w.Add(new ThrowStatement(new Identifier(CaughtException)));
-                    break;
-                case IrEndFinally when nativeExceptions:
-                    break;
-                case IrEndFilter filter when nativeExceptions:
-                    w.Add(new ReturnStatement(Slot(filter.ValueSlot)));
-                    break;
-                default:
-                    RenderOp(w, block.Ops[i], imports);
-                    break;
-            }
-        }
-        w.Origin = block.TerminatorOrigin;
-    }
-
-    private static void RenderOp(StatementBuilder w, IrOp op, ModuleScope imports)
-    {
-        void Store(int? slot, Expression value, bool clone) =>
-            w.Result(slot, clone ? imports.RuntimeCall(RuntimeOp.CopyValue, value) : value);
-
-        switch (op)
-        {
-            case IrLoadConst c:
-                w.Result(c.Slot, Constant(c.Value));
-                break;
-            case IrLoadArg a:
-                Store(a.Slot, a.ArgName == "this" ? new ThisExpression() : new Identifier(a.ArgName), a.NeedsClone);
-                break;
-            case IrStoreArg a:
-                w.Add(new NonSpecialExpressionStatement(new AssignmentExpression(Operator.Assignment, new Identifier(a.ArgName), a.NeedsClone ? imports.RuntimeCall(RuntimeOp.CopyValue, Slot(a.SourceSlot)) : Slot(a.SourceSlot))));
-                break;
-            case IrLoadLocal l:
-                Store(l.Slot, new Identifier("l" + l.Index), l.NeedsClone);
-                break;
-            case IrStoreLocal l:
-                w.Add(new NonSpecialExpressionStatement(new AssignmentExpression(Operator.Assignment, new Identifier("l" + l.Index), l.NeedsClone ? imports.RuntimeCall(RuntimeOp.CopyValue, Slot(l.SourceSlot)) : Slot(l.SourceSlot))));
-                break;
-            case IrMakeRef r:
-            {
-                var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), ReferenceTargetExpression(r.Target), expression: true, async: false);
-                Expression assigned = r.NeedsClone
-                    ? imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("$v"))
-                    : CoerceForField(new Identifier("$v"), r.Marshal);
-                var setterBody = new FunctionBody(
-                    NodeList.From<Statement>(new NonSpecialExpressionStatement(Assign(ReferenceTargetExpression(r.Target), assigned))),
-                    strict: false);
-                var setter = new ArrowFunctionExpression(NodeList.From<Node>(new Identifier("$v")), setterBody,
-                    expression: false, async: false);
-                w.Result(r.Slot, imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter));
-                break;
-            }
-            case IrMakeModuleFieldRef r:
-            {
-                var getter = new ArrowFunctionExpression(
-                    NodeList.Empty<Node>(),
-                    new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName)),
-                    expression: true,
-                    async: false);
-                var setter = r.SetterName is { } name
-                    ? (Expression)new Identifier(imports.ModuleMember(r.FromModulePath, name))
-                    : new Identifier("undefined");
-                w.Result(r.Slot, imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter));
-                break;
-            }
-            case IrMakeFieldRef mf:
-            {
-                // Capture receiver into a block-scoped const so chained ldflda reusing the same slot never self-references.
-                Expression receiver = mf.ReceiverIsByRef
-                    ? Invoke(Member(Slot(mf.ObjectSlot), "get"))
-                    : mf.ReceiverIsValueType ? Slot(mf.ObjectSlot) : imports.RuntimeCall(RuntimeOp.NullCheck, Slot(mf.ObjectSlot));
-                var getter = new ArrowFunctionExpression(
-                    NodeList.Empty<Node>(),
-                    Member(new Identifier("$r"), mf.FieldJsName),
-                    expression: true,
-                    async: false);
-                var setterBody = new FunctionBody(
-                    NodeList.From<Statement>(new NonSpecialExpressionStatement(
-                        Assign(Member(new Identifier("$r"), mf.FieldJsName), mf.FieldIsStruct
-                            ? imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("v"))
-                            : CoerceForField(new Identifier("v"), mf.Marshal)))),
-                    strict: false);
-                var setter = new ArrowFunctionExpression(
-                    NodeList.From<Node>(new Identifier("v")),
-                    setterBody,
-                    expression: false,
-                    async: false);
-                var reference = new VariableDeclaration(
-                    VariableDeclarationKind.Const,
-                    NodeList.From(new VariableDeclarator(new Identifier("$r"), receiver)));
-                var assign = new NonSpecialExpressionStatement(
-                    Assign(Slot(mf.Slot), imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter)));
-                var block = new NestedBlockStatement(
-                    NodeList.From<Statement>(reference, assign));
-                w.Add(block);
-                break;
-            }
-            case IrLoadIndirect l:
-                Store(l.Slot, Invoke(Member(Slot(l.RefSlot), "get")), l.NeedsClone);
-                break;
-            case IrStoreIndirect s:
-                w.Add(new NonSpecialExpressionStatement(
-                    Invoke(Member(Slot(s.RefSlot), "set"), s.NeedsClone
-                        ? imports.RuntimeCall(RuntimeOp.CopyValue, Slot(s.ValueSlot))
-                        : CoerceForField(Slot(s.ValueSlot), s.Marshal))));
-                break;
-            case IrCopy c:
-                w.Result(c.Slot, Slot(c.SourceSlot));
-                break;
-            case IrLoadStaticField f:
-                Expression sfExpr = f.IsInternalTypeField
-                    ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
-                    : new Identifier(imports.ModuleMember(f.FromModulePath, f.JsName));
-                Store(f.Slot, sfExpr, f.NeedsClone);
-                break;
-            case IrStoreStaticField f:
-                Expression fv = f.NeedsClone ? imports.RuntimeCall(RuntimeOp.CopyValue, Slot(f.SourceSlot)) : CoerceForField(Slot(f.SourceSlot), f.FieldMarshal);
-                if (f.IsInternalTypeField)
-                    w.Add(new NonSpecialExpressionStatement(
-                        Assign(Member(new Identifier(f.InternalTypeJsName!), f.JsName), fv)));
-                else if (f.FromModulePath is { } target)
-                    w.Add(new NonSpecialExpressionStatement(
-                        Invoke(new Identifier(imports.ModuleMember(target, JsNaming.SetterName(f.FieldName))), Slot(f.SourceSlot))));
-                else
-                    w.Add(new NonSpecialExpressionStatement(Assign(new Identifier(f.JsName), fv)));
-                break;
-            case IrLoadField f:
-                Expression lRecv = f.ReceiverIsByRef
-                    ? Invoke(Member(Slot(f.ObjectSlot), "get"))
-                    : f.ReceiverIsValueType ? Slot(f.ObjectSlot) : imports.RuntimeCall(RuntimeOp.NullCheck, Slot(f.ObjectSlot));
-                Store(f.Slot, Member(lRecv, f.FieldJsName), f.NeedsClone);
-                break;
-            case IrStoreField f:
-                Expression sRecv = f.ReceiverIsByRef
-                    ? Invoke(Member(Slot(f.ObjectSlot), "get"))
-                    : f.ReceiverIsValueType ? Slot(f.ObjectSlot) : imports.RuntimeCall(RuntimeOp.NullCheck, Slot(f.ObjectSlot));
-                Expression wVal = f.NeedsClone ? imports.RuntimeCall(RuntimeOp.CopyValue, Slot(f.ValueSlot)) : CoerceForField(Slot(f.ValueSlot), f.FieldMarshal);
-                w.Add(new NonSpecialExpressionStatement(Assign(Member(sRecv, f.FieldJsName), wVal)));
-                break;
-            case IrNewObj n:
-                w.Result(n.Slot,
-                    Invoke(Member(new Identifier(n.TypeJsName), n.FactoryName), n.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray()));
-                break;
-            case IrInitObj i:
-                if (i.IsRefCell)
-                    w.Add(new NonSpecialExpressionStatement(
-                        Invoke(Member(Slot(i.TargetSlot), "set"),
-                            new NewExpression(new Identifier(i.TypeJsName), NodeList.Empty<Expression>()))));
-                else
-                    w.Result(i.TargetSlot, new NewExpression(new Identifier(i.TypeJsName), NodeList.Empty<Expression>()));
-                break;
-            case IrBox b:
-                w.Result(b.Slot, imports.RuntimeCall(RuntimeOp.Box, Literal(b.TypeTag), Slot(b.SourceSlot), new BooleanLiteral(b.IsValueType, b.IsValueType ? "true" : "false")));
-                break;
-            case IrUnboxAny u:
-                w.Result(u.Slot, imports.RuntimeCall(RuntimeOp.UnboxAny, Slot(u.SourceSlot), Literal(u.TypeTag), new BooleanLiteral(u.IsValueType, u.IsValueType ? "true" : "false")));
-                break;
-            case IrIsInst ii:
-                w.Result(ii.Slot, imports.RuntimeCall(RuntimeOp.IsInst, Slot(ii.SourceSlot), Literal(ii.TypeTag)));
-                break;
-            case IrCastClass cc:
-                w.Result(cc.Slot, imports.RuntimeCall(RuntimeOp.CastClass, Slot(cc.SourceSlot), Literal(cc.TypeTag)));
-                break;
-            case IrBinary b:
-                w.Result(b.Slot, RenderBinary(imports, b, Slot(b.LeftSlot), Slot(b.RightSlot)));
-                break;
-            case IrUnary u:
-                w.Result(u.Slot, RenderUnary(u, Slot(u.SourceSlot)));
-                break;
-            case IrConv cv:
-                w.Result(cv.Slot, RenderConv(imports, cv, Slot(cv.SourceSlot)));
-                break;
-            case IrThrow t:
-                w.Add(new ThrowStatement(Slot(t.ExceptionSlot)));
-                break;
-            case IrLoadException le:
-                w.Result(le.Slot, new Identifier("$ex"));
-                break;
-            case IrNewException ne:
-            {
-                Expression msgExpr = ne.MessageSlot is { } ms ? Slot(ms) : Null();
-                Expression innerExpr = ne.InnerSlot is { } ins ? Slot(ins) : Null();
-                w.Result(ne.Slot, imports.RuntimeCall(RuntimeOp.NewException, Literal(ne.TypeName), msgExpr, innerExpr));
-                break;
-            }
-            case IrGetExceptionMessage gm:
-                w.Result(gm.Slot, imports.RuntimeCall(RuntimeOp.ExceptionMessage, Slot(gm.ExceptionSlot)));
-                break;
-            case IrGetExceptionInner gi:
-                w.Result(gi.Slot, imports.RuntimeCall(RuntimeOp.ExceptionInner, Slot(gi.ExceptionSlot)));
-                break;
-            case IrRethrow:
-                w.Add(new ThrowStatement(Member(
-                    new MemberExpression(new Identifier("$handlerEx"),
-                        Binary(Operator.Subtraction, Member(new Identifier("$handlerEx"), "length"), Integer(1)),
-                        computed: true, optional: false), "ex")));
-                break;
-            case IrEndFinally:
-                w.Add(new NonSpecialExpressionStatement(Helper("$endFinally")));
-                break;
-            case IrEndFilter ef:
-                w.Add(new NonSpecialExpressionStatement(Helper("$endFilter", Slot(ef.ValueSlot))));
-                break;
-            case IrCall c:
-                Store(c.ResultSlot, RenderCall(c, imports), c.CloneReturn);
-                break;
-            case IrRuntimeCall rc:
-            {
-                Store(rc.ResultSlot, imports.RuntimeCall(rc.Operation, rc.ArgSlots.Select(Slot).ToArray()), rc.CloneReturn);
-                break;
-            }
-            case IrLoadFunction lf:
-            {
-                if (lf.IsVirtual && lf.VirtualReceiverSlot is { } vr)
-                    w.Result(null, imports.RuntimeCall(RuntimeOp.NullCheck, Slot(vr)));
-                w.Result(lf.Slot, FunctionPointer(lf, imports));
-                break;
-            }
-            case IrNewDelegate nd:
-                w.Result(nd.Slot, imports.RuntimeCall(RuntimeOp.DelegateCreate, Slot(nd.TargetSlot),
-                    Member(Slot(nd.FnSlot), "fn"), Member(Slot(nd.FnSlot), "key"), Literal(nd.TypeTag)));
-                break;
-            case IrInvokeDelegate id:
-            {
-                var callee = imports.RuntimeCall(RuntimeOp.NullCheck, Slot(id.DelegateSlot));
-                var call = Invoke(callee, id.ArgSlots.Select(static slot => (Expression)Slot(slot)).ToArray());
-                Store(id.ResultSlot, call, id.CloneReturn);
-                break;
-            }
-            case IrNewArray na:
-            {
-                Expression ctor = na.TypedArrayCtor is { } ctorName ? new Identifier(ctorName) : Null();
-                Expression factory = na.StructTypeJs is { } structType
-                    ? new ArrowFunctionExpression(NodeList.Empty<Node>(),
-                        new NewExpression(new Identifier(structType), NodeList.Empty<Expression>()), expression: true, async: false)
-                    : Null();
-                w.Result(na.Slot, imports.RuntimeCall(RuntimeOp.NewArr, ctor, Slot(na.LengthSlot), Literal(na.ElemTypeTag), factory));
-                break;
-            }
-            case IrArrayLength al:
-                w.Result(al.Slot, imports.RuntimeCall(RuntimeOp.LdLen, Slot(al.ArraySlot)));
-                break;
-            case IrLoadElem le:
-            {
-                Expression raw = imports.RuntimeCall(RuntimeOp.LdElem, Slot(le.ArraySlot), Slot(le.IndexSlot),
-                    new BooleanLiteral(le.CloneStruct, le.CloneStruct ? "true" : "false"));
-                Expression value = le.CoerceKind switch
+                var key = Member(new Identifier("Symbol"), asynchronous ? "asyncIterator" : "iterator");
+                var factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), cursor, expression: true, async: false);
+                cursor = new ObjectExpression(NodeList.From<Node>(new ObjectProperty(PropertyKind.Init, key,
+                    factory, computed: true, shorthand: false, method: false)));
+                if (asynchronous && imports.Frontend.HasManagedCaller(ir))
                 {
-                    "i1" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(24)), Integer(24)),
-                    "u1" => Binary(Operator.BitwiseAnd, raw, Integer(255)),
-                    "i2" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(16)), Integer(16)),
-                    "u2" => Binary(Operator.BitwiseAnd, raw, Integer(65535)),
-                    "i4" => Binary(Operator.BitwiseOr, raw, Integer(0)),
-                    "i64" => BigIntMethod("asIntN", Integer(64), raw),
-                    "f32" => MathMethod("fround", raw),
-                    _ => raw,
-                };
-                w.Result(le.Slot, value);
-                break;
-            }
-            case IrStoreElem se:
-            {
-                Expression valExpr = se.CloneStruct ? Slot(se.ValueSlot) : CoerceForField(Slot(se.ValueSlot), se.Marshal);
-                w.Add(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.StElem, Slot(se.ArraySlot), Slot(se.IndexSlot), valExpr,
-                    new BooleanLiteral(se.CloneStruct, se.CloneStruct ? "true" : "false"))));
-                break;
-            }
-            case IrArrayElemRef ae:
-                w.Result(ae.Slot, imports.RuntimeCall(RuntimeOp.LdElemA, Slot(ae.ArraySlot), Slot(ae.IndexSlot),
-                    new BooleanLiteral(ae.CloneStruct, ae.CloneStruct ? "true" : "false")));
-                break;
-        }
-    }
-
-    private static void RenderTerminator(StatementBuilder w, IrTerminator terminator, MarshalSpec returnMarshal, bool isExport, bool inDispatcher, IReadOnlyDictionary<int, int>? blockOffsetById)
-    {
-        switch (terminator)
-        {
-            case IrReturn { ValueSlot: null }:
-                w.Add(new ReturnStatement(null));
-                break;
-            case IrReturn { ValueSlot: { } v }:
-                Expression value = inDispatcher ? Slot(v) : w.ReturnValue(v);
-                if (isExport) value = WrapOutbound(value, returnMarshal);
-                w.Add(new ReturnStatement(value));
-                break;
-            case IrJump j when inDispatcher:
-                w.Pc(Integer(j.TargetBlockId));
-                w.Add(new BreakStatement(null));
-                break;
-            case IrLeave l when inDispatcher:
-                var targetOff = blockOffsetById is not null && blockOffsetById.TryGetValue(l.TargetBlockId, out var off) ? off : 0;
-                w.Add(new NonSpecialExpressionStatement(
-                    Helper("$leave", Integer(l.TargetBlockId), Integer(targetOff), Integer(l.LeaveOffset))));
-                w.Add(new BreakStatement(null));
-                break;
-            case IrBranchIf b when inDispatcher:
-                w.Pc(new ConditionalExpression(
-                    BranchCondition(b),
-                    Integer(b.TrueBlockId),
-                    Integer(b.FalseBlockId)));
-                w.Add(new BreakStatement(null));
-                break;
-            case IrBranchCmp bc when inDispatcher:
-                w.Pc(new ConditionalExpression(
-                    BranchComparison(bc),
-                    Integer(bc.TrueBlockId),
-                    Integer(bc.FalseBlockId)));
-                w.Add(new BreakStatement(null));
-                break;
-            case IrSwitch sw when inDispatcher:
-                var cases = new SwitchCase[sw.TargetBlockIds.Length + 1];
-                for (var i = 0; i < sw.TargetBlockIds.Length; i++)
-                {
-                    cases[i] = new SwitchCase(
-                        Integer(i),
-                        NodeList.From<Statement>(new Statement[]
-                        {
-                            new NonSpecialExpressionStatement(Assign(new Identifier("$pc"), Integer(sw.TargetBlockIds[i]))),
-                            new BreakStatement(null),
-                        }));
+                    Expression Slot(string name) => Literal(MethodDispatch.AsyncSlot(ir.Context!, ir.ReturnType.Args[0], name));
+                    cursor = imports.RuntimeCall(RuntimeOp.AsyncIterable, cursor, Slot("GetAsyncEnumerator"),
+                        Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"));
                 }
-                cases[^1] = new SwitchCase(
-                    null,
-                    NodeList.From<Statement>(new Statement[]
-                    {
-                        new NonSpecialExpressionStatement(Assign(new Identifier("$pc"), Integer(sw.FallthroughBlockId))),
-                        new BreakStatement(null),
-                    }));
-                w.Add(new SwitchStatement(
-                    Binary(Operator.UnsignedRightShift, Slot(sw.ValueSlot), Integer(0)),
-                    NodeList.From(cases)) );
-                w.Add(new BreakStatement(null));
-                break;
+            }
+            w.Add(new ReturnStatement(cursor));
         }
+        else if (nativeAsync && ir.Assembly != null)
+        {
+            var metadata = ir.Assembly.Metadata;
+            var definition = metadata.GetMethodDefinition(ir.MethodHandle);
+            foreach (var handle in definition.GetCustomAttributes())
+            {
+                var attribute = metadata.GetCustomAttribute(handle);
+                if (StateMachineAdoption.AttributeTypeName(metadata, attribute.Constructor) != StateMachineAdoption.AsyncAttribute)
+                    continue;
+                var blob = metadata.GetBlobReader(attribute.Value);
+                if (blob.RemainingBytes >= 3 && blob.ReadUInt16() == 1 && blob.ReadSerializedString() is { } nestedName &&
+                    ir.Assembly.FindNestedType(definition.GetDeclaringType(), nestedName[(nestedName.LastIndexOf('+') + 1)..]) is { } state)
+                    imports.RecoveredMachines.Add(TypePlan.InternalTypeJsName(ir.Assembly, state));
+            }
+        }
+        var result = BodyOf(w.Items);
+        // A lifted local function can change both JS name and arity. Report
+        // the actual body with its metadata identity before printing.
+        if (MethodEvents.IsEnabled("MethodBody"))
+            MethodEvents.Write("MethodBody", (imports.Frontend.Translations[^1], result));
+        return result;
     }
 
-    private static void Pc(this StatementBuilder w, Expression value) =>
-        w.Add(new NonSpecialExpressionStatement(Assign(new Identifier("$pc"), value)));
-
-    private static Expression BranchCondition(IrBranchIf branch)
+    private static Expression ObjectCondition(Predicate branch, Expression value)
     {
-        var value = Slot(branch.ConditionSlot);
-        if (branch.ConditionType != StackType.Object)
-            return branch.BranchWhenTrue ? value : Unary(Operator.LogicalNot, value);
-
         var isNull = Binary(Operator.StrictEquality, value, new NullLiteral("null"));
         var isUndefined = Binary(Operator.StrictEquality, value, new Identifier("undefined"));
         if (branch.BranchWhenTrue)
@@ -1422,13 +1226,11 @@ public static partial class JsEmitter
         return Logical(Operator.LogicalOr, isNull, isUndefined);
     }
 
-    private static Expression BranchComparison(IrBranchCmp branch)
+    private static Expression BranchComparison(Comparison branch, Expression left, Expression right)
     {
         // With NaN, ordered >= is not the complement of ordered < (likewise for <=).
         if (branch.OperandType == StackType.Float64)
         {
-            var left = Slot(branch.LeftSlot);
-            var right = Slot(branch.RightSlot);
             switch (branch.Kind)
             {
                 case IrCmpKind.Ge: return Binary(Operator.GreaterThanOrEqual, left, right);
@@ -1450,11 +1252,11 @@ public static partial class JsEmitter
             IrCmpKind.Lt => (IrBinaryOp.Clt, false),
             _ => (IrBinaryOp.CltUn, false),
         };
-        var comparison = RenderComparison(Slot(branch.LeftSlot), Slot(branch.RightSlot), branch.OperandType, op);
+        var comparison = RenderComparison(left, right, branch.OperandType, op);
         return invert ? Unary(Operator.LogicalNot, comparison) : comparison;
     }
 
-    private static string RenderDts(List<FieldPlan> fields, List<(IrMethod Ir, bool IsExport)> methods)
+    private static string RenderDts(List<FieldPlan> fields, List<(IrMethod Ir, bool IsExport)> methods, HashSet<IrMethod> iterators)
     {
         var sb = new StringBuilder();
         foreach (var field in fields)
@@ -1483,7 +1285,19 @@ public static partial class JsEmitter
                 if (i > 0) sb.Append(", ");
                 sb.Append(ir.Parameters[i].Name).Append(": ").Append(ir.Parameters[i].Marshal.DtsType);
             }
-            sb.Append("): ").Append(ir.ReturnMarshal.DtsType).Append(";\n");
+            var result = ir.ReturnMarshal.DtsType;
+            if (iterators.Contains(ir) && ir.ReturnType.Args is [var element])
+            {
+                var wrapper = ir.ReturnType.DefinitionName switch
+                {
+                    "System.Collections.Generic.IAsyncEnumerable`1" => "AsyncIterable",
+                    "System.Collections.Generic.IAsyncEnumerator`1" => "AsyncIterableIterator",
+                    "System.Collections.Generic.IEnumerable`1" => "Iterable",
+                    _ => "IterableIterator"
+                };
+                result = $"{wrapper}<{MarshallingTable.For(element).DtsType}>";
+            }
+            sb.Append("): ").Append(result).Append(";\n");
         }
         return sb.ToString();
     }
@@ -1496,14 +1310,14 @@ public static partial class JsEmitter
         IEnumerable<BindingEntry> bindingEntries,
         IEnumerable<string> helperNames,
         ModuleCatalog catalog,
-        List<Diagnostic> diagnostics, SourceSymbols? symbols)
+        List<Diagnostic> diagnostics, SourceSymbols? symbols, StructuredMethodPipeline frontend)
     {
         var runtimeCatalog = catalog.Runtime;
         var roots = new SortedSet<string>(helperNames, StringComparer.Ordinal);
         var pending = new Queue<string>(roots);
         var compiled = new SortedDictionary<string, IrMethod>(StringComparer.Ordinal);
         var fields = new HashSet<string>(StringComparer.Ordinal);
-        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, bindings);
+        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, bindings, false, frontend);
         var scope = new IrBuilder.LoweringScope(symbols: symbols);
         while (pending.TryDequeue(out var name))
         {
@@ -1534,12 +1348,12 @@ public static partial class JsEmitter
                     $" selfHosted=[{string.Join(", ", selfHosted.Keys)}] moduleImports={imports.HasImports}"));
                 return null;
             }
-            foreach (var op in ir.Blocks.SelectMany(static block => block.Ops))
+            foreach (var op in frontend.Prepare(ir).Sites.Values.SelectMany(static site => site))
             {
-                if (op is IrCall { Target: IrModuleCallTarget call }) dependencies.Add(call.JsName);
-                if (op is IrLoadFunction { InternalTypeJsName: null } pointer) dependencies.Add(pointer.MethodJsName);
-                if (op is IrLoadStaticField { IsInternalTypeField: false } load) fields.Add(load.JsName);
-                if (op is IrStoreStaticField { IsInternalTypeField: false } store) fields.Add(store.JsName);
+                if (op is BoundCall { Target: IrModuleCallTarget call }) dependencies.Add(call.JsName);
+                if (op is BoundLoadFunction { InternalTypeJsName: null } pointer) dependencies.Add(pointer.MethodJsName);
+                if (op is BoundLoadStaticField { IsInternalTypeField: false } load) fields.Add(load.JsName);
+                if (op is BoundStoreStaticField { IsInternalTypeField: false } store) fields.Add(store.JsName);
             }
             foreach (var dependency in dependencies)
                 if (!compiled.ContainsKey(dependency)) pending.Enqueue(dependency);

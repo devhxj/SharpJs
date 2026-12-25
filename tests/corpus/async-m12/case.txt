@@ -1,0 +1,24 @@
+assembly: async-m12.dll
+module: AsyncM12
+# @scenario asyncm12.whenall.ints | Task.WhenAll over a typed array preserves input order.
+call WhenAllInts(19, 23)
+# @scenario asyncm12.whenall.span | Task.WhenAll over ReadOnlySpan<Task<int>> preserves input order.
+call WhenAllSpan(3, 8)
+# @scenario asyncm12.whenall.enumerable | Task.WhenAll over IEnumerable<Task<int>> materializes results.
+call WhenAllEnumerable()
+# @scenario asyncm12.cancel.before-delay | A pre-cancelled token cancels Task.Delay with OperationCanceledException.
+call CancelBeforeDelay()
+# @scenario asyncm12.cancel.after-delay | CancelAfter cancels a pending Task.Delay.
+call CancelAfterDelay()
+# @scenario asyncm12.cancel.callback-dispose | Cancellation callbacks run once and disposed registrations do not run.
+call CallbackAndDispose()
+# @scenario asyncm12.cancel.stop | Run callbacks in reverse registration order and propagate the first failure.
+call CallbackOrder(true)
+# @scenario asyncm12.cancel.aggregate | Continue after a failed callback and aggregate exceptions.
+call CallbackOrder(false)
+# @scenario asyncm12.resource.complete | await using completes and leaves no pending cleanup.
+call AsyncResource(false)
+# @scenario asyncm12.resource.fault | await using propagates a body exception through the catch.
+call AsyncResource(true)
+# @scenario asyncm12.token.state | Await CancelAsync and observe the registration state and the token exception.
+call TokenState(37)

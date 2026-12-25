@@ -164,6 +164,19 @@ internal static class Program
             Console.Error.WriteLine("  " + diagnostic);
         if (!result.Success) return 1;
 
+        if (options.Flag("verbose"))
+            foreach (var method in result.MethodTranslations)
+            {
+                Console.Out.WriteLine($"provider={method.Provider} profile={method.Profile} {method.Method} [{string.Join(" -> ", method.CompletedStages)}] blocks={method.Blocks} locals={method.Locals} merges={method.Merges} spills={method.Spills} iterations={method.IterationBindings} rewrites={method.Rewrites} revisits={method.Revisited} {method.FallbackReason}");
+                Console.Out.WriteLine($"  engine={method.EngineVersion} assembly={method.Assembly} token=0x{method.Token:X8} instance={method.Instantiation} nodes={string.Join(",", method.VisitedNodes)}");
+                foreach (var warning in method.Warnings) Console.Out.WriteLine($"  warning: {warning}");
+                foreach (var site in method.Protocols)
+                    Console.Out.WriteLine($"  IL_{site.Offset:X4} B{site.Block} {site.Kind}" +
+                        (site.Target is int target ? $" -> B{target}" : "") + (site.Line is int line ? $" line={line}" : ""));
+                foreach (var decision in method.Decisions) Console.Out.WriteLine($"  {decision}");
+                foreach (var local in method.SourceLocals) Console.Out.WriteLine($"  {local}");
+            }
+
         var relativeOutputs = result.Files.Select(static f => f.RelativePath).ToArray();
         // A full emission or an interrupted write must not leave a valid hash for old contents.
         IncrementalCache.InvalidateStamp(outDir);
@@ -223,7 +236,7 @@ internal static class Program
               sharpjs scan <dll> [--ref <dir>]... [--binding <dll>]... [--framework] [--verbose] [--out <file>]
                   Find [ESModule] classes and compute the reachability closure.
                   --framework resolves references into the shared framework's IL; without it they are external.
-              sharpjs emit <dll> --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental] [--source-map]
+              sharpjs emit <dll> [--verbose] --out <dir> [--ref <dir>]... [--binding <dll>]... [--assets <project.assets.json>] [--framework] [--incremental] [--source-map]
                   Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, bindings.mjs, and runtime.mjs.
               sharpjs manifest <typeName>... --out <dir> [--dll <path>] [--ref <dir>]... [--binding <dll>]... [--framework]
                   Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal BindingContract.cs for a binding project.

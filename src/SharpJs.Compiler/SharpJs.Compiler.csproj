@@ -6,8 +6,10 @@
     <Description>SharpJs CIL to JavaScript compiler library.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\SharpJs.Bindings.Core\BindingContract.cs" LogicalName="BindingContract.cs" />
+    <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
+    <EmbeddedResource Include="..\SharpJs.Runtime\BindingContract.cs" LogicalName="BindingContract.cs" />
     <PackageReference Include="Acornima.Extras" Version="$(AcornimaVersion)" />
+    <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
     <ProjectReference Include="..\SharpJs.Bindings.Core\SharpJs.Bindings.Core.csproj" />
     <ProjectReference Include="..\SharpJs.Runtime\SharpJs.Runtime.csproj" />
   </ItemGroup>

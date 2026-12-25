@@ -13,6 +13,7 @@ namespace SharpJs.Compiler.Bindings;
 /// </summary>
 public static class BindingScanner
 {
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, string> ExportStems = new();
     public const string BindingAttributeFullName = BindingDeclarations.MemberAttribute;
     public const string BindingTypeAttributeFullName = BindingDeclarations.TypeAttribute;
     public const string InlineAttributeFullName = "SharpJs.Web.ESInlineAttribute";
@@ -48,13 +49,13 @@ public static class BindingScanner
         bool includeCoreBindings = true)
     {
         var paths = new List<string>();
-        if (includeCoreBindings && FindCoreWebPath() is { } webPath)
+        // Runtime code needs the host projections even with a caller-supplied BCL table.
+        if (FindCoreRuntimePath() is { } runtimePath)
+            paths.Add(runtimePath);
+        if (FindCoreWebPath() is { } webPath)
             paths.Add(webPath);
         if (includeCoreBindings && FindCoreBindingsPath() is { } corePath)
             paths.Add(corePath);
-        // Runtime methods are ordinary C# module methods, never binding declarations.
-        if (FindCoreRuntimePath() is { } runtimePath)
-            set.LoadFile(runtimePath);
         if (extraBindingAssemblyPaths is not null)
             paths.AddRange(extraBindingAssemblyPaths);
 
@@ -84,19 +85,21 @@ public static class BindingScanner
                 loaded.Add(asm);
         }
 
-        if (set.Find(RuntimeModuleCatalog.AssemblyName) is { } runtime && !loaded.Contains(runtime))
-            loaded.Add(runtime);
-
         var discoveredEntries = new List<BindingEntry>();
         var discoveredTypes = new List<string>();
         var usedExportNames = new HashSet<string>(StringComparer.Ordinal);
         var hosts = new HostBindings(baseTable.Hosts);
-        foreach (var asm in loaded.OrderByDescending(RuntimeModuleCatalog.IsRuntimeAssembly))
+        foreach (var asm in loaded)
         {
             try
             {
                 var (entries, types) = ScanAssembly(asm, formatter, usedExportNames, hosts);
-                discoveredEntries.AddRange(entries);
+                // Built-in runtime mappings are defaults. A caller may explicitly
+                // refuse or replace them. Explicit extra producers still win last.
+                if (RuntimeModuleCatalog.IsRuntimeAssembly(asm))
+                    discoveredEntries.AddRange(entries.Where(row => !baseTable.TryGet(row.FullSignature, out _)));
+                else
+                    discoveredEntries.AddRange(entries);
                 discoveredTypes.AddRange(types);
             }
             catch (InvalidDataException ex)
@@ -135,7 +138,7 @@ public static class BindingScanner
         var metadata = assembly.Metadata;
         var source = WhiteList.Find(assembly.Name, metadata.GetGuid(metadata.GetModuleDefinition().Mvid))
             ?? BindingDeclarations.Read(assembly, formatter);
-        if (source.Hosts.Count > 0) hosts?.Add(assembly, source.Hosts);
+        if (source.HostTypes.Count > 0) hosts?.Add(assembly, source);
         usedExportNames ??= new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in source.Members)
         {
@@ -147,7 +150,7 @@ public static class BindingScanner
             var target = row.Target;
             if (row.Kind == BindingKind.Import)
             {
-                var stem = JsNaming.HashName(row.Signature);
+                var stem = ExportStems.GetValue(row.Signature, JsNaming.HashName);
                 export = stem;
                 for (var suffix = 2; !usedExportNames.Add(export); suffix++)
                     export = stem + "_" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -163,7 +166,9 @@ public static class BindingScanner
                 SelfHosted: implementation, Kind: row.Kind, InlineTemplate: target)
             {
                 DefaultValueFor = row.DefaultValueFor,
-                CompileOperation = row.Operation
+                CompileOperation = row.Operation,
+                ExceptionConstructor = row.Operation == Ir.RuntimeOp.NewException
+                    ? WhiteList.Exceptions.GetValueOrDefault(row.Signature) : null
             });
         }
         return (entries, [.. source.Types.Keys]);

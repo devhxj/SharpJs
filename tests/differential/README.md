@@ -2,7 +2,9 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　18 套差分语料共 2280 步全绿，全部 2280 步均带唯一 `# @scenario` 场景 id 与行为意图（11 套专项语料 1980 条，7 套既有语义语料 300 条），并同步断言输出确定性、模块图同构与 `.d.ts` 一致性。两腿一致且断言全过时打印 `status=PASS` 并以退出码 `0` 结束，存在差异或错误时返回 `1`。
+**状态**　[M13](../../docs/M13-ILAST.md) 在普通和 Source Map 模式分别验证 26 组语料、3152 步。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
+
+异步入口在 CoreCLR 的独占任务调度器中执行，等待发生在调度器外。这样 `Task.Yield()` 恢复点和调用方当前的同步代码按顺序运行，对照 JS 的单线程执行模型。使用 `ConfigureAwait(false)` 的代码仍可脱离该调度器。此验证不覆盖多线程竞争。
 
 布尔字段、同步及异步返回值在格式化前检查 `typeof value === "boolean"`。数字、字符串和 null 均会触发带步骤名称的运行器错误。只有被测调用及其等待过程抛出的异常进入异常差分。
 
@@ -22,10 +24,11 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- \
 | 指令 | 说明 |
 |---|---|
 | `assembly: <Name.dll>` | 可选；指定要加载的程序集名，缺省为 `<目录名>.dll` |
-| `module: <TypeName>` | 切换后续 `field` / `call` 步骤的目标模块类 |
+| `module: <TypeName>` | 切换后续 `field` / `call` / `take` 步骤的目标模块类 |
 | `field <FieldName>` | 读取当前模块的公开静态字段并记录其值 |
 | `call <MethodName>(arg1, arg2)` | 调用当前模块的公开静态方法（无参可省略括号）并记录返回值 |
-| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记；紧随其后的 `call` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
+| `take N <MethodName>(args)` | 调用整数序列入口，最多消费 N 个元素并关闭同步或异步枚举器。后续步骤可以观察提前退出触发的清理 |
+| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记；紧随其后的 `call`、`take` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
 
 `tests/corpus/` 下所有语料都用 `# @scenario` 为每个行为场景标注稳定 id 与意图说明；运行器按原有 `case.txt` 语法逐条执行，因此场景数与差分覆盖直接绑定。专项语料覆盖整数、浮点、decimal、布尔与字符边界，既有语料覆盖模块图、对象/结构体、异常、异步/委托/泛型、BCL 绑定、span/range 与扩展 API。
 

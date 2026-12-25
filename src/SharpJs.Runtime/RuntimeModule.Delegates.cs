@@ -5,12 +5,13 @@ namespace SharpJs.Runtime;
 public static partial class RuntimeModule
 {
     [RuntimeIntrinsic(RuntimeOp.DelegateCreate)]
-    public static object CreateDelegate(object? target, object fn, string key, string typeTag)
+    public static object CreateDelegate(object? target, object fn, string key, string typeTag, Array<string>? conversions = null)
     {
         var entry = JsRuntime.NewObject();
         JsRuntime.Set(entry, "target", target);
         JsRuntime.Set(entry, "fn", fn);
         JsRuntime.Set(entry, "key", key);
+        JsRuntime.Set(entry, "$conversions", conversions);
         var list = new Array<object?>();
         list.Push(entry);
         return DecorateDelegate(JsRuntime.BindReceiver(fn, target), list, typeTag);
@@ -23,6 +24,10 @@ public static partial class RuntimeModule
         types.Push("System.MulticastDelegate");
         types.Push("System.Delegate");
         types.Push("System.Object");
+        var conversions = JsRuntime.Get(list[0], "$conversions");
+        if (JsRuntime.IsNotNullish(conversions))
+            for (int i = 0; i < JsRuntime.Length(conversions); i++)
+                types.Push(JsRuntime.GetStringAt(conversions, i)!);
         JsRuntime.Set(invoker, "$invList", list);
         JsRuntime.Set(invoker, "$type", typeTag);
         JsRuntime.Set(invoker, "$types", types);
@@ -50,20 +55,51 @@ public static partial class RuntimeModule
         return DecorateDelegate(invoker, list, typeTag);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateCombine)]
+    private static bool SameInvocation(object? a, object? b) =>
+        JsRuntime.StrictEquals(JsRuntime.Get(a, "target"), JsRuntime.Get(b, "target")) &&
+        JsRuntime.StrictEquals(JsRuntime.Get(a, "key"), JsRuntime.Get(b, "key"));
+
+    [RuntimeIntrinsic(RuntimeOp.DelegateEqual)]
+    public static bool DelegateEqual(object? left, object? right)
+    {
+        if (JsRuntime.StrictEquals(left, right)) return true;
+        if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right) ||
+            !JsRuntime.StrictEquals(JsRuntime.Get(left, "$type"), JsRuntime.Get(right, "$type"))) return false;
+        var a = JsRuntime.GetArray(left, "$invList");
+        var b = JsRuntime.GetArray(right, "$invList");
+        if (a.Length != b.Length) return false;
+        for (int i = 0; i < a.Length; i++)
+            if (!SameInvocation(a[i], b[i])) return false;
+        return true;
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.DelegateNotEqual)]
+    public static bool DelegateNotEqual(object? left, object? right) => !DelegateEqual(left, right);
+
+    private static void CheckDelegateTypes(object? left, object? right)
+    {
+        if (!JsRuntime.StrictEquals(JsRuntime.Get(left, "$type"), JsRuntime.Get(right, "$type")))
+            throw new ArgumentException("Delegates must be of the same type.");
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.DelegateCombine, Binds = "System.Delegate System.Delegate::Combine(System.Delegate, System.Delegate)",
+        DifferentialCase = "Delegates.MulticastCombineAndRemove")]
     public static object? CombineDelegates(object? left, object? right)
     {
         if (JsRuntime.IsNullish(left)) return JsRuntime.IsNullish(right) ? null : right;
         if (JsRuntime.IsNullish(right)) return left;
+        CheckDelegateTypes(left, right);
         var list = JsRuntime.ArrayConcat(JsRuntime.GetArray(left, "$invList"), JsRuntime.GetArray(right, "$invList"));
         return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateRemove)]
+    [RuntimeIntrinsic(RuntimeOp.DelegateRemove, Binds = "System.Delegate System.Delegate::Remove(System.Delegate, System.Delegate)",
+        DifferentialCase = "Delegates.MulticastCombineAndRemove")]
     public static object? RemoveDelegate(object? source, object? value)
     {
         if (JsRuntime.IsNullish(source)) return null;
         if (JsRuntime.IsNullish(value)) return source;
+        CheckDelegateTypes(source, value);
         var entries = JsRuntime.GetArray(source, "$invList");
         var remove = JsRuntime.GetArray(value, "$invList");
         if (remove.Length == 0) return source;
@@ -73,10 +109,7 @@ public static partial class RuntimeModule
             var j = 0;
             for (; j < remove.Length; j++)
             {
-                var actual = entries[i + j];
-                var expected = remove[j];
-                if (!JsRuntime.StrictEquals(JsRuntime.Get(actual, "target"), JsRuntime.Get(expected, "target")) ||
-                    !JsRuntime.StrictEquals(JsRuntime.Get(actual, "key"), JsRuntime.Get(expected, "key"))) break;
+                if (!SameInvocation(entries[i + j], remove[j])) break;
             }
             if (j == remove.Length)
             {

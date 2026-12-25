@@ -116,7 +116,7 @@ internal static class DecimalModule
         var sa = JsRuntime.GetInt32(a, "s");
         var sb = JsRuntime.GetInt32(b, "s");
         if (BigInt.Equal(bv, BigInt.Zero))
-            ThrowException("System.DivideByZeroException", "Attempted to divide by zero.", null);
+            throw new DivideByZeroException();
         var neg = (av < BigInt.Zero) != (bv < BigInt.Zero);
         var absA = av < BigInt.Zero ? -av : av;
         var absB = bv < BigInt.Zero ? -bv : bv;
@@ -132,7 +132,7 @@ internal static class DecimalModule
             s -= 1;
         }
         if (q > BigInt.DecimalMax)
-            ThrowException("System.OverflowException", "Value was either too large or too small for a Decimal.", null);
+            throw new OverflowException("Value was either too large or too small for a Decimal.");
         var minScale = sa > sb && BigInt.Equal(absA % absB, BigInt.Zero) ? sa - sb : 0;
         while (s > minScale && BigInt.Equal(q % BigInt.From(10), BigInt.Zero))
         {
@@ -193,7 +193,7 @@ internal static class DecimalModule
         var s = JsRuntime.GetInt32(d, "s");
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.From(-2147483648) || t > BigInt.From(2147483647))
-            ThrowException("System.OverflowException", "Value was either too large or too small for an Int32.", null);
+            throw new OverflowException("Value was either too large or too small for an Int32.");
         return JsRuntime.ToInt32(BigInt.ToNumber(t));
     }
 
@@ -204,7 +204,7 @@ internal static class DecimalModule
         var s = JsRuntime.GetInt32(d, "s");
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.Int64Min || t > BigInt.Int64Max)
-            ThrowException("System.OverflowException", "Value was either too large or too small for an Int64.", null);
+            throw new OverflowException("Value was either too large or too small for an Int64.");
         return BigInt.AsIntN(64, t);
     }
 

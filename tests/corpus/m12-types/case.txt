@@ -1,0 +1,242 @@
+assembly: m12-types.dll
+module: TypeScenarios
+# @scenario m12.dynamic.members | Dynamic constructor, getter, setter and instance invocation.
+call DynamicMembers(4)
+# @scenario m12.dynamic.delegate | Invoke a managed delegate through a dynamic site.
+call DynamicDelegate(-5)
+# @scenario m12.memory.alias | Span and raw pointer observe the same write.
+call RawMemory(-3)
+# @scenario m12.memory.pin | A pinned pointer writes through to the original array.
+call PinnedArray(7)
+# @scenario m12.operations.typedreference.0 | Compare TypedReference(0) including mutations and evaluation order.
+call TypedReference(0)
+# @scenario m12.operations.typedreference.1 | Compare TypedReference(7) including mutations and evaluation order.
+call TypedReference(7)
+# @scenario m12.operations.typedreference.2 | Compare TypedReference(-8) including mutations and evaluation order.
+call TypedReference(-8)
+# @scenario m12.operations.spanwrite.0 | Compare SpanWrite(0) including mutations and evaluation order.
+call SpanWrite(0)
+# @scenario m12.operations.spanwrite.1 | Compare SpanWrite(1) including mutations and evaluation order.
+call SpanWrite(1)
+# @scenario m12.operations.spanwrite.2 | Compare SpanWrite(-7) including mutations and evaluation order.
+call SpanWrite(-7)
+# @scenario m12.operations.utf8bytes.0 | Compare Utf8Bytes(0) including mutations and evaluation order.
+call Utf8Bytes(0)
+# @scenario m12.operations.utf8bytes.1 | Compare Utf8Bytes(1) including mutations and evaluation order.
+call Utf8Bytes(1)
+# @scenario m12.operations.utf8bytes.2 | Compare Utf8Bytes(2) including mutations and evaluation order.
+call Utf8Bytes(2)
+# @scenario m12.operations.utf8bytes.3 | Compare Utf8Bytes(4) including mutations and evaluation order.
+call Utf8Bytes(4)
+# @scenario m12.operations.utf8bytes.4 | Compare Utf8Bytes(7) including mutations and evaluation order.
+call Utf8Bytes(7)
+# @scenario m12.operations.indirect.0 | Compare Indirect(true, 7) including mutations and evaluation order.
+call Indirect(true, 7)
+# @scenario m12.operations.indirect.1 | Compare Indirect(false, 7) including mutations and evaluation order.
+call Indirect(false, 7)
+# @scenario m12.operations.dynamicarithmetic.0 | Compare DynamicArithmetic(-9) including mutations and evaluation order.
+call DynamicArithmetic(-9)
+# @scenario m12.operations.dynamicarithmetic.1 | Compare DynamicArithmetic(0) including mutations and evaluation order.
+call DynamicArithmetic(0)
+# @scenario m12.operations.dynamicarithmetic.2 | Compare DynamicArithmetic(8) including mutations and evaluation order.
+call DynamicArithmetic(8)
+# @scenario m12.operations.dynamicindex.0 | Compare DynamicIndex(1) including mutations and evaluation order.
+call DynamicIndex(1)
+# @scenario m12.operations.dynamicindex.1 | Compare DynamicIndex(5) including mutations and evaluation order.
+call DynamicIndex(5)
+# @scenario m12.operations.dynamicshortcircuit.0 | Compare DynamicShortCircuit(false) including mutations and evaluation order.
+call DynamicShortCircuit(false)
+# @scenario m12.operations.dynamicshortcircuit.1 | Compare DynamicShortCircuit(true) including mutations and evaluation order.
+call DynamicShortCircuit(true)
+# @scenario m12.types.decimal | Preserve all 96 coefficient bits and the sign and scale.
+call ExactDecimal
+# @scenario m12.types.identity.0 | Compare Identity(-1) with CoreCLR including effects and exception paths.
+call Identity(-1)
+# @scenario m12.types.identity.1 | Compare Identity(0) with CoreCLR including effects and exception paths.
+call Identity(0)
+# @scenario m12.types.identity.2 | Compare Identity(1) with CoreCLR including effects and exception paths.
+call Identity(1)
+# @scenario m12.types.runtimetype.0 | Compare RuntimeType(true) with CoreCLR including effects and exception paths.
+call RuntimeType(true)
+# @scenario m12.types.runtimetype.1 | Compare RuntimeType(false) with CoreCLR including effects and exception paths.
+call RuntimeType(false)
+# @scenario m12.types.emptystring.0 | Compare EmptyString(true) with CoreCLR including effects and exception paths.
+call EmptyString(true)
+# @scenario m12.types.emptystring.1 | Compare EmptyString(false) with CoreCLR including effects and exception paths.
+call EmptyString(false)
+# @scenario m12.types.taskidentity.0 | Compare TaskIdentity(true) with CoreCLR including effects and exception paths.
+call TaskIdentity(true)
+# @scenario m12.types.taskidentity.1 | Compare TaskIdentity(false) with CoreCLR including effects and exception paths.
+call TaskIdentity(false)
+# @scenario m12.types.nestedarray.0 | Compare NestedArray(-2) with CoreCLR including effects and exception paths.
+call NestedArray(-2)
+# @scenario m12.types.nestedarray.1 | Compare NestedArray(0) with CoreCLR including effects and exception paths.
+call NestedArray(0)
+# @scenario m12.types.nestedarray.2 | Compare NestedArray(5) with CoreCLR including effects and exception paths.
+call NestedArray(5)
+# @scenario m12.types.covariantwrite.0 | Compare CovariantWrite(true) with CoreCLR including effects and exception paths.
+call CovariantWrite(true)
+# @scenario m12.types.covariantwrite.1 | Compare CovariantWrite(false) with CoreCLR including effects and exception paths.
+call CovariantWrite(false)
+# @scenario m12.types.matrix.0 | Compare Matrix(0, 0) with CoreCLR including effects and exception paths.
+call Matrix(0, 0)
+# @scenario m12.types.matrix.1 | Compare Matrix(1, 2) with CoreCLR including effects and exception paths.
+call Matrix(1, 2)
+# @scenario m12.types.matrix.2 | Compare Matrix(0, 3) with CoreCLR including effects and exception paths.
+call Matrix(0, 3)
+# @scenario m12.types.matrix.3 | Compare Matrix(-1, 0) with CoreCLR including effects and exception paths.
+call Matrix(-1, 0)
+# @scenario m12.types.matrix.4 | Compare Matrix(2, 1) with CoreCLR including effects and exception paths.
+call Matrix(2, 1)
+# @scenario m12.types.structmatrix.0 | Compare StructMatrix(-1) with CoreCLR including effects and exception paths.
+call StructMatrix(-1)
+# @scenario m12.types.structmatrix.1 | Compare StructMatrix(0) with CoreCLR including effects and exception paths.
+call StructMatrix(0)
+# @scenario m12.types.structmatrix.2 | Compare StructMatrix(5) with CoreCLR including effects and exception paths.
+call StructMatrix(5)
+# @scenario m12.types.locked.0 | Compare Locked(false) with CoreCLR including effects and exception paths.
+call Locked(false)
+# @scenario m12.types.locked.1 | Compare Locked(true) with CoreCLR including effects and exception paths.
+call Locked(true)
+# @scenario m12.types.optionalargument.0 | Compare OptionalArgument(false) with CoreCLR including effects and exception paths.
+call OptionalArgument(false)
+# @scenario m12.types.optionalargument.1 | Compare OptionalArgument(true) with CoreCLR including effects and exception paths.
+call OptionalArgument(true)
+# @scenario m12.types.truth.0 | Compare Truth(-1, -1) with CoreCLR including effects and exception paths.
+call Truth(-1, -1)
+# @scenario m12.types.truth.1 | Compare Truth(-1, 0) with CoreCLR including effects and exception paths.
+call Truth(-1, 0)
+# @scenario m12.types.truth.2 | Compare Truth(-1, 1) with CoreCLR including effects and exception paths.
+call Truth(-1, 1)
+# @scenario m12.types.truth.3 | Compare Truth(0, -1) with CoreCLR including effects and exception paths.
+call Truth(0, -1)
+# @scenario m12.types.truth.4 | Compare Truth(0, 0) with CoreCLR including effects and exception paths.
+call Truth(0, 0)
+# @scenario m12.types.truth.5 | Compare Truth(0, 1) with CoreCLR including effects and exception paths.
+call Truth(0, 1)
+# @scenario m12.types.truth.6 | Compare Truth(1, -1) with CoreCLR including effects and exception paths.
+call Truth(1, -1)
+# @scenario m12.types.truth.7 | Compare Truth(1, 0) with CoreCLR including effects and exception paths.
+call Truth(1, 0)
+# @scenario m12.types.truth.8 | Compare Truth(1, 1) with CoreCLR including effects and exception paths.
+call Truth(1, 1)
+# @scenario m12.language.tuplealiases.0 | Tuple writes through a byref affect only the copy while both values share the array.
+call TupleAliases(3)
+# @scenario m12.language.tuplealiases.1 | Tuple writes through a byref affect only the copy while both values share the array.
+call TupleAliases(-4)
+# @scenario m12.language.genericidentities.0 | Static generic identities and comparisons preserve signedness and zero.
+call GenericIdentities(-1)
+# @scenario m12.language.genericidentities.1 | Static generic identities and comparisons preserve signedness and zero.
+call GenericIdentities(0)
+# @scenario m12.language.genericidentities.2 | Static generic identities and comparisons preserve signedness and zero.
+call GenericIdentities(2)
+# @scenario m12.language.formatnumbers.0 | Interpolation preserves decimal padding, sign and two’s complement hex.
+call FormatNumbers(-42)
+# @scenario m12.language.formatnumbers.1 | Interpolation preserves decimal padding, sign and two’s complement hex.
+call FormatNumbers(0)
+# @scenario m12.language.formatnumbers.2 | Interpolation preserves decimal padding, sign and two’s complement hex.
+call FormatNumbers(1234)
+# @scenario m12.language.splitlimited.0 | Empty fields do not consume the Split count limit.
+call SplitLimited()
+# @scenario m12.language.splitseparators.0 | Split matches each character in an explicit separator array.
+call SplitSeparators()
+# @scenario m12.language.splitempty.0 | An empty string delimiter leaves embedded whitespace unchanged.
+call SplitEmpty()
+# @scenario m12.language.dateparts.0 | Date parts preserve leap years and years below 100.
+call DateParts(1)
+# @scenario m12.language.dateparts.1 | Date parts preserve leap years and years below 100.
+call DateParts(4)
+# @scenario m12.language.dateparts.2 | Date parts preserve leap years and years below 100.
+call DateParts(99)
+# @scenario m12.language.dateparts.3 | Date parts preserve leap years and years below 100.
+call DateParts(1900)
+# @scenario m12.language.dateparts.4 | Date parts preserve leap years and years below 100.
+call DateParts(2000)
+# @scenario m12.language.dateparts.5 | Date parts preserve leap years and years below 100.
+call DateParts(2024)
+# @scenario m12.language.orderedquery.0 | Deferred filtering and stable sorting invoke the key selector once per item.
+call OrderedQuery(3)
+# @scenario m12.language.orderedquery.1 | Deferred filtering and stable sorting invoke the key selector once per item.
+call OrderedQuery(-1)
+# @scenario m12.language.dictionarykeys.0 | Overwriting an equivalent dictionary key preserves the original spelling.
+call DictionaryKeys(3)
+# @scenario m12.language.dictionarykeys.1 | Overwriting an equivalent dictionary key preserves the original spelling.
+call DictionaryKeys(-1)
+# @scenario m12.language.enum.low | A boxed zero enum retains Int64 representation after a call.
+call EnumBits(false)
+# @scenario m12.language.enum.high | Preserve the high bits of a boxed Int64 enum.
+call EnumBits(true)
+# @scenario m12.language.tuple.zero | Default tuple elements use their individual CLR defaults.
+call TupleDefault(8)
+# @scenario m12.dictionary.add | A new key invalidates the enumerator on its next step.
+call DictionaryMutation(0)
+# @scenario m12.dictionary.overwrite | A later entry observes its updated value.
+call DictionaryMutation(1)
+# @scenario m12.dictionary.remove | Skip a removed entry and reuse its position on insertion.
+call DictionaryMutation(2)
+# @scenario m12.dictionary.clear | Clear ends the live enumeration.
+call DictionaryMutation(3)
+# @scenario m12.generic.signed | A negative input exercises signed and unsigned comparison and division.
+call GenericArithmetic(-3)
+# @scenario m12.generic.equal | Generic comparisons and nullable UInt64 compare include equality.
+call GenericArithmetic(1)
+# @scenario m12.generic.positive | Compare larger operands and compute the remainder.
+call GenericArithmetic(15)
+# @scenario m12.generic.boundary | Increment and decrement at the integer bounds, then negate.
+call GenericBounds(-3)
+# @scenario m12.generic.overflow | Abs on MinValue raises OverflowException after unchecked operations.
+call GenericBounds(-2147483648)
+# @scenario m12.bcl.atomic | Atomic read-modify-write operations retain the location and return the correct old or new value.
+call Atomic(2)
+# @scenario m12.bcl.dateequal | Round-trip a leap day via ticks.
+call DateTicks(0)
+# @scenario m12.bcl.datenotequal | Distinguish a single tick.
+call DateTicks(-1)
+# @scenario m12.bcl.guid | Parse mixed case, normalize and compare against Guid.Empty.
+call GuidIdentity()
+# @scenario m12.bcl.parsemin | Round-trip a signed lower bound through JSON and TryParse.
+call ParseText(-2147483648)
+# @scenario m12.bcl.parsepositive | Round-trip a positive integer through JSON and TryParse.
+call ParseText(17)
+# @scenario m12.memory.pinwrite | A fixed array and its pointer share storage.
+call PinWrite(-8)
+# @scenario m12.dynamic.indexwrite | Evaluate a dynamic index once and make the write visible through the typed alias.
+call DynamicIndexWrite(-4)
+# @scenario m12.dynamic.event | Subscribe and unsubscribe through the dynamic event protocol.
+call DynamicEvent(3)
+# @scenario m12.expression.checked | Compile a checked expression tree and invoke the recovered conversion.
+call ExpressionCast(32767)
+# @scenario m12.expression.overflow | Overflow is raised by invocation inside the catch region.
+call ExpressionCast(32768)
+# @scenario m12.expression.numeric | Preserve unsigned widening, truncation and unchecked byte casts.
+call ExpressionNumeric(-2)
+# @scenario m12.expression.zero | Preserve zero across multiple lambda invocations.
+call ExpressionNumeric(0)
+# @scenario m12.expression.reference | Cast a reference and unbox an integer at invocation.
+call ExpressionReference(true)
+# @scenario m12.expression.invalid | Fail an incompatible reference cast inside the original handler.
+call ExpressionReference(false)
+# @scenario m12.memory.signed | Reinterpret negative values with signed and unsigned pointer loads.
+call PointerWidths(-9)
+# @scenario m12.memory.wide | Verify native, floating and narrow pointer views of a shared buffer.
+call PointerWidths(260)
+# @scenario m12.tuple.members | Instance equality, hashing and text use tuple values.
+call TupleMembers(-3)
+# @scenario m12.tuple.rest | A nested Rest tuple is copied by value.
+call LongTuple(8)
+# @scenario m12.jagged.identity | Jagged array covariance is recursive.
+call JaggedIdentity()
+# @scenario m12.token.same | A boxed runtime handle matches in both operand orders.
+call TypeTokens(0)
+# @scenario m12.token.different | A different closed type has a distinct handle.
+call TypeTokens(1)
+# @scenario m12.token.text | A string with identical spelling is not a boxed type handle.
+call TypeTokens(2)
+# @scenario m12.token.null | Comparing a handle with null never throws.
+call TypeTokens(3)
+# @scenario m12.expression.box | The compiled lambda boxes Int32 and widens UInt32 before rounding.
+call ExpressionBox(-2)
+# @scenario m12.expression.boxzero | Nested conversions preserve zero.
+call ExpressionBox(0)
+# @scenario m12.tuple.factory | The eighth value is stored in Rest, cloned on write and printed without extra parentheses.
+call TupleFactory(12)

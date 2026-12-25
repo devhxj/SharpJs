@@ -2,8 +2,41 @@ using SharpJs.Web;
 
 namespace SharpJs.Runtime;
 
+[ESBindingType("System.Runtime.ExceptionServices.ExceptionDispatchInfo")]
+[ESBindingType("System.Threading.CancellationToken")]
+[ESBindingType("System.Threading.Tasks.Task")]
+[ESBindingType("System.Runtime.CompilerServices.AsyncTaskMethodBuilder")]
+[ESBindingType("System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder")]
+[ESBindingType("System.Runtime.CompilerServices.TaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.ValueTaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredTaskAwaitable")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.YieldAwaitable")]
+[ESBindingType("System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter")]
+[ESBindingType("System.Runtime.CompilerServices.IAsyncStateMachine")]
 public static partial class RuntimeModule
 {
+    [RuntimeIntrinsic(RuntimeOp.ExceptionCapture,
+        Binds = "System.Runtime.ExceptionServices.ExceptionDispatchInfo System.Runtime.ExceptionServices.ExceptionDispatchInfo::Capture(System.Exception)",
+        DifferentialCase = "Exceptions.DispatchIdentity")]
+    public static object ExceptionCapture(object? source)
+    {
+        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
+        var dispatch = JsRuntime.NewObject();
+        JsRuntime.Set(dispatch, "$source", source);
+        return dispatch;
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.ExceptionDispatchThrow,
+        Binds = "instance void System.Runtime.ExceptionServices.ExceptionDispatchInfo::Throw()",
+        DifferentialCase = "Exceptions.DispatchIdentity")]
+    public static void ExceptionDispatchThrow(object? dispatch) =>
+        throw JsRuntime.AsException(JsRuntime.Get(EnsureNotNull(dispatch), "$source"));
+
     public static object CreateTask()
     {
         // The Promise constructor calls its executor synchronously in ES2022.
@@ -54,7 +87,11 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskCompleted)]
+    [RuntimeIntrinsic(RuntimeOp.TaskCompleted, Binds = "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskCompleted, Binds = "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::get_CompletedTask()",
+        DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskCompleted, DefaultValueFor = "System.Threading.Tasks.ValueTask")]
     public static object? CreateCompletedTask()
     {
         var task = CreateTask();
@@ -62,7 +99,13 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskFromResult)]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromResult, Binds = "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromResult(TResult)",
+        DifferentialCase = "AsyncCases.SyncCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromResult, Binds = "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromResult(TResult)",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromResult, DefaultValueFor = "System.Threading.Tasks.ValueTask`1", DefaultArgumentIndex = 0,
+        Binds = "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(TResult)",
+        DifferentialCase = "AsyncExt.ValueTaskSync")]
     public static object? TaskFromResult(object? value)
     {
         var task = CreateTask();
@@ -70,16 +113,21 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskDelay)]
+    [RuntimeIntrinsic(RuntimeOp.TaskDelay, Binds = "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)",
+        DifferentialCase = "AsyncCases.DelayAndResume")]
     public static object? DelayTask(int milliseconds)
     {
+        if (milliseconds < -1) throw new ArgumentOutOfRangeException("millisecondsDelay");
+        if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
+        if (milliseconds == -1) return task;
         var resolve = new Func<object?, object?, object?>(ResolveTask);
-        JsRuntime.SetTimeout(JsRuntime.BindReceiver(resolve, task), milliseconds < 0 ? 0 : milliseconds);
+        JsRuntime.SetTimeout(JsRuntime.BindReceiver(resolve, task), milliseconds);
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskYield)]
+    [RuntimeIntrinsic(RuntimeOp.TaskYield, Binds = "System.Runtime.CompilerServices.YieldAwaitable System.Threading.Tasks.Task::Yield()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? Yield()
     {
         var value = JsRuntime.NewObject();
@@ -87,7 +135,14 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate, Binds = "System.Runtime.CompilerServices.AsyncTaskMethodBuilder System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Create()",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate, Binds = "System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Create()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate, Binds = "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Create()",
+        DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate, Binds = "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Create()",
+        DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? CreateAsyncBuilder()
     {
         var builder = JsRuntime.NewObject();
@@ -95,7 +150,14 @@ public static partial class RuntimeModule
         return builder;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart, Binds = "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Start(TStateMachine&)",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart, Binds = "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Start(TStateMachine&)",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart, Binds = "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Start(TStateMachine&)",
+        DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart, Binds = "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Start(TStateMachine&)",
+        DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? StartAsyncBuilder(object? builder, object? stateMachine)
     {
         var sm = EnsureNotNull(Deref(stateMachine));
@@ -103,14 +165,28 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask, Binds = "instance System.Threading.Tasks.Task System.Runtime.CompilerServices.AsyncTaskMethodBuilder::get_Task()",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask, Binds = "instance System.Threading.Tasks.Task<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::get_Task()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask, Binds = "instance System.Threading.Tasks.ValueTask System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::get_Task()",
+        DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask, Binds = "instance System.Threading.Tasks.ValueTask<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::get_Task()",
+        DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? GetAsyncTask(object? builder)
     {
         var b = EnsureNotNull(Deref(builder));
         return JsRuntime.Get(b, "$task");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetResult()",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetResult(TResult)",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetResult()",
+        DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetResult(TResult)",
+        DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? SetAsyncResult(object? builder, object? value)
     {
         var b = EnsureNotNull(Deref(builder));
@@ -118,7 +194,14 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetException(System.Exception)",
+        DifferentialCase = "AsyncCases.TryCatchAcrossAwait")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetException(System.Exception)",
+        DifferentialCase = "AsyncCases.UnhandledAsyncThrows")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetException(System.Exception)",
+        DifferentialCase = "AsyncExt.FailVoidValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetException(System.Exception)",
+        DifferentialCase = "AsyncExt.FailValueTask")]
     public static object? SetAsyncException(object? builder, object? error)
     {
         var b = EnsureNotNull(Deref(builder));
@@ -126,7 +209,36 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait)]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetStateMachine, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetStateMachine, Binds = "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetStateMachine, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetStateMachine, Binds = "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    public static void SetAsyncStateMachine(object? builder, object? stateMachine)
+    {
+        // JS continuations capture the state machine directly and need no boxed copy.
+        if (JsRuntime.IsNullish(stateMachine)) throw new ArgumentNullException("stateMachine");
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "TaskProbes.ManualResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "AsyncCases.VoidCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait, Binds = "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
+        DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine)
     {
         var aw = EnsureNotNull(Deref(awaiter));
@@ -144,7 +256,24 @@ public static partial class RuntimeModule
 
     private static void ResumeStateMachine(object? sm) => JsRuntime.InvokeMethod0(sm, "MoveNext__");
 
-    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter)]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()",
+        DifferentialCase = "AsyncCases.DelayAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter System.Runtime.CompilerServices.ConfiguredTaskAwaitable::GetAwaiter()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.TaskAwaiter<TResult> System.Threading.Tasks.Task<TResult>::GetAwaiter()",
+        DifferentialCase = "AsyncCases.SyncCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult>::GetAwaiter()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ValueTaskAwaiter System.Threading.Tasks.ValueTask::GetAwaiter()",
+        DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable::GetAwaiter()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ValueTaskAwaiter<TResult> System.Threading.Tasks.ValueTask<TResult>::GetAwaiter()",
+        DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult>::GetAwaiter()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter, Binds = "instance System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter System.Runtime.CompilerServices.YieldAwaitable::GetAwaiter()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? GetAwaiter(object? task)
     {
         var t = EnsureNotNull(Deref(task));
@@ -158,7 +287,24 @@ public static partial class RuntimeModule
         return Awaiter(wrapper);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted)]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.TaskAwaiter::get_IsCompleted()",
+        DifferentialCase = "AsyncCases.DelayAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.TaskAwaiter<TResult>::get_IsCompleted()",
+        DifferentialCase = "AsyncCases.SyncCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter::get_IsCompleted()",
+        DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted, Binds = "instance bool System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::get_IsCompleted()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
     public static bool IsAwaiterCompleted(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
@@ -167,7 +313,24 @@ public static partial class RuntimeModule
         return !SharpJs.Web.String.Equal(JsRuntime.GetText(task, "$status"), "pending");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult)]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance void System.Runtime.CompilerServices.TaskAwaiter::GetResult()",
+        DifferentialCase = "AsyncCases.DelayAndResume")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance void System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::GetResult()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance TResult System.Runtime.CompilerServices.TaskAwaiter<TResult>::GetResult()",
+        DifferentialCase = "AsyncCases.SyncCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance TResult System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::GetResult()",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance void System.Runtime.CompilerServices.ValueTaskAwaiter::GetResult()",
+        DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance void System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::GetResult()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance TResult System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::GetResult()",
+        DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance TResult System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::GetResult()",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult, Binds = "instance void System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::GetResult()",
+        DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? GetAwaiterResult(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
@@ -175,32 +338,85 @@ public static partial class RuntimeModule
         var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
         var status = JsRuntime.GetText(task, "$status");
         if (SharpJs.Web.String.Equal(status, "rejected"))
+        {
+            // A synchronous GetResult skips AwaitAsync and its Promise.then.
+            // Observe the rejection on the host before rethrowing the same CLR error.
+            JsRuntime.ObserveRejection(task, new Action<object?>(ObservedRejection));
             throw JsRuntime.AsException(JsRuntime.Get(task, "$error"));
+        }
         if (SharpJs.Web.String.Equal(status, "fulfilled"))
             return JsRuntime.Get(task, "$result");
-        ThrowException("System.InvalidOperationException", "Task is not yet completed (blocking-over-async is not supported).", null);
-        return JsRuntime.Undefined();
+        throw new InvalidOperationException("Task is not yet completed (blocking-over-async is not supported).");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAll)]
-    public static object? WhenAll(object? tasks)
+    private static void ObservedRejection(object? error) { }
+
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAll, Binds = "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task[])",
+        DifferentialCase = "AsyncExt.WhenAllVoidTasks")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAll, Binds = "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task<TResult>[])",
+        DifferentialCase = "AsyncExt.WhenAllSum")]
+    public static object? WhenAll(IPromise[] tasks) => WhenAllCore(tasks);
+
+    private static object? WhenAllCore(object? tasks)
     {
-        var list = EnsureNotNull(tasks);
+        if (JsRuntime.IsNullish(tasks)) throw new ArgumentNullException("tasks");
+        var count = JsRuntime.Length(tasks);
+        var completed = true;
+        for (var i = 0; i < count; i++)
+        {
+            var item = JsRuntime.GetIndex(tasks, i);
+            if (JsRuntime.IsNullish(item))
+                throw new ArgumentException("The tasks argument included a null value.");
+            if (!SharpJs.Web.String.Equal(JsRuntime.GetText(item, "$status"), "fulfilled"))
+                completed = false;
+        }
+        if (completed)
+        {
+            var values = JsRuntime.NewArray();
+            for (var i = 0; i < count; i++)
+                JsRuntime.SetIndex(values, i, JsRuntime.Get(JsRuntime.GetIndex(tasks, i), "$result"));
+            return TaskFromResult(values);
+        }
+
+        // A fault must not let the continuation observe unfinished siblings.
         var task = CreateTask();
-        ForwardPromise(JsRuntime.PromiseAll(list), task);
+        var finish = new Func<object?, object?, object?>(CompleteWhenAll);
+        var reject = new Func<object?, object?, object?>(RejectTask);
+        JsRuntime.PromiseThen(JsRuntime.PromiseAllSettled(tasks), JsRuntime.BindReceiver(finish, task), JsRuntime.BindReceiver(reject, task));
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait)]
-    public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => task;
+    private static object? CompleteWhenAll(object? task, object? outcomes)
+    {
+        var values = JsRuntime.NewArray();
+        for (var i = 0; i < JsRuntime.Length(outcomes); i++)
+        {
+            var item = JsRuntime.GetIndex(outcomes, i);
+            if (SharpJs.Web.String.Equal(JsRuntime.GetText(item, "status"), "rejected"))
+                return RejectTask(task, JsRuntime.Get(item, "reason"));
+            JsRuntime.SetIndex(values, i, JsRuntime.Get(item, "value"));
+        }
+        return ResolveTask(task, values);
+    }
 
-    [RuntimeIntrinsic(RuntimeOp.ValueTaskWrap)]
+    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait, Binds = "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait, Binds = "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult> System.Threading.Tasks.Task<TResult>::ConfigureAwait(bool)",
+        DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait, Binds = "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable System.Threading.Tasks.ValueTask::ConfigureAwait(bool)",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait, Binds = "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult> System.Threading.Tasks.ValueTask<TResult>::ConfigureAwait(bool)",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => EnsureNotNull(Deref(task));
+
+    [RuntimeIntrinsic(RuntimeOp.ValueTaskWrap, Binds = "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(System.Threading.Tasks.Task<TResult>)",
+        DifferentialCase = "AsyncExt.ValueTaskFromTask")]
+    [RuntimeIntrinsic(RuntimeOp.ValueTaskWrap, Binds = "instance void System.Threading.Tasks.ValueTask::.ctor(System.Threading.Tasks.Task)",
+        DifferentialCase = "AsyncExt.ConfigureValueTask")]
     public static object? WrapValueTask(object? value)
     {
-        if (JsRuntime.IsNullish(value)) return TaskFromResult(value);
-        var status = JsRuntime.Get(value, "$status");
-        return SharpJs.Web.String.Equal(JsRuntime.TypeOf(status), "string")
-            ? value : TaskFromResult(value);
+        if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("task");
+        return value;
     }
 
     private static object? Awaiter(object? task)

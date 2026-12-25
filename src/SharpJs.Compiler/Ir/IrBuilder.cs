@@ -1,3 +1,4 @@
+using FieldAttributes = System.Reflection.FieldAttributes;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection.Metadata;
@@ -16,22 +17,27 @@ namespace SharpJs.Compiler.Ir;
 /// merge-point stack depth and slot-type verification. Supports full M2 numerics, struct clone, two-tier
 /// <c>byref</c>, boxing, virtual/<c>constrained.</c> calls, <c>switch</c>, and internal types.
 /// </summary>
-public static class IrBuilder
+public static partial class IrBuilder
 {
     public static StackType StackTypeOf(TypeInfo type)
     {
         if (type.Source is TypeSource.GenericMethodParameter or TypeSource.GenericParameter)
             return StackType.Object;
         if (type.Display.EndsWith('&')) return StackType.ManagedRef;
+        if (type.Display.EndsWith('*')) return StackType.NativeInt;
         return TypeNameFormatter.SignatureName(type.Display) switch
         {
             "bool" or "char" or "int8" or "uint8" or "int16" or "uint16" or "int32" or "uint32" => StackType.Int32,
             "int64" or "uint64" => StackType.Int64,
             "native int" or "native uint" => StackType.NativeInt,
             "float32" or "float64" => StackType.Float64,
+            "typedref" => StackType.ValueType,
             _ => StackType.Object,
         };
     }
+
+    private static StackType StorageStack(AssemblySet set, TypeNameFormatter formatter, TypeInfo type)
+        => StackTypeOf(TypePlan.EnumStorage(set, type, formatter) ?? type);
 
     public static bool ValidateErasedGenericBody(LoadedAssembly assembly, MethodDefinitionHandle handle, IlMethodBody body, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
     {
@@ -128,7 +134,7 @@ public static class IrBuilder
         IlMethodBody body;
         try
         {
-            body = IlReader.Read(ownerAssembly.PE.GetMethodBody(method.RelativeVirtualAddress));
+            body = ownerAssembly.ReadBody(handle);
         }
         catch (Exception exception) when (exception is BadImageFormatException or IlFormatException)
         {
@@ -162,7 +168,7 @@ public static class IrBuilder
             var isByRef = pType.Display.EndsWith('&');
             var isStruct = !isByRef && TypePlan.IsStructType(set, pType, formatter);
             var isF32 = pType.Display == "float32";
-            var st = isStruct ? StackType.ValueType : StackTypeOf(pType);
+            var st = isStruct ? StackType.ValueType : StorageStack(set, formatter, pType);
             parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, MarshallingTable.For(pType), isStruct, isByRef, isF32));
         }
 
@@ -179,10 +185,21 @@ public static class IrBuilder
                     var isStruct = !isByRef && TypePlan.IsStructType(set, lt, formatter);
                     var isF32 = lt.Display == "float32";
                     string? initType = null;
-                    if (isStruct && TypePlan.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef))
+                    var scalarClone = false;
+                    if (isStruct && TypePlan.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
+                        !TypePlan.IsFrameworkAssembly(sAsm.Name))
+                    {
                         initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
-                    var st = isStruct ? StackType.ValueType : StackTypeOf(lt);
-                    locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType));
+                        var definition = sAsm.Metadata.GetTypeDefinition(sDef);
+                        scalarClone = lt.Args.IsDefaultOrEmpty && definition.GetFields().All(field =>
+                        {
+                            var member = sAsm.Metadata.GetFieldDefinition(field);
+                            return (member.Attributes & FieldAttributes.Static) != 0 ||
+                                TypePlan.IsPrimitiveValueType(member.DecodeSignature(formatter, Instantiation.Empty));
+                        });
+                    }
+                    var st = isStruct ? StackType.ValueType : StorageStack(set, formatter, lt);
+                    locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
                 }
             }
             catch (BadImageFormatException exception)
@@ -256,7 +273,7 @@ public static class IrBuilder
         var localList = locals.ToImmutable();
         var jsName = ownerModule is not null && !isConstructor && !isStaticCtor
             ? TypePlan.ModuleMethodName(ownerModule, handle, methodName, inst.MethodArgs, formatter)
-            : TypePlan.MangledMethodName(methodName, signature, inst.MethodArgs);
+            : MethodDispatch.SlotName(set, ownerAssembly, handle, methodName, signature, inst, formatter);
 
         while (worklist.Count > 0)
         {
@@ -270,9 +287,12 @@ public static class IrBuilder
             var ops = ImmutableArray.CreateBuilder<IrOp>();
             List<SourcePosition?>? origins = points is null ? null : [];
             SourcePosition? terminatorOrigin = null;
+            var offsets = new int[endExclusive - startIndex + 1];
+            int? terminatorOffset = null;
             if (exceptionEntryBlocks.Contains(blockId))
             {
                 ops.Add(new IrLoadException(0));
+                offsets[0] = -1; // synthetic handler input, no corresponding instruction
                 origins?.Add(null);
             }
             IrTerminator? terminator = null;
@@ -298,8 +318,19 @@ public static class IrBuilder
 
                 var origin = points?.At(insn.Offset);
                 ctx.Origin = origin;
+                var previous = ops.Count;
+                var diagnosticCount = diagnostics.Count;
                 if (!TryLowerInstruction(ref ctx, insn, out var branchTerminator))
+                {
+                    if (diagnostics.Count == diagnosticCount)
+                        ctx.Error(DiagnosticIds.UnsupportedIL, $"{display} 的 IL_{insn.Offset:X4} ({insn.OpCode.Mnemonic}) 未能转换。");
                     return null;
+                }
+                // Join transformed ILAst with verified operations independently of
+                // debug symbols. One CIL instruction can have several operations.
+                if (ops.Count > offsets.Length) Array.Resize(ref offsets, ops.Count + 4);
+                for (int index = previous; index < ops.Count; index++)
+                    offsets[index] = insn.Offset;
                 if (origins is not null)
                     while (origins.Count < ops.Count) origins.Add(origin);
 
@@ -308,6 +339,7 @@ public static class IrBuilder
                 {
                     terminator = branchTerminator;
                     terminatorOrigin = origin;
+                    terminatorOffset = insn.Offset;
                     break;
                 }
             }
@@ -324,6 +356,10 @@ public static class IrBuilder
 
             irBlocks[blockId] = new IrBlock(blockId, startOffset, ops.ToImmutable(), terminator)
             {
+                EntryStack = exceptionEntryBlocks.Contains(blockId) ? [] : [.. entryStacks[blockId]!.Select(s => s.Type)],
+                ExitDepth = terminator is IrReturn ? 0 : stack.Count,
+                InstructionOffsets = offsets,
+                TerminatorOffset = terminatorOffset,
                 Origins = origins?.ToArray(),
                 TerminatorOrigin = terminatorOrigin,
             };
@@ -339,6 +375,11 @@ public static class IrBuilder
         var finalBlocks = irBlocks.Where(static b => b is not null).Select(static b => b!).ToImmutableArray();
         return new IrMethod
         {
+            Assembly = ownerAssembly,
+            Context = set,
+            Symbols = points,
+            MethodHandle = handle,
+            Instantiation = inst,
             DisplayName = display,
             JsName = jsName,
             IsInstance = isInstance,
@@ -440,7 +481,7 @@ public static class IrBuilder
         }
     }
 
-    private static IEnumerable<int> SuccessorsOf(IrTerminator terminator) => terminator switch
+    internal static IEnumerable<int> SuccessorsOf(IrTerminator terminator) => terminator switch
     {
         IrJump j => [j.TargetBlockId],
         IrLeave l => [l.TargetBlockId],
@@ -552,9 +593,20 @@ public static class IrBuilder
     {
         terminator = null;
         var m = insn.OpCode.Mnemonic;
+        if (IsMemoryInstruction(m)) return TryLowerMemoryInstruction(ref ctx, insn, out _);
 
         switch (m)
         {
+            case "ldtoken":
+                return LoadToken(ref ctx, insn);
+            case "break":
+                return true;
+            case "ckfinite":
+                if (!ctx.TryPop(insn, out var number, out var numeric)) return false;
+                if (numeric.Type != StackType.Float64)
+                    return ctx.Error(DiagnosticIds.UnsupportedIL, $"ckfinite requires a floating point operand at IL_{insn.Offset:X4}.");
+                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(numeric), StackType.Float64, RuntimeOp.CheckFinite, [number]));
+                return true;
             case "nop":
             case "volatile.":
             case "readonly.":
@@ -667,7 +719,7 @@ public static class IrBuilder
             case "ldind.i1" or "ldind.u1" or "ldind.i2" or "ldind.u2" or "ldind.i4" or "ldind.u4" or
                  "ldind.i8" or "ldind.i" or "ldind.r4" or "ldind.r8" or "ldind.ref":
             {
-                if (!ctx.TryPop(insn, out var refSlot, out _)) return false;
+                if (!ctx.TryPop(insn, out var refSlot, out var pointer)) return false;
                 var (st, isF32) = m switch
                 {
                     "ldind.i8" => (StackType.Int64, false),
@@ -677,7 +729,10 @@ public static class IrBuilder
                     "ldind.ref" => (StackType.Object, false),
                     _ => (StackType.Int32, false),
                 };
-                ctx.Ops.Add(new IrLoadIndirect(ctx.Push(st, isF32), st, refSlot, NeedsClone: false));
+                if (pointer.Type == StackType.NativeInt && m != "ldind.ref")
+                    ctx.Ops.Add(new IrRuntimeCall(ctx.Push(st, isF32), st, RuntimeOp.MemoryLoad, [refSlot])
+                        { ElementTag = IndirectType(m) });
+                else ctx.Ops.Add(new IrLoadIndirect(ctx.Push(st, isF32), st, refSlot, NeedsClone: false));
                 return true;
             }
 
@@ -695,7 +750,10 @@ public static class IrBuilder
                     "stind.ref" => new MarshalSpec(ValueKind.Object, "unknown"),
                     _ => new MarshalSpec(ValueKind.Int32, "number"),
                 };
-                ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, NeedsClone: false, marshal));
+                if (reference.Type == StackType.NativeInt && m != "stind.ref")
+                    ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryStore, [refSlot, valSlot])
+                        { ElementTag = IndirectType(m) });
+                else ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, NeedsClone: false, marshal));
                 return true;
             }
 
@@ -704,7 +762,7 @@ public static class IrBuilder
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var refSlot, out var refState)) return false;
                 var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
-                var st = isStruct ? StackType.ValueType : StackTypeOf(typeInfo);
+                var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, typeInfo);
                 var resultSlot = ctx.Push(st, typeInfo.Display == "float32", isStruct, exactType: typeInfo);
                 if (refState.IsDirectRef)
                     ctx.Ops.Add(new IrCopy(resultSlot, st, refSlot));
@@ -766,7 +824,7 @@ public static class IrBuilder
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
                 var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
-                var st = isStruct ? StackType.ValueType : StackTypeOf(typeInfo);
+                var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, typeInfo);
                 var elemTag = TypePlan.RuntimeTypeTag(typeInfo);
                 var coerce = elemTag switch
                 {
@@ -809,39 +867,61 @@ public static class IrBuilder
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
                 var isStruct = TypePlan.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
-                ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct));
+                ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct)
+                {
+                    ExpectedElementType = TypePlan.IsValueType(ctx.Set, typeInfo, ctx.Formatter)
+                        ? null : TypePlan.RuntimeTypeTag(typeInfo)
+                });
                 return true;
             }
             case "box":
             {
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
-                if (!ctx.TryPop(insn, out var src, out _)) return false;
-                var isVt = TypePlan.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
-                ctx.Ops.Add(new IrBox(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(typeInfo), isVt));
+                if (!ctx.TryPop(insn, out var src, out var input)) return false;
+                var nullable = NullableTypeInfo.TryGetUnderlying(typeInfo, out var payload);
+                var isVt = nullable || TypePlan.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
+                ctx.Ops.Add(new IrBox(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(nullable ? payload : typeInfo), isVt)
+                {
+                    Nullable = nullable,
+                    ReferenceIdentity = input.Type == StackType.Object && !isVt && !typeInfo.IsGenericParameter &&
+                        !TypePlan.IsOpenGeneric(typeInfo.Args) && (typeInfo.Display is "string" or "object" ||
+                        typeInfo.IsNamed && TypePlan.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out _, out _))
+                });
                 return true;
             }
+            case "unbox":
             case "unbox.any":
             {
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var src, out _)) return false;
-                var isVt = TypePlan.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
-                var isStruct = isVt && !TypePlan.IsPrimitiveValueType(typeInfo);
-                var st = isStruct ? StackType.ValueType : StackTypeOf(typeInfo);
-                ctx.Ops.Add(new IrUnboxAny(ctx.Push(st, typeInfo.Display == "float32", isStruct, exactType: typeInfo), st, src, TypePlan.RuntimeTypeTag(typeInfo), isVt));
+                var nullable = NullableTypeInfo.TryGetUnderlying(typeInfo, out var payload);
+                var isVt = nullable || TypePlan.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
+                var isStruct = !nullable && isVt && !TypePlan.IsPrimitiveValueType(typeInfo) &&
+                    TypePlan.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) == null;
+                if (m == "unbox")
+                {
+                    if (!isVt || nullable)
+                        return ctx.Error(DiagnosticIds.UnsupportedIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法取得 {typeInfo.Display} 的装箱地址。");
+                    ctx.Ops.Add(new IrUnboxAny(ctx.Push(StackType.ManagedRef, exactType: typeInfo),
+                        StackType.ManagedRef, src, TypePlan.RuntimeTypeTag(typeInfo), true));
+                    return true;
+                }
+                var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, typeInfo);
+                ctx.Ops.Add(new IrUnboxAny(ctx.Push(st, typeInfo.Display == "float32", isStruct, exactType: typeInfo), st, src, TypePlan.RuntimeTypeTag(nullable ? payload : typeInfo), isVt) { Nullable = nullable });
                 return true;
             }
             case "isinst":
             {
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var src, out _)) return false;
-                ctx.Ops.Add(new IrIsInst(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(typeInfo)));
+                ctx.Ops.Add(new IrIsInst(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(NullableTypeInfo.TryGetUnderlying(typeInfo, out var payload) ? payload : typeInfo)));
                 return true;
             }
             case "castclass":
             {
                 var typeInfo = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
                 if (!ctx.TryPop(insn, out var src, out _)) return false;
-                ctx.Ops.Add(new IrCastClass(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(typeInfo)));
+                ctx.Ops.Add(new IrCastClass(ctx.Push(StackType.Object, exactType: typeInfo), src, TypePlan.RuntimeTypeTag(NullableTypeInfo.TryGetUnderlying(typeInfo, out var payload) ? payload : typeInfo)));
                 return true;
             }
 
@@ -948,7 +1028,8 @@ public static class IrBuilder
         if (index < 0 || index >= ctx.Parameters.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 参数索引 {index} 越界。");
         var p = ctx.Parameters[index];
-        var clone = p.IsValueType && !(ctx.IsInstance && index == 0);
+        var clone = (p.IsValueType || TypePlan.IsInlineArray(ctx.Set, p.Type, ctx.Formatter)) &&
+                    !(ctx.IsInstance && index == 0);
         ctx.Ops.Add(new IrLoadArg(ctx.Push(p.StackType, p.IsFloat32, p.IsValueType, isDirectRef: ctx.IsInstance && index == 0 && p.IsValueType, exactType: p.Type), p.StackType, index, p.Name, clone));
         return true;
     }
@@ -958,7 +1039,8 @@ public static class IrBuilder
         if (index < 0 || index >= ctx.Locals.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 局部变量索引 {index} 越界。");
         var l = ctx.Locals[index];
-        ctx.Ops.Add(new IrLoadLocal(ctx.Push(l.StackType, l.IsFloat32, l.IsValueType, exactType: l.Type), l.StackType, index, l.IsValueType));
+        var clone = l.IsValueType || TypePlan.IsInlineArray(ctx.Set, l.Type, ctx.Formatter);
+        ctx.Ops.Add(new IrLoadLocal(ctx.Push(l.StackType, l.IsFloat32, l.IsValueType, exactType: l.Type), l.StackType, index, clone));
         return true;
     }
 
@@ -968,7 +1050,8 @@ public static class IrBuilder
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 局部变量索引 {index} 越界。");
         if (!ctx.TryPop(insn, out var src, out _)) return false;
         var l = ctx.Locals[index];
-        ctx.Ops.Add(new IrStoreLocal(index, src, l.StackType, l.IsValueType));
+        ctx.Ops.Add(new IrStoreLocal(index, src, l.StackType,
+            l.IsValueType || TypePlan.IsInlineArray(ctx.Set, l.Type, ctx.Formatter)));
         return true;
     }
 
@@ -996,17 +1079,23 @@ public static class IrBuilder
             ctx.Ops.Add(new IrLoadLocal(ctx.Push(StackType.ManagedRef, isDirectRef: true, exactType: l.Type), StackType.ManagedRef, index, NeedsClone: false));
             return true;
         }
-        var varName = "l" + index.ToString(CultureInfo.InvariantCulture);
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), new IrNamedReferenceTarget(varName), l.Marshal) { NeedsClone = l.IsValueType });
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), new IrLocalReferenceTarget(index), l.Marshal) { NeedsClone = l.IsValueType });
         return true;
     }
 
     private static bool IsDirectStructReceiverConsumer(IlInstruction? next)
-        => next is not null && next.OpCode.Mnemonic is "initobj" or "ldfld" or "stfld" or "call" or "constrained.";
+        // A call can consume the address as its last byref argument. Delay
+        // direct receiver selection until the resolved call is available.
+        => next is not null && next.OpCode.Mnemonic is "ldfld" or "stfld" or "constrained.";
 
     private static bool LowerBinary(ref LowerContext ctx, IlInstruction insn, IrBinaryOp op)
     {
         if (!ctx.TryPop(insn, out var right, out var rState) || !ctx.TryPop(insn, out var left, out var lState)) return false;
+        if ((lState.Type, rState.Type) is (StackType.NativeInt, StackType.Int32) or (StackType.Int32, StackType.NativeInt))
+        {
+            ctx.Ops.Add(new IrBinary(ctx.Push(StackType.NativeInt), StackType.NativeInt, op, left, right));
+            return true;
+        }
         if (lState.Type != rState.Type)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} ({insn.OpCode.Mnemonic}) 操作数栈类型不兼容（{lState.Type}, {rState.Type}）。");
         var isF32 = lState.Type == StackType.Float64 && (lState.IsFloat32 || rState.IsFloat32);
@@ -1058,24 +1147,24 @@ public static class IrBuilder
             IrConvKind.R8 or IrConvKind.RUn => (StackType.Float64, false),
             _ => (StackType.Int32, false),
         };
-        ctx.Ops.Add(new IrConv(ctx.Push(targetType, isF32), targetType, kind, src, sState.Type));
+        if (targetType == StackType.NativeInt && sState.Type == StackType.ManagedRef)
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(targetType), targetType, RuntimeOp.MemoryPinnedReference, [src]));
+        else ctx.Ops.Add(new IrConv(ctx.Push(targetType, isF32), targetType, kind, src, sState.Type));
         return true;
     }
 
     private static bool LowerFieldAccess(ref LowerContext ctx, IlInstruction insn)
     {
+        if (LanguageFieldAccess(ref ctx, insn) is bool languageField) return languageField;
+        if (BclField(ref ctx, insn) is bool bclField) return bclField;
         var op = insn.OpCode.Mnemonic;
         if (ctx.Bindings.TryResolve(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token),
             ctx.Inst, ctx.Formatter, op, out var binding, out var type))
         {
-            var arity = op is "ldfld" or "stfld" or "ldflda" ? 1 : 0;
-            if (op is "stsfld" or "stfld")
-            {
-                arity++;
-                type = TypeInfo.Void;
-            }
-            else if (op is "ldsflda" or "ldflda") type = ctx.Formatter.GetByReferenceType(type);
-            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, arity, type, false);
+            var store = op is "stsfld" or "stfld";
+            var result = store ? TypeInfo.Void : op is "ldsflda" or "ldflda" ? ctx.Formatter.GetByReferenceType(type) : type;
+            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, store ? [type] : [], result,
+                hasReceiver: op is "ldfld" or "stfld" or "ldflda");
         }
         return op switch
         {
@@ -1095,7 +1184,7 @@ public static class IrBuilder
             return false;
 
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
-        var st = isStruct ? StackType.ValueType : StackTypeOf(fieldType);
+        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, fieldType);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
             var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
@@ -1131,6 +1220,15 @@ public static class IrBuilder
     {
         if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle, out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
+        int rva = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress();
+        if (rva != 0 && TypePlan.TryResolve(ctx.Set, fieldAsm, fieldType, out var layout, out var definition) &&
+            layout.Metadata.GetTypeDefinition(definition).GetLayout().Size is > 0 and var length)
+        {
+            var bytes = fieldAsm.PE.GetSectionData(rva).GetContent(0, length);
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.NativeInt), StackType.NativeInt, RuntimeOp.MemoryRvaPointer, [])
+                { ElementTag = System.Text.Encoding.Latin1.GetString(bytes.AsSpan()) });
+            return true;
+        }
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
         var fieldMarshal = MarshallingTable.For(fieldType);
         var slot = ctx.Push(StackType.ManagedRef, exactType: fieldType);
@@ -1151,7 +1249,10 @@ public static class IrBuilder
         var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
         var sf = TypePlan.MangledStaticFieldName(fieldName);
         ctx.Ops.Add(new IrMakeRef(slot,
-            new IrMemberReferenceTarget(typeJs, sf),
+            new IrMemberReferenceTarget(typeJs, sf)
+            {
+                InitializeOnAddress = TypePlan.HasPreciseInitializer(fieldAsm.Metadata, fieldAsm.Metadata.GetTypeDefinition(declaringType))
+            },
             fieldMarshal, NeedsTypesImport: ctx.Scope.NeedsTypeImports, TypeJsName: typeJs) { NeedsClone = isStruct });
         return true;
     }
@@ -1162,7 +1263,7 @@ public static class IrBuilder
             return false;
         if (!ctx.TryPop(insn, out var objSlot, out var objState)) return false;
         var isStruct = TypePlan.IsStructType(ctx.Set, fieldType, ctx.Formatter);
-        var st = isStruct ? StackType.ValueType : StackTypeOf(fieldType);
+        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, fieldType);
         var isByRefCell = objState.Type == StackType.ManagedRef && !objState.IsDirectRef;
         var recvIsVt = objState.IsStruct || objState.IsDirectRef;
         ctx.Ops.Add(new IrLoadField(ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType), st, objSlot, TypePlan.MangledInstanceFieldName(fieldName), isByRefCell, recvIsVt, isStruct));
@@ -1206,7 +1307,8 @@ public static class IrBuilder
         if (!TryResolveMethod(ref ctx, insn.Operand.Token, insn.Offset, out var targetAsm, out var targetHandle, out var methodName, out var sig, out var declaringType, out var targetInst, out var fullSig))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了未解析的方法指针（0x{insn.Operand.Token:X8}）。");
 
-        if (TypePlan.IsFrameworkAssembly(targetAsm.Name))
+        if (TypePlan.IsFrameworkAssembly(targetAsm.Name) &&
+            !(isVirtual && MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig)))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 不支持对框架方法取委托指针：{fullSig}。");
 
         var methodKey = $"{ctx.Set.IndexOf(targetAsm)}:{MetadataTokens.GetToken(targetHandle)}:{targetInst.Key}";
@@ -1229,7 +1331,7 @@ public static class IrBuilder
         }
 
         var typeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
-        var mangled = TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs);
+        var mangled = MethodDispatch.SlotName(ctx.Set, targetAsm, targetHandle, methodName, sig, targetInst, ctx.Formatter);
         ctx.Ops.Add(new IrLoadFunction(
             ctx.Push(StackType.NativeInt),
             sig.Header.IsInstance,
@@ -1244,8 +1346,19 @@ public static class IrBuilder
         return true;
     }
 
+    private static bool IsDelegateConstructor(MethodSignature<TypeInfo> signature) =>
+        signature.Header.IsInstance && signature.ReturnType.Display == "void" &&
+        signature.ParameterTypes is [{ Display: "object" }, { Display: "native int" or "System.IntPtr" }];
+
     private static bool LowerNewObj(ref LowerContext ctx, IlInstruction insn)
     {
+        if (MemoryCall(ref ctx, insn, true) is bool memoryCtor) return memoryCtor;
+        if (AsyncCall(ref ctx, insn, true) is bool asyncCtor) return asyncCtor;
+        if (CollectionCall(ref ctx, insn, true) is bool collectionCtor) return collectionCtor;
+        if (BclCall(ref ctx, insn, true) is bool bclCtor) return bclCtor;
+        if (LanguageCall(ref ctx, insn, true) is bool languageCtor) return languageCtor;
+        if (RectangularCall(ref ctx, insn, true) is bool rectangular) return rectangular;
+        if (NullableCall(ref ctx, insn, create: true) is bool lowered) return lowered;
         if (!TryResolveMethod(ref ctx, insn.Operand.Token, insn.Offset, out var targetAsm, out var targetHandle, out _, out var sig, out var declaringType, out var targetInst, out var fullSig))
         {
             if (ctx.OwnerAssembly.Metadata.EntityHandleOrNull(insn.Operand.Token) is { Kind: HandleKind.MemberReference } mh)
@@ -1253,39 +1366,52 @@ public static class IrBuilder
                 var mr = ctx.OwnerAssembly.Metadata.GetMemberReference((MemberReferenceHandle)mh);
                 var mName = ctx.OwnerAssembly.Metadata.GetString(mr.Name);
                 var pType = TokenResolver.TypeOf(ctx.OwnerAssembly, mr.Parent, ctx.Formatter, ctx.Inst);
-                var mSig = mr.DecodeMethodSignature(ctx.Formatter, ctx.Inst);
+                var mSig = mr.DecodeMethodSignature(ctx.Formatter, new Instantiation(pType.Args, []));
                 var mFull = Naming.MethodSignatureText(mSig, pType.Display + "::" + mName);
-                if (BindingTable.IsDelegateRuntimeType(pType.Display) && mSig.ParameterTypes.Length == 2)
+                if (mName == ".ctor" && IsDelegateConstructor(mSig) &&
+                    TypePlan.IsDelegateType(ctx.Set, ctx.OwnerAssembly, pType, ctx.Formatter))
                 {
                     if (!ctx.TryPop(insn, out var fnSlot, out _) || !ctx.TryPop(insn, out var targetSlot, out _)) return false;
                     ctx.Ops.Add(new IrNewDelegate(ctx.Push(StackType.Object, exactType: pType), targetSlot, fnSlot, TypePlan.RuntimeTypeTag(pType)));
                     return true;
                 }
                 if (ctx.Bindings.TryGet(mFull, out var ctorBinding))
-                    return LowerBindingCall(ref ctx, insn, ctorBinding, mFull, mSig.ParameterTypes.Length, pType, isConstructor: true);
-                if (TryLowerStandardExceptionCtor(ref ctx, insn, pType.Display, mSig, out var exOk))
-                    return exOk;
-                if (TryLowerValueTaskCtor(ref ctx, insn, pType, mSig, out var vtOk))
-                    return vtOk;
-                if (TryLowerSpanCtor(ref ctx, insn, pType, mSig, out var spanOk))
-                    return spanOk;
+                    return LowerBindingCall(ref ctx, insn, ctorBinding, mFull, mSig.ParameterTypes, pType, isConstructor: true);
+                if (mFull == "instance void System.Object::.ctor()" &&
+                    pType.ReferenceAssemblyName is "System.Runtime" or "System.Private.CoreLib" or "mscorlib" or "netstandard")
+                {
+                    ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.CreateObject, []));
+                    return true;
+                }
+                // A value type's implicit parameterless constructor has no MethodDef.
+                if (mName == ".ctor" && mSig.Header.IsInstance && mSig.ParameterTypes.IsEmpty &&
+                    mSig.ReturnType.Display == "void" && WhiteList.Runtime.Defaults.ContainsKey(pType.DefinitionName))
+                    return PushDefault(ref ctx, insn, pType);
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的外部类型：{mFull}。");
             }
             return false;
         }
 
-        if (TypePlan.IsDelegateDefinition(ctx.Set, targetAsm, declaringType, ctx.Formatter) && sig.ParameterTypes.Length == 2)
+        if (fullSig == "instance void System.Object::.ctor()" && TypePlan.IsFrameworkAssembly(targetAsm.Name) &&
+            !ctx.Bindings.TryGet(fullSig, out _))
+        {
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, RuntimeOp.CreateObject, []));
+            return true;
+        }
+        if (IsDelegateConstructor(sig) && TypePlan.IsDelegateDefinition(ctx.Set, targetAsm, declaringType, ctx.Formatter))
         {
             if (!ctx.TryPop(insn, out var fnSlot, out _) || !ctx.TryPop(insn, out var targetSlot, out _)) return false;
-            var delType = new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
+            var delType = new TypeInfo(Naming.TypeWithArgs(targetAsm.TypeName(declaringType), targetInst.TypeArgs),
+                TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
             ctx.Ops.Add(new IrNewDelegate(ctx.Push(StackType.Object, exactType: delType), targetSlot, fnSlot, TypePlan.RuntimeTypeTag(delType)));
             return true;
         }
 
         if (ctx.Bindings.TryGet(fullSig, out var resolvedCtorBinding))
         {
-            var boundType = new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
-            return LowerBindingCall(ref ctx, insn, resolvedCtorBinding, fullSig, sig.ParameterTypes.Length, boundType, isConstructor: true);
+            var boundType = new TypeInfo(Naming.TypeWithArgs(targetAsm.TypeName(declaringType), targetInst.TypeArgs),
+                TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
+            return LowerBindingCall(ref ctx, insn, resolvedCtorBinding, fullSig, sig.ParameterTypes, boundType, isConstructor: true);
         }
 
         if (BindingScanner.TryReadInlineAttribute(targetAsm, targetHandle, ctx.Formatter, out var inlineCtorTemplate))
@@ -1305,14 +1431,6 @@ public static class IrBuilder
 
         if (TypePlan.IsFrameworkAssembly(targetAsm.Name) || ctx.Bindings.IsRuntimeInterceptedType(targetAsm.TypeName(declaringType)))
         {
-            var typeFullName = targetAsm.TypeName(declaringType);
-            var fwTypeInfo = new TypeInfo(typeFullName, TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
-            if (TryLowerStandardExceptionCtor(ref ctx, insn, typeFullName, sig, out var exOk))
-                return exOk;
-            if (TryLowerValueTaskCtor(ref ctx, insn, fwTypeInfo, sig, out var vtOk))
-                return vtOk;
-            if (TryLowerSpanCtor(ref ctx, insn, fwTypeInfo, sig, out var spanOk))
-                return spanOk;
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的框架类型：{fullSig}。");
         }
 
@@ -1329,39 +1447,7 @@ public static class IrBuilder
         return true;
     }
 
-    private static bool TryLowerStandardExceptionCtor(ref LowerContext ctx, IlInstruction insn, string typeFullName, MethodSignature<TypeInfo> sig, out bool ok)
-    {
-        ok = false;
-        if (!BindingTable.IsStandardExceptionType(typeFullName)) return false;
-        if (sig.ParameterTypes.Length > 2) return false;
-        if (sig.ParameterTypes.Length == 1 && sig.ParameterTypes[0].Display != "string") return false;
-        if (sig.ParameterTypes.Length == 2 && (sig.ParameterTypes[0].Display != "string" || sig.ParameterTypes[1].Display != "System.Exception")) return false;
-
-        int? msgSlot = null;
-        int? innerSlot = null;
-        if (sig.ParameterTypes.Length == 2)
-        {
-            if (!ctx.TryPop(insn, out var s2, out _) || !ctx.TryPop(insn, out var s1, out _)) return true;
-            msgSlot = s1;
-            innerSlot = s2;
-        }
-        else if (sig.ParameterTypes.Length == 1)
-        {
-            if (!ctx.TryPop(insn, out var s1, out _)) return true;
-            msgSlot = s1;
-        }
-        ctx.Ops.Add(new IrNewException(ctx.Push(StackType.Object), typeFullName, msgSlot, innerSlot));
-        ok = true;
-        return true;
-    }
-
-    private static bool LowerNewArr(ref LowerContext ctx, IlInstruction insn)
-    {
-        var elemType = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
-        if (!ctx.TryPop(insn, out var lenSlot, out _)) return false;
-
-        var elemTag = TypePlan.RuntimeTypeTag(elemType);
-        string? typedCtor = elemTag switch
+    internal static string? TypedArrayConstructor(string elemTag) => elemTag switch
         {
             "System.SByte" => "Int8Array",
             "System.Byte" => "Uint8Array",
@@ -1375,6 +1461,20 @@ public static class IrBuilder
             "System.Double" => "Float64Array",
             _ => null,
         };
+    private static bool LowerNewArr(ref LowerContext ctx, IlInstruction insn)
+    {
+        var elemType = TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+        var arrTypeInfo = new TypeInfo(elemType.Display + "[]", TypeSource.Other, null, null, [elemType]);
+        if (IsValueTuple(elemType))
+        {
+            // Keep the length live while constructing the default tuple.
+            if (!PushDefault(ref ctx, insn, elemType) || !TryPopArgs(ref ctx, insn, 2, out var args)) return false;
+            AddRuntime(ref ctx, RuntimeOp.TupleArray, args, StackType.Object, arrTypeInfo);
+            return true;
+        }
+        if (!ctx.TryPop(insn, out var lenSlot, out _)) return false;
+        var elemTag = TypePlan.RuntimeTypeTag(elemType);
+        var typedCtor = TypedArrayConstructor(elemTag);
         var isStruct = typedCtor is null && TypePlan.IsStructType(ctx.Set, elemType, ctx.Formatter);
         string? structTypeJs = null;
         if (isStruct)
@@ -1384,8 +1484,11 @@ public static class IrBuilder
             structTypeJs = TypePlan.InternalTypeJsName(sAsm, sDef, elemType.Args);
         }
 
-        var arrTypeInfo = new TypeInfo(elemType.Display + "[]", TypeSource.Other, null, null, [elemType]);
-        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: arrTypeInfo), lenSlot, typedCtor, elemTag, structTypeJs));
+        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: arrTypeInfo), lenSlot, typedCtor, elemTag, structTypeJs)
+            {
+                NullableElements = NullableTypeInfo.IsNullable(elemType),
+                CovariantTags = typedCtor == null && !isStruct ? CovariantArrayTags(ref ctx, elemType) : []
+            });
         return true;
     }
 
@@ -1395,45 +1498,14 @@ public static class IrBuilder
         if (ctx.Stack.Count == 0) return ctx.TryPop(insn, out _, out _);
         var targetSlot = ctx.Stack.Count - 1;
         var targetState = ctx.Stack[targetSlot];
-        if (TypePlan.IsPrimitiveValueType(typeInfo))
-        {
-            object zero = MarshallingTable.For(typeInfo).Kind switch
-            {
-                ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => 0L,
-                ValueKind.Boolean => false,
-                _ => 0,
-            };
-            var tmpSlot = ctx.Push(StackTypeOf(typeInfo));
-            ctx.Ops.Add(new IrLoadConst(tmpSlot, StackTypeOf(typeInfo), zero));
-            ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
-            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
-            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
-            return true;
-        }
         if (ctx.Bindings.TryGetDefaultValue(typeInfo.Display, out var factory))
-            return LowerBoundInitialization(ref ctx, insn, factory, 0, typeInfo);
-        var hasFactory = WhiteList.Defaults.TryGetValue(typeInfo.Display, out var operation);
-        if (hasFactory || BindingTable.IsAsyncRuntimeType(typeInfo.Display) || BindingTable.IsSpanRuntimeType(typeInfo.Display))
+            return LowerBoundInitialization(ref ctx, insn, factory, [], typeInfo);
+        if (NullableTypeInfo.IsNullable(typeInfo) || TypePlan.IsPrimitiveValueType(typeInfo) || BindingTable.IsRuntimeProjection(typeInfo.Display) ||
+            TypePlan.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) != null || IsValueTuple(typeInfo) ||
+            TypePlan.IsInlineArray(ctx.Set, typeInfo, ctx.Formatter))
         {
-            var tmpSlot = ctx.Push(StackType.Object);
-            if (hasFactory)
-                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, operation, []));
-            else if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal) &&
-                typeInfo.Args is [{ Display: "bool" or "System.Boolean" }])
-            {
-                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Int32, false));
-                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, RuntimeOp.TaskFromResult, [tmpSlot]));
-            }
-            else if (typeInfo.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal))
-                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, RuntimeOp.TaskCompleted, []));
-            else if (typeInfo.Display.StartsWith("System.Runtime.CompilerServices.InlineArray", StringComparison.Ordinal))
-                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, RuntimeOp.InlineArrayCreate, []));
-            else if (IsSpanType(typeInfo.Display))
-                ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, RuntimeOp.SpanEmpty, []));
-            else
-                ctx.Ops.Add(new IrLoadConst(tmpSlot, StackType.Object, null));
-            ctx.Ops.Add(new IrStoreIndirect(targetSlot, tmpSlot, NeedsClone: false, MarshallingTable.For(typeInfo)));
-            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
+            if (!PushDefault(ref ctx, insn, typeInfo) || !ctx.TryPop(insn, out var value, out _)) return false;
+            ctx.Ops.Add(new IrStoreIndirect(targetSlot, value, NeedsClone: false, MarshallingTable.For(typeInfo)));
             ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
             return true;
         }
@@ -1444,8 +1516,151 @@ public static class IrBuilder
         return true;
     }
 
+    private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type)
+    {
+        if (ctx.Bindings.TryGetDefaultValue(type.Display, out var factory))
+            return LowerBindingCall(ref ctx, insn, factory, factory.FullSignature, [], type, isConstructor: true);
+        if (IsValueTuple(type))
+        {
+            var operands = new int[10];
+            operands[0] = LiteralArgument(ref ctx, TypePlan.RuntimeTypeTag(type));
+            operands[1] = LiteralArgument(ref ctx, type.Args.Length);
+            int pad = LiteralArgument(ref ctx, null);
+            for (int i = 0; i < 8; i++)
+            {
+                if (i >= type.Args.Length) operands[i + 2] = pad;
+                else if (!PushDefault(ref ctx, insn, type.Args[i]) ||
+                    !ctx.TryPop(insn, out operands[i + 2], out _)) return false;
+                else if (i + 1 < type.Args.Length)
+                {
+                    // Preserve this value while the next default reuses its stack slot.
+                    int temp = -1 - ctx.Ops.Count;
+                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Set, ctx.Formatter, type.Args[i]), operands[i + 2]));
+                    operands[i + 2] = temp;
+                }
+            }
+            AddRuntime(ref ctx, RuntimeOp.TupleCreate, operands, StackType.ValueType, type);
+            return true;
+        }
+        if (TypePlan.EnumStorage(ctx.Set, type, ctx.Formatter) is { } underlying)
+            return PushDefault(ref ctx, insn, underlying);
+        if (WhiteList.Runtime.Defaults.TryGetValue(type.DefinitionName, out var runtime))
+        {
+            ImmutableArray<int> arguments = [];
+            if (runtime.ArgumentIndex >= 0)
+            {
+                if (runtime.ArgumentIndex >= type.Args.Length)
+                    return ctx.Error(DiagnosticIds.UnmappedApi, $"默认值工厂缺少类型参数：{type.Display}。");
+                if (!PushDefault(ref ctx, insn, type.Args[runtime.ArgumentIndex]) ||
+                    !ctx.TryPop(insn, out var argument, out _)) return false;
+                arguments = [argument];
+            }
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, runtime.Operation, arguments));
+        }
+        else if (TypePlan.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var inlineAssembly, out var inlineDefinition) &&
+                 TypeShape.TryGetInlineArrayLength(inlineAssembly, inlineDefinition, ctx.Formatter, out var inlineLength))
+        {
+            var lengthSlot = ctx.Push(StackType.Int32);
+            ctx.Ops.Add(new IrLoadConst(lengthSlot, StackType.Int32, inlineLength));
+            var elementType = type.Args.IsDefaultOrEmpty
+                ? InlineArrayElementType(inlineAssembly, inlineDefinition, type, ctx.Formatter)
+                : type.Args[0];
+            if (elementType is null)
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"无法读取内联数组元素类型：{type.Display}。");
+            var cloneElements = TypePlan.IsStructType(ctx.Set, elementType, ctx.Formatter) ||
+                                TypePlan.IsInlineArray(ctx.Set, elementType, ctx.Formatter);
+            var cloneSlot = ctx.Push(StackType.Int32);
+            ctx.Ops.Add(new IrLoadConst(cloneSlot, StackType.Int32, cloneElements));
+            if (elementType is null ||
+                !PushDefault(ref ctx, insn, elementType) ||
+                !ctx.TryPop(insn, out var defaultValue, out _) ||
+                !ctx.TryPop(insn, out _, out _) ||
+                !ctx.TryPop(insn, out _, out _))
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"无法生成内联数组元素默认值：{type.Display}。");
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object,
+                RuntimeOp.InlineArrayCreate, [lengthSlot, defaultValue, cloneSlot]));
+        }
+        else if (WhiteList.FrameworkInlineArrays.TryGetValue(type.DefinitionName, out var frameworkInlineLength))
+        {
+            var lengthSlot = ctx.Push(StackType.Int32);
+            ctx.Ops.Add(new IrLoadConst(lengthSlot, StackType.Int32, frameworkInlineLength));
+            var elementType = type.Args.IsDefaultOrEmpty
+                ? FrameworkInlineArrayElementType(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter)
+                : type.Args[0];
+            if (elementType is null)
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"无法读取内联数组元素类型：{type.Display}。");
+            var cloneElements = TypePlan.IsStructType(ctx.Set, elementType, ctx.Formatter) ||
+                                TypePlan.IsInlineArray(ctx.Set, elementType, ctx.Formatter);
+            var cloneSlot = ctx.Push(StackType.Int32);
+            ctx.Ops.Add(new IrLoadConst(cloneSlot, StackType.Int32, cloneElements));
+            if (elementType is null ||
+                !PushDefault(ref ctx, insn, elementType) ||
+                !ctx.TryPop(insn, out var defaultValue, out _) ||
+                !ctx.TryPop(insn, out _, out _) ||
+                !ctx.TryPop(insn, out _, out _))
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"无法生成内联数组元素默认值：{type.Display}。");
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object,
+                RuntimeOp.InlineArrayCreate, [lengthSlot, defaultValue, cloneSlot]));
+        }
+        else if (TypePlan.IsStructType(ctx.Set, type, ctx.Formatter) &&
+                 TypePlan.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var asm, out var def))
+            ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeJsName(asm, def, type.Args), false));
+        else
+        {
+            object? zero = MarshallingTable.For(type).Kind switch
+            {
+                ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => 0L,
+                ValueKind.Boolean => false,
+                ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => 0,
+                _ => null,
+            };
+            var stackType = StackTypeOf(type);
+            ctx.Ops.Add(new IrLoadConst(ctx.Push(stackType), stackType, zero));
+        }
+        return true;
+    }
+
+    private static TypeInfo? InlineArrayElementType(LoadedAssembly assembly, TypeDefinitionHandle definition,
+        TypeInfo type, TypeNameFormatter formatter)
+    {
+        var reader = assembly.Metadata;
+        var instantiation = type.Args.IsDefaultOrEmpty
+            ? Instantiation.Empty
+            : new Instantiation(type.Args, ImmutableArray<TypeInfo>.Empty);
+        foreach (var fieldHandle in reader.GetTypeDefinition(definition).GetFields())
+        {
+            var field = reader.GetFieldDefinition(fieldHandle);
+            if (field.Attributes.HasFlag(FieldAttributes.Static)) continue;
+            return field.DecodeSignature(formatter, instantiation);
+        }
+        return null;
+    }
+
+    private static TypeInfo? FrameworkInlineArrayElementType(AssemblySet set, LoadedAssembly owner,
+        TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (!TypePlan.TryResolve(set, owner, type, out var assembly, out var definition)) return null;
+        return InlineArrayElementType(assembly, definition, type, formatter);
+    }
+
+    private static TypeInfo? ReceiverType(ref LowerContext ctx, bool isVirtual, MethodSignature<TypeInfo> signature)
+    {
+        if (!isVirtual || !signature.Header.IsInstance) return null;
+        var receiver = ctx.Stack.Count - signature.ParameterTypes.Length - 1;
+        return ctx.ConstrainedType ?? (receiver >= 0 ? ctx.Stack[receiver].ExactType : null);
+    }
+
     private static bool LowerCall(ref LowerContext ctx, IlInstruction insn, bool isVirtual)
     {
+        if (!isVirtual && DynamicSiteFactory(ref ctx, insn) is bool dynamicSite) return dynamicSite;
+        if (ExpressionFactory(ref ctx, insn) is bool expressionFactory) return expressionFactory;
+        if (MemoryCall(ref ctx, insn, false) is bool memoryCall) return memoryCall;
+        if (AsyncCall(ref ctx, insn, false) is bool asyncCall) return asyncCall;
+        if (CollectionCall(ref ctx, insn, false) is bool collectionCall) return collectionCall;
+        if (BclCall(ref ctx, insn, false) is bool bclCall) return bclCall;
+        if (LanguageCall(ref ctx, insn, false) is bool languageCall) return languageCall;
+        if (RectangularCall(ref ctx, insn, false) is bool rectangular) return rectangular;
+        if (NullableCall(ref ctx, insn, create: false) is bool lowered) return lowered;
         if (!TryResolveMethod(ref ctx, insn.Operand.Token, insn.Offset, out var targetAsm, out var targetHandle, out var methodName, out var sig, out var declaringType, out var targetInst, out var fullSig))
         {
             // Check binding table and M3/M4 runtime intrinsics for unresolved external MemberRefs / MethodSpecs.
@@ -1465,44 +1680,17 @@ public static class IrBuilder
                 var sigCtx = new Instantiation(pType.Args, methodArgs);
                 var mSig = mr.DecodeMethodSignature(ctx.Formatter, sigCtx);
                 var mFull = Naming.MethodSignatureText(mSig, pType.Display + "::" + mName);
-                if (ctx.Bindings.TryGet(mFull, out var extBinding))
+                if (ctx.Bindings.TryGetCall(mFull, mSig, mName, ReceiverType(ref ctx, isVirtual, mSig), out var extSignature, out var extBinding))
                 {
                     if (mName == ".ctor" && mSig.Header.IsInstance)
-                        return LowerBoundInitialization(ref ctx, insn, extBinding, mSig.ParameterTypes.Length, pType);
-                    return LowerBindingCall(ref ctx, insn, extBinding, mFull, mSig.ParameterTypes.Length + (mSig.Header.IsInstance ? 1 : 0), mSig.ReturnType, isConstructor: false);
-                }
-                if (mFull == "instance string System.Object::ToString()" &&
-                    ctx.Stack.Count > 0 &&
-                    ctx.Stack[^1].ExactType?.Display is { } extRecvType &&
-                    ctx.Bindings.TryGet($"instance string {extRecvType}::ToString()", out var extToStrBinding))
-                {
-                    if (!ctx.TryPop(insn, out var recvSlot, out _)) return false;
-                    ctx.Ops.Add(new IrCall(ctx.Push(StackType.Object, exactType: mSig.ReturnType), StackType.Object, new IrBoundCallTarget(extToStrBinding), [recvSlot]));
-                    return true;
+                        return LowerBoundInitialization(ref ctx, insn, extBinding, mSig.ParameterTypes, pType);
+                    return LowerBindingCall(ref ctx, insn, extBinding, extSignature, mSig.ParameterTypes, mSig.ReturnType, hasReceiver: mSig.Header.IsInstance);
                 }
                 if (mFull == "instance void System.Object::.ctor()")
                     return ctx.TryPop(insn, out _, out _);
+                if (CoreOperation(ref ctx, insn, mFull, mSig, isVirtual) is bool externalCore) return externalCore;
                 if (TryLowerDelegateRuntimeCall(ref ctx, insn, pType, mName, mSig, out var delOk))
                     return delOk;
-                if (TryLowerAsyncRuntimeCall(ref ctx, insn, pType.Display, mName, mSig, out var asyncOk))
-                    return asyncOk;
-                if (TryLowerSpanOrInlineArrayCall(ref ctx, insn, pType.Display, mName, mSig, out var spanOk))
-                    return spanOk;
-                if (mSig.Header.IsInstance && mSig.ParameterTypes.Length == 0 && BindingTable.IsStandardExceptionType(pType.Display))
-                {
-                    if (mName == "get_Message" && mSig.ReturnType.Display == "string")
-                    {
-                        if (!ctx.TryPop(insn, out var exSlot, out _)) return false;
-                        ctx.Ops.Add(new IrGetExceptionMessage(ctx.Push(StackType.Object), exSlot));
-                        return true;
-                    }
-                    if (mName == "get_InnerException" && mSig.ReturnType.Display == "System.Exception")
-                    {
-                        if (!ctx.TryPop(insn, out var exSlot, out _)) return false;
-                        ctx.Ops.Add(new IrGetExceptionInner(ctx.Push(StackType.Object), exSlot));
-                        return true;
-                    }
-                }
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了未映射的 API：{mFull}。");
             }
             return false;
@@ -1519,22 +1707,14 @@ public static class IrBuilder
             return LowerInline(ref ctx, insn, fullSig, inlineTemplate, iArgs, sig.ReturnType, isConstructor: false);
         }
 
-        if (ctx.Bindings.TryGet(fullSig, out var bound) &&
+        if (ctx.Bindings.TryGetCall(fullSig, sig, methodName, ReceiverType(ref ctx, isVirtual, sig), out var matchedSignature, out var bound) &&
             (bound.SelfHosted is not { } selfSh || !ReferenceEquals(selfSh.Assembly, targetAsm) || selfSh.Handle != targetHandle))
         {
             if (methodName == ".ctor" && sig.Header.IsInstance)
-                return LowerBoundInitialization(ref ctx, insn, bound, sig.ParameterTypes.Length,
-                    new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs));
-            return LowerBindingCall(ref ctx, insn, bound, fullSig, sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0), sig.ReturnType, isConstructor: false);
-        }
-        if (fullSig == "instance string System.Object::ToString()" &&
-            ctx.Stack.Count > 0 &&
-            ctx.Stack[^1].ExactType?.Display is { } resolvedRecvType &&
-            ctx.Bindings.TryGet($"instance string {resolvedRecvType}::ToString()", out var resolvedToStrBinding))
-        {
-            if (!ctx.TryPop(insn, out var recvSlot, out _)) return false;
-            ctx.Ops.Add(new IrCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, new IrBoundCallTarget(resolvedToStrBinding), [recvSlot]));
-            return true;
+                return LowerBoundInitialization(ref ctx, insn, bound, sig.ParameterTypes,
+                    new TypeInfo(Naming.TypeWithArgs(targetAsm.TypeName(declaringType), targetInst.TypeArgs),
+                        TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs));
+            return LowerBindingCall(ref ctx, insn, bound, matchedSignature, sig.ParameterTypes, sig.ReturnType, hasReceiver: sig.Header.IsInstance);
         }
 
         if (ctx.Bindings.Hosts.TryGet(targetAsm, targetHandle, out var host))
@@ -1544,15 +1724,23 @@ public static class IrBuilder
             return LowerHostCall(ref ctx, insn, host, sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0), sig.ReturnType);
         }
 
-        if (targetAsm.Name == "SharpJs.Web" && ctx.Bindings.IsRuntimeInterceptedType(targetAsm.TypeName(declaringType)))
+        if (ctx.Bindings.Hosts.ContainsType(targetAsm, declaringType))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"宿主成员缺少映射 {fullSig}。");
+        if (!sig.Header.IsInstance && ctx.ConstrainedType is { } constrainedStatic &&
+            TypePlan.IsInterfaceDefinition(targetAsm, declaringType))
+        {
+            var slot = new MethodDispatch.Method(new(targetAsm, declaringType, targetInst), targetHandle);
+            if (MethodDispatch.ResolveStatic(ctx.Set, ctx.Formatter, constrainedStatic, slot) is not { } implementation)
+                return ctx.Error(DiagnosticIds.UnmappedApi,
+                    $"{ctx.Display} 在 IL_{insn.Offset:X4} 没有找到 {constrainedStatic.Display} 对 {fullSig} 的唯一静态实现。");
+            (targetAsm, targetHandle, declaringType, targetInst, methodName) = (implementation.Owner.Assembly,
+                implementation.Handle, implementation.Owner.Type, implementation.Owner.Inst, implementation.Name);
+        }
+        if (TypePlan.IsFrameworkAssembly(targetAsm.Name) &&
+            CoreOperation(ref ctx, insn, fullSig, sig, isVirtual) is bool core) return core;
         var declInfo = new TypeInfo(targetAsm.TypeName(declaringType), TypeSource.Definition, declaringType, targetAsm, targetInst.TypeArgs);
         if (TryLowerDelegateRuntimeCall(ref ctx, insn, declInfo, methodName, sig, out var delResolvedOk))
             return delResolvedOk;
-        if (TryLowerAsyncRuntimeCall(ref ctx, insn, declInfo.Display, methodName, sig, out var asyncResolvedOk))
-            return asyncResolvedOk;
-        if (TryLowerSpanOrInlineArrayCall(ref ctx, insn, declInfo.Display, methodName, sig, out var spanResolvedOk))
-            return spanResolvedOk;
 
         var isInstanceCall = sig.Header.IsInstance;
         var totalArgs = sig.ParameterTypes.Length + (isInstanceCall ? 1 : 0);
@@ -1587,7 +1775,7 @@ public static class IrBuilder
             var recvState = argStates[0];
             var recvIsByRefCell = recvState.Type == StackType.ManagedRef && !recvState.IsDirectRef;
             var declTypeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
-            var mangled = TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs);
+            var mangled = MethodDispatch.SlotName(ctx.Set, targetAsm, targetHandle, methodName, sig, targetInst, ctx.Formatter);
             var constrainedNeedsBox = false;
             string? constrainedTag = null;
             var effectiveVirtual = isVirtual;
@@ -1597,13 +1785,15 @@ public static class IrBuilder
                 var ctIsVt = TypePlan.IsValueType(ctx.Set, ct, ctx.Formatter);
                 if (ctIsVt && TypePlan.TryResolve(ctx.Set, ctx.OwnerAssembly, ct, out var ctAsm, out var ctDef))
                 {
-                    var sigText = Naming.MethodSignatureText(sig, methodName);
-                    var direct = ctAsm.FindMethod(ctDef, methodName, sigText, ctx.Inst, ctx.Formatter);
-                    if (direct is { } dm)
+                    var receiver = new MethodDispatch.Owner(ctAsm, ctDef, new(ct.Args, targetInst.MethodArgs));
+                    var slot = new MethodDispatch.Method(new(targetAsm, declaringType, targetInst), targetHandle);
+                    if (MethodDispatch.Resolve(ctx.Set, ctx.Formatter, receiver, slot) is { } dm &&
+                        dm.Owner.Assembly == ctAsm && dm.Owner.Type == ctDef)
                     {
                         targetAsm = ctAsm;
                         declaringType = ctDef;
-                        targetHandle = dm;
+                        targetHandle = dm.Handle;
+                        mangled = dm.Slot(ctx.Set, ctx.Formatter);
                         declTypeJs = TypePlan.InternalTypeJsName(ctAsm, ctDef, ct.Args);
                         declIsVt = true;
                         effectiveVirtual = false;
@@ -1619,27 +1809,23 @@ public static class IrBuilder
             if (fullSig == "instance void System.Object::.ctor()")
                 return true;
 
-            if (sig.ParameterTypes.Length == 0 && BindingTable.IsStandardExceptionType(targetAsm.TypeName(declaringType)))
-            {
-                if (methodName == "get_Message" && sig.ReturnType.Display == "string")
-                {
-                    ctx.Ops.Add(new IrGetExceptionMessage(ctx.Push(StackType.Object), argSlots[0]));
-                    return true;
-                }
-                if (methodName == "get_InnerException" && sig.ReturnType.Display == "System.Exception")
-                {
-                    ctx.Ops.Add(new IrGetExceptionInner(ctx.Push(StackType.Object), argSlots[0]));
-                    return true;
-                }
-            }
-
             if (TypePlan.IsFrameworkAssembly(targetAsm.Name) && !constrainedNeedsBox)
-                return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了未映射的框架实例方法：{fullSig}。");
+            {
+                if (!MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig) || !isVirtual ||
+                    declIsVt || recvState.IsStruct || recvState.IsDirectRef)
+                    return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了未映射的框架实例方法：{fullSig}。");
+            }
 
             target = new IrInstanceCallTarget(
                 targetAsm, targetHandle, declTypeJs, mangled,
-                effectiveVirtual, declIsVt || recvState.IsStruct, recvIsByRefCell,
-                constrainedNeedsBox, constrainedTag, methodName == ".ctor", ctx.Scope.NeedsTypeImports);
+                effectiveVirtual && targetAsm.Metadata.GetMethodDefinition(targetHandle).Attributes
+                    .HasFlag(System.Reflection.MethodAttributes.Virtual),
+                declIsVt || recvState.IsStruct, recvIsByRefCell,
+                constrainedNeedsBox, constrainedTag, methodName == ".ctor",
+                ctx.Scope.NeedsTypeImports && !TypePlan.IsFrameworkAssembly(targetAsm.Name))
+            {
+                RequiresNullCheck = effectiveVirtual
+            };
         }
 
         if (sig.ReturnType.Display == "void")
@@ -1648,10 +1834,11 @@ public static class IrBuilder
             return true;
         }
         var retIsStruct = TypePlan.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
-        var retSt = retIsStruct ? StackType.ValueType : StackTypeOf(sig.ReturnType);
+        var retSt = retIsStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, sig.ReturnType);
         ctx.Ops.Add(new IrCall(ctx.Push(retSt, sig.ReturnType.Display == "float32", retIsStruct, exactType: sig.ReturnType), retSt, target, [.. argSlots], CloneReturn: retIsStruct));
         return true;
     }
+
 
     private static bool LowerHostCall(ref LowerContext ctx, IlInstruction insn, HostMember member, int count, TypeInfo type)
     {
@@ -1670,20 +1857,21 @@ public static class IrBuilder
     }
 
     // Both initobj and call .ctor initialize an existing address below the explicit arguments.
-    private static bool LowerBoundInitialization(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, int argCount, TypeInfo type)
+    private static bool LowerBoundInitialization(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, ImmutableArray<TypeInfo> parameters, TypeInfo type)
     {
-        if (!LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, argCount, type, isConstructor: true) ||
+        if (!LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, parameters, type, isConstructor: true) ||
             !ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var address, out _)) return false;
         ctx.Ops.Add(new IrStoreIndirect(address, value, NeedsClone: false, MarshallingTable.For(type)));
         return true;
     }
 
-    private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig, int argCount, TypeInfo returnType, bool isConstructor)
+    private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
+        ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false)
     {
         if (binding.Status == BindingStatus.Refused || binding.Kind == BindingKind.Discard)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了被明确拒绝的 API：{fullSig}（{binding.FidelityNote}）。");
 
-        var args = new int[argCount];
+        var args = new int[parameters.Length + (hasReceiver ? 1 : 0)];
         for (var i = args.Length - 1; i >= 0; i--)
             if (!ctx.TryPop(insn, out args[i], out _)) return false;
 
@@ -1691,10 +1879,34 @@ public static class IrBuilder
         {
             if (binding.CompileOperation is not { } operation)
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少编译操作 {fullSig}。");
-            var result = StackTypeOf(returnType);
+            if (operation == RuntimeOp.NewException)
+            {
+                if (!isConstructor || insn.OpCode.Mnemonic != "newobj" ||
+                    binding.ExceptionConstructor is not { } ctor || ctor.Types[0] != returnType.Display)
+                    return ctx.Error(DiagnosticIds.UnmappedApi, $"异常构造需要 newobj 和已支持的构造签名：{fullSig}。");
+                int? Argument(int index) => index < 0 ? null : args[index];
+                ctx.Ops.Add(new IrNewException(ctx.Push(StackType.Object, exactType: returnType), ctor.Types,
+                    ctor.DefaultMessage, Argument(ctor.MessageIndex), Argument(ctor.InnerIndex), Argument(ctor.ParameterIndex)));
+                return true;
+            }
+            // CIL booleans occupy int32 slots. Convert at the typed call boundary,
+            // before an implementation can store the value in an object or Promise.
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (TypeNameFormatter.SignatureName(parameters[i].Display) != "bool") continue;
+                var slot = args[i + (hasReceiver ? 1 : 0)];
+                ctx.Ops.Add(new IrUnary(slot, StackType.Int32, IrUnaryOp.ToBoolean, slot));
+            }
             var hasValue = isConstructor || returnType.Display != "void";
-            ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, exactType: returnType) : null,
-                hasValue ? result : null, operation, [.. args]));
+            var clone = hasValue && TypePlan.IsStructType(ctx.Set, returnType, ctx.Formatter);
+            var result = clone ? StackType.ValueType :
+                StorageStack(ctx.Set, ctx.Formatter, returnType);
+            ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
+                hasValue ? result : null, operation, [.. args], CloneReturn: clone)
+            {
+                TaskType = returnType.DefinitionName == "System.Threading.Tasks.Task`1"
+                    ? TypePlan.RuntimeTypeTag(returnType) : null
+            });
             return true;
         }
         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
@@ -1703,14 +1915,42 @@ public static class IrBuilder
             return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
         }
         var target = new IrBoundCallTarget(binding);
+        if (isConstructor && returnType.DefinitionName == "System.Collections.Generic.List`1" &&
+            returnType.Args is [var element])
+        {
+            int list = -1 - ctx.Ops.Count;
+            ctx.Ops.Add(new IrCall(list, StackType.Object, target, [.. args]));
+            var tags = new List<string> { TypePlan.RuntimeTypeTag(element) };
+            if (!TypePlan.IsValueType(ctx.Set, element, ctx.Formatter) && !NullableTypeInfo.IsNullable(element))
+            {
+                tags.Add("System.Object");
+                tags.AddRange(CovariantArrayTags(ref ctx, element).Select(tag => tag[..^2]));
+            }
+            AddRuntime(ref ctx, RuntimeOp.TagList, [list, LiteralArgument(ref ctx, TypePlan.RuntimeTypeTag(returnType)),
+                LiteralArgument(ref ctx, string.Join("|", tags.Distinct(StringComparer.Ordinal)))], StackType.Object, returnType);
+            return true;
+        }
+        // An imported binding can retain its arguments. Copy the value at
+        // the closed signature boundary even if ILSpy folded the original
+        // load into an assignment expression. Never copy a byref receiver.
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (!TypePlan.IsStructType(ctx.Set, parameters[i], ctx.Formatter)) continue;
+            int index = hasReceiver ? i + 1 : i;
+            int copy = -1 - ctx.Ops.Count;
+            ctx.Ops.Add(new IrRuntimeCall(copy, StackType.ValueType, RuntimeOp.CopyValue, [args[index]]));
+            args[index] = copy;
+        }
 
         if (!isConstructor && returnType.Display == "void")
         {
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
             return true;
         }
-        var rt = isConstructor ? StackType.Object : StackTypeOf(returnType);
-        ctx.Ops.Add(new IrCall(ctx.Push(rt, !isConstructor && returnType.Display == "float32", exactType: returnType), rt, target, [.. args]));
+        bool copyResult = !isConstructor && TypePlan.IsStructType(ctx.Set, returnType, ctx.Formatter);
+        var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, returnType);
+        ctx.Ops.Add(new IrCall(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType),
+            rt, target, [.. args], CloneReturn: copyResult));
         return true;
     }
 
@@ -1726,7 +1966,7 @@ public static class IrBuilder
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
         else
         {
-            var rt = isConstructor ? StackType.Object : StackTypeOf(returnType);
+            var rt = isConstructor ? StackType.Object : StorageStack(ctx.Set, ctx.Formatter, returnType);
             ctx.Ops.Add(new IrCall(ctx.Push(rt, returnType.Display == "float32", exactType: returnType), rt, target, [.. args]));
         }
         return true;
@@ -1735,23 +1975,6 @@ public static class IrBuilder
     private static bool TryLowerDelegateRuntimeCall(ref LowerContext ctx, IlInstruction insn, TypeInfo declaringType, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
     {
         ok = false;
-        if (!sig.Header.IsInstance && declaringType.Display == "System.Delegate")
-        {
-            if (methodName == "Combine" && sig.ParameterTypes.Length == 2)
-            {
-                if (!ctx.TryPop(insn, out var b, out _) || !ctx.TryPop(insn, out var a, out _)) return true;
-                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, RuntimeOp.DelegateCombine, [a, b]));
-                ok = true;
-                return true;
-            }
-            if (methodName == "Remove" && sig.ParameterTypes.Length == 2)
-            {
-                if (!ctx.TryPop(insn, out var v, out _) || !ctx.TryPop(insn, out var s, out _)) return true;
-                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, RuntimeOp.DelegateRemove, [s, v]));
-                ok = true;
-                return true;
-            }
-        }
         if (sig.Header.IsInstance && methodName == "Invoke" && TypePlan.IsDelegateType(ctx.Set, ctx.OwnerAssembly, declaringType, ctx.Formatter))
         {
             var args = new int[sig.ParameterTypes.Length];
@@ -1765,250 +1988,8 @@ public static class IrBuilder
                 return true;
             }
             var retIsStruct = TypePlan.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
-            var retSt = retIsStruct ? StackType.ValueType : StackTypeOf(sig.ReturnType);
+            var retSt = retIsStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, sig.ReturnType);
             ctx.Ops.Add(new IrInvokeDelegate(ctx.Push(retSt, sig.ReturnType.Display == "float32", retIsStruct, exactType: sig.ReturnType), retSt, delSlot, [.. args], CloneReturn: retIsStruct));
-            ok = true;
-            return true;
-        }
-        return false;
-    }
-
-    private static bool TryLowerAsyncRuntimeCall(ref LowerContext ctx, IlInstruction insn, string typeDisplay, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
-    {
-        ok = false;
-        if (!BindingTable.IsAsyncRuntimeType(typeDisplay)) return false;
-
-        var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
-        RuntimeOp? helper = (methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
-        {
-            ("Create", false, 0) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderCreate,
-            ("Start", true, 1) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderStart,
-            ("get_Task", true, 0) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderTask,
-            ("SetResult", true, 0 or 1) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderSetResult,
-            ("SetException", true, 1) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderSetException,
-            ("AwaitUnsafeOnCompleted" or "AwaitOnCompleted", true, 2) when IsAsyncBuilder(typeDisplay) => RuntimeOp.AsyncBuilderAwait,
-            ("get_CompletedTask", false, 0) when typeDisplay is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" => RuntimeOp.TaskCompleted,
-            ("FromResult", false, 1) when typeDisplay is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" => RuntimeOp.TaskFromResult,
-            ("Delay", false, 1) when typeDisplay == "System.Threading.Tasks.Task" && sig.ParameterTypes[0].Display == "int32" => RuntimeOp.TaskDelay,
-            ("WhenAll", false, 1) when typeDisplay == "System.Threading.Tasks.Task" && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) => RuntimeOp.TaskWhenAll,
-            ("Yield", false, 0) when typeDisplay == "System.Threading.Tasks.Task" => RuntimeOp.TaskYield,
-            ("ConfigureAwait", true, 1) when typeDisplay.StartsWith("System.Threading.Tasks.Task", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal) => RuntimeOp.TaskConfigureAwait,
-            ("GetAwaiter", true, 0) when typeDisplay.StartsWith("System.Threading.Tasks.Task", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal) || typeDisplay.StartsWith("System.Runtime.CompilerServices.Configured", StringComparison.Ordinal) || typeDisplay == "System.Runtime.CompilerServices.YieldAwaitable" => RuntimeOp.TaskGetAwaiter,
-            ("get_IsCompleted", true, 0) when IsAsyncAwaiter(typeDisplay) => RuntimeOp.AwaiterIsCompleted,
-            ("GetResult", true, 0) when IsAsyncAwaiter(typeDisplay) => RuntimeOp.AwaiterGetResult,
-            _ => null,
-        };
-
-        if (methodName == "SetStateMachine" && sig.Header.IsInstance && IsAsyncBuilder(typeDisplay))
-        {
-            for (var i = 0; i < totalArgs; i++)
-                if (!ctx.TryPop(insn, out _, out _)) return true;
-            ok = true;
-            return true;
-        }
-
-        if (helper is null) return false;
-        var slots = new int[totalArgs];
-        for (var i = totalArgs - 1; i >= 0; i--)
-            if (!ctx.TryPop(insn, out slots[i], out _)) return true;
-
-        // Normalize the value before resolving the original Promise. Chaining .then()
-        // at an export would change task identity and discard the awaiter's status.
-        if (methodName is "SetResult" or "FromResult" && sig.ParameterTypes is [{ Display: "bool" or "System.Boolean" }])
-            ctx.Ops.Add(new IrUnary(slots[^1], StackType.Int32, IrUnaryOp.ToBoolean, slots[^1]));
-
-        if (sig.ReturnType.Display == "void")
-        {
-            ctx.Ops.Add(new IrRuntimeCall(null, null, helper.Value, [.. slots]));
-            ok = true;
-            return true;
-        }
-        var retIsStruct = TypePlan.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
-        var retSt = retIsStruct ? StackType.ValueType : StackTypeOf(sig.ReturnType);
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(retSt, sig.ReturnType.Display == "float32", retIsStruct, exactType: sig.ReturnType), retSt, helper.Value, [.. slots], CloneReturn: retIsStruct));
-        ok = true;
-        return true;
-    }
-
-    private static bool IsAsyncBuilder(string typeDisplay)
-        => typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncTaskMethodBuilder", StringComparison.Ordinal) ||
-           typeDisplay.StartsWith("System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder", StringComparison.Ordinal);
-
-    private static bool IsAsyncAwaiter(string typeDisplay)
-        => typeDisplay.StartsWith("System.Runtime.CompilerServices.TaskAwaiter", StringComparison.Ordinal) ||
-           typeDisplay.StartsWith("System.Runtime.CompilerServices.ValueTaskAwaiter", StringComparison.Ordinal) ||
-           typeDisplay.EndsWith("ConfiguredTaskAwaiter", StringComparison.Ordinal) ||
-           typeDisplay.EndsWith("ConfiguredValueTaskAwaiter", StringComparison.Ordinal) ||
-           typeDisplay.EndsWith("YieldAwaiter", StringComparison.Ordinal);
-
-    private static bool IsSpanType(string fullTypeName)
-    {
-        var genericIdx = fullTypeName.IndexOf('<');
-        var baseName = genericIdx >= 0 ? fullTypeName[..genericIdx] : fullTypeName;
-        var tick = baseName.IndexOf('`');
-        if (tick >= 0) baseName = baseName[..tick];
-        return baseName is "System.Span" or "System.ReadOnlySpan";
-    }
-
-    private static bool TryLowerSpanCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
-    {
-        ok = false;
-        if (pType.Display is "System.String" or "string" &&
-            sig.ParameterTypes.Length == 1 &&
-            IsCharSpanType(sig.ParameterTypes[0]))
-        {
-            if (!ctx.TryPop(insn, out var spanSlot, out _)) return true;
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.SpanToString, [spanSlot]));
-            ok = true;
-            return true;
-        }
-        if (!IsSpanType(pType.Display)) return false;
-        if (sig.ParameterTypes.Length == 0)
-        {
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.SpanEmpty, []));
-            ok = true;
-            return true;
-        }
-        if (sig.ParameterTypes.Length == 1 && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal))
-        {
-            if (!ctx.TryPop(insn, out var arrSlot, out _)) return true;
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.SpanFromArray, [arrSlot]));
-            ok = true;
-            return true;
-        }
-        if (sig.ParameterTypes.Length == 3 &&
-            sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) &&
-            sig.ParameterTypes[1].Display == "int32" &&
-            sig.ParameterTypes[2].Display == "int32")
-        {
-            if (!ctx.TryPop(insn, out var lenSlot, out _) || !ctx.TryPop(insn, out var startSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _))
-                return true;
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.SpanFromSlice, [arrSlot, startSlot, lenSlot]));
-            ok = true;
-            return true;
-        }
-        return false;
-    }
-
-    private static bool IsCharSpanType(TypeInfo type)
-        => IsSpanType(type.Display) && type.Args.Length == 1 && type.Args[0].Display is "char" or "System.Char";
-
-    private static bool IsCharSpanType(string fullTypeName)
-        => IsSpanType(fullTypeName) && (fullTypeName.EndsWith("<char>", StringComparison.Ordinal) || fullTypeName.EndsWith("<System.Char>", StringComparison.Ordinal));
-
-
-    private static bool TryLowerSpanOrInlineArrayCall(ref LowerContext ctx, IlInstruction insn, string typeDisplay, string methodName, MethodSignature<TypeInfo> sig, out bool ok)
-    {
-        ok = false;
-        if (sig.Header.IsInstance && methodName == "ToString" && sig.ParameterTypes.Length == 0 &&
-            (IsCharSpanType(typeDisplay) || (ctx.ConstrainedType is { } ct && IsCharSpanType(ct.Display))))
-        {
-            if (!ctx.TryPop(insn, out var spanSlot, out _)) return true;
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, RuntimeOp.SpanToString, [spanSlot]));
-            ok = true;
-            return true;
-        }
-        if (!sig.Header.IsInstance && methodName is "InlineArrayElementRef" or "InlineArrayAsReadOnlySpan" && sig.ParameterTypes.Length == 2)
-        {
-            if (!ctx.TryPop(insn, out var secondSlot, out _) || !ctx.TryPop(insn, out var bufSlot, out _)) return true;
-            if (methodName == "InlineArrayElementRef")
-                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ManagedRef, exactType: sig.ReturnType), StackType.ManagedRef, RuntimeOp.InlineArrayElementRef, [bufSlot, secondSlot]));
-            else
-                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, RuntimeOp.InlineArrayReadOnlySpan, [bufSlot, secondSlot]));
-            ok = true;
-            return true;
-        }
-
-        if (!IsSpanType(typeDisplay)) return false;
-
-        if (sig.Header.IsInstance && methodName == ".ctor")
-        {
-            RuntimeOp helper;
-            if (sig.ParameterTypes.Length == 0)
-                helper = RuntimeOp.SpanEmpty;
-            else if (sig.ParameterTypes.Length == 1 && sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal))
-                helper = RuntimeOp.SpanFromArray;
-            else if (sig.ParameterTypes.Length == 3 &&
-                     sig.ParameterTypes[0].Display.EndsWith("[]", StringComparison.Ordinal) &&
-                     sig.ParameterTypes[1].Display == "int32" &&
-                     sig.ParameterTypes[2].Display == "int32")
-                helper = RuntimeOp.SpanFromSlice;
-            else
-                return false;
-
-            var argSlots = new int[sig.ParameterTypes.Length];
-            for (var i = argSlots.Length - 1; i >= 0; i--)
-                if (!ctx.TryPop(insn, out argSlots[i], out _)) return true;
-            if (ctx.Stack.Count == 0) return !ctx.TryPop(insn, out _, out _);
-            var thisRefSlot = ctx.Stack.Count - 1;
-            var tmpSlot = ctx.Push(StackType.Object);
-            ctx.Ops.Add(new IrRuntimeCall(tmpSlot, StackType.Object, helper, [.. argSlots]));
-            ctx.Ops.Add(new IrStoreIndirect(thisRefSlot, tmpSlot, NeedsClone: false, new MarshalSpec(ValueKind.Object, "unknown")));
-            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
-            ctx.Stack.RemoveAt(ctx.Stack.Count - 1);
-            ok = true;
-            return true;
-        }
-
-        if (!sig.Header.IsInstance && methodName == "op_Implicit" && sig.ParameterTypes.Length == 1)
-        {
-            var paramDisplay = sig.ParameterTypes[0].Display;
-            if (paramDisplay.EndsWith("[]", StringComparison.Ordinal))
-            {
-                if (!ctx.TryPop(insn, out var arrSlot, out _)) return true;
-                ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: sig.ReturnType), StackType.Object, RuntimeOp.SpanFromArray, [arrSlot]));
-                ok = true;
-                return true;
-            }
-            if (paramDisplay.StartsWith("System.Span", StringComparison.Ordinal))
-            {
-                if (!ctx.TryPop(insn, out var srcSlot, out _)) return true;
-                var dstSlot = ctx.Push(StackType.Object, exactType: sig.ReturnType);
-                if (dstSlot != srcSlot)
-                    ctx.Ops.Add(new IrCopy(dstSlot, StackType.Object, srcSlot));
-                ok = true;
-                return true;
-            }
-            return false;
-        }
-
-        var spanHelper = (methodName, sig.Header.IsInstance, sig.ParameterTypes.Length) switch
-        {
-            ("get_Length", true, 0) => (RuntimeOp.SpanLength, StackType.Int32),
-            ("get_IsEmpty", true, 0) => (RuntimeOp.SpanIsEmpty, StackType.Int32),
-            ("Slice", true, 1) when sig.ParameterTypes[0].Display == "int32" => (RuntimeOp.SpanSliceFrom, StackType.Object),
-            ("Slice", true, 2) when sig.ParameterTypes[0].Display == "int32" && sig.ParameterTypes[1].Display == "int32" => (RuntimeOp.SpanSlice, StackType.Object),
-            ("get_Item", true, 1) when sig.ParameterTypes[0].Display == "int32" => (RuntimeOp.SpanItemRef, StackType.ManagedRef),
-            ("ToArray", true, 0) => (RuntimeOp.SpanToArray, StackType.Object),
-            _ => ((RuntimeOp?)null, StackType.Object),
-        };
-        if (spanHelper.Item1 is null) return false;
-
-        var totalArgs = sig.ParameterTypes.Length + (sig.Header.IsInstance ? 1 : 0);
-        var slots = new int[totalArgs];
-        for (var i = totalArgs - 1; i >= 0; i--)
-            if (!ctx.TryPop(insn, out slots[i], out _)) return true;
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(spanHelper.Item2, exactType: sig.ReturnType), spanHelper.Item2, spanHelper.Item1.Value, [.. slots]));
-        ok = true;
-        return true;
-    }
-
-    private static bool TryLowerValueTaskCtor(ref LowerContext ctx, IlInstruction insn, TypeInfo pType, MethodSignature<TypeInfo> sig, out bool ok)
-    {
-        ok = false;
-        if (!pType.Display.StartsWith("System.Threading.Tasks.ValueTask", StringComparison.Ordinal)) return false;
-        if (sig.ParameterTypes.Length == 0)
-        {
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.TaskCompleted, []));
-            ok = true;
-            return true;
-        }
-        if (sig.ParameterTypes.Length == 1)
-        {
-            if (!ctx.TryPop(insn, out var argSlot, out _)) return true;
-            if (sig.ParameterTypes[0].Display is "bool" or "System.Boolean")
-                ctx.Ops.Add(new IrUnary(argSlot, StackType.Int32, IrUnaryOp.ToBoolean, argSlot));
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object, exactType: pType), StackType.Object, RuntimeOp.ValueTaskWrap, [argSlot]));
             ok = true;
             return true;
         }

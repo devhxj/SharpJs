@@ -7,7 +7,11 @@ on:
 
 jobs:
   verify:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -20,10 +24,32 @@ jobs:
         run: dotnet build SharpJs.slnx -c Release
 
       - name: Run unit, CI hard rules, and MSBuild incremental tests
+        env:
+          SHARPJS_VISITS: ${{ github.workspace }}/artifacts/test-visits.json
         run: dotnet test --solution SharpJs.slnx -c Release --no-build
 
-      - name: Run two-way differential tests (CoreCLR vs SharpJs/Node)
-        run: dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
+      - name: Compare CoreCLR and LibNode with and without source maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr
+          dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out artifacts/maps/coreclr
+          dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/plain/sharpjs artifacts/maps/sharpjs
+          dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/first.jsonl
+          dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/second.jsonl
+          cmp artifacts/first.jsonl artifacts/second.jsonl
+          dotnet run --file scripts/csharp/check-ilast.cs -c Release -- artifacts/first.jsonl --tests artifacts/test-visits.json
+
+      - name: Check independent language cases, emitted structure and determinism against CoreCLR
+        run: dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language
+
+      - name: Compare the application and unmodified library against CoreCLR
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/app
+          dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/library
+          dotnet run --file scripts/csharp/check-engines.cs -c Release -- artifacts/app artifacts/library node=node
 
       - name: Collect SharpJs.Compiler coverage and enforce thresholds
         shell: bash
@@ -43,6 +69,14 @@ jobs:
       - name: Check IL reader conformance (Microsoft ildasm and ILSpy)
         shell: bash
         run: |
+          set -euo pipefail
+          dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
+          inputs=()
+          for manifest in tests/corpus/*/case.txt; do
+            dir=$(dirname "$manifest")
+            name=$(sed -n 's/^assembly: *//p' "$manifest" | tr -d '\r')
+            inputs+=("$dir/bin/Release/net11.0/${name:-$(basename "$dir").dll}")
+          done
           dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
             src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
             src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
@@ -50,11 +84,7 @@ jobs:
             tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
             tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
             tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \
-            tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
-            tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
-            tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
-            tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
-            tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
-            tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
-            tests/corpus/extensions/bin/Release/net11.0/Extensions.dll \
-            tests/corpus/scenario-*/bin/Release/net11.0/scenario-*.dll
+            tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll \
+            tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll \
+            tests/conformance/real-library/RealLibrary/bin/Release/net11.0/Fastenshtein.dll \
+            "${inputs[@]}"

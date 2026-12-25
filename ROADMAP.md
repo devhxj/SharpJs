@@ -1,8 +1,6 @@
 # SharpJs 路线图
 
-**M5 后续，2026-12-23**。新增构建期白名单生成与编译器、分析器共享的声明来源。已迁移首批 BCL 模块和宿主库，完整 BCL 对齐待推进。见 [迁移范围与定向验证](docs/JAZOR-ECMASCRIPT-REUSE.md)。
-
-配合 [GOAL.md](GOAL.md)（v0.5）使用：本文件汇总全部里程碑、验收标准、当前实测状态与复现命令，替代原先拆分的 14 份 `plan/` 文档。
+设计依据为 [GOAL v0.11](GOAL.md)。M13 按 §10.13 检查组合语义与编译覆盖。各阶段保留验收当时的数字，后续绑定范围见 [Jazor 迁移记录](docs/JAZOR-ECMASCRIPT-REUSE.md)。
 
 ## 里程碑总览
 
@@ -16,8 +14,14 @@
 | **M5** | **已完成** | 高频 BCL 绑定活表（89 项位于 `SharpJs.Bindings.Core`，构建于 `SharpJs.Web` 之上，`BindingTable.Default` 清零）+ 逐 API 差分硬规则 + `[JSImport]`/未映射响亮失败 + `SharpJs.targets` MSBuild 增量任务 | 96 步 `bcl-bindings` 差分 + 43 步 `extensions` 差分 + 两条 CI 硬规则 + 真实 `dotnet build` 增量跳过全绿 |
 | **M6** | **已完成** | Acornima AST 发射、C# 自举 ES 模块、至少 500 个新增差分场景、编译器行和分支覆盖率各 ≥70% | 15 个项目、821 个场景一致，行覆盖率 92.37%，分支覆盖率 83.53%。本地门禁通过，远端 CI 待运行 |
 | **M7** | **已完成** | 编译器行、分支覆盖率各 ≥95%，差分场景 ≥2000 | 2026-12-23 复验通过 2613 项测试，含 2280 个场景。行 98.34%，分支 96.92%。CI 已设门禁，远端待运行 |
+| **M8** | **已完成** | 复用 ILSpy ILAst，转换到 ES2022 | 生产访问器消费真实 `ILFunction`。完整模块 golden、逐结构差分和确定性通过。普通语料无栈槽、分派及自研结构回退 |
+| **M9** | **已完成** | 统一 ILAst 转换，移除重复结构恢复，隔离验证栈槽 | 1572 个方法均走 ILSpy。3349 项测试通过，两种模式各 2809 场景一致，含确定性、同构与声明。大应用和三种 Linux 环境对照通过 |
+| **M10** | **已完成** | 高层节点、可空值、资源、状态机及局部函数，独立验证语义 | 1673 个方法体均用常规配置，3459 项测试通过，两种模式各 2893 场景一致。真实库、大应用和三种 Linux 环境对照通过 |
+| **M11** | **已完成** | 统一槽分派和挂起翻译，补齐高层变换、ESTree 优化及组合语义 | 3607 项测试通过，两种模式各 2998 场景一致。1875 个方法体无栈槽声明、分派循环或保守重读 |
+| **M12** | **已完成** | 补齐语言样本与有效 ILAst 转换 | 111 个样本通过，98 种有效节点均有生成方法见证。[实际访问、差分与已知限制](docs/M12-ILAST.md) |
+| **M13** | **已完成** | 组合语义与编译覆盖 | [263 个独立输入、组合语料与第三方程序集验收](docs/M13-ILAST.md) |
 
-> **移出主干的内容**（详见 GOAL §2）：Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化/`import()` 分割/双 word 逃逸分析、`dynamic`/表达式树 `Compile()`/任意成员反射。
+> **移出主干的内容**（详见 GOAL §2）包括 Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化、`import()` 分割、双 word 逃逸分析、完整 DLR、任意表达式树执行与任意成员反射。
 
 ## 当前各阶段明细
 
@@ -71,7 +75,7 @@
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs` & `Reachability/ReachabilityAnalyzer.cs`：新增 `IsStandardExceptionType`（12 类标准异常），命中即停止向下追踪 CoreLib 异常 IL。
   - `src/SharpJs.Runtime/RuntimeModule*.cs`：`__sjs_newEx`（ES2022 `new Error(msg, { cause: inner })`、`$types` 继承链、`ArgumentNullException`/`ArgumentOutOfRangeException` 单参消息对齐 CoreCLR）、`__sjs_exMessage`、`__sjs_exInner`（`__sjs_throw` 复用 `__sjs_newEx`）。
   - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
-  - `JsEmitter.Exceptions.cs` 验证词法范围、回边、异步恢复入口和前向跳转。`JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 配合，在原生同步调用链上先筛选再清理。`fault` 或无法恢复的控制流由 `JsEmitter.Dispatcher.cs` 两遍分派，先处理本地捕获。
+  - `Ir/ILAst/ExceptionRegions.cs` 验证词法范围、回边、异步恢复入口和前向跳转。`JsEmitter.Exceptions.cs` 按规划生成异常语句。`JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 配合，在原生同步调用链上先筛选再清理。`fault` 或无法恢复的控制流由 `JsEmitter.Dispatcher.cs` 两遍分派，先处理本地捕获。
   - `tests/corpus/exceptions/` 含 41 步异常差分，覆盖 `throw null`、嵌套重抛、筛选与清理顺序。`M3ExceptionTests.cs` 检查 ES2022 `Error.cause`、类型链、合成 PE `fault` 及 `GraphCases.dll` 降级。`NativeExceptionTests.cs` 检查原生结构及迭代器清理。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 12 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：42 通过 / 0 失败 / 0 跳过（684 ms）。
@@ -174,6 +178,53 @@
 | IL 双重对照 | SyntaxCases 自检通过，24 个 DLL、23961 个方法、269910 条指令、203 个异常区域，0 差异、0 未核对 |
 | WebIDL | 采集器 2 项自测通过，离线生成的 22 个文件与工作区逐字节一致 |
 | 相同输入的首轮性能对照 | 18 个项目编译中位数 385.816 → 243.616 ms，当前线程托管分配 620546248 → 265038776 B，产物摘要一致 |
+
+### M8 反编译质量与可读 JS
+
+[GOAL §5.3](GOAL.md#53-反编译质量目标m8) 定义验收条件。[ILAst 到 ESTree](docs/ILSPY-ALGORITHM-REVIEW.md) 记录访问器、变换选择和反例。以下结果来自 2026-12-24 的 [集中验证](docs/ILAST-INTEGRATION.md#6-生产接入与验证)。
+
+| 项目 | 交付与验证 |
+|---|---|
+| 编译器 | [生产会话](src/SharpJs.Compiler/Ir/Decompiler/ILAstSession.cs) 复用 ILSpy 11.3.0.10298。CLI 发布目录与本地 NuGet 消费项目均可运行，MSBuild 增量测试通过 |
+| 结构与语义 | 1348 个方法体走 ILSpy，63 个走异常或异步协议路径。19 组语料无保守重读、通用自研回退、栈槽声明和分派。ILSpy 路径无合成标签 |
+| 产物 | [普通结构](tests/corpus/readable-structures/golden/) 与 [异步恢复](tests/corpus/async-delegates-generics/golden/) 共四份完整模块 golden。两种模式 70 个 JS 模块，68 份映射配对，除映射尾注外逐字节相同 |
+| 验证 | Release 重建零警告、零错误。定向 151 项、全量 3140 项通过。双模式各 2669 个场景通过，含模块图、声明和确定性。四个 DLL 的 5756 条 IL 指令对照无差异 |
+| 成本 | 同一批 19 组输入输出缩小 19912 字节，热编译中位数由 197.581 ms 增至 539.328 ms，线程分配上升。详见 [同输入度量](docs/ILAST-INTEGRATION.md#7-同输入度量) |
+
+### M9 统一 ILAst 转换
+
+2026-12-24 完成 [GOAL §10.9](GOAL.md#109-m9-结构与协议验证) 本地验收。详见 [集中验证](docs/ILAST-INTEGRATION.md#8-m9-集中验证)、[节点矩阵](docs/M9-NODES.md) 与 [移植反例](docs/M9-CASES.md)。
+
+| 项目 | 交付与验证 |
+|---|---|
+| 架构 | 上游 ILFunction 统一提供结构。按 IL 位置绑定验证语义，使用 JS 词法计划生成 ESTree。移除旧结构器和异常分派器。复杂异常和异步状态机使用同一套访问器 |
+| 结构与协议 | 100 种节点、145 项机制有明确策略。全语料访问 49 种节点，1572 个方法全部使用常规配置，零栈槽声明、零分派。受限原生 async 和迭代器导出另有行为与拒绝测试 |
+| 质量 | Release 重建零警告、零错误。定向 220 项、全解 3349 项通过。行 98.28%，分支 96.38%。普通和映射模式各 20 组 2809 场景，另有 16 个压力场景。21 个程序集 IL 双参考零差异、零未核对 |
+| 产物与成本 | 两模式 74 个 JS 模块、72 份映射。CLI 与本地包输出一致。相同输入下 JS 和线程分配分别减少 5.62% 和 10.68%，本轮热编译中位数上升 1.53%。大应用的 Linux x64 glibc、musl 和 QEMU arm64 输出摘要相同 |
+
+### M10 高层 ILAst 与语义验证
+
+2026-12-24 完成 [GOAL §10.10](GOAL.md#1010-m10-高层-ilast-与语义验证) 本地验收。八项工作、支持条件、实测成本和复现命令见 [M10 验收记录](docs/M10-ILAST.md)。
+
+- 常规执行使用 `ilspy-estree-v3`。完整检查管线为局部函数与原生状态机提供证据，验证层保留地址和栈槽分析。
+- 21 组语料覆盖 56 种节点和 77 个 JS 模块。普通与映射产物逐字节对照，零栈槽声明、零分派、零保守重读。
+- Release 全解 3459 项通过，编译器行覆盖率 98.00%，分支覆盖率 95.66%。23 个程序集 IL 双对照零差异。真实 NuGet 库包含 19 个第三方方法和 3 个类型。
+
+### M11 统一 ILAst 翻译与分派
+
+2026-12-24 完成 [GOAL §10.11](GOAL.md#1011-m11-统一-ilast-翻译与分派) 本地验收。[M11 验收记录](docs/M11-ILAST.md) 逐项列出机制、适用条件、性能与复现方法。
+
+- 原生挂起点与普通表达式共享翻译路径，方法槽解析统一覆盖显式实现、非虚隐藏、委托与约束调用。命名实参、对象、集合及数组恢复保留求值位置。
+- 23 组语料实际访问 59 种节点，83 个 JS 模块和 81 份映射通过输出检查。编译器行覆盖率 98.19%，分支覆盖率 96.01%。31 个程序集完成 IL 双对照。
+- 大应用与真实库在 LibNode 和三个外部 JS 引擎上均与 CoreCLR 一致。Linux 三种运行环境的编译产物摘要一致。远端 CI 未执行。
+
+### M12 语言覆盖与 ILAst 节点
+
+2026-12-25 完成 3765 项全量测试，两种差分模式各通过 25 组、3129 步。2353 个方法体无栈槽声明、分派循环或保守重读。按 [GOAL §10.12](GOAL.md#1012-m12-语言覆盖与-ilast-节点) 核查八项差距。以 [111 个独立样本](tests/conformance/language/README.md)、[节点矩阵](docs/M9-NODES.md)、完整源码 golden、双模式差分与实际方法访问记录为证据。[验收记录](docs/M12-ILAST.md) 区分 C#、手写 CIL 与运行时验证。
+
+### M13 组合语义与编译覆盖
+
+2026-12-25 完成 [GOAL §10.13](GOAL.md#1013-m13-组合语义与编译覆盖) 本地验收。[96 个审查输入](docs/M13-AUDIT.tsv) 全部通过，连同 M12 基线和 56 个新样本共 263 个独立程序集。全量 4055 项通过。普通与 Source Map 各 26 组、3152 步一致。2550 个方法体零结构回退，合并专项测试后覆盖 [98 种有效节点](docs/M13-NODE-WITNESSES.tsv)。[验收报告](docs/M13-ILAST.md) 记录八项实现、覆盖率、第三方验证及复现步骤。
 
 ## 复现与验证命令
 

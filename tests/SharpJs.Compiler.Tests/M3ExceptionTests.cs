@@ -36,20 +36,21 @@ public sealed class M3ExceptionTests
             }
 
             var script = """
-                import { CreateException, GetInnerException, GetExceptionMessage } from "./runtime.mjs";
-                const inner = CreateException("System.ArgumentException", "inner-msg", null);
-                const outer = CreateException("System.InvalidOperationException", "outer-msg", inner);
+                import { GetInnerException, GetExceptionMessage } from "./runtime.mjs";
+                import { ThrowNested } from "./exception-constructors.js";
+                let outer;
+                try { ThrowNested(); } catch (e) { outer = e; }
                 if (!(outer instanceof Error)) throw new Error("outer is not Error");
-                if (outer.cause !== inner) throw new Error("outer.cause mismatch");
+                const inner = outer.cause;
+                if (inner.message !== "inner-msg") throw new Error("outer.cause mismatch");
                 if (GetInnerException(outer) !== inner) throw new Error("exInner mismatch");
-                if (GetInnerException(inner) !== null) throw new Error("inner should have null InnerException");
+                const sysEx = inner.cause;
+                if (GetInnerException(sysEx) !== null) throw new Error("root should have null InnerException");
                 if (GetExceptionMessage(outer) !== "outer-msg") throw new Error("outer message mismatch");
                 if (!outer.$types.includes("System.SystemException")) throw new Error("missing SystemException");
                 if (!outer.$types.includes("System.Exception")) throw new Error("missing Exception");
                 if (!outer.$types.includes("System.Object")) throw new Error("missing Object");
-                const ovf = CreateException("System.OverflowException", "ovf", null);
-                if (!ovf.$types.includes("System.ArithmeticException")) throw new Error("OverflowException missing ArithmeticException");
-                const sysEx = CreateException("System.SystemException", "sys", null);
+                if (!inner.$types.includes("System.ArithmeticException")) throw new Error("OverflowException missing ArithmeticException");
                 if (sysEx.$types.filter(t => t === "System.SystemException").length !== 1) throw new Error("duplicate SystemException");
                 process.stdout.write("ok\n");
                 """;
@@ -119,7 +120,10 @@ public sealed class M3ExceptionTests
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
 
-        Assert.Contains("switch ($pc)", result.Files.Single(f => f.RelativePath == "faults.js").Content);
+        var scriptText = result.Files.Single(f => f.RelativePath == "faults.js").Content;
+        Assert.DoesNotContain("$pc", scriptText);
+        Assert.Contains("catch (", scriptText);
+        Assert.Contains(result.MethodTranslations, m => m.VisitedNodes.Contains("TryFault") && m.Structured);
         var tempOut = Path.Combine(Path.GetTempPath(), "sharpjs-m3-fault-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempOut);
         try

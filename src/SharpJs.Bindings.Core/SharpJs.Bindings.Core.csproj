@@ -2,6 +2,9 @@
   <PropertyGroup>
     <RootNamespace>SharpJs.Bindings.Core</RootNamespace>
     <AssemblyName>SharpJs.Bindings.Core</AssemblyName>
+    <!-- These method bodies are compiler inputs. Keep local names available
+         when NuGet copies the assembly without a sidecar Portable PDB. -->
+    <DebugType>embedded</DebugType>
     <Description>Self-hosted C# BCL bindings compiled directly by SharpJs into bindings.mjs.</Description>
   </PropertyGroup>
   <ItemGroup>

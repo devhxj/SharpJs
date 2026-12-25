@@ -36,16 +36,31 @@ public static class TypePlan
             "System.Int64" or "System.UInt64" or "System.Single" or "System.Double" or
             "System.IntPtr" or "System.UIntPtr";
 
+    internal static TypeInfo? EnumStorage(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (type.Owner == null || !TryResolve(set, type.Owner, type, out var assembly, out var handle)) return null;
+        var metadata = assembly.Metadata;
+        var definition = metadata.GetTypeDefinition(handle);
+        if (definition.BaseType.IsNil ||
+            TokenResolver.TypeOf(assembly, definition.BaseType, formatter, Instantiation.Empty).Display != "System.Enum") return null;
+        foreach (var field in definition.GetFields())
+        {
+            var member = metadata.GetFieldDefinition(field);
+            if ((member.Attributes & FieldAttributes.Static) == 0)
+                return member.DecodeSignature(formatter, Instantiation.Empty);
+        }
+        return null;
+    }
+
     public static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
-        => !IsPrimitiveValueType(type) &&
-           !BindingTable.IsAsyncRuntimeType(type.Display) &&
-           !BindingTable.IsDelegateRuntimeType(type.Display) &&
+        => !IsPrimitiveValueType(type) && !NullableTypeInfo.IsNullable(type) &&
+           !BindingTable.IsRuntimeProjection(type.Display) &&
            MarshallingTable.For(type).Kind != ValueKind.Decimal &&
-           !BindingTable.IsSpanRuntimeType(type.Display) &&
-           !WhiteList.Defaults.ContainsKey(type.Display) &&
            !type.Display.EndsWith('&') &&
            !type.Display.EndsWith("[]", StringComparison.Ordinal) &&
+           !IsInlineArray(set, type, formatter) &&
            IsValueType(set, type, formatter) &&
+           EnumStorage(set, type, formatter) == null &&
            !IsHostValue(set, type, formatter);
 
     private static bool IsHostValue(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
@@ -55,20 +70,22 @@ public static class TypePlan
 
     public static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
     {
-        if (BindingTable.IsDelegateRuntimeType(type.Display)) return true;
-        if (!TryResolve(set, owner, type, out var asm, out var def)) return false;
-        return IsDelegateDefinition(set, asm, def, formatter);
+        if (TryResolve(set, owner, type, out var asm, out var def))
+            return IsDelegateDefinition(set, asm, def, formatter);
+        return type.ReferenceAssemblyName is { } scope && IsFrameworkAssembly(scope) &&
+               WhiteList.FrameworkDelegates.Contains(type.DefinitionName);
     }
 
     public static bool IsDelegateDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
+        => TypeShape.IsDelegate(assembly, handle, formatter);
+
+    internal static bool IsInlineArray(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
-        var baseHandle = assembly.Metadata.GetTypeDefinition(handle).BaseType;
-        if (baseHandle.IsNil) return false;
-        var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, Instantiation.Empty);
-        if (baseInfo.Display is "System.MulticastDelegate" or "System.Delegate") return true;
-        if (TryResolve(set, assembly, baseInfo, out var bAsm, out var bDef))
-            return IsDelegateDefinition(set, bAsm, bDef, formatter);
-        return false;
+        if (type.Owner is not { } owner) return false;
+        if (TryResolve(set, owner, type, out var asm, out var def))
+            return TypeShape.IsInlineArray(asm, def, formatter);
+        return type.ReferenceAssemblyName is { } scope && IsFrameworkAssembly(scope) &&
+               WhiteList.FrameworkInlineArrays.ContainsKey(type.DefinitionName);
     }
 
     public static bool IsOpenGeneric(ImmutableArray<TypeInfo> typeArgs)
@@ -99,13 +116,29 @@ public static class TypePlan
     /// <summary>Deterministic JS class name for an internal type emitted in <c>types.mjs</c>.</summary>
     public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs = default)
     {
-        var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + assembly.TypeName(handle));
+        var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + GeneratedNames.Type(assembly.TypeName(handle)));
         if (typeArgs.IsDefaultOrEmpty) return baseName;
         return baseName + "__" + string.Join("_", typeArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
     }
 
+    internal static bool HasPreciseInitializer(MetadataReader metadata, TypeDefinition definition) =>
+        !definition.Attributes.HasFlag(System.Reflection.TypeAttributes.BeforeFieldInit) &&
+        definition.GetMethods().Any(handle => metadata.StringComparer.Equals(metadata.GetMethodDefinition(handle).Name, ".cctor"));
+
     /// <summary>Canonical runtime type tag stored in <c>$type</c> / <c>$types</c> for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>
-    public static string RuntimeTypeTag(TypeInfo type) => type.Display switch
+    public static string RuntimeTypeTag(TypeInfo type)
+    {
+        // The CLR spelling of a vector must agree with CreateArray even
+        // when the element is another array. Signature aliases are for IL.
+        if (type.Source == TypeSource.Other && type.Args is [var element] &&
+            type.Display.EndsWith(']') && type.Display.LastIndexOf('[') is var bracket && bracket > 0)
+            return RuntimeTypeTag(element) + type.Display[bracket..];
+        if (type.IsNamed && !type.Args.IsEmpty)
+            return Naming.TypeWithArgs(type.DefinitionName, type.Args);
+        return PrimitiveTag(type.Display);
+    }
+
+    private static string PrimitiveTag(string name) => name switch
     {
         "bool" => "System.Boolean",
         "char" => "System.Char",
@@ -123,7 +156,7 @@ public static class TypePlan
         "float64" => "System.Double",
         "string" => "System.String",
         "object" => "System.Object",
-        _ => type.Display,
+        _ => name,
     };
 
     /// <summary>
@@ -136,7 +169,7 @@ public static class TypePlan
         {
             ".ctor" => "$ctor",
             ".cctor" => "$cctor",
-            _ => JsNaming.EscapeIdentifier(rawName),
+            _ => JsNaming.EscapeIdentifier(GeneratedNames.Method(rawName)),
         };
         var name = signature.ParameterTypes.Length == 0
             ? basePart + "__"
@@ -161,7 +194,7 @@ public static class TypePlan
             if (sibling != handle && metadata.StringComparer.Equals(metadata.GetMethodDefinition(sibling).Name, rawName))
                 return JsNaming.HashName(assembly.MethodDisplayName(handle, formatter, Instantiation.Empty)
                     + new Instantiation([], methodArgs).Key);
-        return MangledModuleGenericMethodName(rawName, methodArgs);
+        return MangledModuleGenericMethodName(GeneratedNames.Method(rawName), methodArgs);
     }
 
     public static string MangledModuleGenericMethodName(string rawName, ImmutableArray<TypeInfo> methodArgs)
@@ -178,12 +211,14 @@ public static class TypePlan
         return "$new__" + suffix;
     }
 
-    public static string MangledStaticFieldName(string rawName) => "$s_" + JsNaming.EscapeIdentifier(rawName);
+    public static string MangledStaticFieldName(string rawName) => "$s_" + JsNaming.EscapeIdentifier(GeneratedNames.Field(rawName));
 
-    public static string MangledInstanceFieldName(string rawName) => JsNaming.EscapeIdentifier(rawName);
+    public static string MangledInstanceFieldName(string rawName) => JsNaming.EscapeIdentifier(GeneratedNames.Field(rawName));
 
     public static bool IsFrameworkAssembly(string name)
-        => name is "System.Private.CoreLib" or "System.Runtime" or "mscorlib" or "netstandard";
+        => name is "System.Private.CoreLib" or "System.Runtime" or "mscorlib" or "netstandard"
+            or "System.Linq" or "System.Linq.Expressions" or "System.Text.Json" or "Microsoft.CSharp"
+            or "System.Collections" or "System.Runtime.Extensions" or "System.Threading" or "System.Core";
 
     /// <summary>Computes the full list of assignable type tags (self, bases, interfaces, System.Object) for an internal type.</summary>
     public static List<string> CollectAssignableTypeTags(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, ImmutableArray<TypeInfo> typeArgs = default)
@@ -197,7 +232,7 @@ public static class TypePlan
         void Walk(LoadedAssembly asm, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
         {
             var inst = args.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(args, ImmutableArray<TypeInfo>.Empty);
-            var tag = args.IsDefaultOrEmpty ? asm.TypeName(handle) : asm.TypeName(handle) + "<" + string.Join(", ", args.Select(static a => a.Display)) + ">";
+            var tag = Naming.TypeWithArgs(asm.TypeName(handle), args);
             if (!seen.Add(tag)) return;
             tags.Add(tag);
             var def = asm.Metadata.GetTypeDefinition(handle);
@@ -205,8 +240,8 @@ public static class TypePlan
             {
                 var iface = TokenResolver.TypeOf(asm, asm.Metadata.GetInterfaceImplementation(ifaceHandle).Interface, formatter, inst);
                 var ifaceTag = RuntimeTypeTag(iface);
-                if (seen.Add(ifaceTag)) tags.Add(ifaceTag);
                 if (TryResolve(set, asm, iface, out var iAsm, out var iDef)) Walk(iAsm, iDef, iface.Args);
+                else if (seen.Add(ifaceTag)) tags.Add(ifaceTag);
             }
             if (!def.BaseType.IsNil)
             {

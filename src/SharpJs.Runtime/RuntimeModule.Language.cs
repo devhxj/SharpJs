@@ -1,0 +1,291 @@
+using SharpJs.Web;
+using Text = SharpJs.Web.String;
+
+namespace SharpJs.Runtime;
+
+internal static partial class JsRuntime
+{
+    [ESInline("!!__arg1.$equals(__arg2)")]
+    internal static extern bool InvokeEquals(object? receiver, object? other);
+
+    [ESInline("__arg1 != null && Object.hasOwn(__arg1, 'value') && __arg1.$type != null && !__arg1.$types ? __arg1.value : __arg1")]
+    internal static extern object? Payload(object? value);
+
+    [ESInline("Number(__arg1) >>> 0")]
+    internal static extern object UnsignedNumber(object? value);
+
+    [ESInline("(__arg1 & __arg2) === __arg2")]
+    internal static extern bool ContainsBits(object? value, object? flag);
+
+    [ESInline("__arg1.split('|')")]
+    internal static extern Array<string> EnumEntries(string map);
+
+    [ESInline("__arg1.indexOf('=')")]
+    internal static extern int EntrySeparator(string entry);
+
+    [ESInline("BigInt(__arg1)")]
+    internal static extern BigInt EnumBits(object? value);
+
+    [ESInline("__arg1 === 0 || __arg1 === 0n")]
+    internal static extern bool IsZero(object? value);
+
+    [ESInline("__arg1 === 1 || __arg1 === 1n")]
+    internal static extern bool IsOne(object? value);
+
+    [ESInline("__arg1 + __arg2")]
+    internal static extern object? AddNumbers(object? value, object? delta);
+
+    [ESInline("-__arg1")]
+    internal static extern object? Negated(object? value);
+
+    [ESInline("Number(__arg1) | 0")]
+    internal static extern object? SignedNumber(object? value);
+
+    [ESInline("Math.abs(__arg1)")]
+    internal static extern object AbsoluteNumber(object? value);
+
+    [ESInline("Math.fround(__arg1)")]
+    internal static extern object RoundSingle(object? value);
+
+    [ESInline("__arg1.$items !== undefined")]
+    internal static extern bool IsTuple(object? value);
+}
+
+public static partial class RuntimeModule
+{
+    private static bool IsString(object? value) => JsRuntime.StrictEquals(JsRuntime.TypeOf(value), "string");
+
+    [RuntimeIntrinsic(RuntimeOp.TupleCreate)]
+    public static object TupleCreate(string tag, int count, object? a, object? b, object? c, object? d,
+        object? e, object? f, object? g, object? rest)
+    {
+        var tuple = JsRuntime.NewObject();
+        var items = JsRuntime.NewArray();
+        JsRuntime.Set(tuple, "$type", tag);
+        JsRuntime.Set(tuple, "$items", items);
+        if (count >= 1) JsRuntime.SetIndex(items, 0, a);
+        if (count >= 2) JsRuntime.SetIndex(items, 1, b);
+        if (count >= 3) JsRuntime.SetIndex(items, 2, c);
+        if (count >= 4) JsRuntime.SetIndex(items, 3, d);
+        if (count >= 5) JsRuntime.SetIndex(items, 4, e);
+        if (count >= 6) JsRuntime.SetIndex(items, 5, f);
+        if (count >= 7) JsRuntime.SetIndex(items, 6, g);
+        if (count == 8) JsRuntime.SetIndex(items, 7, rest);
+        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(new Func<object?, object?>(CopyTuple), tuple));
+        return tuple;
+    }
+
+    private static object CopyTuple(object? tuple)
+    {
+        var items = JsRuntime.Get(tuple, "$items");
+        var copy = TupleCreate(JsRuntime.GetText(tuple, "$type"), 0, null, null, null, null, null, null, null, null);
+        var destination = JsRuntime.Get(copy, "$items");
+        for (int i = 0; i < JsRuntime.Length(items); i++)
+        {
+            var item = JsRuntime.GetIndex(items, i);
+            // Reference arrays retain identity. Inline arrays are value types.
+            var referenceArray = JsRuntime.IsArray(item) && !JsRuntime.GetBoolean(item, "$inlineArray");
+            JsRuntime.SetIndex(destination, i, referenceArray ? item : Clone(item));
+        }
+        return copy;
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.TupleGet)]
+    public static object? TupleGet(object? receiver, int index) =>
+        JsRuntime.GetIndex(JsRuntime.Get(Deref(receiver), "$items"), index - 1);
+
+    [RuntimeIntrinsic(RuntimeOp.TupleAddress)]
+    public static object? TupleAddress(object? receiver, int index, bool clone) =>
+        ElementRef(JsRuntime.Get(Deref(receiver), "$items"), index - 1, clone, false);
+
+    [RuntimeIntrinsic(RuntimeOp.TupleSet)]
+    public static void TupleSet(object? receiver, int index, object? value, bool clone) =>
+        JsRuntime.SetIndex(JsRuntime.Get(Deref(receiver), "$items"), index - 1, clone ? Clone(value) : value);
+
+    [RuntimeIntrinsic(RuntimeOp.ValueEquals)]
+    public static bool ValueEquals(object? left, object? right, string tag)
+    {
+        var a = Deref(left);
+        var b = Deref(right);
+        if (JsRuntime.StrictEquals(a, b)) return true;
+        if (JsRuntime.IsNullish(a) || JsRuntime.IsNullish(b)) return false;
+        if (Text.Equal(tag, "System.Decimal")) return CompareDecimal(a, b) == 0;
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$equals")))
+            return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
+                JsRuntime.InvokeEquals(a, JsRuntime.IsNotNullish(JsRuntime.Get(b, "$clone")) ? Clone(b) : b);
+        var payload = JsRuntime.Payload(a);
+        if (!JsRuntime.StrictEquals(payload, a) && JsRuntime.IsNotNullish(JsRuntime.Get(a, "$type")))
+            return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
+                ValueEquals(payload, JsRuntime.Payload(b), JsRuntime.GetText(a, "$type"));
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$invList")) && JsRuntime.IsNotNullish(JsRuntime.Get(b, "$invList")))
+            return DelegateEqual(a, b);
+        if (JsRuntime.IsTuple(a) && JsRuntime.IsTuple(b))
+        {
+            if (!JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type"))) return false;
+            var items = JsRuntime.Get(a, "$items");
+            var other = JsRuntime.Get(b, "$items");
+            var types = ClosedArguments(JsRuntime.GetText(a, "$type"));
+            for (int i = 0; i < JsRuntime.Length(items); i++)
+                if (!ValueEquals(JsRuntime.GetIndex(items, i), JsRuntime.GetIndex(other, i), types[i])) return false;
+            return true;
+        }
+        return !JsRuntime.StrictEquals(a, a) && !JsRuntime.StrictEquals(b, b);
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.ValueHash)]
+    public static int ValueHash(object? value, string tag)
+    {
+        var item = Deref(value);
+        if (JsRuntime.IsNullish(item)) return 0;
+        if (Text.Equal(JsRuntime.TypeOf(item), "number")) return JsRuntime.ToInt32(JsRuntime.ToNumber(item));
+        var text = ValueToString(item, tag);
+        var hash = 0;
+        for (int i = 0; i < Text.Length(text); i++) hash = hash * 31 + JsRuntime.CharCodeAt(text, i);
+        return hash;
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.ValueToString)]
+    public static string ValueToString(object? value, string tag)
+    {
+        var item = Deref(value);
+        if (JsRuntime.IsNullish(item)) return "";
+        if (Text.Equal(tag, "bool") || Text.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
+        if (Text.Equal(tag, "char") || Text.Equal(tag, "System.Char")) return CharacterString(item);
+        if (Text.Equal(tag, "uint32") || Text.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
+        if (Text.Equal(tag, "uint64") || Text.Equal(tag, "System.UInt64")) return JsRuntime.ObjectText(UnsignedWide(item));
+        if (Text.Equal(tag, "System.Decimal")) return DecimalToString(item);
+        if (!JsRuntime.IsTuple(item)) return JsRuntime.ObjectText(item);
+        return Text.Concat2("(", Text.Concat2(TupleContents(item), ")"));
+    }
+
+    private static string TupleContents(object? item)
+    {
+        var items = JsRuntime.Get(item, "$items");
+        var types = ClosedArguments(JsRuntime.GetText(item, "$type"));
+        var result = "";
+        for (int i = 0; i < JsRuntime.Length(items); i++)
+        {
+            if (i != 0) result = Text.Concat2(result, ", ");
+            var part = JsRuntime.GetIndex(items, i);
+            result = Text.Concat2(result, i == 7 && JsRuntime.IsTuple(part)
+                ? TupleContents(part) : ValueToString(part, types[i]));
+        }
+        return result;
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.EqualityComparerDefault)]
+    public static object EqualityComparerDefault(string tag) => TypeHandle(tag);
+
+    [RuntimeIntrinsic(RuntimeOp.EqualityComparerEquals)]
+    public static bool EqualityComparerEquals(object? comparer, object? left, object? right, string tag) =>
+        ValueEquals(left, right, tag);
+
+    [RuntimeIntrinsic(RuntimeOp.EqualityComparerHash)]
+    public static int EqualityComparerHash(object? comparer, object? value, string tag) => ValueHash(value, tag);
+
+    [RuntimeIntrinsic(RuntimeOp.NullableCompareTyped)]
+    public static int NullableCompareTyped(object? left, object? right, string tag)
+    {
+        if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right)) return NullableCompare(left, right);
+        if (Text.Equal(tag, "System.Decimal")) return CompareDecimal(left, right);
+        if (Text.Equal(tag, "System.UInt32")) return NullableCompare(JsRuntime.UnsignedNumber(left), JsRuntime.UnsignedNumber(right));
+        if (IsUnsignedWide(tag)) return NullableCompare(UnsignedWide(left), UnsignedWide(right));
+        return NullableCompare(left, right);
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.NullableEqualsTyped)]
+    public static bool NullableEqualsTyped(object? left, object? right, string tag) => ValueEquals(left, right, tag);
+
+    [RuntimeIntrinsic(RuntimeOp.EnumHasFlag)]
+    public static bool EnumHasFlag(object? receiver, object? flag) =>
+        JsRuntime.ContainsBits(JsRuntime.Payload(Deref(receiver)), JsRuntime.Payload(Deref(flag)));
+
+    [RuntimeIntrinsic(RuntimeOp.EnumToString)]
+    public static string EnumToString(object? value, string tag, string map)
+    {
+        var number = JsRuntime.Payload(Deref(value));
+        var entries = JsRuntime.EnumEntries(map);
+        int width = JsRuntime.IntegerValue(entries[1]);
+        var original = BigInt.AsUintN(width, JsRuntime.EnumBits(number));
+        var bits = original;
+        var result = "";
+        for (int i = entries.Length - 1; i >= 3; i--)
+        {
+            var entry = entries[i];
+            int separator = JsRuntime.EntrySeparator(entry);
+            var name = JsRuntime.SliceText(entry, 0, separator);
+            var mask = JsRuntime.EnumBits(JsRuntime.SliceText(entry, separator + 1, Text.Length(entry) - separator - 1));
+            if (BigInt.Equal(mask, original)) return name;
+            if (Text.Equal(entries[0], "flags=1") && !JsRuntime.IsZero(mask) && JsRuntime.ContainsBits(bits, mask))
+            {
+                bits -= mask;
+                result = Text.Length(result) == 0 ? name : Text.Concat2(name, Text.Concat2(", ", result));
+            }
+        }
+        if (Text.Length(result) != 0 && JsRuntime.IsZero(bits)) return result;
+        return JsRuntime.ObjectText(Text.Equal(entries[2], "u") ? original : BigInt.AsIntN(width, original));
+    }
+
+    private static bool IsUnsignedWide(string tag) => Text.Equal(tag, "System.UInt64") || Text.Equal(tag, "System.UIntPtr");
+
+    private static bool IsSignedWide(string tag) => Text.Equal(tag, "System.Int64") || Text.Equal(tag, "System.IntPtr");
+
+    private static BigInt UnsignedWide(object? value) => BigInt.AsUintN(64, JsRuntime.ToBigInt(value));
+
+    [RuntimeIntrinsic(RuntimeOp.GenericMathIdentity)]
+    public static object? GenericMathIdentity(int kind, string tag)
+    {
+        if (IsSignedWide(tag) || IsUnsignedWide(tag)) return BigInt.From(kind);
+        return JsRuntime.ToI32Object(kind);
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.GenericMathUnary)]
+    public static object? GenericMathUnary(int op, string tag, object? value)
+    {
+        if (op == 6) return JsRuntime.LiftBool(JsRuntime.IsZero(value));
+        if (op == 7) return JsRuntime.LiftBool(JsRuntime.IsOne(value));
+        if (op == 2) return value;
+        if (op == 5)
+        {
+            if (Text.Equal(tag, "System.UInt32") || IsUnsignedWide(tag)) return value;
+            if (Text.Equal(tag, "System.Double") || Text.Equal(tag, "System.Single")) return JsRuntime.AbsoluteNumber(value);
+            if (!JsRuntime.PrimitiveLess(value, JsRuntime.ToI32Object(0))) return value;
+            if (IsSignedWide(tag) && BigInt.Equal(JsRuntime.ToBigInt(value), BigInt.Int64Min) ||
+                Text.Equal(tag, "System.Int32") && JsRuntime.IntegerValue(value) == int.MinValue ||
+                Text.Equal(tag, "System.Int16") && JsRuntime.IntegerValue(value) == short.MinValue ||
+                Text.Equal(tag, "System.SByte") && JsRuntime.IntegerValue(value) == sbyte.MinValue)
+                throw new OverflowException();
+        }
+        var one = GenericMathIdentity(1, tag);
+        var result = op == 3 ? JsRuntime.AddNumbers(value, one) :
+            op == 4 ? JsRuntime.AddNumbers(value, JsRuntime.Negated(one)) : JsRuntime.Negated(value);
+        if (IsSignedWide(tag) || IsUnsignedWide(tag)) return BigInt.AsIntN(64, JsRuntime.ToBigInt(result));
+        if (Text.Equal(tag, "System.Single")) return JsRuntime.RoundSingle(result);
+        if (Text.Equal(tag, "System.Double")) return result;
+        if (Text.Equal(tag, "System.Byte")) return JsRuntime.ToI32Object((byte)JsRuntime.IntegerValue(result));
+        if (Text.Equal(tag, "System.SByte")) return JsRuntime.ToI32Object((sbyte)JsRuntime.IntegerValue(result));
+        if (Text.Equal(tag, "System.UInt16") || Text.Equal(tag, "System.Char")) return JsRuntime.ToI32Object((ushort)JsRuntime.IntegerValue(result));
+        if (Text.Equal(tag, "System.Int16")) return JsRuntime.ToI32Object((short)JsRuntime.IntegerValue(result));
+        return JsRuntime.SignedNumber(result);
+    }
+
+    [RuntimeIntrinsic(RuntimeOp.GenericMathCompare)]
+    public static bool GenericMathCompare(int op, string tag, object? left, object? right)
+    {
+        if (Text.Equal(tag, "System.UInt32"))
+        {
+            left = JsRuntime.UnsignedNumber(left);
+            right = JsRuntime.UnsignedNumber(right);
+        }
+        else if (IsUnsignedWide(tag))
+        {
+            left = UnsignedWide(left);
+            right = UnsignedWide(right);
+        }
+        var equal = JsRuntime.StrictEquals(left, right);
+        if (op == 6) return equal;
+        if (op == 7) return !equal;
+        if (op == 8 || op == 9) return JsRuntime.PrimitiveLess(left, right) || op == 9 && equal;
+        return JsRuntime.PrimitiveLess(right, left) || op == 11 && equal;
+    }
+}

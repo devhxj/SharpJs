@@ -1,0 +1,320 @@
+assembly: ILSpyAdoption.dll
+module: ILSpyAdoption
+# @scenario ilspy.switch.loop.0 | Shared switch tail and loop transfers preserve count zero.
+call SwitchInLoop(0)
+# @scenario ilspy.switch.loop.1 | Continue arm re-enters the loop and records each case.
+call SwitchInLoop(1)
+# @scenario ilspy.switch.loop.2 | Case two shares the tail and adds the loop body.
+call SwitchInLoop(2)
+# @scenario ilspy.switch.loop.4 | Goto exits the loop through the common done label.
+call SwitchInLoop(4)
+# @scenario ilspy.switch.loop.5 | Default arm shares the tail with the other cases.
+call SwitchInLoop(5)
+# @scenario ilspy.switch.continue.0 | Nested continue inside a switch keeps the outer for step.
+call NestedContinueSwitch(0)
+# @scenario ilspy.switch.continue.4 | Nested switch return leaves the loop before the shared tail.
+call NestedContinueSwitch(4)
+# @scenario ilspy.switch.continue.6 | Nested switch default falls through to the recorded tail.
+call NestedContinueSwitch(6)
+# @scenario ilspy.conditional.and.short | A positive first probe allows the right arm to execute.
+call NestedConditional(false, -1)
+# @scenario ilspy.conditional.and.long | A false probe skips the second call.
+call NestedConditional(false, 2)
+# @scenario ilspy.conditional.true | First arm skips the right-hand probe.
+call NestedConditional(true, 2)
+# @scenario ilspy.conditional.throw | Right arm throws before the outer call result is used.
+call ConditionalRightThrow(false, 0)
+# @scenario ilspy.conditional.skip | A zero divisor is skipped when the first arm wins.
+call ConditionalRightThrow(true, 0)
+# @scenario ilspy.conditional.value | Right arm returns the division result and records one call.
+call ConditionalRightThrow(false, 3)
+# @scenario ilspy.switch.sparse.min | Lowest signed key selects its own arm.
+call SparseIntegerSwitch(-2147483648)
+# @scenario ilspy.switch.sparse.negative | Negative key does not collapse into the default arm.
+call SparseIntegerSwitch(-100)
+# @scenario ilspy.switch.sparse.shared | A shared sparse key records one selector and one arm.
+call SparseIntegerSwitch(9)
+# @scenario ilspy.switch.sparse.gap | A gap between keys reaches the default arm.
+call SparseIntegerSwitch(10)
+# @scenario ilspy.switch.sparse.max | Largest signed key selects the final explicit arm.
+call SparseIntegerSwitch(2147483647)
+# @scenario ilspy.switch.shifted.negative | A negative shifted label selects its original arm.
+call ShiftedIntegerSwitch(-12)
+# @scenario ilspy.switch.shifted.gap | A missing shifted key uses the default arm.
+call ShiftedIntegerSwitch(-10)
+# @scenario ilspy.switch.string.null | Null key selects the null arm.
+call StringSwitch(null)
+# @scenario ilspy.switch.string.empty | Empty string is distinct from null.
+call StringSwitch("")
+# @scenario ilspy.switch.string.surrogate | A UTF-16 surrogate pair remains an exact key.
+call StringSwitch("😀")
+# @scenario ilspy.switch.string.alias | An or-pattern key shares one arm without a hash prefilter.
+call StringSwitch("case")
+# @scenario ilspy.switch.string.default | An unknown key selects the default arm.
+call StringSwitch("unknown")
+# @scenario ilspy.switch.hash.prefilter | A hash-like prefilter still evaluates its exact key comparisons.
+call HashBucket("one")
+# @scenario ilspy.switch.hash.collision | Same low-bit prefilter reaches the second exact key.
+call HashBucket("six")
+# @scenario ilspy.switch.hash.miss | A matching prefilter with no exact key uses the default.
+call HashBucket("xyz")
+# @scenario ilspy.alias.ref | Alias write-through observes the updated local once.
+call Alias(4)
+# @scenario ilspy.alias.reset | Resetting the value storage preserves the alias and default value.
+call ResetAliased(3)
+# @scenario ilspy.order.receiver | Parameter evaluation happens before the null receiver check.
+call CompetingFailure(false, 0)
+# @scenario ilspy.order.receiver-null | A non-zero divisor still reaches the null receiver.
+call CompetingFailure(false, 1)
+# @scenario ilspy.order.receiver-ok | Present receiver evaluates the parameter and invokes the instance method.
+call CompetingFailure(true, 1)
+# @scenario ilspy.numeric.bits | Narrowing after shifts keeps i4 wrapping.
+call Bits(305419896, 9)
+# @scenario ilspy.numeric.shift-wide | Wide left shift keeps 64-bit width.
+call ShiftWide(9007199254740993L, 3)
+# @scenario ilspy.numeric.wrap-counter | i4 increment wraps before the loop condition is tested.
+call WrapCounter(2147483647)
+# @scenario ilspy.assign.swap | Deconstruction computes both right-hand values before writes.
+call SwapValues(1, 2)
+# @scenario ilspy.assign.nested-copy | Nested struct copy keeps independent storage.
+call NestedCopy(5)
+# @scenario ilspy.init.ordered-setters | Object initializer setter order and constructor trace survive.
+call OrderedSetters(2)
+# @scenario ilspy.init.setter-throw | A throwing later setter does not reorder earlier setter calls.
+call OrderedSetters(0)
+# @scenario ilspy.assign.index | Compound assignment evaluates the indexer receiver once.
+call SideEffectingIndex(4, 1)
+# @scenario ilspy.compare.unordered | Negated ordered comparison is true for NaN.
+call UnorderedCompare(NaN)
+# @scenario ilspy.null.field | Optional field access records one guard probe.
+call OptionalField(false, 9)
+# @scenario ilspy.null.field-present | Present root reads the field and records the guard.
+call OptionalField(true, 9)
+# @scenario ilspy.null.chain | A chain with two guarded hops stops before the end when the middle is null.
+call OptionalChain(true, null, "end")
+# @scenario ilspy.null.chain-present | The full chain reads both text fields.
+call OptionalChain(true, "middle", "end")
+# @scenario ilspy.null.chain-root | A null root skips both member reads.
+call OptionalChain(false, "middle", "end")
+# @scenario ilspy.null.argument | A null receiver skips argument evaluation.
+call OptionalArgument(false, 0)
+# @scenario ilspy.null.argument-divide | A present receiver evaluates the throwing argument.
+call OptionalArgument(true, 0)
+# @scenario ilspy.null.argument-ok | A present receiver evaluates the argument and calls Measure.
+call OptionalArgument(true, 3)
+# @scenario ilspy.exception.filter.reject | Normal execution runs finally without evaluating the filter.
+call ExceptionFilterTrace(0)
+# @scenario ilspy.exception.filter.accept | An accepting filter runs the catch body then cleanup.
+call ExceptionFilterTrace(1)
+# @scenario ilspy.exception.filter.pass | A rejecting filter passes the exception to the outer handler.
+call ExceptionFilterTrace(2)
+# @scenario ilspy.exception.finally.throw | A finally throw replaces the original exception.
+call ThrowInFinally(1)
+# @scenario ilspy.exception.finally.escape | A cleanup exception escapes after the normal body.
+call ThrowInFinally(2)
+# @scenario ilspy.exception.foreach-continue | Continue in a catch still advances the loop.
+call ContinueInCatchInForeach(3)
+# @scenario ilspy.capture.mutable | Two closures share one mutable capture cell.
+call Captures(5)
+# @scenario ilspy.capture.loop | Each loop iteration captures its own item value.
+call IterationCaptures(3)
+# @scenario ilspy.delegate.calls | Constructed call, forwarded call and instance delegate keep order.
+call DelegateCalls(10, 4)
+# @scenario ilspy.delegate.virtual | Virtual delegate dispatch uses the derived override.
+call VirtualDelegate(true, 5)
+# @scenario ilspy.delegate.multicast | Adding and removing delegates preserves invocation order.
+call Multicast(4)
+# @scenario ilspy.foreach.array | Foreach over an array keeps index order, continue and break.
+call ForeachArray(5)
+# @scenario ilspy.async.stack | Await preserves locals across two suspensions and runs finally.
+call AsyncStack(5)
+# @scenario ilspy.naming.scopes | Nested loop locals and continue preserve the source-shaped scopes.
+call SourceScopes(4)
+# @scenario ilspy.null.end | A null leaf takes the member fallback once.
+call OptionalChain(true, "middle", null)
+# @scenario ilspy.filter.thrown | An exception in a filter counts as rejection.
+call ExceptionFilterTrace(3)
+# @scenario ilspy.order.address | Taking a field address traps before the argument.
+call AddressOrder(0)
+# @scenario ilspy.order.argument | Argument failure is observed before callee writes.
+call AddressOrder(1)
+# @scenario ilspy.order.callee | A call failure follows the address and argument probes.
+call AddressOrder(2)
+# @scenario ilspy.order.write | The callee updates the original field.
+call AddressOrder(3)
+# @scenario ilspy.resource.return | Returning from the body still runs Dispose.
+call DisposeEarly(true)
+# @scenario ilspy.resource.observe.return | Dispose runs before control reaches the next caller.
+call ResourceTrace()
+# @scenario ilspy.resource.throw | Throwing from the body still runs Dispose.
+call DisposeEarly(false)
+# @scenario ilspy.resource.observe | Cleanup remains visible after exceptional exit.
+call ResourceTrace()
+# @scenario ilspy.resource.replace | Reassigning the local does not change the saved receiver.
+call ChangingResource()
+# @scenario ilspy.cursor.current | A non-disposable cursor evaluates Current twice per iteration.
+call ReadCursor(false)
+# @scenario ilspy.cursor.early | Early return stops before the next MoveNext call.
+call ReadCursor(true)
+# @scenario ilspy.capture.two | A read-only display class retains two independent fields.
+call TwoFields(2, 8)
+# @scenario ilspy.capture.recursion | Mutually recursive functions preserve captures and parity.
+call Recursive(7, 3)
+# @scenario ilspy.capture.shadow | Same names in disjoint scopes preserve independent captured values.
+call Shadow(5)
+# @scenario ilspy.async.native | Yield resumes before wrapped integer arithmetic.
+call NativePause(2147483647)
+# @scenario ilspy.async.loop | A reused awaiter resumes each loop iteration.
+call RepeatAwait(3, false)
+# @scenario ilspy.async.empty | An empty async loop completes without suspension.
+call RepeatAwait(0, false)
+# @scenario ilspy.async.cleanup | A cleanup fault after resumption replaces a pending return.
+call RepeatAwait(2, true)
+# @scenario ilspy.async.trace | Cleanup executes once after resumption.
+call TraceCount()
+# @scenario ilspy.unsigned.empty | A native length is compared against the i4 literal zero.
+call Empty(0)
+# @scenario ilspy.unsigned.present | A positive native length tests false.
+call Empty(4)
+# @scenario ilspy.copy.readonly | A mutating method on an in parameter acts on a defensive copy.
+call ReadOnly(9)
+# @scenario ilspy.string.negative | An invalid negative index must keep the managed exception.
+call NegativeIndex("abc", -1)
+# @scenario ilspy.string.present | A valid index participates in the exact comparison.
+call NegativeIndex("abc", 1)
+# @scenario ilspy.filter.reject | A false condition proceeds to the outer handler.
+call ExceptionFilterTrace(4)
+# @scenario ilspy.map.loop | Both loop header divisions have independent source positions.
+call MappedLoop(2, 2)
+# @scenario ilspy.map.condition | A zero divisor in the condition traps before the body.
+call MappedLoop(0, 2)
+# @scenario ilspy.map.step | A zero divisor in the increment traps after the first body.
+call MappedLoop(2, 0)
+# @scenario ilspy.search.success | Save the result before finally.
+call SearchAndUnwind(0)
+# @scenario ilspy.search.success.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.accepted | The filter observes the old value.
+call SearchAndUnwind(1)
+# @scenario ilspy.search.accepted.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.refwrite | A ref write reaches both filter and cleanup.
+call SearchAndUnwind(2)
+# @scenario ilspy.search.refwrite.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.rejected | A rejected filter unwinds before the caller.
+call SearchAndUnwind(3)
+# @scenario ilspy.search.rejected.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.predicate | A throwing predicate rejects the exception.
+call SearchAndUnwind(4)
+# @scenario ilspy.search.predicate.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.cleanup | A failing cleanup replaces the return.
+call SearchAndUnwind(5)
+# @scenario ilspy.search.cleanup.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.search.replace | A failing cleanup replaces the original exception.
+call SearchAndUnwind(6)
+# @scenario ilspy.search.replace.trace | Observe the filter input and the final storage write.
+call ResourceTrace()
+# @scenario ilspy.storage.value | The returned struct is isolated from a later finally write.
+call StoredResult(false)
+# @scenario ilspy.storage.address | A returned managed reference sees the finally write and remains writable.
+call StoredResult(true)
+# @scenario ilspy.chain.once.root | Only the root is guarded, null root.
+call ChainedRead(0, 0)
+# @scenario ilspy.chain.once.middle | Only the root is guarded, null middle.
+call ChainedRead(0, 1)
+# @scenario ilspy.chain.once.leaf | Only the root is guarded, null leaf.
+call ChainedRead(0, 2)
+# @scenario ilspy.chain.once.full | Only the root is guarded, complete chain.
+call ChainedRead(0, 3)
+# @scenario ilspy.chain.both.root | Both links are guarded, null root.
+call ChainedRead(1, 0)
+# @scenario ilspy.chain.both.middle | Both links are guarded, null middle.
+call ChainedRead(1, 1)
+# @scenario ilspy.chain.both.leaf | Both links are guarded, null leaf.
+call ChainedRead(1, 2)
+# @scenario ilspy.chain.both.full | Both links are guarded, complete chain.
+call ChainedRead(1, 3)
+# @scenario ilspy.chain.group.root | Parentheses end the guard, null root.
+call ChainedRead(2, 0)
+# @scenario ilspy.chain.group.middle | Parentheses end the guard, null middle.
+call ChainedRead(2, 1)
+# @scenario ilspy.chain.group.leaf | Parentheses end the guard, null leaf.
+call ChainedRead(2, 2)
+# @scenario ilspy.chain.group.full | Parentheses end the guard, complete chain.
+call ChainedRead(2, 3)
+
+# M10: side-effectful read-modify-write
+# @scenario m10.rmw.field.read-write | Field compound assignment evaluates the side-effecting right operand once.
+call M10FieldReadWrite(5, 2)
+# @scenario m10.rmw.field.increment | Prefix and postfix increments on a field preserve old and new values.
+call M10FieldIncrement(5)
+# @scenario m10.rmw.property.read-write | Property compound assignment orders getter, right operand and setter once each.
+call M10PropertyReadWrite(5, 2)
+# @scenario m10.rmw.property.increment | Prefix and postfix increments on a property invoke getter and setter in order.
+call M10IncrementReadWrite(5)
+# @scenario m10.rmw.indexer.read-write | Indexer compound assignment evaluates the side-effecting index once before getter and setter.
+call M10IndexerReadWrite(5, 1, 2)
+# @scenario m10.rmw.indexer.throw | A division failure after getter evaluation skips the setter and preserves the trace.
+call M10ReadWriteThrow(0)
+# @scenario m10.rmw.indexer.complete | A successful indexer read-modify-write records getter, right operand and setter.
+call M10ReadWriteThrow(1)
+# @scenario m10.rmw.setter.divide | A zero divisor prevents the throwing property setter and preserves the getter trace.
+call M10PropertySetterThrow(0)
+# @scenario m10.rmw.setter.throw | A throwing property setter runs after the getter and right operand.
+call M10PropertySetterThrow(1)
+
+# M10: resource disposal
+# @scenario m10.resource.using.early | Early return still disposes inner and outer resources.
+call M10UsingOrder(true)
+# @scenario m10.resource.using.early.trace | The early-return disposal trace records inner before outer.
+call M10TraceValue()
+# @scenario m10.resource.using.order | Normal completion disposes in reverse order and returns the encoded result.
+call M10UsingOrder(false)
+# @scenario m10.resource.using.exception | An exception in the using body disposes both resources before the catch.
+call M10UsingException(true)
+# @scenario m10.resource.using.normal | A normal using block disposes both resources without entering the catch.
+call M10UsingException(false)
+# @scenario m10.resource.using.dispose-clean | Normal disposal records inner then outer exactly once.
+call M10UsingDisposeFault(0)
+# @scenario m10.resource.using.dispose-fault | A throwing inner Dispose still runs the outer Dispose before the catch.
+call M10UsingDisposeFault(1)
+# @scenario m10.resource.foreach.early | Breaking out of foreach disposes the enumerator immediately.
+call M10ForeachEarly(3)
+# @scenario m10.resource.foreach.complete | Normal foreach completion disposes the enumerator after the final MoveNext.
+call M10ForeachEarly(1)
+# @scenario m10.resource.foreach.throw | A body exception disposes the enumerator before the catch.
+call M10ForeachThrow(true)
+# @scenario m10.resource.foreach.normal | A completed foreach loop disposes the enumerator once.
+call M10ForeachThrow(false)
+# @scenario m10.resource.foreach.dispose-clean | A clean foreach disposal runs after the final MoveNext.
+call M10ForeachDisposeFault(false)
+# @scenario m10.resource.foreach.dispose-fault | A throwing enumerator Dispose reaches the catch after the loop body.
+call M10ForeachDisposeFault(true)
+
+# M10: recursive local functions
+# @scenario m10.recursive.capture | A recursive local function mutates a shared capture and records each depth.
+call M10RecursiveCapture(3, 2)
+# @scenario m10.recursive.mutual | Mutually recursive local functions share one capture and preserve call order.
+call M10MutualRecursiveCapture(3, 1)
+# @scenario m10.recursive.loop-capture | A recursive local function declared inside a loop captures each iteration item.
+call M10LoopRecursiveCapture(2)
+
+# M10: async branches, loops and finally
+# @scenario m10.async.branch | A branch arm completes after one yield and runs finally.
+call M10AsyncBranches(0)
+# @scenario m10.async.loop | A loop with per-iteration yields resumes each iteration and runs finally.
+call M10AsyncBranches(2)
+# @scenario m10.async.finally.branch | A completed branch runs finally after a final yield.
+call M10AsyncFinally(0)
+# @scenario m10.async.finally.catch | A thrown exception after yield enters catch and finally with a resumed await.
+call M10AsyncFinally(1)
+# @scenario m10.async.finally.loop | A loop branch awaits each iteration and awaits again in finally.
+call M10AsyncFinally(2)
+# @scenario m10.async.finally.rethrow | The original exception escapes after awaited cleanup.
+call M10AsyncFinally(3)
+# @scenario m10.async.finally.trace | Awaited cleanup runs before the fault becomes visible.
+call M10TraceValue()

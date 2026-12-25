@@ -94,6 +94,16 @@ public static class Delegates
         return _log;
     }
 
+    public static bool MismatchedDelegates(bool remove)
+    {
+        Action<int> numbers = IgnoreNumber;
+        Action<string> strings = IgnoreString;
+        return (remove ? Delegate.Remove(numbers, strings) : Delegate.Combine(numbers, strings)) is null;
+    }
+
+    private static void IgnoreNumber(int number) { }
+    private static void IgnoreString(string text) { }
+
     public static int NullDelegateThrows()
     {
         BinaryOp? op = null;
@@ -258,6 +268,12 @@ public static class AsyncCases
         await Task.Yield();
     }
 
+    public static async Task<int> ValueTaskCompleted()
+    {
+        await ValueTask.CompletedTask;
+        return 42;
+    }
+
     public static async Task<string> GenericAsyncEchoString(string s)
     {
         await Task.Yield();
@@ -275,4 +291,31 @@ public static class AsyncCases
         await Task.Yield();
         return value;
     }
+
+    public static async Task<string> ResumeCleanup(bool fail)
+    {
+        _trace = "";
+        try
+        {
+            await Task.CompletedTask;
+            Mark("A");
+            await Task.Yield();
+            if (fail) throw new InvalidOperationException("after");
+            Mark("B");
+        }
+        catch (InvalidOperationException)
+        {
+            Mark("C");
+        }
+        finally
+        {
+            Mark("F");
+        }
+        return _trace;
+    }
+
+    private static object? AsObject<T>(T value) => value;
+
+    public static bool NullStringBox(string? value) => AsObject(value) is null;
+    public static bool NullIntegerBox(int value) => AsObject(value) is null;
 }

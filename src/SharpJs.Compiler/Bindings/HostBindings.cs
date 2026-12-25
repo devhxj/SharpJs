@@ -8,18 +8,21 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>Only explicitly named extern members of registered host types have native semantics.</summary>
 internal sealed class HostBindings
 {
-    private readonly Dictionary<LoadedAssembly, IReadOnlyDictionary<int, HostMember>> _members;
+    private readonly Dictionary<LoadedAssembly, BindingDeclarations> _producers;
 
     public HostBindings(HostBindings? previous = null) =>
-        _members = previous is null ? [] : new(previous._members);
+        _producers = previous is null ? [] : new(previous._producers);
+
+    public bool ContainsType(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
+        _producers.TryGetValue(assembly, out var producer) && producer.HostTypes.Contains(MetadataTokens.GetToken(handle));
 
     public bool TryGet(LoadedAssembly assembly, MethodDefinitionHandle handle, out HostMember target)
     {
         target = null!;
-        return _members.TryGetValue(assembly, out var members) && members.TryGetValue(MetadataTokens.GetToken(handle), out target!);
+        return _producers.TryGetValue(assembly, out var producer) && producer.Hosts.TryGetValue(MetadataTokens.GetToken(handle), out target!);
     }
 
-    public void Add(LoadedAssembly assembly, IReadOnlyDictionary<int, HostMember> members) => _members[assembly] = members;
+    public void Add(LoadedAssembly assembly, BindingDeclarations producer) => _producers[assembly] = producer;
 
     public static void Register(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter,
         Dictionary<int, HostMember> members)

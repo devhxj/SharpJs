@@ -94,9 +94,11 @@ internal static class IldasmParser
                     header.Add(line);
                     if (!line.EndsWith("cil managed", StringComparison.Ordinal)) break;
                     var joined = string.Join(' ', header);
-                    current.HasThis = Regex.IsMatch(joined, @"\binstance\b");
                     // The parameter list opens at the first parenthesis outside the generic parameter list <...>.
                     var openParen = ParameterListStart(joined);
+                    // A static method can have an argument called 'instance'.
+                    // Match the standalone calling convention in the header.
+                    current.HasThis = Regex.IsMatch(openParen < 0 ? joined : joined[..openParen], @"(?<!\S)instance(?!\S)");
                     var closeParen = joined.LastIndexOf(')');
                     if (openParen >= 0 && closeParen > openParen)
                         current.ParameterNames.AddRange(SplitParameters(joined[(openParen + 1)..closeParen]).Select(ParameterName));

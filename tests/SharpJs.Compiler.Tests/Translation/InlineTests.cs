@@ -94,10 +94,8 @@ public sealed class InlineTests : TranslationTest
 
         AssertScriptEqual("""
             export function Sample() {
-              let s0;
-              s0 = Date.now();
-              s0 = s0 + s0;
-              return s0;
+              const value = Date.now();
+              return value + value;
             }
 
             """, CompileAndEmit(code, "clock.js"));

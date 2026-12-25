@@ -235,9 +235,9 @@ public sealed class M1CompilerTests
 
         Assert.True(first.Success, string.Join("\n", first.Diagnostics));
         var js = Assert.Single(first.Files, static f => f.RelativePath == "choose.js").Content;
-        Assert.Contains("if (s0)", js, StringComparison.Ordinal);
-        Assert.Contains("return 1;", js, StringComparison.Ordinal);
-        Assert.Contains("return 0;", js, StringComparison.Ordinal);
+        Assert.Contains("return arg0 ? 1 : 0;", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("return 1;", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("return 0;", js, StringComparison.Ordinal);
         Assert.DoesNotContain("$pc", js, StringComparison.Ordinal);
         Assert.Equal(first.Files.Select(static f => (f.RelativePath, f.Content)), second.Files.Select(static f => (f.RelativePath, f.Content)));
     }
@@ -267,7 +267,7 @@ public sealed class M1CompilerTests
     }
 
     [Fact]
-    public void Compile_UnsupportedOpcode_ReportsSJS0010()
+    public void Compile_RefAnyTypeWithNullOperand_ReportsSJS0004()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("UnsupportedOpMod", b =>
@@ -284,6 +284,6 @@ public sealed class M1CompilerTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.False(result.Success);
-        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.UnsupportedIL && d.Message.Contains("refanytype", StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.InvalidIL && d.Message.Contains("refanytype", StringComparison.Ordinal));
     }
 }

@@ -7,15 +7,22 @@ namespace SharpJs.Compiler.Metadata;
 internal sealed record SourcePosition(string Document, int Line, int Column);
 
 /// <summary>Portable PDB readers belong to one compilation, not to the process or its search path.</summary>
-internal sealed class SourceSymbols(List<Diagnostic> diagnostics) : IDisposable
+internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePositions = true) : IDisposable
 {
     private readonly Dictionary<LoadedAssembly, MetadataReaderProvider?> _readers = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodPoints?> _methods = [];
 
-    internal sealed class MethodPoints((int Offset, SourcePosition? Origin)[] points)
+    internal sealed class MethodPoints
     {
+        private readonly (int Offset, SourcePosition? Origin)[] _points;
+
+        public List<(int Index, string Name, int Start, int End)> Locals { get; } = [];
+
+        public MethodPoints((int Offset, SourcePosition? Origin)[] points) => _points = points;
+
         public SourcePosition? At(int offset)
         {
+            var points = _points;
             int low = 0, high = points.Length;
             while (low < high)
             {
@@ -39,13 +46,17 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics) : IDisposable
                     static path => File.Exists(path) ? File.OpenRead(path) : null, out provider, out _);
                 _readers.Add(assembly, provider);
             }
-            if (provider is null) return null;
+            if (provider is null)
+            {
+                _methods[(assembly, method)] = null;
+                return null;
+            }
             var pdb = provider.GetMetadataReader();
             var info = pdb.GetMethodDebugInformation(method);
-            if (info.SequencePointsBlob.IsNil) return _methods[(assembly, method)] = null;
             var points = new List<(int, SourcePosition?)>();
             DocumentHandle last = default;
             var path = string.Empty;
+            if (includePositions && !info.SequencePointsBlob.IsNil)
             foreach (var point in info.GetSequencePoints())
             {
                 var document = point.Document.IsNil ? info.Document : point.Document;
@@ -62,7 +73,20 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics) : IDisposable
                 }
                 points.Add((point.Offset, new SourcePosition(path, point.StartLine, point.StartColumn)));
             }
-            return _methods[(assembly, method)] = new MethodPoints([.. points]);
+            var result = new MethodPoints(points.ToArray());
+            foreach (var handle in pdb.GetLocalScopes(method))
+            {
+                var scope = pdb.GetLocalScope(handle);
+                foreach (var localHandle in scope.GetLocalVariables())
+                {
+                    var local = pdb.GetLocalVariable(localHandle);
+                    if (local.Attributes.HasFlag(LocalVariableAttributes.DebuggerHidden) || local.Name.IsNil) continue;
+                    var name = pdb.GetString(local.Name);
+                    if (JsIdentifier.CanBindImport(name))
+                        result.Locals.Add((local.Index, name, scope.StartOffset, scope.EndOffset));
+                }
+            }
+            return _methods[(assembly, method)] = points.Count == 0 && result.Locals.Count == 0 ? null : result;
         }
         catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException)
         {

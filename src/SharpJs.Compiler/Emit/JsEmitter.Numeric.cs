@@ -6,111 +6,10 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    // A strict push/pop tree preserves CIL evaluation order in JS. Reject aliasing,
-    // short-circuit object comparisons and deep expressions before allocating AST nodes.
-    private static bool TryRenderExpressionReturn(StatementBuilder output, IrMethod ir, ModuleScope imports, bool isExport)
+    private static Expression RenderBinary(ModuleScope imports, BoundBinary b, Expression l, Expression r)
     {
-        var block = ir.Blocks[0];
-        if (block.Terminator is not IrReturn { ValueSlot: 0 } || block.Ops.Length is 0 or > 64)
-            return false;
-
-        var depth = 0;
-        var peak = 0;
-        IrCall? tail = null;
-        foreach (var op in block.Ops)
-        {
-            switch (op)
-            {
-                case IrLoadConst c when c.Slot == depth:
-                case IrLoadStaticField { Slot: 0, IsInternalTypeField: false, NeedsClone: false } when block.Ops.Length == 1:
-                case IrLoadArg { NeedsClone: false } a when a.Slot == depth &&
-                    a.Type is not (StackType.ManagedRef or StackType.ValueType) && !ir.Parameters[a.Index].IsByRef:
-                    peak = Math.Max(peak, ++depth);
-                    break;
-                // Inline templates may repeat, reorder or drop operands. Only substitute
-                // simple loads. Keep all calls, conversions and field reads in CIL order.
-                case IrCall { ResultSlot: 0, CloneReturn: false, Target: IrModuleCallTarget or IrInlineCallTarget or IrBoundCallTarget or IrHostCallTarget } call
-                    when ReferenceEquals(op, block.Ops[^1]) && depth == block.Ops.Length - 1 && call.ArgSlots.Length == depth:
-                    for (var i = 0; i < depth; i++)
-                        if (call.ArgSlots[i] != i) return false;
-                    tail = call;
-                    break;
-                case IrUnary u when depth >= 1 && u.Slot == depth - 1 && u.SourceSlot == u.Slot:
-                case IrConv cv when depth >= 1 && cv.Slot == depth - 1 && cv.SourceSlot == cv.Slot:
-                    break;
-                case IrBinary b when depth >= 2 && b.Slot == depth - 2 && b.LeftSlot == b.Slot &&
-                    b.RightSlot == depth - 1 && b.Type is StackType.Int32 or StackType.Int64 or StackType.NativeInt or StackType.Float64:
-                    depth--;
-                    break;
-                default:
-                    return false;
-            }
-        }
-        if (depth != 1 && tail is null) return false;
-
-        var stack = new Expression[peak];
-        foreach (var op in block.Ops)
-        {
-            switch (op)
-            {
-                case IrLoadConst c: stack[c.Slot] = Constant(c.Value); break;
-                case IrLoadStaticField field: stack[0] = new Identifier(imports.ModuleMember(field.FromModulePath, field.JsName)); break;
-                case IrLoadArg a: stack[a.Slot] = a.ArgName == "this" ? new ThisExpression() : new Identifier(a.ArgName); break;
-                case IrUnary u: stack[u.Slot] = RenderUnary(u, stack[u.SourceSlot]); break;
-                case IrConv cv: stack[cv.Slot] = RenderConv(imports, cv, stack[cv.SourceSlot]); break;
-                case IrBinary b: stack[b.Slot] = RenderBinary(imports, b, stack[b.LeftSlot], stack[b.RightSlot]); break;
-            }
-        }
-        output.Origin = block.Origins?.LastOrDefault(p => p is not null) ?? block.TerminatorOrigin;
-        var value = tail is null ? stack[0] : RenderCall(tail, imports, stack);
-        output.Add(new ReturnStatement(isExport ? WrapOutbound(value, ir.ReturnMarshal) : value));
-        return true;
-    }
-
-    private static RuntimeOp? BinaryOperation(IrBinary b) => (b.Type, b.Op) switch
-    {
-        (StackType.Int32, IrBinaryOp.Div) => RuntimeOp.DivI4,
-        (StackType.Int32, IrBinaryOp.Rem) => RuntimeOp.RemI4,
-        (StackType.Int32, IrBinaryOp.DivUn) => RuntimeOp.DivU4,
-        (StackType.Int32, IrBinaryOp.RemUn) => RuntimeOp.RemU4,
-        (StackType.Int32, IrBinaryOp.AddOvf) => RuntimeOp.AddOvfI4,
-        (StackType.Int32, IrBinaryOp.AddOvfUn) => RuntimeOp.AddOvfU4,
-        (StackType.Int32, IrBinaryOp.SubOvf) => RuntimeOp.SubOvfI4,
-        (StackType.Int32, IrBinaryOp.SubOvfUn) => RuntimeOp.SubOvfU4,
-        (StackType.Int32, IrBinaryOp.MulOvf) => RuntimeOp.MulOvfI4,
-        (StackType.Int32, IrBinaryOp.MulOvfUn) => RuntimeOp.MulOvfU4,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Div) => RuntimeOp.DivI8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Rem) => RuntimeOp.RemI8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.DivUn) => RuntimeOp.DivU8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.RemUn) => RuntimeOp.RemU8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvf) => RuntimeOp.AddOvfI8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.AddOvfUn) => RuntimeOp.AddOvfU8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvf) => RuntimeOp.SubOvfI8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.SubOvfUn) => RuntimeOp.SubOvfU8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvf) => RuntimeOp.MulOvfI8,
-        (StackType.Int64 or StackType.NativeInt, IrBinaryOp.MulOvfUn) => RuntimeOp.MulOvfU8,
-        _ => null,
-    };
-
-    private static RuntimeOp? ConversionOperation(IrConv c) => c.Kind switch
-    {
-        IrConvKind.I8 or IrConvKind.I when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatI8,
-        IrConvKind.U8 or IrConvKind.U when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatU8,
-        IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 when c.SourceType == StackType.Float64 => RuntimeOp.ConvFloatI4,
-        IrConvKind.OvfI1 or IrConvKind.OvfU1 or IrConvKind.OvfI2 or IrConvKind.OvfU2 or IrConvKind.OvfI4 or IrConvKind.OvfU4 or
-        IrConvKind.OvfI8 or IrConvKind.OvfU8 or IrConvKind.OvfI or IrConvKind.OvfU or
-        IrConvKind.OvfI1Un or IrConvKind.OvfU1Un or IrConvKind.OvfI2Un or IrConvKind.OvfU2Un or IrConvKind.OvfI4Un or IrConvKind.OvfU4Un or
-        IrConvKind.OvfI8Un or IrConvKind.OvfU8Un or IrConvKind.OvfIUn or IrConvKind.OvfUUn => RuntimeOp.ConvOvf,
-        _ => null,
-    };
-
-    private static Expression RenderBinary(ModuleScope imports, IrBinary b, Expression l, Expression r)
-    {
-        if (BinaryOperation(b) is { } helper)
+        if (b.RequiredHelper is { } helper)
             return imports.RuntimeCall(helper, l, r);
-
-        if (b.Op is IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn)
-            return new ConditionalExpression(RenderComparison(l, r, b.Type, b.Op), Integer(1), Integer(0));
 
         return b.Type switch
         {
@@ -122,9 +21,10 @@ public static partial class JsEmitter
                 IrBinaryOp.And => Binary(Operator.BitwiseAnd, l, r),
                 IrBinaryOp.Or => Binary(Operator.BitwiseOr, l, r),
                 IrBinaryOp.Xor => Binary(Operator.BitwiseXor, l, r),
-                IrBinaryOp.Shl => Binary(Operator.LeftShift, l, ShiftMask(r, 31, bigInt: false)),
-                IrBinaryOp.Shr => Binary(Operator.RightShift, l, ShiftMask(r, 31, bigInt: false)),
-                IrBinaryOp.ShrUn => Int32Value(Binary(Operator.UnsignedRightShift, l, ShiftMask(r, 31, bigInt: false))),
+                // Number shifts already use the low five bits of the count.
+                IrBinaryOp.Shl => Binary(Operator.LeftShift, l, r),
+                IrBinaryOp.Shr => Binary(Operator.RightShift, l, r),
+                IrBinaryOp.ShrUn => Int32Value(Binary(Operator.UnsignedRightShift, l, r)),
                 _ => Int32Value(Binary(Operator.Addition, l, r)),
             },
             StackType.Int64 or StackType.NativeInt => b.Op switch
@@ -135,9 +35,9 @@ public static partial class JsEmitter
                 IrBinaryOp.And => BigIntAsIntN(64, Binary(Operator.BitwiseAnd, l, r)),
                 IrBinaryOp.Or => BigIntAsIntN(64, Binary(Operator.BitwiseOr, l, r)),
                 IrBinaryOp.Xor => BigIntAsIntN(64, Binary(Operator.BitwiseXor, l, r)),
-                IrBinaryOp.Shl => BigIntAsIntN(64, Binary(Operator.LeftShift, l, ShiftMask(r, 63, bigInt: true))),
-                IrBinaryOp.Shr => BigIntAsIntN(64, Binary(Operator.RightShift, l, ShiftMask(r, 63, bigInt: true))),
-                IrBinaryOp.ShrUn => BigIntAsIntN(64, Binary(Operator.RightShift, BigIntAsUintN(64, l), ShiftMask(r, 63, bigInt: true))),
+                IrBinaryOp.Shl => BigIntAsIntN(64, Binary(Operator.LeftShift, l, ShiftCount64(r))),
+                IrBinaryOp.Shr => BigIntAsIntN(64, Binary(Operator.RightShift, l, ShiftCount64(r))),
+                IrBinaryOp.ShrUn => BigIntAsIntN(64, Binary(Operator.RightShift, BigIntAsUintN(64, l), ShiftCount64(r))),
                 _ => BigIntAsIntN(64, Binary(Operator.Addition, l, r)),
             },
             StackType.Float64 => b.Op switch
@@ -155,11 +55,6 @@ public static partial class JsEmitter
 
     private static Expression RenderComparison(Expression l, Expression r, StackType type, IrBinaryOp op) => (type, op) switch
     {
-        (StackType.Int32, IrBinaryOp.Ceq) => Binary(Operator.StrictEquality, Int32Value(l), Int32Value(r)),
-        (StackType.Int32, IrBinaryOp.Cgt) => Binary(Operator.GreaterThan, Int32Value(l), Int32Value(r)),
-        (StackType.Int32, IrBinaryOp.Clt) => Binary(Operator.LessThan, Int32Value(l), Int32Value(r)),
-        (StackType.Int32, IrBinaryOp.CgtUn) => Binary(Operator.GreaterThan, Uint32Value(l), Uint32Value(r)),
-        (StackType.Int32, IrBinaryOp.CltUn) => Binary(Operator.LessThan, Uint32Value(l), Uint32Value(r)),
         (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Ceq) => Binary(Operator.StrictEquality, BigIntAsIntN(64, l), BigIntAsIntN(64, r)),
         (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Cgt) => Binary(Operator.GreaterThan, BigIntAsIntN(64, l), BigIntAsIntN(64, r)),
         (StackType.Int64 or StackType.NativeInt, IrBinaryOp.Clt) => Binary(Operator.LessThan, BigIntAsIntN(64, l), BigIntAsIntN(64, r)),
@@ -177,11 +72,10 @@ public static partial class JsEmitter
         _ => Binary(Operator.StrictEquality, l, r),
     };
 
-    private static Expression RenderUnary(IrUnary u, Expression s)
+    private static Expression RenderUnary(BoundUnary u, Expression s)
     {
         return (u.Type, u.Op) switch
         {
-            (StackType.Int32, IrUnaryOp.ToBoolean) => BooleanValue(s),
             (StackType.Int32, IrUnaryOp.Neg) => Int32Value(Unary(Operator.UnaryNegation, s)),
             (StackType.Int32, IrUnaryOp.Not) => Unary(Operator.BitwiseNot, s),
             (StackType.Int64 or StackType.NativeInt, IrUnaryOp.Neg) => BigIntAsIntN(64, Unary(Operator.UnaryNegation, s)),
@@ -191,7 +85,7 @@ public static partial class JsEmitter
         };
     }
 
-    private static Expression RenderConv(ModuleScope imports, IrConv cv, Expression s)
+    private static Expression RenderConv(ModuleScope imports, BoundConv cv, Expression s)
     {
         // Roslyn commonly encodes small long constants as ldc.i4 followed by conv.i8.
         // Preserve the distinction between sign extension and zero extension.
@@ -208,7 +102,8 @@ public static partial class JsEmitter
         }
         var fromBig = cv.SourceType is StackType.Int64 or StackType.NativeInt;
         var fromFloat = cv.SourceType == StackType.Float64;
-        var numExpr = fromBig ? NumberCall(BigIntAsIntN(32, s)) : Int32Value(s);
+        var numExpr = fromBig ? NumberCall(BigIntAsIntN(32, s)) :
+            cv.Kind is IrConvKind.I1 or IrConvKind.I2 or IrConvKind.U1 or IrConvKind.U2 ? s : Int32Value(s);
         Expression Saturate(int min, Expression max) => imports.RuntimeCall(RuntimeOp.ConvFloatI4, s, Integer(min), max);
         return cv.Kind switch
         {
@@ -222,8 +117,7 @@ public static partial class JsEmitter
             IrConvKind.U1 => Binary(Operator.BitwiseAnd, numExpr, Integer(255)),
             IrConvKind.I2 => Binary(Operator.RightShift, Binary(Operator.LeftShift, numExpr, Integer(16)), Integer(16)),
             IrConvKind.U2 => Binary(Operator.BitwiseAnd, numExpr, Integer(65535)),
-            IrConvKind.I4 => Int32Value(numExpr),
-            IrConvKind.U4 => Int32Value(numExpr),
+            IrConvKind.I4 or IrConvKind.U4 => numExpr,
             IrConvKind.I8 or IrConvKind.I => fromBig ? BigIntAsIntN(64, s)
                 : fromFloat ? imports.RuntimeCall(RuntimeOp.ConvFloatI8, s)
                 : Invoke(new Identifier("BigInt"), Int32Value(s)),
@@ -257,13 +151,18 @@ public static partial class JsEmitter
         };
     }
 
-    private static Expression Int32Value(Expression value) => Binary(Operator.BitwiseOr, value, Integer(0));
+    private static Expression Int32Value(Expression value) =>
+        value is BinaryExpression { Operator: Operator.BitwiseOr or Operator.BitwiseAnd or Operator.BitwiseXor
+                or Operator.LeftShift or Operator.RightShift } or UnaryExpression { Operator: Operator.BitwiseNot }
+            || value is NumericLiteral { Value: >= 0 and <= int.MaxValue } number && number.Value == Math.Truncate(number.Value)
+            ? value : Binary(Operator.BitwiseOr, value, Integer(0));
 
-    private static Expression Uint32Value(Expression value) => Binary(Operator.UnsignedRightShift, value, Integer(0));
+    private static Expression Uint32Value(Expression value) =>
+        value is NumericLiteral { Value: >= 0 and <= uint.MaxValue } number && number.Value == Math.Truncate(number.Value)
+            ? value : Binary(Operator.UnsignedRightShift, value, Integer(0));
 
-    private static Expression ShiftMask(Expression value, int mask, bool bigInt) =>
-        Binary(Operator.BitwiseAnd, bigInt ? Invoke(new Identifier("BigInt"), value) : value,
-            bigInt ? BigIntegerValue(mask) : Integer(mask));
+    private static Expression ShiftCount64(Expression value) =>
+        Binary(Operator.BitwiseAnd, Invoke(new Identifier("BigInt"), value), BigIntegerValue(63));
 
     private static Expression BigIntAsIntN(int bits, Expression value) => BigIntMethod("asIntN", Integer(bits), value);
 

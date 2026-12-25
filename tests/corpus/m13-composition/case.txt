@@ -1,0 +1,48 @@
+assembly: m13-composition.dll
+module: Composition
+# @scenario m13.initializer.before | The nested type is unused until a field is read.
+call Initializer(false)
+# @scenario m13.initializer.failure | Wrap the failure and preserve the original exception.
+call Initializer(true)
+# @scenario m13.initializer.cached | A failed type constructor is never retried.
+call Initializer(true)
+# @scenario m13.initializer.after | Side effects of the failed attempt remain visible.
+call Initializer(false)
+# @scenario m13.ref.negative | Mutate a field after replacing the struct and query its saved copy.
+call StoreAndReplace(-3)
+# @scenario m13.ref.positive | An equal record key finds the stored struct after a write through an alias.
+call StoreAndReplace(7)
+# @scenario m13.array.exact | Taking a writable object array address succeeds on the exact array.
+call ArrayAddress(0)
+# @scenario m13.array.covariant | Array address acquisition fails before a compatible write.
+call ArrayAddress(1)
+# @scenario m13.dispatch.base | Inspect the base result alongside array variance.
+call Dispatch(false)
+# @scenario m13.dispatch.override | Dispatch to the covariant override via the base slot.
+call Dispatch(true)
+# @scenario m13.arithmetic.zero | Compare checked and unchecked generic addition at zero.
+call Arithmetic(0)
+# @scenario m13.arithmetic.upper | Both generic byte additions can return the largest byte.
+call Arithmetic(254)
+# @scenario m13.arithmetic.overflow | The same addition wraps or throws according to its operator.
+call Arithmetic(255)
+# @scenario m13.arithmetic.truncate | Narrow the argument before generic addition.
+call Arithmetic(256)
+# @scenario m13.order.repeated | ThenBy evaluates its selector once per item including duplicate keys.
+call OrderedFold(2)
+# @scenario m13.order.negative | Negative secondary keys sort before nonnegative keys.
+call OrderedFold(-1)
+# @scenario m13.expression.closure | Mutating the captured variable affects the compiled lambda.
+call CapturedExpression(1)
+# @scenario m13.expression.negative | Reuse the same closure across the sign boundary.
+call CapturedExpression(-2)
+# @scenario m13.format.positive | Check alignment and rounding at an exact positive midpoint.
+call Formatted(3)
+# @scenario m13.format.negative | Check a negative midpoint and a signed aligned field.
+call Formatted(-1)
+# @scenario m13.format.wide | Longer values retain all digits.
+call Formatted(123456)
+# @scenario m13.async.success | WhenAny returns the first completed input.
+call FirstCompleted(10)
+# @scenario m13.async.failure | Awaiting the winner propagates its failure inside the handler.
+call FirstCompleted(-1)

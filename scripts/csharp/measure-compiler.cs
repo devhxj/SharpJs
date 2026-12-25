@@ -12,6 +12,13 @@ using SharpJs.Compiler.Modules;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 int rounds = args.Length == 0 ? 11 : int.Parse(args[0]);
 if (rounds <= 0) throw new ArgumentOutOfRangeException(nameof(rounds));
+if (args.Length > 1)
+{
+    var inputs = args.Skip(1).Select(Path.GetFullPath).ToArray();
+    Console.WriteLine($"Runtime {Environment.Version}, {inputs.Length} explicit inputs, {rounds} measured rounds");
+    Measure("compile:inputs", false, inputs);
+    return;
+}
 var paths = Directory.GetDirectories("tests/corpus").Order(StringComparer.Ordinal)
     .Where(dir => File.Exists(Path.Combine(dir, "case.txt")))
     .Select(dir =>
@@ -30,6 +37,7 @@ void Measure(string label, bool scanOnly, string[] inputs)
 {
     var elapsed = new List<double>();
     var bytes = new List<long>();
+    long jsBytes = 0;
     string? expected = null;
     for (int pass = -2; pass < rounds; pass++)
     {
@@ -63,6 +71,14 @@ void Measure(string label, bool scanOnly, string[] inputs)
         }
         var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        if (pass == -2) Console.WriteLine($"{label} first={ms:F3}ms allocated={allocated}");
+        if (!scanOnly && expected is null)
+        {
+            // The compilation output alternates relative paths and file contents.
+            for (int i = 0; i < output.Count; i += 2)
+                if (Path.GetExtension(output[i]) is ".js" or ".mjs")
+                    jsBytes += Encoding.UTF8.GetByteCount(output[i + 1]);
+        }
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\0', output))));
         expected ??= digest;
         if (digest != expected) throw new InvalidOperationException($"Non-deterministic {label} output");
@@ -72,5 +88,7 @@ void Measure(string label, bool scanOnly, string[] inputs)
     }
     elapsed.Sort();
     bytes.Sort();
-    Console.WriteLine($"{label} median={elapsed[rounds / 2]:F3}ms min={elapsed[0]:F3}ms max={elapsed[^1]:F3}ms allocated={bytes[rounds / 2]} sha256={expected}");
+    var size = scanOnly ? "" : $" jsBytes={jsBytes}";
+    using var process = Process.GetCurrentProcess();
+    Console.WriteLine($"{label} median={elapsed[rounds / 2]:F3}ms min={elapsed[0]:F3}ms max={elapsed[^1]:F3}ms allocated={bytes[rounds / 2]} peakWorkingSet={process.PeakWorkingSet64}{size} sha256={expected}");
 }

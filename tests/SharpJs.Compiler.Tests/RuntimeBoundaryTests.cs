@@ -15,6 +15,61 @@ namespace SharpJs.Compiler.Tests;
 public sealed class RuntimeBoundaryTests
 {
     [Theory]
+    [InlineData(true, "InlineArray5`1", true)]
+    [InlineData(false, "InlineArray5`1", false)]
+    [InlineData(true, "InlineArrayLookalike`1", false)]
+    public void UnresolvedInlineArrayRequiresFrameworkIdentityAndMetadataName(bool framework, string name, bool recognized)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Buffers", b =>
+        {
+            var scope = framework ? b.CoreLib : b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("Vendor"),
+                new Version(1, 0, 0, 0), default, default, 0, default);
+            var definition = b.AddTypeRef(scope, "System.Runtime.CompilerServices", name);
+            var buffer = b.AddTypeSpec(p => p.GenericInstantiation(definition, 1, true).AddArgument().Int32());
+            b.AddStaticClass("", "Api", [new("Reset", b.VoidMethodSig(false, 0, p =>
+                p.GenericInstantiation(definition, 1, true).AddArgument().Int32()), Body: enc =>
+            {
+                enc.LoadArgumentAddress(0);
+                enc.OpCode(ILOpCode.Initobj);
+                enc.Token(buffer);
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "api.js");
+        });
+        var diagnostics = new List<Diagnostic>();
+        var method = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
+            MetadataTokens.MethodDefinitionHandle(1), new TypeNameFormatter(set), BindingTable.Default, diagnostics);
+        if (!recognized)
+        {
+            Assert.Null(method);
+            Assert.Contains(diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
+            return;
+        }
+        Assert.Empty(diagnostics);
+        Assert.NotNull(method);
+        Assert.Contains(Assert.Single(method.Blocks).Ops, op => op is IrRuntimeCall { Operation: RuntimeOp.InlineArrayCreate });
+    }
+
+    [Theory]
+    [InlineData(true, "Action`1", true)]
+    [InlineData(false, "Action`1", false)]
+    [InlineData(true, "Action`18", false)]
+    public void UnresolvedDelegateUsesTheDeclaredAssemblyAndArity(bool framework, string name, bool recognized)
+    {
+        TypeReferenceHandle handle = default;
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Delegates", b =>
+        {
+            var scope = framework ? b.CoreLib : b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("Vendor"),
+                new Version(1, 0, 0, 0), default, default, 0, default);
+            handle = b.AddTypeRef(scope, "System", name);
+        });
+        var formatter = new TypeNameFormatter(set);
+        var type = formatter.GetTypeFromReference(set.Main.Metadata, handle, 0);
+        Assert.Equal(recognized, TypePlan.IsDelegateType(set, set.Main, type, formatter));
+    }
+
+    [Theory]
     [InlineData("System.Decimal", "i", null, "int32")]
     [InlineData("System.Decimal", "l", null, "int64")]
     [InlineData("System.Decimal", "u", null, "uint32")]
@@ -23,6 +78,9 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Decimal", "iiibi", null)]
     [InlineData("System.Threading.Tasks.ValueTask", "", RuntimeOp.TaskCompleted)]
     [InlineData("System.Threading.Tasks.ValueTask", "t", RuntimeOp.ValueTaskWrap)]
+    [InlineData("System.Threading.Tasks.ValueTask", "i", null)]
+    [InlineData("System.InvalidCastException", "si", null)]
+    [InlineData("System.ArgumentException", "ss", RuntimeOp.NewException)]
     [InlineData("System.Index", "ib", RuntimeOp.IndexCreate)]
     [InlineData("System.Range", "xx", RuntimeOp.RangeCreate)]
     [InlineData("System.ReadOnlySpan", "", RuntimeOp.SpanEmpty)]
@@ -55,6 +113,7 @@ public sealed class RuntimeBoundaryTests
                 'a' => p => p.SZArray().Int32(), 'b' => p => p.Boolean(), 'B' => p => p.Byte(),
                 'i' => p => p.Int32(), 'l' => p => p.Int64(), 'u' => p => p.UInt32(), 'q' => p => p.UInt64(),
                 'd' => p => p.Double(), 't' => p => p.Type(task, false), 'x' => p => p.Type(index, true),
+                's' => p => p.String(),
                 _ => throw new ArgumentOutOfRangeException(nameof(c))
             };
             var parameters = shape.Select(Parameter).ToArray();
@@ -90,6 +149,14 @@ public sealed class RuntimeBoundaryTests
         }
         Assert.Empty(diagnostics);
         Assert.NotNull(method);
+        if (helper == RuntimeOp.NewException)
+        {
+            var exception = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrNewException>());
+            Assert.Equal(type, exception.Types[0]);
+            Assert.Equal(0, exception.MessageSlot);
+            Assert.Equal(1, exception.ParameterSlot);
+            return;
+        }
         var call = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrRuntimeCall>());
         Assert.Equal(helper, call.Operation);
         Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
@@ -121,6 +188,44 @@ public sealed class RuntimeBoundaryTests
         });
         var (_, types) = BindingScanner.ScanAssembly(set.Main, new TypeNameFormatter(set));
         Assert.Equal(["Demo.Money"], types);
+    }
+
+    [Fact]
+    public void Manifest_NestedAwaitersRetainTheirEnclosingGenericArity()
+    {
+        using var set = AssemblySet.Open(typeof(Task).Assembly.Location);
+        var diagnostics = new List<Diagnostic>();
+        var formatter = new TypeNameFormatter(set);
+        var table = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
+        var files = BindingManifestGenerator.Generate(set,
+            ["System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter",
+             "System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter"],
+            formatter, table, diagnostics);
+
+        Assert.Empty(diagnostics);
+        var plain = Assert.Single(files, f => f.RelativePath == "module/ConfiguredTaskAwaitable_ConfiguredTaskAwaiterModule.cs");
+        var generic = Assert.Single(files, f => f.RelativePath == "module/ConfiguredTaskAwaitableT1_ConfiguredTaskAwaiterModule.cs");
+        Assert.Contains("instance void System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::GetResult()", plain.Content);
+        Assert.Contains("instance TResult System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::GetResult()", generic.Content);
+        Assert.Contains("// [Compile]", plain.Content);
+        Assert.Contains("// [Compile]", generic.Content);
+    }
+
+    [Fact]
+    public void ExplicitRefusalWinsOverTheRuntimeCatalogWithoutEnablingCoreBindings()
+    {
+        const string signature = "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)";
+        var refusal = new BindingEntry(signature, "", "", "disabled", Status: BindingStatus.Refused, Kind: BindingKind.Discard);
+        using var set = AssemblySet.Open(typeof(Task).Assembly.Location);
+        var diagnostics = new List<Diagnostic>();
+        var table = BindingScanner.LoadAndScan(set, new BindingTable([refusal]), new TypeNameFormatter(set),
+            diagnostics, includeCoreBindings: false);
+        Assert.Empty(diagnostics);
+        Assert.True(table.TryGet(signature, out var match));
+        Assert.Same(refusal, match);
+        Assert.True(table.TryGet("System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", out var completed));
+        Assert.Equal(BindingKind.Compile, completed.Kind);
+        Assert.False(table.TryGet("string System.String::Concat(string, string)", out _));
     }
 
     [Fact]

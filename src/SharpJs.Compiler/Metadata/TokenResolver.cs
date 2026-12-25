@@ -49,9 +49,9 @@ public static class TokenResolver
         switch (handle.Kind)
         {
             case HandleKind.TypeDefinition:
-                return new TypeInfo(assembly.TypeName((TypeDefinitionHandle)handle), TypeSource.Definition, handle, assembly);
+                return assembly.DefinitionType((TypeDefinitionHandle)handle);
             case HandleKind.TypeReference:
-                return new TypeInfo(Naming.TypeReferenceFullName(assembly.Metadata, (TypeReferenceHandle)handle), TypeSource.Reference, handle, assembly);
+                return assembly.ReferenceType((TypeReferenceHandle)handle);
             case HandleKind.TypeSpecification:
                 return assembly.Metadata.GetTypeSpecification((TypeSpecificationHandle)handle).DecodeSignature(formatter, context);
             default:

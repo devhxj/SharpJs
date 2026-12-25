@@ -8,7 +8,7 @@ namespace SharpJs.Compiler.Emit;
 /// <summary>A static import or re-export between output files, including compiler-generated modules.</summary>
 public readonly record struct ModuleDependency(string FromModule, string ToModule);
 
-internal static class ModuleGraph
+internal static partial class ModuleGraph
 {
     public static ImmutableArray<ModuleDependency> Analyze(
         IReadOnlyList<ModuleDocument> documents, List<Diagnostic> diagnostics, GeneratedModules generated)
@@ -35,6 +35,8 @@ internal static class ModuleGraph
                         $"模块 {document.Path} 引用了未生成的编译器保留文件 {path}。"));
             }
         }
+        if (edges.Count != 0 && !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
+            CheckLinks(documents, paths, diagnostics);
         if (edges.Count != 0 && documents.Any(d => d.HasTopLevelAwait || d.InitializerReads?.Count > 0))
             CheckInitialization(documents, edges, diagnostics);
         return [.. edges.OrderBy(e => e.FromModule, StringComparer.Ordinal).ThenBy(e => e.ToModule, StringComparer.Ordinal)];

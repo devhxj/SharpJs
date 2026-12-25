@@ -6,6 +6,30 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class RuntimeTests : TranslationTest
 {
     [Fact]
+    public void ApplicationStructWithAnInlineArrayPrefixKeepsItsOwnStorage()
+    {
+        var files = CompileAndEmitAll("""
+            using SharpJs.Web;
+            namespace System.Runtime.CompilerServices
+            {
+                internal struct InlineArrayRecord { public int Number; }
+            }
+            [ESModule("app.js")]
+            public static class App
+            {
+                public static int Read()
+                {
+                    System.Runtime.CompilerServices.InlineArrayRecord value = default;
+                    value.Number = 42;
+                    return value.Number;
+                }
+            }
+            """);
+        Assert.Contains("InlineArrayRecord", files["types.mjs"]);
+        Assert.DoesNotContain("CreateInlineArray", files["app.js"]);
+    }
+
+    [Fact]
     public void Int32ElementReadChecksBoundsAndCoercesTheResult()
     {
         var code = """
@@ -23,12 +47,7 @@ public sealed class RuntimeTests : TranslationTest
 
             export function Read(items, index) {
               index = index | 0;
-              let s0;
-              let s1;
-              s0 = items;
-              s1 = index;
-              s0 = GetArrayElement(s0, s1, false) | 0;
-              return s0;
+              return GetArrayElement(items, index, false) | 0;
             }
 
             """, CompileAndEmit(code, "array.js"));
@@ -51,12 +70,7 @@ public sealed class RuntimeTests : TranslationTest
             import { EnsureNotNull } from "./runtime.mjs";
 
             export function Apply(fn, value) {
-              let s0;
-              let s1;
-              s0 = fn;
-              s1 = value;
-              s0 = EnsureNotNull(s0)(s1);
-              return s0;
+              return EnsureNotNull(fn)(value);
             }
 
             """, CompileAndEmit(code, "invoke.js"));
@@ -79,13 +93,10 @@ public sealed class RuntimeTests : TranslationTest
         var files = CompileAndEmitAll(code);
         Assert.DoesNotContain("types.mjs", files.Keys);
         AssertScriptEqual("""
-            import { TaskFromResult } from "./runtime.mjs";
+            import { TagTask, TaskFromResult } from "./runtime.mjs";
 
             export function Echo(text) {
-              let s0;
-              s0 = text;
-              s0 = TaskFromResult(s0);
-              return s0;
+              return TagTask(TaskFromResult(text), "System.Threading.Tasks.Task<string>");
             }
 
             """, files["async.js"]);
@@ -93,6 +104,51 @@ public sealed class RuntimeTests : TranslationTest
             export function Echo(text: string): Promise<string>;
 
             """, files["async.d.ts"]);
+    }
+
+    [Fact]
+    public void ValueTaskBooleanResultIsConvertedBeforeResolvingThePromise()
+    {
+        var code = """
+            using SharpJs.Web;
+            using System.Threading.Tasks;
+
+            [ESModule("async.js")]
+            public static class AsyncApi
+            {
+                public static ValueTask<bool> Ready() => ValueTask.FromResult(true);
+            }
+            """;
+
+        AssertScriptEqual("""
+            import { TaskFromResult } from "./runtime.mjs";
+
+            export function Ready() {
+              return TaskFromResult(true);
+            }
+
+            """, CompileAndEmit(code, "async.js"));
+    }
+
+    [Theory]
+    [InlineData("Task.CompletedTask")]
+    [InlineData("Task.FromResult(1)")]
+    public void ConfigureAwaitOptionsCannotUseTheBooleanBinding(string task)
+    {
+        var result = Compile($$"""
+            using SharpJs.Web;
+            using System.Threading.Tasks;
+
+            [ESModule("async.js")]
+            public static class AsyncApi
+            {
+                public static async Task Run() => await {{task}}.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+            }
+            """);
+
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == Diagnostics.DiagnosticIds.UnmappedApi &&
+            d.Message.Contains("::ConfigureAwait(System.Threading.Tasks.ConfigureAwaitOptions)", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -112,10 +168,7 @@ public sealed class RuntimeTests : TranslationTest
             import { CreateException } from "./runtime.mjs";
 
             export function Fail() {
-              let s0;
-              s0 = "closed";
-              s0 = CreateException("System.InvalidOperationException", s0, null);
-              throw s0;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "closed" ?? "Operation is not valid due to the current state of the object.", null, null);
             }
 
             """, CompileAndEmit(code, "errors.js"));
@@ -141,18 +194,8 @@ public sealed class RuntimeTests : TranslationTest
         AssertScriptEqual("""
             export function Countdown(n) {
               n = n | 0;
-              let s0;
-              let s1;
-              while (true) {
-                s0 = n;
-                s1 = 0;
-                if (!((s0 | 0) > (s1 | 0))) {
-                  break;
-                }
-                s0 = n;
-                s1 = 1;
-                s0 = s0 - s1 | 0;
-                n = s0;
+              while (n > 0) {
+                n = n - 1 | 0;
               }
               return n;
             }

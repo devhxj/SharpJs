@@ -9,6 +9,8 @@ internal sealed class InlineTemplate(Expression root)
 {
     private readonly Dictionary<Identifier, int> _references = new();
     private bool _capture;
+    private bool _conditional;
+    private readonly List<int> _argumentOrder = [];
 
     public static bool TryParse(string source, int argumentCount, out InlineTemplate template, out string error, bool alias = false)
     {
@@ -55,6 +57,7 @@ internal sealed class InlineTemplate(Expression root)
                 if (digits[0] == '0' || !int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > count)
                     return $"占位符 {id.Name} 无效，实参数量为 {count}，编号从 1 开始";
                 _references[id] = n - 1;
+                _argumentOrder.Add(n - 1);
                 continue;
             }
 
@@ -63,8 +66,9 @@ internal sealed class InlineTemplate(Expression root)
             if (current is ArrowFunctionExpression or FunctionExpression or ClassExpression
                 or AssignmentExpression or UpdateExpression or Property { Shorthand: true })
                 _capture = true;
+            if (current is ConditionalExpression or LogicalExpression) _conditional = true;
 
-            foreach (var child in current.ChildNodes)
+            foreach (var child in current.ChildNodes.Reverse())
             {
                 if (current is MemberExpression { Computed: false } member && child == member.Property ||
                     current is Property { Computed: false, Shorthand: false } property && child == property.Key ||
@@ -76,10 +80,61 @@ internal sealed class InlineTemplate(Expression root)
         return null;
     }
 
+    // Match the parsed operand tree, including null handling and order.
+    internal bool IsStringLength => root is BinaryExpression
+    {
+        Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
+        Left: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "__arg1" },
+            Property: Identifier { Name: "length" } }
+    };
+
+    internal bool IsCharCodeAt => root is BinaryExpression
+    {
+        Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
+        Left: CallExpression { Optional: false, Callee: MemberExpression { Computed: false, Optional: false,
+            Object: Identifier { Name: "__arg1" }, Property: Identifier { Name: "charCodeAt" } },
+            Arguments.Count: 1 } call
+    } && call.Arguments[0] is BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: "__arg2" },
+        Right: NumericLiteral { Value: 0 } };
+
+    internal bool IsOrdinalStringEquality => root is BinaryExpression
+    {
+        Operator: Operator.StrictEquality,
+        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg1" }, Right: NullLiteral },
+        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg2" }, Right: NullLiteral }
+    };
+
+    internal bool IsStringConcat => root is BinaryExpression
+    {
+        Operator: Operator.Addition,
+        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg1" }, Right: StringLiteral { Value: "" } },
+        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg2" }, Right: StringLiteral { Value: "" } }
+    };
+
+    // Closure/writable templates already use an eager arrow invocation.
+    // For a direct binary operation JS evaluates both operands left-to-right
+    // before coercion. A member lookup or call can run code between operands.
+    internal bool NeedsSnapshot(int arity, int index)
+    {
+        if (_capture) return false;
+        if (_conditional || _argumentOrder.Count != arity || _argumentOrder[index] != index) return true;
+        return root switch
+        {
+            Identifier or UnaryExpression { Argument: Identifier } when arity == 1 => false,
+            BinaryExpression { Left: Identifier, Right: Literal } when arity == 1 => false,
+            BinaryExpression { Left: Identifier, Right: Identifier } when arity == 2 => false,
+            MemberExpression { Object: Identifier, Optional: false, Computed: false } when arity == 1 => false,
+            MemberExpression { Object: Identifier, Property: Identifier, Optional: false, Computed: true } when arity == 2 => false,
+            _ => true
+        };
+    }
+
     public Expression Expand(Expression[] arguments)
     {
-        if (_references.Count == 0) return root;
-        if (!_capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
+        // The IL stack has eagerly evaluated every argument, including unused placeholders.
+        var eager = !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
+        var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression));
+        if (!capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
 
         var parameters = Enumerable.Range(1, arguments.Length)
             .Select(static i => (Node)new Identifier("__arg" + i.ToString(CultureInfo.InvariantCulture)));

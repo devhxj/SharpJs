@@ -10,7 +10,11 @@ internal sealed class SourceMapWriter
     private const string Digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     private readonly List<(int Offset, SourcePosition Origin)> _marks = [];
 
-    public void Mark(int offset, SourcePosition origin) => _marks.Add((offset, origin));
+    public void Mark(int offset, SourcePosition origin)
+    {
+        // Keep a statement's visible start when its first token is also a call.
+        if (_marks.Count == 0 || _marks[^1].Offset != offset) _marks.Add((offset, origin));
+    }
 
     public string? Serialize(string outputPath, string generated)
     {
@@ -21,8 +25,16 @@ internal sealed class SourceMapWriter
         int cursor = 0, lineStart = 0, previousColumn = 0;
         int previousSource = 0, previousLine = 0, previousOriginalColumn = 0;
         var first = true;
-        foreach (var (offset, origin) in _marks)
+        int lastOffset = -1;
+        foreach (var (start, origin) in _marks)
         {
+            // Acornima may defer a separator until the first token is printed.
+            // Resolve it against the final text so a call after an operator
+            // maps to the identifier, not the preceding space.
+            int offset = start;
+            while (offset < generated.Length && generated[offset] is ' ' or '\t') offset++;
+            if (offset == lastOffset) continue;
+            lastOffset = offset;
             while (cursor < offset)
             {
                 var c = generated[cursor++];

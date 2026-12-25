@@ -40,16 +40,22 @@ public static class BindingManifestGenerator
     public static string GetModuleName(string metadataFullTypeName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(metadataFullTypeName);
-        var leafStart = Math.Max(metadataFullTypeName.LastIndexOf('.'), metadataFullTypeName.LastIndexOf('/'));
-        var leaf = leafStart >= 0 ? metadataFullTypeName[(leafStart + 1)..] : metadataFullTypeName;
+        // A nested type can inherit its generic parameters from the enclosing
+        // definition, with no arity suffix on its own metadata name.
+        var path = metadataFullTypeName[(metadataFullTypeName.LastIndexOf('.') + 1)..];
+        return string.Join("_", path.Split('/').Select(TypeSegment)) + "Module";
+    }
+
+    private static string TypeSegment(string leaf)
+    {
         var tick = leaf.IndexOf('`');
         if (tick < 0 || tick == leaf.Length - 1)
-            return leaf + "Module";
+            return leaf;
         var simple = leaf[..tick];
         var arityText = leaf[(tick + 1)..];
         return int.TryParse(arityText, NumberStyles.None, CultureInfo.InvariantCulture, out var arity) && arity > 0
-            ? $"{simple}T{arity}Module"
-            : leaf.Replace('`', '_') + "Module";
+            ? $"{simple}T{arity}"
+            : leaf.Replace('`', '_');
     }
 
     public static ImmutableArray<EmittedFile> Generate(
