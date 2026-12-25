@@ -4,7 +4,8 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    // Each enumeration gets a fresh cursor, including nested Where/Select pipelines.
+    /// <summary>为 Where 或 Select 创建延迟查询，每次枚举都重新打开上游游标。</summary>
+    /// <remarks>filter 为真时回调只决定保留与否，否则直接返回映射值。每项只调用一次回调。</remarks>
     public static object CreateQuery(object? source, object? callback, bool filter)
     {
         var query = JsRuntime.NewObject();
@@ -25,6 +26,7 @@ public static partial class RuntimeModule
         return cursor;
     }
 
+    // 单层游标共用 return()。先切断 inner，再调用可能重入或抛错的用户代码。
     private static object? CloseCursor(object? cursor)
     {
         var inner = JsRuntime.Get(cursor, "inner");
@@ -33,6 +35,7 @@ public static partial class RuntimeModule
         return CursorResult(true, JsRuntime.Undefined());
     }
 
+    // 每一步都分配独立的 IteratorResult，调用方可以继续持有上一步的结果。
     private static object? CursorResult(bool done, object? value)
     {
         var result = JsRuntime.NewObject();
@@ -60,17 +63,18 @@ public static partial class RuntimeModule
         }
         catch
         {
-            // Detach before invoking return(), even if the iterator itself throws.
             CloseCursor(cursor);
             throw;
         }
     }
 
+    /// <summary>创建供集合查询、字典和 HashSet 消费的键规范化策略。</summary>
+    /// <remarks>Ordinal 保留原键。忽略大小写时只对字符串调用 JS toLowerCase，Unicode 映射受宿主限制。</remarks>
     public static object CreateStringComparer(bool ignoreCase)
     {
         var comparer = JsRuntime.NewObject();
         JsRuntime.Set(comparer, "$kind", ignoreCase ? "ordinalIgnoreCase" : "ordinal");
-        JsRuntime.Set(comparer, "$norm", ignoreCase ? new Func<object?, object?>(NormalizeKey) : null);
+        JsRuntime.Set(comparer, JsRuntime.KeyNormalizer, ignoreCase ? new Func<object?, object?>(NormalizeKey) : null);
         return comparer;
     }
 

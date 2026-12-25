@@ -7,6 +7,7 @@ using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using SharpJs.NodeHost;
+using SharpJs.Tooling;
 
 namespace Differential;
 
@@ -19,7 +20,7 @@ internal static partial class SharpJsLeg
     public static IReadOnlyList<string> Run(CaseFile file, IReadOnlyList<StepBinding> bindings, string outputDirectory, bool sourceMap = false)
     {
         var path = CoreClrLeg.LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
-        var searchDirs = new[] { Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory };
+        var searchDirs = ToolingContract.Corpus.SearchDirectories(path, AssemblySet.FrameworkDirectory);
 
         CompilationResult first;
         CompilationResult second;

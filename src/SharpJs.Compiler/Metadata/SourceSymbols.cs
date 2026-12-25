@@ -34,59 +34,15 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
         }
     }
 
+    /// <summary>按方法缓存符号。缺失或损坏的 PDB 不影响验证和执行，读取失败只为该程序集报告一次。</summary>
     public MethodPoints? Read(LoadedAssembly assembly, MethodDefinitionHandle method)
     {
-        if (_methods.TryGetValue((assembly, method), out var cached)) return cached;
+        var key = (assembly, method);
+        if (_methods.TryGetValue(key, out var cached)) return cached;
         try
         {
-            if (!_readers.TryGetValue(assembly, out var provider))
-            {
-                // PEReader checks the CodeView identity and also supports embedded Portable PDBs.
-                assembly.PE.TryOpenAssociatedPortablePdb(assembly.Path,
-                    static path => File.Exists(path) ? File.OpenRead(path) : null, out provider, out _);
-                _readers.Add(assembly, provider);
-            }
-            if (provider is null)
-            {
-                _methods[(assembly, method)] = null;
-                return null;
-            }
-            var pdb = provider.GetMetadataReader();
-            var info = pdb.GetMethodDebugInformation(method);
-            var points = new List<(int, SourcePosition?)>();
-            DocumentHandle last = default;
-            var path = string.Empty;
-            if (includePositions && !info.SequencePointsBlob.IsNil)
-            foreach (var point in info.GetSequencePoints())
-            {
-                var document = point.Document.IsNil ? info.Document : point.Document;
-                if (point.IsHidden || document.IsNil)
-                {
-                    // Hidden points end the preceding source range.
-                    points.Add((point.Offset, null));
-                    continue;
-                }
-                if (last != document)
-                {
-                    path = pdb.GetString(pdb.GetDocument(document).Name).Replace('\\', '/');
-                    last = document;
-                }
-                points.Add((point.Offset, new SourcePosition(path, point.StartLine, point.StartColumn)));
-            }
-            var result = new MethodPoints(points.ToArray());
-            foreach (var handle in pdb.GetLocalScopes(method))
-            {
-                var scope = pdb.GetLocalScope(handle);
-                foreach (var localHandle in scope.GetLocalVariables())
-                {
-                    var local = pdb.GetLocalVariable(localHandle);
-                    if (local.Attributes.HasFlag(LocalVariableAttributes.DebuggerHidden) || local.Name.IsNil) continue;
-                    var name = pdb.GetString(local.Name);
-                    if (JsIdentifier.CanBindImport(name))
-                        result.Locals.Add((local.Index, name, scope.StartOffset, scope.EndOffset));
-                }
-            }
-            return _methods[(assembly, method)] = points.Count == 0 && result.Locals.Count == 0 ? null : result;
+            var pdb = OpenReader(assembly);
+            return _methods[key] = pdb == null ? null : ReadMethod(pdb, method);
         }
         catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException)
         {
@@ -96,6 +52,64 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
                 $"{assembly.Name} 无法读取调试符号，跳过不可用的源码位置：{ex.Message}"));
             return null;
         }
+    }
+
+    private MetadataReader? OpenReader(LoadedAssembly assembly)
+    {
+        if (!_readers.TryGetValue(assembly, out var provider))
+        {
+            // PEReader checks the CodeView identity and supports embedded Portable PDBs.
+            assembly.PE.TryOpenAssociatedPortablePdb(assembly.Path,
+                static path => File.Exists(path) ? File.OpenRead(path) : null, out provider, out _);
+            _readers.Add(assembly, provider);
+        }
+        return provider?.GetMetadataReader();
+    }
+
+    private MethodPoints? ReadMethod(MetadataReader pdb, MethodDefinitionHandle method)
+    {
+        // Local names are useful for readable JS even when source maps are disabled.
+        var points = includePositions ? ReadPositions(pdb, pdb.GetMethodDebugInformation(method)) : [];
+        var result = new MethodPoints(points);
+        foreach (var handle in pdb.GetLocalScopes(method))
+        {
+            var scope = pdb.GetLocalScope(handle);
+            foreach (var localHandle in scope.GetLocalVariables())
+            {
+                var local = pdb.GetLocalVariable(localHandle);
+                if (local.Attributes.HasFlag(LocalVariableAttributes.DebuggerHidden) || local.Name.IsNil) continue;
+                var name = pdb.GetString(local.Name);
+                if (JsIdentifier.CanBindImport(name))
+                    result.Locals.Add((local.Index, name, scope.StartOffset, scope.EndOffset));
+            }
+        }
+        return points.Length == 0 && result.Locals.Count == 0 ? null : result;
+    }
+
+    private static (int Offset, SourcePosition? Origin)[] ReadPositions(MetadataReader pdb, MethodDebugInformation info)
+    {
+        if (info.SequencePointsBlob.IsNil) return [];
+        var points = new List<(int, SourcePosition?)>();
+        DocumentHandle last = default;
+        var path = string.Empty;
+        foreach (var point in info.GetSequencePoints())
+        {
+            var document = point.Document.IsNil ? info.Document : point.Document;
+            if (point.IsHidden || document.IsNil)
+            {
+                // A hidden point ends the preceding source range. Dropping it
+                // would attribute compiler-generated operations to user code.
+                points.Add((point.Offset, null));
+                continue;
+            }
+            if (last != document)
+            {
+                path = pdb.GetString(pdb.GetDocument(document).Name).Replace('\\', '/');
+                last = document;
+            }
+            points.Add((point.Offset, new SourcePosition(path, point.StartLine, point.StartColumn)));
+        }
+        return points.ToArray();
     }
 
     public void Dispose()

@@ -15,6 +15,7 @@ public sealed partial class LoadedAssembly : IDisposable
     private readonly ConcurrentDictionary<(int Token, string Key), string> _fieldDisplayNames = new(1, 8);
     private readonly ConcurrentDictionary<(int Token, string Key, string Name, string Signature), MethodDefinitionHandle?> _methodLookups = new(1, 8);
     private readonly ConcurrentDictionary<(int Token, string Key, string Name, string Type), FieldDefinitionHandle?> _fieldLookups = new(1, 8);
+    private readonly ConcurrentDictionary<TypeDefinitionHandle, HashSet<string>> _overloads = new(1, 1);
     // A TypeDef row id has no dependency on an assembly reader. Share the
     // read-only name index only for the host's exact core library image.
     private static Dictionary<string, TypeDefinitionHandle>? hostTypes;
@@ -52,12 +53,29 @@ public sealed partial class LoadedAssembly : IDisposable
 
     public MetadataReader Metadata { get; }
 
+    /// <summary>按声明类型一次识别所有重载名。不同泛型实例共享原始名称集，最终名称仍取决于闭合签名。</summary>
+    internal bool HasOverload(TypeDefinitionHandle type, string name) =>
+        _overloads.GetOrAdd(type, static (handle, reader) =>
+        {
+            var methods = reader.GetTypeDefinition(handle).GetMethods();
+            var names = new HashSet<string>(methods.Count, StringComparer.Ordinal);
+            var overloaded = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var method in methods)
+            {
+                var rawName = reader.GetString(reader.GetMethodDefinition(method).Name);
+                if (!names.Add(rawName)) overloaded.Add(rawName);
+            }
+            return overloaded;
+        }, Metadata).Contains(name);
+
+    /// <summary>打开实现映像。调用方负责释放，派生的读取器和句柄只在映像存活时有效。</summary>
     public static LoadedAssembly Open(string path) => new(path);
 
     internal string AttributeTypeName(EntityHandle constructor) =>
         _attributeTypes.GetOrAdd(constructor, static (handle, assembly) =>
             AttributeDecoder.ConstructorTypeName(assembly, handle), this);
 
+    /// <summary>返回包含嵌套路径和泛型元数的开放定义名。</summary>
     public string TypeName(TypeDefinitionHandle handle) => DefinitionType(handle).Display;
 
     // Only open TypeDef/TypeRef rows have context-independent identity.
@@ -88,6 +106,7 @@ public sealed partial class LoadedAssembly : IDisposable
         return Interlocked.CompareExchange(ref cache, rows, null) ?? rows;
     }
 
+    /// <summary>在指定的闭合上下文中解码方法签名，供绑定查找和诊断共用。</summary>
     public string MethodDisplayName(MethodDefinitionHandle handle, TypeNameFormatter formatter, Instantiation instantiation)
     {
         var key = (MetadataTokens.GetToken(handle), instantiation.Key);
@@ -98,6 +117,7 @@ public sealed partial class LoadedAssembly : IDisposable
         return _methodDisplayNames.GetOrAdd(key, display);
     }
 
+    /// <summary>使用声明类型的实际参数生成字段签名。</summary>
     public string FieldDisplayName(FieldDefinitionHandle handle, TypeNameFormatter formatter, Instantiation instantiation)
     {
         var key = (MetadataTokens.GetToken(handle), instantiation.Key);
@@ -108,12 +128,14 @@ public sealed partial class LoadedAssembly : IDisposable
         return _fieldDisplayNames.GetOrAdd(key, display);
     }
 
+    /// <summary>在当前映像的定义表中查找，跨程序集转发由 AssemblySet 处理。</summary>
     public bool TryFindType(string fullName, out TypeDefinitionHandle handle)
     {
         EnsureTypeIndex();
         return _typesByName!.TryGetValue(fullName, out handle);
     }
 
+    /// <summary>只查找指定声明类型的直接嵌套类型。</summary>
     public TypeDefinitionHandle? FindNestedType(TypeDefinitionHandle declaring, string name)
     {
         foreach (var handle in Metadata.GetTypeDefinition(declaring).GetNestedTypes())
@@ -140,6 +162,7 @@ public sealed partial class LoadedAssembly : IDisposable
         return _methodLookups.GetOrAdd(key, found);
     }
 
+    /// <summary>按名称及类型实参替换后的字段类型查找。</summary>
     public FieldDefinitionHandle? FindField(TypeDefinitionHandle declaring, string name, string fieldTypeDisplay, TypeNameFormatter formatter, Instantiation declaringInstantiation)
     {
         var key = (MetadataTokens.GetToken(declaring), declaringInstantiation.Key, name, fieldTypeDisplay);

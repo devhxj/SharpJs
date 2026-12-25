@@ -2,13 +2,18 @@ using System.Text.Json;
 
 namespace SharpJs.WebIDL.Generator;
 
+/// <summary>在线采集和离线再生成共用的 WebIDL 清单。成员与参数的文档索引对应原始声明顺序。</summary>
 internal sealed record WebIdlInventory(
     int SchemaVersion,
     DateTimeOffset GeneratedAt,
     WebIdlSourceInfo Source,
     IReadOnlyList<WebIdlFileInventory> Files,
     IReadOnlyList<InterfaceEventMap> InterfaceEvents,
-    WebIdlStats Stats);
+    WebIdlStats Stats)
+{
+    // 兼容采集器和磁盘清单中的属性大小写。输出格式单独由产物写入器维护。
+    internal static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true };
+}
 
 internal sealed record WebIdlSourceInfo(
     string Parser,

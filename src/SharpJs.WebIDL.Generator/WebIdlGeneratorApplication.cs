@@ -2,14 +2,9 @@ using System.Text.Json;
 
 namespace SharpJs.WebIDL.Generator;
 
+/// <summary>协调采集和再生成。离线模式只读清单，既不加载 LibNode 也不重写输入清单。</summary>
 internal static class WebIdlGeneratorApplication
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = true,
-    };
-
     public static Task<int> RunAsync(string[] args, CancellationToken cancellationToken)
         => RunAsync(GeneratorOptions.Parse(args, RepositoryLayout.Discover(AppContext.BaseDirectory)), cancellationToken);
 
@@ -20,14 +15,16 @@ internal static class WebIdlGeneratorApplication
             Console.WriteLine(await new NodeWebIdlCollector(options).TestAsync(cancellationToken));
             return 0;
         }
-        var inventory = options.InputInventoryPath is { } inputInventoryPath
-            ? await ReadInventoryAsync(inputInventoryPath, cancellationToken)
-            : await CollectAsync(options, cancellationToken);
 
-        if (options.InputInventoryPath is null)
+        WebIdlInventory inventory;
+        if (options.InputInventoryPath is { } inputInventoryPath)
         {
-            var generator = new InventoryArtifactGenerator(options, JsonOptions);
-            await generator.WriteAsync(inventory, cancellationToken);
+            inventory = await ReadInventoryAsync(inputInventoryPath, cancellationToken);
+        }
+        else
+        {
+            inventory = await new NodeWebIdlCollector(options).CollectAsync(cancellationToken);
+            await new InventoryArtifactGenerator(options).WriteAsync(inventory, cancellationToken);
         }
 
         var previewEmitter = new PreviewBindingEmitter(options);
@@ -37,18 +34,12 @@ internal static class WebIdlGeneratorApplication
         return 0;
     }
 
-    private static async Task<WebIdlInventory> CollectAsync(GeneratorOptions options, CancellationToken cancellationToken)
-    {
-        var collector = new NodeWebIdlCollector(options);
-        return await collector.CollectAsync(cancellationToken);
-    }
-
     private static async Task<WebIdlInventory> ReadInventoryAsync(string inventoryPath, CancellationToken cancellationToken)
     {
         await using var stream = File.OpenRead(inventoryPath);
         var inventory = await JsonSerializer.DeserializeAsync<WebIdlInventory>(
             stream,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true },
+            WebIdlInventory.ReadOptions,
             cancellationToken);
         return inventory ?? throw new InvalidOperationException($"The inventory file '{inventoryPath}' is invalid.");
     }

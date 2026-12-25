@@ -17,18 +17,18 @@
 
 | 领域 | 关键行为与实现入口 | 可复查输入 |
 |---|---|---|
-| 地址与复制 | [地址处理](../src/SharpJs.Compiler/Ir/IrBuilder.cs) 保留父位置。替换外层结构体后，通过已有字段引用写入新值。区分只读与可写协变数组地址，按值存入字典时隔离副本 | `M13ByrefFieldReplacement`、`M13CovariantArrayAddress`、`M13DictionaryStructStorage` |
-| 类型与调用 | [虚槽解析](../src/SharpJs.Compiler/Emit/MethodDispatch.cs) 识别协变返回的 MethodImpl。[变体分析](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Variance.cs) 按闭合泛型与委托声明处理类型测试及强制转换。保留多播顺序和闭合类型名 | `CovariantReturn`、`M13NestedVariance`、`M13DelegateOrder`、`M13ClosedTypeName` |
+| 地址与复制 | [地址处理](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Fields.cs) 保留父位置。替换外层结构体后，通过已有字段引用写入新值。区分只读与可写协变数组地址，按值存入字典时隔离副本 | `M13ByrefFieldReplacement`、`M13CovariantArrayAddress`、`M13DictionaryStructStorage` |
+| 类型与调用 | [虚槽解析](../src/SharpJs.Compiler/Dispatching/MethodDispatch.cs) 识别协变返回的 MethodImpl。[变体分析](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Variance.cs) 按闭合泛型与委托声明处理类型测试及强制转换。保留多播顺序和闭合类型名 | `CovariantReturn`、`M13NestedVariance`、`M13DelegateOrder`、`M13ClosedTypeName` |
 | 相等性 | [隐式可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Implicit.cs) 保留 IEquatable、重写的 Equals 与默认字段比较。[语言值](../src/SharpJs.Runtime/RuntimeModule.Language.cs) 处理元组、枚举与嵌套记录的比较和文本 | `Equatable`、`RecordLookup`、`TupleDecimal`、`M13DefaultEquality` |
 | 集合与数组 | [集合](../src/SharpJs.Runtime/RuntimeModule.Collections.cs) 检查 List 遍历版本、默认值与重复键。[数组复制](../src/SharpJs.Runtime/RuntimeModule.ArrayCopy.cs) 处理重叠区间。补齐 RVA 初始化与元组数组默认值 | `M13ListReplacement`、`M13DuplicateKey`、`M13ArrayOverlap`、`M13RvaArrays` |
-| 数值与格式 | [泛型数学](../src/SharpJs.Compiler/Ir/IrBuilder.GenericMath.cs) 处理窄整数截断、符号、宽整数位运算和 checked 溢出。固定小数格式覆盖中点舍入、负零与对齐 | [17 个数值组合](../tests/conformance/language/m13-numeric/)、`M13Midpoint`、`FormatAlignment` |
+| 数值与格式 | [泛型数学](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.GenericMath.cs) 处理窄整数截断、符号、宽整数位运算和 checked 溢出。固定小数格式覆盖中点舍入、负零与对齐 | [17 个数值组合](../tests/conformance/language/m13-numeric/)、`M13Midpoint`、`FormatAlignment` |
 | LINQ 与基础库 | [查询](../src/SharpJs.Runtime/RuntimeModule.QueryOperators.cs) 处理 Aggregate、SelectMany、FirstOrDefault、Last、ToDictionary 与稳定的 ThenBy，每层键每项计算一次。[日期与文本](../src/SharpJs.Runtime/RuntimeModule.DateAndString.cs) 覆盖日期运算和序号比较，JSON 序列化保留公开 getter | `M13OrderedKeys`、`M13JsonGetter`、`M13DateFraction`、`M13OrdinalComparison` |
 | 异步与迭代器 | [异步协议](../src/SharpJs.Runtime/RuntimeModule.AsyncIteration.cs) 保留 WhenAny 获胜任务的身份与故障时机，避免 JS Promise 提前展开。支持已恢复生成器的托管枚举、重复遍历、取消令牌传递和提前退出清理 | `M13WinnerIdentity`、`M13WinnerPending`、`M13ConfiguredToken`、`AsyncIterBreak`、`M13AsyncIterationTwice` |
 | 泛型与高级绑定 | [表达式树](../src/SharpJs.Compiler/Ir/Decompiler/ILAstExpressionTrees.cs) 复用 ILSpy 的 TransformExpressionTrees。捕获变量在调用时读取，数字转换与二元运算共用 BoundConv、BoundBinary 的运行时依赖选择，保留装拆箱、溢出和嵌套无符号运算 | `M13TreeClosure`、`M13TreeChecked`、`M13TreeUnsigned`、`M13TreeOperators` |
 
 ### 初始化与控制流
 
-[内部类型初始化](../src/SharpJs.Compiler/Emit/JsEmitter.TypeInitialization.cs) 将显式静态构造器推迟到需要该类型的访问点。静态字段读写与取址、构造器、静态方法及值类型实例入口执行检查。每个闭合类型独立记录状态，重入能看到已完成的赋值，失败后缓存带原始异常的 TypeInitializationException。ES 模块和 BeforeFieldInit 类型沿用原有初始化策略。`StaticCtorThrow` 现在能完成模块导入并在调用方捕获异常。`M13LanguageTests.DeferredStaticReadDoesNotReportAnEagerModuleCycle` 检查延迟访问形成的环。
+[内部类型初始化](../src/SharpJs.Compiler/Emit/Types/JsEmitter.TypeInitialization.cs) 将显式静态构造器推迟到需要该类型的访问点。静态字段读写与取址、构造器、静态方法及值类型实例入口执行检查。每个闭合类型独立记录状态，重入能看到已完成的赋值，失败后缓存带原始异常的 TypeInitializationException。ES 模块和 BeforeFieldInit 类型沿用原有初始化策略。`StaticCtorThrow` 现在能完成模块导入并在调用方捕获异常。`M13LanguageTests.DeferredStaticReadDoesNotReportAnEagerModuleCycle` 检查延迟访问形成的环。
 
 [区域恢复](../src/SharpJs.Compiler/Ir/Decompiler/ILAstRegions.cs) 和 [语句恢复](../src/SharpJs.Compiler/Ir/Decompiler/ILAstStatements.cs) 处理短路分支恢复点与共享异常后续块。`M13LoopSwitch`、`M13FilterRethrow` 和 `M13InitializerRecursion` 分别核对循环与 switch 组合、过滤器与重抛、递归初始化。
 

@@ -42,7 +42,7 @@ SharpJs 的生产依赖是 ICSharpCode.Decompiler 11.3.0.10298。对照源码为
 3. [可空值验证](../tests/SharpJs.Compiler.Tests/NullableAdoptionTests.cs) 覆盖三态布尔的九种输入、默认实参与短路求值的差别、数组、装箱、值类型复制和用户运算符副作用。[读写样本](../tests/corpus/ilspy-adoption/M10Cases.cs) 覆盖字段、属性、索引器和 setter 抛错。嵌套间接写入先保存赋值结果，再写回，避免读取无返回值的 JS setter。
 4. [原生导出](../tests/SharpJs.Compiler.Tests/StateMachineAdoptionTests.cs) 检查标准 Task.Yield、微任务次序、分支、循环、惰性迭代和提前关闭的嵌套 finally。仅对通过签名、绑定、调用及方法指针检查的独立导出尝试替换。需要同步任务状态的调用保留原协议。显式 MoveNext 的双入口循环区分初始化与恢复路径。M10AsyncFinally(3) 在等待清理后重抛 ArgumentException，下一次读取轨迹为 176。ExceptionDispatchInfo 的直接调用另测空实参和异常对象身份。
    [资源测试](../tests/SharpJs.Compiler.Tests/ResourceAdoptionTests.cs) 核验 UsingInstruction、显式接口实现优先于同名方法、提前返回与枚举器清理。普通数组在索引不可观察且语义等价时可用 for-of。自定义枚举器保留 MoveNext、Current 和 Dispose 的实际调用，ref struct 保留托管地址。
-5. [局部函数证明](../src/SharpJs.Compiler/Ir/ILAst/MethodUseSites.cs) 使用完整检查树的声明位置、捕获、调用与委托使用信息。验证层再检查每个隐藏帧读写和传递点，只在能证明安全时移除帧。[变量测试](../tests/SharpJs.Compiler.Tests/VariableAdoptionTests.cs) 断言递归、互递归、转发及委托身份。差分另覆盖可变共享捕获和循环内捕获。
+5. [局部函数证明](../src/SharpJs.Compiler/Ir/ILAst/Recovery/MethodUseSites.cs) 使用完整检查树的声明位置、捕获、调用与委托使用信息。验证层再检查每个隐藏帧读写和传递点，只在能证明安全时移除帧。[变量测试](../tests/SharpJs.Compiler.Tests/VariableAdoptionTests.cs) 断言递归、互递归、转发及委托身份。差分另覆盖可变共享捕获和循环内捕获。
 6. [验证语义](../tests/SharpJs.Compiler.Tests/VerifiedSemanticsTests.cs) 检查位置、操作、异常区和转移的投影。验证器可用栈深和槽号检查输入，ILAst 访问器与目标表达式无需读取验证栈。ILSpy 自身的 StackSlot 临时变量由目标层根据使用点和单次求值要求消解。
 7. [会话复用](../tests/SharpJs.Compiler.Tests/SessionReuseTests.cs) 核验相同映像的类型系统复用、跨程序集隔离、变换计划顺序以及取消和失败后的新树。按程序集缓存 TypeDef 和 TypeRef，TypeSpec 仍按泛型实参解码。目标层仅消除可以证明不改变地址、写入及求值顺序的临时副本。
 8. 全解对语料中每个方法断言常规执行配置，逐场景对照 CoreCLR 与 JS。差分运行器的异步入口使用独占任务调度器，调用方在调度器外等待，保证 Task.Yield 不会在线程池另一线程上抢在当前同步部分之前执行。四个并发独立运行器复验每组 41 个异步与委托场景，OrderTrace 均为 12345。

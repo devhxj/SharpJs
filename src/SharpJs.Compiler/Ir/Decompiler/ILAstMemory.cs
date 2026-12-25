@@ -1,5 +1,4 @@
 using SharpJs.Compiler.Ir.ILAst;
-using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using static SharpJs.Compiler.Ir.MethodStructurer;
 using IL = ICSharpCode.Decompiler.IL;
@@ -20,8 +19,8 @@ internal sealed partial class ILAstTranslation
 
         protected override IrInstruction VisitLocAllocSpan(IL.LocAllocSpan inst, List<StLoc> prefix)
         {
-            var element = inst.Type.TypeArguments.Count == 1 ? TypeName(inst.Type.TypeArguments[0]) : null;
-            var tag = element is null ? "System.Byte" : TypePlan.RuntimeTypeTag(element);
+            // 无元素类型的 localloc 按字节计数，带 Span 类型时才按元素宽度换算。
+            var tag = inst.Type.TypeArguments.Count == 1 ? MemoryTag(inst.Type.TypeArguments[0]) : typeof(byte).FullName!;
             var size = MemoryLayout.ElementSize(tag);
             if (size == 0) throw new Rejected(inst, "unverified span element width");
             var origin = owner.Origin(inst);
@@ -44,7 +43,7 @@ internal sealed partial class ILAstTranslation
         {
             if (owner.Site(inst) is [BoundLoadConst { Type: StackType.Int32 } size])
                 return Operation(size, owner.Origin(inst));
-            var width = MemoryLayout.ElementSize(TypePlan.RuntimeTypeTag(TypeName(inst.Type)));
+            var width = MemoryLayout.ElementSize(MemoryTag(inst.Type));
             return width > 0 ? Constant(width, StackType.Int32, owner.Origin(inst))
                 : throw new Rejected(inst, "missing verified layout");
         }
@@ -60,7 +59,7 @@ internal sealed partial class ILAstTranslation
         {
             var origin = owner.Origin(inst);
             return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.MemoryMakeRefAny, 2, false), origin,
-                Read(inst.Argument, prefix), Constant(TypePlan.RuntimeTypeTag(TypeName(inst.Type)), StackType.Object, origin));
+                Read(inst.Argument, prefix), Constant(MemoryTag(inst.Type), StackType.Object, origin));
         }
 
         protected override IrInstruction VisitRefAnyType(IL.RefAnyType inst, List<StLoc> prefix) =>
@@ -70,7 +69,7 @@ internal sealed partial class ILAstTranslation
         {
             var origin = owner.Origin(inst);
             return Operation(new BoundRuntimeCall(StackType.ManagedRef, RuntimeOp.MemoryRefAnyValue, 2, false), origin,
-                Read(inst.Argument, prefix), Constant(TypePlan.RuntimeTypeTag(TypeName(inst.Type)), StackType.Object, origin));
+                Read(inst.Argument, prefix), Constant(MemoryTag(inst.Type), StackType.Object, origin));
         }
 
         protected override IrInstruction VisitCallIndirect(IL.CallIndirect inst, List<StLoc> prefix)
@@ -98,9 +97,8 @@ internal sealed partial class ILAstTranslation
                 Constant(fixedCount, StackType.Int32, origin));
         }
 
-        private static TypeInfo TypeName(ICSharpCode.Decompiler.TypeSystem.IType type) =>
-            new(type.FullName, TypeSource.Other);
-
+        private static string MemoryTag(ICSharpCode.Decompiler.TypeSystem.IType type) =>
+            TypeFacts.RuntimeTypeTag(new TypeInfo(type.FullName, TypeSource.Other));
     }
 
     private sealed partial class Statements

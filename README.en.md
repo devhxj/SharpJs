@@ -1,8 +1,8 @@
 # SharpJs
 
-See the [M13 compiler coverage report](docs/M13-ILAST.md), [M12 language and node coverage report](docs/M12-ILAST.md), [M11 translation and dispatch report](docs/M11-ILAST.md), [M10 production transforms and results](docs/M10-ILAST.md), [M9 structure recovery design](docs/ILSPY-ALGORITHM-REVIEW.md), [Jazor binding migration](docs/JAZOR-ECMASCRIPT-REUSE.md) and [earlier architecture comparison and benchmarks](docs/ARCHITECTURE-REVIEW.md) (in Chinese).
+See the [M16 contract audit](docs/M16-CONTRACTS.md), [M15 compiler coverage, output and performance report](docs/M15-COMPILER.md), [M14 compiler refactoring report](docs/M14-REFACTOR.md), [M13 compiler coverage report](docs/M13-ILAST.md), [M12 language and node coverage report](docs/M12-ILAST.md), [M11 translation and dispatch report](docs/M11-ILAST.md), [M10 production transforms and results](docs/M10-ILAST.md), [M9 structure recovery design](docs/ILSPY-ALGORITHM-REVIEW.md), [Jazor binding migration](docs/JAZOR-ECMASCRIPT-REUSE.md) and [earlier architecture comparison and benchmarks](docs/ARCHITECTURE-REVIEW.md) (in Chinese).
 
-**SharpJs** is an independent **CIL→JavaScript compiler** (referencing [Jazor](https://github.com/devhxj/Jazor) for its class-as-module contract). After `dotnet build` produces the implementation assembly, SharpJs reads CIL metadata and IL method bodies directly, treats static classes marked with `[ESModule]` as module units, performs closed-world compilation, and emits **ES2022 ES Modules (`.js`) with companion type declarations (`.d.ts`)**. The design is in [GOAL.md](GOAL.md) (v0.11, Chinese); milestones and verification commands are in [ROADMAP.md](ROADMAP.md) (Chinese).
+**SharpJs** is an independent **CIL→JavaScript compiler** (referencing [Jazor](https://github.com/devhxj/Jazor) for its class-as-module contract). After `dotnet build` produces the implementation assembly, SharpJs reads CIL metadata and IL method bodies directly, treats static classes marked with `[ESModule]` as module units, performs closed-world compilation, and emits **ES2022 ES Modules (`.js`) with companion type declarations (`.d.ts`)**. The design is in [GOAL.md](GOAL.md) (v0.14, Chinese). Milestones and verification commands are in [ROADMAP.md](ROADMAP.md) (Chinese).
 
 The repository's earlier research on C# object graphs and compile-time memory release has been discarded, except for a C# 15 syntax corpus kept as input for IL reader comparison.
 
@@ -56,6 +56,9 @@ SharpJs supports tested dynamic call sites and recoverable expression-tree conve
 | M11 | Complete | Unify dispatch and suspension translation, recover initializers and optimize ESTree. All 3607 tests pass, with 2998 scenarios per differential mode |
 | M12 | Complete | All 111 independent language cases pass. Corpus and targeted tests exercise all 98 valid ILAst node kinds and diagnose both invalid kinds |
 | M13 | Complete | All 263 independent cases pass, including 96 audit cases. Both differential runs pass 3,152 steps across 26 projects |
+| M14 | Complete | Separate verification, ILSpy transformations and ESTree emission. Share type facts, dispatch and framework call declarations |
+| M15 | Complete | All 280 language cases pass. Both differential modes pass 3,158 steps each. Compiler time and allocations measured on fixed M14 inputs |
+| M16 | Complete | Shared overload, type and protocol rules. All 287 language cases pass. CI checks for direct signature fragment matching |
 
 See the [roadmap](ROADMAP.md) for each milestone’s acceptance criteria, verification scope and commands (in Chinese).
 
@@ -121,8 +124,8 @@ The optional [Chrome breakpoint check](docs/ARCHITECTURE-REVIEW.md#源码调试�
 SharpJs/
 ├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus)
 ├── global.json              # Pins .NET SDK 11.0.100
-├── GOAL.md                  # Design document v0.11 (O1–O8 closed, 7 boundary contracts pinned)
-├── ROADMAP.md               # Roadmap (M0–M13, acceptance, commands)
+├── GOAL.md                  # Design document v0.14 (O1–O8 closed, 7 boundary contracts pinned)
+├── ROADMAP.md               # Roadmap (M0–M16, acceptance, commands)
 ├── HANDOFF.md               # Handoff: current state, progress, and next steps
 ├── AGENTS.md                # Repository guidelines
 ├── src/
@@ -141,7 +144,7 @@ SharpJs/
 │   ├── SharpJs.Compiler.Tests/ # Regression, unit, full-module golden and numeric fuzz tests (xUnit v3)
 │   ├── corpus/              # 26 differential corpora, including eleven scenario-* projects
 │   ├── differential/        # Two-way differential runner (CoreCLR vs Node)
-│   ├── conformance/language/     # 263 independent C# language cases
+│   ├── conformance/language/     # 287 independent C# language cases
 │   ├── conformance/large-app/    # ILSpy algorithm port and differential comparison
 │   ├── conformance/real-library/ # Reachable methods from a published NuGet assembly
 │   └── conformance/il-reader/
@@ -152,7 +155,7 @@ SharpJs/
 
 ## Status
 
-The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. SharpJs verifies CIL and control flow and builds ESTree from ILSpy’s method tree. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. The [December 25, 2026 verification report](docs/M13-ILAST.md) covers both differential modes, node witnesses and known limitations.
+The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. SharpJs verifies CIL and control flow and builds ESTree from ILSpy’s method tree. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. The [December 25, 2026 verification report](docs/M16-CONTRACTS.md) covers both differential modes, node witnesses and known limitations.
 
 ## Environment
 

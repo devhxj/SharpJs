@@ -1,0 +1,116 @@
+#nullable enable
+// Copyright (c) 2014 Daniel Grunwald
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+// FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+// DEALINGS IN THE SOFTWARE.
+
+// SharpJs adaptation of ILVariable, ILInstruction and Block. See LICENSE and README.md.
+using SharpJs.Compiler.Metadata;
+
+namespace SharpJs.Compiler.Ir.ILAst;
+
+/// <summary>目标指令携带验证后的结果类型、来源位置和按求值顺序排列的操作数。</summary>
+/// <remarks>
+/// 变换可原地替换 Children 中的节点。DirectFlags 只描述本指令，Flags 每次读取都合并当前子树。
+/// 短路操作数可能不执行，因此不能直接合并各分支的不可达标记。
+/// </remarks>
+internal abstract class ILInstruction(StackType? type, SourcePosition? origin)
+{
+    public StackType? ResultType { get; } = type;
+    public SourcePosition? Origin { get; set; } = origin;
+    public virtual ILInstruction[] Children => [];
+    public abstract InstructionFlags DirectFlags { get; }
+    public InstructionFlags Flags
+    {
+        get
+        {
+            if (this is ConditionalValue c)
+                return DirectFlags | c.Test.Flags | SemanticHelper.CombineBranches(c.WhenTrue.Flags, c.WhenFalse.Flags);
+            if (this is LogicalTest or ShortCircuitValue or NullCoalescingValue or NullCoalescingStore)
+                return DirectFlags | Children[0].Flags | SemanticHelper.CombineBranches(Children[1].Flags, InstructionFlags.None);
+            if (this is OptionalAccess access)
+                return DirectFlags | access.Access.Children[0].Flags |
+                    SemanticHelper.CombineBranches(access.Access.Flags, InstructionFlags.None);
+            var flags = DirectFlags;
+            foreach (var child in Children) flags |= child.Flags;
+            return flags;
+        }
+    }
+
+    public bool Reads(ILVariable variable)
+    {
+        if (this is LdLoc load) return load.Variable == variable;
+        foreach (var child in Children)
+            if (child.Reads(variable)) return true;
+        return false;
+    }
+}
+
+/// <summary>按变量身份读取值或地址。非空和类型证明仅在声明分析访问过的当前使用点成立。</summary>
+internal sealed class LdLoc(ILVariable variable, SourcePosition? origin = null) : ILInstruction(variable.StackType, origin)
+{
+    public ILVariable Variable { get; set; } = variable;
+    public bool NonNull { get; set; }
+    public string? TestedType { get; set; }
+    public bool IsAddress { get; init; }
+    public override InstructionFlags DirectFlags => InstructionFlags.MayReadLocals;
+}
+
+/// <summary>在 CIL 存储边界隔离值类型副本。经由地址读取时必须保留对原存储的访问。</summary>
+internal sealed class CopyValue(ILInstruction value, StackType type, SourcePosition? origin)
+    : ILInstruction(type, origin)
+{
+    public override ILInstruction[] Children { get; } = [value];
+    public override InstructionFlags DirectFlags => InstructionFlags.SideEffect | InstructionFlags.MayThrow;
+}
+
+/// <summary>承载一个已绑定的操作。未证明安全的操作一律保留副作用和可能抛出的异常。</summary>
+internal sealed class Instruction(BoundOperation operation, StackType? type, ILInstruction[] children, SourcePosition? origin)
+    : ILInstruction(type, origin)
+{
+    public BoundOperation Operation { get; } = operation;
+    public override ILInstruction[] Children { get; } = children;
+    public override InstructionFlags DirectFlags => Operation switch
+    {
+        BoundLoadConst or BoundLoadException or BoundUnary => InstructionFlags.None,
+        BoundRuntimeCall { Operation: RuntimeOp.MemoryUtf8 or RuntimeOp.MemoryArglist } => InstructionFlags.None,
+        BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul or IrBinaryOp.And or IrBinaryOp.Or
+            or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn or IrBinaryOp.Ceq
+            or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn } => InstructionFlags.None,
+        BoundBinary or BoundConv => InstructionFlags.MayThrow,
+        BoundSuspend => InstructionFlags.SideEffect | InstructionFlags.ControlFlow | InstructionFlags.MayThrow |
+            InstructionFlags.MayReadLocals | InstructionFlags.MayWriteLocals,
+        BoundThrow or BoundRethrow => InstructionFlags.MayThrow | InstructionFlags.EndPointUnreachable,
+        _ => InstructionFlags.SideEffect | InstructionFlags.MayThrow
+    };
+}
+
+/// <summary>保存一次赋值。目标为空时仍须求值，例如调用结果被 pop 丢弃时。</summary>
+internal sealed class StLoc(ILVariable? variable, ILInstruction value, SourcePosition? origin) : ILInstruction(null, origin)
+{
+    public ILVariable? Variable { get; set; } = variable;
+    public override ILInstruction[] Children { get; } = [value];
+    public ILInstruction Value => Children[0];
+    public override InstructionFlags DirectFlags => Variable is null ? InstructionFlags.None : InstructionFlags.MayWriteLocals;
+}
+
+/// <summary>将已验证的出口种类与当前操作数绑定，供分支、循环和返回共用。</summary>
+internal sealed class Transfer(TransferKind end, ILInstruction[] children, SourcePosition? origin) : ILInstruction(null, origin)
+{
+    public TransferKind End { get; } = end;
+    public override ILInstruction[] Children { get; } = children;
+    public override InstructionFlags DirectFlags => InstructionFlags.MayBranch;
+}

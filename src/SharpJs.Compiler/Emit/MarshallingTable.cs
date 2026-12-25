@@ -1,7 +1,9 @@
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
 
+/// <summary>表示跨模块边界需要的值转换，同一栈类型可以对应不同的边界表示。</summary>
 public enum ValueKind
 {
     Void,
@@ -28,8 +30,20 @@ public enum ValueKind
 /// </summary>
 public sealed record MarshalSpec(ValueKind Kind, string DtsType, bool NeedsBoundaryWrapper = false);
 
+/// <summary>把已解码的签名映射为 JS 边界转换和对应的 TypeScript 类型。</summary>
 public static class MarshallingTable
 {
+    /// <summary>只对恢复成功的原生生成器声明迭代接口。托管迭代器沿用普通对象边界。</summary>
+    internal static string IteratorInterface(SuspensionShape shape) => shape switch
+    {
+        { Kind: StateMachineKind.AsyncIterator, Reusable: true } => "AsyncIterable",
+        { Kind: StateMachineKind.AsyncIterator } => "AsyncIterableIterator",
+        { Kind: StateMachineKind.Iterator, Reusable: true } => "Iterable",
+        { Kind: StateMachineKind.Iterator } => "IterableIterator",
+        _ => throw new ArgumentException("Expected an iterator return type.", nameof(shape))
+    };
+
+    /// <summary>从解码后的类型选择边界表示。无法证明映射的类型在声明中保留为 unknown。</summary>
     public static MarshalSpec For(TypeInfo type)
     {
         if (NullableTypeInfo.TryGetUnderlying(type, out var element))
@@ -54,14 +68,10 @@ public static class MarshallingTable
             "char" => new MarshalSpec(ValueKind.Char, "string", NeedsBoundaryWrapper: true),
             "string" => new MarshalSpec(ValueKind.String, "string"),
             "object" => new MarshalSpec(ValueKind.Object, "unknown"),
-            "System.Threading.Tasks.Task" => new MarshalSpec(ValueKind.Object, "Promise<void>"),
-            _ when type.Display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) && type.Args.Length == 1
-                => new MarshalSpec(ValueKind.Object, $"Promise<{For(type.Args[0]).DtsType}>"),
-            "System.Threading.Tasks.ValueTask" => new MarshalSpec(ValueKind.Object, "Promise<void>"),
-            _ when type.Display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal) && type.Args.Length == 1
-                => new MarshalSpec(ValueKind.Object, $"Promise<{For(type.Args[0]).DtsType}>"),
+            _ when SuspensionShape.Classify(type).Kind == StateMachineKind.Async =>
+                new MarshalSpec(ValueKind.Object, type.Args is [var result] ? $"Promise<{For(result).DtsType}>" : "Promise<void>"),
             "System.Decimal" or "decimal" => new MarshalSpec(ValueKind.Decimal, "unknown"),
-            _ when type.Display.EndsWith("[]", StringComparison.Ordinal) => MapArray(type),
+            _ when TypeShapeInfo.HasVectorShape(type) => MapArray(type),
             _ => new MarshalSpec(ValueKind.Other, "unknown"),
         };
     }
@@ -69,20 +79,8 @@ public static class MarshallingTable
     private static MarshalSpec MapArray(TypeInfo type)
     {
         if (type.Args.Length != 1) return new MarshalSpec(ValueKind.Other, "Array<unknown>");
-        var elem = TypeNameFormatter.SignatureName(type.Args[0].Display);
-        return elem switch
-        {
-            "int8" => new MarshalSpec(ValueKind.Other, "Int8Array"),
-            "uint8" => new MarshalSpec(ValueKind.Other, "Uint8Array"),
-            "int16" => new MarshalSpec(ValueKind.Other, "Int16Array"),
-            "uint16" or "char" => new MarshalSpec(ValueKind.Other, "Uint16Array"),
-            "int32" => new MarshalSpec(ValueKind.Other, "Int32Array"),
-            "uint32" => new MarshalSpec(ValueKind.Other, "Uint32Array"),
-            "int64" or "native int" => new MarshalSpec(ValueKind.Other, "BigInt64Array"),
-            "uint64" or "native uint" => new MarshalSpec(ValueKind.Other, "BigUint64Array"),
-            "float32" => new MarshalSpec(ValueKind.Other, "Float32Array"),
-            "float64" => new MarshalSpec(ValueKind.Other, "Float64Array"),
-            _ => new MarshalSpec(ValueKind.Other, $"Array<{For(type.Args[0]).DtsType}>"),
-        };
+        var element = type.Args[0];
+        var storage = PrimitiveStorage.FromType(element);
+        return new MarshalSpec(ValueKind.Other, storage.TypedArray ?? $"Array<{For(element).DtsType}>");
     }
 }

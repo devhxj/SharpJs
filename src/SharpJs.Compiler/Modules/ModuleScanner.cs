@@ -3,7 +3,6 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Modules;
@@ -25,7 +24,7 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
 /// <summary>Pipeline stage [2]: finds module classes by attribute full name (GOAL §4.1).</summary>
 public static class ModuleScanner
 {
-    public const string AttributeFullName = "SharpJs.Web.ESModuleAttribute";
+    public const string AttributeFullName = ContractNames.ESModuleAttribute;
 
     internal static ModuleRecord Describe(LoadedAssembly assembly, TypeDefinitionHandle handle, string path,
         TypeNameFormatter formatter, List<Diagnostic> diagnostics)
@@ -53,10 +52,10 @@ public static class ModuleScanner
         string? ReadName(EntityHandle member)
         {
             foreach (var attribute in AttributeDecoder.Decode(assembly, metadata.GetCustomAttributes(member),
-                         formatter, "SharpJs.Web.ESNameAttribute"))
+                         formatter, ContractNames.ESNameAttribute))
             {
                 if (attribute.ArgumentsComplete && attribute.Arguments is [string name] &&
-                    name.Length > 0 && JsNaming.EscapeModuleMember(name) == name)
+                    name.Length > 0 && JsIdentifier.ModuleMember(name) == name)
                 {
                     (names ??= []).Add(member, name);
                     return name;
@@ -68,6 +67,8 @@ public static class ModuleScanner
         }
     }
 
+    /// <summary>按程序集和类型名返回用户模块，并报告无效声明、输出路径冲突和保留名。</summary>
+    /// <remarks>错误模块仍参与冲突检测。调用方必须在发射前检查诊断。</remarks>
     public static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
         => Scan(set, formatter, diagnostics, ModuleCatalog.Discover(set, formatter, diagnostics).Outputs);
 
@@ -81,15 +82,13 @@ public static class ModuleScanner
             // The runtime assembly is a compiler support source. Its helpers are lowered on demand
             // into the canonical runtime.mjs module by JsEmitter.EmitRuntime.
             if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly)) continue;
+            // 只对生成期已经检查过的同一映像跳过空扫描。用户替换绑定程序集后仍要检查全部模块。
+            if (WhiteList.Find(assembly.Name, BindingDeclarations.ModuleVersionId(assembly)) is { HasModules: false }) continue;
             foreach (var handle in assembly.Metadata.TypeDefinitions)
             {
                 var definition = assembly.Metadata.GetTypeDefinition(handle);
-                DecodedAttribute? attribute = null;
-                foreach (var decoded in AttributeDecoder.Decode(assembly, definition.GetCustomAttributes(), formatter, AttributeFullName))
-                {
-                    attribute = decoded;
-                    break;
-                }
+                var attribute = AttributeDecoder.Decode(assembly, definition.GetCustomAttributes(), formatter,
+                    AttributeFullName).FirstOrDefault();
                 if (attribute is null) continue;
 
                 var typeName = assembly.TypeName(handle);

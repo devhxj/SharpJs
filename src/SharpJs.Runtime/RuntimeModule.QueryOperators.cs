@@ -9,7 +9,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableAggregate)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableAggregate, CilCall = "generic<2> !!1 System.Linq.Enumerable::Aggregate(System.Collections.Generic.IEnumerable<!!0>, !!1, System.Func<!!1, !!0, !!1>)")]
     public static object? AggregateSequence(object? source, object? seed, object? combine)
     {
         RequireSequence(source);
@@ -28,7 +28,7 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableFirstDefault)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableFirstDefault, CilCall = "generic<1> !!0 System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, bool>, !!0)")]
     public static object? FirstMatching(object? source, object? predicate, object? fallback)
     {
         RequireSequence(source);
@@ -47,7 +47,7 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableLast)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableLast, CilCall = "generic<1> !!0 System.Linq.Enumerable::Last(System.Collections.Generic.IEnumerable<!!0>)")]
     public static object? LastElement(object? source)
     {
         RequireSequence(source);
@@ -66,7 +66,7 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableToDictionary)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableToDictionary, CilCall = "generic<3> System.Collections.Generic.Dictionary<!!1, !!2> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>, System.Func<!!0, !!2>)")]
     public static object? ToDictionary(object? source, object? keySelector, object? elementSelector)
     {
         RequireSequence(source);
@@ -88,12 +88,12 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableSelectMany)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableSelectMany, CilCall = "generic<2> System.Collections.Generic.IEnumerable<!!1> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, System.Collections.Generic.IEnumerable<!!1>>)")]
     public static object? SelectMany(object? source, object? selector)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(selector)) throw new ArgumentNullException("selector");
-        return CreateCollectionQuery(source, selector, null, null, "many", 0, false);
+        return CreateCollectionQuery(source, selector, null, null, QuerySelectMany, 0, false);
     }
 
     private static object? NextMany(object? cursor, object? query)
@@ -117,7 +117,10 @@ public static partial class RuntimeModule
         return CloseQueryCursor(cursor);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.EnumerableThenBy)]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableThenBy, Defaults = new object?[] { null, false },
+        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::ThenBy(System.Linq.IOrderedEnumerable<!!0>, System.Func<!!0, !!1>)")]
+    [RuntimeIntrinsic(RuntimeOp.EnumerableThenBy, Defaults = new object?[] { null, true },
+        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::ThenByDescending(System.Linq.IOrderedEnumerable<!!0>, System.Func<!!0, !!1>)")]
     public static object? ThenBy(object? previous, object? selector, object? comparer, bool descending)
     {
         RequireSequence(previous);

@@ -1,12 +1,17 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj
+#:include ToolingContract.cs
 #:property CETCompat=false
 #:property PublishAot=false
 using System.Text.Json;
 using SharpJs.NodeHost;
+using SharpJs.Tooling;
 
 // Run one or more versions of the same exceptions corpus in the same Node environment.
 // Timed rounds alternate their order to reduce bias from warm-up and scheduling.
-var modules = args.Length == 0 ? ["tests/differential/out/sharpjs/exceptions/exceptions.js"] : args;
+var modules = args.Length == 0
+    ? [Path.Combine(ToolingContract.DifferentialPaths.SharpJsCase("exceptions"), "exceptions.js")]
+    : args;
 var urls = modules.Select(path =>
 {
     if (!File.Exists(path)) throw new FileNotFoundException("Run the differential corpus first.", path);

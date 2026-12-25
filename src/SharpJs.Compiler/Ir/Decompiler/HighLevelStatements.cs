@@ -1,11 +1,11 @@
 using ICSharpCode.Decompiler.IL;
 using ICSharpCode.Decompiler.IL.Transforms;
+using ICSharpCode.Decompiler.TypeSystem;
 
 namespace SharpJs.Compiler.Ir;
 
-// Preserve the identity of operations that disappear when ILSpy contracts
-// several CIL instructions into one expression. No transform owns these
-// references across reads, even when the same pipeline runs repeatedly.
+/// <summary>记录 ILSpy 合并表达式时会丢失的原始读、运算、转换和写入。</summary>
+/// <remarks>访问器按节点身份找回已验证的操作。每次读取独占这些引用，流水线不能跨方法保留它们。</remarks>
 internal sealed class RecoverySites
 {
     internal sealed record Update(ILInstruction Load, ILInstruction Operator, Conv? Conversion, ILInstruction Store);
@@ -14,8 +14,47 @@ internal sealed class RecoverySites
     internal bool Initializers;
 }
 
+/// <summary>在块内挑选可恢复的语句，先保存操作身份，再交给 ILSpy 折叠。</summary>
+/// <remarks>方法级扫描只用于跳过无关方法。具体重写仍要通过块形状和访问器的绑定检查。</remarks>
 internal sealed class HighLevelStatements : IBlockTransform
 {
+    // C# 解构和条件运算符的元数据名称。候选扫描和折叠后的绑定使用同一组规则。
+    private const string Deconstruct = "Deconstruct";
+    private const string FalseOperator = "op_False";
+    private const string TrueOperator = "op_True";
+
+    internal static string? ShortCircuitPredicate(IMethod method) => method.Name switch
+    {
+        "op_BitwiseAnd" => FalseOperator,
+        "op_BitwiseOr" => TrueOperator,
+        _ => null
+    };
+
+    private static bool IsSpan(IType? type) =>
+        type?.GetDefinition()?.KnownTypeCode is KnownTypeCode.SpanOfT or KnownTypeCode.ReadOnlySpanOfT;
+
+    /// <summary>随原始 IL 的单次遍历收集线索，只有可能发生折叠时才分配记录表。</summary>
+    internal struct Candidates
+    {
+        private bool arithmetic, writes, initializer, needsRecovery;
+        private int calls;
+        internal bool HasDeconstruction { readonly get; private set; }
+
+        internal void Observe(ILInstruction node)
+        {
+            if (node is BinaryNumericInstruction or Call { Method.IsOperator: true }) arithmetic = true;
+            if (node is NewArr or NewObj || node is CallInstruction && ++calls >= 2) initializer = true;
+            if (node is CallInstruction { Method.Name: Deconstruct }) HasDeconstruction = true;
+            if (node is StObj || node is CallInstruction { Method.IsAccessor: true } accessor &&
+                accessor.Method.ReturnType.IsKnownType(KnownTypeCode.Void)) writes = true;
+            if (node is LdVirtFtn or CallInstruction { Method.Name: FalseOperator or TrueOperator }) needsRecovery = true;
+        }
+
+        internal readonly RecoverySites? CreateSites() =>
+            initializer || HasDeconstruction || needsRecovery || arithmetic && writes
+                ? new RecoverySites { Initializers = initializer } : null;
+    }
+
     internal StatementTransform? Upstream { get; set; }
     internal RecoverySites? Current { get; set; }
     private readonly StatementTransform initializers = ILAstPipeline.Initializers();
@@ -55,9 +94,8 @@ internal sealed class HighLevelStatements : IBlockTransform
             // A direct call to a struct constructor writes to an existing
             // address. The expression pass can turn it into a synthetic
             // newobj with no corresponding allocation in the verified IL.
-            if (statement is StObj { Value: NewObj { ILRangeIsEmpty: true } ctor } &&
-                ctor.Method.DeclaringType.FullName is not ("System.Span" or "System.ReadOnlySpan")) return;
-            if (statement is CallInstruction { Method.Name: "Deconstruct" } call)
+            if (statement is StObj { Value: NewObj { ILRangeIsEmpty: true } ctor } && !IsSpan(ctor.Method.DeclaringType)) return;
+            if (statement is CallInstruction { Method.Name: Deconstruct } call)
             {
                 sites.Deconstructors.Add(call);
                 deconstruction = true;
@@ -89,8 +127,8 @@ internal sealed class HighLevelStatements : IBlockTransform
                 }
             }
             if (!candidate && statement.Descendants.Any(n => n is LdVirtFtn or LocAlloc or DynamicInstruction or
-                NewObj { Method.DeclaringType.FullName: "System.Span" or "System.ReadOnlySpan" } or
-                Call { Method.Name: "op_False" or "op_True" or "CreateSpan" }))
+                Call { Method.Name: FalseOperator or TrueOperator or nameof(System.Runtime.CompilerServices.RuntimeHelpers.CreateSpan) }
+                || n is NewObj allocation && IsSpan(allocation.Method.DeclaringType)))
                 candidate = true;
         }
         // The upstream deconstruction matcher is internal. Invoke the

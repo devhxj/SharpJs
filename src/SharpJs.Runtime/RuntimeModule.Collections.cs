@@ -19,37 +19,22 @@ public static partial class RuntimeModule
         var cursor = JsRuntime.NewObject();
         JsRuntime.Set(cursor, "inner", inner);
         JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(new Func<object?, object?>(AdvanceCollectionCursor), cursor));
-        JsRuntime.Set(cursor, "return", JsRuntime.BindReceiver(new Func<object?, object?>(CloseCollectionCursor), cursor));
+        JsRuntime.Set(cursor, "return", JsRuntime.BindReceiver(new Func<object?, object?>(CloseCursor), cursor));
         return cursor;
-    }
-
-    private static object? CollectionCursorResult(bool done, object? value)
-    {
-        var result = JsRuntime.NewObject();
-        JsRuntime.SetBoolean(result, "done", done);
-        JsRuntime.Set(result, "value", value);
-        return result;
     }
 
     private static object? AdvanceCollectionCursor(object? cursor)
     {
         var inner = JsRuntime.Get(cursor, "inner");
-        if (JsRuntime.IsNullish(inner)) return CollectionCursorResult(true, JsRuntime.Undefined());
+        if (JsRuntime.IsNullish(inner)) return CursorResult(true, JsRuntime.Undefined());
         var step = JsRuntime.Next(inner);
         if (JsRuntime.GetBoolean(step, "done"))
         {
+            // 正常耗尽只解除关联。提前结束才通过 return() 关闭底层迭代器。
             JsRuntime.Set(cursor, "inner", null);
-            return CollectionCursorResult(true, JsRuntime.Undefined());
+            return CursorResult(true, JsRuntime.Undefined());
         }
-        return CollectionCursorResult(false, JsRuntime.Get(step, "value"));
-    }
-
-    private static object? CloseCollectionCursor(object? cursor)
-    {
-        var inner = JsRuntime.Get(cursor, "inner");
-        JsRuntime.Set(cursor, "inner", null);
-        if (JsRuntime.IsNotNullish(inner)) JsRuntime.CloseIterator(inner);
-        return CollectionCursorResult(true, JsRuntime.Undefined());
+        return CursorResult(false, JsRuntime.Get(step, "value"));
     }
 
     private static object? GetIterator(object? source)
@@ -60,13 +45,17 @@ public static partial class RuntimeModule
         return JsRuntime.Iterator(source);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator)]
+    /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
+    /// <remarks>首次写入前列表可能没有版本字段。保留 undefined，确保首次修改也能使快照失效。</remarks>
+    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.List`1/Enumerator<!0> System.Collections.Generic.List`1::GetEnumerator()")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.Dictionary`2/Enumerator<!0, !1> System.Collections.Generic.Dictionary`2::GetEnumerator()")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.IEnumerator<!0> System.Collections.Generic.IEnumerable`1::GetEnumerator()")]
     public static object? GetCollectionEnumerator(object? source)
     {
         var enumerator = JsRuntime.NewObject();
         JsRuntime.Set(enumerator, "$cursor", GetIterator(source));
         JsRuntime.Set(enumerator, "$source", source);
-        JsRuntime.Set(enumerator, "$listVersion", JsRuntime.Get(source, "$listVersion"));
+        JsRuntime.Set(enumerator, JsRuntime.ListVersion, JsRuntime.Get(source, JsRuntime.ListVersion));
         JsRuntime.Set(enumerator, "$current", JsRuntime.Undefined());
         return enumerator;
     }
@@ -76,7 +65,8 @@ public static partial class RuntimeModule
     {
         var e = Deref(enumerator);
         if (JsRuntime.IsNullish(e)) throw new NullReferenceException();
-        if (!JsRuntime.StrictEquals(JsRuntime.Get(e, "$listVersion"), JsRuntime.Get(JsRuntime.Get(e, "$source"), "$listVersion")))
+        if (!JsRuntime.StrictEquals(JsRuntime.Get(e, JsRuntime.ListVersion),
+                JsRuntime.Get(JsRuntime.Get(e, "$source"), JsRuntime.ListVersion)))
             throw new InvalidOperationException("Collection was modified during enumeration.");
         var cursor = JsRuntime.Get(e, "$cursor");
         if (JsRuntime.IsNullish(cursor)) return false;
@@ -139,20 +129,22 @@ public static partial class RuntimeModule
         var compareMethod = JsRuntime.Get(comparer, "Compare");
         if (JsRuntime.IsNotNullish(compareMethod))
             return JsRuntime.ToInt32(JsRuntime.ToNumber(Invoke2(compareMethod, comparer, left, right)));
-        var norm = JsRuntime.Get(comparer, "$norm");
+        var norm = JsRuntime.Get(comparer, JsRuntime.KeyNormalizer);
         if (JsRuntime.IsNotNullish(norm))
             return DefaultCompare(JsRuntime.Invoke1(norm, left), JsRuntime.Invoke1(norm, right));
         throw new NotSupportedException("Unsupported comparer for collection sort.");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionSort)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "instance void System.Collections.Generic.List`1::Sort()", Defaults = new object?[] { null })]
+    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "void System.Array::Sort(System.Array)", Defaults = new object?[] { null })]
+    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "generic<1> void System.Array::Sort(!!0[])", Defaults = new object?[] { null })]
     public static void SortCollection(object? collection, object? comparer)
     {
         var c = Deref(collection);
         if (JsRuntime.IsNullish(c)) throw new NullReferenceException();
         var count = JsRuntime.Length(c);
-        if (JsRuntime.IsNullish(JsRuntime.Get(c, "$type")) || JsRuntime.IsNotNullish(JsRuntime.Get(c, "$listVersion")))
-            JsRuntime.SetInt32(c, "$listVersion", JsRuntime.IntegerValue(JsRuntime.Get(c, "$listVersion")) + 1);
+        if (JsRuntime.IsNullish(JsRuntime.Get(c, "$type")) || JsRuntime.IsNotNullish(JsRuntime.Get(c, JsRuntime.ListVersion)))
+            JsRuntime.SetInt32(c, JsRuntime.ListVersion, JsRuntime.IntegerValue(JsRuntime.Get(c, JsRuntime.ListVersion)) + 1);
         for (var i = 1; i < count; i++)
         {
             var value = JsRuntime.GetIndex(c, i);
@@ -166,17 +158,19 @@ public static partial class RuntimeModule
         }
     }
 
+    /// <summary>创建保留原键和插入槽位的字典，比较时使用规范化后的键。</summary>
+    /// <remarks>
+    /// 三个并行数组按槽位对齐。空键标记空闲槽，此时 $norms 存储下一个空闲下标，
+    /// $free 为链头，-1 表示链尾。$count 只统计有效槽，枚举按槽位顺序跳过空键。
+    /// </remarks>
     [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryCreate)]
     public static object? CreateDictionary(object? comparer)
     {
         var map = JsRuntime.NewObject();
         JsRuntime.Set(map, "$kind", "Dictionary");
-        JsRuntime.Set(map, "$norm", JsRuntime.IsNotNullish(comparer) ? JsRuntime.Get(comparer, "$norm") : null);
-        JsRuntime.Set(map, "$keys", JsRuntime.NewArray());
-        JsRuntime.Set(map, "$values", JsRuntime.NewArray());
-        JsRuntime.Set(map, "$norms", JsRuntime.NewArray());
-        JsRuntime.SetInt32(map, "$count", 0);
-        JsRuntime.SetInt32(map, "$free", -1);
+        JsRuntime.Set(map, JsRuntime.KeyNormalizer,
+            JsRuntime.IsNotNullish(comparer) ? JsRuntime.Get(comparer, JsRuntime.KeyNormalizer) : null);
+        ResetDictionaryStorage(map);
         JsRuntime.SetInt32(map, "$version", 0);
         JsRuntime.SetIterator(map, JsRuntime.BindReceiver(new Func<object?, object?>(OpenDictionaryCursor), map));
         return map;
@@ -205,19 +199,22 @@ public static partial class RuntimeModule
             var key = JsRuntime.GetIndex(keys, i);
             if (JsRuntime.IsNullish(key)) continue;
             JsRuntime.SetInt32(cursor, "index", i + 1);
-            return CollectionCursorResult(false, CreateKeyValuePair(key, JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), i)));
+            return CursorResult(false, CreateKeyValuePair(key, JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), i)));
         }
-        return CollectionCursorResult(true, JsRuntime.Undefined());
+        return CursorResult(true, JsRuntime.Undefined());
     }
 
     private static object? NormalizeDictionaryKey(object? map, object? key)
     {
-        var norm = JsRuntime.Get(map, "$norm");
+        var norm = JsRuntime.Get(map, JsRuntime.KeyNormalizer);
         return JsRuntime.IsNotNullish(norm) ? JsRuntime.Invoke1(norm, key) : key;
     }
 
     private static int FindKey(object? map, object? key)
     {
+        // 所有按键操作都先检查接收者，再检查键，最后才允许调用比较器。
+        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
+        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
         var norms = JsRuntime.Get(map, "$norms");
         var normalized = NormalizeDictionaryKey(map, key);
         var keys = JsRuntime.Get(map, "$keys");
@@ -236,8 +233,6 @@ public static partial class RuntimeModule
     [RuntimeIntrinsic(RuntimeOp.CollectionDictionarySet)]
     public static void DictionarySetValue(object? map, object? key, object? value)
     {
-        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
         var index = FindKey(map, key);
         var values = JsRuntime.Get(map, "$values");
         if (index >= 0)
@@ -248,11 +243,9 @@ public static partial class RuntimeModule
         InsertDictionaryEntry(map, key, value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryAdd)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryAdd, CilCall = "instance void System.Collections.Generic.Dictionary`2::Add(!0, !1)")]
     public static void DictionaryAddValue(object? map, object? key, object? value)
     {
-        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
         if (FindKey(map, key) >= 0)
             throw new ArgumentException("An item with the same key has already been added.", "key");
         InsertDictionaryEntry(map, key, value);
@@ -276,26 +269,17 @@ public static partial class RuntimeModule
     [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryGet)]
     public static object? DictionaryGetValue(object? map, object? key)
     {
-        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
         var index = FindKey(map, key);
         if (index < 0) throw new KeyNotFoundException("The given key was not present in the dictionary.");
         return JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
     }
 
     [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryContainsKey)]
-    public static bool DictionaryContainsKey(object? map, object? key)
-    {
-        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
-        return FindKey(map, key) >= 0;
-    }
+    public static bool DictionaryContainsKey(object? map, object? key) => FindKey(map, key) >= 0;
 
     [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryRemove)]
     public static bool DictionaryRemoveValue(object? map, object? key)
     {
-        if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
         var index = FindKey(map, key);
         if (index < 0) return false;
         var keys = JsRuntime.Get(map, "$keys");
@@ -315,6 +299,12 @@ public static partial class RuntimeModule
     public static void DictionaryClear(object? map)
     {
         if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
+        ResetDictionaryStorage(map);
+    }
+
+    // Clear 保留比较器和版本。存活的枚举器会在下次移动时从同一 map 重新读取槽位。
+    private static void ResetDictionaryStorage(object? map)
+    {
         JsRuntime.Set(map, "$keys", JsRuntime.NewArray());
         JsRuntime.Set(map, "$values", JsRuntime.NewArray());
         JsRuntime.Set(map, "$norms", JsRuntime.NewArray());
@@ -322,7 +312,7 @@ public static partial class RuntimeModule
         JsRuntime.SetInt32(map, "$free", -1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairCreate)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairCreate, CilCall = "instance void System.Collections.Generic.KeyValuePair`2::.ctor(!0, !1)")]
     public static object? CreateKeyValuePair(object? key, object? value)
     {
         var pair = JsRuntime.NewObject();
@@ -331,7 +321,7 @@ public static partial class RuntimeModule
         return pair;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairKey)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairKey, CilCall = "instance !0 System.Collections.Generic.KeyValuePair`2::get_Key()")]
     public static object? GetKeyValuePairKey(object? pair)
     {
         var p = Deref(pair);
@@ -339,7 +329,7 @@ public static partial class RuntimeModule
         return JsRuntime.Get(p, "$key");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairValue)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairValue, CilCall = "instance !1 System.Collections.Generic.KeyValuePair`2::get_Value()")]
     public static object? GetKeyValuePairValue(object? pair)
     {
         var p = Deref(pair);
@@ -347,7 +337,8 @@ public static partial class RuntimeModule
         return JsRuntime.Get(p, "$value");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionContainsSpan)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionContainsSpan, CilCall = "generic<1> bool System.MemoryExtensions::Contains(System.Span<!!0>, !!0)")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionContainsSpan, CilCall = "generic<1> bool System.MemoryExtensions::Contains(System.ReadOnlySpan<!!0>, !!0)")]
     public static bool ContainsSpanValue(object? span, object? item)
     {
         var s = Deref(span);
@@ -363,10 +354,10 @@ public static partial class RuntimeModule
         return false;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionContainsEnumerable)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionContainsEnumerable, CilCall = "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<!!0>, !!0)")]
     public static bool ContainsEnumerableValue(object? source, object? item)
     {
-        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
+        RequireSequence(source);
         var cursor = GetIterator(source);
         try
         {
@@ -380,10 +371,13 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionAny)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionAny, CilCall = "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<!!0>)")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionAny, CilCall = "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, bool>)")]
     public static bool AnyEnumerable(object? source, object? predicate)
     {
-        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
+        RequireSequence(source);
+        // 无谓词重载省略末尾参数，JS 收到 undefined。显式传入 null 必须在开始枚举前抛错。
+        if (JsRuntime.StrictEquals(predicate, null)) throw new ArgumentNullException("predicate");
         var cursor = GetIterator(source);
         try
         {
@@ -398,9 +392,17 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
+    // 查询对象只保存配置。工厂、逐项推进和缓冲阶段共享这些操作名，游标独占枚举状态。
+    private const string QuerySelectMany = "many";
+    private const string QueryTake = "take";
+    private const string QueryDistinct = "distinct";
+    private const string QueryReverse = "reverse";
+    private const string QueryOrderBy = "orderby";
+    private const string QueryGroupBy = "groupby";
+
     private static object? CreateCollectionQuery(object? source, object? selector, object? elementSelector, object? comparer, string kind, int count, bool descending)
     {
-        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
+        RequireSequence(source);
         var query = JsRuntime.NewObject();
         JsRuntime.Set(query, "$source", source);
         JsRuntime.Set(query, "$selector", selector);
@@ -413,25 +415,42 @@ public static partial class RuntimeModule
         return query;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDistinct)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionDistinct, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<!!0>)")]
     public static object? CreateDistinctQuery(object? source)
-        => CreateCollectionQuery(source, null, null, null, "distinct", 0, false);
+        => CreateCollectionQuery(source, null, null, null, QueryDistinct, 0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionTake)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionTake, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Take(System.Collections.Generic.IEnumerable<!!0>, int32)")]
     public static object? CreateTakeQuery(object? source, int count)
-        => CreateCollectionQuery(source, null, null, null, "take", count, false);
+        => CreateCollectionQuery(source, null, null, null, QueryTake, count, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionReverse)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionReverse, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Reverse(System.Collections.Generic.IEnumerable<!!0>)")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionReverse, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Reverse(!!0[])")]
     public static object? CreateReverseQuery(object? source)
-        => CreateCollectionQuery(source, null, null, null, "reverse", 0, false);
+        => CreateCollectionQuery(source, null, null, null, QueryReverse, 0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionOrderBy)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionOrderBy, Defaults = new object?[] { null, false },
+        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::OrderBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionOrderBy, Defaults = new object?[] { null, true },
+        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::OrderByDescending(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
     public static object? CreateOrderByQuery(object? source, object? selector, object? comparer, bool descending)
-        => CreateCollectionQuery(source, selector, null, comparer, "orderby", 0, descending);
+    {
+        RequireSequence(source);
+        if (JsRuntime.IsNullish(selector)) throw new ArgumentNullException("keySelector");
+        return CreateCollectionQuery(source, selector, null, comparer, QueryOrderBy, 0, descending);
+    }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionGroupBy)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGroupBy,
+        CilCall = "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<!!1, !!0>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGroupBy,
+        CilCall = "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<!!1, !!2>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>, System.Func<!!0, !!2>)")]
     public static object? CreateGroupByQuery(object? source, object? keySelector, object? elementSelector, object? comparer)
-        => CreateCollectionQuery(source, keySelector, elementSelector, comparer, "groupby", 0, false);
+    {
+        RequireSequence(source);
+        if (JsRuntime.IsNullish(keySelector)) throw new ArgumentNullException("keySelector");
+        // 与 Any 相同，仅省略实参时用恒等投影。
+        if (JsRuntime.StrictEquals(elementSelector, null)) throw new ArgumentNullException("elementSelector");
+        return CreateCollectionQuery(source, keySelector, elementSelector, comparer, QueryGroupBy, 0, false);
+    }
 
     private static object? OpenQueryCursor(object? query)
     {
@@ -448,32 +467,33 @@ public static partial class RuntimeModule
 
     private static object? CloseQueryCursor(object? cursor)
     {
+        // SelectMany 先释放子迭代器。两者都先摘除，避免 return() 重入或抛错时重复释放。
         var inner = JsRuntime.Get(cursor, "inner");
         JsRuntime.Set(cursor, "inner", null);
         var child = JsRuntime.Get(cursor, "$child");
         JsRuntime.Set(cursor, "$child", null);
         try { if (JsRuntime.IsNotNullish(child)) JsRuntime.CloseIterator(child); }
         finally { if (JsRuntime.IsNotNullish(inner)) JsRuntime.CloseIterator(inner); }
-        return CollectionCursorResult(true, JsRuntime.Undefined());
+        return CursorResult(true, JsRuntime.Undefined());
     }
 
     private static object? AdvanceQueryCursor(object? cursor)
     {
         var query = JsRuntime.Get(cursor, "query");
         var kind = JsRuntime.GetText(query, "$kind");
-        if (JsRuntime.StrictEquals(kind, "many")) return NextMany(cursor, query);
-        if (JsRuntime.StrictEquals(kind, "take"))
+        if (JsRuntime.StrictEquals(kind, QuerySelectMany)) return NextMany(cursor, query);
+        if (JsRuntime.StrictEquals(kind, QueryTake))
         {
             var remaining = JsRuntime.GetInt32(cursor, "$remaining");
             if (remaining <= 0) return CloseQueryCursor(cursor);
             var inner = JsRuntime.Get(cursor, "inner");
-            if (JsRuntime.IsNullish(inner)) return CollectionCursorResult(true, JsRuntime.Undefined());
+            if (JsRuntime.IsNullish(inner)) return CursorResult(true, JsRuntime.Undefined());
             var step = JsRuntime.Next(inner);
             if (JsRuntime.GetBoolean(step, "done")) return CloseQueryCursor(cursor);
             JsRuntime.SetInt32(cursor, "$remaining", remaining - 1);
-            return CollectionCursorResult(false, JsRuntime.Get(step, "value"));
+            return CursorResult(false, JsRuntime.Get(step, "value"));
         }
-        if (JsRuntime.StrictEquals(kind, "distinct"))
+        if (JsRuntime.StrictEquals(kind, QueryDistinct))
         {
             var inner = JsRuntime.Get(cursor, "inner");
             var seen = JsRuntime.Get(cursor, "seen");
@@ -485,19 +505,19 @@ public static partial class RuntimeModule
                 if (!ContainsEnumerableValue(seen, value))
                 {
                     JsRuntime.SetIndex(seen, JsRuntime.Length(seen), value);
-                    return CollectionCursorResult(false, value);
+                    return CursorResult(false, value);
                 }
             }
-            return CollectionCursorResult(true, JsRuntime.Undefined());
+            return CursorResult(true, JsRuntime.Undefined());
         }
         var materialized = MaterializeQuery(cursor);
         var values = JsRuntime.Get(materialized, "values");
         var index = JsRuntime.GetInt32(cursor, "$index");
-        if (index >= JsRuntime.Length(values)) return CollectionCursorResult(true, JsRuntime.Undefined());
+        if (index >= JsRuntime.Length(values)) return CursorResult(true, JsRuntime.Undefined());
         JsRuntime.SetInt32(cursor, "$index", index + 1);
-        if (JsRuntime.StrictEquals(kind, "reverse"))
-            return CollectionCursorResult(false, JsRuntime.GetIndex(values, JsRuntime.Length(values) - 1 - index));
-        return CollectionCursorResult(false, JsRuntime.GetIndex(values, index));
+        if (JsRuntime.StrictEquals(kind, QueryReverse))
+            return CursorResult(false, JsRuntime.GetIndex(values, JsRuntime.Length(values) - 1 - index));
+        return CursorResult(false, JsRuntime.GetIndex(values, index));
     }
 
     private static object? MaterializeQuery(object? cursor)
@@ -507,6 +527,27 @@ public static partial class RuntimeModule
         var query = JsRuntime.Get(cursor, "query");
         var kind = JsRuntime.GetText(query, "$kind");
         var inner = JsRuntime.Get(cursor, "inner");
+        // 把所有权移到本次枚举。即使选择器或 return() 抛错，外层 finally 也不能再次释放它。
+        JsRuntime.Set(cursor, "inner", null);
+        object? values;
+        try
+        {
+            values = JsRuntime.StrictEquals(kind, QueryGroupBy) ? ReadGroups(query, inner) : ReadValues(inner);
+        }
+        finally
+        {
+            if (JsRuntime.IsNotNullish(inner)) JsRuntime.CloseIterator(inner);
+        }
+        // OrderBy 先读完并释放数据源，再分别计算每一层排序键。
+        if (JsRuntime.StrictEquals(kind, QueryOrderBy)) values = OrderedValues(query, values);
+        var result = JsRuntime.NewObject();
+        JsRuntime.Set(result, "values", values);
+        JsRuntime.Set(cursor, "$materialized", result);
+        return result;
+    }
+
+    private static object? ReadValues(object? inner)
+    {
         var values = JsRuntime.NewArray();
         while (JsRuntime.IsNotNullish(inner))
         {
@@ -514,55 +555,47 @@ public static partial class RuntimeModule
             if (JsRuntime.GetBoolean(step, "done")) break;
             JsRuntime.SetIndex(values, JsRuntime.Length(values), JsRuntime.Get(step, "value"));
         }
-        JsRuntime.CloseIterator(inner);
-        JsRuntime.Set(cursor, "inner", null);
-        var result = JsRuntime.NewObject();
-        if (JsRuntime.StrictEquals(kind, "orderby"))
+        return values;
+    }
+
+    // GroupBy 逐项取键、定位组、投影元素。若先缓冲全部输入，选择器中的异常将无法阻止后续 MoveNext。
+    private static object? ReadGroups(object? query, object? inner)
+    {
+        var keySelector = JsRuntime.Get(query, "$selector");
+        var elementSelector = JsRuntime.Get(query, "$elementSelector");
+        var comparer = JsRuntime.Get(query, "$comparer");
+        var keys = JsRuntime.NewArray();
+        var groups = JsRuntime.NewArray();
+        while (JsRuntime.IsNotNullish(inner))
         {
-            JsRuntime.Set(result, "values", OrderedValues(query, values));
-        }
-        else if (JsRuntime.StrictEquals(kind, "groupby"))
-        {
-            var keySelector = JsRuntime.Get(query, "$selector");
-            var elementSelector = JsRuntime.Get(query, "$elementSelector");
-            var comparer = JsRuntime.Get(query, "$comparer");
-            var keys = JsRuntime.NewArray();
-            var groups = JsRuntime.NewArray();
-            for (var i = 0; i < JsRuntime.Length(values); i++)
+            var step = JsRuntime.Next(inner);
+            if (JsRuntime.GetBoolean(step, "done")) break;
+            var value = JsRuntime.Get(step, "value");
+            var key = JsRuntime.Invoke1(keySelector, value);
+            var at = -1;
+            for (var k = 0; k < JsRuntime.Length(keys); k++)
             {
-                var value = JsRuntime.GetIndex(values, i);
-                var key = JsRuntime.IsNotNullish(keySelector) ? JsRuntime.Invoke1(keySelector, value) : value;
-                var element = JsRuntime.IsNotNullish(elementSelector) ? JsRuntime.Invoke1(elementSelector, value) : value;
-                var at = -1;
-                for (var k = 0; k < JsRuntime.Length(keys); k++)
-                {
-                    var same = JsRuntime.IsNullish(comparer)
-                        ? ValueEquals(JsRuntime.GetIndex(keys, k), key, "")
-                        : Compare(comparer, JsRuntime.GetIndex(keys, k), key) == 0;
-                    if (same) { at = k; break; }
-                }
-                if (at < 0)
-                {
-                    at = JsRuntime.Length(keys);
-                    JsRuntime.SetIndex(keys, at, key);
-                    var group = JsRuntime.NewObject();
-                    JsRuntime.Set(group, "$key", key);
-                    var items = JsRuntime.NewArray();
-                    JsRuntime.Set(group, "$items", items);
-                    JsRuntime.SetIterator(group, JsRuntime.BindReceiver(new Func<object?, object?>(OpenGroupCursor), group));
-                    JsRuntime.SetIndex(groups, at, group);
-                }
-                var groupItems = JsRuntime.Get(JsRuntime.GetIndex(groups, at), "$items");
-                JsRuntime.SetIndex(groupItems, JsRuntime.Length(groupItems), element);
+                var same = JsRuntime.IsNullish(comparer)
+                    ? ValueEquals(JsRuntime.GetIndex(keys, k), key, "")
+                    : Compare(comparer, JsRuntime.GetIndex(keys, k), key) == 0;
+                if (same) { at = k; break; }
             }
-            JsRuntime.Set(result, "values", groups);
+            if (at < 0)
+            {
+                at = JsRuntime.Length(keys);
+                JsRuntime.SetIndex(keys, at, key);
+                var group = JsRuntime.NewObject();
+                JsRuntime.Set(group, "$key", key);
+                var items = JsRuntime.NewArray();
+                JsRuntime.Set(group, "$items", items);
+                JsRuntime.SetIterator(group, JsRuntime.BindReceiver(new Func<object?, object?>(OpenGroupCursor), group));
+                JsRuntime.SetIndex(groups, at, group);
+            }
+            var element = JsRuntime.IsNotNullish(elementSelector) ? JsRuntime.Invoke1(elementSelector, value) : value;
+            var itemsInGroup = JsRuntime.Get(JsRuntime.GetIndex(groups, at), "$items");
+            JsRuntime.SetIndex(itemsInGroup, JsRuntime.Length(itemsInGroup), element);
         }
-        else
-        {
-            JsRuntime.Set(result, "values", values);
-        }
-        JsRuntime.Set(cursor, "$materialized", result);
-        return result;
+        return groups;
     }
 
     private static object? OpenGroupCursor(object? group)
@@ -570,7 +603,7 @@ public static partial class RuntimeModule
         return OpenCollectionCursor(JsRuntime.Iterator(JsRuntime.Get(group, "$items")));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionGroupingKey)]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGroupingKey, CilCall = "instance !0 System.Linq.IGrouping`2::get_Key()")]
     public static object? GetGroupingKey(object? group)
     {
         if (JsRuntime.IsNullish(group)) throw new NullReferenceException();

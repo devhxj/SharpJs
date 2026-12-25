@@ -217,6 +217,32 @@ public sealed class MethodDispatchTests : TranslationTest
             """, "102");
     }
 
+    [Fact]
+    public async Task DeepInheritancePreservesHiddenSlotsAndClosedInterfaceImplementation()
+    {
+        // The old walk stopped after 64 parents. The leaf hides Read, while
+        // both the base reference and the inherited interface keep the root slot.
+        var levels = string.Join("\n", Enumerable.Range(1, 70)
+            .Select(i => $"class Level{i} : Level{i - 1} {{ }}"));
+        await Check($$"""
+            interface IReader<T> { int Read(T value); }
+            class Level0 : IReader<int> { public int Read(int value) => value + 1; }
+            {{levels}}
+            class Leaf : Level70 { public new int Read(int value) => value + 5; }
+            [ESModule("slots.js")]
+            public static class Slots
+            {
+                static int ReadBase(Level0 value) => value.Read(1);
+                static int ReadInterface(IReader<int> value) => value.Read(2);
+                public static int Run()
+                {
+                    var value = new Leaf();
+                    return ReadBase(value) * 100 + ReadInterface(value) * 10 + value.Read(3);
+                }
+            }
+            """, "238");
+    }
+
     private static async Task Check(string source, string expected)
     {
         var result = Compile("using System; using SharpJs.Web;\n" + source);

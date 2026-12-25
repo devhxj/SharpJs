@@ -1,12 +1,16 @@
+using System.Globalization;
+using System.Numerics;
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
 
 internal sealed partial class ILAstTranslation
 {
-    // A prefix belongs to precisely one evaluation site. Lazy children retain
-    // their own prefix, including when nested inside another call.
+    /// <summary>翻译值表达式，将必须先执行的操作按 CIL 求值顺序写入当前前缀。</summary>
+    /// <remarks>短路分支和延迟实参由 Lazy 独占前缀。提前并入外层会在未选中的分支触发副作用。</remarks>
     private sealed partial class Expressions(ILAstTranslation owner) : IL.ILVisitor<List<StLoc>, ILInstruction>
     {
         private int depth;
@@ -74,6 +78,57 @@ internal sealed partial class ILAstTranslation
         protected override ILInstruction VisitLdNull(IL.LdNull c, List<StLoc> p) => Constant(null, StackType.Object, owner.Origin(c));
         protected override ILInstruction VisitLdStr(IL.LdStr c, List<StLoc> p) => Constant(c.Value, StackType.Object, owner.Origin(c));
 
+        protected override ILInstruction VisitDefaultValue(IL.DefaultValue inst, List<StLoc> prefix)
+        {
+            var origin = owner.Origin(inst);
+            var site = owner.Site(inst);
+            if (site.Length == 0 && inst is { ILRangeIsEmpty: true, Parent: IL.StLoc store })
+                site = owner.Site(store);
+            if (site.LastOrDefault() is BoundInitObj init)
+                return Operation(init with { IsRefCell = false }, origin);
+            // 内联的 default 只产生值，原 initobj 的间接写入已经由 ILSpy 消去。
+            if (site is [BoundRuntimeCall { Arity: 0 } or BoundCall { Arity: 0 }, BoundStoreIndirect])
+                return Operation(site[0], origin);
+            return inst.ResultType switch
+            {
+                IL.StackType.I4 => Constant(0, StackType.Int32, origin),
+                IL.StackType.F4 or IL.StackType.F8 => Constant(0d, StackType.Float64, origin),
+                IL.StackType.I or IL.StackType.I8 => Constant(0L, Representation(inst.ResultType), origin),
+                IL.StackType.Obj => Constant(null, StackType.Object, origin),
+                IL.StackType.VT when inst.Type.IsKnownType(KnownTypeCode.NullableOfT) =>
+                    Constant(null, StackType.ValueType, origin),
+                IL.StackType.VT when inst.Type.IsKnownType(KnownTypeCode.Decimal) => DecimalConstant("0", 0, origin),
+                _ => throw new Rejected(inst, "default requires a closed struct initializer")
+            };
+        }
+
+        protected override ILInstruction VisitLdTypeToken(IL.LdTypeToken inst, List<StLoc> prefix) => Token(inst);
+        protected override ILInstruction VisitLdMemberToken(IL.LdMemberToken inst, List<StLoc> prefix) => Token(inst);
+
+        private Instruction Token(IL.ILInstruction node) =>
+            owner.Site(node) is [BoundLoadConst token] ? Operation(token, owner.Origin(node)) :
+                throw new Rejected(node, "missing verified metadata handle");
+
+        protected override ILInstruction VisitCkfinite(IL.Ckfinite inst, List<StLoc> prefix) =>
+            Apply(inst, new BoundRuntimeCall(null, RuntimeOp.CheckFinite, 1, false), [inst.Argument], prefix);
+
+        protected override ILInstruction VisitLdcDecimal(IL.LdcDecimal inst, List<StLoc> prefix)
+        {
+            if (!inst.ILRangeIsEmpty && owner.Site(inst).LastOrDefault() is BoundCall call &&
+                call.Target is not IrBoundCallTarget { Binding.SelfHosted.Assembly.Name: Bindings.ContractNames.CoreBindingsAssembly })
+                throw new Rejected(inst, "preserve custom decimal binding");
+            // JS Number 无法精确表示 96 位有效数字。单独传递带符号的整数文本和小数位数，
+            // 保留负零和尾随零，避免格式化时先发生舍入。
+            var bits = decimal.GetBits(inst.Value);
+            var magnitude = ((BigInteger)(uint)bits[2] << 64) | ((BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
+            var text = (bits[3] < 0 ? "-" : "") + magnitude.ToString(CultureInfo.InvariantCulture);
+            return DecimalConstant(text, (bits[3] >> 16) & 255, owner.Origin(inst));
+        }
+
+        private static Instruction DecimalConstant(string text, int scale, SourcePosition? origin) =>
+            Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.DecimalConstant, 2, false), origin,
+                Constant(text, StackType.Object, origin), Constant(scale, StackType.Int32, origin));
+
         protected override ILInstruction VisitBinaryNumericInstruction(IL.BinaryNumericInstruction binary, List<StLoc> prefix)
         {
             if (treeParameters != null) return Apply(binary, TreeArithmetic(binary), [binary.Left, binary.Right], prefix);
@@ -93,6 +148,21 @@ internal sealed partial class ILAstTranslation
                 return Operation(op, owner.Origin(binary), args);
             }
             return Apply(binary, op, [binary.Left, binary.Right], prefix);
+        }
+
+        private static Comparison ComparisonOf(IL.Comp c)
+        {
+            var unsigned = c.Sign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned;
+            var kind = c.Kind switch
+            {
+                IL.ComparisonKind.Equality => IrCmpKind.Eq,
+                IL.ComparisonKind.Inequality => IrCmpKind.NeUn,
+                IL.ComparisonKind.LessThan => unsigned ? IrCmpKind.LtUn : IrCmpKind.Lt,
+                IL.ComparisonKind.LessThanOrEqual => unsigned ? IrCmpKind.LeUn : IrCmpKind.Le,
+                IL.ComparisonKind.GreaterThan => unsigned ? IrCmpKind.GtUn : IrCmpKind.Gt,
+                _ => unsigned ? IrCmpKind.GeUn : IrCmpKind.Ge
+            };
+            return new Comparison(Representation(c.InputType), kind);
         }
 
         protected override ILInstruction VisitComp(IL.Comp compare, List<StLoc> prefix)
@@ -160,7 +230,7 @@ internal sealed partial class ILAstTranslation
         protected override ILInstruction VisitIfInstruction(IL.IfInstruction inst, List<StLoc> prefix)
         {
             var test = Test(inst.Condition, prefix);
-            return new ConditionalValue(test, Lazy(inst.TrueInst), Lazy(inst.FalseInst));
+            return BooleanFacts.Conditional(owner.target, test, Lazy(inst.TrueInst), Lazy(inst.FalseInst));
         }
 
         protected override ILInstruction VisitNullCoalescingInstruction(IL.NullCoalescingInstruction inst, List<StLoc> prefix) =>

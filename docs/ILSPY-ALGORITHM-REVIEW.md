@@ -50,7 +50,7 @@
 | `ILFunction`、`ILVariable`、`LdLoc`、`StLoc`、`LdLoca` | 直接用变量对象作为绑定键。参数、局部、栈临时和捕获分开处理。保留必要的初始化和地址 | 已移除 `ReadBlocks` 和自研 `SplitVariables`。保留 JS 声明与名称分配 |
 | `BlockContainer.Kind`、`Block`、`Branch.TargetBlock`、`Leave.TargetContainer` | 建立容器栈，区分返回、继续点、离开当前或外层容器。容器末尾的 leave 不一定是 return | 由上游恢复循环，目标层识别合法迭代、步进和清理。保留尚未归约边的 JS 标签计划 |
 | `IfInstruction`、`SwitchInstruction.Value/Sections`、`SwitchSection.Labels` | 按值上下文和语句上下文分派，保持范围、缺省、共享体与短路。不能穷举补集标签 | 复用上游条件和 switch 恢复，保留 JS 的有符号归一、真实字符串绑定证明和 case 作用域 |
-| `BinaryNumericInstruction`、`Comp`、`Conv`、`LdObj`、`StObj`、字段和数组地址 | 从节点与原指令语义共同恢复符号、检查、截断、复制及位置。区分值与可写存储 | 继续使用数值运行时、编组和引用单元。[BoundMethod](../src/SharpJs.Compiler/Ir/BoundMethod.cs) 在验证边界消化栈槽，目标表达式使用上游节点操作数 |
+| `BinaryNumericInstruction`、`Comp`、`Conv`、`LdObj`、`StObj`、字段和数组地址 | 从节点与原指令语义共同恢复符号、检查、截断、复制及位置。区分值与可写存储 | 继续使用数值运行时、编组和引用单元。[BoundMethod](../src/SharpJs.Compiler/Ir/Binding/BoundMethod.cs) 在验证边界消化栈槽，目标表达式使用上游节点操作数 |
 | `Call`、`CallVirt`、`NewObj`、`LdFtn`、`LdVirtFtn` | 从原方法身份、实例和调用种类解析 `TypePlan`、Binding、宿主和 ESM。保留约束前缀、检查点及工厂 | 保留目标调用构造和运行时适配。禁止依赖反编译后的显示名称重新选重载 |
 | `TryCatch`、`TryFinally`、`TryFault`、`Throw`、`Rethrow` | 与验证层处理器、筛选器、leave 目标及清理链核对，保留原异常对象 | 上游结构可用于原生 try。SharpJs 的两阶段筛选、跨帧搜索及必要分派仍承担可执行语义 |
 | 嵌套 `ILFunction`、局部函数与捕获 | 验证词法归属、原始方法键、实例及委托身份。已确定的捕获信息可减少重复形状分析 | `LocalFunctions` 和 `MethodUseSites` 在跨方法绑定阶段核对可见性、逃逸和委托身份 |
@@ -177,7 +177,7 @@
 | D06 | `DataFlowVisitor.HandleBinaryWithOptionalEvaluation/VisitNullableUnwrap/VisitIfInstruction` | 短路右侧和可选访问的写入只出现在执行该臂的路径。合流后非空、精确类型和取值范围只保留所有可达路径都认可的事实。重写或别名写使事实失效 |
 | D07 | `DataFlowVisitor.HandleTryBlock/VisitTryCatch` 第 505–555 行 | 区分正常状态与异常观察状态。过滤器拒绝前发生的写入可能被后续过滤器看到。对于可能有副作用再抛错的调用，不能假设所有被引用存储维持调用前值 |
 | D08 | `VisitTryFinally/ProcessBranchesLeavingTryFinally` 与各自的 `TriggerFinally` | 按离开目标暂存分支，清理成功才传播到原目标。可达定义与确定赋值采用不同规则。清理抛错取消原继续路径。`fault` 只作用于异常展开 |
-| D09 | `IL/Transforms/DetectCatchWhenConditionBlocks`、`CSharp/StatementBuilder.MakeTryCatch/VisitTryFault` | 将上游处理器和筛选器与验证层的异常范围对齐。保留 [异常搜索](../src/SharpJs.Compiler/Emit/JsEmitter.ExceptionSearch.cs) 的执行次序，常规执行关闭会折叠类型检查的 I09 |
+| D09 | `IL/Transforms/DetectCatchWhenConditionBlocks`、`CSharp/StatementBuilder.MakeTryCatch/VisitTryFault` | 将上游处理器和筛选器与验证层的异常范围对齐。保留 [异常搜索](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.ExceptionSearch.cs) 的执行次序，常规执行关闭会折叠类型检查的 I09 |
 
 ### 4.2 为什么 finally 不能照搬普通合流
 
@@ -292,14 +292,14 @@ export function SwitchInLoop(count) {
 | 编号 | 上游子算法 | 目标端约束 |
 |---|---|---|
 | E01 | `ExpressionBuilder.VisitStLoc/AllStoresUseConsistentType`、`TranslatedExpression.ConvertTo` | 根据所有到达定义和消费位置决定表示。i4 条件、数值 0/1、JS 布尔和窄整数各自有转换边界。函数参数、字段、数组、间接写入和导出返回须分别核对 |
-| E02 | `TranslateCeq/TranslateComp/HandleThreeValuedLogic` | [数值发射](../src/SharpJs.Compiler/Emit/JsEmitter.Numeric.cs) 已区分无序比较和有无符号。跨分支逻辑化简要保留 NaN、负零、引用比较以及 null 与 undefined 的边界。不能把对象条件改为任意 JS 真值判断 |
+| E02 | `TranslateCeq/TranslateComp/HandleThreeValuedLogic` | [数值发射](../src/SharpJs.Compiler/Emit/Expressions/JsEmitter.Numeric.cs) 已区分无序比较和有无符号。跨分支逻辑化简要保留 NaN、负零、引用比较以及 null 与 undefined 的边界。不能把对象条件改为任意 JS 真值判断 |
 | E03 | `HandleBinaryNumeric/PrepareArithmeticArgument/HandleShift/VisitConv/ValueMightBeOversized` | 将位宽、符号、溢出模式、浮点舍入点和常量范围作为消除转换的依据。继续保留 i4 回绕、`Math.imul`、i8 的 BigInt 宽度、f32 舍入和可能抛错的运行时运算 |
-| E04 | `IL/Transforms/ILInlining.ClassifyExpression/IsReadonlyReference/MethodRequiresCopyForReadonlyLValue`、`ExpressionBuilder.VisitAddressOf/CanIgnoreCopy` | 区分存储、值快照、只读接收者的防御副本和临时地址。[CopyFacts](../src/SharpJs.Compiler/Ir/ILAst/CopyFacts.cs) 只合并满足特定条件的相邻标量结构体副本。扩展须证明类型、复制实现、身份和中间无观察者 |
-| E05 | `VisitLdObj/VisitStObj/VisitLdFlda/VisitLdElema` | 在 [存储访问](../src/SharpJs.Compiler/Emit/StructuredExpressionLowerer.Semantics.cs) 前明确地址形成时的空值、边界和类型检查。直接结构体接收者可指向真实存储，逃逸指针继续用 get/set 单元，禁止把地址变成旧对象引用 |
+| E04 | `IL/Transforms/ILInlining.ClassifyExpression/IsReadonlyReference/MethodRequiresCopyForReadonlyLValue`、`ExpressionBuilder.VisitAddressOf/CanIgnoreCopy` | 区分存储、值快照、只读接收者的防御副本和临时地址。[CopyFacts](../src/SharpJs.Compiler/Ir/ILAst/Transforms/CopyFacts.cs) 只合并满足特定条件的相邻标量结构体副本。扩展须证明类型、复制实现、身份和中间无观察者 |
+| E05 | `VisitLdObj/VisitStObj/VisitLdFlda/VisitLdElema` | 在 [存储访问](../src/SharpJs.Compiler/Emit/Expressions/StructuredExpressionLowerer.Semantics.cs) 前明确地址形成时的空值、边界和类型检查。直接结构体接收者可指向真实存储，逃逸指针继续用 get/set 单元，禁止把地址变成旧对象引用 |
 | E06 | `VisitBox/VisitUnboxAny/VisitIsInst/VisitCastClass` 和 `PatternMatchingTransform` | 已有非空及被测试类型事实。证明需绑定同一对象定义与类型标签。跨写入或泛型实例失效。值类型装箱仍保留身份及标签，拆箱的复制与异常独立检查 |
 | E07 | `VisitIfInstruction/VisitNullCoalescingInstruction`、`ExpandNestedConditionals` | 保留每臂的必要前缀，只有惰性执行和结果类型都一致时才构造 `ConditionalExpression` 或 `LogicalExpression` |
 | E08 | `NullPropagationTransform.IsValidAccessChain` 第 255 行、`VisitNullableUnwrap/VisitNullableRewrap` | 按实际的守卫位置、链终点和缺失结果生成 `ChainExpression`，见 §6.3 |
-| E09 | `TransformAssignment.MatchingGetterAndSetterCalls/IsDuplicatedAddressComputation/CheckImplicitTruncation` | [Update](../src/SharpJs.Compiler/Emit/JsEmitter.StatementTransforms.cs) 已支持部分 i4 运算。复合赋值、前后缀自增和链式赋值需要相同地址、一次索引求值、原读写顺序、相同窄化和正确的新旧结果 |
+| E09 | `TransformAssignment.MatchingGetterAndSetterCalls/IsDuplicatedAddressComputation/CheckImplicitTruncation` | [Update](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.StatementTransforms.cs) 已支持部分 i4 运算。复合赋值、前后缀自增和链式赋值需要相同地址、一次索引求值、原读写顺序、相同窄化和正确的新旧结果 |
 | E10 | `NullableLiftingTransform.AnalyzeCondition/LiftCSharpEqualityComparison/MatchThreeValuedLogicConditionPattern` | [可空值测试](../tests/SharpJs.Compiler.Tests/NullableAdoptionTests.cs) 验证构造、HasValue、Value、默认值、装箱、复制与三值布尔。高层语料另测算术、相等、比较及 switch |
 | E11 | `UserDefinedLogicTransform` 与 `VisitUserDefinedLogicOperator` | 保留用户运算符调用及真假测试的先后和次数。只有已证明为内建布尔的情况才允许 JS 短路。C# 的可空布尔按位运算也不能直接替换成短路逻辑 |
 | E12 | `DeconstructionTransform`、`VisitDeconstructInstruction/ConstructAssignmentTarget` | 在树上记录“计算右值、取得目标地址、依原顺序写回”的实际 IL 序列。`SwapValues` 可用来验证。JS 解构可能额外调用迭代协议或改变目标求值位置，默认保留显式动作 |
@@ -323,7 +323,7 @@ return EnsureNotNull(result).Add__int32(value2);
 | false | 1 | 空引用异常 | 先完成参数求值，记录 2 |
 | true | 1 | 正常实例调用 | 构造、记录和调用各一次 |
 
-ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnapshot](../src/SharpJs.Compiler/Ir/ILAst/ILInlining.cs) 已对普通虚调用、模板、字段写和委托作保护。这些条件与 [TranslateTarget](../src/SharpJs.Compiler/Emit/StructuredExpressionLowerer.Calls.cs) 的操作配对。
+ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnapshot](../src/SharpJs.Compiler/Ir/ILAst/Transforms/ILInlining.cs) 已对普通虚调用、模板、字段写和委托作保护。这些条件与 [TranslateTarget](../src/SharpJs.Compiler/Emit/Expressions/StructuredExpressionLowerer.Calls.cs) 的操作配对。
 
 | 编号 | 调用种类与上游入口 | 调用规则与回退 |
 |---|---|---|
@@ -332,12 +332,12 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 | C03 | `VisitNewObj`、`CallBuilder.HandleConstructorCall`、`TransformFieldAndConstructorInitializers.Analyze/MoveFieldInitializersToDeclarations` | [实际工厂](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 负责分配、调用选中的构造方法、返回对象。只在所有相关构造器的公共前缀、基类顺序、异常与 this 逃逸均有证明时考虑提取。重载、委托构造和值类型原地构造各走原路径 |
 | C04 | `CallBuilder.HandleAccessorCall/BuildCollectionInitializerExpression/BuildDictionaryInitializerExpression` | setter、索引器、Add 可能执行任意代码。可消除中间变量，但必须保留对象身份、重复设置的次序、抛错和部分初始化的可见性。不能一概输出对象字面量 |
 | C05 | `CallBuilder.HandleDelegateConstruction/BuildDelegateReference/HandleDelegateEqualityComparison` | 记录方法键、绑定目标、委托类型与创建时检查。委托字段按值调用时剥离 JS 隐式 this。缓存身份、多播顺序和移除行为仍由运行时保证 |
-| C06 | `CallBuilder.BuildStringConcat/HandleStringInterpolation/TryGetStringInterpolationTokens` | [BindingFacts.Observe](../src/SharpJs.Compiler/Ir/ILAst/BindingFacts.cs) 已验证部分自举绑定。扩展时区分 null、格式化、文化、处理器提前结束和参数副作用。未证明等价的格式化仍保留原调用 |
+| C06 | `CallBuilder.BuildStringConcat/HandleStringInterpolation/TryGetStringInterpolationTokens` | [BindingFacts.Observe](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BindingFacts.cs) 已验证部分自举绑定。扩展时区分 null、格式化、文化、处理器提前结束和参数副作用。未证明等价的格式化仍保留原调用 |
 | C07 | `CallBuilder.GetRequiredTransformationsForCall` 的目标一致性思想 | 已解析的元数据目标、泛型实例、模块、绑定行与真实模板共同决定调用。C# 的重载消歧和扩展方法外观不必移植。基于 [InlineTemplate](../src/SharpJs.Compiler/Bindings/InlineTemplate.cs) 的 AST 检查占位符次数、条件性、位置和接收者绑定 |
 
 ### 6.3 多层空值传播的判定表
 
-按上游的访问链回溯思路，从末端回查字段、调用、索引和被测试的实际定义。对每个守卫记录缺失时跳到哪里。优先以引用类型和明确数值结果为起点，保留 [TranslateOptionalAccess](../src/SharpJs.Compiler/Emit/StructuredExpressionLowerer.Calls.cs) 已有的成员调用与委托调用差别。
+按上游的访问链回溯思路，从末端回查字段、调用、索引和被测试的实际定义。对每个守卫记录缺失时跳到哪里。优先以引用类型和明确数值结果为起点，保留 [TranslateOptionalAccess](../src/SharpJs.Compiler/Emit/Expressions/StructuredExpressionLowerer.Calls.cs) 已有的成员调用与委托调用差别。
 
 | 源语义 | 必须观察到的差异 | 允许的表达方式 |
 |---|---|---|
@@ -356,9 +356,9 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 |---|---|---|
 | S01 | `CSharp/TranslatedStatement`、`StatementBuilder.Convert/ConvertAsBlock/Default` | 让一次转换可产生前缀语句和主语句，附带来源与终止信息。只有路径保证一致时才可把前缀上移。多条语句进入条件臂时构造块，防止 else 归属变化 |
 | S02 | `CSharp/Transforms/DeclareVariables.FindInsertionPoints/FindCommonParent/CombineDeclarationAndInitializer` | 以所有实际用途的最小公共范围为候选，再用确定赋值、可达定义和地址生命期判断能否在首次写入处声明。JS 暂时性死区、循环逐轮绑定与捕获会否决下沉 |
-| S03 | `IL/Transforms/AssignVariableNames.VariableScope`、`AssignNameToLocalSignatureIndex`、`CSharp/Transforms/DeclareVariables.ResolveCollisions` | 把上游变量名作为候选。按稳定身份分配冲突后缀，统一检查嵌套函数、标签、导入和保留字。沿用 [MethodWriter](../src/SharpJs.Compiler/Emit/JsEmitter.Method.cs) 的 JS 命名约束 |
+| S03 | `IL/Transforms/AssignVariableNames.VariableScope`、`AssignNameToLocalSignatureIndex`、`CSharp/Transforms/DeclareVariables.ResolveCollisions` | 把上游变量名作为候选。按稳定身份分配冲突后缀，统一检查嵌套函数、标签、导入和保留字。沿用 [MethodWriter](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.Method.cs) 的 JS 命名约束 |
 | S04 | `StatementBuilder.DeclareLocalFunctions`、`PatternStatementTransform.TransformFor`、`NormalizeBlockStatements` | 在结构树上确定函数声明范围和变量生命周期。JS 函数提升、块内定义、循环变量逃逸和 case 共享词法范围都可能限制去块。只消除不改变可见性和控制目标的块 |
-| S05 | `CSharp/SequencePointBuilder.VisitForStatement/VisitSwitchSection/VisitCatchClause/AddToSequencePoint` | [ModuleDocument.Formatter](../src/SharpJs.Compiler/Emit/ModuleDocument.cs) 已记录表达式与语句起点，[SourceMapWriter](../src/SharpJs.Compiler/Emit/SourceMapWriter.cs) 输出映射。条件、步进和嵌套函数的来源由 SourceMapTests 验证 |
+| S05 | `CSharp/SequencePointBuilder.VisitForStatement/VisitSwitchSection/VisitCatchClause/AddToSequencePoint` | [ModuleDocument.Formatter](../src/SharpJs.Compiler/Emit/Modules/ModuleDocument.cs) 已记录表达式与语句起点，[SourceMapWriter](../src/SharpJs.Compiler/Emit/Output/SourceMapWriter.cs) 输出映射。条件、步进和嵌套函数的来源由 SourceMapTests 验证 |
 | S06 | `CSharp/TranslatedExpression.UnwrapChild`、`ILFunction.FindUnusedILRanges` | 表达式去壳时保留子节点更精确的位置，同时记录被并入的父操作。被删除的 nop、不可达块、重复跳板和合成语句各有来源类别。来源不连续时不要用单个大区间覆盖中间无关指令 |
 
 **符号优先级。** `MethodTranslation.SourceLocals` 列出 PDB 局部范围。`AssignVariableNames.NameAt` 按槽号和实际偏移选取最窄的有效范围，同宽冲突时回到类型和用途推断。复用同一槽的两个作用域不得共用错误名字。符号缺失、过期、歧义或名称非法时使用当前推断。启用 source map 不应单独改变 JS 变量名，保持两种模式的代码一致。
@@ -384,17 +384,17 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 |---|---|---|
 | H05 | `TransformArrayInitializers.HandleSimpleArrayInitializer/HandleJaggedArrayInitializer/DecodeArrayInitializer` | 已有目标合并。按实际写入次序检查连续索引、空洞、默认值、元素编组、嵌套数组和越界。只对完整、无逃逸、无中间观察的缓冲区考虑更短初始化。含异常及值类型时保留写入 |
 | H06 | `TransformCollectionAndObjectInitializers.IsPartOfInitializer/IsValidObjectInitializerTarget` | 跟踪同一新对象及访问路径，防止多个 setter 之间重新读到不同对象。先消除多余接力变量，保留构造器和 setter 调用。涉及自引用、发布 this 或目标变化时停止 |
-| H07 | `PatternStatementTransform.TransformForeachOnArray/TransformForeachOnInlineArray` | [MatchArrayIteration](../src/SharpJs.Compiler/Ir/ILAst/PatternStatementTransform.cs) 支持新建的数值 TypedArray，包括动态长度和可证明的填充循环。验证索引无其他用途、固定长度、元素读次数、无逃逸和无符号归一。不能直接用 JS 字符串迭代替代 UTF-16 单元访问 |
+| H07 | `PatternStatementTransform.TransformForeachOnArray/TransformForeachOnInlineArray` | [MatchArrayIteration](../src/SharpJs.Compiler/Ir/ILAst/Recovery/PatternStatementTransform.cs) 支持新建的数值 TypedArray，包括动态长度和可证明的填充循环。验证索引无其他用途、固定长度、元素读次数、无逃逸和无符号归一。不能直接用 JS 字符串迭代替代 UTF-16 单元访问 |
 | H08 | `StatementBuilder.MatchGetEnumeratorPattern/DetectGetCurrentTransformation/AddressUseAllowed/EnumeratorTypeCanNeverBeDisposable` | 对真实枚举器验证取得、MoveNext、Current、复制或取址、异常以及提前退出清理。可先恢复显式 while 加 try/finally。只有迭代与关闭契约等价才选择 for-of |
-| H09 | `UsingTransform`、`LockTransform`、`StatementBuilder.VisitUsingInstruction` | [ProtocolAnalysis](../src/SharpJs.Compiler/Ir/ILAst/ProtocolAnalysis.cs) 包含按调用名称或签名记录的线索。验证同一资源身份、成功获取标志、空检查、逆序清理与释放抛错。保持调用及清理。GOAL 排除共享内存线程，不引入虚假的 JS 互斥 |
+| H09 | `UsingTransform`、`LockTransform`、`StatementBuilder.VisitUsingInstruction` | [ProtocolAnalysis](../src/SharpJs.Compiler/Ir/ILAst/Analysis/ProtocolAnalysis.cs) 包含按调用名称或签名记录的线索。验证同一资源身份、成功获取标志、空检查、逆序清理与释放抛错。保持调用及清理。GOAL 排除共享内存线程，不引入虚假的 JS 互斥 |
 | H10 | `IndexRangeTransform.MatchContainerLengthStore/CheckContainerLengthVariableUseCount`、`InlineArrayTransform`、`CachedReadOnlySpanInitialization` | 当前有切片、地址、只读、复制等操作和标注。保留区间端点求值、越界检查、Span 视图共享及数组切片复制。不能用 JS 自动截断负索引的行为替代托管检查 |
 
 ### 8.3 async、yield 和模块初始化
 
 | 编号 | ILSpy 的方法 | 协议边界 |
 |---|---|---|
-| P01 | `IL/ControlFlow/AsyncAwaitDecompiler.MatchTaskCreationPattern/AnalyzeMoveNext/ValidateCatchBlock` | 先核对创建方法、状态机类型、builder 字段、完成和故障路径。不能只靠方法名识别。[原生导出](../src/SharpJs.Compiler/Emit/JsEmitter.StateMachine.cs) 接纳通过协议检查的独立整数导出、条件、循环与标准 Task.Yield，其他情况保留状态机 |
-| P02 | `AnalyzeAwaitBlock/DetectAwaitPattern/CheckResumeBlock/RestoreStack`、`StateRangeAnalysis.AssignStateRanges`、`SymbolicEvaluationContext.Eval` | [当前协议分析](../src/SharpJs.Compiler/Ir/ILAst/ProtocolAnalysis.cs) 已按测试、挂起、字段及继续目标关联部分恢复点。以 RepeatAwait 检查同字段复用、恢复块与结果块。复杂场景由原状态机维护跨挂起状态 |
+| P01 | `IL/ControlFlow/AsyncAwaitDecompiler.MatchTaskCreationPattern/AnalyzeMoveNext/ValidateCatchBlock` | 先核对创建方法、状态机类型、builder 字段、完成和故障路径。不能只靠方法名识别。[原生导出](../src/SharpJs.Compiler/Ir/Decompiler/StateMachineAdoption.cs) 接纳通过协议检查的独立整数导出、条件、循环与标准 Task.Yield，其他情况保留状态机 |
+| P02 | `AnalyzeAwaitBlock/DetectAwaitPattern/CheckResumeBlock/RestoreStack`、`StateRangeAnalysis.AssignStateRanges`、`SymbolicEvaluationContext.Eval` | [当前协议分析](../src/SharpJs.Compiler/Ir/ILAst/Analysis/ProtocolAnalysis.cs) 已按测试、挂起、字段及继续目标关联部分恢复点。以 RepeatAwait 检查同字段复用、恢复块与结果块。复杂场景由原状态机维护跨挂起状态 |
 | P03 | `AwaitInCatchTransform.AnalyzeHandlers`、`AwaitInFinallyTransform.ValidateStateVariable` | 追踪原异常、待完成出口、清理状态和恢复点。比较同步完成与真正挂起的事件次序，检查清理异常替代原结果。跨清理的 async 保留状态机，runtime-async IL 按 GOAL §2 延期 |
 | P04 | `YieldReturnDecompiler.AnalyzeCurrentProperty/ConstructExceptionTable/ConvertBranchAfterYieldReturn/ReconstructTryFinallyBlocks` | 分析创建、MoveNext、Current、挂起状态、提前 Dispose 和嵌套 finally。区分可枚举对象与一次性枚举器。通过验证的独立 `IEnumerator<int>` 导出可带循环和嵌套清理，生成惰性迭代器，不能保证 Dispose 的导出明确诊断 |
 | P05 | `CSharp/Transforms/TransformFieldAndConstructorInitializers` 的跨构造路径检查 | 对 SharpJs 额外跟踪静态初始化读取、绑定依赖、类型模块和顶层 await。保持 GOAL §6.3 的 eager 策略及已知偏差。引入或移除调用后复核模块依赖图，含 TLA 的依赖环必须编译期报错 |

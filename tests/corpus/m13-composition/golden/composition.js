@@ -85,7 +85,7 @@ export function Formatted(n) {
   const reference = CreateReference(() => value, $v => {
     value = Clone($v);
   });
-  const value2 = Clone(CreateInterpolatedStringHandler(3, 2));
+  const value2 = CreateInterpolatedStringHandler(3, 2);
   reference.set(value2);
   AppendInterpolatedLiteral(CreateReference(() => value, $v => {
     value = Clone($v);
@@ -126,7 +126,7 @@ export function OrderedFold(n) {
   InitializeArray(array, "\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000");
   SetArrayElement(array, 1, n | 0, false);
   SetArrayElement(array, 4, n | 0, false);
-  const value3 = ThenBy(CreateOrderByQuery(array, $Example_Composition$Lambdas.$s_$callback11_0 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_0__int32.call($t, ...$a), "0:100663329:", "System.Func<int32, int32>"), null, 0), CreateDelegate(value, ($t, ...$a) => $Example_Composition$Closure11_0.prototype.$lambda$OrderedFold$1__int32.call($t, ...$a), "0:100663332:", "System.Func<int32, int32>"), null, 0);
+  const value3 = ThenBy(CreateOrderByQuery(array, $Example_Composition$Lambdas.$s_$callback11_0 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_0__int32.call($t, ...$a), "0:100663329:", "System.Func<int32, int32>"), null, false), CreateDelegate(value, ($t, ...$a) => $Example_Composition$Closure11_0.prototype.$lambda$OrderedFold$1__int32.call($t, ...$a), "0:100663332:", "System.Func<int32, int32>"), null, false);
   const value2 = 0;
   return Math.imul(AggregateSequence(value3, value2, $Example_Composition$Lambdas.$s_$callback11_2 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_2__int32_int32.call($t, ...$a), "0:100663330:", "System.Func<int32, int32, int32>")), 10) + value.count | 0;
 }

@@ -11,6 +11,7 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../scripts/csharp/ToolingContract.cs" Link="ToolingContract.cs" />
     <None Update="runner.mjs" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
     <ProjectReference Include="../../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />

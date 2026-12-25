@@ -1,0 +1,231 @@
+using System.Reflection;
+using System.Reflection.Metadata;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
+using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
+
+namespace SharpJs.Compiler.Dispatching;
+
+/// <summary>
+/// The same slot identity is used by RTA, method declarations, ordinary calls and
+/// delegates. A callvirt null check alone does not make a method overridable.
+/// </summary>
+internal static partial class MethodDispatch
+{
+    /// <summary>一个封闭的声明类型。沿基类链替换类型实参时，调用点的方法实参保持不变。</summary>
+    internal readonly record struct Owner(LoadedAssembly Assembly, TypeDefinitionHandle Type, Instantiation Inst)
+    {
+        internal TypeDefinition Definition => Assembly.Metadata.GetTypeDefinition(Type);
+
+        internal Owner? Parent(AssemblySet set, TypeNameFormatter formatter) =>
+            TypeFacts.HasDirectBaseInSameSet(set, Assembly, Type, formatter, out var parent, out var type,
+                out var args, Inst.TypeArgs) ? new Owner(parent, type, new(args, Inst.MethodArgs)) : null;
+
+        /// <summary>从当前类型向上枚举可发射的继承链，每层按上一层的封闭实参解码基类。</summary>
+        /// <remarks>
+        /// 即使跳过自身，也要将起点纳入防环集合。损坏的元数据可能让同一 TypeDef
+        /// 每次以更深的泛型实参出现，因此只用程序集和 TypeDef 判重，在重复定义前停止。
+        /// </remarks>
+        internal IEnumerable<Owner> Hierarchy(AssemblySet set, TypeNameFormatter formatter, bool includeSelf = true)
+        {
+            if (includeSelf) yield return this;
+            var current = this;
+            HashSet<(LoadedAssembly, TypeDefinitionHandle)>? visited = null;
+            while (current.Parent(set, formatter) is { } parent)
+            {
+                // 直接继承框架类型时没有可遍历的基类，槽名查询无需分配集合。
+                visited ??= [(Assembly, Type)];
+                if (!visited.Add((parent.Assembly, parent.Type))) yield break;
+                yield return parent;
+                current = parent;
+            }
+        }
+
+        internal string ClassName => TypePlan.InternalTypeJsName(Assembly, Type, Inst.TypeArgs);
+    }
+
+    /// <summary>由声明上下文和 MethodDef 唯一确定的方法实例。槽名必须使用该上下文解码签名。</summary>
+    internal readonly record struct Method(Owner Owner, MethodDefinitionHandle Handle)
+    {
+        internal MethodDefinition Definition => Owner.Assembly.Metadata.GetMethodDefinition(Handle);
+        internal string Name => Owner.Assembly.Metadata.GetString(Definition.Name);
+        internal bool IsVirtual => (Definition.Attributes & MethodAttributes.Virtual) != 0;
+        internal bool Overrides => IsVirtual && (Definition.Attributes & MethodAttributes.NewSlot) == 0;
+        internal string Slot(AssemblySet set, TypeNameFormatter formatter) =>
+            SlotName(set, Owner.Assembly, Handle, Name, Definition.DecodeSignature(formatter, Owner.Inst), Owner.Inst, formatter);
+    }
+
+    /// <summary>生成声明、调用和委托共享的 JS 属性名。接口按封闭类型隔离，类重写沿用基槽。</summary>
+    internal static string SlotName(AssemblySet set, LoadedAssembly assembly, MethodDefinitionHandle handle,
+        string name, MethodSignature<TypeInfo> signature, Instantiation inst, TypeNameFormatter formatter)
+    {
+        var simple = TypePlan.MangledMethodName(name, signature, inst.MethodArgs);
+        if (!signature.Header.IsInstance || name == ".ctor") return simple;
+        var declaring = new Owner(assembly, assembly.Metadata.GetMethodDefinition(handle).GetDeclaringType(), inst);
+        if (TypeFacts.IsInterfaceDefinition(assembly, declaring.Type))
+            return "$i" + declaring.ClassName + "$" + simple;
+
+        // A hiding declaration gets its own property, including a new virtual
+        // slot. Only overrides inherit that property's identity.
+        var root = new Method(declaring, handle);
+        string? text = null;
+        foreach (var owner in declaring.Hierarchy(set, formatter, includeSelf: false))
+        {
+            text ??= Naming.MethodSignatureText(signature, name);
+            if (owner.Assembly.FindMethod(owner.Type, name, text, owner.Inst, formatter) is not { } found) continue;
+            var inherited = new Method(owner, found);
+            if (!inherited.Definition.DecodeSignature(formatter, owner.Inst).Header.IsInstance) continue;
+            if (!root.Overrides) return simple + "$" + root.Owner.ClassName;
+            if (inherited.IsVirtual) root = inherited;
+        }
+        return simple;
+    }
+
+    /// <summary>在已知接收类型上查找实例实现。缺少接口映射或可执行的默认体时返回 null。</summary>
+    /// <remarks>每层先检查 MethodImpl，再匹配公开方法。只有类层次没有实现时才考虑默认接口体。</remarks>
+    internal static Method? Resolve(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Method declaration)
+    {
+        var name = declaration.Name;
+        var signature = declaration.Definition.DecodeSignature(formatter, declaration.Owner.Inst);
+        var text = Naming.MethodSignatureText(signature, name);
+        if (!TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
+            return FindVirtual(set, formatter, receiver, declaration, name, text);
+
+        // 从最派生的接口声明层开始匹配。派生类单独声明的 new 方法不能改写继承来的接口映射。
+        var declared = false;
+        foreach (var owner in receiver.Hierarchy(set, formatter))
+        {
+            if (!declared)
+            {
+                if (!Declares(set, formatter, owner, declaration.Owner)) continue;
+                declared = true;
+            }
+            if (ExplicitBody(set, formatter, owner, declaration, name, text) is { } explicitBody)
+                return explicitBody;
+            if (owner.Assembly.FindMethod(owner.Type, name, text, owner.Inst, formatter) is { } method)
+            {
+                var candidate = new Method(owner, method);
+                if ((candidate.Definition.Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Public)
+                    return FindVirtual(set, formatter, receiver, candidate, name, text);
+            }
+        }
+        return declared ? ResolveDefaultBody(set, formatter, receiver, declaration, name, text) : null;
+    }
+
+    private static Method? ResolveDefaultBody(AssemblySet set, TypeNameFormatter formatter, Owner receiver,
+        Method declaration, string name, string text)
+    {
+        List<Method> defaults = [];
+        foreach (var owner in receiver.Hierarchy(set, formatter))
+            CollectDefaults(set, formatter, owner, declaration, name, text, defaults);
+        return SelectDefault(declaration, defaults);
+    }
+
+    // 静态与实例分派都要求唯一的最具体实现。先保留互不继承的候选，后续接口
+    // 仍可能同时覆盖二者。以封闭元数据身份判重，避免依赖 JS 名称和声明顺序。
+    private static void CollectDefaults(AssemblySet set, TypeNameFormatter formatter, Owner receiver,
+        Method declaration, string name, string text, List<Method> defaults)
+    {
+        foreach (var method in InterfaceBodies(set, formatter, receiver, declaration, name, text))
+        {
+            var owner = method.Owner;
+            if (defaults.Any(m => SameInterface(m.Owner, owner) || Declares(set, formatter, m.Owner, owner))) continue;
+            defaults.RemoveAll(m => Declares(set, formatter, owner, m.Owner));
+            defaults.Add(method);
+        }
+    }
+
+    private static bool SameInterface(Owner left, Owner right) =>
+        left.Assembly == right.Assembly && left.Type == right.Type &&
+        SameArguments(left.Inst.TypeArgs.AsSpan(), right.Inst.TypeArgs.AsSpan());
+
+    private static Method? SelectDefault(Method declaration, List<Method> defaults)
+    {
+        if (defaults.Count > 1) return null;
+        var selected = defaults.Count == 1 ? defaults[0] : declaration;
+        return selected.Definition.RelativeVirtualAddress == 0 ? null : selected;
+    }
+
+    /// <summary>在当前层逐个解析 InterfaceImpl。接口实参来自接收类型，方法实参来自原调用点。</summary>
+    private static IEnumerable<Method> InterfaceBodies(AssemblySet set, TypeNameFormatter formatter, Owner owner,
+        Method declaration, string name, string text)
+    {
+        foreach (var entry in owner.Definition.GetInterfaceImplementations())
+        {
+            var handle = owner.Assembly.Metadata.GetInterfaceImplementation(entry).Interface;
+            var info = TokenResolver.TypeOf(owner.Assembly, handle, formatter, owner.Inst);
+            if (!TypeFacts.TryResolve(set, owner.Assembly, info, out var assembly, out var type)) continue;
+            var iface = new Owner(assembly, type, new(info.Args, owner.Inst.MethodArgs));
+            if (ExplicitBody(set, formatter, iface, declaration, name, text) is { } method)
+                yield return method;
+        }
+    }
+
+    /// <summary>匹配 MethodImpl 指向的声明。跨程序集的 MemberRef 还须匹配封闭类型和替换实参后的完整签名。</summary>
+    private static Method? ExplicitBody(AssemblySet set, TypeNameFormatter formatter, Owner owner,
+        Method declaration, string name, string text)
+    {
+        var metadata = owner.Assembly.Metadata;
+        foreach (var entry in owner.Definition.GetMethodImplementations())
+        {
+            var impl = metadata.GetMethodImplementation(entry);
+            if (impl.MethodBody.Kind != HandleKind.MethodDefinition) continue;
+            bool matches = impl.MethodDeclaration.Kind == HandleKind.MethodDefinition &&
+                owner.Assembly == declaration.Owner.Assembly && impl.MethodDeclaration == declaration.Handle;
+            if (impl.MethodDeclaration.Kind == HandleKind.MemberReference)
+            {
+                var reference = metadata.GetMemberReference((MemberReferenceHandle)impl.MethodDeclaration);
+                matches = metadata.StringComparer.Equals(reference.Name, name) &&
+                    Matches(set, formatter, owner, reference.Parent, declaration.Owner) &&
+                    Naming.MethodSignatureText(reference.DecodeMethodSignature(formatter, declaration.Owner.Inst), name) == text;
+            }
+            if (matches) return new Method(owner, (MethodDefinitionHandle)impl.MethodBody);
+        }
+        return null;
+    }
+
+    private static Method FindVirtual(AssemblySet set, TypeNameFormatter formatter, Owner receiver,
+        Method declaration, string name, string text)
+    {
+        if (!declaration.IsVirtual || (declaration.Definition.Attributes & MethodAttributes.Final) != 0) return declaration;
+        string? slot = null;
+        foreach (var owner in receiver.Hierarchy(set, formatter))
+        {
+            if (owner.Type == declaration.Owner.Type && owner.Assembly == declaration.Owner.Assembly) break;
+            // A covariant return is a MethodImpl mapping to the base slot.
+            // Its body can be marked NewSlot and has a different return type.
+            if (ExplicitBody(set, formatter, owner, declaration, name, text) is { } body)
+                return body;
+            if (owner.Assembly.FindMethod(owner.Type, name, text, owner.Inst, formatter) is { } handle)
+            {
+                var candidate = new Method(owner, handle);
+                if (candidate.Overrides && candidate.Slot(set, formatter) == (slot ??= declaration.Slot(set, formatter)))
+                    return candidate;
+            }
+        }
+        return declaration;
+    }
+
+    private static bool Declares(AssemblySet set, TypeNameFormatter formatter, Owner owner, Owner contract)
+    {
+        foreach (var entry in owner.Definition.GetInterfaceImplementations())
+            if (Matches(set, formatter, owner, owner.Assembly.Metadata.GetInterfaceImplementation(entry).Interface, contract))
+                return true;
+        return false;
+    }
+
+    private static bool Matches(AssemblySet set, TypeNameFormatter formatter, Owner owner, EntityHandle handle, Owner contract)
+    {
+        var info = TokenResolver.TypeOf(owner.Assembly, handle, formatter, owner.Inst);
+        return TypeFacts.TryResolve(set, owner.Assembly, info, out var assembly, out var type) &&
+            assembly == contract.Assembly && type == contract.Type && SameArguments(info.Args.AsSpan(), contract.Inst.TypeArgs.AsSpan());
+    }
+
+    private static bool SameArguments(ReadOnlySpan<TypeInfo> left, ReadOnlySpan<TypeInfo> right)
+    {
+        if (left.Length != right.Length) return false;
+        for (int i = 0; i < left.Length; i++)
+            if (left[i].Display != right[i].Display) return false;
+        return true;
+    }
+}

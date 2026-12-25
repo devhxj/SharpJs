@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+using Microsoft.CSharp.RuntimeBinder;
 using SharpJs.Web;
 using Text = SharpJs.Web.String;
 
@@ -21,7 +23,7 @@ public static partial class RuntimeModule
     private static object? IntResult(object? value, int flags)
     {
         var n = JsRuntime.ToNumber(value);
-        if ((flags & 1) != 0 && (n > 2147483647 || n < -2147483648)) throw new OverflowException();
+        if ((flags & (int)CSharpBinderFlags.CheckedContext) != 0 && (n > int.MaxValue || n < int.MinValue)) throw new OverflowException();
         return JsRuntime.ToI32Object(n);
     }
 
@@ -30,49 +32,49 @@ public static partial class RuntimeModule
     {
         var a = JsRuntime.Payload(left);
         var b = JsRuntime.Payload(right);
-        if (Text.Equal(operation, "Equal")) return JsRuntime.LiftBool(JsRuntime.StrictEquals(a, b));
-        if (Text.Equal(operation, "NotEqual")) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
-        if (Text.Equal(operation, "Add") && (IsString(a) || IsString(b)))
+        if (Text.Equal(operation, nameof(ExpressionType.Equal))) return JsRuntime.LiftBool(JsRuntime.StrictEquals(a, b));
+        if (Text.Equal(operation, nameof(ExpressionType.NotEqual))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
+        if (Text.Equal(operation, nameof(ExpressionType.Add)) && (IsString(a) || IsString(b)))
             return Text.Concat2(JsRuntime.IsNullish(a) ? "" : JsRuntime.ObjectText(a),
                 JsRuntime.IsNullish(b) ? "" : JsRuntime.ObjectText(b));
         if (JsRuntime.IsNullish(a) || JsRuntime.IsNullish(b)) throw BinderError("Invalid null operand.");
-        if (Text.Equal(operation, "LessThan")) return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(a, b));
-        if (Text.Equal(operation, "GreaterThan")) return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(b, a));
-        if (Text.Equal(operation, "GreaterThanOrEqual"))
+        if (Text.Equal(operation, nameof(ExpressionType.LessThan))) return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(a, b));
+        if (Text.Equal(operation, nameof(ExpressionType.GreaterThan))) return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(b, a));
+        if (Text.Equal(operation, nameof(ExpressionType.GreaterThanOrEqual)))
             return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(b, a) || JsRuntime.StrictEquals(a, b));
-        if (Text.Equal(operation, "LessThanOrEqual"))
+        if (Text.Equal(operation, nameof(ExpressionType.LessThanOrEqual)))
             return JsRuntime.LiftBool(JsRuntime.PrimitiveLess(a, b) || JsRuntime.StrictEquals(a, b));
         if (Text.Equal(JsRuntime.TypeOf(a), "boolean") && (Text.Equal(JsRuntime.TypeOf(b), "boolean") ||
             JsRuntime.IsZero(b) || JsRuntime.IsOne(b)))
         {
-            if (Text.Equal(operation, "And")) return JsRuntime.LiftBool(JsRuntime.Truthy(a) && JsRuntime.Truthy(b));
-            if (Text.Equal(operation, "Or")) return JsRuntime.LiftBool(JsRuntime.Truthy(a) || JsRuntime.Truthy(b));
-            if (Text.Equal(operation, "ExclusiveOr")) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
+            if (Text.Equal(operation, nameof(ExpressionType.And))) return JsRuntime.LiftBool(JsRuntime.Truthy(a) && JsRuntime.Truthy(b));
+            if (Text.Equal(operation, nameof(ExpressionType.Or))) return JsRuntime.LiftBool(JsRuntime.Truthy(a) || JsRuntime.Truthy(b));
+            if (Text.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
             throw BinderError("Invalid boolean operation.");
         }
-        if (Text.Equal(operation, "And")) return JsRuntime.BitAnd(a, b);
-        if (Text.Equal(operation, "Or")) return JsRuntime.BitOr(a, b);
-        if (Text.Equal(operation, "ExclusiveOr")) return JsRuntime.BitXor(a, b);
-        if (Text.Equal(operation, "LeftShift")) return JsRuntime.ShiftLeft(a, b);
-        if (Text.Equal(operation, "RightShift")) return JsRuntime.ShiftRight(a, b);
+        if (Text.Equal(operation, nameof(ExpressionType.And))) return JsRuntime.BitAnd(a, b);
+        if (Text.Equal(operation, nameof(ExpressionType.Or))) return JsRuntime.BitOr(a, b);
+        if (Text.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.BitXor(a, b);
+        if (Text.Equal(operation, nameof(ExpressionType.LeftShift))) return JsRuntime.ShiftLeft(a, b);
+        if (Text.Equal(operation, nameof(ExpressionType.RightShift))) return JsRuntime.ShiftRight(a, b);
         var integer = IsInt32Operand(left) && IsInt32Operand(right);
         object? result;
-        if (Text.Equal(operation, "Add") || Text.Equal(operation, "AddChecked")) result = JsRuntime.AddNumbers(a, b);
-        else if (Text.Equal(operation, "Subtract") || Text.Equal(operation, "SubtractChecked"))
+        if (Text.Equal(operation, nameof(ExpressionType.Add)) || Text.Equal(operation, nameof(ExpressionType.AddChecked))) result = JsRuntime.AddNumbers(a, b);
+        else if (Text.Equal(operation, nameof(ExpressionType.Subtract)) || Text.Equal(operation, nameof(ExpressionType.SubtractChecked)))
             result = JsRuntime.AddNumbers(a, JsRuntime.Negated(b));
-        else if (Text.Equal(operation, "Multiply") || Text.Equal(operation, "MultiplyChecked"))
+        else if (Text.Equal(operation, nameof(ExpressionType.Multiply)) || Text.Equal(operation, nameof(ExpressionType.MultiplyChecked)))
         {
             if (integer && flags == 0) return JsRuntime.MultiplyInt32(a, b);
             result = JsRuntime.Product(a, b);
         }
-        else if (Text.Equal(operation, "Divide") || Text.Equal(operation, "Modulo"))
+        else if (Text.Equal(operation, nameof(ExpressionType.Divide)) || Text.Equal(operation, nameof(ExpressionType.Modulo)))
         {
             if (integer)
             {
                 if (JsRuntime.IsZero(b)) throw new DivideByZeroException();
                 if (JsRuntime.ToNumber(a) == -2147483648 && JsRuntime.ToNumber(b) == -1) throw new OverflowException();
             }
-            if (Text.Equal(operation, "Modulo")) return JsRuntime.Remainder(a, b);
+            if (Text.Equal(operation, nameof(ExpressionType.Modulo))) return JsRuntime.Remainder(a, b);
             return integer ? JsRuntime.DivideInt32(a, b) : JsRuntime.Quotient(a, b);
         }
         else throw BinderError("Invalid binary operator.");
@@ -83,12 +85,12 @@ public static partial class RuntimeModule
     public static object? DynamicUnary(object? operand, string operation, int flags)
     {
         var value = JsRuntime.Payload(operand);
-        if (Text.Equal(operation, "Not")) return JsRuntime.LiftBool(DynamicIsFalse(value) != 0);
-        if (Text.Equal(operation, "UnaryPlus")) return value;
-        if (Text.Equal(operation, "OnesComplement")) return JsRuntime.BitXor(value, JsRuntime.SignedNumber(-1));
-        if (Text.Equal(operation, "Increment") || Text.Equal(operation, "Decrement"))
-            return DynamicBinary(operand, JsRuntime.SignedNumber(1), Text.Equal(operation, "Increment") ? "Add" : "Subtract", flags);
-        if (!Text.Equal(operation, "Negate") && !Text.Equal(operation, "NegateChecked")) throw BinderError("Invalid unary operator.");
+        if (Text.Equal(operation, nameof(ExpressionType.Not))) return JsRuntime.LiftBool(DynamicIsFalse(value) != 0);
+        if (Text.Equal(operation, nameof(ExpressionType.UnaryPlus))) return value;
+        if (Text.Equal(operation, nameof(ExpressionType.OnesComplement))) return JsRuntime.BitXor(value, JsRuntime.SignedNumber(-1));
+        if (Text.Equal(operation, nameof(ExpressionType.Increment)) || Text.Equal(operation, nameof(ExpressionType.Decrement)))
+            return DynamicBinary(operand, JsRuntime.SignedNumber(1), Text.Equal(operation, nameof(ExpressionType.Increment)) ? nameof(ExpressionType.Add) : nameof(ExpressionType.Subtract), flags);
+        if (!Text.Equal(operation, nameof(ExpressionType.Negate)) && !Text.Equal(operation, nameof(ExpressionType.NegateChecked))) throw BinderError("Invalid unary operator.");
         var result = JsRuntime.Negated(value);
         return IsInt32Operand(operand) ? IntResult(result, flags) : result;
     }

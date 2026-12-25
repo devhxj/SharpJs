@@ -28,7 +28,8 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName)]
+    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName, RawStack = true, CilCall = "instance string System.Reflection.MemberInfo::get_Name()")]
+    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName, RawStack = true, CilCall = "instance string System.Type::get_Name()")]
     public static string RuntimeTypeName(object? value)
     {
         string tag = RuntimeTypeToken(value);

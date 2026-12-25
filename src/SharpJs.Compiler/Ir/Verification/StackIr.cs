@@ -1,0 +1,321 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
+
+namespace SharpJs.Compiler.Ir;
+
+/// <summary>ECMA-335 evaluation stack verification types for typed stack-slot IR (GOAL §5.2).</summary>
+public enum StackType
+{
+    Int32,
+    Int64,
+    NativeInt,
+    Float64,
+    ManagedRef,
+    Object,
+    ValueType,
+}
+
+/// <summary>二元运算的 CIL 语义。除法、移位、比较和溢出检查必须保留有符号性。</summary>
+public enum IrBinaryOp
+{
+    Add,
+    Sub,
+    Mul,
+    Div,
+    DivUn,
+    Rem,
+    RemUn,
+    AddOvf,
+    AddOvfUn,
+    SubOvf,
+    SubOvfUn,
+    MulOvf,
+    MulOvfUn,
+    And,
+    Or,
+    Xor,
+    Shl,
+    Shr,
+    ShrUn,
+    Ceq,
+    Cgt,
+    CgtUn,
+    Clt,
+    CltUn,
+}
+
+/// <summary>一元算术、按位取反和逻辑归一化。</summary>
+public enum IrUnaryOp
+{
+    Neg,
+    Not,
+    ToBoolean,
+}
+
+/// <summary>保留转换目标宽度、溢出检查和源操作数的无符号解释。</summary>
+public enum IrConvKind
+{
+    I1, U1, I2, U2, I4, U4, I8, U8, I, U, R4, R8, RUn,
+    OvfI1, OvfU1, OvfI2, OvfU2, OvfI4, OvfU4, OvfI8, OvfU8, OvfI, OvfU,
+    OvfI1Un, OvfU1Un, OvfI2Un, OvfU2Un, OvfI4Un, OvfU4Un, OvfI8Un, OvfU8Un, OvfIUn, OvfUUn,
+}
+
+/// <summary>比较分支的谓词。浮点数的 Un 同时表示无序比较。</summary>
+public enum IrCmpKind
+{
+    Eq, NeUn, Ge, GeUn, Gt, GtUn, Le, LeUn, Lt, LtUn,
+}
+
+/// <summary>方法形参同时记录签名、验证栈类型和模块边界表示。byref 传递位置而非值副本。</summary>
+public sealed record IrParameter(int Index, string Name, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32);
+
+/// <summary>按 CIL 局部索引记录存储类型，作用域中的用户变量由 ILAst 恢复。</summary>
+public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType)
+{
+    internal bool HasScalarClone { get; init; }
+}
+
+/// <summary>已解析的调用目标。绑定、模块调用和实例分派在这里固定，发射时无需再次搜索重载。</summary>
+public abstract record IrCallTarget;
+
+public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget;
+
+public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget;
+
+public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeJsName, string MethodJsName, bool NeedsTypesImport) : IrCallTarget;
+
+internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
+
+internal sealed record IrHostCallTarget(HostMember Member) : IrCallTarget;
+
+public sealed record IrInstanceCallTarget(
+    LoadedAssembly Assembly,
+    MethodDefinitionHandle Handle,
+    string DeclaringTypeJsName,
+    string MethodJsName,
+    bool IsVirtual,
+    bool ReceiverIsValueType,
+    bool ReceiverIsByRef,
+    bool ConstrainedNeedsBox,
+    string? ConstrainedTypeTag,
+    bool IsConstructorCall,
+    bool NeedsTypesImport) : IrCallTarget
+{
+    // callvirt on a nonvirtual member checks the receiver. Hidden methods
+    // have distinct property keys, so that check does not change the slot.
+    internal bool RequiresNullCheck { get; init; } = IsVirtual;
+    internal bool UseMemberAccess => RequiresNullCheck || IsVirtual;
+}
+
+/// <summary>验证阶段的一步栈操作。槽号在求值栈弹出后可复用，不能充当变量身份。</summary>
+public abstract record IrOp;
+
+public sealed record IrLoadConst(int Slot, StackType Type, object? Value) : IrOp;
+
+public sealed record IrLoadArg(int Slot, StackType Type, int Index, string ArgName, bool NeedsClone) : IrOp;
+
+public sealed record IrStoreArg(int Index, string ArgName, int SourceSlot, StackType Type, bool NeedsClone) : IrOp;
+
+public sealed record IrLoadLocal(int Slot, StackType Type, int Index, bool NeedsClone) : IrOp;
+
+public sealed record IrStoreLocal(int Index, int SourceSlot, StackType Type, bool NeedsClone) : IrOp;
+
+/// <summary>可寻址的存储位置。多个引用可共享同一位置，写回时必须保留别名。</summary>
+public abstract record IrReferenceTarget;
+
+public sealed record IrLocalReferenceTarget(int Index) : IrReferenceTarget;
+
+public sealed record IrNamedReferenceTarget(string Name) : IrReferenceTarget;
+
+public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget
+{
+    internal bool InitializeOnAddress { get; init; }
+}
+
+public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
+{
+    public bool NeedsClone { get; init; }
+}
+
+public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName) : IrOp;
+
+public sealed record IrMakeFieldRef(int Slot, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : IrOp;
+
+public sealed record IrLoadIndirect(int Slot, StackType Type, int RefSlot, bool NeedsClone) : IrOp;
+
+public sealed record IrStoreIndirect(int RefSlot, int ValueSlot, bool NeedsClone, MarshalSpec Marshal) : IrOp;
+
+public sealed record IrLoadStaticField(int Slot, StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone) : IrOp;
+
+public sealed record IrStoreStaticField(string JsName, string FieldName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, int SourceSlot, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : IrOp;
+
+public sealed record IrLoadField(int Slot, StackType Type, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone) : IrOp;
+
+public sealed record IrStoreField(int ObjectSlot, string FieldJsName, int ValueSlot, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone, MarshalSpec FieldMarshal) : IrOp;
+
+public sealed record IrNewObj(int Slot, string TypeJsName, string FactoryName, ImmutableArray<int> ArgSlots, bool IsValueType) : IrOp;
+
+public sealed record IrInitObj(int TargetSlot, string TypeJsName, bool IsRefCell) : IrOp;
+
+public sealed record IrBox(int Slot, int SourceSlot, string TypeTag, bool IsValueType) : IrOp
+{
+    // Resolution must establish a closed reference type. An unresolved
+    // TypeRef also returns false from IsValueType, which alone is insufficient.
+    internal bool ReferenceIdentity { get; init; }
+    internal bool Nullable { get; init; }
+}
+
+public sealed record IrUnboxAny(int Slot, StackType Type, int SourceSlot, string TypeTag, bool IsValueType) : IrOp
+{
+    internal bool Nullable { get; init; }
+}
+
+public sealed record IrIsInst(int Slot, int SourceSlot, string TypeTag) : IrOp;
+
+public sealed record IrCastClass(int Slot, int SourceSlot, string TypeTag) : IrOp;
+
+public sealed record IrBinary(int Slot, StackType Type, IrBinaryOp Op, int LeftSlot, int RightSlot, bool IsFloat32 = false) : IrOp;
+
+public sealed record IrUnary(int Slot, StackType Type, IrUnaryOp Op, int SourceSlot, bool IsFloat32 = false) : IrOp;
+
+public sealed record IrConv(int Slot, StackType TargetType, IrConvKind Kind, int SourceSlot, StackType SourceType) : IrOp;
+
+public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
+
+public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+
+public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
+{
+    public string? TaskType { get; init; }
+    public string? ElementTag { get; init; }
+    public string? StructFactory { get; init; }
+}
+
+public sealed record IrLoadFunction(
+    int Slot,
+    bool IsInstance,
+    string MethodKey,
+    bool IsVirtual,
+    int? VirtualReceiverSlot,
+    string? FromModulePath,
+    bool IsCrossModule,
+    string MethodJsName,
+    string? InternalTypeJsName,
+    bool NeedsTypesImport) : IrOp;
+
+public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string TypeTag) : IrOp;
+
+public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+
+public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp
+{
+    internal bool NullableElements { get; init; }
+    internal ImmutableArray<string> CovariantTags { get; init; }
+}
+
+public sealed record IrArrayLength(int Slot, int ArraySlot) : IrOp;
+
+public sealed record IrLoadElem(int Slot, StackType Type, int ArraySlot, int IndexSlot, bool CloneStruct, string CoerceKind) : IrOp;
+
+public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp;
+
+public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrOp
+{
+    internal string? ExpectedElementType { get; init; }
+}
+
+public sealed record IrExceptionRegion(
+    int Index,
+    ExceptionRegionKind Kind,
+    int TryOffset,
+    int TryLength,
+    int HandlerOffset,
+    int HandlerLength,
+    int HandlerBlockId,
+    int FilterBlockId,
+    int FilterOffset,
+    string? CatchTypeTag);
+
+public sealed record IrLoadException(int Slot) : IrOp;
+
+public sealed record IrNewException(int Slot, ImmutableArray<string> Types, string DefaultMessage,
+    int? MessageSlot, int? InnerSlot, int? ParameterSlot) : IrOp;
+
+public sealed record IrThrow(int ExceptionSlot) : IrOp;
+
+public sealed record IrRethrow : IrOp;
+
+public sealed record IrEndFinally : IrOp;
+
+public sealed record IrEndFilter(int ValueSlot) : IrOp;
+
+/// <summary>基本块的唯一出口。分支指向块身份，不能按物理排列推断目标。</summary>
+public abstract record IrTerminator;
+
+public sealed record IrReturn(int? ValueSlot) : IrTerminator;
+
+public sealed record IrJump(int TargetBlockId) : IrTerminator;
+
+public sealed record IrLeave(int TargetBlockId, int LeaveOffset) : IrTerminator;
+
+public sealed record IrBranchIf(int ConditionSlot, bool BranchWhenTrue, int TrueBlockId, int FalseBlockId, StackType ConditionType = StackType.Int32) : IrTerminator;
+
+public sealed record IrBranchCmp(int LeftSlot, int RightSlot, StackType OperandType, IrCmpKind Kind, int TrueBlockId, int FalseBlockId) : IrTerminator;
+
+public sealed record IrSwitch(int ValueSlot, ImmutableArray<int> TargetBlockIds, int FallthroughBlockId) : IrTerminator;
+
+/// <summary>验证后的基本块，保存源偏移及出入栈状态，供绑定时还原每条 CIL 的操作。</summary>
+public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, IrTerminator Terminator)
+{
+    internal ImmutableArray<StackType> EntryStack { get; init; } = [];
+    internal int ExitDepth { get; init; }
+    internal int[]? InstructionOffsets { get; init; }
+    internal int? TerminatorOffset { get; init; }
+    internal SourcePosition?[]? Origins { get; init; }
+    internal SourcePosition? TerminatorOrigin { get; init; }
+}
+
+/// <summary>A method lowered to typed stack-slot IR + explicit CFG (no SSA/phi, GOAL §5.2).</summary>
+public sealed partial class IrMethod
+{
+    internal AssemblySet? Context { get; init; }
+    internal SourceSymbols.MethodPoints? Symbols { get; init; }
+    internal LoadedAssembly? Assembly { get; init; }
+    internal MethodDefinitionHandle MethodHandle { get; init; }
+    internal Instantiation Instantiation { get; init; } = Instantiation.Empty;
+    public required string DisplayName { get; init; }
+    public required string JsName { get; init; }
+    public required bool IsInstance { get; init; }
+    public required bool IsConstructor { get; init; }
+    public required int GenericParameterCount { get; init; }
+    public required TypeInfo ReturnType { get; init; }
+    public required MarshalSpec ReturnMarshal { get; init; }
+    public required ImmutableArray<IrParameter> Parameters { get; init; }
+    public required ImmutableArray<IrLocal> Locals { get; init; }
+    public required int MaxStackSlots { get; init; }
+    public required ImmutableArray<IrBlock> Blocks { get; init; }
+    public ImmutableArray<IrExceptionRegion> ExceptionRegions { get; init; } = [];
+
+    /// <summary>按 CFG 边中的块身份查找后继。重排块不能改变分支的目标。</summary>
+    internal IrBlock? FindBlock(int id)
+    {
+        if ((uint)id < (uint)Blocks.Length && Blocks[id].Id == id) return Blocks[id];
+        foreach (var block in Blocks)
+            if (block.Id == id) return block;
+        return null;
+    }
+
+    public bool IsSingleBlock => Blocks.Length == 1 && Blocks[0].Terminator is IrReturn && ExceptionRegions.IsDefaultOrEmpty;
+
+    /// <summary>Describe the structured method, or the verified graph if no source image is attached.</summary>
+    public string FormatStructure()
+    {
+        if (Context == null) return $"{DisplayName} verification-only blocks={Blocks.Length} slots={MaxStackSlots}";
+        using var pipeline = new StructuredMethodPipeline(Context);
+        return pipeline.Run(this, ExceptionRegions.IsEmpty ? null :
+            MethodStructurer.PlanExceptionScopes(this, true), null).Describe();
+    }
+}

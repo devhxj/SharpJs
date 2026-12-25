@@ -1,12 +1,14 @@
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.List&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
+/// <remarks>JS Array 迭代器允许枚举期间写入。每次成功修改后递增版本，运行时在 MoveNext 时与快照比较。</remarks>
 [ESBindingType("System.Collections.Generic.List")]
 internal static class ListT1Module
 {
-    [ESInline("(__arg1.$listVersion = ((__arg1.$listVersion | 0) + 1) | 0)")]
+    [ESInline($"(__arg1.{JsRuntime.ListVersion} = ((__arg1.{JsRuntime.ListVersion} | 0) + 1) | 0)")]
     private static extern void Changed(SharpJs.Web.Array<object?> list);
 
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::.ctor()</summary>

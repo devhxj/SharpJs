@@ -14,11 +14,13 @@ public sealed class ESModuleAttribute : Attribute
     /// <summary>Gets the output module specifier, or <see langword="null"/> when none was supplied.</summary>
     public string? Export { get; }
 
+    /// <summary>仅标记模块。编译输出要求显式的相对路径，缺少路径时由根扫描器报告诊断。</summary>
     public ESModuleAttribute()
     {
         Export = null;
     }
 
+    /// <summary>指定模块路径。模块图、导入和声明文件均使用同一个路径约定。</summary>
     public ESModuleAttribute(string export)
     {
         Export = export;

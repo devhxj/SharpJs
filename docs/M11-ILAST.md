@@ -8,7 +8,7 @@
 
 ### 1. 实例调用、虚槽与接口
 
-[MethodDispatch](../src/SharpJs.Compiler/Emit/MethodDispatch.cs) 区分声明类型、闭合接口实参和虚槽，沿继承链解析 `MethodImpl`、显式重新实现、隐式实现、默认接口体及 `new virtual`。同名公开成员与显式接口实现可以并存。调用、委托、资源释放和可达性分析按相同的槽选择目标。非虚 `callvirt` 在实参求值后检查接收者，直接绑定声明方法。
+[MethodDispatch](../src/SharpJs.Compiler/Dispatching/MethodDispatch.cs) 区分声明类型、闭合接口实参和虚槽，沿继承链解析 `MethodImpl`、显式重新实现、隐式实现、默认接口体及 `new virtual`。同名公开成员与显式接口实现可以并存。调用、委托、资源释放和可达性分析按相同的槽选择目标。非虚 `callvirt` 在实参求值后检查接收者，直接绑定声明方法。
 
 [MethodDispatchTests](../tests/SharpJs.Compiler.Tests/MethodDispatchTests.cs) 包含 8 项对照，覆盖同签名闭合接口、基类虚槽、默认体内部再调用、受约束结构体原址修改和空接收者的副作用顺序。组合语料的 `ExplicitInterfaceAlias`、`NonVirtualCallvirt` 和 `InterfaceMatrix` 在两端实际执行。
 
@@ -26,7 +26,7 @@
 
 ### 4. ESTree 与可读性
 
-[EstreeOptimizer](../src/SharpJs.Compiler/Emit/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算或跨越外部资产边界。保留来源信息和词法块。[RuntimeImports](../src/SharpJs.Compiler/Emit/RuntimeImports.cs) 清理多余导入和已无引用的状态机代码。
+[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算或跨越外部资产边界。保留来源信息和词法块。[RuntimeImports](../src/SharpJs.Compiler/Emit/Imports/RuntimeImports.cs) 清理多余导入和已无引用的状态机代码。
 
 `EstreeOptimizerTests.PreservesObservableOperationsAndReusesUnchangedTrees`、`DoesNotAssumeThisIsNonNullOrChangeCallReceiver` 和 `DoesNotRewriteExternalAssetSubtree` 检查改写边界。完整输出另用 Acornima 解析并检查栈槽声明及分派。词法标签仍用于跨层退出，值复制仍可产生嵌套的 Clone 调用。
 

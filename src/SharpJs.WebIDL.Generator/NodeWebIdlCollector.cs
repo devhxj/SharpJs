@@ -11,16 +11,15 @@ internal sealed class NodeWebIdlCollector(GeneratorOptions options)
 {
     public async Task<WebIdlInventory> CollectAsync(CancellationToken cancellationToken)
     {
-        var json = await RunNodeAsync("collect", cancellationToken);
-        return JsonSerializer.Deserialize<WebIdlInventory>(json,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+        var json = await RunNodeAsync(testCollector: false, cancellationToken);
+        return JsonSerializer.Deserialize<WebIdlInventory>(json, WebIdlInventory.ReadOptions)
             ?? throw new InvalidDataException("The embedded LibNode collector returned an invalid WebIDL inventory.");
     }
 
     public Task<string> TestAsync(CancellationToken cancellationToken)
-        => RunNodeAsync("test", cancellationToken);
+        => RunNodeAsync(testCollector: true, cancellationToken);
 
-    private async Task<string> RunNodeAsync(string operation, CancellationToken cancellationToken)
+    private async Task<string> RunNodeAsync(bool testCollector, CancellationToken cancellationToken)
     {
         var nodeDir = Path.GetDirectoryName(options.NodeProjectPath)!;
         var workerFile = Path.GetFullPath(options.WorkerPath);
@@ -28,7 +27,8 @@ internal sealed class NodeWebIdlCollector(GeneratorOptions options)
             throw new InvalidOperationException(
                 $"WebIDL collector dependencies are not installed in '{nodeDir}'. Run 'pnpm install --frozen-lockfile' there, or pass '--from-inventory <webidl.inventory.json>' for offline generation.");
 
-        var script = operation == "test"
+        // 测试入口相对 --node-project 解析，--worker 只替换实际采集入口。
+        var script = testCollector
             ? $"const m = await import('{ToFileUrl(Path.Combine(nodeDir, "collect.test.ts"))}');\nfor (const fn of Object.values(m)) await fn();\nprocess.stdout.write(JSON.stringify({{ tests: Object.keys(m).length }}));\n"
             : $"const m = await import('{ToFileUrl(workerFile)}');\nconst inv = await m.collectInventory({(options.SkipSpecificationProse ? "true" : "false")});\nprocess.stdout.write(JSON.stringify(inv, null, 2));\n";
 

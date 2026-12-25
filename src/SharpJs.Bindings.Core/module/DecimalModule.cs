@@ -4,6 +4,11 @@ using static SharpJs.Runtime.RuntimeModule;
 
 namespace SharpJs.Bindings.Core;
 
+/// <summary>在共享的 Decimal 表示上用 BigInt 计算，交给运行时处理舍入和溢出。</summary>
+/// <remarks>
+/// 加减在较大标度上对齐，乘法相加标度。中间结果保持完整精度，最后才调用 CreateDecimal。
+/// 显式转换为整数时先用 BigInt 除法向零截断，再检查目标范围。
+/// </remarks>
 [ESBindingType("System.Decimal")]
 internal static class DecimalModule
 {
@@ -63,8 +68,9 @@ internal static class DecimalModule
     [ESBinding("instance void System.Decimal::.ctor(int32, int32, int32, bool, uint8)", DifferentialCase = "DecimalOps.Parts")]
     public static object? _de68b8617a069e13(object? lo, object? mid, object? hi, bool isNeg, int scale)
     {
-        scale &= 255;
-        if (scale > 28) throw new ArgumentOutOfRangeException("scale");
+        // 构造器按 byte 读取标度并直接拒绝越界值。三个 int32 都是无符号的系数片段，符号单独传入。
+        scale &= byte.MaxValue;
+        if (scale > DecimalLayout.MaxScale) throw new ArgumentOutOfRangeException("scale");
         var loValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(lo));
         var midValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(mid));
         var hiValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(hi));
@@ -75,10 +81,10 @@ internal static class DecimalModule
     [ESBinding("System.Decimal System.Decimal::op_Addition(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Add")]
     public static object? _706c89c107aeb3d3(object? a, object? b)
     {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var bv = JsRuntime.GetBigInt(b, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
-        var sb = JsRuntime.GetInt32(b, "s");
+        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
+        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
+        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
         var s = sa >= sb ? sa : sb;
         var scaledA = av * BigInt.Pow(BigInt.From(10), BigInt.From(s - sa));
         var scaledB = bv * BigInt.Pow(BigInt.From(10), BigInt.From(s - sb));
@@ -88,10 +94,10 @@ internal static class DecimalModule
     [ESBinding("System.Decimal System.Decimal::op_Subtraction(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Sub")]
     public static object? _35c35e49975acb6b(object? a, object? b)
     {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var bv = JsRuntime.GetBigInt(b, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
-        var sb = JsRuntime.GetInt32(b, "s");
+        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
+        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
+        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
         var s = sa >= sb ? sa : sb;
         var scaledA = av * BigInt.Pow(BigInt.From(10), BigInt.From(s - sa));
         var scaledB = bv * BigInt.Pow(BigInt.From(10), BigInt.From(s - sb));
@@ -101,26 +107,26 @@ internal static class DecimalModule
     [ESBinding("System.Decimal System.Decimal::op_Multiply(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Mul")]
     public static object? _73803c605efacb8d(object? a, object? b)
     {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var bv = JsRuntime.GetBigInt(b, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
-        var sb = JsRuntime.GetInt32(b, "s");
+        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
+        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
+        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
         return CreateDecimal(av * bv, sa + sb);
     }
 
     [ESBinding("System.Decimal System.Decimal::op_Division(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Div")]
     public static object? _d8444f4532723413(object? a, object? b)
     {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var bv = JsRuntime.GetBigInt(b, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
-        var sb = JsRuntime.GetInt32(b, "s");
+        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
+        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
+        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
         if (BigInt.Equal(bv, BigInt.Zero))
             throw new DivideByZeroException();
         var neg = (av < BigInt.Zero) != (bv < BigInt.Zero);
         var absA = av < BigInt.Zero ? -av : av;
         var absB = bv < BigInt.Zero ? -bv : bv;
-        var s = 28;
+        var s = DecimalLayout.MaxScale;
         var numerator = absA * BigInt.Pow(BigInt.From(10), BigInt.From(s + sb - sa));
         var denominator = absB;
         var q = RoundPositiveQuotient(numerator, denominator);
@@ -132,7 +138,8 @@ internal static class DecimalModule
             s -= 1;
         }
         if (q > BigInt.DecimalMax)
-            throw new OverflowException("Value was either too large or too small for a Decimal.");
+            throw new OverflowException(DecimalLayout.OverflowMessage);
+        // 整除时保留输入标度差，例如 1.00 / 2 需要保留两位小数。其余尾零可以去掉。
         var minScale = sa > sb && BigInt.Equal(absA % absB, BigInt.Zero) ? sa - sb : 0;
         while (s > minScale && BigInt.Equal(q % BigInt.From(10), BigInt.Zero))
         {
@@ -145,8 +152,8 @@ internal static class DecimalModule
     [ESBinding("System.Decimal System.Decimal::op_UnaryNegation(System.Decimal)", DifferentialCase = "DecimalOps.Neg")]
     public static object? _da0c2570277630e6(object? a)
     {
-        var av = JsRuntime.GetBigInt(a, "v");
-        var sa = JsRuntime.GetInt32(a, "s");
+        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
         return CreateDecimal(-av, sa);
     }
 
@@ -189,10 +196,10 @@ internal static class DecimalModule
     [ESBinding("int32 System.Decimal::op_Explicit(System.Decimal)", DifferentialCase = "DecimalOps.ToInt")]
     public static int _87bb8767b60b19b0(object? d)
     {
-        var v = JsRuntime.GetBigInt(d, "v");
-        var s = JsRuntime.GetInt32(d, "s");
+        var v = JsRuntime.GetBigInt(d, DecimalLayout.Coefficient);
+        var s = JsRuntime.GetInt32(d, DecimalLayout.Scale);
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
-        if (t < BigInt.From(-2147483648) || t > BigInt.From(2147483647))
+        if (t < BigInt.From(int.MinValue) || t > BigInt.From(int.MaxValue))
             throw new OverflowException("Value was either too large or too small for an Int32.");
         return JsRuntime.ToInt32(BigInt.ToNumber(t));
     }
@@ -200,8 +207,8 @@ internal static class DecimalModule
     [ESBinding("int64 System.Decimal::op_Explicit(System.Decimal)", DifferentialCase = "DecimalOps.ToLong")]
     public static BigInt _64bfd71b3ca51c19(object? d)
     {
-        var v = JsRuntime.GetBigInt(d, "v");
-        var s = JsRuntime.GetInt32(d, "s");
+        var v = JsRuntime.GetBigInt(d, DecimalLayout.Coefficient);
+        var s = JsRuntime.GetInt32(d, DecimalLayout.Scale);
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.Int64Min || t > BigInt.Int64Max)
             throw new OverflowException("Value was either too large or too small for an Int64.");

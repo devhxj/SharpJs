@@ -1,4 +1,6 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -8,6 +10,7 @@ using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
+using SharpJs.Tooling;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 int rounds = args.Length == 0 ? 11 : int.Parse(args[0]);
@@ -19,18 +22,16 @@ if (args.Length > 1)
     Measure("compile:inputs", false, inputs);
     return;
 }
-var paths = Directory.GetDirectories("tests/corpus").Order(StringComparer.Ordinal)
-    .Where(dir => File.Exists(Path.Combine(dir, "case.txt")))
-    .Select(dir =>
-    {
-        var name = File.ReadLines(Path.Combine(dir, "case.txt"))
-            .FirstOrDefault(line => line.StartsWith("assembly:", StringComparison.Ordinal))?[9..].Trim();
-        return Path.GetFullPath(Path.Combine(dir, "bin/Release/net11.0", name ?? Path.GetFileName(dir) + ".dll"));
-    }).ToArray();
+var paths = ToolingContract.Corpus.DiscoverCases()
+    .Select(directory => ToolingContract.Corpus.LocateAssembly(directory)
+        ?? throw new FileNotFoundException($"{Path.GetFileName(directory)}: build the corpus first; no assembly under bin/Release."))
+    .ToArray();
 if (paths.Length == 0) throw new InvalidOperationException("No corpus found.");
 Console.WriteLine($"Runtime {Environment.Version}, {paths.Length} inputs, {rounds} measured rounds");
-Measure("scan:greetings", true, [paths.Single(p => Path.GetFileName(p) == "Greetings.dll")]);
-Measure("compile:greetings", false, [paths.Single(p => Path.GetFileName(p) == "Greetings.dll")]);
+var greetings = ToolingContract.Corpus.LocateCaseAssembly("greetings")
+    ?? throw new FileNotFoundException("greetings: build the corpus first; no assembly under bin/Release.");
+Measure("scan:greetings", true, [greetings]);
+Measure("compile:greetings", false, [greetings]);
 Measure("compile:all", false, paths);
 
 void Measure(string label, bool scanOnly, string[] inputs)
@@ -46,7 +47,7 @@ void Measure(string label, bool scanOnly, string[] inputs)
         long start = Stopwatch.GetTimestamp();
         foreach (var input in inputs)
         {
-            using var set = AssemblySet.Open(input, [Path.GetDirectoryName(input)!, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(input, ToolingContract.Corpus.SearchDirectories(input, AssemblySet.FrameworkDirectory));
             if (scanOnly)
             {
                 var formatter = new TypeNameFormatter(set);

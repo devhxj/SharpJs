@@ -1,3 +1,4 @@
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using IL = ICSharpCode.Decompiler.IL;
 
@@ -16,7 +17,7 @@ internal sealed partial class ILAstTranslation
         {
             if (nodes.Length == 0) return [];
             var values = new ILInstruction[nodes.Length];
-            var pending = 0;
+            int pending = 0;
             for (int i = 0; i < nodes.Length; i++)
             {
                 // Nested reads take a different buffer. On return the empty
@@ -30,14 +31,19 @@ internal sealed partial class ILAstTranslation
                         { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } && SemanticHelper.IsPure(value.Flags));
                 if (local.Count != 0 || force)
                 {
-                    while (pending < i)
+                    // 这次前缀没有改写的局部变量仍可能被后一个实参改写。只越过常量和
+                    // 已冻结的值，保留最早仍须核对的读点，例如 F(x, G(), x = H())。
+                    int earliest = i;
+                    for (int previous = pending; previous < i; previous++)
                     {
-                        if (!Stable(values[pending]) || values[pending] is LdLoc earlier &&
+                        if (!Stable(values[previous]) || values[previous] is LdLoc earlier &&
                             local.Any(s => s.Variable == earlier.Variable ||
                                 (s.Value.Flags & InstructionFlags.MayWriteLocals) != 0))
-                            values[pending] = owner.Snapshot(values[pending], prefix, "operand order");
-                        pending++;
+                            values[previous] = owner.Snapshot(values[previous], prefix, "operand order");
+                        else if (values[previous] is LdLoc { Variable.Kind: not VariableKind.StackSlot })
+                            earliest = Math.Min(earliest, previous);
                     }
+                    pending = earliest;
                     prefix.AddRange(local);
                 }
                 local.Clear();
@@ -46,10 +52,10 @@ internal sealed partial class ILAstTranslation
                     op is BoundCall { Target: IrInlineCallTarget } ? "template use" : "receiver or repeated operand") : value;
             }
             return values;
-
-            static bool Stable(ILInstruction value) => value is Instruction { Operation: BoundLoadConst } or
-                LdLoc { Variable: { AddressCount: 0 } };
         }
+
+        private static bool Stable(ILInstruction value) =>
+            value is Instruction { Operation: BoundLoadConst } or LdLoc { Variable.AddressCount: 0 };
 
         private ILInstruction Apply(IL.ILInstruction node, BoundOperation op, IL.ILInstruction[] args, List<StLoc> prefix)
         {
@@ -104,7 +110,7 @@ internal sealed partial class ILAstTranslation
             }
             if (op is BoundCopy && call is IL.NewObj && nodes.Length == 1)
                 return Expand(call, site, Arguments(nodes, prefix), prefix);
-            if (op is not (BoundNewException or BoundNewObj or BoundCall or BoundRuntimeCall or BoundInvokeDelegate or BoundNewDelegate or BoundStoreIndirect or BoundBinary or BoundConv))
+            if (!IsCallTarget(op))
                 throw new Rejected(call, "invalid verified call target");
             var values = Arguments(nodes, prefix, op);
             // A direct RVA initializer needs only the bytes. Do not embed the
@@ -149,7 +155,7 @@ internal sealed partial class ILAstTranslation
             // Expansion can drop, permute or reuse an operand. Materialize
             // each effect in CIL order and let ILInlining prove single uses.
             for (int i = 0; i < values.Length; i++)
-                if (values[i] is not (Instruction { Operation: BoundLoadConst } or LdLoc { Variable.AddressCount: 0 }))
+                if (!Stable(values[i]))
                     values[i] = owner.Snapshot(values[i], prefix, "intrinsic argument");
             var steps = new ILInstruction[site.Length];
             for (int i = 0; i < site.Length; i++)
@@ -208,7 +214,7 @@ internal sealed partial class ILAstTranslation
                 _ => throw new Rejected(inst, "unknown field address")
             };
         protected override ILInstruction VisitLdsFlda(IL.LdsFlda inst, List<StLoc> prefix) =>
-            owner.Site(inst) is [BoundMakeRef or BoundMakeModuleFieldRef or BoundRuntimeCall { Operation: RuntimeOp.MemoryRvaPointer or RuntimeOp.BclGuidEmpty }] site ? Operation(site[0], owner.Origin(inst))
+            owner.Site(inst) is [BoundMakeRef or BoundMakeModuleFieldRef or BoundRuntimeCall { Arity: 0, ResultType: StackType.ManagedRef or StackType.NativeInt }] site ? Operation(site[0], owner.Origin(inst))
                 : throw new Rejected(inst, "unknown static field address");
 
         protected override ILInstruction VisitLdObj(IL.LdObj load, List<StLoc> prefix)
@@ -231,7 +237,7 @@ internal sealed partial class ILAstTranslation
             var site = owner.Site(node);
             var op = site.LastOrDefault();
             if (op == null && node is IL.LdObj { ILRangeIsEmpty: true, Type: { } type } &&
-                type.GetDefinition()?.FullName == "System.Nullable" && address.ResultType == IL.StackType.Ref)
+                type.IsKnownType(KnownTypeCode.NullableOfT) && address.ResultType == IL.StackType.Ref)
                 return Operation(new BoundLoadIndirect(StackType.ValueType, false), owner.Origin(node), Read(address, prefix));
             if (op == null) throw new Rejected(node, "unresolved storage");
             if (value is IL.NewObj { ILRangeIsEmpty: true } constructor)

@@ -1,4 +1,6 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 #:property PublishAot=false
 
 using System.Diagnostics;
@@ -7,25 +9,24 @@ using Acornima.Ast;
 using SharpJs.Compiler;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Tooling;
 
 // Capture method identity before module wrapping and name mangling. Count
 // local functions under their own token, never as part of the outer body.
 var rows = new List<(MethodTranslation Method, Shape Shape)>();
 using var subscriptions = new MethodObserver(rows);
 using var discovery = DiagnosticListener.AllListeners.Subscribe(subscriptions);
-var inputs = args.Length == 0 ? Directory.GetFiles("tests/corpus", "case.txt", SearchOption.AllDirectories)
-    .Order(StringComparer.Ordinal).Select(path =>
-    {
-        string directory = Path.GetDirectoryName(path)!;
-        string? dll = File.ReadLines(path).FirstOrDefault(l => l.StartsWith("assembly:", StringComparison.Ordinal))?[9..].Trim();
-        return Path.Combine(directory, "bin/Release/net11.0", dll ?? Path.GetFileName(directory) + ".dll");
-    }) : args.AsEnumerable();
+var inputs = args.Length == 0
+    ? ToolingContract.Corpus.DiscoverCases().Select(directory =>
+        ToolingContract.Corpus.LocateAssembly(directory)
+            ?? throw new FileNotFoundException($"{Path.GetFileName(directory)}: build the corpus first; no assembly under bin/Release."))
+    : args.AsEnumerable();
 int total = 0;
 foreach (var path in inputs)
 {
     rows.Clear();
     string dll = Path.GetFullPath(path);
-    using var set = AssemblySet.Open(dll, [Path.GetDirectoryName(dll)!, AssemblySet.FrameworkDirectory]);
+    using var set = AssemblySet.Open(dll, ToolingContract.Corpus.SearchDirectories(dll, AssemblySet.FrameworkDirectory));
     var result = SharpJsCompiler.Compile(set);
     if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics));
     if (!result.MethodTranslations.SequenceEqual(rows.Select(r => r.Method)))

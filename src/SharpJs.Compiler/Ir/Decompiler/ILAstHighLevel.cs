@@ -32,12 +32,8 @@ internal sealed partial class ILAstTranslation
 
         protected override ILInstruction VisitUserDefinedLogicOperator(IL.UserDefinedLogicOperator inst, List<StLoc> prefix)
         {
-            var predicate = inst.Method.Name switch
-            {
-                "op_BitwiseAnd" => "op_False",
-                "op_BitwiseOr" => "op_True",
-                _ => throw new Rejected(inst, "unknown conditional operator")
-            };
+            var predicate = HighLevelStatements.ShortCircuitPredicate(inst.Method)
+                ?? throw new Rejected(inst, "unknown conditional operator");
             BoundCall? check = null, combine = null;
             foreach (var (offset, member) in owner.source.OriginalMembers)
             {
@@ -113,9 +109,9 @@ internal sealed partial class ILAstTranslation
             var origin = owner.Origin(inst) ?? value.Origin;
             var success = Constant(1, StackType.Int32, origin);
             var test = new Transfer(new Predicate(true), [success], origin);
-            if (inst.CheckType)
+            var tag = inst.CheckType ? inst.Variable.Type.ReflectionName.Replace('+', '/') : null;
+            if (tag != null)
             {
-                string tag = inst.Variable.Type.ReflectionName.Replace('+', '/');
                 var check = owner.Sites.Values.SelectMany(s => s).OfType<BoundIsInst>().FirstOrDefault(c => c.TypeTag == tag)
                     ?? throw new Rejected(inst, "no verified pattern type");
                 value = Operation(check, origin, value);
@@ -126,9 +122,8 @@ internal sealed partial class ILAstTranslation
                 var matched = owner.Snapshot(value, prefix, "pattern input");
                 test = new Transfer(new Predicate(true, StackType.Object), [matched], origin);
                 value = new LdLoc(matched.Variable, origin);
-                if (inst.CheckType && inst.Variable.Type.IsReferenceType == false)
+                if (tag != null && inst.Variable.Type.IsReferenceType == false)
                 {
-                    string tag = inst.Variable.Type.ReflectionName.Replace('+', '/');
                     var unbox = owner.Sites.Values.SelectMany(s => s).OfType<BoundUnboxAny>().FirstOrDefault(c => c.TypeTag == tag)
                         ?? throw new Rejected(inst, "no verified unbox for pattern");
                     value = Operation(unbox, origin, value);

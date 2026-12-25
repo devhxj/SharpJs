@@ -1,4 +1,5 @@
 using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Bindings;
 using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
@@ -14,8 +15,12 @@ internal sealed partial class ILAstTranslation
         {
             visited.Add(nameof(IL.StringToInt));
             var facts = target.Bindings!;
+            // BindingEntry 以完整签名为键。这里只用声明类型筛出潜在冲突，
+            // 允许折叠仍须逐项匹配验证过的绑定，避免吞掉自定义比较或字符访问。
             if (facts.OrdinalEquality == null || Sites.Values.SelectMany(x => x).OfType<BoundCall>()
-                .Any(c => c.Target is IrBoundCallTarget b && b.Binding.FullSignature.Contains("System.String::", StringComparison.Ordinal)
+                .Any(c => c.Target is IrBoundCallTarget b &&
+                    SignatureTemplate.TryParse(b.Binding.FullSignature, false, out var method) &&
+                    method.DeclaringType.Base == typeof(string).FullName
                     && b.Binding != facts.OrdinalEquality && b.Binding != facts.StringCharacter && b.Binding != facts.StringLength))
                 throw new Rejected(selection, "retain string comparisons with custom bindings");
         }
@@ -58,12 +63,13 @@ internal sealed partial class ILAstTranslation
         {
             var variable = owner.Variable(store.Variable);
             var value = Read(store.Value, prefix);
-            if (owner.Site(store).LastOrDefault() is BoundStoreLocal { NeedsClone: true } or BoundStoreArg { NeedsClone: true })
-                value = new CopyValue(value, variable.StackType, owner.Origin(store));
+            var origin = owner.Origin(store);
+            if (owner.NeedsStoreCopy(store))
+                value = new CopyValue(value, variable.StackType, origin);
             // ILSpy may inline a store into a by-value call argument. The
             // expression result must remain independent of the stored struct.
-            var assigned = new AssignmentResult(new StLoc(variable, value, owner.Origin(store)));
-            return value is CopyValue ? new CopyValue(assigned, variable.StackType, owner.Origin(store)) : assigned;
+            var assigned = new AssignmentResult(new StLoc(variable, value, origin));
+            return value is CopyValue ? new CopyValue(assigned, variable.StackType, origin) : assigned;
         }
 
         protected override ILInstruction VisitSwitchInstruction(IL.SwitchInstruction selection, List<StLoc> prefix)

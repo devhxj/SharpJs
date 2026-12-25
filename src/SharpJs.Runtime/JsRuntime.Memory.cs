@@ -4,6 +4,9 @@ namespace SharpJs.Runtime;
 
 internal static partial class JsRuntime
 {
+    [ESInline("(__arg1).set((__arg3).subarray(__arg4, __arg5), __arg2)")]
+    internal static extern void CopyView(object? destination, int target, object? source, int start, int end);
+
     [ESInline("new Uint8Array(__arg1)")]
     internal static extern object AllocateBytes(int length);
 

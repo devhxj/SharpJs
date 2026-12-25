@@ -4,8 +4,9 @@ using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
 
-// The input and ILSpy tree remain immutable throughout target planning. A
-// rejected plan owns no imports, declarations, module names or ESTree nodes.
+/// <summary>将一次 ILSpy 读取结果和验证阶段的绑定表合并为目标结构化 IR。</summary>
+/// <remarks>语句和表达式访问器共享本次尝试的变量映射，输入树和验证结果保持只读。
+/// 无法证明绑定或求值顺序时抛出 Rejected，调用方可丢弃整次尝试，不会留下导入或声明。</remarks>
 internal sealed partial class ILAstTranslation
 {
     internal sealed class Rejected(IL.ILInstruction node, string reason)
@@ -51,30 +52,37 @@ internal sealed partial class ILAstTranslation
     }
 
     private SourcePosition? Origin(IL.ILInstruction node) =>
-        node.ILRangeIsEmpty ? null : Method.Symbols?.At(source.OriginalRanges.TryGetValue(node, out var range)
-            ? range.Start : node.StartILOffset);
+        source.OriginalRanges.TryGetValue(node, out var range)
+            ? Method.Symbols?.At(range.Start)
+            : node.ILRangeIsEmpty ? null : Method.Symbols?.At(node.StartILOffset);
 
     // Match the original member, range and operation kind. A constrained
     // prefix may start the range before the call instruction itself.
     private BoundOperation[] Site(IL.ILInstruction node)
     {
         if (recoveredInput != null) return RecoveredSite(node);
-        if (node.ILRangeIsEmpty) return [];
+        var originalRange = source.OriginalRanges.TryGetValue(node, out var range);
+        if (!originalRange && node.ILRangeIsEmpty) return [];
         // An inlined ldflda is a separate instruction for initobj/ldind/stind.
         // Only combined field reads and writes share a member at this offset.
         var member = ILAstMethodResult.ReferencedMember(node);
-        if (node is IL.LdObj or IL.StObj && source.OriginalRanges.TryGetValue(node, out var memory) &&
-            !source.OriginalMembers.ContainsKey(memory.Start)) member = null;
+        if (node is IL.LdObj or IL.StObj && originalRange &&
+            !source.OriginalMembers.ContainsKey(range.Start)) member = null;
         BoundOperation[]? found = null;
-        var (start, end) = source.OriginalRanges.TryGetValue(node, out var range) && node is not IL.LdLen
+        var (start, end) = originalRange && node is not IL.LdLen
             ? range : (node.StartILOffset, node.EndILOffset);
+        // ILSpy 内联后，一个范围可能包含多个成员。按原始偏移累计证据，
+        // 只有已经经过正确成员的候选操作才可参与判重，不能预先搜索整个区间。
+        bool matchedMember = member == null;
         for (var offset = start; offset < end; offset++)
         {
+            if (!matchedMember && source.OriginalMembers.TryGetValue(offset, out var original) &&
+                original.Equals(member)) matchedMember = true;
+            if (!matchedMember) continue;
             if (!Sites.TryGetValue(offset, out var site)) continue;
-            if (node is IL.BinaryNumericInstruction && site.LastOrDefault() is not (BoundBinary or BoundUnary)) continue;
-            if (node is IL.CallInstruction && site.LastOrDefault() is not (BoundCall or BoundRuntimeCall or BoundInvokeDelegate or
-                BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundCopy or BoundBinary or BoundConv)) continue;
-            if (member != null && !MatchesMember(offset)) continue;
+            var operation = site.LastOrDefault();
+            if (node is IL.BinaryNumericInstruction && operation is not (BoundBinary or BoundUnary)) continue;
+            if (node is IL.CallInstruction && operation is not BoundCopy && !IsCallTarget(operation)) continue;
             if (found != null)
             {
                 if (node is IL.LdLen && site is [BoundConv conversion]) return [.. found, conversion];
@@ -83,22 +91,41 @@ internal sealed partial class ILAstTranslation
             found = site;
         }
         return found ?? [];
-
-        bool MatchesMember(int end)
-        {
-            for (int i = start; i <= end; i++)
-                if (source.OriginalMembers.TryGetValue(i, out var original) && original.Equals(member)) return true;
-            return false;
-        }
     }
+
+    // BoundCopy 只能作为单参数 newobj 的展开结果，不能作为普通调用目标。
+    private static bool IsCallTarget(BoundOperation? op) => op is BoundCall or BoundRuntimeCall or BoundInvokeDelegate
+        or BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundBinary or BoundConv;
+
+    private bool NeedsStoreCopy(IL.StLoc store) =>
+        Site(store).LastOrDefault() is BoundStoreLocal { NeedsClone: true } or BoundStoreArg { NeedsClone: true };
+
+    // 表达式树和恢复正文都缺少原始算术站点。仅共享无需符号或溢出信息的部分，
+    // 除法、余数和检查溢出的运算由掌握这些信息的访问器单独处理。
+    private static IrBinaryOp? UncheckedArithmetic(IL.BinaryNumericOperator op) => op switch
+    {
+        IL.BinaryNumericOperator.Add => IrBinaryOp.Add,
+        IL.BinaryNumericOperator.Sub => IrBinaryOp.Sub,
+        IL.BinaryNumericOperator.Mul => IrBinaryOp.Mul,
+        IL.BinaryNumericOperator.BitAnd => IrBinaryOp.And,
+        IL.BinaryNumericOperator.BitOr => IrBinaryOp.Or,
+        IL.BinaryNumericOperator.BitXor => IrBinaryOp.Xor,
+        _ => null
+    };
 
     private static StackType Representation(IL.StackType type) => type switch
     {
+        IL.StackType.I => StackType.NativeInt,
+        IL.StackType.Ref => StackType.ManagedRef,
+        _ => ScalarRepresentation(type)
+    };
+
+    // 恢复正文和表达式树只保留已验证的数值种类，不能凭栈宽推断指针或托管引用。
+    private static StackType ScalarRepresentation(IL.StackType type) => type switch
+    {
         IL.StackType.I4 => StackType.Int32,
         IL.StackType.I8 => StackType.Int64,
-        IL.StackType.I => StackType.NativeInt,
         IL.StackType.F4 or IL.StackType.F8 => StackType.Float64,
-        IL.StackType.Ref => StackType.ManagedRef,
         _ => StackType.Object
     };
 

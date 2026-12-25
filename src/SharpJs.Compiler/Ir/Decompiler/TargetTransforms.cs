@@ -4,8 +4,8 @@ namespace SharpJs.Compiler.Ir;
 
 internal static partial class MethodStructurer
 {
-    // Operate only on lexical regions produced by the ILSpy visitors. No
-    // successor graph or stack reconstruction is needed on this path.
+    /// <summary>在访问器生成的词法区域内优化存储、表达式和声明位置。</summary>
+    /// <remarks>改变读写位置的阶段必须重算使用次数，否则后续内联可能重复执行副作用或遗漏复制。</remarks>
     internal static void FinishTranslation(StructuredMethodIr function)
     {
         Recount(function);
@@ -55,7 +55,7 @@ internal static partial class MethodStructurer
         function.Body = RecoverExpressions(function, body);
         Recount(function);
         function.Body = SimplifyStatements(function, function.Body);
-        if (function.Method.ReturnType.Display == "void") function.Body = RemoveRedundantReturn(function.Body);
+        if (function.Method.ReturnMarshal.Kind == Emit.ValueKind.Void) function.Body = RemoveRedundantReturn(function.Body);
         function.Complete("TargetExpressions");
         Recount(function);
         ConsolidateCopies(function);

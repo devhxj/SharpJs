@@ -1,0 +1,178 @@
+using System.Reflection.Metadata;
+using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
+using MethodAttributes = System.Reflection.MethodAttributes;
+
+namespace SharpJs.Compiler.Reachability;
+
+public static partial class ReachabilityAnalyzer
+{
+    private sealed partial class State
+    {
+        private readonly HashSet<string> _allocatedKeys = [];
+        private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
+        private readonly Dictionary<string, VirtualSlot> _virtualSlots = [];
+        private readonly HashSet<InterfaceBridge> _bridges = [];
+
+        /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
+        private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, string opcode, TypeInfo? constrainedType)
+        {
+            // 导出迭代器由恢复阶段生成 generator，恢复失败时由该阶段报告错误。
+            // 只有特性指向本次 newobj 的嵌套类时，才可略过编译器生成的私有构造器。
+            if (opcode == "newobj" && enableRta && item.Assembly == target.Assembly &&
+                item.DeclaringType == item.Module.TypeHandle &&
+                item.Assembly.Metadata.GetTypeDefinition(target.DeclaringType).GetDeclaringType() == item.DeclaringType &&
+                IsIteratorImplementation(item, target))
+            {
+                _iteratorImplementations.Add(target.Declaration.Owner.ClassName);
+                return;
+            }
+
+            var declaration = target.Declaration;
+            var attributes = declaration.Definition.Attributes;
+            if (opcode is "call" or "callvirt" && constrainedType is { } constraint &&
+                MethodDispatch.IsStaticInterfaceMember(declaration))
+                EnqueueStaticImplementation(declaration, constraint, item.Module);
+            else
+                EnqueueMethod(target, opcode, item.Module);
+
+            if (!enableRta) return;
+            if (opcode is "call" or "ldftn" && !attributes.HasFlag(MethodAttributes.Static))
+                _uncheckedReceivers.Add((target.Assembly, target.Handle));
+            if (opcode == "newobj")
+                AllocateType(target.Assembly, target.DeclaringType, new(target.Inst.TypeArgs, []), item.Module);
+            else if (opcode is "callvirt" or "ldvirtftn" && attributes.HasFlag(MethodAttributes.Virtual))
+                ProcessVirtualCall(item, target, constrainedType);
+        }
+
+        private void EnqueueStaticImplementation(MethodDispatch.Method declaration, TypeInfo constraint, ModuleRecord module)
+        {
+            var resolution = ReachabilityStaticDispatch.Resolve(set, _formatter, declaration, constraint);
+            if (resolution is { } resolved)
+            {
+                var implementation = resolved.Implementation;
+                if (resolved.InterfaceJsName is { } interfaceJs)
+                {
+                    _staticInterfaceTypes.Add(interfaceJs);
+                    MarkOwner(implementation.Owner, module);
+                }
+                EnqueueMethod(ResolvedMethod.From(implementation), "static-interface", module);
+            }
+            else
+            {
+                var owner = declaration.Owner;
+                External(owner.Assembly.Name, "static-interface",
+                    owner.Assembly.MethodDisplayName(declaration.Handle, _formatter, owner.Inst));
+            }
+        }
+
+        private void ProcessVirtualCall(MethodItem item, ResolvedMethod target, TypeInfo? constraint)
+        {
+            if (constraint is not null && DefinitionOf(constraint, item.Assembly.Metadata) is { } type)
+            {
+                AllocateType(type.Assembly, type.Handle, new(constraint.Args, []), item.Module);
+                // 值类型接收者已经确定。即使没有匹配的直接实现，也不能向其他分配类型广播该槽。
+                if (TypeFacts.IsValueTypeDefinition(set, type.Assembly, type.Handle, _formatter))
+                {
+                    var receiver = new MethodDispatch.Owner(type.Assembly, type.Handle, new(constraint.Args, target.Inst.MethodArgs));
+                    if (MethodDispatch.Resolve(set, _formatter, receiver, target.Declaration) is { } direct)
+                        EnqueueMethod(ResolvedMethod.From(direct), "constrained", item.Module);
+                    return;
+                }
+            }
+            RecordVirtualSlot(target.Declaration);
+        }
+
+        /// <summary>新分配类型与已知槽配对。反向配对由 <see cref="RecordVirtualSlot"/> 完成。</summary>
+        /// <remarks>两边都按发现顺序遍历，确保首次入队的来源模块和原因稳定。</remarks>
+        private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
+        {
+            if (FrameworkAssembly.IsFramework(assembly.Name)) return;
+            var fullName = assembly.TypeName(typeHandle);
+            if (bindings is not null && bindings.IsRuntimeInterceptedType(fullName)) return;
+            if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
+            RecordType(assembly, typeHandle, inst.TypeArgs);
+            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule));
+            // Even a base with no fields and no direct allocations owns the
+            // prototype for inherited calls and the base constructor.
+            var owner = new MethodDispatch.Owner(assembly, typeHandle, inst);
+            foreach (var parent in owner.Hierarchy(set, _formatter, includeSelf: false))
+                MarkOwner(parent, fromModule);
+            QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
+            foreach (var slot in _virtualSlots.Values)
+                EnqueueOverrideIfMatch(assembly, typeHandle, inst, slot, fromModule);
+        }
+
+        /// <summary>显式虚调用与异步包装器都以接口原始声明登记槽，以便与发射器使用相同的槽名。</summary>
+        private void RecordVirtualSlot(MethodDispatch.Method declaration)
+        {
+            var owner = declaration.Owner;
+            var methodName = declaration.Name;
+            var sig = declaration.Definition.DecodeSignature(_formatter, owner.Inst);
+            // 框架内部的虚调用不进入应用闭包。ToString 和资源协议仍会回调用户实现。
+            if (FrameworkAssembly.IsFramework(owner.Assembly.Name) &&
+                !(owner.Assembly.TypeName(owner.Type) == "System.Object" && methodName == nameof(object.ToString) &&
+                  sig.ParameterTypes.IsEmpty) &&
+                !MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))
+                return;
+            var slot = new VirtualSlot(declaration, TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type));
+            var key = InstanceKey(owner.Assembly, declaration.Handle, owner.Inst.Key);
+            if (!_virtualSlots.TryAdd(key, slot)) return;
+            foreach (var (asm, th, inst, mod) in _allocatedTypes)
+                EnqueueOverrideIfMatch(asm, th, inst, slot, mod);
+        }
+
+        private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule)
+        {
+            var declaration = slot.Declaration;
+            var contract = declaration.Owner;
+            if (!IsAssignableTo(candidateAsm, candidateType, contract.Assembly, contract.Type)) return;
+            var receiver = new MethodDispatch.Owner(candidateAsm, candidateType,
+                new(candidateInst.TypeArgs, contract.Inst.MethodArgs));
+            if (MethodDispatch.Resolve(set, _formatter, receiver, declaration) is not { } impl) return;
+            EnqueueMethod(ResolvedMethod.From(impl), "virtual", fromModule);
+            if (slot.Interface || impl.Slot(set, _formatter) != declaration.Slot(set, _formatter))
+            {
+                var arity = declaration.Definition.DecodeSignature(_formatter, contract.Inst).ParameterTypes.Length;
+                var defaultBody = TypeFacts.IsInterfaceDefinition(impl.Owner.Assembly, impl.Owner.Type);
+                if (defaultBody)
+                    MarkOwner(impl.Owner, fromModule);
+                _bridges.Add(new InterfaceBridge(receiver.ClassName, declaration.Slot(set, _formatter),
+                    impl.Slot(set, _formatter), arity, defaultBody ? impl.Owner.ClassName : null));
+            }
+        }
+
+        /// <summary>按开放定义预筛接收类型，封闭接口实参留给分派器匹配。</summary>
+        /// <remarks>
+        /// 这里还要沿 InterfaceImpl 和框架基类寻找契约，不能在可发射的基类链末端停止。
+        /// 同一开放定义的出边与调用点无关，按定义去重可同时处理菱形继承和循环元数据。
+        /// </remarks>
+        private bool IsAssignableTo(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, LoadedAssembly targetAsm, TypeDefinitionHandle targetType)
+        {
+            if (ReferenceEquals(candidateAsm, targetAsm) && candidateType == targetType) return true;
+            var visited = new HashSet<(LoadedAssembly, TypeDefinitionHandle)> { (candidateAsm, candidateType) };
+            var pending = new Stack<(LoadedAssembly Assembly, EntityHandle Reference)>();
+            PushSupertypes(candidateAsm, candidateType);
+            while (pending.TryPop(out var edge))
+            {
+                var info = TokenResolver.TypeOf(edge.Assembly, edge.Reference, _formatter, Instantiation.Empty);
+                if (DefinitionOf(info, edge.Assembly.Metadata) is not { } definition) continue;
+                if (ReferenceEquals(definition.Assembly, targetAsm) && definition.Handle == targetType) return true;
+                if (visited.Add(definition)) PushSupertypes(definition.Assembly, definition.Handle);
+            }
+            return false;
+
+            void PushSupertypes(LoadedAssembly assembly, TypeDefinitionHandle handle)
+            {
+                // 逆序入栈，仍按元数据顺序先查各接口，最后查基类。
+                var type = assembly.Metadata.GetTypeDefinition(handle);
+                if (!type.BaseType.IsNil) pending.Push((assembly, type.BaseType));
+                var interfaces = type.GetInterfaceImplementations();
+                if (interfaces.Count == 0) return;
+                foreach (var entry in interfaces.Reverse())
+                    pending.Push((assembly, assembly.Metadata.GetInterfaceImplementation(entry).Interface));
+            }
+        }
+    }
+}

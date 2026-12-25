@@ -4,6 +4,7 @@ using System.Text;
 
 namespace SharpJs.Compiler.Metadata;
 
+/// <summary>签名中类型的来源。句柄必须在产生它的元数据映像内解释。</summary>
 public enum TypeSource
 {
     /// <summary>Not a named type: primitive, array, pointer, by-ref, function pointer.</summary>
@@ -43,6 +44,14 @@ public sealed record TypeInfo(
 
     public bool IsNamed => Handle is not null && Source is TypeSource.Definition or TypeSource.Reference;
 
+    /// <summary>签名声明的程序集范围。经门面转发后的实际定义由 AssemblySet 解析。</summary>
+    internal string? DeclaredAssemblyName => Source switch
+    {
+        TypeSource.Definition when Handle is { Kind: HandleKind.TypeDefinition } => Owner?.Name,
+        TypeSource.Reference => ReferenceAssemblyName,
+        _ => null
+    };
+
     internal string? ReferenceAssemblyName
     {
         get
@@ -50,8 +59,9 @@ public sealed record TypeInfo(
             if (Owner is not { } owner || Handle is not { Kind: HandleKind.TypeReference } handle) return null;
             var reader = owner.Metadata;
             var scope = reader.GetTypeReference((TypeReferenceHandle)handle).ResolutionScope;
-            // Nested TypeRefs name their enclosing type, not the assembly.
-            for (int depth = 0; scope.Kind == HandleKind.TypeReference && depth < 64; ++depth)
+            // A nested TypeRef points to its enclosing TypeRef. A chain longer
+            // than the table revisits a row, so malformed cycles have no scope.
+            for (int remaining = reader.TypeReferences.Count; scope.Kind == HandleKind.TypeReference && remaining > 0; --remaining)
                 scope = reader.GetTypeReference((TypeReferenceHandle)scope).ResolutionScope;
             return scope.Kind == HandleKind.AssemblyReference
                 ? reader.GetString(reader.GetAssemblyReference((AssemblyReferenceHandle)scope).Name)
@@ -74,7 +84,6 @@ public sealed record TypeInfo(
 public sealed record Instantiation(ImmutableArray<TypeInfo> TypeArgs, ImmutableArray<TypeInfo> MethodArgs)
 {
     public static readonly Instantiation Empty = new(ImmutableArray<TypeInfo>.Empty, ImmutableArray<TypeInfo>.Empty);
-
 
     public bool IsEmpty => TypeArgs.IsDefaultOrEmpty && MethodArgs.IsDefaultOrEmpty;
 

@@ -1,15 +1,19 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 #:property PublishAot=false
 
 using System.Text.Json;
 using ICSharpCode.Decompiler.IL;
+using SharpJs.Tooling;
 
 // Count accepted visitors, never raw descendants in ignored/rejected plans.
 if (args.Length == 0) throw new ArgumentException("Pass the JSONL from measure-estree.cs.");
 var valid = typeof(ILInstruction).Assembly.GetTypes()
     .Where(t => !t.IsAbstract && t.IsSubclassOf(typeof(ILInstruction)) && t.Namespace == typeof(ILInstruction).Namespace)
     .Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
-if (!valid.Remove(nameof(InvalidExpression)) || !valid.Remove(nameof(InvalidBranch)) || valid.Count != 98)
+if (!valid.Remove(nameof(InvalidExpression)) || !valid.Remove(nameof(InvalidBranch)) ||
+    valid.Count != ToolingContract.Gates.ILSpyInstructionCount)
     throw new InvalidDataException("Review the ILSpy surface and docs/M9-NODES.md.");
 var examples = new SortedDictionary<string, string>(StringComparer.Ordinal);
 int count = 0;
@@ -21,8 +25,8 @@ foreach (string line in File.ReadLines(input))
     var item = row.RootElement;
     var shape = item.GetProperty("shape");
     var name = item.GetProperty("Assembly").GetString() + "/" + item.GetProperty("Method").GetString();
-    if (!item.GetProperty("Structured").GetBoolean() || item.GetProperty("Provider").GetString() != "ILSpy" ||
-        item.GetProperty("Profile").GetString() != "ilspy-estree-v3" ||
+    if (!item.GetProperty("Structured").GetBoolean() || item.GetProperty("Provider").GetString() != ToolingContract.Provider ||
+        item.GetProperty("Profile").GetString() != ToolingContract.ExecutionProfile ||
         shape.GetProperty("Slots").GetInt32() != 0 || shape.GetProperty("Dispatchers").GetInt32() != 0)
         throw new InvalidDataException("Unstructured output for " + name);
     var visits = item.GetProperty("VisitedNodes").EnumerateArray().Select(n => n.GetString()!).ToArray();

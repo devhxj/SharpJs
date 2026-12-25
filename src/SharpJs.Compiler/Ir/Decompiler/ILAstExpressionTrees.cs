@@ -1,3 +1,5 @@
+using SharpJs.Compiler.Metadata;
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using IL = ICSharpCode.Decompiler.IL;
 
@@ -5,20 +7,9 @@ namespace SharpJs.Compiler.Ir;
 
 internal sealed partial class ILAstTranslation
 {
-    private static readonly Dictionary<string, (IrConvKind Plain, IrConvKind Checked, IrConvKind Unsigned)> TreeCasts = new()
-    {
-        ["System.SByte"] = (IrConvKind.I1, IrConvKind.OvfI1, IrConvKind.OvfI1Un),
-        ["System.Byte"] = (IrConvKind.U1, IrConvKind.OvfU1, IrConvKind.OvfU1Un),
-        ["System.Int16"] = (IrConvKind.I2, IrConvKind.OvfI2, IrConvKind.OvfI2Un),
-        ["System.Char"] = (IrConvKind.U2, IrConvKind.OvfU2, IrConvKind.OvfU2Un),
-        ["System.UInt16"] = (IrConvKind.U2, IrConvKind.OvfU2, IrConvKind.OvfU2Un),
-        ["System.Int32"] = (IrConvKind.I4, IrConvKind.OvfI4, IrConvKind.OvfI4Un),
-        ["System.UInt32"] = (IrConvKind.U4, IrConvKind.OvfU4, IrConvKind.OvfU4Un),
-        ["System.Int64"] = (IrConvKind.I8, IrConvKind.OvfI8, IrConvKind.OvfI8Un),
-        ["System.UInt64"] = (IrConvKind.U8, IrConvKind.OvfU8, IrConvKind.OvfU8Un),
-        ["System.Single"] = (IrConvKind.R4, IrConvKind.R4, IrConvKind.R4),
-        ["System.Double"] = (IrConvKind.R8, IrConvKind.R8, IrConvKind.R8)
-    };
+    private static IrConvKind? TreeCast(IL.ExpressionTreeCast cast) =>
+        NumericConversion.Select(PrimitiveSignature.TagCode(cast.Type.FullName), Representation(cast.Argument.ResultType),
+            cast.IsChecked, IsUnsignedTreeValue(cast.Argument));
 
     private static BoundOperation TreeConversion(IL.ExpressionTreeCast cast)
     {
@@ -27,20 +18,16 @@ internal sealed partial class ILAstTranslation
         var result = Representation(cast.ResultType);
         if (cast.Type.IsReferenceType == true) return new BoundCastClass(type);
         if (source == StackType.Object) return new BoundUnboxAny(result, type, IsValueType: true);
-        if (!TreeCasts.TryGetValue(type, out var conversion))
+        if (TreeCast(cast) is not { } kind)
             throw new Rejected(cast, "unsupported expression tree conversion target " + type);
-        bool unsigned = IsUnsignedTreeValue(cast.Argument);
-        var kind = cast.IsChecked ? unsigned ? conversion.Unsigned : conversion.Checked : conversion.Plain;
-        if (unsigned && kind is IrConvKind.R4 or IrConvKind.R8) kind = IrConvKind.RUn;
-        if (result == StackType.Int64 && source == StackType.Int32 && !cast.IsChecked)
-            kind = unsigned ? IrConvKind.U8 : IrConvKind.I8;
         return new BoundConv(result, kind, source);
     }
 
     private static RuntimeOp[] TreeHelpers(IL.ExpressionTreeCast cast)
     {
-        if (!TreeCasts.ContainsKey(cast.Type.FullName) && cast.Type.IsReferenceType != true &&
-            cast.Argument.ResultType != IL.StackType.Obj) return [];
+        // 依赖扫描不能拒绝整棵树。不可支持的目标交给实际访问器报告。
+        if (cast.Type.IsReferenceType != true && cast.Argument.ResultType != IL.StackType.Obj &&
+            TreeCast(cast) is null) return [];
         return TreeConversion(cast) switch
         {
             BoundCastClass => [RuntimeOp.CastClass],
@@ -59,39 +46,34 @@ internal sealed partial class ILAstTranslation
         if (value is IL.BinaryNumericInstruction binary)
         {
             if (value.Parent is IL.Leave && value.Ancestors.OfType<IL.ILFunction>().FirstOrDefault() is { } lambda)
-                return Unsigned(lambda.ReturnType.FullName);
+                return Unsigned(lambda.ReturnType);
             return Operand(binary) ?? binary.Sign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned;
         }
         return Operand(value) == true;
 
         static bool? Operand(IL.ILInstruction node) => node switch
         {
-            IL.LdLoc load => Unsigned(load.Variable.Type.FullName),
-            IL.LdObj field => Unsigned(field.Type.FullName),
-            IL.ExpressionTreeCast conversion => Unsigned(conversion.Type.FullName),
+            IL.LdLoc load => Unsigned(load.Variable.Type),
+            IL.LdObj field => Unsigned(field.Type),
+            IL.ExpressionTreeCast conversion => Unsigned(conversion.Type),
             IL.BinaryNumericInstruction child => Operand(child.Left) ?? Operand(child.Right),
             _ => null
         };
-        static bool Unsigned(string name) => name is "System.UInt32" or "System.UInt64" or "System.UIntPtr";
+        static bool Unsigned(IType type) => type.GetDefinition()?.KnownTypeCode is
+            KnownTypeCode.UInt32 or KnownTypeCode.UInt64 or KnownTypeCode.UIntPtr;
     }
 
     internal static BoundBinary TreeArithmetic(IL.BinaryNumericInstruction binary)
     {
-        bool check = binary.CheckForOverflow;
-        bool unsigned = IsUnsignedTreeValue(binary);
-        var op = binary.Operator switch
+        var plain = binary.Operator switch
         {
-            IL.BinaryNumericOperator.Add => !check ? IrBinaryOp.Add : unsigned ? IrBinaryOp.AddOvfUn : IrBinaryOp.AddOvf,
-            IL.BinaryNumericOperator.Sub => !check ? IrBinaryOp.Sub : unsigned ? IrBinaryOp.SubOvfUn : IrBinaryOp.SubOvf,
-            IL.BinaryNumericOperator.Mul => !check ? IrBinaryOp.Mul : unsigned ? IrBinaryOp.MulOvfUn : IrBinaryOp.MulOvf,
-            IL.BinaryNumericOperator.Div => unsigned ? IrBinaryOp.DivUn : IrBinaryOp.Div,
-            IL.BinaryNumericOperator.Rem => unsigned ? IrBinaryOp.RemUn : IrBinaryOp.Rem,
-            IL.BinaryNumericOperator.BitAnd => IrBinaryOp.And,
-            IL.BinaryNumericOperator.BitOr => IrBinaryOp.Or,
-            IL.BinaryNumericOperator.BitXor => IrBinaryOp.Xor,
-            _ => throw new Rejected(binary, "unsupported expression tree arithmetic")
+            IL.BinaryNumericOperator.Div => IrBinaryOp.Div,
+            IL.BinaryNumericOperator.Rem => IrBinaryOp.Rem,
+            _ => UncheckedArithmetic(binary.Operator) ??
+                throw new Rejected(binary, "unsupported expression tree arithmetic")
         };
-        return new BoundBinary(StackTypeOf(binary.ResultType), op, binary.ResultType == IL.StackType.F4);
+        var op = NumericConversion.Arithmetic(plain, binary.CheckForOverflow, IsUnsignedTreeValue(binary));
+        return new BoundBinary(ScalarRepresentation(binary.ResultType), op, binary.ResultType == IL.StackType.F4);
     }
 
     private sealed partial class Expressions
@@ -102,13 +84,14 @@ internal sealed partial class ILAstTranslation
             var origin = owner.Origin(inst);
             var conversion = TreeConversion(inst);
             var value = Operation(conversion, origin, Read(inst.Argument, prefix));
-            return conversion is BoundConv { Kind: IrConvKind.RUn } && inst.Type.FullName == "System.Single"
+            return conversion is BoundConv { Kind: IrConvKind.RUn } && inst.Type.IsKnownType(KnownTypeCode.Single)
                 ? Operation(new BoundConv(StackType.Float64, IrConvKind.R4, StackType.Float64), origin, value)
                 : value;
         }
 
         private static bool IsTreeCompile(IL.ILInstruction? node) => node is IL.CallInstruction
-            { Method.Name: "Compile", Method.DeclaringType.FullName: "System.Linq.Expressions.Expression", Arguments.Count: 1 };
+            { Method.Name: nameof(System.Linq.Expressions.LambdaExpression.Compile), Arguments.Count: 1 } call &&
+            call.Method.DeclaringType?.FullName == typeof(System.Linq.Expressions.Expression).FullName;
 
         protected override ILInstruction VisitILFunction(IL.ILFunction function, List<StLoc> prefix)
         {

@@ -71,6 +71,7 @@ enum RuntimeOp
     ConvFloatU8 = 621,
     ConvFloatI4 = 622,
     ConvOvf = 623,
+    ConvI8Float32 = 624,
 
     Box = 700,
     UnboxAny = 701,
@@ -105,6 +106,9 @@ enum RuntimeOp
     InlineArrayReadOnlyElementRef = 817,
     InlineArrayReadOnlyFirstRef = 818,
     InlineArrayMutableSpan = 819,
+    SpanCopyTo = 820,
+    SpanTryCopyTo = 821,
+    SpanFill = 822,
 
     IndexDefault = 900,
     IndexEnd = 901,
@@ -231,6 +235,10 @@ enum RuntimeOp
     TaskDelayWithToken = 1218,
     TaskWhenAllSpan = 1219,
     TaskWhenAllEnumerable = 1220,
+    TaskIsCompleted = 1221,
+    TaskIsCanceled = 1222,
+    TaskIsFaulted = 1223,
+    TaskIsCompletedSuccessfully = 1224,
     TupleCreate = 1300,
     TupleGet = 1301,
     TupleSet = 1302,
@@ -317,3 +325,9 @@ enum RuntimeOp
     ConfiguredEnumeratorCall = 1828,
     InitializeArray = 1829,
 }
+
+/// <summary>GenericMathUnary 的整数实参协议。与自举运行时共用源文件，避免两端独立编号。</summary>
+internal enum NumericUnary { Negate = 1, Plus = 2, Increment = 3, Decrement = 4, Abs = 5, IsZero = 6, IsOne = 7 }
+
+/// <summary>GenericMathCompare 的整数实参协议，保留已发布的调用约定。</summary>
+internal enum NumericComparison { Equal = 6, NotEqual = 7, Less = 8, LessOrEqual = 9, Greater = 10, GreaterOrEqual = 11 }

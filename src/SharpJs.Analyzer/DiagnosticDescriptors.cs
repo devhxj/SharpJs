@@ -1,13 +1,15 @@
+using SharpJs.Compiler.Diagnostics;
 using Microsoft.CodeAnalysis;
 
 namespace SharpJs.Analyzer;
 
+/// <summary>将可在编辑期判定的编译器规则映射到 Roslyn 的位置、文本和严重性。</summary>
 internal static class DiagnosticDescriptors
 {
     public const string Category = "SharpJs";
 
     public static readonly DiagnosticDescriptor InvalidInlineTemplate = new(
-        "SJS0015",
+        DiagnosticIds.InvalidInlineTemplate,
         "Invalid JavaScript inline expression",
         "无效的 JS 内联表达式（{0}）",
         Category,
@@ -15,7 +17,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
-        "SJS0001",
+        DiagnosticIds.ModuleWithoutPath,
         "Invalid ESModule output path",
         "模块类 '{0}' 的 [ESModule] 输出路径无效（{1}）",
         Category,
@@ -23,7 +25,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor ModuleNotStaticClass = new(
-        "SJS0002",
+        DiagnosticIds.ModuleNotStaticClass,
         "ESModule requires static class",
         "Module class '{0}' marked with [ESModule] must be declared static",
         Category,
@@ -31,7 +33,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor DuplicateModulePath = new(
-        "SJS0003",
+        DiagnosticIds.DuplicateModulePath,
         "Duplicate ESModule output path",
         "ESModule output path '{0}' conflicts across module classes {1}",
         Category,
@@ -40,7 +42,7 @@ internal static class DiagnosticDescriptors
         customTags: [WellKnownDiagnosticTags.CompilationEnd]);
 
     public static readonly DiagnosticDescriptor ExportedGenericMethod = new(
-        "SJS0007",
+        DiagnosticIds.ExportedGenericMethod,
         "Exported generic method",
         "'{0}.{1}' exports one type-erased JavaScript function for all type arguments and requires a type-independent body",
         Category,
@@ -48,7 +50,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor ExportedMethodOverload = new(
-        "SJS0008",
+        DiagnosticIds.ExportedMethodOverload,
         "Exported method overload not supported",
         "Module '{0}' exports duplicate member name '{1}' (JavaScript modules cannot export overloads)",
         Category,
@@ -56,7 +58,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor BlockedApiInModule = new(
-        "SJS0009",
+        DiagnosticIds.UnmappedApi,
         "Unsupported API in ESModule",
         "'{0}' is not supported inside an [ESModule] method body: {1}",
         Category,
@@ -64,7 +66,7 @@ internal static class DiagnosticDescriptors
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor EmptyContractArgument = new(
-        "SJS0014",
+        DiagnosticIds.InvalidContractArgument,
         "Invalid contract attribute argument",
         "Attribute '[{0}]' argument '{1}' is missing or invalid",
         Category,

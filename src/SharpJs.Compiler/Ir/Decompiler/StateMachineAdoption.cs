@@ -1,22 +1,11 @@
-using System.Reflection;
 using System.Reflection.Metadata;
-using SharpJs.Compiler.Emit;
+using System.Runtime.CompilerServices;
 using SharpJs.Compiler.Metadata;
-using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
 
-internal enum StateMachineKind
-{
-    Async,
-    Iterator,
-    AsyncIterator,
-}
-
-/// <summary>
-/// Conservative admission result for native async/iterator recovery. A rejected
-/// method keeps the compiler-generated state machine path unchanged.
-/// </summary>
+/// <summary>记录状态机特性的准入结果及回退原因。</summary>
+/// <remarks>只有 Accepted 为真时 Kind 才有效。拒绝结果中的占位值不能用来推断方法协议。</remarks>
 internal sealed record StateMachineAdmission(StateMachineKind Kind, bool Accepted, string Reason)
 {
     public static StateMachineAdmission Reject(string reason) => new(StateMachineKind.Async, false, reason);
@@ -29,37 +18,41 @@ internal sealed record StateMachineAdmission(StateMachineKind Kind, bool Accepte
 /// </summary>
 internal static class StateMachineAdoption
 {
-    internal const string AsyncAttribute = "System.Runtime.CompilerServices.AsyncStateMachineAttribute";
-    internal const string IteratorAttribute = "System.Runtime.CompilerServices.IteratorStateMachineAttribute";
-    internal const string AsyncIteratorAttribute = "System.Runtime.CompilerServices.AsyncIteratorStateMachineAttribute";
-    internal const string ESNameAttribute = "SharpJs.Web.ESNameAttribute";
+    private const string CompilerServices = "System.Runtime.CompilerServices.";
+    internal const string AsyncAttribute = CompilerServices + nameof(AsyncStateMachineAttribute);
+    internal const string IteratorAttribute = CompilerServices + nameof(IteratorStateMachineAttribute);
+    internal const string AsyncIteratorAttribute = CompilerServices + nameof(AsyncIteratorStateMachineAttribute);
+    internal const string ESNameAttribute = Bindings.ContractNames.ESNameAttribute;
 
     internal static StateMachineAdmission Classify(MetadataReader metadata, MethodDefinitionHandle method)
     {
-        if (metadata.GetMethodDefinition(method).RelativeVirtualAddress == 0)
+        var definition = metadata.GetMethodDefinition(method);
+        if (definition.RelativeVirtualAddress == 0)
             return StateMachineAdmission.Reject("method has no CIL body");
 
-        string? asyncAttribute = null;
-        string? iteratorAttribute = null;
-        string? asyncIteratorAttribute = null;
-        foreach (var handle in metadata.GetMethodDefinition(method).GetCustomAttributes())
+        // Scan all attributes before deciding. A conflicting pair must yield
+        // the same rejection reason regardless of metadata order.
+        bool hasAsync = false, hasIterator = false, hasAsyncIterator = false;
+        foreach (var handle in definition.GetCustomAttributes())
         {
             var attribute = metadata.GetCustomAttribute(handle);
-            var name = AttributeTypeName(metadata, attribute.Constructor);
-            if (name == AsyncAttribute) asyncAttribute = name;
-            else if (name == IteratorAttribute) iteratorAttribute = name;
-            else if (name == AsyncIteratorAttribute) asyncIteratorAttribute = name;
+            switch (AttributeTypeName(metadata, attribute.Constructor))
+            {
+                case AsyncAttribute: hasAsync = true; break;
+                case IteratorAttribute: hasIterator = true; break;
+                case AsyncIteratorAttribute: hasAsyncIterator = true; break;
+            }
         }
 
-        if (asyncIteratorAttribute is not null)
-            return asyncAttribute == null && iteratorAttribute == null
+        if (hasAsyncIterator)
+            return !hasAsync && !hasIterator
                 ? StateMachineAdmission.Admit(StateMachineKind.AsyncIterator)
                 : StateMachineAdmission.Reject("conflicting state machine attributes");
-        if (asyncAttribute is not null && iteratorAttribute is not null)
+        if (hasAsync && hasIterator)
             return StateMachineAdmission.Reject("method has both async and iterator state-machine attributes");
-        if (asyncAttribute is not null)
+        if (hasAsync)
             return StateMachineAdmission.Admit(StateMachineKind.Async);
-        if (iteratorAttribute is not null)
+        if (hasIterator)
             return StateMachineAdmission.Admit(StateMachineKind.Iterator);
         return StateMachineAdmission.Reject("not a C# compiler-generated async/iterator method");
     }
@@ -79,90 +72,13 @@ internal static class StateMachineAdoption
                 return null;
         }
 
-        switch (parent.Kind)
+        // The protocol uses non-generic attributes. A TypeSpec would require
+        // signature decoding and cannot establish admission here.
+        return parent.Kind switch
         {
-            case HandleKind.TypeReference:
-            {
-                var type = metadata.GetTypeReference((TypeReferenceHandle)parent);
-                var ns = metadata.GetString(type.Namespace);
-                var name = metadata.GetString(type.Name);
-                return ns.Length == 0 ? name : ns + "." + name;
-            }
-            case HandleKind.TypeDefinition:
-            {
-                var type = metadata.GetTypeDefinition((TypeDefinitionHandle)parent);
-                var ns = metadata.GetString(type.Namespace);
-                var name = metadata.GetString(type.Name);
-                return ns.Length == 0 ? name : ns + "." + name;
-            }
-            case HandleKind.TypeSpecification:
-                // Generic attribute constructors are not used by the state
-                // machine attributes, but resolving through a type specification
-                // would require decoding a signature. Reject conservatively.
-                return null;
-            default:
-                return null;
-        }
+            HandleKind.TypeReference => Naming.TypeReferenceFullName(metadata, (TypeReferenceHandle)parent),
+            HandleKind.TypeDefinition => Naming.TypeDefinitionFullName(metadata, (TypeDefinitionHandle)parent),
+            _ => null
+        };
     }
-}
-
-/// <summary>
-/// Metadata checks shared by native async and iterator translation.
-/// </summary>
-internal static class StateMachineNativeShape
-{
-    internal static IL.Call? TaskYieldCall(IL.ILInstruction value)
-    {
-        for (var depth = 0; depth < 8; depth++)
-        {
-            while (value is IL.AddressOf address) value = address.Value;
-            if (value is IL.Conv conv)
-            {
-                value = conv.Argument;
-                continue;
-            }
-            IL.ILVariable? variable = value switch
-            {
-                IL.LdLoca loadAddress => loadAddress.Variable,
-                IL.LdLoc load => load.Variable,
-                _ => null
-            };
-            if (variable is { StoreCount: 1 } &&
-                variable.StoreInstructions.OfType<IL.StLoc>().SingleOrDefault() is { } store)
-            {
-                value = store.Value;
-                continue;
-            }
-            break;
-        }
-        return value is IL.Call
-        {
-            Method: { Name: "Yield", DeclaringType.FullName: "System.Threading.Tasks.Task" },
-            Arguments.Count: 0
-        } call ? call : null;
-    }
-
-    internal static bool TryStaticFieldName(LoadedAssembly? assembly, MethodDefinitionHandle method,
-        ICSharpCode.Decompiler.TypeSystem.IField field, out string name)
-    {
-        name = string.Empty;
-        if (assembly is null || field.ParentModule?.MetadataFile?.Metadata.GetGuid(field.ParentModule.MetadataFile.Metadata.GetModuleDefinition().Mvid) !=
-            assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid) || field.MetadataToken.Kind != HandleKind.FieldDefinition) return false;
-        var metadata = assembly.Metadata;
-        var definition = metadata.GetFieldDefinition((FieldDefinitionHandle)field.MetadataToken);
-        if (!definition.Attributes.HasFlag(FieldAttributes.Static)) return false;
-        if (definition.Attributes.HasFlag(FieldAttributes.InitOnly) || definition.Attributes.HasFlag(FieldAttributes.Literal))
-            return false;
-        if (definition.GetDeclaringType() != metadata.GetMethodDefinition(method).GetDeclaringType()) return false;
-        if (field.Type.FullName is not ("System.Int32" or "int32" or "int")) return false;
-        foreach (var attributeHandle in definition.GetCustomAttributes())
-        {
-            var attribute = metadata.GetCustomAttribute(attributeHandle);
-            if (StateMachineAdoption.AttributeTypeName(metadata, attribute.Constructor) == StateMachineAdoption.ESNameAttribute)
-                return false;
-        }
-        name = JsNaming.EscapeModuleMember(metadata.GetString(definition.Name));
-        return true;
-    }
-
 }

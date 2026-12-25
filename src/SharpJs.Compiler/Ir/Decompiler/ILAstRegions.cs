@@ -132,7 +132,8 @@ internal sealed partial class ILAstTranslation
         private Flow? TryResumeLoop(IL.BlockContainer container)
         {
             if (container.Kind is not (IL.ContainerKind.Switch or IL.ContainerKind.Normal) ||
-                container.Blocks.Count < 3 || container.EntryPoint.IncomingEdgeCount != 1 || !owner.Method.DisplayName.Contains(" MoveNext(", StringComparison.Ordinal))
+                container.Blocks.Count < 3 || container.EntryPoint.IncomingEdgeCount != 1 ||
+                owner.source.Function?.Method is not { IsStatic: false, Parameters.Count: 0, ReturnType.FullName: "System.Void" })
                 return null;
             foreach (var resume in container.Blocks)
             {
@@ -141,22 +142,25 @@ internal sealed partial class ILAstTranslation
                 // false arm and a user break both leave the protected region,
                 // while the true arm alone may request the next item.
                 bool conditional = resume.Instructions.FirstOrDefault() is IL.IfInstruction condition &&
-                    condition.Condition.Descendants.OfType<IL.Call>().Any(c => c.Method.Name == "GetResult") &&
+                    condition.Condition.Descendants.OfType<IL.Call>().Any(IsAwaitResult) &&
                     resume.Instructions.LastOrDefault() is IL.Leave { Value: IL.Nop } end && end.TargetContainer == container;
-                if (!conditional && resume.Instructions.FirstOrDefault() is not IL.Call { Method.Name: "GetResult" }) continue;
-                var edges = resume.Descendants.OfType<IL.Branch>().Where(b => b.TargetContainer == container).ToArray();
-                if (edges.Length != 1 || !conditional && edges[0] != resume.Instructions.Last()) continue;
-                var test = edges[0].TargetBlock;
+                if (!conditional && (resume.Instructions.FirstOrDefault() is not IL.Call result || !IsAwaitResult(result))) continue;
+                IL.Branch? edge = null;
+                foreach (var node in resume.Descendants)
+                {
+                    if (node is not IL.Branch jump || jump.TargetContainer != container) continue;
+                    if (edge != null) { edge = null; break; }
+                    edge = jump;
+                }
+                if (edge == null || !conditional && edge != resume.Instructions.Last()) continue;
+                var test = edge.TargetBlock;
                 if (test == resume || test.IncomingEdgeCount != 2) continue;
                 var after = (test.Instructions.LastOrDefault() as IL.Branch)?.TargetBlock;
                 if (after == resume) after = null;
                 if (after != null && (after.Parent != container || after == test || after == resume ||
                         after.Descendants.OfType<IL.Branch>().Any(b => b.TargetContainer == container)) ||
                     after == null && test.Instructions.LastOrDefault() is not (IL.Leave or IL.Branch) ||
-                    !test.Descendants.OfType<IL.Call>().Any(c => c.Method.Name is "AwaitUnsafeOnCompleted" or "AwaitOnCompleted") ||
-                    !test.Descendants.OfType<IL.Branch>().Any(b => b.TargetBlock == resume) ||
-                    test.Descendants.OfType<IL.Branch>().Any(b => b.TargetContainer == container &&
-                        b.TargetBlock != resume && b.TargetBlock != after))
+                    !IsSuspensionTest(container, test, resume, after))
                     continue;
 
                 var ready = new ILVariable(VariableKind.Merge, StackType.Int32);
@@ -195,6 +199,30 @@ internal sealed partial class ILAstTranslation
                 }
             }
             return null;
+        }
+
+        // 必须同时有已验证的挂起与取值操作，用户定义的同名 GetResult 不能决定控制流。
+        private bool IsAwaitResult(IL.Call call) =>
+            owner.Site(call) is [.., BoundRuntimeCall { Operation: RuntimeOp.AwaiterGetResult }];
+
+        // 名为 AwaitOnCompleted 的用户方法不能证明这里是挂起边。验证绑定和两条
+        // 合法边共享一次遍历，遇到其他内部出口立即放弃该模式。
+        private bool IsSuspensionTest(IL.BlockContainer container, IL.Block test, IL.Block resume, IL.Block? after)
+        {
+            bool suspends = false;
+            bool resumes = false;
+            foreach (var node in test.Descendants)
+            {
+                if (node is IL.Branch branch && branch.TargetContainer == container)
+                {
+                    if (branch.TargetBlock == resume) resumes = true;
+                    else if (branch.TargetBlock != after) return false;
+                }
+                else if (!suspends && node is IL.Call call &&
+                    owner.Site(call) is [.., BoundRuntimeCall { Operation: RuntimeOp.AsyncBuilderAwait }])
+                    suspends = true;
+            }
+            return suspends && resumes;
         }
 
         // Only a tail exit to this exact label can fall through. In

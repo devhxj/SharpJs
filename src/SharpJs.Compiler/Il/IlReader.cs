@@ -7,6 +7,7 @@ using System.Reflection.PortableExecutable;
 
 namespace SharpJs.Compiler.Il;
 
+/// <summary>解码后的操作数类别。短格式和长格式的分支统一使用绝对偏移。</summary>
 public enum OperandKind
 {
     None,
@@ -27,6 +28,7 @@ public sealed record IlOperand(OperandKind Kind, long Integer = 0, double Float 
     public static readonly IlOperand None = new(OperandKind.None);
 }
 
+/// <summary>一条完整指令，Offset 指向操作码，NextOffset 是相对跳转的基准。</summary>
 public sealed record IlInstruction(int Offset, IlOpCode OpCode, IlOperand Operand, int NextOffset)
 {
     /// <summary>Size in bytes of the instruction, including its operand.</summary>
@@ -36,6 +38,7 @@ public sealed record IlInstruction(int Offset, IlOpCode OpCode, IlOperand Operan
 /// <summary>One row of the method's exception region table (ECMA-335 II.25.4.6). Filter and catch type are -1 / 0 when absent.</summary>
 public sealed record IlExceptionRegion(ExceptionRegionKind Kind, int TryOffset, int TryLength, int HandlerOffset, int HandlerLength, int FilterOffset, int CatchTypeToken);
 
+/// <summary>保存 CIL 方法头、原始指令和异常区域。栈合并和目标合法性由验证阶段检查。</summary>
 public sealed class IlMethodBody
 {
     public required int MaxStack { get; init; }
@@ -52,6 +55,7 @@ public sealed class IlMethodBody
     public required ImmutableArray<IlExceptionRegion> ExceptionRegions { get; init; }
 }
 
+/// <summary>遇到无法解码的操作码或操作数时中止读取，禁止继续使用部分指令流。</summary>
 public sealed class IlFormatException(string message) : Exception(message);
 
 /// <summary>
@@ -60,6 +64,7 @@ public sealed class IlFormatException(string message) : Exception(message);
 /// </summary>
 public static class IlReader
 {
+    /// <summary>将方法体解码为与 PEReader 生命周期无关的指令和异常表快照。</summary>
     public static IlMethodBody Read(MethodBodyBlock body)
     {
         var il = body.GetILContent();

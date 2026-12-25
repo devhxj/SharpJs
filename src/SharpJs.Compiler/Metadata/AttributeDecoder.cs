@@ -112,15 +112,39 @@ public static class AttributeDecoder
                 var kind = blob.ReadByte();
                 if (kind is not (0x53 or 0x54)) { complete = false; break; } // FIELD / PROPERTY
                 var elemType = blob.ReadByte();
+                // ECMA-335 II.23.3 的 SZARRAY 先写元素类型，随后才是属性名。
+                bool boxedArray = elemType == (byte)SerializationTypeCode.SZArray;
+                if (boxedArray && blob.ReadByte() != (byte)SerializationTypeCode.TaggedObject)
+                {
+                    complete = false;
+                    break;
+                }
                 var name = blob.ReadSerializedString();
                 if (name is null) { complete = false; break; }
-                var (val, ok) = ReadNamedValue(ref blob, elemType);
+                var (val, ok) = boxedArray ? ReadBoxedArray(ref blob) : ReadNamedValue(ref blob, elemType);
                 if (!ok) { complete = false; break; }
                 (builder ??= ImmutableDictionary.CreateBuilder<string, object?>(StringComparer.Ordinal))[name] = val;
             }
             if (builder is not null) named = builder.ToImmutable();
         }
         return (ImmutableArray.Create(values), named, complete);
+    }
+
+    private static (object? Value, bool Decoded) ReadBoxedArray(ref BlobReader reader)
+    {
+        int count = reader.ReadInt32();
+        if (count == -1) return (null, true);
+        // 每项至少占用类型码和值各一字节。先检查长度，避免按损坏的元数据分配数组。
+        if ((uint)count > reader.RemainingBytes / 2) return (null, false);
+        var values = new object?[count];
+        for (int i = 0; i < count; i++)
+        {
+            byte type = reader.ReadByte();
+            var (value, ok) = ReadNamedValue(ref reader, type);
+            if (!ok) return (null, false);
+            values[i] = value;
+        }
+        return (values, true);
     }
 
     private static (object? Value, bool Decoded) ReadNamedValue(ref BlobReader reader, byte elemType) => elemType switch
@@ -178,7 +202,9 @@ public static class AttributeDecoder
                 return true;
             }
         }
-        if (type.Display == "SharpJs.Web.BindingOp")
+        // During bootstrap the producer can reference the contract without
+        // its defining assembly in this set. BindingOp has an Int32 wire format.
+        if (type.Display == Bindings.ContractNames.BindingOp)
         {
             value = reader.ReadInt32();
             return true;

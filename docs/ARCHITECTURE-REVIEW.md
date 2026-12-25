@@ -76,8 +76,8 @@ flowchart TD
 - [构建入口](../src/SharpJs.Compiler/build/SharpJs.targets) 在 Build 后调用 [CLI](../src/SharpJs.Cli/Program.cs)。`il` 反汇编，`scan` 输出闭包，`emit` 生成文件，`manifest` 生成绑定骨架。IDE 分析器单独注册，不向编译核心引入 Roslyn。
 - [SharpJsCompiler.Compile](../src/SharpJs.Compiler/Compiler.cs) 组织绑定、模块扫描、可达性和发射。出现错误时返回空文件集。调用方持有 `AssemblySet` 的生命周期，读取结果中的元数据时仍需保持它打开。
 - [可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs) 先把导出和静态构造器作为根，再读取方法体、登记字段与类型、截断绑定和扩展虚调用。闭包去重用程序集索引、方法令牌和实例化键。调用边保留调用方信息，多个调用方可以共享一个方法体。
-- [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs) 读取 IL、划分基本块、验证分支目标和合流栈，生成 [StackIr](../src/SharpJs.Compiler/Ir/StackIr.cs)。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
-- [JsEmitter](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 收集模块、类型、绑定和运行时依赖，检查循环，按需输出用户 ESM、`types.mjs`、`bindings.mjs` 和 `runtime.mjs`。[ESTree](../src/SharpJs.Compiler/Emit/JsEmitter.Estree.cs) 构建语句、表达式和声明，由 Acornima 打印。每个模块一次打印。JSDoc、空行由格式化器附加，TypeScript 声明与测试启动脚本各自生成。外部 JS 片段和内联模板要先经解析。
+- [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs) 读取 IL、划分基本块、验证分支目标和合流栈，生成 [StackIr](../src/SharpJs.Compiler/Ir/Verification/StackIr.cs)。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
+- [JsEmitter](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 收集模块、类型、绑定和运行时依赖，检查循环，按需输出用户 ESM、`types.mjs`、`bindings.mjs` 和 `runtime.mjs`。[ESTree](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs) 构建语句、表达式和声明，由 Acornima 打印。每个模块一次打印。JSDoc、空行由格式化器附加，TypeScript 声明与测试启动脚本各自生成。外部 JS 片段和内联模板要先经解析。
 - [差分运行器](../tests/differential/Differential/SharpJsLeg.cs) 重编译检查确定性，解析 ESM 检查模块间导入和导出，再把 Node 观察值与 CoreCLR 比较。声明检查覆盖变量名、函数名和参数数量，尚未用 TypeScript 类型检查器验证完整签名。
 
 ## 逐层比对
@@ -85,7 +85,7 @@ flowchart TD
 | 关注点 | SharpJs 实现 | Jazor 实现 | 取舍与建议 |
 | --- | --- | --- | --- |
 | 入口和语义来源 | [AssemblySet](../src/SharpJs.Compiler/Metadata/AssemblySet.cs) 按需打开 PE，读取元数据和实现 IL | `Jazor.Compiler/ESGenerator.cs` 是增量生成器，按 `ECMAScriptModuleAttribute` 找候选，`AstConverter.cs` 负责模块，`core/SemanticWalker.cs` 访问 Roslyn 操作树 | SharpJs 保留二进制入口。Jazor 直接掌握源码表达式和符号位置，适合 IDE 和源级语法 |
-| 依赖与普通 DLL | [ProjectAssetsReader](../src/SharpJs.Compiler/Metadata/ProjectAssetsReader.cs) 提取运行时目录，按引用、类型转发和签名查找 | `OrdinaryLibraryImportPlan.cs` 对普通实现程序集调用 ILSpy 反编译类型，再建独立 CSharpCompilation。`LibraryAssemblyResolver.cs` 和 `LibrarySymbolIdentity.cs` 对接符号 | 保留程序集身份和目标 RID 检查。M8 直接从 ILAst 生成 ESTree，无需通过 C# 源码重新编译 |
+| 依赖与普通 DLL | [ProjectAssetsReader](../src/SharpJs.Compiler/Artifacts/ProjectAssetsReader.cs) 提取运行时目录，按引用、类型转发和签名查找 | `OrdinaryLibraryImportPlan.cs` 对普通实现程序集调用 ILSpy 反编译类型，再建独立 CSharpCompilation。`LibraryAssemblyResolver.cs` 和 `LibrarySymbolIdentity.cs` 对接符号 | 保留程序集身份和目标 RID 检查。M8 直接从 ILAst 生成 ESTree，无需通过 C# 源码重新编译 |
 | 模块所有权 | [ModuleScanner](../src/SharpJs.Compiler/Modules/ModuleScanner.cs) 处理已装载程序集上的静态类，排除自举运行时，校验路径、声明文件和父目录冲突 | `SourceTypeClosure.Collect` 与 `ValidateModuleOwnership` 计算并验证普通源码类型的归属 | SharpJs 共享内部类型文件可避免重复定义。初始化图已覆盖内部类型引入的间接循环 |
 | 可达闭包 | 导出、静态构造、实例化、状态机入口、最小 RTA 和绑定截断共同决定闭包 | `AstConverter.cs` 和 `SourceTypeClosure.cs` 根据源符号、成员引用和模块策略扩展源码依赖 | 保留方法体与调用边两套身份。最小 RTA 对复杂接口映射仍需独立样例 |
 | 控制流与优化 | ILSpy 变换恢复条件、循环及 switch，SharpJs 用已验证语义构建 ESTree | `SemanticWalker.cs.Loop.cs`、`Switch.cs`、`LabelDispatch.cs` 利用源码结构，`Optimizer.cs` 在逻辑表达式上检查副作用 | 借鉴 Jazor 对求值顺序的约束。CIL 可能丢失源码块边界，先证明整图可归并，保留任意跳转兜底 |
@@ -97,7 +97,7 @@ flowchart TD
 | BCL 与宿主 | [BindingScanner](../src/SharpJs.Compiler/Bindings/BindingScanner.cs) 读取元数据，精确签名优先，开放泛型再做结构匹配。核心绑定和运行时用 C# 自举 | `WhiteListLookup.cs` 查符号和泛型等价映射，`Jazor.CLR.Generator/Program.cs` 与 `Jazor.CLR/module/` 组织 Alias、Inline、Import、Discard | 借鉴映射生成与边界分层。不能按模块文件数判断 API 等价，新增行必须经过逐 API 差分 |
 | 内联与导入 | [InlineTemplate](../src/SharpJs.Compiler/Bindings/InlineTemplate.cs) 用 AST 验证和替换，闭包捕获保留参数。模块导入基名是 `_<16位十六进制>`，冲突才加后缀 | `SemanticWalker.cs.InlineTemplate.cs` 缓存并重写模板，`ImportDeclarationFactory.cs` 规范化、去重并排序不同种类的导入 | 采用模块级缓存。保留对实参数量、别名模式和捕获时机的独立检查 |
 | 命名 | [JsIdentifier](../src/SharpJs.Compiler/Emit/JsIdentifier.cs) 在编译器和分析器间共享，参数、内部栈槽和模块导入有不同作用域 | `UniqueNameSession.cs` 用版本、所有者、操作身份和作用域产生稳定名字，`LoweringNameOwner.cs` 保存身份 | SharpJs 可用方法身份、IL 偏移和用途标识合成位置。没有必要给每个栈槽都加长哈希 |
-| 构建产物 | [IncrementalCache](../src/SharpJs.Compiler/Metadata/IncrementalCache.cs) 管理输入摘要、输出清单和过期清理。CLI 直接物化 JS 和声明 | `ESGenerator.cs` 生成 ModuleCatalog，`Jazor.Emit/EmitPipeline.cs`、`ModuleCollector.cs`、`ModuleWriter.cs` 验证身份与哈希，`LibraryMaterializer.cs` 处理库资源 | 采用产物校验。当前整批重发射，后续可按文件跳过未变化的写入，并给并发写入增加目录级协调 |
+| 构建产物 | [IncrementalCache](../src/SharpJs.Compiler/Artifacts/IncrementalCache.cs) 管理输入摘要、输出清单和过期清理。CLI 直接物化 JS 和声明 | `ESGenerator.cs` 生成 ModuleCatalog，`Jazor.Emit/EmitPipeline.cs`、`ModuleCollector.cs`、`ModuleWriter.cs` 验证身份与哈希，`LibraryMaterializer.cs` 处理库资源 | 采用产物校验。当前整批重发射，后续可按文件跳过未变化的写入，并给并发写入增加目录级协调 |
 | 诊断和调试 | [Analyzer](../src/SharpJs.Analyzer/ModuleContractAnalyzer.cs) 做 IDE 预检，编译器依赖元数据签名、IL 偏移与 SJS 诊断，JS 侧提供声明 | `Jazor.Analyzer/Analyzer.cs` 注册编译、符号和操作级检查，生成器与 `Jazor.Compiler/SourceMap/` 关联源码位置，Emit 验证 map | SharpJs 可选用 Portable PDB 序列点连接 IL 和 ESTree，缺少符号时保留 IL 定位 |
 | 宿主和应用工具 | [NodeHostClient](../src/SharpJs.NodeHost/NodeHostClient.cs) 进程内运行模块，WebIDL 生成器支持清单离线重建与 WebRef 采集 | `Jazor.NodeHost/NodeEnvironment.cs` 同样内嵌 Node，另有 NodeViteServer、pnpm、Vite、SSR 和 Vue 等集成 | 共享宿主经验。将前端工程工具放在编译核心外，避免把包安装和开发服务器引入日常编译 |
 | 验证 | [场景清单](../tests/differential/README.md) 按 ID 比较 CoreCLR、Node 和产物契约，[IL 对照](../tests/conformance/il-reader/IlReaderConformance) 使用两套独立读取器 | `Jazor.CompilerTest/AstConverterRefOutProtocolScenarioTests.cs` 组合源码语义、AST 和 Node 执行，另有 CLR、Emit 专项测试 | 吸收按语言特性组织的最小样例，保留 SharpJs 的 IL 级构造与双运行时验证。没有横向比较两个项目的测试总数 |
@@ -121,7 +121,7 @@ flowchart TD
 
 ## 整模块发射和初始化图
 
-本次续审将 JS 输出收拢到 [ModuleDocument](../src/SharpJs.Compiler/Emit/ModuleDocument.cs)。业务模块、内部类型、自举绑定和运行时分别构成完整的 Acornima Module。JSDoc 和空行按顶层语句位置记录。所有模块建立完成后，[ModuleGraph](../src/SharpJs.Compiler/Emit/ModuleGraph.cs) 读取静态 import、具名再导出和星号再导出。检查通过后每个文件只调用一次 WriteJavaScript。
+本次续审将 JS 输出收拢到 [ModuleDocument](../src/SharpJs.Compiler/Emit/Modules/ModuleDocument.cs)。业务模块、内部类型、自举绑定和运行时分别构成完整的 Acornima Module。JSDoc 和空行按顶层语句位置记录。所有模块建立完成后，[ModuleGraph](../src/SharpJs.Compiler/Emit/Modules/ModuleGraph.cs) 读取静态 import、具名再导出和星号再导出。检查通过后每个文件只调用一次 WriteJavaScript。
 
 - `CompilationResult.ModuleDependencies` 是按源路径、目标路径排序的本地静态边，去掉同一对模块间的重复边。它描述物理产物，原有 `Reachability.Edges` 仍描述 CIL 模块成员引用。差分运行器从打印后的 ESM 重新解析完整图，保留业务模块图的独立核对。
 - 内部类型只有静态方法被调用时也要进入闭包，并扫描静态构造函数。自举绑定没有业务模块所有者，但可能需要从内部类型模块导入方法。两处遗漏都已通过 [Node 行为测试](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs) 复验。缺失的编译器保留依赖报告 SJS0009。
@@ -132,15 +132,15 @@ flowchart TD
 
 **位置传递。** [SourceSymbols](../src/SharpJs.Compiler/Metadata/SourceSymbols.cs) 在一次编译内按程序集、方法句柄缓存调试位置，通过 PEReader 匹配外置或嵌入式 Portable PDB。IL 偏移对应最近的前置序列点。隐藏序列点会中断前一段映射。方法降级把位置附在 IR 操作与终结器上，再传给相应的 Acornima 语句。开启映射时，指令降级错误可同时给出 C# 位置和 IL 偏移。
 
-**打印与读取。** 参考 Jazor 的 SourceOrigin 和 SourceMapEmitter，由打印器记录输出位置。[SourceMapWriter](../src/SharpJs.Compiler/Emit/SourceMapWriter.cs) 按语句起点生成 UTF-16 行列与 Base64 VLQ 增量，写入相邻的 Source Map v3 文件。未嵌入源代码，路径按 PDB 记录保留。没有可见位置的模块不生成映射。映射开关和外置符号参与增量指纹。该功能默认关闭，使用前请核对源码路径的披露范围。
+**打印与读取。** 参考 Jazor 的 SourceOrigin 和 SourceMapEmitter，由打印器记录输出位置。[SourceMapWriter](../src/SharpJs.Compiler/Emit/Output/SourceMapWriter.cs) 按语句起点生成 UTF-16 行列与 Base64 VLQ 增量，写入相邻的 Source Map v3 文件。未嵌入源代码，路径按 PDB 记录保留。没有可见位置的模块不生成映射。映射开关和外置符号参与增量指纹。该功能默认关闭，使用前请核对源码路径的披露范围。
 
-**控制流恢复。** [Structured](../src/SharpJs.Compiler/Emit/JsEmitter.Structured.cs) 对无异常区域且不超过 128 个块的方法先统计入边，再合并顺序块、条件、循环和 switch。先归并循环体，最后才尝试单臂提前返回，以免把循环出口提前吸收。十个基本块的 `Gcd` 生成两个条件和一个循环。循环中段提前返回可形成带退出条件的 `while (true)`。十进制运算中的短路循环对每项条件分别生成测试，必要时跳过后续测试直接进入循环体。
+**控制流恢复。** [Structured](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.Structured.cs) 对无异常区域且不超过 128 个块的方法先统计入边，再合并顺序块、条件、循环和 switch。先归并循环体，最后才尝试单臂提前返回，以免把循环出口提前吸收。十个基本块的 `Gcd` 生成两个条件和一个循环。循环中段提前返回可形成带退出条件的 `while (true)`。十进制运算中的短路循环对每项条件分别生成测试，必要时跳过后续测试直接进入循环体。
 
 借鉴 Jazor 的 `SemanticWalker.cs.LabelDispatch.cs` 对跳转目标的区分，以及 `Optimizer.cs` 对副作用的约束。CIL 没有原始语法树，SharpJs 对归并后的剩余图做拓扑排序，确认没有环路才生成标签块。前向共享目标只发射一次，标签从第一次引用所在区域开始。若两个标签覆盖范围交叉，后一个标签覆盖前一个完整块。二入口环仍回退到分派器，异常处理仍走独立路径。
 
 **布尔边界。** 严格检查复现了旧 `And(true, true)` 返回数字 1 的问题。差分运行器此前按 JS 真假值格式化，导致错误通过。现在先验证类型，并把格式化错误与业务异常分开。导出返回值和字段使用布尔转换，异步方法在完成原 Promise 前转换结果。`bool[]` 采用填充 false 的普通数组，按元素类型区分布尔和字节写入。[BooleanBoundaryTests](../tests/SharpJs.Compiler.Tests/BooleanBoundaryTests.cs) 检查外部数组身份、布尔元素、字段、任务和三种错误类型。当前检查覆盖具体的布尔类型，泛型擦除或无法保留元素类型的路径仍需单独验证。
 
-**返回表达式。** [Numeric](../src/SharpJs.Compiler/Emit/JsEmitter.Numeric.cs) 先验证单块栈操作能否形成一棵表达式树，再复用普通路径的数值节点生成逻辑。保留参数和结果编组、checked 溢出检查、整数位宽及浮点舍入。受限于 64 个操作，遇到 `dup`、引用传递、字段读取、方法调用或存储时保留栈槽。例如 `Add` 在入口转换后直接生成 `return a + b | 0;`。合并后的返回语句只映射到一个源码位置，不逐操作提供断点。
+**返回表达式。** [Numeric](../src/SharpJs.Compiler/Emit/Expressions/JsEmitter.Numeric.cs) 先验证单块栈操作能否形成一棵表达式树，再复用普通路径的数值节点生成逻辑。保留参数和结果编组、checked 溢出检查、整数位宽及浮点舍入。受限于 64 个操作，遇到 `dup`、引用传递、字段读取、方法调用或存储时保留栈槽。例如 `Add` 在入口转换后直接生成 `return a + b | 0;`。合并后的返回语句只映射到一个源码位置，不逐操作提供断点。
 
 **实测。** [SourceMapTests](../tests/SharpJs.Compiler.Tests/SourceMapTests.cs) 用内嵌 Node 的 SourceMap 独立反查到 Greetings.cs(7,49)、Exceptions.cs(32,28) 及捕获分支 (424,13)、ScenarioInt32.cs 的加法返回表达式 (7,44) 和最大公约数循环 (80,13)。另测符号缺失、错配、损坏、异步状态机、绑定与运行时来源、MSBuild 嵌入式符号及 CLI 增量切换。[StructuredFlowTests](../tests/SharpJs.Compiler.Tests/StructuredFlowTests.cs) 在 Node 验证嵌套分支、共享标签、二入口环、窄化运算和深表达式回退等行为。
 
@@ -161,7 +161,7 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -- /path/to/chrome
 
 **跨方法筛选。** Jazor 的 `SemanticWalker.cs.TryCatch.cs` 能从源码直接取得捕获条件。SharpJs 也将同一保护区的子句合入单个 catch，但如果等到 JS 进入调用方的 catch 才计算条件，被调用方的 finally 已经执行。`CrossFrame(0)` 原来记录 `TFW:innerMW:firstC`，CoreCLR 记录 `TW:innerW:firstFMC`。其中 T 为抛出前的记录，W 为谓词，F 和 M 为两层清理，C 为外层捕获。两端现在都先执行两个谓词。
 
-[处理器发射](../src/SharpJs.Compiler/Emit/JsEmitter.ExceptionSearch.cs)用 Acornima 构造选择函数，独立分配计算栈槽，保留对方法参数和局部变量的访问。仅当存在可达过滤器时，[自举运行时](../src/SharpJs.Runtime/RuntimeModule.ExceptionSearch.cs)才维护模块私有的同步处理器栈。第一次展开前完成搜索，谓词抛错按拒绝处理。清理正常结束才传递结果，清理改抛或再次抛出原对象时重新搜索。异常对象可以被冻结。跨模块用例由 B 抛出并清理，A 接受和拒绝时两端分别得到 123 和 124。
+[处理器发射](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.ExceptionSearch.cs)用 Acornima 构造选择函数，独立分配计算栈槽，保留对方法参数和局部变量的访问。仅当存在可达过滤器时，[自举运行时](../src/SharpJs.Runtime/RuntimeModule.ExceptionSearch.cs)才维护模块私有的同步处理器栈。第一次展开前完成搜索，谓词抛错按拒绝处理。清理正常结束才传递结果，清理改抛或再次抛出原对象时重新搜索。异常对象可以被冻结。跨模块用例由 B 抛出并清理，A 接受和拒绝时两端分别得到 123 和 124。
 
 **分派边界。** 原有四个过滤器方法均通过原生结构验证。新增 `TwoLoopsAndCatch` 在同一保护区内含两个循环，仍走两遍分派。首次混合测试中，本地已捕获的异常错误触发调用方的过滤器，轨迹多出一个 W。现在分派器在本地检查完毕前阻止搜索越过当前方法，退出时恢复调用方状态，轨迹与 CoreCLR 同为 `AABBTFITWFC`。穿过回退方法、未插桩的宿主或独立运行时实例时，尚不能保证外层筛选先于所有内层清理。`fault`、复杂过滤器和超过 128 块的异常方法也保留回退。
 

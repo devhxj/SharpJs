@@ -74,7 +74,7 @@ public static partial class RuntimeModule
         return "System.Object";
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ObjectString)]
+    [RuntimeIntrinsic(RuntimeOp.ObjectString, RawStack = true, CilCall = "instance string System.Object::ToString()")]
     public static string ObjectString(object? receiver)
     {
         var value = Deref(receiver);
@@ -92,15 +92,15 @@ public static partial class RuntimeModule
         return TypeNameOf(value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CharacterString)]
+    [RuntimeIntrinsic(RuntimeOp.CharacterString, RawStack = true, CilCall = "instance string System.Char::ToString()")]
     public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
 
     private static object? _runtimeTypes;
 
-    [RuntimeIntrinsic(RuntimeOp.ObjectType)]
+    [RuntimeIntrinsic(RuntimeOp.ObjectType, RawStack = true, CilCall = "instance System.Type System.Object::GetType()")]
     public static object ObjectType(object? value) => TypeHandle(TypeNameOf(value));
 
-    [RuntimeIntrinsic(RuntimeOp.TypeHandle)]
+    [RuntimeIntrinsic(RuntimeOp.TypeHandle, RawStack = true, CilCall = "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)")]
     public static object TypeHandle(string token)
     {
         if (_runtimeTypes is null) _runtimeTypes = JsRuntime.NewMonitorTable();
@@ -113,7 +113,7 @@ public static partial class RuntimeModule
         return type;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeToken)]
+    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeToken, RawStack = true, CilCall = "instance System.RuntimeTypeHandle System.Type::get_TypeHandle()")]
     public static string RuntimeTypeToken(object? type)
     {
         if (JsRuntime.IsNullish(type)) throw new NullReferenceException();
@@ -126,16 +126,22 @@ public static partial class RuntimeModule
         JsRuntime.IsNotNullish(boxed) && Text.Equal(JsRuntime.GetText(boxed, "$type"), "System.RuntimeTypeHandle")
         && JsRuntime.StrictEquals(JsRuntime.Get(boxed, "value"), token);
 
-    [RuntimeIntrinsic(RuntimeOp.HandleEquals)]
+    [RuntimeIntrinsic(RuntimeOp.HandleEquals, RawStack = true, CilCall = "bool System.RuntimeTypeHandle::op_Equality(System.RuntimeTypeHandle, object)")]
+    [RuntimeIntrinsic(RuntimeOp.HandleEquals, RawStack = true, CilCall = "bool System.RuntimeTypeHandle::op_Equality(object, System.RuntimeTypeHandle)")]
     public static bool HandleEquals(object? a, object? b) => MatchesHandle(a, b) || MatchesHandle(b, a);
 
-    [RuntimeIntrinsic(RuntimeOp.HandleNotEquals)]
+    [RuntimeIntrinsic(RuntimeOp.HandleNotEquals, RawStack = true, CilCall = "bool System.RuntimeTypeHandle::op_Inequality(System.RuntimeTypeHandle, object)")]
+    [RuntimeIntrinsic(RuntimeOp.HandleNotEquals, RawStack = true, CilCall = "bool System.RuntimeTypeHandle::op_Inequality(object, System.RuntimeTypeHandle)")]
     public static bool HandleNotEquals(object? a, object? b) => !HandleEquals(a, b);
 
-    [RuntimeIntrinsic(RuntimeOp.TypeEquals)]
+    [RuntimeIntrinsic(RuntimeOp.TypeEquals, RawStack = true, CilCall = "bool System.RuntimeMethodHandle::op_Equality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)")]
+    [RuntimeIntrinsic(RuntimeOp.TypeEquals, RawStack = true, CilCall = "bool System.RuntimeFieldHandle::op_Equality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)")]
+    [RuntimeIntrinsic(RuntimeOp.TypeEquals, RawStack = true, CilCall = "bool System.Type::op_Equality(System.Type, System.Type)")]
     public static bool TypeEquals(object? a, object? b) => JsRuntime.StrictEquals(a, b);
 
-    [RuntimeIntrinsic(RuntimeOp.TypeNotEquals)]
+    [RuntimeIntrinsic(RuntimeOp.TypeNotEquals, RawStack = true, CilCall = "bool System.RuntimeMethodHandle::op_Inequality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)")]
+    [RuntimeIntrinsic(RuntimeOp.TypeNotEquals, RawStack = true, CilCall = "bool System.RuntimeFieldHandle::op_Inequality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)")]
+    [RuntimeIntrinsic(RuntimeOp.TypeNotEquals, RawStack = true, CilCall = "bool System.Type::op_Inequality(System.Type, System.Type)")]
     public static bool TypeNotEquals(object? a, object? b) => !TypeEquals(a, b);
 
     [RuntimeIntrinsic(RuntimeOp.CheckFinite)]
@@ -149,7 +155,7 @@ public static partial class RuntimeModule
     // Recursion still matters, especially when an exception crosses a lock.
     private static object? _monitorDepths;
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorAcquire)]
+    [RuntimeIntrinsic(RuntimeOp.MonitorAcquire, RawStack = true, CilCall = "void System.Threading.Monitor::Enter(object)")]
     public static void MonitorAcquire(object? key)
     {
         if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("obj");
@@ -157,7 +163,7 @@ public static partial class RuntimeModule
         JsRuntime.SetMonitorDepth(_monitorDepths, key, JsRuntime.MonitorDepth(_monitorDepths, key) + 1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorEnter)]
+    [RuntimeIntrinsic(RuntimeOp.MonitorEnter, RawStack = true, CilCall = "void System.Threading.Monitor::Enter(object, bool&)")]
     public static void MonitorEnter(object? key, object? taken)
     {
         if (JsRuntime.Truthy(Deref(taken))) throw new ArgumentException("lockTaken must be false.", "lockTaken");
@@ -165,7 +171,7 @@ public static partial class RuntimeModule
         JsRuntime.WriteLockTaken(taken, true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorExit)]
+    [RuntimeIntrinsic(RuntimeOp.MonitorExit, RawStack = true, CilCall = "void System.Threading.Monitor::Exit(object)")]
     public static void MonitorExit(object? key)
     {
         if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("obj");
@@ -224,7 +230,7 @@ public static partial class RuntimeModule
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ArrayDimension)]
+    [RuntimeIntrinsic(RuntimeOp.ArrayDimension, RawStack = true, CilCall = "instance int32 System.Array::GetLength(int32)")]
     public static int ArrayDimension(object? array, int dimension)
     {
         if (JsRuntime.IsNullish(array)) throw new NullReferenceException();

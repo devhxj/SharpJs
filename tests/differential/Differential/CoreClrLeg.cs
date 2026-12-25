@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
+using SharpJs.Tooling;
 
 namespace Differential;
 
@@ -192,14 +193,7 @@ internal static class CoreClrLeg
     }
 
     public static string? LocateAssembly(CaseFile file)
-    {
-        var assemblyName = file.Assembly ?? file.Name + ".dll";
-        var release = Path.Combine(file.Directory, "bin", "Release");
-        if (!Directory.Exists(release)) return null;
-        var preferred = Path.Combine(release, "net11.0", assemblyName);
-        if (File.Exists(preferred)) return preferred;
-        return Directory.GetDirectories(release).OrderBy(static d => d, StringComparer.Ordinal).Select(directory => Path.Combine(directory, assemblyName)).FirstOrDefault(File.Exists);
-    }
+        => ToolingContract.Corpus.LocateAssembly(file.Directory, file.Assembly);
 
     private static string Line(int sequence, Step step, string value) => $"{sequence}\t{step.Display} => {value}";
 

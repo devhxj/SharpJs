@@ -103,7 +103,7 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 
 ### 表达式、语句和调用
 
-早期改编记录注明 ILSpy 提交 `822183c2b55bc54a191725de212b3435653175ca`，涉及 `ExpressionBuilder`、`TranslatedExpression`、`StatementBuilder` 与 `CallBuilder`。本地浅克隆未包含该提交，此处按原记录保留出处。对应 [StructuredExpressionLowerer](../src/SharpJs.Compiler/Emit/StructuredExpressionLowerer.cs) 和 [MethodWriter](../src/SharpJs.Compiler/Emit/JsEmitter.Method.cs)。
+早期改编记录注明 ILSpy 提交 `822183c2b55bc54a191725de212b3435653175ca`，涉及 `ExpressionBuilder`、`TranslatedExpression`、`StatementBuilder` 与 `CallBuilder`。本地浅克隆未包含该提交，此处按原记录保留出处。对应 [StructuredExpressionLowerer](../src/SharpJs.Compiler/Emit/Expressions/StructuredExpressionLowerer.cs) 和 [MethodWriter](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.Method.cs)。
 
 | ILSpy 参考入口 | SharpJs 实现 | 语义约束 |
 |---|---|---|
@@ -118,12 +118,12 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 
 ### 结构变换和 JS 后处理
 
-对照 [ILSpy `fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f`](https://github.com/icsharpcode/ILSpy/tree/fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f/ICSharpCode.Decompiler)。对应 [结构恢复目录](../src/SharpJs.Compiler/Ir/ILAst/) 和 [目标语句处理](../src/SharpJs.Compiler/Emit/JsEmitter.StatementTransforms.cs)。
+对照 [ILSpy `fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f`](https://github.com/icsharpcode/ILSpy/tree/fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f/ICSharpCode.Decompiler)。对应 [结构恢复目录](../src/SharpJs.Compiler/Ir/ILAst/) 和 [目标语句处理](../src/SharpJs.Compiler/Emit/Methods/JsEmitter.StatementTransforms.cs)。
 
 | ILSpy 参考入口 | SharpJs 实现 | ES2022 约束 |
 |---|---|---|
-| `IL/Transforms/InlineReturnTransform.CanModifyInstructions` | `Ir/ILAst/InlineReturnTransform.cs` | 先核对所有跳往返回块的写入，再整体变换，避免提前求值 |
-| `CSharp/Transforms/DeclareVariables.FindInsertionPoints` 和 `FindCommonParent` | `Ir/ILAst/DeclareVariables.cs` | 按变量身份和词法作用域选择声明位置。单定义且不取址时允许 const |
+| `IL/Transforms/InlineReturnTransform.CanModifyInstructions` | `Ir/ILAst/Transforms/InlineReturnTransform.cs` | 先核对所有跳往返回块的写入，再整体变换，避免提前求值 |
+| `CSharp/Transforms/DeclareVariables.FindInsertionPoints` 和 `FindCommonParent` | `Ir/ILAst/Analysis/DeclareVariables.cs` | 按变量身份和词法作用域选择声明位置。单定义且不取址时允许 const |
 | `CSharp/Transforms/FlattenSwitchBlocks` | `MethodWriter.SwitchStatements` | case 共享作用域，仅在分支顶层含声明时保留块 |
 | `CSharp/Transforms/PrettifyAssignments` | `MethodWriter.CounterStep` | 初值及写入均可证明为有符号 i4、计数器无别名和其他写入、严格有符号比较保证单步不溢出时可使用自增或自减 |
 | `IL/Transforms/SplitVariables.GroupStores` | `SplitVariables.Run` | 通过并查集合并可到达同一读取的各次写入，包括入口默认值和循环回边。遇到异常范围、取址、byref、结构体和 decimal 时保留原存储 |

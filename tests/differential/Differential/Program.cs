@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SharpJs.Tooling;
 
 namespace Differential;
 
@@ -8,8 +9,6 @@ namespace Differential;
 /// </summary>
 internal static class Program
 {
-    private const string RepositoryRoot = ".";
-
     public static int Main(string[] args)
     {
         if (args.Length == 0 || args[0] is not ("run" or "compare")) return Usage();
@@ -28,15 +27,12 @@ internal static class Program
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
         var sourceMap = args.Contains("--source-map", StringComparer.Ordinal);
-        var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? Path.Combine(RepositoryRoot, "tests", "differential", "out", "coreclr"));
+        var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? ToolingContract.DifferentialPaths.CoreClr);
         var sharpjsDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "sharpjs");
         var explicitDirectories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).ToArray();
         var directories = explicitDirectories.Select(Path.GetFullPath).ToList();
         if (directories.Count == 0)
-        {
-            var corpus = Path.Combine(RepositoryRoot, "tests", "corpus");
-            directories.AddRange(Directory.GetDirectories(corpus).Where(directory => File.Exists(Path.Combine(directory, "case.txt"))).OrderBy(static d => d, StringComparer.Ordinal));
-        }
+            directories.AddRange(ToolingContract.Corpus.DiscoverCases());
         if (directories.Count == 0) throw new InvalidOperationException("no corpus case found; pass case directories.");
 
         var manifests = directories.Select(CaseFile.Load).ToArray();
@@ -51,8 +47,8 @@ internal static class Program
             .ToArray();
         if (duplicateIds.Length > 0)
             throw new InvalidOperationException("duplicate scenario ids: " + string.Join(", ", duplicateIds));
-        if (explicitDirectories.Length == 0 && scenarios.Length < 2000)
-            throw new InvalidOperationException($"scenario corpus has {scenarios.Length} intent-tagged observations, expected at least 2000.");
+        if (explicitDirectories.Length == 0 && scenarios.Length < ToolingContract.Gates.MinimumScenarios)
+            throw new InvalidOperationException($"scenario corpus has {scenarios.Length} intent-tagged observations, expected at least {ToolingContract.Gates.MinimumScenarios}.");
         if (scenarios.Any(static step => string.IsNullOrWhiteSpace(step.ScenarioIntent)))
             throw new InvalidOperationException("every @scenario annotation must include a non-empty behavior intent.");
 
@@ -82,7 +78,7 @@ internal static class Program
 
         var status = failed == 0 ? "PASS" : "FAIL";
         Console.WriteLine($"cases={executed} scenarios={scenarios.Length} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
-        Console.WriteLine($"outputs written to {Path.GetRelativePath(RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(RepositoryRoot, sharpjsDir)}");
+        Console.WriteLine($"outputs written to {Path.GetRelativePath(ToolingContract.RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(ToolingContract.RepositoryRoot, sharpjsDir)}");
         return failed == 0 ? 0 : 1;
     }
 

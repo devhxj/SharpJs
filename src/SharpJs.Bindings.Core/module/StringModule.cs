@@ -84,18 +84,18 @@ internal static partial class StringModule
     public static string _275e58df5357424c(string s)
     {
         if (s is null) throw new NullReferenceException();
-        return SharpJs.Web.String.Trim(s);
+        return RuntimeModule.BclTrim(s);
     }
 
     /// <summary>bool System.String::IsNullOrWhiteSpace(string)</summary>
     [ESBinding(
         "bool System.String::IsNullOrWhiteSpace(string)",
-        FidelityNote = "Uses JS trim semantics for Unicode whitespace.",
+        FidelityNote = "Uses CLR whitespace including U+0085 and excluding U+FEFF.",
         DifferentialCase = "Strings.NullChecks")]
     public static bool _6a9654f8b647bb98(string? s)
     {
         if (s is null) return true;
-        return SharpJs.Web.String.Length(SharpJs.Web.String.Trim(s)) == 0;
+        return SharpJs.Web.String.Length(RuntimeModule.BclTrim(s)) == 0;
     }
 
     /// <summary>bool System.String::op_Equality(string, string)</summary>
@@ -177,15 +177,19 @@ internal static partial class StringModule
     /// <summary>instance string System.String::Replace(string, string)</summary>
     [ESBinding(
         "instance string System.String::Replace(string, string)",
-        FidelityNote = "Self-hosted C# binding over SharpJs.Web.String.ReplaceAll; null replacement coerces to empty string.",
+        FidelityNote = "Literal ordinal replacement. Null deletes matches and $ has no substitution syntax.",
         DifferentialCase = "Strings.Replace")]
     public static string _a3e527a5dbffec72(string s, string oldValue, string? newValue)
     {
         if (s is null) throw new NullReferenceException();
         if (oldValue is null) throw new ArgumentNullException("oldValue");
-        if (SharpJs.Web.String.Length(oldValue) == 0) throw new ArgumentException("String cannot be of zero length.");
-        return SharpJs.Web.String.ReplaceAll(s, oldValue, newValue);
+        if (SharpJs.Web.String.Length(oldValue) == 0) throw new ArgumentException("String cannot be of zero length.", "oldValue");
+        return ReplaceLiteral(s, oldValue, newValue);
     }
+
+    // JS replaceAll 的字符串替换参数会解释 $&、$$、$` 和 $'。用字符串分隔后连接可原样保留它们。
+    [ESInline("(__arg1).split(__arg2).join(__arg3 ?? \"\")")]
+    private static extern string ReplaceLiteral(string value, string oldValue, string? newValue);
 
     /// <summary>instance string System.String::Substring(int32)</summary>
     [ESBinding(
@@ -196,7 +200,7 @@ internal static partial class StringModule
     {
         if (s is null) throw new NullReferenceException();
         var len = SharpJs.Web.String.Length(s);
-        if (start < 0 || start > len) throw new ArgumentOutOfRangeException("start");
+        if (start < 0 || start > len) throw new ArgumentOutOfRangeException("startIndex");
         return SharpJs.Web.String.Slice(s, start, len - start);
     }
 
@@ -209,7 +213,7 @@ internal static partial class StringModule
     {
         if (s is null) throw new NullReferenceException();
         var len = SharpJs.Web.String.Length(s);
-        if (start < 0) throw new ArgumentOutOfRangeException("start");
+        if (start < 0 || start > len) throw new ArgumentOutOfRangeException("startIndex");
         if (length < 0 || start > len - length) throw new ArgumentOutOfRangeException("length");
         return SharpJs.Web.String.Slice(s, start, length);
     }

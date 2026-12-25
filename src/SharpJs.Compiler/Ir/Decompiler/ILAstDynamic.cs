@@ -9,6 +9,8 @@ namespace SharpJs.Compiler.Ir;
 
 internal sealed partial class ILAstTranslation
 {
+    /// <summary>列出访问器可能调用的运行时操作，供发射阶段提前收集依赖。</summary>
+    /// <remarks>复合赋值会拆成读、计算和写入。短路测试也有独立的运行时调用。</remarks>
     internal static RuntimeOp[] DynamicHelpers(IL.ILInstruction node) => node switch
     {
         IL.DynamicUnaryOperatorInstruction { Operation: ExpressionType.IsTrue } => [RuntimeOp.DynamicIsTrue],
@@ -41,7 +43,7 @@ internal sealed partial class ILAstTranslation
         {
             if (type is ICSharpCode.Decompiler.TypeSystem.ArrayType array)
                 return DynamicTag(array.ElementType) + "[" + new string(',', array.Dimensions - 1) + "]";
-            if (type.Kind == ICSharpCode.Decompiler.TypeSystem.TypeKind.Dynamic) return "System.Object";
+            if (type.Kind == ICSharpCode.Decompiler.TypeSystem.TypeKind.Dynamic) return typeof(object).FullName!;
             var name = (type.GetDefinition()?.ReflectionName ?? type.FullName).Replace('+', '/');
             return type.TypeArguments.Count == 0 ? name :
                 name + "<" + string.Join(",", type.TypeArguments.Select(DynamicTag)) + ">";
@@ -63,9 +65,31 @@ internal sealed partial class ILAstTranslation
         private static ILInstruction Flags(IL.CSharpBinderFlags flags) =>
             Constant(flags.HasFlag(IL.CSharpBinderFlags.CheckedContext) ? 1 : 0, StackType.Int32, null);
 
+        // 动态运行时接收 ExpressionType 的运算名称。写回由访问器单独安排，
+        // 因此复合赋值只传计算部分，保留 checked 和移位方向。
+        private static string BinaryOperationName(ExpressionType operation) => operation switch
+        {
+            ExpressionType.AddAssign => nameof(ExpressionType.Add),
+            ExpressionType.AddAssignChecked => nameof(ExpressionType.AddChecked),
+            ExpressionType.SubtractAssign => nameof(ExpressionType.Subtract),
+            ExpressionType.SubtractAssignChecked => nameof(ExpressionType.SubtractChecked),
+            ExpressionType.MultiplyAssign => nameof(ExpressionType.Multiply),
+            ExpressionType.MultiplyAssignChecked => nameof(ExpressionType.MultiplyChecked),
+            ExpressionType.DivideAssign => nameof(ExpressionType.Divide),
+            ExpressionType.ModuloAssign => nameof(ExpressionType.Modulo),
+            ExpressionType.PowerAssign => nameof(ExpressionType.Power),
+            ExpressionType.AndAssign => nameof(ExpressionType.And),
+            ExpressionType.OrAssign => nameof(ExpressionType.Or),
+            ExpressionType.ExclusiveOrAssign => nameof(ExpressionType.ExclusiveOr),
+            ExpressionType.LeftShiftAssign => nameof(ExpressionType.LeftShift),
+            ExpressionType.RightShiftAssign => nameof(ExpressionType.RightShift),
+            ExpressionType.Assign => string.Empty,
+            _ => operation.ToString()
+        };
+
         protected override ILInstruction VisitDynamicBinaryOperatorInstruction(IL.DynamicBinaryOperatorInstruction inst, List<StLoc> prefix) =>
             Dynamic(inst, RuntimeOp.DynamicBinary, [.. Arguments([inst.Left, inst.Right], prefix),
-                Text(inst.Operation.ToString().Replace("Assign", "")), Flags(inst.BinderFlags)]);
+                Text(BinaryOperationName(inst.Operation)), Flags(inst.BinderFlags)]);
 
         protected override ILInstruction VisitDynamicUnaryOperatorInstruction(IL.DynamicUnaryOperatorInstruction inst, List<StLoc> prefix)
         {
@@ -85,7 +109,7 @@ internal sealed partial class ILAstTranslation
             var stop = Dynamic(inst, and ? RuntimeOp.DynamicIsFalse : RuntimeOp.DynamicIsTrue, left);
             var test = new Transfer(new Predicate(true), [stop], owner.Origin(inst));
             var next = Dynamic(inst, RuntimeOp.DynamicBinary, new LdLoc(left.Variable, left.Origin), Lazy(inst.Right),
-                Text(and ? "And" : "Or"), Flags(inst.BinderFlags));
+                Text(and ? nameof(ExpressionType.And) : nameof(ExpressionType.Or)), Flags(inst.BinderFlags));
             return new ConditionalValue(test, new LdLoc(left.Variable, left.Origin), next);
         }
 
@@ -174,14 +198,19 @@ internal sealed partial class ILAstTranslation
                     origin, Load(cell), value);
             }
             var old = owner.Snapshot(read, prefix, "dynamic getter");
-            var op = inst.Operation.ToString();
             var flags = Flags(inst.BinderFlags);
-            var update = op.Contains("Increment") || op.Contains("Decrement")
-                ? Dynamic(inst, RuntimeOp.DynamicUnary, Load(old), Text(op.Contains("Increment") ? "Increment" : "Decrement"), flags)
-                : Dynamic(inst, RuntimeOp.DynamicBinary, Load(old), Read(inst.Value, prefix), Text(op.Replace("Assign", "")), flags);
+            var update = inst.Operation switch
+            {
+                ExpressionType.Increment or ExpressionType.PreIncrementAssign or ExpressionType.PostIncrementAssign =>
+                    Dynamic(inst, RuntimeOp.DynamicUnary, Load(old), Text(nameof(ExpressionType.Increment)), flags),
+                ExpressionType.Decrement or ExpressionType.PreDecrementAssign or ExpressionType.PostDecrementAssign =>
+                    Dynamic(inst, RuntimeOp.DynamicUnary, Load(old), Text(nameof(ExpressionType.Decrement)), flags),
+                _ => Dynamic(inst, RuntimeOp.DynamicBinary, Load(old), Read(inst.Value, prefix),
+                    Text(BinaryOperationName(inst.Operation)), flags)
+            };
             var result = owner.Snapshot(update, prefix, "dynamic setter");
             prefix.Add(new StLoc(null, write(Load(result)), origin));
-            return op.StartsWith("Post", StringComparison.Ordinal) ? old : result;
+            return inst.Operation is ExpressionType.PostIncrementAssign or ExpressionType.PostDecrementAssign ? old : result;
         }
     }
 }

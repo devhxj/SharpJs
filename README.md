@@ -1,8 +1,8 @@
 # SharpJs
 
-参阅 [M13 组合语义与编译覆盖](docs/M13-ILAST.md)、[M12 语言覆盖与节点实测](docs/M12-ILAST.md)、[M11 统一翻译与分派](docs/M11-ILAST.md)、[M10 生产变换与实测](docs/M10-ILAST.md)、[M9 结构恢复设计](docs/ILSPY-ALGORITHM-REVIEW.md)、[Jazor 绑定迁移](docs/JAZOR-ECMASCRIPT-REUSE.md) 和 [早期架构比对与基准](docs/ARCHITECTURE-REVIEW.md)。
+参阅 [M16 硬编码审计与规则归属](docs/M16-CONTRACTS.md)、[M15 编译覆盖、生成质量与效率](docs/M15-COMPILER.md)、[M14 编译阶段与共享语义](docs/M14-REFACTOR.md)、[M13 组合语义与编译覆盖](docs/M13-ILAST.md)、[M12 语言覆盖与节点实测](docs/M12-ILAST.md)、[M11 统一翻译与分派](docs/M11-ILAST.md)、[M10 生产变换与实测](docs/M10-ILAST.md)、[M9 结构恢复设计](docs/ILSPY-ALGORITHM-REVIEW.md)、[Jazor 绑定迁移](docs/JAZOR-ECMASCRIPT-REUSE.md) 和 [早期架构比对与基准](docs/ARCHITECTURE-REVIEW.md)。
 
-**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.11），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
+**SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.14），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
 
 本仓库此前围绕 C# 对象图与编译期内存释放的研究已废弃，只保留了其中一套 C# 15 语法语料，现用作 IL reader 对照的输入。
 
@@ -56,6 +56,9 @@
 | M11 | 已完成 | 统一方法分派和挂起翻译，恢复初始化器，优化 ESTree。3607 项测试通过，两种差分模式各 2998 个场景一致 |
 | M12 | 已完成 | 111 个独立语言样本通过。全语料与专项测试合计实际转换 98 种有效 ILAst 节点，另两种无效节点报告诊断 |
 | M13 | 已完成 | 263 个独立输入通过，含 96 个审查样本。普通和 Source Map 两轮各 26 组、3152 步一致 |
+| M14 | 已完成 | 按阶段拆分验证、ILSpy 变换与 ESTree 发射，统一类型、分派与框架调用声明 |
+| M15 | 已完成 | 280 个独立输入通过。两种差分模式各通过 3158 步。固定 M14 输入对比编译耗时和分配量 |
+| M16 | 已完成 | 共享重载、类型和协议规则。287 个独立输入通过。CI 检查直接使用签名片段的判断 |
 
 各阶段的验收条件、实测范围与复现命令见 [路线图](ROADMAP.md)。
 
@@ -121,8 +124,8 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
 SharpJs/
 ├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus）
 ├── global.json              # 钉定 .NET SDK 11.0.100
-├── GOAL.md                  # 方案文档 v0.11（O1–O8 全部关闭，七项边界契约已定）
-├── ROADMAP.md               # 精简路线图（M0–M13、验收与复现命令）
+├── GOAL.md                  # 方案文档 v0.14（O1–O8 全部关闭，七项边界契约已定）
+├── ROADMAP.md               # 精简路线图（M0–M16、验收与复现命令）
 ├── HANDOFF.md               # 工作交接：当前状态、进展与下一步
 ├── AGENTS.md                # 仓库指南
 ├── src/
@@ -141,7 +144,7 @@ SharpJs/
 │   ├── SharpJs.Compiler.Tests/ # 回归、单元、完整模块 golden 与数值 fuzz 测试（xUnit v3）
 │   ├── corpus/              # 26 个差分项目，含 11 个 scenario-* 专项项目
 │   ├── differential/        # 二方差分运行器（CoreCLR vs Node）
-│   ├── conformance/language/     # 263 个独立 C# 语言样本
+│   ├── conformance/language/     # 287 个独立 C# 语言样本
 │   ├── conformance/large-app/    # ILSpy 算法移植与双端比较
 │   ├── conformance/real-library/ # 直接编译第三方 NuGet 程序集的可达方法
 │   └── conformance/il-reader/
@@ -152,7 +155,7 @@ SharpJs/
 
 ## 状态
 
-Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。[2026-12-25 验收记录](docs/M13-ILAST.md) 包含双模式差分、节点见证与已知边界。
+Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。[2026-12-25 验收记录](docs/M16-CONTRACTS.md) 包含双模式差分、节点见证与已知边界。
 
 ## 环境
 

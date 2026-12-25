@@ -8,6 +8,7 @@ namespace SharpJs.Web;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Constructor, Inherited = false)]
 public sealed class ESInlineAttribute(string template) : Attribute
 {
+    /// <summary>交给编译器解析的单个表达式。重复引用占位符时，实参仍只求值一次。</summary>
     public string Template { get; } = template;
 }
 
@@ -27,6 +28,7 @@ internal sealed class ESHostAttribute : Attribute
     AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Parameter | AttributeTargets.Method, Inherited = false)]
 public sealed class ESNameAttribute(string name) : Attribute
 {
+    /// <summary>JavaScript 端的实际名称，保留大小写和 WebIDL 拼写。</summary>
     public string Name { get; } = name;
 }
 

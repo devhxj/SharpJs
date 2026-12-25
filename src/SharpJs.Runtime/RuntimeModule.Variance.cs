@@ -10,7 +10,7 @@ public static partial class RuntimeModule
     {
         JsRuntime.Set(list, "$type", type);
         JsRuntime.Set(list, "$listTypes", JsRuntime.EnumEntries(assignable));
-        JsRuntime.SetInt32(list, "$listVersion", 0);
+        JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
         return list;
     }
 

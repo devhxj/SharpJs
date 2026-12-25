@@ -3,6 +3,8 @@ namespace SharpJs;
 // Compiled into both the metadata scanner and the standalone netstandard2.0 analyzer.
 internal static class ModuleOutputPath
 {
+    internal const string CacheStamp = ".sharpjs.hash";
+
     internal static readonly StringComparer Comparer = Path.DirectorySeparatorChar == '\\'
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
@@ -57,7 +59,7 @@ internal static class ModuleOutputPath
             reason = "规范化后的输出路径首尾不能含有空白字符";
             return false;
         }
-        if (segments[0].Equals(".sharpjs.hash", StringComparison.OrdinalIgnoreCase) ||
+        if (segments[0].Equals(CacheStamp, StringComparison.OrdinalIgnoreCase) ||
             (generated ?? Defaults).Any(path => Conflicts(candidate, path)))
         {
             reason = $"输出路径 '{candidate}' 与编译器保留产物文件名冲突";

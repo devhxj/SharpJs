@@ -13,48 +13,39 @@ internal sealed partial class ILAstTranslation
     // looking up coincident offsets in the entry method's verification table.
     private IrMethod? recoveredInput;
     private bool suspended;
-    private static readonly TypeInfo IntType = new("int32", TypeSource.Other);
-    private static readonly MarshalSpec IntMarshal = MarshallingTable.For(IntType);
-    private static readonly TypeInfo Int64Type = new("int64", TypeSource.Other);
-    private static readonly TypeInfo Float64Type = new("float64", TypeSource.Other);
-    private static readonly TypeInfo ObjectType = new("object", TypeSource.Other);
-    private static readonly TypeInfo NativeIntType = new("native int", TypeSource.Other);
 
+    /// <summary>将 ILSpy 恢复的 MoveNext 正文翻译为可挂起的结构化方法。</summary>
+    /// <remarks>返回类型只选择候选协议。属性、正文和挂起点均通过验证后才发布结果，
+    /// 否则调用方继续使用原始状态机，不能复用本次尝试生成的局部变量。</remarks>
     internal static StructuredMethodIr? Recover(IrMethod input, StructuredMethodPipeline pipeline,
         out ILAstMethodResult? recovered)
     {
         recovered = null;
-        var returnDisplay = input.ReturnType.Display;
-        var kind = returnDisplay switch
-        {
-            "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" => StateMachineKind.Async,
-            _ when returnDisplay.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) ||
-                returnDisplay.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal) => StateMachineKind.Async,
-            _ when returnDisplay.StartsWith("System.Collections.Generic.IEnumerator<", StringComparison.Ordinal) ||
-                returnDisplay.StartsWith("System.Collections.Generic.IEnumerable<", StringComparison.Ordinal) => StateMachineKind.Iterator,
-            _ when returnDisplay.StartsWith("System.Collections.Generic.IAsyncEnumerator<", StringComparison.Ordinal) ||
-                returnDisplay.StartsWith("System.Collections.Generic.IAsyncEnumerable<", StringComparison.Ordinal) => StateMachineKind.AsyncIterator,
-            _ => (StateMachineKind?)null
-        };
+        var kind = SuspensionShape.Classify(input.ReturnType).Kind;
         if (kind == null || pipeline.RecoverExport(input, kind.Value) is not { Function: { } function } result ||
             function.Body is not IL.BlockContainer { Kind: IL.ContainerKind.Normal }) return null;
+        // 迭代器包装器会读取全局 Symbol.iterator 或 Symbol.asyncIterator。
+        // 同名形参会遮蔽全局绑定，必须保留显式状态机。
         if (kind != StateMachineKind.Async && input.Parameters.Any(p => p.Name == "Symbol")) return null;
         var locals = function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.StackSlot &&
             v.StackType is IL.StackType.I4 or IL.StackType.I8 or IL.StackType.F4 or IL.StackType.F8 or IL.StackType.Obj).ToArray();
-        var returnType = kind == StateMachineKind.Async ? AsyncResultType(input) : TypeInfo.Void;
+        var returnType = kind == StateMachineKind.Async ? AsyncResultType(input.ReturnType) : TypeInfo.Void;
+        var returnMarshal = MarshallingTable.For(returnType);
         // Boolean task exports expose their normalized completion value both
         // through await and the managed task's $result. A native async function
         // cannot attach state to the promise created by its caller.
-        if (MarshallingTable.For(returnType).Kind == ValueKind.Boolean) return null;
+        if (returnMarshal.Kind == ValueKind.Boolean) return null;
         var points = function.MoveNextMethod?.MetadataToken is { Kind: HandleKind.MethodDefinition } handle
             ? pipeline.Symbols?.Read(input.Assembly!, (MethodDefinitionHandle)handle) : null;
         var localSlots = new IrLocal[locals.Length];
         for (var i = 0; i < locals.Length; i++)
         {
-            var mapped = MapLocalType(locals[i].StackType);
-            localSlots[i] = new IrLocal(i, mapped.Type, mapped.Stack, mapped.Marshal, false, false, mapped.Type.Display == "float32", null);
+            var stack = ScalarRepresentation(locals[i].StackType);
+            var type = RecoveredType(stack);
+            // F4 和 F8 都提升为 float64，局部槽不额外舍入。
+            localSlots[i] = new IrLocal(i, type, stack, MarshallingTable.For(type), false, false, false, null);
         }
-        var signature = new MethodSignature(input.DisplayName, false, returnType, MarshallingTable.For(returnType),
+        var signature = new MethodSignature(input.DisplayName, false, returnType, returnMarshal,
             input.Parameters, [.. localSlots], [], points);
         var visitor = new ILAstTranslation(result, new BoundMethod(signature), pipeline.Bindings, null) { recoveredInput = input };
         visitor.target.Suspension = kind;
@@ -69,7 +60,7 @@ internal sealed partial class ILAstTranslation
             var tree = visitor.Translate();
             if (!visitor.suspended || tree.Fallback != null) return null;
             for (var i = 0; i < locals.Length; i++)
-                if (locals[i].Name is { Length: > 0 } name && !name.StartsWith("CS$", StringComparison.Ordinal) &&
+                if (locals[i].Name is { Length: > 0 } name && !CompilerGeneratedName.IsTemporary(name) &&
                     JsIdentifier.CanBindImport(name) && !JsIdentifier.IsEmitterName(name))
                     tree.Locals[i].Name = name;
             tree.Complete("Native" + kind);
@@ -85,63 +76,37 @@ internal sealed partial class ILAstTranslation
             Method.Parameters.All(p => p.Name != name) ? name : throw new Rejected(field, "unverified state-machine field");
 
     private static BoundBinary Arithmetic(IL.ILInstruction node, IL.BinaryNumericOperator op) =>
-        new(StackType.Int32, op switch
-        {
-            IL.BinaryNumericOperator.Add => IrBinaryOp.Add,
-            IL.BinaryNumericOperator.Sub => IrBinaryOp.Sub,
-            IL.BinaryNumericOperator.Mul => IrBinaryOp.Mul,
-            IL.BinaryNumericOperator.BitAnd => IrBinaryOp.And,
-            IL.BinaryNumericOperator.BitOr => IrBinaryOp.Or,
-            IL.BinaryNumericOperator.BitXor => IrBinaryOp.Xor,
-            _ => throw new Rejected(node, "unsupported state-machine arithmetic")
-        }, false);
+        new(StackType.Int32, UncheckedArithmetic(op) ??
+            throw new Rejected(node, "unsupported state-machine arithmetic"), false);
 
     private static BoundLoadStaticField ReadField(string name, IL.StackType type) =>
-        new(StackTypeOf(type), name, null, false, false, null, false);
-    private static BoundStoreStaticField WriteField(string name, IL.StackType type) =>
-        new(name, name, null, false, false, null, StackTypeOf(type), MarshalOf(type), false);
+        new(ScalarRepresentation(type), name, null, false, false, null, false);
 
-    private static StackType StackTypeOf(IL.StackType type) => type switch
+    private static BoundStoreStaticField WriteField(string name, IL.StackType type)
     {
-        IL.StackType.I4 => StackType.Int32,
-        IL.StackType.I8 => StackType.Int64,
-        IL.StackType.F8 => StackType.Float64,
-        IL.StackType.Obj or IL.StackType.Ref => StackType.Object,
-        IL.StackType.F4 => StackType.Float64,
-        _ => StackType.Object
-    };
-
-    private static MarshalSpec MarshalOf(IL.StackType type) => MapLocalType(type).Marshal;
-
-    private static TypeInfo AsyncResultType(IrMethod input)
-    {
-        var display = input.ReturnType.Display;
-        if (!display.StartsWith("System.Threading.Tasks.Task<", StringComparison.Ordinal) &&
-            !display.StartsWith("System.Threading.Tasks.ValueTask<", StringComparison.Ordinal)) return TypeInfo.Void;
-        if (input.ReturnType.Args.Length == 1) return input.ReturnType.Args[0];
-        var open = display.IndexOf('<') + 1;
-        var close = display.LastIndexOf('>');
-        return open > 0 && close > open
-            ? new TypeInfo(display[open..close].Trim(), TypeSource.Other)
-            : TypeInfo.Void;
+        var stack = ScalarRepresentation(type);
+        return new(name, name, null, false, false, null, stack, MarshallingTable.For(RecoveredType(stack)), false);
     }
 
-    private static (TypeInfo Type, StackType Stack, MarshalSpec Marshal) MapLocalType(IL.StackType type) => type switch
+    // 使用已替换的类型实参，保留嵌套泛型的定义句柄。非泛型任务完成时没有结果值。
+    private static TypeInfo AsyncResultType(TypeInfo type) =>
+        type.Args is [var result] && SuspensionShape.Classify(type).Kind == StateMachineKind.Async
+            ? result : TypeInfo.Void;
+
+    private static TypeInfo RecoveredType(StackType stack) => PrimitiveSignature.Decode(stack switch
     {
-        IL.StackType.I4 => (IntType, StackType.Int32, IntMarshal),
-        IL.StackType.I8 => (Int64Type, StackType.Int64, MarshallingTable.For(Int64Type)),
-        IL.StackType.F4 or IL.StackType.F8 => (Float64Type, StackType.Float64, MarshallingTable.For(Float64Type)),
-        IL.StackType.Obj => (ObjectType, StackType.Object, MarshallingTable.For(ObjectType)),
-        IL.StackType.Ref => (ObjectType, StackType.Object, MarshallingTable.For(ObjectType)),
-        _ => (ObjectType, StackType.Object, MarshallingTable.For(ObjectType))
-    };
+        StackType.Int32 => PrimitiveTypeCode.Int32,
+        StackType.Int64 => PrimitiveTypeCode.Int64,
+        StackType.Float64 => PrimitiveTypeCode.Double,
+        _ => PrimitiveTypeCode.Object
+    });
 
     private BoundOperation[] RecoveredSite(IL.ILInstruction node) => node switch
     {
         IL.BinaryNumericInstruction { CheckForOverflow: false, IsLifted: false, ResultType: IL.StackType.I4 } op =>
             [Arithmetic(op, op.Operator)],
         IL.LdObj { Target: IL.LdsFlda field } => [ReadField(Field(field), node.ResultType)],
-        IL.StObj { Target: IL.LdsFlda field } => [WriteField(Field(field), ((IL.StObj)node).Value.ResultType)],
+        IL.StObj { Target: IL.LdsFlda field } store => [WriteField(Field(field), store.Value.ResultType)],
         _ => []
     };
 

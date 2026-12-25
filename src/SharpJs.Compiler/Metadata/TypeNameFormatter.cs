@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using System.Text;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -11,76 +10,22 @@ namespace SharpJs.Compiler.Metadata;
 /// </summary>
 public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<TypeInfo, Instantiation?>
 {
-    // Instructions such as initobj and ldelem carry a TypeRef, whereas method
-    // signatures encode the same primitive as an ELEMENT_TYPE_* code.
-    internal static string SignatureName(string display) => display switch
-    {
-        "System.Boolean" => "bool",
-        "System.Char" => "char",
-        "System.SByte" => "int8",
-        "System.Byte" => "uint8",
-        "System.Int16" => "int16",
-        "System.UInt16" => "uint16",
-        "System.Int32" => "int32",
-        "System.UInt32" => "uint32",
-        "System.Int64" => "int64",
-        "System.UInt64" => "uint64",
-        "System.IntPtr" => "native int",
-        "System.UIntPtr" => "native uint",
-        "System.Single" => "float32",
-        "System.Double" => "float64",
-        _ => display,
-    };
+    internal static string SignatureName(string display) => PrimitiveSignature.Normalize(display);
 
-    // Primitive signatures have no image or generic context. Only cache
-    // defined codes so malformed metadata cannot grow a process-wide cache.
-    private static readonly TypeInfo?[] Primitives = CreatePrimitives();
     private static readonly TypeInfo?[] OpenTypeParameters = CreateOpenParameters("!", TypeSource.GenericParameter);
     private static readonly TypeInfo?[] OpenMethodParameters = CreateOpenParameters("!!", TypeSource.GenericMethodParameter);
 
-    private static TypeInfo?[] CreatePrimitives()
-    {
-        var codes = Enum.GetValues<PrimitiveTypeCode>();
-        var table = new TypeInfo?[codes.Max(c => (int)c) + 1];
-        foreach (var code in codes) table[(int)code] = DecodePrimitive(code);
-        return table;
-    }
+    public TypeInfo GetPrimitiveType(PrimitiveTypeCode typeCode) => PrimitiveSignature.Decode(typeCode);
 
-    public TypeInfo GetPrimitiveType(PrimitiveTypeCode typeCode) =>
-        (uint)typeCode < Primitives.Length && Primitives[(int)typeCode] is { } cached
-            ? cached : DecodePrimitive(typeCode);
-
-    private static TypeInfo DecodePrimitive(PrimitiveTypeCode typeCode) => typeCode switch
-    {
-        PrimitiveTypeCode.Boolean => Prim("bool"),
-        PrimitiveTypeCode.Byte => Prim("uint8"),
-        PrimitiveTypeCode.SByte => Prim("int8"),
-        PrimitiveTypeCode.Char => Prim("char"),
-        PrimitiveTypeCode.Int16 => Prim("int16"),
-        PrimitiveTypeCode.UInt16 => Prim("uint16"),
-        PrimitiveTypeCode.Int32 => Prim("int32"),
-        PrimitiveTypeCode.UInt32 => Prim("uint32"),
-        PrimitiveTypeCode.Int64 => Prim("int64"),
-        PrimitiveTypeCode.UInt64 => Prim("uint64"),
-        PrimitiveTypeCode.Single => Prim("float32"),
-        PrimitiveTypeCode.Double => Prim("float64"),
-        PrimitiveTypeCode.String => Prim("string"),
-        PrimitiveTypeCode.Object => Prim("object"),
-        PrimitiveTypeCode.IntPtr => Prim("native int"),
-        PrimitiveTypeCode.UIntPtr => Prim("native uint"),
-        PrimitiveTypeCode.Void => Prim("void"),
-        PrimitiveTypeCode.TypedReference => Prim("typedref"),
-        _ => Prim(typeCode.ToString()),
-    };
-
-    private static TypeInfo Prim(string display) => new(display, TypeSource.Other);
-
+    /// <summary>TypeDef 由所属映像按行缓存，句柄不能用于其他读取器。</summary>
     public TypeInfo GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind)
         => set[reader].DefinitionType(handle);
 
+    /// <summary>保留 TypeRef 的声明范围，允许缺失的框架定义通过绑定清单解释。</summary>
     public TypeInfo GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind)
         => set[reader].ReferenceType(handle);
 
+    /// <summary>TypeSpec 依赖调用点的泛型上下文，不能仅按元数据行缓存。</summary>
     public TypeInfo GetTypeFromSpecification(MetadataReader reader, Instantiation? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
         => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
 
@@ -116,11 +61,7 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
 
     public TypeInfo GetGenericInstantiation(TypeInfo genericType, ImmutableArray<TypeInfo> typeArguments)
     {
-        var builder = new StringBuilder(genericType.Display.Length + 2);
-        builder.Append(Naming.StripArity(genericType.Display)).Append('<');
-        Naming.AppendTypeArguments(builder, typeArguments);
-        return new(
-            builder.Append('>').ToString(),
+        return new(Naming.GenericName(genericType.Display, typeArguments),
             genericType.Source,
             genericType.Handle,
             genericType.Owner,
@@ -132,4 +73,69 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
     public TypeInfo GetPinnedType(TypeInfo elementType) => elementType;
 
     public TypeInfo GetSZArrayType(TypeInfo elementType) => new(elementType.Display + "[]", TypeSource.Other, GenericArgs: [elementType]);
+}
+
+/// <summary>同一个 ECMA-335 原语的签名关键字、元素代码和装箱后的 CLR 类型名。</summary>
+/// <remarks>
+/// TypeRef 和 ELEMENT_TYPE_* 可以指向同一种数值。绑定生成器与编译器共用此表。
+/// object 和 string 有运行时标签，但命名引用在签名中保留原拼写以维持绑定键稳定。
+/// </remarks>
+internal static class PrimitiveSignature
+{
+    private static readonly Dictionary<PrimitiveTypeCode, TypeInfo> Types = new();
+    private static readonly Dictionary<string, PrimitiveTypeCode> Tags = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, PrimitiveTypeCode> Keywords = new(StringComparer.Ordinal);
+
+    static PrimitiveSignature()
+    {
+        Register(PrimitiveTypeCode.Boolean, "bool");
+        Register(PrimitiveTypeCode.Char, "char");
+        Register(PrimitiveTypeCode.SByte, "int8");
+        Register(PrimitiveTypeCode.Byte, "uint8");
+        Register(PrimitiveTypeCode.Int16, "int16");
+        Register(PrimitiveTypeCode.UInt16, "uint16");
+        Register(PrimitiveTypeCode.Int32, "int32");
+        Register(PrimitiveTypeCode.UInt32, "uint32");
+        Register(PrimitiveTypeCode.Int64, "int64");
+        Register(PrimitiveTypeCode.UInt64, "uint64");
+        Register(PrimitiveTypeCode.IntPtr, "native int");
+        Register(PrimitiveTypeCode.UIntPtr, "native uint");
+        Register(PrimitiveTypeCode.Single, "float32");
+        Register(PrimitiveTypeCode.Double, "float64");
+        Register(PrimitiveTypeCode.String, "string");
+        Register(PrimitiveTypeCode.Object, "object");
+        Register(PrimitiveTypeCode.Void, "void");
+        Register(PrimitiveTypeCode.TypedReference, "typedref");
+    }
+
+    private static void Register(PrimitiveTypeCode code, string keyword)
+    {
+        Types.Add(code, new TypeInfo(keyword, TypeSource.Other));
+        Keywords.Add(keyword, code);
+        if (code is not (PrimitiveTypeCode.Void or PrimitiveTypeCode.TypedReference))
+            Tags.Add("System." + code, code);
+    }
+
+    internal static TypeInfo Decode(PrimitiveTypeCode code) =>
+        Types.TryGetValue(code, out var type) ? type : new TypeInfo(code.ToString(), TypeSource.Other);
+
+    internal static PrimitiveTypeCode TagCode(string tag) => Tags.GetValueOrDefault(tag);
+
+    internal static PrimitiveTypeCode Code(string display) =>
+        Keywords.TryGetValue(display, out var code) ? code : TagCode(display);
+
+    internal static bool IsKeyword(string name) => Keywords.ContainsKey(name);
+
+    internal static bool IsValueKeyword(string name) => Keywords.TryGetValue(name, out var code) && IsValue(code);
+
+    internal static bool IsValue(PrimitiveTypeCode code) =>
+        code is not (0 or PrimitiveTypeCode.Void or PrimitiveTypeCode.TypedReference or
+            PrimitiveTypeCode.String or PrimitiveTypeCode.Object);
+
+    internal static string Normalize(string name) =>
+        Tags.TryGetValue(name, out var code) && IsValue(code) ? Types[code].Display : name;
+
+    internal static string RuntimeTag(string name) =>
+        Keywords.TryGetValue(name, out var code) && code is not (PrimitiveTypeCode.Void or PrimitiveTypeCode.TypedReference)
+            ? "System." + code : name;
 }

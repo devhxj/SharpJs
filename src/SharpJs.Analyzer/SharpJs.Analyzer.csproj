@@ -13,9 +13,11 @@
     <Description>Lightweight Roslyn IDE pre-diagnostic analyzer for SharpJs contracts (keeps SharpJs.Compiler Roslyn-free).</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\SharpJs.Compiler\Diagnostics\DiagnosticIds.cs" Link="DiagnosticIds.cs" />
     <Compile Include="..\SharpJs.Compiler\Modules\ModuleOutputPath.cs" Link="ModuleOutputPath.cs" />
     <Compile Include="..\SharpJs.Compiler\Emit\JsIdentifier.cs" Link="JsIdentifier.cs" />
     <Compile Include="..\SharpJs.Compiler\Bindings\InlineTemplate.cs" Link="InlineTemplate.cs" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\ContractNames.cs" Link="ContractNames.cs" />
     <PackageReference Include="Acornima" Version="$(AcornimaVersion)" PrivateAssets="all" GeneratePathProperty="true" />
     <None Include="$(PkgAcornima)/lib/netstandard2.0/Acornima.dll" Link="Acornima.dll" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" PrivateAssets="all" />

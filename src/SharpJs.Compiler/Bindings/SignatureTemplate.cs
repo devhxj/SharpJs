@@ -3,6 +3,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
+/// <summary>类型变量替换前后不变的签名部分。分桶只能筛选候选项，命中还要逐个匹配类型。</summary>
 internal readonly record struct SignatureBucketKey(
     bool IsInstance,
     int GenericArity,
@@ -17,15 +18,8 @@ internal readonly record struct SignatureBucketKey(
 /// parameters (e.g. <c>T</c>, <c>K</c>, <c>V</c>, <c>TKey</c>, <c>TSource</c>, <c>!0</c>, <c>!!0</c>)
 /// with zero hardcoded BCL type lists.
 /// </summary>
-internal sealed class SignatureTemplate
+internal sealed partial class SignatureTemplate
 {
-    private static readonly HashSet<string> PrimitiveKeywords = new(StringComparer.Ordinal)
-    {
-        "void", "bool", "char", "int8", "uint8", "int16", "uint16", "int32", "uint32",
-        "int64", "uint64", "float32", "float64", "native int", "native uint",
-        "string", "object", "typedref",
-    };
-
     private SignatureTemplate(
         bool isInstance,
         int genericArity,
@@ -64,6 +58,7 @@ internal sealed class SignatureTemplate
     public SignatureBucketKey BucketKey { get; }
     public bool IsOpen => TypeVariables.Count > 0;
 
+    /// <summary>将规范签名解析为结构化类型。仅对声明推断变量，查询端的类型按原样参与匹配。</summary>
     public static bool TryParse(string fullSignature, bool inferTypeVars, out SignatureTemplate template)
     {
         template = null!;
@@ -77,7 +72,7 @@ internal sealed class SignatureTemplate
             var close = fullSignature.IndexOf('>', "generic<".Length);
             if (close < 0 || close + 1 >= fullSignature.Length || fullSignature[close + 1] != ' ')
                 return false;
-            if (!int.TryParse(fullSignature["generic<".Length..close], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out genericArity))
+            if (!int.TryParse(fullSignature.AsSpan("generic<".Length, close - "generic<".Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out genericArity))
                 return false;
             pos = close + 2;
         }
@@ -95,12 +90,12 @@ internal sealed class SignatureTemplate
         var openParen = fullSignature.IndexOf('(', sep + 2);
         if (openParen < 0 || openParen >= fullSignature.Length - 1) return false;
 
-        var beforeSep = fullSignature[pos..sep];
+        var beforeSep = fullSignature.AsSpan(pos, sep - pos);
         var lastSpace = FindLastTopLevelSpace(beforeSep);
         if (lastSpace <= 0) return false;
 
-        var returnText = beforeSep[..lastSpace].Trim();
-        var declaringText = beforeSep[(lastSpace + 1)..].Trim();
+        var returnText = beforeSep[..lastSpace].Trim().ToString();
+        var declaringText = beforeSep[(lastSpace + 1)..].Trim().ToString();
         var methodName = fullSignature[(sep + 2)..openParen].Trim();
         var paramsText = fullSignature[(openParen + 1)..^1];
 
@@ -112,18 +107,8 @@ internal sealed class SignatureTemplate
             return false;
 
         var parameters = ImmutableArray<TypeNode>.Empty;
-        if (!string.IsNullOrWhiteSpace(paramsText))
-        {
-            var parts = SplitTopLevelArgs(paramsText);
-            var builder = ImmutableArray.CreateBuilder<TypeNode>(parts.Count);
-            foreach (var part in parts)
-            {
-                if (!TypeNode.TryParse(part, out var paramNode))
-                    return false;
-                builder.Add(paramNode);
-            }
-            parameters = builder.MoveToImmutable();
-        }
+        if (!string.IsNullOrWhiteSpace(paramsText) && !TryParseTypeList(paramsText, out parameters))
+            return false;
 
         var declaringTypeBase = Naming.StripArity(declaringType.Base);
         var typeVars = new HashSet<string>(StringComparer.Ordinal);
@@ -150,15 +135,18 @@ internal sealed class SignatureTemplate
     }
 
     public bool TryMatch(SignatureTemplate candidate, out int concreteMatches, out int boundVarCount)
+        => TryMatch(candidate, BucketKey, out concreteMatches, out boundVarCount);
+
+    // 仅生成器显式请求的特化允许擦除方法元数。T&、T 和返回值中相同的变量仍必须统一。
+    internal bool MatchesSpecialization(SignatureTemplate candidate) =>
+        GenericArity > 0 && TryMatch(candidate, BucketKey with { GenericArity = 0 }, out _, out var count) &&
+        count == GenericArity;
+
+    private bool TryMatch(SignatureTemplate candidate, SignatureBucketKey expected, out int concreteMatches, out int boundVarCount)
     {
         concreteMatches = 0;
         boundVarCount = 0;
-        if (IsInstance != candidate.IsInstance ||
-            GenericArity != candidate.GenericArity ||
-            !string.Equals(DeclaringTypeBase, candidate.DeclaringTypeBase, StringComparison.Ordinal) ||
-            DeclaringType.Args.Length != candidate.DeclaringType.Args.Length ||
-            !string.Equals(MethodName, candidate.MethodName, StringComparison.Ordinal) ||
-            Parameters.Length != candidate.Parameters.Length)
+        if (expected != candidate.BucketKey)
             return false;
 
         var bindings = new Dictionary<string, TypeNode>(StringComparer.Ordinal);
@@ -216,7 +204,7 @@ internal sealed class SignatureTemplate
             return false;
         if (node.Base[0] == '!')
             return true;
-        return !PrimitiveKeywords.Contains(node.Base) &&
+        return !PrimitiveSignature.IsKeyword(node.Base) &&
                !node.Base.Contains('.') &&
                !node.Base.Contains('/') &&
                !node.Base.StartsWith("method ", StringComparison.Ordinal) &&
@@ -231,7 +219,7 @@ internal sealed class SignatureTemplate
             CollectTypeVars(arg, declaringTypeBase, target);
     }
 
-    private static int FindLastTopLevelSpace(string text)
+    private static int FindLastTopLevelSpace(ReadOnlySpan<char> text)
     {
         var depth = 0;
         for (var i = text.Length - 1; i >= 0; i--)
@@ -242,6 +230,22 @@ internal sealed class SignatureTemplate
             else if (c == ' ' && depth == 0) return i;
         }
         return -1;
+    }
+
+    // 方法形参和泛型实参使用相同的分隔规则。嵌套实参及多维数组中的逗号属于类型本身。
+    private static bool TryParseTypeList(string text, out ImmutableArray<TypeNode> types)
+    {
+        types = default;
+        var parts = SplitTopLevelArgs(text);
+        if (parts.Count == 0) return false;
+        var builder = ImmutableArray.CreateBuilder<TypeNode>(parts.Count);
+        foreach (var part in parts)
+        {
+            if (!TypeNode.TryParse(part, out var node)) return false;
+            builder.Add(node);
+        }
+        types = builder.MoveToImmutable();
+        return true;
     }
 
     private static List<string> SplitTopLevelArgs(string text)
@@ -263,126 +267,5 @@ internal sealed class SignatureTemplate
         if (start < text.Length)
             result.Add(text[start..].Trim());
         return result;
-    }
-
-    internal sealed class TypeNode : IEquatable<TypeNode>
-    {
-        private TypeNode(string @base, ImmutableArray<TypeNode> args, string suffix)
-        {
-            Base = @base;
-            Args = args;
-            Suffix = suffix;
-        }
-
-        public string Base { get; }
-        public ImmutableArray<TypeNode> Args { get; }
-        public string Suffix { get; }
-
-        public TypeNode WithSuffix(string suffix)
-            => string.Equals(Suffix, suffix, StringComparison.Ordinal) ? this : new TypeNode(Base, Args, suffix);
-
-        public static bool TryParse(string raw, out TypeNode node)
-        {
-            node = null!;
-            var text = raw.Trim();
-            if (text.Length == 0) return false;
-
-            // Peel trailing array/byref/pointer modifiers (e.g. "T[]&", "int32[,]", "char*").
-            var end = text.Length;
-            while (end > 0)
-            {
-                var last = text[end - 1];
-                if (last is '&' or '*')
-                {
-                    end--;
-                    continue;
-                }
-                if (last == ']')
-                {
-                    var openBracket = text.LastIndexOf('[', end - 1);
-                    if (openBracket < 0) return false;
-                    var isArraySuffix = true;
-                    for (var i = openBracket + 1; i < end - 1; i++)
-                        if (text[i] != ',') { isArraySuffix = false; break; }
-                    if (!isArraySuffix) break;
-                    end = openBracket;
-                    continue;
-                }
-                break;
-            }
-
-            var core = text[..end].Trim();
-            var suffix = text[end..];
-            if (core.Length == 0) return false;
-
-            if (core.EndsWith('>'))
-            {
-                var angleOpen = FindMatchingOpenAngle(core);
-                if (angleOpen < 0) return false;
-                // Metadata names such as <PrivateImplementationDetails> are
-                // identifiers in their own right and carry no type arguments.
-                if (angleOpen == 0)
-                {
-                    node = new TypeNode(core, ImmutableArray<TypeNode>.Empty, suffix);
-                    return true;
-                }
-                var baseName = core[..angleOpen].Trim();
-                var argsText = core[(angleOpen + 1)..^1];
-                var argParts = SplitTopLevelArgs(argsText);
-                if (argParts.Count == 0) return false;
-                var builder = ImmutableArray.CreateBuilder<TypeNode>(argParts.Count);
-                foreach (var part in argParts)
-                {
-                    if (!TryParse(part, out var argNode)) return false;
-                    builder.Add(argNode);
-                }
-                node = new TypeNode(baseName, builder.MoveToImmutable(), suffix);
-                return true;
-            }
-
-            node = new TypeNode(core, ImmutableArray<TypeNode>.Empty, suffix);
-            return true;
-        }
-
-        private static int FindMatchingOpenAngle(string core)
-        {
-            var depth = 0;
-            for (var i = core.Length - 1; i >= 0; i--)
-            {
-                var c = core[i];
-                if (c == '>') depth++;
-                else if (c == '<')
-                {
-                    depth--;
-                    if (depth == 0) return i;
-                }
-            }
-            return -1;
-        }
-
-        public bool Equals(TypeNode? other)
-        {
-            if (other is null) return false;
-            if (ReferenceEquals(this, other)) return true;
-            if (!string.Equals(Base, other.Base, StringComparison.Ordinal) ||
-                !string.Equals(Suffix, other.Suffix, StringComparison.Ordinal) ||
-                Args.Length != other.Args.Length)
-                return false;
-            for (var i = 0; i < Args.Length; i++)
-                if (!Args[i].Equals(other.Args[i])) return false;
-            return true;
-        }
-
-        public override bool Equals(object? obj) => obj is TypeNode other && Equals(other);
-
-        public override int GetHashCode()
-        {
-            var hash = new HashCode();
-            hash.Add(Base, StringComparer.Ordinal);
-            hash.Add(Suffix, StringComparer.Ordinal);
-            hash.Add(Args.Length);
-            foreach (var arg in Args) hash.Add(arg);
-            return hash.ToHashCode();
-        }
     }
 }

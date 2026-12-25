@@ -3,10 +3,16 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
+/// <summary>清单与 IL 消费端共享字段签名。同一字段的读、写和取址分别绑定。</summary>
 internal static class FieldBindings
 {
+    private const string InstanceRead = "ldfld";
+    private const string StaticRead = "ldsfld";
+
+    internal static string ReadOperation(bool isStatic) => isStatic ? StaticRead : InstanceRead;
+
     private static bool IsFieldOperation(ReadOnlySpan<char> op)
-        => op is "ldfld" or "ldsfld" or "stfld" or "stsfld" or "ldflda" or "ldsflda";
+        => op is InstanceRead or StaticRead or "stfld" or "stsfld" or "ldflda" or "ldsflda";
 
     public static bool IsFieldSignature(string signature)
     {
@@ -14,8 +20,11 @@ internal static class FieldBindings
         return end > 0 && IsFieldOperation(signature.AsSpan(0, end));
     }
 
+    internal static string MemberSignature(Metadata.TypeInfo fieldType, string owner, string name)
+        => $"{fieldType.Display} {owner}::{name}";
+
     public static string Signature(string operation, Metadata.TypeInfo fieldType, string owner, string name)
-        => $"{operation} {fieldType.Display} {owner}::{name}";
+        => $"{operation} {MemberSignature(fieldType, owner, name)}";
 
     public static bool TryResolve(this BindingTable table, LoadedAssembly assembly, EntityHandle handle,
         Instantiation context, TypeNameFormatter formatter, string operation,

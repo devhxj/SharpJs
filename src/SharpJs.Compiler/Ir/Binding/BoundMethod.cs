@@ -1,0 +1,123 @@
+using System.Collections.Immutable;
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Metadata;
+
+namespace SharpJs.Compiler.Ir;
+
+// Only the verification boundary can see CFG edges and slot numbers. The
+// translator gets a method signature, source positions and bindings by IL site.
+internal sealed record MethodSignature(string DisplayName, bool IsInstance, TypeInfo ReturnType,
+    MarshalSpec ReturnMarshal, ImmutableArray<IrParameter> Parameters, ImmutableArray<IrLocal> Locals,
+    ImmutableArray<IrExceptionRegion> ExceptionRegions, SourceSymbols.MethodPoints? Symbols);
+
+/// <summary>把验证后的操作投影为按 CIL 偏移索引的、无栈槽的方法语义。</summary>
+/// <remarks>
+/// 同一条指令可扩展为多个操作，按原求值顺序保留。局部函数捕获和调用替换以操作实例为键，
+/// 避免值相等的两次求值相互覆盖。ILSpy 访问器只能消费这些投影。
+/// </remarks>
+internal sealed class BoundMethod
+{
+    // Shared empty projections are read-only after construction; every
+    // populated projection is allocated on first use and owned by this method.
+    private static readonly HashSet<int> EmptyAddressed = [];
+    private static readonly HashSet<BoundOperation> EmptyOmitted = new(ReferenceEqualityComparer.Instance);
+    private static readonly Dictionary<BoundOperation, string> EmptyCaptures = new(ReferenceEqualityComparer.Instance);
+    private static readonly Dictionary<BoundOperation, BoundCall> EmptyCalls = new(ReferenceEqualityComparer.Instance);
+    private static readonly Dictionary<BoundOperation, int[]> EmptyArguments = new(ReferenceEqualityComparer.Instance);
+
+    private HashSet<int>? _addressed;
+    private HashSet<BoundOperation>? _omitted;
+    private Dictionary<BoundOperation, string>? _captures;
+    private Dictionary<BoundOperation, BoundCall>? _calls;
+    private Dictionary<BoundOperation, int[]>? _arguments;
+
+    internal MethodSignature Signature { get; }
+    internal int? RemovedLocal { get; }
+    internal Dictionary<int, BoundOperation[]> Sites { get; } = [];
+    internal IReadOnlySet<int> Addressed => _addressed ?? EmptyAddressed;
+    internal IReadOnlySet<BoundOperation> Omitted => _omitted ?? EmptyOmitted;
+    internal IReadOnlyDictionary<BoundOperation, string> Captures => _captures ?? EmptyCaptures;
+    internal IReadOnlyDictionary<BoundOperation, BoundCall> Calls => _calls ?? EmptyCalls;
+    internal IReadOnlyDictionary<BoundOperation, int[]> Arguments => _arguments ?? EmptyArguments;
+
+    internal BoundMethod(MethodSignature signature) => Signature = signature;
+
+    internal BoundMethod(IrMethod input, LocalFunctions.Projection? projection)
+    {
+        Signature = new(input.DisplayName, input.IsInstance, input.ReturnType, input.ReturnMarshal,
+            input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols);
+        RemovedLocal = projection?.RemovedLocal;
+        Sites.EnsureCapacity(input.Blocks.Sum(block => block.Ops.Length));
+        foreach (var block in input.Blocks)
+        {
+            var offsets = block.InstructionOffsets!;
+            for (int start = 0, end; start < block.Ops.Length; start = end)
+            {
+                end = start + 1;
+                while (end < block.Ops.Length && offsets[end] == offsets[start]) end++;
+                // A synthetic handler input has no CIL site. The handler's
+                // ILVariable is bound by VisitTryCatch, including nested filters.
+                if (offsets[start] < 0) continue;
+                var ops = block.Ops.AsSpan(start, end - start);
+                var site = new BoundOperation[ops.Length];
+                int index = 0;
+                foreach (var op in ops)
+                {
+                    var bound = BoundOperation.Bind(op);
+                    site[index++] = bound;
+                    if (op is IrMakeRef { Target: IrLocalReferenceTarget cell })
+                        (_addressed ??= []).Add(cell.Index);
+                    if (op is IrNewException exception)
+                        (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(bound, ExceptionArguments(exception));
+                    if (projection == null) continue;
+                    if (projection.Omitted.Contains(op)) (_omitted ??= new(ReferenceEqualityComparer.Instance)).Add(bound);
+                    if (projection.Captures.TryGetValue(op, out var name)) (_captures ??= new(ReferenceEqualityComparer.Instance)).Add(bound, name);
+                    if (projection.Calls.TryGetValue(op, out var call))
+                        (_calls ??= new(ReferenceEqualityComparer.Instance)).Add(bound, (BoundCall)BoundOperation.Bind(call));
+                }
+                if (ops.Length > 1) BindExpansion(ops, site);
+                Sites.Add(offsets[start], site);
+            }
+        }
+    }
+
+    private static int[] ExceptionArguments(IrNewException exception)
+    {
+        var args = IrOperationInfo.Inputs(exception);
+        for (var i = 0; i < args.Length; i++) args[i] -= exception.Slot;
+        return args;
+    }
+
+    // An intrinsic may lower to several primitive operations. Non-negative
+    // references index source arguments, negative ones identify earlier steps.
+    private void BindExpansion(ReadOnlySpan<IrOp> operations, BoundOperation[] site)
+    {
+        // Preserve the original sorted, unique source-slot order: the numeric
+        // argument indices are part of the verified expansion contract.
+        var results = new HashSet<int>();
+        var inputs = new SortedSet<int>();
+        var operands = new int[operations.Length][];
+        for (var i = 0; i < operations.Length; i++)
+        {
+            var op = operations[i];
+            operands[i] = IrOperationInfo.Inputs(op);
+            foreach (var input in operands[i])
+                if (!results.Contains(input)) inputs.Add(input);
+            if (IrOperationInfo.ResultSlot(op) is int result) results.Add(result);
+        }
+        var positions = new Dictionary<int, int>(inputs.Count);
+        foreach (var input in inputs) positions[input] = positions.Count;
+        for (var i = 0; i < operations.Length; i++)
+        {
+            var op = operations[i];
+            if (op is not IrNewException)
+            {
+                var args = operands[i];
+                for (var j = 0; j < args.Length; j++) args[j] = positions[args[j]];
+                (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(site[i], args);
+            }
+            if (IrOperationInfo.ResultSlot(op) is int result) positions[result] = ~i;
+        }
+    }
+}

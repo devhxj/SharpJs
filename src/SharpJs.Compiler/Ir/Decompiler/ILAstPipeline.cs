@@ -9,6 +9,7 @@ using ICSharpCode.Decompiler.IL.ControlFlow;
 using ICSharpCode.Decompiler.IL.Transforms;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
+using LoadedAssembly = SharpJs.Compiler.Metadata.LoadedAssembly;
 using Metrics = SharpJs.Compiler.Ir.ILAst.StructuredMethodIr;
 
 namespace SharpJs.Compiler.Ir;
@@ -16,7 +17,9 @@ namespace SharpJs.Compiler.Ir;
 /// <summary>A failed transform must never expose a partially rewritten function as a valid tree.</summary>
 internal sealed record ILAstFailure(string Stage, int? Offset, string Reason);
 
-/// <summary>The method token and warnings are preserved even if reconstruction fails.</summary>
+/// <summary>保存一次读取的函数、原始成员身份和已完成阶段。</summary>
+/// <remarks>失败时仍保留令牌和警告，Function 为空。成功时访问器按原始区间查找验证结果，
+/// 同一偏移指向多个成员时不发布该偏移的成员身份。</remarks>
 internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFunction? Function,
     ImmutableArray<string> CompletedStages, ImmutableArray<string> Warnings, ILAstFailure? Failure)
 {
@@ -52,19 +55,29 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
     }
 }
 
-/// <summary>
-/// One type system and transform pipeline per input image. Transform instances
-/// are reused sequentially, matching ILSpy's CSharpDecompiler, while every read
-/// still receives a freshly decoded and transformed tree.
-/// </summary>
-internal sealed class ILAstPipeline
+/// <summary>以模块和读取模式为单位，串联 ILSpy 解码、变换和结果校验。</summary>
+/// <remarks>同一流水线串行复用读取器和变换实例，每次读取独立生成树。
+/// 引用模块可以共享类型系统，但不能共享读取器、变换上下文或方法级恢复记录。</remarks>
+internal sealed partial class ILAstPipeline
 {
     internal const string ExecutionProfile = "ilspy-estree-v3";
     private readonly bool execution;
     private readonly DecompilerSettings settings = new() { UseRefLocalsForAccurateOrderOfEvaluation = true };
     private readonly DecompilerTypeSystem types;
     private readonly MetadataModule module;
+    private readonly IDebugInfoProvider? debugInfo;
+    private readonly Dictionary<bool, TransformPlan> transformPlans = [];
+    private ILReader? reader;
+    private CSharpDecompiler? inspectionDecompiler;
+
+    internal int TransformPlanBuildCount { get; private set; }
+    internal int ContextFactoryBuildCount { get; private set; }
     internal DecompilerTypeSystem TypeSystem => types;
+
+    /// <summary>检查模式以主模块为上下文。引用映像需独立加载，读取器和变换实例始终隔离。</summary>
+    internal ILAstPipeline? ForInspection(LoadedAssembly assembly) =>
+        ILSpyImageResolver.Matches(types.MainModule.MetadataFile, assembly)
+            ? new ILAstPipeline(types, types.MainModule, null, execution: false) : null;
 
     // Execution can read a referenced module through the existing compilation.
     // ILReader and transforms remain specific to each module and profile.
@@ -102,13 +115,6 @@ internal sealed class ILAstPipeline
                 return new ILAstPipeline(types, reference, names, execution: true);
         return null;
     }
-    private readonly IDebugInfoProvider? debugInfo;
-    private readonly Dictionary<bool, TransformPlan> transformPlans = [];
-    private ILReader? reader;
-    private CSharpDecompiler? inspectionDecompiler;
-
-    internal int TransformPlanBuildCount { get; private set; }
-    internal int ContextFactoryBuildCount { get; private set; }
 
     public ILAstPipeline(PEFile image, IAssemblyResolver resolver, IDebugInfoProvider? debugInfo = null, bool execution = false)
     {
@@ -118,189 +124,25 @@ internal sealed class ILAstPipeline
         var start = Metrics.StartMeasurement();
         types = new DecompilerTypeSystem(image, resolver, settings);
         module = types.MainModule;
-        Metrics.RecordMeasurement("DecompilerTypeSystem", start);
+        Metrics.RecordMeasurement(nameof(DecompilerTypeSystem), start);
     }
 
     /// <summary>Library pipeline order including block groups and repeated passes. Statement groups remain opaque.</summary>
     public static ImmutableArray<string> Stages { get; } = [.. CSharpDecompiler.GetILTransforms().SelectMany(Describe)];
 
-    private static IEnumerable<string> Describe(object transform)
-    {
-        yield return transform is EarlyExpressionTransforms ? nameof(EarlyExpressionTransforms) : transform.GetType().Name;
-        if (transform is BlockILTransform block)
-            foreach (var child in block.PreOrderTransforms.Concat(block.PostOrderTransforms).SelectMany(Describe)) yield return child;
-    }
-
-    // Use the upstream comparison and decimal rules, while retaining verified
-    // memory operations and explicit async protocol calls at their CIL sites.
-    private sealed class EarlyValues : EarlyExpressionTransforms
-    {
-        protected override void VisitStObj(StObj inst) => Default(inst);
-        protected override void VisitLdObj(LdObj inst) => Default(inst);
-        protected override void VisitCall(Call inst) => Default(inst);
-
-        protected override void VisitNewObj(NewObj inst)
-        {
-            if (inst.ILRangeIsEmpty || inst.Method.DeclaringType?.FullName != "System.Decimal")
-            {
-                Default(inst);
-                return;
-            }
-            var parent = inst.Parent;
-            var index = inst.ChildIndex;
-            base.VisitNewObj(inst);
-            if (parent?.Children[index] is LdcDecimal literal) literal.AddILRange(inst);
-        }
-    }
-
-    private sealed record TransformStep(IILTransform Transform, string Stage);
-    private sealed record TransformPlan(ImmutableArray<TransformStep> Steps);
-
-    // Keep each executable call, storage boundary and state-machine entry. In
-    // particular, C# delegate caches, object initializers and nullable lifting
-    // can erase operations whose binding or exception timing matters to JS.
-    private readonly HighLevelStatements recovery = new();
-    internal static StatementTransform Initializers() => new(new ArrayWrites(new TransformArrayInitializers()),
-        new TransformCollectionAndObjectInitializers(), new TransformExpressionTrees(), new NamedArgumentTransform());
-
-    // ILSpy creates a fresh newarr and fresh stores, including padding for
-    // missing elements. Only the RHS objects survive the transformation.
-    // Reattach each verified site by identity and discard synthetic padding.
-    private sealed class ArrayWrites(IStatementTransform transform) : IStatementTransform
-    {
-        public void Run(Block block, int pos, StatementTransformContext context)
-        {
-            var instructions = block.Instructions;
-            if (instructions[pos] is not StLoc { Value: NewArr { Indices.Count: 1 } array } allocation ||
-                pos + 1 >= instructions.Count || instructions[pos + 1] is not StObj first) return;
-            List<StObj> stores = [];
-            for (int i = pos + 1; i < instructions.Count &&
-                instructions[i] is StObj { Target: LdElema { Array: LdLoc read } } store &&
-                read.Variable == allocation.Variable; i++) stores.Add(store);
-            // A separate address temporary plus stind has distinct reference
-            // semantics and cannot be substituted by an element store.
-            if (stores.Count == 0 || pos + 1 + stores.Count < instructions.Count &&
-                instructions[pos + 1 + stores.Count] is StLoc { Value: LdElema { Array: LdLoc address } } &&
-                address.Variable == allocation.Variable) return;
-            transform.Run(block, pos, context);
-            if (first.Value.Parent is not StObj { Parent: Block { Kind: BlockKind.ArrayInitializer } group } ||
-                group.Instructions[0] is not StLoc { Value: NewArr replacement }) return;
-            replacement.AddILRange(array);
-            int next = 0;
-            for (int i = 1; i < group.Instructions.Count; i++)
-            {
-                if (group.Instructions[i] is not StObj write) return;
-                if (next < stores.Count && ReferenceEquals(write.Value, stores[next].Value))
-                    write.AddILRange(stores[next++]);
-                else if (write.Value.ILRangeIsEmpty && write.Value is
-                    LdcI4 { Value: 0 } or LdcI8 { Value: 0 } or LdcF4 { Value: 0 } or LdcF8 { Value: 0 } or LdNull or DefaultValue)
-                    group.Instructions.RemoveAt(i--);
-            }
-        }
-    }
-    internal static IEnumerable<string> PlanStages(bool conservative) =>
-        BuildTransformPlan(true, conservative, new HighLevelStatements()).SelectMany(step => Describe(step.Transform));
-
-    private static ImmutableArray<TransformStep> BuildTransformPlan(bool execution, bool conservative, HighLevelStatements recovery)
-    {
-        var steps = ImmutableArray.CreateBuilder<TransformStep>();
-        foreach (var transform in CSharpDecompiler.GetILTransforms())
-        {
-            if (execution)
-            {
-                if (transform is EarlyExpressionTransforms)
-                {
-                    if (!conservative) steps.Add(new TransformStep(new EarlyValues(), nameof(EarlyExpressionTransforms)));
-                    continue;
-                }
-                if (conservative && transform is DetectPinnedRegions) continue;
-                if (transform.GetType().Name is "DetectCatchWhenConditionBlocks" or "YieldReturnDecompiler" or
-                    "AsyncAwaitDecompiler" or "SwitchOnNullableTransform" or
-                    "ProxyCallReplacer" or "FixRemainingIncrements" or
-                    "DelegateConstruction" or "LocalFunctionDecompiler" or "TransformDisplayClassUsage" or
-                    "LdLocaDupInitObjTransform" or
-                    "CopyPropagation" or "AssignVariableNames" or "IntroduceDynamicTypeOnLocals" or
-                    "IntroduceNativeIntTypeOnLocals" or "IntroduceScopedModifierOnLocals" or
-                    "IntroduceRefReadOnlyModifierOnLocals") continue;
-                if (conservative && transform.GetType().Name is "RemoveDeadVariableInit" or "PatternMatchingTransform" or "SwitchOnStringTransform" or "SwitchDetection"
-                    or "HighLevelLoopTransform" or "ReduceNestingTransform" or "ExpandNestedConditionals") continue;
-                if (transform is BlockILTransform group && group.PostOrderTransforms.Any(t => t is StatementTransform))
-                {
-                    var conditions = group.PostOrderTransforms.Single(t => t.GetType().Name == "ConditionDetection");
-                    var resources = group.PostOrderTransforms.OfType<UsingTransform>().Single();
-                    var locks = group.PostOrderTransforms.OfType<LockTransform>().Single();
-                    recovery.Upstream ??= group.PostOrderTransforms.OfType<StatementTransform>().Single();
-                    group.PostOrderTransforms.Clear();
-                    group.PostOrderTransforms.Add(conditions);
-                    if (!conservative) group.PostOrderTransforms.Add(locks);
-                    if (!conservative) group.PostOrderTransforms.Add(resources);
-                    group.PostOrderTransforms.Add(conservative ? new StatementTransform(new ILInlining())
-                        : new StatementTransform(new ILInlining(), new NullCoalescingTransform(),
-                            new NullableLiftingStatementTransform(), new NullPropagationStatementTransform()));
-                    if (!conservative) group.PostOrderTransforms.Add(recovery);
-                }
-            }
-            var stage = transform is BlockILTransform block ? block.ToString() : transform.GetType().Name;
-            steps.Add(new TransformStep(transform, stage));
-        }
-        return steps.ToImmutable();
-    }
-
-    // Roslyn can emit the complement of ILSpy's three-valued pattern.
-    // Both arguments must already be locals. Only the side-effect-free
-    // Nullable<bool> reads may disappear with the branch.
-    private static void RecoverInvertedBooleanOperators(ILFunction function)
-    {
-        foreach (var branch in function.Descendants.OfType<IfInstruction>().ToArray())
-        {
-            var exit = branch.TrueInst as Leave;
-            var fallthrough = exit != null && branch.FalseInst is Nop && branch.Parent is Block block &&
-                branch.ChildIndex + 1 < block.Instructions.Count && block.Instructions[branch.ChildIndex + 1] is Leave next &&
-                next.TargetContainer == exit.TargetContainer ? next : null;
-            if ((exit?.Value ?? branch.TrueInst) is not LdLoc yes || (fallthrough?.Value ?? branch.FalseInst) is not LdLoc no ||
-                !branch.Condition.MatchLogicAnd(out var negated, out var right) ||
-                !negated.MatchLogicNot(out var left) || !right.MatchLogicOr(out var second, out var present) ||
-                Read(left, "GetValueOrDefault") is not { } a || Read(second, "GetValueOrDefault") is not { } b ||
-                Read(present, "get_HasValue") != a) continue;
-            ILInstruction? operation = (yes.Variable, no.Variable) switch
-            {
-                var (x, y) when x == a && y == b => new ThreeValuedBoolAnd(yes.Clone(), no.Clone()),
-                var (x, y) when x == b && y == a => new ThreeValuedBoolOr(no.Clone(), yes.Clone()),
-                _ => null
-            };
-            if (operation == null) continue;
-            operation.AddILRange(branch);
-            if (fallthrough != null)
-            {
-                fallthrough.Value = operation;
-                ((Block)branch.Parent!).Instructions.RemoveAt(branch.ChildIndex);
-            }
-            else branch.ReplaceWith(operation);
-        }
-
-        static ILVariable? Read(ILInstruction input, string method) =>
-            input is Call { Method: var callee, Arguments: [LdLoca address] } &&
-            callee.Name == method && callee.DeclaringType is ParameterizedType type &&
-            type.IsKnownType(KnownTypeCode.NullableOfT) && type.TypeArguments[0].IsKnownType(KnownTypeCode.Boolean)
-                ? address.Variable : null;
-    }
-
-    private TransformPlan GetTransformPlan(bool conservative)
-    {
-        // Inspection mode ignores conservative; execution mode keeps separate
-        // transform instances because its selected transform set differs.
-        var key = execution && conservative;
-        if (transformPlans.TryGetValue(key, out var plan)) return plan;
-        plan = new TransformPlan(BuildTransformPlan(execution, conservative, recovery));
-        TransformPlanBuildCount++;
-        transformPlans.Add(key, plan);
-        return plan;
-    }
-
-    private ILTransformContext CreateTransformContext(ILFunction function, CancellationToken cancellationToken)
+    private ILTransformContext CreateTransformContext(ILFunction function, bool conservative, CancellationToken cancellationToken)
     {
         if (execution)
-            return new ILTransformContext(function, types, debugInfo, settings) { CancellationToken = cancellationToken };
+        {
+            // 仅对当前方法恢复可空布尔运算。修改共享配置会改变后续方法的提升行为。
+            var options = settings;
+            if (!conservative && IsNullableBoolean(function.ReturnType))
+            {
+                options = settings.Clone();
+                options.LiftNullables = true;
+            }
+            return new ILTransformContext(function, types, debugInfo, options) { CancellationToken = cancellationToken };
+        }
         if (inspectionDecompiler is null)
         {
             ContextFactoryBuildCount++;
@@ -315,7 +157,7 @@ internal sealed class ILAstPipeline
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completed = ImmutableArray.CreateBuilder<string>();
-        var stage = "ILReader";
+        var stage = nameof(ILReader);
         ILFunction? function = null;
         try
         {
@@ -353,34 +195,27 @@ internal sealed class ILAstPipeline
                 function.Body is BlockContainer { Blocks.Count: 1, EntryPoint.IncomingEdgeCount: 1 };
             Dictionary<ILInstruction, (int, int)> ranges = new(execution ? Math.Clamp(function.CodeSize, 0, 2048) : 0, ReferenceEqualityComparer.Instance);
             Dictionary<int, IMember> members = [];
-            RecoverySites? evidence = null;
-            bool arithmetic = false, writes = false, hasDeconstruction = false, initializer = false;
-            int calls = 0;
+            var candidates = new HighLevelStatements.Candidates();
             HashSet<int>? conflicts = null;
             foreach (var node in function.Descendants)
             {
                 if (node is InvalidBranch or InvalidExpression) return Invalid(function)!;
                 if (straight && (node is Branch or IfInstruction or SwitchInstruction or TryInstruction ||
                     node is BlockContainer && node != function.Body)) straight = false;
-                if (execution && !conservative && !raw)
-                {
-                    if (node is BinaryNumericInstruction or Call { Method.IsOperator: true }) arithmetic = true;
-                    if (node is NewArr or NewObj || node is CallInstruction && ++calls >= 2) initializer = true;
-                    if (node is CallInstruction { Method.Name: "Deconstruct" }) hasDeconstruction = true;
-                    if (node is StObj or CallInstruction { Method.IsAccessor: true, Method.ReturnType.FullName: "System.Void" }) writes = true;
-                    if (initializer || node is LdVirtFtn or CallInstruction { Method.Name: "Deconstruct" or "op_False" or "op_True" } ||
-                        arithmetic && writes)
-                        evidence ??= new RecoverySites();
-                }
+                if (execution && !conservative && !raw) candidates.Observe(node);
                 if (node.ILRangeIsEmpty) continue;
                 int offset = node.StartILOffset;
                 if (execution) ranges[node] = (offset, node.EndILOffset);
+                // ILReader 把 initobj 解成 stobj 和无独立范围的 default。
+                // 内联后写入可能消失，默认值仍需绑定原站点验证过的工厂。
+                if (execution && node is StObj { Value: DefaultValue { ILRangeIsEmpty: true } value })
+                    ranges[value] = (offset, node.EndILOffset);
                 if (ILAstMethodResult.ReferencedMember(node) is not { } member) continue;
                 if (!members.TryAdd(offset, member) && !members[offset].Equals(member))
                     (conflicts ??= []).Add(offset);
             }
             if (conflicts != null) foreach (var offset in conflicts) members.Remove(offset);
-            if (evidence != null) evidence.Initializers = initializer;
+            var evidence = candidates.CreateSites();
             completed.Add(stage);
             Metrics.RecordMeasurement(stage, start);
             if (!raw)
@@ -389,20 +224,13 @@ internal sealed class ILAstPipeline
                 stage = "ResolveContext";
                 // Only the full C# inspection profile needs using scopes and
                 // namespace collection. The execution profile binds by metadata.
-                var context = CreateTransformContext(function, cancellationToken);
-                if (execution && !conservative && function.ReturnType is ParameterizedType boolean &&
-                    boolean.IsKnownType(KnownTypeCode.NullableOfT) && boolean.TypeArguments[0].IsKnownType(KnownTypeCode.Boolean))
-                {
-                    var lifted = settings.Clone();
-                    lifted.LiftNullables = true;
-                    context = new ILTransformContext(function, types, debugInfo, lifted) { CancellationToken = cancellationToken };
-                }
+                var context = CreateTransformContext(function, conservative, cancellationToken);
                 Metrics.RecordMeasurement(stage, start);
                 var plan = GetTransformPlan(conservative);
                 recovery.Current = evidence;
                 try
                 {
-                    function.RunTransforms(Track(plan, straight, hasDeconstruction), context);
+                    function.RunTransforms(Track(plan, straight, candidates.HasDeconstruction), context);
                     if (straight && evidence != null)
                     {
                         var block = ((BlockContainer)function.Body).EntryPoint;

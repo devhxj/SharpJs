@@ -7,11 +7,18 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>Shared by the metadata compiler and the source analyzer. No Roslyn or assembly state.</summary>
 internal sealed class InlineTemplate(Expression root)
 {
+    private const string ArgumentPrefix = "__arg";
+    private const string FirstArgument = ArgumentPrefix + "1";
+    private const string SecondArgument = ArgumentPrefix + "2";
     private readonly Dictionary<Identifier, int> _references = new();
     private bool _capture;
     private bool _conditional;
     private readonly List<int> _argumentOrder = [];
 
+    private static Identifier Placeholder(int position) =>
+        new(ArgumentPrefix + position.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>按 ES2022 表达式解析声明，检查从 1 开始的占位符。别名先展开为按原顺序传参的调用。</summary>
     public static bool TryParse(string source, int argumentCount, out InlineTemplate template, out string error, bool alias = false)
     {
         template = null!;
@@ -26,8 +33,7 @@ internal sealed class InlineTemplate(Expression root)
                     error = "别名必须是函数名或成员访问表达式";
                     return false;
                 }
-                var args = Enumerable.Range(1, argumentCount).Select(static n =>
-                    (Expression)new Identifier("__arg" + n.ToString(CultureInfo.InvariantCulture)));
+                var args = Enumerable.Range(1, argumentCount).Select(static n => (Expression)Placeholder(n));
                 expression = new CallExpression(expression, NodeList.From(args), optional: false);
             }
             template = new InlineTemplate(expression);
@@ -50,9 +56,9 @@ internal sealed class InlineTemplate(Expression root)
             var (current, nested) = pending.Pop();
             if (!nested && current is AwaitExpression)
                 return "内联表达式不能在同步方法中使用 await";
-            if (current is Identifier id && id.Name.StartsWith("__arg", StringComparison.Ordinal))
+            if (current is Identifier id && id.Name.StartsWith(ArgumentPrefix, StringComparison.Ordinal))
             {
-                var digits = id.Name.Substring(5);
+                var digits = id.Name.Substring(ArgumentPrefix.Length);
                 if (digits.Length == 0 || digits.Any(static c => c < '0' || c > '9')) continue;
                 if (digits[0] == '0' || !int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > count)
                     return $"占位符 {id.Name} 无效，实参数量为 {count}，编号从 1 开始";
@@ -84,7 +90,7 @@ internal sealed class InlineTemplate(Expression root)
     internal bool IsStringLength => root is BinaryExpression
     {
         Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
-        Left: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "__arg1" },
+        Left: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: FirstArgument },
             Property: Identifier { Name: "length" } }
     };
 
@@ -92,23 +98,23 @@ internal sealed class InlineTemplate(Expression root)
     {
         Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
         Left: CallExpression { Optional: false, Callee: MemberExpression { Computed: false, Optional: false,
-            Object: Identifier { Name: "__arg1" }, Property: Identifier { Name: "charCodeAt" } },
+            Object: Identifier { Name: FirstArgument }, Property: Identifier { Name: "charCodeAt" } },
             Arguments.Count: 1 } call
-    } && call.Arguments[0] is BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: "__arg2" },
+    } && call.Arguments[0] is BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: SecondArgument },
         Right: NumericLiteral { Value: 0 } };
 
     internal bool IsOrdinalStringEquality => root is BinaryExpression
     {
         Operator: Operator.StrictEquality,
-        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg1" }, Right: NullLiteral },
-        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg2" }, Right: NullLiteral }
+        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: FirstArgument }, Right: NullLiteral },
+        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: SecondArgument }, Right: NullLiteral }
     };
 
     internal bool IsStringConcat => root is BinaryExpression
     {
         Operator: Operator.Addition,
-        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg1" }, Right: StringLiteral { Value: "" } },
-        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: "__arg2" }, Right: StringLiteral { Value: "" } }
+        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: FirstArgument }, Right: StringLiteral { Value: "" } },
+        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: SecondArgument }, Right: StringLiteral { Value: "" } }
     };
 
     // Closure/writable templates already use an eager arrow invocation.
@@ -136,8 +142,7 @@ internal sealed class InlineTemplate(Expression root)
         var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression));
         if (!capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
 
-        var parameters = Enumerable.Range(1, arguments.Length)
-            .Select(static i => (Node)new Identifier("__arg" + i.ToString(CultureInfo.InvariantCulture)));
+        var parameters = Enumerable.Range(1, arguments.Length).Select(static i => (Node)Placeholder(i));
         var arrow = new ArrowFunctionExpression(NodeList.From(parameters), root, expression: true, async: false);
         return new CallExpression(arrow, NodeList.From(arguments), optional: false);
     }

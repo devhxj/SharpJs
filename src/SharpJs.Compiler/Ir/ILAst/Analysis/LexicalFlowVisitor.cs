@@ -1,0 +1,126 @@
+// Copyright (c) 2011 AlphaSierraPapa for the SharpDevelop Team
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+// PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+// HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+// CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+// OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+// Adapted from ILSpy DeclareVariables.FindInsertionPoints and FindCommonParent.
+// Work on lexical scopes in the structured method, before building target syntax.
+using static SharpJs.Compiler.Ir.MethodStructurer;
+
+namespace SharpJs.Compiler.Ir.ILAst;
+
+/// <summary>按词法顺序枚举仍会执行的指令根，供变量计数和声明放置共用。</summary>
+/// <remarks>
+/// 分支和循环已接管原块的出口，重复读取出口会把同一次求值计为多次。
+/// 子类负责指令内部的递归，尤其是单独持有词法树的 <see cref="ContainerValue"/>。
+/// </remarks>
+internal abstract class LexicalFlowVisitor
+{
+    protected sealed class Scope(Scope? parent)
+    {
+        public Scope? Parent { get; } = parent;
+        public int Depth { get; } = (parent?.Depth ?? -1) + 1;
+
+        public Scope CommonParent(Scope other)
+        {
+            var scope = this;
+            while (scope.Depth > other.Depth) scope = scope.Parent!;
+            while (other.Depth > scope.Depth) other = other.Parent!;
+            while (scope != other)
+            {
+                scope = scope.Parent!;
+                other = other.Parent!;
+            }
+            return scope;
+        }
+    }
+
+    protected readonly Scope Root = new(null);
+
+    protected virtual Scope Child(Scope parent) => parent;
+    protected virtual void DefineIterationVariable(ILVariable item) { }
+    protected virtual void Store(StLoc store, Scope scope) => Read(store, scope);
+    protected abstract void Read(ILInstruction instruction, Scope scope);
+    protected virtual void VisitBranch(Transfer test, bool positive, Flow? arm, Scope scope) =>
+        Visit(arm, Child(scope));
+
+    protected void Visit(Flow? flow, Scope scope)
+    {
+        switch (flow)
+        {
+            case null or LoopTransfer or Exit or Resume: break;
+            case Label label: Visit(label.Body, Child(scope)); break;
+            case Dispatch dispatch:
+                foreach (var arm in dispatch.Arms) Visit(arm, Child(scope));
+                break;
+            case FilterResult filter: Read(filter.Value, scope); break;
+            case Sequence(var first, var next):
+                Visit(first, scope);
+                Visit(next, scope);
+                break;
+            case Operations(var block):
+                foreach (var store in block.Statements) Store(store, scope);
+                // Other terminators are consumed by a structured node below.
+                if (block.Exit.End is MethodReturn) Read(block.Exit, scope);
+                break;
+            case ReturnValue result: Read(result.Value, scope); break;
+            case AssignValue assignment: Store(assignment.Store, scope); break;
+            case Choice choice:
+                Read(choice.Test, scope);
+                VisitBranch(choice.Test, true, choice.Yes, scope);
+                VisitBranch(choice.Test, false, choice.No, scope);
+                break;
+            case Selection selection:
+                Read(selection.Selector, scope);
+                foreach (var arm in selection.Arms) Visit(arm.Body, Child(scope));
+                break;
+            case Protected region:
+                Visit(region.Body, Child(scope));
+                foreach (var handler in region.Handlers)
+                {
+                    Visit(handler.Filter, Child(scope));
+                    Visit(handler.Body, Child(scope));
+                }
+                Visit(region.Cleanup, Child(scope));
+                break;
+            case ForEach iteration:
+                DefineIterationVariable(iteration.Item);
+                Read(iteration.Array, scope);
+                Visit(iteration.Body, Child(scope));
+                break;
+            case For counted:
+                var counter = Child(scope);
+                Store(counted.Start, counter);
+                Read(counted.Condition.Test, counter);
+                Visit(counted.Body, Child(counter));
+                Store(counted.Step, counter);
+                break;
+            case While loop:
+                Read(loop.Condition.Test, scope);
+                Visit(loop.Body, Child(scope));
+                break;
+            case Forever loop:
+                Visit(loop.Body, Child(scope));
+                break;
+            case DoWhile loop:
+                Visit(loop.Body, Child(scope));
+                // The test runs outside the body block.
+                Read(loop.Test, scope);
+                break;
+            default: throw new InvalidOperationException($"Missing declaration scope for {flow.GetType().Name}.");
+        }
+    }
+}

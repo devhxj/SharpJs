@@ -242,10 +242,10 @@ public static partial class RuntimeModule
     [RuntimeIntrinsic(RuntimeOp.GenericMathUnary)]
     public static object? GenericMathUnary(int op, string tag, object? value)
     {
-        if (op == 6) return JsRuntime.LiftBool(JsRuntime.IsZero(value));
-        if (op == 7) return JsRuntime.LiftBool(JsRuntime.IsOne(value));
-        if (op == 2) return value;
-        if (op == 5)
+        if (op == (int)NumericUnary.IsZero) return JsRuntime.LiftBool(JsRuntime.IsZero(value));
+        if (op == (int)NumericUnary.IsOne) return JsRuntime.LiftBool(JsRuntime.IsOne(value));
+        if (op == (int)NumericUnary.Plus) return value;
+        if (op == (int)NumericUnary.Abs)
         {
             if (Text.Equal(tag, "System.UInt32") || IsUnsignedWide(tag)) return value;
             if (Text.Equal(tag, "System.Double") || Text.Equal(tag, "System.Single")) return JsRuntime.AbsoluteNumber(value);
@@ -257,8 +257,8 @@ public static partial class RuntimeModule
                 throw new OverflowException();
         }
         var one = GenericMathIdentity(1, tag);
-        var result = op == 3 ? JsRuntime.AddNumbers(value, one) :
-            op == 4 ? JsRuntime.AddNumbers(value, JsRuntime.Negated(one)) : JsRuntime.Negated(value);
+        var result = op == (int)NumericUnary.Increment ? JsRuntime.AddNumbers(value, one) :
+            op == (int)NumericUnary.Decrement ? JsRuntime.AddNumbers(value, JsRuntime.Negated(one)) : JsRuntime.Negated(value);
         if (IsSignedWide(tag) || IsUnsignedWide(tag)) return BigInt.AsIntN(64, JsRuntime.ToBigInt(result));
         if (Text.Equal(tag, "System.Single")) return JsRuntime.RoundSingle(result);
         if (Text.Equal(tag, "System.Double")) return result;
@@ -283,9 +283,9 @@ public static partial class RuntimeModule
             right = UnsignedWide(right);
         }
         var equal = JsRuntime.StrictEquals(left, right);
-        if (op == 6) return equal;
-        if (op == 7) return !equal;
-        if (op == 8 || op == 9) return JsRuntime.PrimitiveLess(left, right) || op == 9 && equal;
-        return JsRuntime.PrimitiveLess(right, left) || op == 11 && equal;
+        if (op == (int)NumericComparison.Equal) return equal;
+        if (op == (int)NumericComparison.NotEqual) return !equal;
+        if (op == (int)NumericComparison.Less || op == (int)NumericComparison.LessOrEqual) return JsRuntime.PrimitiveLess(left, right) || op == (int)NumericComparison.LessOrEqual && equal;
+        return JsRuntime.PrimitiveLess(right, left) || op == (int)NumericComparison.GreaterOrEqual && equal;
     }
 }

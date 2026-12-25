@@ -79,6 +79,8 @@ call Compare(2.0m, 1.9m)
 # @scenario extensions.decimalops.literalexact | DecimalOps.LiteralExact() matches CoreCLR for the recorded call.
 call LiteralExact
 module: AsyncExt
+# @scenario extensions.asyncext.task-states | WhenAll prioritizes faults over cancellation and reports synchronous completion.
+call TaskStates
 # @scenario extensions.asyncext.valuetasksync.41 | AsyncExt.ValueTaskSync with arguments 41 matches CoreCLR.
 call ValueTaskSync(41)
 # @scenario extensions.asyncext.valuetaskyield.21 | AsyncExt.ValueTaskYield with arguments 21 matches CoreCLR.
@@ -137,6 +139,16 @@ call ManualResume(2)
 # @scenario extensions.taskprobes.manual-value-task-result | AsyncValueTaskMethodBuilder<int> resumes the registered state machine.
 call ManualResume(3)
 module: Ranges
+# @scenario extensions.ranges.fill-window | Fill only the selected slice.
+call FillWindow
+# @scenario extensions.ranges.copy-window | Shift right within a single buffer.
+call CopyWindow
+# @scenario extensions.ranges.copy-text | Preserve both UTF-16 code units of a supplementary character.
+call CopyTextWindow
+# @scenario extensions.ranges.try-copy | An undersized destination stays unchanged.
+call TryCopyWindow
+# @scenario extensions.ranges.read-only-copy | Read from an overlapping read-only view.
+call TryCopyReadOnlyWindow
 # @scenario extensions.ranges.mutable-window | A copied slice stays isolated after a write through another view.
 call MutableWindow
 # @scenario extensions.ranges.read-only-window | A read-only array window preserves the offset.

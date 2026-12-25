@@ -1,7 +1,11 @@
 namespace SharpJs.WebIDL.Generator;
 
+/// <summary>统一 WebIDL 声明、成员引用和全局别名使用的 C# 名称。</summary>
 internal static class WebIdlNaming
 {
+    public static string GetNamespacePrefix(string? namespaceName)
+        => string.IsNullOrWhiteSpace(namespaceName) ? "SharpJs.Web" : $"SharpJs.Web.{ToPascalCase(namespaceName)}";
+
     private static readonly HashSet<string> Keywords =
     [
         "event", "namespace", "default", "this", "params", "base", "lock", "async", "await", "static", "virtual",
@@ -94,20 +98,7 @@ internal static class WebIdlNaming
         var typeName = ToPascalCase(input);
         // Browser globals keep their WebIDL/JavaScript names. Ref only resolves
         // C# authoring collisions and must never leak into the runtime ABI.
-        if (typeName == "File")
-            return "FileRef";
-		else if (typeName == "Document")
-			return "DocumentRef";
-		else if (typeName == "Window")
-            return "WindowRef";
-		else if (typeName == "History")
-			return "HistoryRef";
-		else if (typeName == "Event")
-			return "EventRef";
-		else if (typeName == "Location")
-			return "LocationRef";
-		else
-            return typeName;
+        return WebIdlTypeCatalog.ProjectTypeName(typeName);
     }
 
     public static string ToCamelCase(string input)
@@ -119,7 +110,7 @@ internal static class WebIdlNaming
         }
 
         var camel = char.ToLowerInvariant(pascal[0]) + pascal[1..];
-        return Keywords.Contains(camel) ? "@" + camel : camel;
+        return EscapeKeyword(camel);
     }
 
     public static string EscapeKeyword(string input)

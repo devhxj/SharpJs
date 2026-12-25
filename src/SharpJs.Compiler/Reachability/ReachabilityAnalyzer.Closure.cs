@@ -1,0 +1,137 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
+
+namespace SharpJs.Compiler.Reachability;
+
+public static partial class ReachabilityAnalyzer
+{
+    private sealed partial class State
+    {
+        private string InstanceKey(LoadedAssembly assembly, EntityHandle handle, string instantiationKey) =>
+            $"{set.IndexOf(assembly)}|{MetadataTokens.GetToken(handle):X8}|{instantiationKey}";
+
+        /// <summary>按声明类型确定依赖归属。每个来源都要登记边，因此调用方必须先于成员去重执行此操作。</summary>
+        private ModuleRecord? RecordDependency(ModuleRecord from, LoadedAssembly assembly, TypeDefinitionHandle declaring, string member)
+        {
+            if (!_moduleByType.TryGetValue((set.IndexOf(assembly), MetadataTokens.GetToken(declaring)), out var module))
+                return null;
+            if (from != module)
+                _edges.Add(new ModuleEdge(from.OutputPath, module.OutputPath, member));
+            return module;
+        }
+
+        /// <summary>绑定截断原始调用。自托管实现仍有需要扫描的 IL，并继承当前模块的依赖归属。</summary>
+        private void RecordBindingHit(string fullSignature, BindingEntry binding, ModuleRecord fromModule)
+        {
+            _bound.TryAdd(fullSignature, new BoundReference(fullSignature, binding));
+            if (binding.SelfHosted is { } sh)
+            {
+                var declaring = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).GetDeclaringType();
+                EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule, isBinding: true);
+            }
+        }
+
+        private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule, bool isBinding = false)
+        {
+            var assemblyIndex = set.IndexOf(target.Assembly);
+            var token = MetadataTokens.GetToken(target.Handle);
+            var key = (assemblyIndex, token, target.Inst.Key);
+            _methods.TryGetValue(key, out var existing);
+            var display = existing?.DisplayName ?? target.Assembly.MethodDisplayName(target.Handle, _formatter, target.Inst);
+            var module = RecordDependency(fromModule, target.Assembly, target.DeclaringType, display);
+            if (existing is not null) return;
+            _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
+
+            var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
+            if (method.RelativeVirtualAddress == 0)
+            {
+                var attributes = string.Join(", ", AttributeDecoder.Decode(target.Assembly, method.GetCustomAttributes(), _formatter).Select(attribute => attribute.FullTypeName));
+                External(target.Assembly.Name, "extern", display + (attributes.Length > 0 ? " [" + attributes + "]" : string.Empty));
+                return;
+            }
+
+            // A static call may be the only reference to its owning type. No newobj or
+            // field token will register that type or pull in its static initializer.
+            if (module is null && !isBinding && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static)
+                && !FrameworkAssembly.IsFramework(target.Assembly.Name))
+                MarkOwner(target.Declaration.Owner, fromModule);
+            _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, module ?? fromModule));
+        }
+
+        /// <summary>
+        /// Records a reached field. Fields are keyed by (field, type arguments): <c>List&lt;int32&gt;::Empty</c> and
+        /// <c>List&lt;string&gt;::Empty</c> are different statics at runtime, so they are different rows here.
+        /// </summary>
+        private void MarkField(LoadedAssembly assembly, FieldDefinitionHandle handle, Instantiation inst, ModuleRecord fromModule)
+        {
+            var field = assembly.Metadata.GetFieldDefinition(handle);
+            var token = MetadataTokens.GetToken(handle);
+            var declaring = field.GetDeclaringType();
+            var owner = new MethodDispatch.Owner(assembly, declaring, inst);
+            if (TypeFacts.IsInterfaceDefinition(assembly, declaring) &&
+                field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
+                _staticInterfaceTypes.Add(owner.ClassName);
+            var display = assembly.FieldDisplayName(handle, _formatter, inst);
+            RecordDependency(fromModule, assembly, declaring, display);
+            if (!_fields.TryAdd(InstanceKey(assembly, handle, inst.Key), new ReachedField(assembly, handle, token, display, inst))) return;
+            // 字段已经登记模块边。仅补类型行，避免额外产生类型边或触发静态构造器。
+            MarkOwner(owner, null);
+        }
+
+        private void MarkOwner(MethodDispatch.Owner owner, ModuleRecord? fromModule) =>
+            MarkTypeInfo(new TypeInfo(owner.Assembly.TypeName(owner.Type), TypeSource.Definition, owner.Type,
+                owner.Assembly, owner.Inst.TypeArgs), owner.Assembly.Metadata, fromModule);
+
+        /// <summary>只登记类型实例。分配和显式引用对基类、模块边及初始化的要求不同，由各自的调用方处理。</summary>
+        private Instantiation RecordType(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
+        {
+            var inst = new Instantiation(args, []);
+            var key = inst.Key;
+            _types.TryAdd(InstanceKey(assembly, handle, key), new ReachedType(assembly, handle,
+                MetadataTokens.GetToken(handle), assembly.TypeName(handle) + key, key, args));
+            return inst;
+        }
+
+        private void MarkTypeInfo(TypeInfo type, MetadataReader fallbackReader, ModuleRecord? fromModule = null)
+        {
+            foreach (var argument in type.Args) MarkTypeInfo(argument, fallbackReader, fromModule);
+            // A generic parameter that no instantiation substituted: the closure reached open generic code.
+            if (type.IsGenericParameter)
+            {
+                External(type.Owner?.Name ?? "?", "open-generic", type.Display);
+                return;
+            }
+            if (!type.IsNamed) return;
+            if (DefinitionOf(type, fallbackReader) is not { } definition)
+            {
+                External(AssemblyOf(type), "type", type.Display);
+                return;
+            }
+            var (assembly, typeHandle) = definition;
+            if (fromModule is not null) RecordDependency(fromModule, assembly, typeHandle, type.Display);
+            var inst = RecordType(assembly, typeHandle, type.Args);
+            if (enableRta && fromModule is not null && !FrameworkAssembly.IsFramework(assembly.Name))
+                QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
+        }
+
+        private void QueueStaticConstructor(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
+        {
+            var key = InstanceKey(assembly, typeHandle, inst.Key);
+            if (!_cctorsQueued.Add(key)) return;
+            var def = assembly.Metadata.GetTypeDefinition(typeHandle);
+            foreach (var mh in def.GetMethods())
+            {
+                if (assembly.Metadata.GetString(assembly.Metadata.GetMethodDefinition(mh).Name) == ".cctor")
+                {
+                    EnqueueMethod(new ResolvedMethod(assembly, mh, inst, typeHandle), ".cctor", fromModule);
+                    break;
+                }
+            }
+        }
+    }
+}

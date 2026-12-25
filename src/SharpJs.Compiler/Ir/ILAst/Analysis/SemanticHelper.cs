@@ -1,0 +1,69 @@
+// Copyright (c) 2014 Daniel Grunwald
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+// FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+// DEALINGS IN THE SOFTWARE.
+
+#nullable enable
+
+namespace SharpJs.Compiler.Ir.ILAst;
+
+/// <summary>根据目标指令的控制流、异常和存储依赖判断能否删除或交换求值。</summary>
+internal static class SemanticHelper
+{
+    /// <summary>任一分支都可能产生副作用，只有两支均不返回时后继才不可达。</summary>
+    internal static InstructionFlags CombineBranches(InstructionFlags trueFlags, InstructionFlags falseFlags)
+    {
+        const InstructionFlags both = InstructionFlags.EndPointUnreachable;
+        return (trueFlags & falseFlags) | ((trueFlags | falseFlags) & ~both);
+    }
+
+    /// <summary>允许读取局部变量和内部短路，但抛出异常、写入或跳出表达式都可被观察。</summary>
+    internal static bool IsPure(InstructionFlags inst)
+    {
+        const InstructionFlags pureFlags = InstructionFlags.MayReadLocals | InstructionFlags.ControlFlow;
+        return (inst & ~pureFlags) == 0;
+    }
+
+    /// <summary>检查两个求值能否交换次序，包括调用经由别名写回局部变量的情形。</summary>
+    internal static bool MayReorder(ILInstruction inst1, ILInstruction inst2)
+    {
+        // Flags 递归合并整个操作数树。内联会替换 Children，只在本次判断内复用结果。
+        var first = inst1.Flags;
+        var second = inst2.Flags;
+        return (IsPure(first) || IsPure(second)) &&
+            !MayOverwriteRead(inst1, first, inst2, second) &&
+            !MayOverwriteRead(inst2, second, inst1, first);
+    }
+
+    private static bool MayOverwriteRead(ILInstruction reader, InstructionFlags reads,
+        ILInstruction writer, InstructionFlags writes)
+    {
+        if ((reads & InstructionFlags.MayReadLocals) == 0) return false;
+        if ((writes & InstructionFlags.MayWriteLocals) != 0 && WritesReadVariable(writer, reader)) return true;
+        return (writes & InstructionFlags.SideEffect) != 0 && ReadsAddressTaken(reader);
+    }
+
+    private static bool WritesReadVariable(ILInstruction node, ILInstruction reader)
+    {
+        if (node is StLoc { Variable: { } written } && reader.Reads(written)) return true;
+        foreach (var child in node.Children)
+            if (WritesReadVariable(child, reader)) return true;
+        return false;
+    }
+
+    private static bool ReadsAddressTaken(ILInstruction inst) => inst is LdLoc { Variable.AddressCount: > 0 } ||
+        inst.Children.Any(ReadsAddressTaken);
+}

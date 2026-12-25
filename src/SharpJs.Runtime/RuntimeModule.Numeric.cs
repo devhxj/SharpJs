@@ -4,6 +4,20 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
+    /// <summary>将有符号 64 位整数一次舍入到 Single，避免先转 Number 再 fround 的二次舍入。</summary>
+    [RuntimeIntrinsic(RuntimeOp.ConvI8Float32)]
+    public static float Int64ToSingle(long value)
+    {
+        // 超过 binary64 的精确整数范围后，binary32 的相邻中点至少相隔 2^30。
+        // 先丢掉最低 11 位，使中间值可由 53 位有效数字精确表示。若有余数，置保留位
+        // 的最低位为 1，确保结果仍在原中点的同一侧。精确中点不变，交由 fround 取偶。
+        const long exact = 1L << 53;
+        const long unit = 1L << (64 - 53);
+        if ((value > exact || value < -exact) && (value & (unit - 1)) != 0)
+            value = (value & -unit) | unit;
+        return (float)(double)value;
+    }
+
     [RuntimeIntrinsic(RuntimeOp.DivI4)]
     public static int DivideInt32(int a, int b)
     {

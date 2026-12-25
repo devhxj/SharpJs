@@ -11,7 +11,7 @@ namespace SharpJs.Compiler.Ir;
 /// </summary>
 internal sealed class StateMachineRecovery(AssemblySet set, ILAstSession execution)
 {
-    internal const string StageName = "StateMachineRecovery";
+    internal const string StageName = nameof(StateMachineRecovery);
     private ILAstSession? fallback;
     private readonly Dictionary<LoadedAssembly, ILAstPipeline> profiles = [];
 
@@ -24,26 +24,18 @@ internal sealed class StateMachineRecovery(AssemblySet set, ILAstSession executi
         var admission = StateMachineAdoption.Classify(assembly.Metadata, method);
         if (!admission.Accepted || admission.Kind != kind) return null;
 
-        var types = execution.GetPipeline(assembly)?.TypeSystem;
-        ILAstMethodResult result;
-        if (types != null && types.MainModule.MetadataFile.Metadata.GetGuid(
-            types.MainModule.MetadataFile.Metadata.GetModuleDefinition().Mvid) ==
-            assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid))
-        {
-            if (!profiles.TryGetValue(assembly, out var profile))
-                profiles[assembly] = profile = new ILAstPipeline(types, types.MainModule, null, execution: false);
-            result = profile.Read(method, cancellationToken: cancellationToken);
-        }
-        else result = (fallback ??= new ILAstSession(set)).Read(assembly, method, cancellationToken: cancellationToken);
+        // 执行计划刻意保留状态机调用。恢复必须用完整检查计划重新读取入口，
+        // 避免修改显式状态机回退时仍需使用的树。
+        if (!profiles.TryGetValue(assembly, out var profile) &&
+            execution.GetPipeline(assembly)?.ForInspection(assembly) is { } inspection)
+            profiles[assembly] = profile = inspection;
+        var result = profile != null
+            ? profile.Read(method, cancellationToken: cancellationToken)
+            : (fallback ??= new ILAstSession(set)).Read(assembly, method, cancellationToken: cancellationToken);
         if (result.Failure is not null || result.Function is null) return null;
         if (!MatchesRecoveredShape(result.Function, kind)) return null;
 
-        return result with
-        {
-            CompletedStages = result.CompletedStages.Add(StageName),
-            Warnings = [.. result.Warnings],
-            Failure = null,
-        };
+        return result with { CompletedStages = result.CompletedStages.Add(StageName) };
     }
 
     internal void Dispose() => fallback?.Dispose();
@@ -51,5 +43,4 @@ internal sealed class StateMachineRecovery(AssemblySet set, ILAstSession executi
     private static bool MatchesRecoveredShape(ICSharpCode.Decompiler.IL.ILFunction function, StateMachineKind kind) =>
         function.IsAsync == (kind != StateMachineKind.Iterator) &&
         function.IsIterator == (kind != StateMachineKind.Async);
-
 }

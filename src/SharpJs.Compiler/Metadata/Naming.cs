@@ -30,16 +30,26 @@ public static class Naming
     /// <summary>Renders a method signature as <c>generic&lt;n&gt; instance ReturnType Name(T1, T2)</c>.</summary>
     public static string MethodSignatureText(MethodSignature<TypeInfo> signature, string name)
     {
-        var builder = new StringBuilder();
-        if (signature.GenericParameterCount > 0) builder.Append("generic<").Append(signature.GenericParameterCount).Append("> ");
-        if (signature.Header.IsInstance) builder.Append("instance ");
-        builder.Append(signature.ReturnType.Display).Append(' ').Append(name).Append('(');
+        var builder = new System.Runtime.CompilerServices.DefaultInterpolatedStringHandler(0, 0,
+            System.Globalization.CultureInfo.InvariantCulture, stackalloc char[256]);
+        if (signature.GenericParameterCount > 0)
+        {
+            builder.AppendLiteral("generic<");
+            builder.AppendFormatted(signature.GenericParameterCount);
+            builder.AppendLiteral("> ");
+        }
+        if (signature.Header.IsInstance) builder.AppendLiteral("instance ");
+        builder.AppendLiteral(signature.ReturnType.Display);
+        builder.AppendLiteral(" ");
+        builder.AppendLiteral(name);
+        builder.AppendLiteral("(");
         for (int i = 0; i < signature.ParameterTypes.Length; i++)
         {
-            if (i > 0) builder.Append(", ");
-            builder.Append(signature.ParameterTypes[i].Display);
+            if (i > 0) builder.AppendLiteral(", ");
+            builder.AppendLiteral(signature.ParameterTypes[i].Display);
         }
-        return builder.Append(')').ToString();
+        builder.AppendLiteral(")");
+        return builder.ToStringAndClear();
     }
 
     /// <summary>Removes the metadata arity suffix: <c>List`1</c> → <c>List</c>.</summary>
@@ -67,9 +77,32 @@ public static class Naming
     public static string TypeWithArgs(string typeName, ImmutableArray<TypeInfo> typeArgs)
     {
         if (typeArgs.IsDefaultOrEmpty) return typeName;
-        var builder = new StringBuilder(typeName.Length + typeArgs.Length * 8);
-        builder.Append(StripArity(typeName)).Append('<');
-        AppendTypeArguments(builder, typeArgs);
-        return builder.Append('>').ToString();
+        return GenericName(typeName, typeArgs);
+    }
+
+    // 与 TypeSpec 解码共用规范拼写。长嵌套泛型的显示名只分配最终字符串。
+    internal static string GenericName(string name, ImmutableArray<TypeInfo> arguments)
+    {
+        name = StripArity(name);
+        int length = name.Length + 2 + Math.Max(0, arguments.Length - 1) * 2;
+        foreach (var argument in arguments) length += argument.Display.Length;
+        return string.Create(length, (name, arguments), static (span, state) =>
+        {
+            state.name.CopyTo(span);
+            int next = state.name.Length;
+            span[next++] = '<';
+            for (int i = 0; i < state.arguments.Length; i++)
+            {
+                if (i > 0)
+                {
+                    span[next++] = ',';
+                    span[next++] = ' ';
+                }
+                var display = state.arguments[i].Display;
+                display.CopyTo(span[next..]);
+                next += display.Length;
+            }
+            span[next] = '>';
+        });
     }
 }

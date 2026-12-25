@@ -1,0 +1,42 @@
+#nullable enable
+// Copyright (c) 2014 Daniel Grunwald
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+// FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+// DEALINGS IN THE SOFTWARE.
+
+// SharpJs adaptation of ILVariable, ILInstruction and Block. See LICENSE and README.md.
+namespace SharpJs.Compiler.Ir.ILAst;
+
+internal enum VariableKind { Parameter, Local, StackSlot, Merge }
+
+/// <summary>表示一次独立的变量生存期。拆分后的局部变量可以共享元数据索引。</summary>
+/// <remarks>变量分析按对象身份统计读写。取址可能引入别名，即使仅有一个显式定义也不能自由传播。</remarks>
+internal sealed class ILVariable(VariableKind kind, StackType type, int index = -1)
+{
+    public VariableKind Kind { get; } = kind;
+    public StackType StackType { get; } = type;
+    public int Index { get; } = index;
+    public int LoadCount, StoreCount, AddressCount;
+    // 仅在重算后用于副本合并，记录直接作为字段接收者的取址次数。
+    internal int FieldAddressCount;
+    public int? SourceOffset;
+    // Recovered writes, including for initializers, steps and conditional stores.
+    public List<StLoc>? Definitions;
+    public bool IsSingleDefinition => StoreCount == 1 && AddressCount == 0;
+    public bool DeclareAtStore, IsCounter, LoopScoped, IsIterationVariable;
+    public string? Name;
+    public string? SnapshotReason;
+}

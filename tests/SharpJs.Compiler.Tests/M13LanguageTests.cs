@@ -16,6 +16,7 @@ public sealed class M13LanguageTests : TranslationTest
 {
     private static readonly string Root = Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory, "../../../../conformance/language"));
+    private static readonly IReadOnlyDictionary<string, int[]> Inputs = LanguageCorpus.Load(Root);
 
     [Fact]
     public void CompleteCompositionMatchesGolden()
@@ -50,8 +51,7 @@ public sealed class M13LanguageTests : TranslationTest
     }
 
     public static IEnumerable<TheoryDataRow<string>> Cases() =>
-        File.ReadLines(Path.Combine(Root, "cases.txt"))
-            .Select(path => new TheoryDataRow<string>(path));
+        Inputs.Keys.Select(path => new TheoryDataRow<string>(path));
 
     [Theory]
     [MemberData(nameof(Cases))]
@@ -67,8 +67,7 @@ public sealed class M13LanguageTests : TranslationTest
             var assembly = Assembly.Load(await File.ReadAllBytesAsync(path, cancellation));
             var run = assembly.GetType("Entry", throwOnError: true)!.GetMethod("Run",
                 BindingFlags.Public | BindingFlags.Static, [typeof(int)])!;
-            int[] inputs = relative.StartsWith("audit/", StringComparison.Ordinal)
-                ? [-1, 0, 3, 1, 2, 255, 256] : [-1, 0, 3];
+            var inputs = Inputs[relative];
             var expected = new List<object>();
             foreach (int x in inputs)
             {

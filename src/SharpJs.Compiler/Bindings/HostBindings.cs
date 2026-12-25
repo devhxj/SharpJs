@@ -5,7 +5,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
-/// <summary>Only explicitly named extern members of registered host types have native semantics.</summary>
+/// <summary>按程序集和元数据令牌记录宿主类型的公开外部成员，包括具名操作和单键索引器。</summary>
 internal sealed class HostBindings
 {
     private readonly Dictionary<LoadedAssembly, BindingDeclarations> _producers;
@@ -73,7 +73,7 @@ internal sealed class HostBindings
         string? Name(EntityHandle member)
         {
             foreach (var attr in AttributeDecoder.Decode(assembly, reader.GetCustomAttributes(member), formatter,
-                         "SharpJs.Web.ESNameAttribute"))
+                         ContractNames.ESNameAttribute))
                 if (attr.ArgumentsComplete && attr.Arguments is [string { Length: > 0 } name]) return name;
             return null;
         }
@@ -86,7 +86,8 @@ internal sealed class HostBindings
                 return;
             var needsGlobal = operation == HostOperation.Construct || method.Attributes.HasFlag(MethodAttributes.Static);
             if (needsGlobal && global is null) return;
-            if (AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, "SharpJs.Web.ESInlineAttribute").Any()) return;
+            // 显式模板优先于宿主调用。两者同时登记会使调用形式取决于查询顺序。
+            if (AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, ContractNames.ESInlineAttribute).Any()) return;
             var spread = false;
             var optionalCount = 0;
             foreach (var parameterHandle in method.GetParameters())
@@ -94,8 +95,9 @@ internal sealed class HostBindings
                 var parameter = reader.GetParameter(parameterHandle);
                 if (parameter.SequenceNumber == 0) continue;
                 var attributes = parameter.GetCustomAttributes();
+                // 只有最后一个参数决定是否展开。ESPreserve 要求把 params 数组整体作为一个 JS 实参传递。
                 spread = AttributeDecoder.Decode(assembly, attributes, formatter, "System.ParamArrayAttribute").Any() &&
-                    !AttributeDecoder.Decode(assembly, attributes, formatter, "SharpJs.Web.ESPreserveAttribute").Any();
+                    !AttributeDecoder.Decode(assembly, attributes, formatter, ContractNames.ESPreserveAttribute).Any();
                 optionalCount = parameter.Attributes.HasFlag(ParameterAttributes.Optional) ? optionalCount + 1 : 0;
             }
             var owner = needsGlobal ? global : null;

@@ -13,7 +13,7 @@ internal sealed class BindingDocumentationCatalog
 
     public BindingDocumentationCatalog(string repositoryRoot)
     {
-        var path = Path.Combine(repositoryRoot, "src", "SharpJs.WebIDL.Generator", "documentation", "mdn.json");
+        var path = RepositoryLayout.DocumentationPath(repositoryRoot);
         if (!File.Exists(path)) return;
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         foreach (var row in document.RootElement.GetProperty("descriptions").EnumerateObject())
@@ -29,6 +29,7 @@ internal sealed class BindingDocumentationCatalog
     private WebIdlDeclarationInventory Enrich(WebIdlFileInventory file, WebIdlDeclarationInventory declaration)
     {
         if (declaration.Name is not { } owner) return declaration;
+        // 采集器合成的 CSS 属性文件没有独立规范页，仅在缺少来源时回指 CSSOM。
         if (file.Source is null && file.FileName == "jazor.webref-css-properties.idl")
             file = file with { Source = new("CSS Object Model", "https://drafts.csswg.org/cssom-1/#the-cssstyledeclaration-interface") };
         if (file.Source is null) return declaration;

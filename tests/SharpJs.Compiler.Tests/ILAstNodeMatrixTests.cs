@@ -17,6 +17,9 @@ public sealed class ILAstNodeMatrixTests
 {
     private static readonly string Root = FindRoot();
     private static readonly string CompilerRoot = Path.Combine(Root, "src", "SharpJs.Compiler");
+    private const string TransformPlan = "Ir/Decompiler/ILSpyTransformPlan.cs";
+    private const string ValueTransforms = "Ir/Decompiler/ILSpyValueTransforms.cs";
+    private const string Pipeline = "Ir/Decompiler/ILAstPipeline.cs";
 
     private sealed record SourceAnchor(string Path, string[] Tokens);
     private sealed record NodeSpec(string Node, string Strategy, SourceAnchor[] Anchors);
@@ -58,7 +61,7 @@ public sealed class ILAstNodeMatrixTests
     {
         var overrides = ProductionVisitorOverrides();
         var registered = NodeMatrix.ToDictionary(spec => spec.Node, StringComparer.Ordinal);
-        var pipeline = ReadSource("Ir/Decompiler/ILAstPipeline.cs");
+        var pipeline = ReadSource(Pipeline);
 
         foreach (var spec in NodeMatrix)
         {
@@ -107,9 +110,9 @@ public sealed class ILAstNodeMatrixTests
     [Fact]
     public void EveryMechanismStrategyHasLiveProductionAnchorsAndExclusions()
     {
-        var pipeline = ReadSource("Ir/Decompiler/ILAstPipeline.cs");
-        Assert.Contains("GetILTransforms", pipeline);
-        Assert.DoesNotContain("GetAstTransforms", pipeline);
+        Assert.Contains("GetILTransforms", ReadSource(TransformPlan));
+        foreach (var path in new[] { Pipeline, TransformPlan, ValueTransforms })
+            Assert.DoesNotContain("GetAstTransforms", ReadSource(path));
 
         foreach (var spec in MechanismMatrix)
         {
@@ -190,7 +193,7 @@ public sealed class ILAstNodeMatrixTests
                     Assert.Contains(name, nested);
                     break;
                 case "Configured":
-                    Assert.Contains(name, ReadSource("Ir/Decompiler/ILAstPipeline.cs"));
+                    Assert.Contains(name, ReadSource(name == "NullCoalescingTransform" ? TransformPlan : ValueTransforms));
                     break;
                 case "NotInRawPipeline":
                     Assert.DoesNotContain(name, raw);
@@ -282,7 +285,7 @@ public sealed class ILAstNodeMatrixTests
         var source = File.ReadAllText(path);
         foreach (var token in anchor.Tokens)
         {
-            if (anchor.Path == "Ir/Decompiler/ILAstPipeline.cs" && TransformStrategies.TryGetValue(token, out var strategy) && strategy == "Nested")
+            if (anchor.Path == TransformPlan && TransformStrategies.TryGetValue(token, out var strategy) && strategy == "Nested")
                 Assert.Contains(token, Ir.ILAstPipeline.Stages);
             else Assert.Contains(token, source);
         }
@@ -312,7 +315,6 @@ public sealed class ILAstNodeMatrixTests
         const string calls = "Ir/Decompiler/ILAstCalls.cs";
         const string statements = "Ir/Decompiler/ILAstStatements.cs";
         const string switches = "Ir/Decompiler/ILAstSwitch.cs";
-        const string pipeline = "Ir/Decompiler/ILAstPipeline.cs";
 
         void Add(string node, string strategy, params SourceAnchor[] anchors) => list.Add(new(node, strategy, anchors));
         void Expression(string node, params string[] extra) =>
@@ -324,7 +326,7 @@ public sealed class ILAstNodeMatrixTests
 
         Expression("AddressOf", "Read");
         Add("Arglist", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitArglist"));
-        Add("Await", "Export", A("Ir/Decompiler/RecoveredBody.cs", "IL.Await", "BoundSuspend"), A("Emit/JsEmitter.Method.cs", "AwaitExpression"));
+        Add("Await", "Export", A("Ir/Decompiler/RecoveredBody.cs", "IL.Await", "BoundSuspend"), A("Emit/Methods/JsEmitter.Method.cs", "AwaitExpression"));
         Expression("BinaryNumericInstruction", "Apply");
         Expression("BitNot", "Unary");
         Add("Block", "Contextual", A(statements, "VisitBlock"), A(switches, "VisitBlock"));
@@ -335,14 +337,14 @@ public sealed class ILAstNodeMatrixTests
         Add("CallIndirect", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitCallIndirect"));
         Call("CallVirt", "Call");
         Expression("CastClass", "Unary");
-        Add("Ckfinite", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitCkfinite"));
+        Add("Ckfinite", "Translate", A("Ir/Decompiler/ILAstExpressions.cs", "VisitCkfinite"));
         Expression("Comp", "Test");
         Expression("Conv", "Operation");
         Add("Cpblk", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitCpblk"));
-        Add("DebugBreak", "Statement", A("Ir/Decompiler/ILAstAdditional.cs", "VisitDebugBreak"));
+        Add("DebugBreak", "Statement", A("Ir/Decompiler/ILAstStatements.cs", "VisitDebugBreak"));
         Add("DeconstructInstruction", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "DeconstructInstruction"));
         Add("DeconstructResultInstruction", "Indirect", A("Ir/Decompiler/ILAstHighLevel.cs", "DeconstructResultInstruction"));
-        Add("DefaultValue", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitDefaultValue"));
+        Add("DefaultValue", "Translate", A("Ir/Decompiler/ILAstExpressions.cs", "VisitDefaultValue"));
         Add("DynamicBinaryOperatorInstruction", "Translate", A("Ir/Decompiler/ILAstDynamic.cs", "VisitDynamicBinaryOperatorInstruction"));
         Add("DynamicCompoundAssign", "Translate", A("Ir/Decompiler/ILAstDynamic.cs", "VisitDynamicCompoundAssign"));
         Add("DynamicConvertInstruction", "Translate", A("Ir/Decompiler/ILAstDynamic.cs", "VisitDynamicConvertInstruction"));
@@ -361,10 +363,10 @@ public sealed class ILAstNodeMatrixTests
         Add("IfInstruction", "Contextual", A(statements, "VisitIfInstruction"), A(expressions, "VisitIfInstruction"));
         Statement("ILFunction", "Body");
         Add("Initblk", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitInitblk"));
-        Add("InvalidBranch", "PipelineReject", A(pipeline, "InvalidBranch", "Invalid"));
-        Add("InvalidExpression", "PipelineReject", A(pipeline, "InvalidExpression", "Invalid"));
+        Add("InvalidBranch", "PipelineReject", A(Pipeline, "InvalidBranch", "Invalid"));
+        Add("InvalidExpression", "PipelineReject", A(Pipeline, "InvalidExpression", "Invalid"));
         Expression("IsInst", "Unary");
-        Add("LdcDecimal", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitLdcDecimal"));
+        Add("LdcDecimal", "Translate", A("Ir/Decompiler/ILAstExpressions.cs", "VisitLdcDecimal"));
         Expression("LdcF4");
         Expression("LdcF8");
         Expression("LdcI4");
@@ -376,27 +378,27 @@ public sealed class ILAstNodeMatrixTests
         Call("LdLen", "Expand");
         Expression("LdLoc", "Variable");
         Expression("LdLoca", "Variable");
-        Add("LdMemberToken", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitLdMemberToken"));
+        Add("LdMemberToken", "Translate", A("Ir/Decompiler/ILAstExpressions.cs", "VisitLdMemberToken"));
         Expression("LdNull");
         Call("LdObj", "Memory");
         Expression("LdObjIfRef", "Read");
         Call("LdsFlda", "Operation");
         Expression("LdStr");
         Add("LdStrUtf8", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitLdStrUtf8"));
-        Add("LdTypeToken", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitLdTypeToken"));
+        Add("LdTypeToken", "Translate", A("Ir/Decompiler/ILAstExpressions.cs", "VisitLdTypeToken"));
         Add("LdVirtDelegate", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "LdVirtDelegate"));
         Call("LdVirtFtn", "Unary");
         Statement("Leave", "targets");
         Add("LocAlloc", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitLocAlloc"));
         Add("LocAllocSpan", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitLocAllocSpan"));
-        Add("LockInstruction", "Statement", A("Ir/Decompiler/ILAstAdditional.cs", "VisitLockInstruction"));
+        Add("LockInstruction", "Statement", A("Ir/Decompiler/ILAstResources.cs", "VisitLockInstruction"));
         Add("MakeRefAny", "Translate", A("Ir/Decompiler/ILAstMemory.cs", "VisitMakeRefAny"));
         Add("MatchInstruction", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "MatchInstruction"));
         Call("NewArr", "Apply");
         Call("NewObj", "Call");
         Statement("Nop", "Group");
-        Add("NullableRewrap", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitNullableRewrap"));
-        Add("NullableUnwrap", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitNullableUnwrap"));
+        Add("NullableRewrap", "Translate", A("Ir/Decompiler/ILAstNullable.cs", "VisitNullableRewrap"));
+        Add("NullableUnwrap", "Translate", A("Ir/Decompiler/ILAstNullable.cs", "VisitNullableUnwrap"));
         Expression("NullCoalescingInstruction", "Lazy");
         Add("NumericCompoundAssign", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "NumericCompoundAssign"));
         Add("PinnedRegion", "Statement", A("Ir/Decompiler/ILAstMemory.cs", "VisitPinnedRegion"));
@@ -409,8 +411,8 @@ public sealed class ILAstNodeMatrixTests
         Add("StringToInt", "Indirect", A(switches, "Selector", "StringToInt"), A(statements, "VisitSwitchInstruction"));
         Add("SwitchInstruction", "Contextual", A(statements, "VisitSwitchInstruction"), A(switches, "VisitSwitchInstruction"));
         Add("SwitchSection", "Indirect", A(statements, "VisitSwitchInstruction", "SwitchSection"), A(switches, "VisitSwitchInstruction", "SwitchSection"));
-        Add("ThreeValuedBoolAnd", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitThreeValuedBoolAnd"));
-        Add("ThreeValuedBoolOr", "Translate", A("Ir/Decompiler/ILAstAdditional.cs", "VisitThreeValuedBoolOr"));
+        Add("ThreeValuedBoolAnd", "Translate", A("Ir/Decompiler/ILAstNullable.cs", "VisitThreeValuedBoolAnd"));
+        Add("ThreeValuedBoolOr", "Translate", A("Ir/Decompiler/ILAstNullable.cs", "VisitThreeValuedBoolOr"));
         Call("Throw", "Expand");
         Statement("TryCatch", "Clauses");
         Add("TryCatchHandler", "Indirect", A(statements, "VisitTryCatch", "TryCatchHandler"));
@@ -421,7 +423,7 @@ public sealed class ILAstNodeMatrixTests
         Add("UserDefinedCompoundAssign", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "UserDefinedCompoundAssign"));
         Add("UserDefinedLogicOperator", "Translate", A("Ir/Decompiler/ILAstHighLevel.cs", "UserDefinedLogicOperator"));
         Add("UsingInstruction", "Statement", A("Ir/Decompiler/ILAstResources.cs", "UsingInstruction"));
-        Add("YieldReturn", "Export", A("Ir/Decompiler/RecoveredBody.cs", "IL.YieldReturn", "BoundSuspend"), A("Emit/JsEmitter.Method.cs", "YieldExpression"));
+        Add("YieldReturn", "Export", A("Ir/Decompiler/RecoveredBody.cs", "IL.YieldReturn", "BoundSuspend"), A("Emit/Methods/JsEmitter.Method.cs", "YieldExpression"));
 
         return [.. list];
     }
@@ -429,15 +431,15 @@ public sealed class ILAstNodeMatrixTests
     private static MechanismSpec[] BuildMechanismMatrix()
     {
         var list = new List<MechanismSpec>();
-        const string pipeline = "Ir/Decompiler/ILAstPipeline.cs";
+        const string pipeline = Pipeline;
         const string statements = "Ir/Decompiler/ILAstStatements.cs";
         const string expressions = "Ir/Decompiler/ILAstExpressions.cs";
         const string translation = "Ir/Decompiler/ILAstTranslation.cs";
         const string regions = "Ir/Decompiler/ILAstRegions.cs";
         const string switches = "Ir/Decompiler/ILAstSwitch.cs";
-        const string lowerer = "Emit/StructuredExpressionLowerer.cs";
-        const string calls = "Emit/StructuredExpressionLowerer.Calls.cs";
-        const string semantics = "Emit/StructuredExpressionLowerer.Semantics.cs";
+        const string lowerer = "Emit/Expressions/StructuredExpressionLowerer.cs";
+        const string calls = "Emit/Expressions/StructuredExpressionLowerer.Calls.cs";
+        const string semantics = "Emit/Expressions/StructuredExpressionLowerer.Semantics.cs";
 
         void Add(string id, string family, string strategy, string path, params string[] tokens) =>
             list.Add(new(id, family, strategy, [A(path, tokens)]));
@@ -448,7 +450,8 @@ public sealed class ILAstNodeMatrixTests
         Add("R04", "R", "Guard", pipeline, "RunTransforms", "Invalid");
         Add("R05", "R", "Guard", pipeline, "Track", "completed");
         Add("R06", "R", "Guard", translation, "Snapshot", "prefix");
-        Add("R07", "R", "Guard", translation, "Site", "MatchesMember");
+        Add("R07", "R", "Guard", translation, "Site", "source.OriginalMembers.TryGetValue",
+            "original.Equals(member)", "if (!matchedMember) continue");
         Add("R08", "R", "Guard", pipeline, "OriginalRanges", "ReferencedMember");
 
         Add("D01", "D", "Delegated", pipeline, "RunTransforms");
@@ -480,7 +483,7 @@ public sealed class ILAstNodeMatrixTests
         Add("E06", "E", "Translate", lowerer, "KnownNonNull", "LowerBoolean");
         Add("E07", "E", "Translate", lowerer, "Translate", "LowerCondition");
         Add("E08", "E", "Translate", calls, "TranslateOptionalAccess", "ChainExpression");
-        Add("E09", "E", "Translate", "Emit/JsEmitter.StatementTransforms.cs", "Update");
+        Add("E09", "E", "Translate", "Emit/Methods/JsEmitter.StatementTransforms.cs", "Update");
         Add("E10", "E", "Boundary", calls, "NullableUnwrap", "TranslateOptionalAccess");
         Add("E11", "E", "Boundary", expressions, "Test", "LazyTest");
         Add("E12", "E", "Boundary", statements, "Effect");
@@ -490,32 +493,32 @@ public sealed class ILAstNodeMatrixTests
         Add("C03", "C", "Translate", calls, "BoundNewObj", "FactoryName");
         Add("C04", "C", "Translate", calls, "TranslateCall", "BoundCall");
         Add("C05", "C", "Translate", calls, "TranslateDelegate", "DelegateAdapter");
-        Add("C06", "C", "Boundary", "Ir/ILAst/BindingFacts.cs", "Observe");
+        Add("C06", "C", "Boundary", "Ir/ILAst/Analysis/BindingFacts.cs", "Observe");
         Add("C07", "C", "Boundary", "Bindings/InlineTemplate.cs", "Analyze");
 
-        Add("S01", "S", "Translate", "Ir/ILAst/ControlFlow.cs", "Flow", "Choice");
+        Add("S01", "S", "Translate", "Ir/ILAst/Model/ControlFlow.cs", "Flow", "Choice");
         Add("S02", "S", "Translate", "Ir/Decompiler/TargetTransforms.cs", "PlaceDeclarations");
-        Add("S03", "S", "Translate", "Ir/ILAst/AssignVariableNames.cs", "AssignVariableNames");
+        Add("S03", "S", "Translate", "Ir/ILAst/Analysis/AssignVariableNames.cs", "AssignVariableNames");
         Add("S04", "S", "Translate", statements, "scopes", "VisitBlockContainer");
         Add("S05", "S", "Translate", "Metadata/SourceSymbols.cs", "SourceSymbols");
         Add("S06", "S", "Translate", translation, "Origin", "OriginalRanges");
 
-        Add("H01", "H", "Translate", "Ir/ILAst/LocalFunctions.cs", "LocalFunctionUseSites.Prove");
-        Add("H02", "H", "Translate", "Ir/ILAst/MethodUseSites.cs", "CapturedVariables");
+        Add("H01", "H", "Translate", "Ir/ILAst/Recovery/LocalFunctions.cs", "LocalFunctionUseSites.Prove");
+        Add("H02", "H", "Translate", "Ir/ILAst/Recovery/MethodUseSites.cs", "CapturedVariables");
         Add("H03", "H", "Translate", "Ir/Decompiler/ILAstCalls.cs", "DelegateValue");
-        Add("H04", "H", "Translate", "Ir/LocalFunctionVerification.cs", "AnalyzeForwarders");
-        Add("H05", "H", "Translate", "Ir/ILAst/CopyPropagation.cs", "CoalesceInitializers");
-        Add("H06", "H", "Translate", "Ir/ILAst/CopyPropagation.cs", "BoundStoreField");
-        Add("H07", "H", "Translate", "Ir/ILAst/PatternStatementTransform.cs", "MatchArrayIteration");
-        Add("H08", "H", "Boundary", "Ir/ILAst/ProtocolAnalysis.cs", "ProtocolSite");
-        Add("H09", "H", "Boundary", "Ir/ILAst/HighLevelLoopTransform.cs", "TryUsing");
+        Add("H04", "H", "Translate", "Ir/Binding/LocalFunctionVerification.cs", "AnalyzeForwarders");
+        Add("H05", "H", "Translate", "Ir/ILAst/Transforms/CopyPropagation.cs", "CoalesceInitializers");
+        Add("H06", "H", "Translate", "Ir/ILAst/Transforms/CopyPropagation.cs", "BoundStoreField");
+        Add("H07", "H", "Translate", "Ir/ILAst/Recovery/PatternStatementTransform.cs", "MatchArrayIteration");
+        Add("H08", "H", "Boundary", "Ir/ILAst/Analysis/ProtocolAnalysis.cs", "ProtocolSite");
+        Add("H09", "H", "Boundary", "Ir/ILAst/Recovery/HighLevelLoopTransform.cs", "TryUsing");
         Add("H10", "H", "Boundary", semantics, "BoundArrayElemRef", "BoundNewArray");
 
         Add("P01", "P", "Export", "Ir/Decompiler/RecoveredBody.cs", "IL.Await");
-        Add("P02", "P", "Boundary", "Ir/ILAst/ProtocolAnalysis.cs", "ProtocolAnalysis");
-        Add("P03", "P", "Boundary", "Ir/ILAst/ProtocolAnalysis.cs", "ProtocolSite");
+        Add("P02", "P", "Boundary", "Ir/ILAst/Analysis/ProtocolAnalysis.cs", "ProtocolAnalysis");
+        Add("P03", "P", "Boundary", "Ir/ILAst/Analysis/ProtocolAnalysis.cs", "ProtocolSite");
         Add("P04", "P", "Export", "Ir/Decompiler/RecoveredBody.cs", "IL.YieldReturn");
-        Add("P05", "P", "Boundary", "Emit/JsEmitter.cs", "cctorIr");
+        Add("P05", "P", "Boundary", "Emit/Modules/EmissionSession.Planning.cs", "cctorIr");
 
         var iSpecs = new (string Strategy, string[] Tokens)[]
         {
@@ -586,13 +589,13 @@ public sealed class ILAstNodeMatrixTests
         for (var index = 0; index < iSpecs.Length; index++)
         {
             var id = $"I{index + 1:00}";
-            list.Add(new(id, "I", iSpecs[index].Strategy, [A(pipeline, iSpecs[index].Tokens)]));
+            list.Add(new(id, "I", iSpecs[index].Strategy, [A(TransformPlan, iSpecs[index].Tokens)]));
         }
 
         for (var index = 1; index <= 16; index++)
         {
             var id = $"A{index:00}";
-            list.Add(new(id, "A", "ReferenceOnly", [A(pipeline, "GetILTransforms")]));
+            list.Add(new(id, "A", "ReferenceOnly", [A(TransformPlan, "GetILTransforms")]));
         }
 
         return [.. list];

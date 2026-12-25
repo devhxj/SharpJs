@@ -59,7 +59,7 @@ public static partial class RuntimeModule
         JsRuntime.StrictEquals(JsRuntime.Get(a, "target"), JsRuntime.Get(b, "target")) &&
         JsRuntime.StrictEquals(JsRuntime.Get(a, "key"), JsRuntime.Get(b, "key"));
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateEqual)]
+    [RuntimeIntrinsic(RuntimeOp.DelegateEqual, RawStack = true, CilCall = "bool System.Delegate::op_Equality(System.Delegate, System.Delegate)")]
     public static bool DelegateEqual(object? left, object? right)
     {
         if (JsRuntime.StrictEquals(left, right)) return true;
@@ -73,7 +73,7 @@ public static partial class RuntimeModule
         return true;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateNotEqual)]
+    [RuntimeIntrinsic(RuntimeOp.DelegateNotEqual, RawStack = true, CilCall = "bool System.Delegate::op_Inequality(System.Delegate, System.Delegate)")]
     public static bool DelegateNotEqual(object? left, object? right) => !DelegateEqual(left, right);
 
     private static void CheckDelegateTypes(object? left, object? right)

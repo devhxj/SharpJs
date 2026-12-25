@@ -45,14 +45,14 @@
 | `CallIndirect` | Translate | `ILAstMemory.VisitCallIndirect` | 间接调用并验证调用签名 |
 | `CallVirt` | Call | `ILAstCalls.VisitCallVirt` | 保留虚派发、约束与空值检查 |
 | `CastClass` | Translate | `ILAstExpressions.VisitCastClass` | 经 `Unary` 绑定类型转换与失败抛错 |
-| `Ckfinite` | Translate | `ILAstAdditional.VisitCkfinite` | 保持浮点值，非有限值按 CoreCLR 实测抛出 OverflowException |
+| `Ckfinite` | Translate | `ILAstExpressions.VisitCkfinite` | 保持浮点值，非有限值按 CoreCLR 实测抛出 OverflowException |
 | `Comp` | Translate | `ILAstExpressions.VisitComp` | 保留比较符号、无符号语义与 NaN 边界 |
 | `Conv` | Translate | `ILAstExpressions.VisitConv` | 保留溢出模式、目标位宽与截断 |
 | `Cpblk` | Translate | `ILAstMemory.VisitCpblk` | 按字节复制内存区域 |
-| `DebugBreak` | Statement | `ILAstAdditional.VisitDebugBreak` | 生成 ESTree DebuggerStatement |
+| `DebugBreak` | Statement | `ILAstStatements.VisitDebugBreak` | 生成 ESTree DebuggerStatement |
 | `DeconstructInstruction` | Translate | `ILAstHighLevel.VisitDeconstructInstruction` | 非保守执行且含 Deconstruct 时先运行 `RemoveDeadVariableInit`，再按原始 out 地址、转换与写回分阶段执行 |
 | `DeconstructResultInstruction` | Indirect | `ILAstHighLevel.VisitDeconstructInstruction` | 父节点按索引和 out 变量身份配对 |
-| `DefaultValue` | Translate | `ILAstAdditional.VisitDefaultValue` | 零值、空引用、可空值和已绑定的结构体初始化 |
+| `DefaultValue` | Translate | `ILAstExpressions.VisitDefaultValue` | 零值、空引用、可空值和已绑定的结构体初始化 |
 | `DynamicBinaryOperatorInstruction` | Translate | `ILAstDynamic.VisitDynamicBinaryOperatorInstruction` | 运行时二元运算 |
 | `DynamicCompoundAssign` | Translate | `ILAstDynamic.VisitDynamicCompoundAssign` | 求值一次后读改写 |
 | `DynamicConvertInstruction` | Translate | `ILAstDynamic.VisitDynamicConvertInstruction` | 按目标类型进行动态转换 |
@@ -74,7 +74,7 @@
 | `InvalidBranch` | PipelineReject | `ILAstPipeline.Read` | 无效分支在翻译前直接失败 |
 | `InvalidExpression` | PipelineReject | `ILAstPipeline.Read` | 无效表达式在翻译前直接失败 |
 | `IsInst` | Translate | `ILAstExpressions.VisitIsInst` | 保留类型测试与 null 语义 |
-| `LdcDecimal` | Translate | `ILAstAdditional.VisitLdcDecimal` | 用 96 位系数和小数位数构造 decimal |
+| `LdcDecimal` | Translate | `ILAstExpressions.VisitLdcDecimal` | 用 96 位系数和小数位数构造 decimal |
 | `LdcF4` | Translate | `ILAstExpressions.VisitLdcF4` | 浮点常量按 f32 语义表示 |
 | `LdcF8` | Translate | `ILAstExpressions.VisitLdcF8` | 浮点常量按 f64 语义表示 |
 | `LdcI4` | Translate | `ILAstExpressions.VisitLdcI4` | i4 常量保留精确整数值 |
@@ -86,27 +86,27 @@
 | `LdLen` | Call | `ILAstCalls.VisitLdLen` | 数组长度展开为运行时读取并保留转换 |
 | `LdLoc` | Translate | `ILAstExpressions.VisitLdLoc` | 按变量身份读取，保留异常捕获与复制边界 |
 | `LdLoca` | Translate | `ILAstExpressions.VisitLdLoca` | 变量地址保留已验证存储引用 |
-| `LdMemberToken` | Translate | `ILAstAdditional.VisitLdMemberToken` | 按程序集、元数据令牌和闭合上下文区分成员 |
+| `LdMemberToken` | Translate | `ILAstExpressions.VisitLdMemberToken` | 按程序集、元数据令牌和闭合上下文区分成员 |
 | `LdNull` | Translate | `ILAstExpressions.VisitLdNull` | null 常量保留托管 null 语义 |
 | `LdObj` | Call | `ILAstCalls.VisitLdObj` | 间接读取保留地址形成与复制规则 |
 | `LdObjIfRef` | Translate | `ILAstExpressions.VisitLdObjIfRef` | 约束调用按闭合类型读取接收者 |
 | `LdsFlda` | Call | `ILAstCalls.VisitLdsFlda` | 静态字段地址按绑定解析 |
 | `LdStr` | Translate | `ILAstExpressions.VisitLdStr` | 字符串常量保留 UTF-16 内容 |
 | `LdStrUtf8` | Translate | `ILAstMemory.VisitLdStrUtf8` | 按原始有效载荷构造 UTF-8 字节视图 |
-| `LdTypeToken` | Translate | `ILAstAdditional.VisitLdTypeToken` | 以闭合类型标识构造运行时类型句柄 |
+| `LdTypeToken` | Translate | `ILAstExpressions.VisitLdTypeToken` | 以闭合类型标识构造运行时类型句柄 |
 | `LdVirtDelegate` | Translate | `ILAstHighLevel.VisitLdVirtDelegate` | 虚方法和委托构造均按 IL 位置核验，候选块由 `HighLevelStatements` 触发 |
 | `LdVirtFtn` | Call | `ILAstCalls.VisitLdVirtFtn` | 虚函数指针保留接收者与虚派发 |
 | `Leave` | Statement | `ILAstStatements.VisitLeave` | 按目标容器、返回值和清理链解析退出 |
 | `LocAlloc` | Translate | `ILAstMemory.VisitLocAlloc` | 方法内存区域 |
 | `LocAllocSpan` | Translate | `ILAstMemory.VisitLocAllocSpan` | 以元素宽度构造 Span 视图 |
-| `LockInstruction` | Statement | `ILAstAdditional.VisitLockInstruction` | 单线程 JS 内的可重入 Monitor 和 finally 释放 |
+| `LockInstruction` | Statement | `ILAstResources.VisitLockInstruction` | 单线程 JS 内的可重入 Monitor 和 finally 释放 |
 | `MakeRefAny` | Translate | `ILAstMemory.VisitMakeRefAny` | 携带类型的存储引用 |
 | `MatchInstruction` | Translate | `ILAstHighLevel.VisitMatchInstruction` | 常规执行由 `PatternMatchingTransform` 恢复，类型测试成功后绑定，子模式惰性求值，保守重读保留原比较 |
 | `NewArr` | Call | `ILAstCalls.VisitNewArr` | 数组构造保留长度、元素类型与工厂 |
 | `NewObj` | Call | `ILAstCalls.VisitNewObj` | 构造器调用保留类型、参数与异常时机 |
 | `Nop` | Statement | `ILAstStatements.VisitNop` | 空语句产生空操作组 |
-| `NullableRewrap` | Translate | `ILAstAdditional.VisitNullableRewrap` | 建立局部空传播边界，仅截获本边界的退出标记 |
-| `NullableUnwrap` | Translate | `ILAstAdditional.VisitNullableUnwrap` | 区分按值读、引用输入和引用输出 |
+| `NullableRewrap` | Translate | `ILAstNullable.VisitNullableRewrap` | 建立局部空传播边界，仅截获本边界的退出标记 |
+| `NullableUnwrap` | Translate | `ILAstNullable.VisitNullableUnwrap` | 区分按值读、引用输入和引用输出 |
 | `NullCoalescingInstruction` | Translate | `ILAstExpressions.VisitNullCoalescingInstruction` | 保留左侧求值一次与右侧惰性 |
 | `NumericCompoundAssign` | Translate | `ILAstHighLevel.VisitNumericCompoundAssign` | 候选块运行 `TransformAssignment` 后保留接收者、索引、读取、运算、窄化和存储顺序 |
 | `PinnedRegion` | Statement | `ILAstMemory.VisitPinnedRegion` | 保留固定期间的存储和别名 |
@@ -119,8 +119,8 @@
 | `StringToInt` | Indirect | `ILAstSwitch.Selector`、`ILAstStatements.VisitSwitchInstruction` | 字符串分派仅作为 switch 选择器读取并核对精确键 |
 | `SwitchInstruction` | Contextual | `ILAstStatements.VisitSwitchInstruction`、`ILAstSwitch.VisitSwitchInstruction` | 语句上下文恢复 switch；表达式上下文恢复块值 |
 | `SwitchSection` | Indirect | `ILAstStatements.VisitSwitchInstruction`、`ILAstSwitch.VisitSwitchInstruction` | 由 switch 父节点读取标签、默认与共享体 |
-| `ThreeValuedBoolAnd` | Translate | `ILAstAdditional.VisitThreeValuedBoolAnd` | 双操作数求值后执行三值与 |
-| `ThreeValuedBoolOr` | Translate | `ILAstAdditional.VisitThreeValuedBoolOr` | 双操作数求值后执行三值或 |
+| `ThreeValuedBoolAnd` | Translate | `ILAstNullable.VisitThreeValuedBoolAnd` | 双操作数求值后执行三值与 |
+| `ThreeValuedBoolOr` | Translate | `ILAstNullable.VisitThreeValuedBoolOr` | 双操作数求值后执行三值或 |
 | `Throw` | Call | `ILAstCalls.VisitThrow` | 按已验证抛出操作展开并保留异常值 |
 | `TryCatch` | Statement | `ILAstStatements.VisitTryCatch` | 核对处理器、筛选器与异常表身份 |
 | `TryCatchHandler` | Indirect | `ILAstStatements.VisitTryCatch` | 由 `TryCatch` 读取处理器变量、过滤器和主体 |
@@ -185,7 +185,7 @@
 | C05 | C | Translate | `StructuredExpressionLowerer.Calls.TranslateDelegate` | 委托身份、目标与类型标签显式传递 |
 | C06 | C | Boundary | `BindingFacts.Observe` | 只对已验证绑定使用字符串/插值简化 |
 | C07 | C | Boundary | `InlineTemplate.Analyze` | 模板占位符、条件和接收者必须通过 AST 检查 |
-| S01 | S | Translate | `Ir/ILAst/ControlFlow.cs` | 语句转换返回带前缀与终止信息的 `Flow` |
+| S01 | S | Translate | `Ir/ILAst/Model/ControlFlow.cs` | 语句转换返回带前缀与终止信息的 `Flow` |
 | S02 | S | Translate | `TargetTransforms.PlaceDeclarations` | 声明位置由确定赋值、地址生命期与作用域决定 |
 | S03 | S | Translate | `AssignVariableNames.Run` | 名称按稳定身份分配并检查保留字与冲突 |
 | S04 | S | Translate | `ILAstStatements.scopes` | 块与 case 的词法范围由容器栈维护 |
@@ -295,7 +295,9 @@
 - 含 `StatementTransform` 的 `BlockILTransform` 后处理组会被重建。正常执行保留 `ConditionDetection`、`LockTransform`、`UsingTransform`、`StatementTransform(ILInlining, NullCoalescingTransform, NullableLiftingStatementTransform, NullPropagationStatementTransform)` 与 `HighLevelStatements`。保守执行保留 `ConditionDetection` 与 `StatementTransform(ILInlining)`。
 - `HighLevelStatements` 仅在常规执行扫描到候选操作时运行。先在可能构造对象、数组或包含多次调用的方法中应用 `TransformArrayInitializers`、`TransformCollectionAndObjectInitializers`、`TransformExpressionTrees` 与 `NamedArgumentTransform`。存在 Deconstruct 调用时复用工厂原始 `StatementTransform`，其他候选块运行 `ExpressionTransforms`、受 `PreserveStructCopies` 约束的 `TransformAssignment` 与 `UserDefinedLogicTransform`。`RemoveDeadVariableInit` 仅非保守执行且含 Deconstruct 调用时运行，用于证明 out 临时变量的初值不可见，同时保持 `RemoveDeadStores=false`。
 - 直线单块且没有条件、分支、嵌套容器与保护区的方法先执行 `SplitVariables` 、首轮 `ILInlining`、`DetectPinnedRegions` 和 `EarlyValues`，有候选证据时补跑 `HighLevelStatements`。若该方法含 Deconstruct，则继续运行非保守 `RemoveDeadVariableInit`。完整检查配置保留上游变换，用于诊断、状态机和局部函数分析。
-- `GetAstTransforms()` 的 16 个 C# 后处理只用于参考，不进入 SharpJs 生产路径。测试断言 `ILAstPipeline.cs` 不调用 `GetAstTransforms()`。
+- `GetAstTransforms()` 的 16 个 C# 后处理只用于参考，不进入 SharpJs 生产路径。测试断言 `ILAstPipeline.cs`、`ILSpyTransformPlan.cs` 和 `ILSpyValueTransforms.cs` 均不调用 `GetAstTransforms()`。
+
+M14 将同一 `ILAstPipeline` 的变换注册和筛选拆到 [ILSpyTransformPlan](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyTransformPlan.cs)。[ILSpyValueTransforms](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyValueTransforms.cs) 处理执行模式下的值变换。表中成员仍按所属类型定位。
 
 ## 5. 集中验证要求
 

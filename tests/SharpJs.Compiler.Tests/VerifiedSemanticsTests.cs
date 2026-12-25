@@ -76,6 +76,9 @@ public sealed class VerifiedSemanticsTests
             VerifiedBindingFacts.Read(LengthMethod(template, 0, 0)));
         Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 1, 0)).StringLength);
         Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 0, 1)).StringLength);
+        Assert.True(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0, resultId: 17, target: 17)).StringLength);
+        Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0, resultId: 17)).StringLength);
+        Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0, target: 1)).StringLength);
 
         using var assembly = LoadedAssembly.Open(typeof(SharpJsCompiler).Assembly.Location);
         var handle = assembly.Metadata.MethodDefinitions.First(
@@ -89,7 +92,7 @@ public sealed class VerifiedSemanticsTests
         Assert.Null(facts.OrdinalEquality);
 
         static IrMethod LengthMethod(InlineTemplate template, int loadSlot, int callArg,
-            LoadedAssembly? assembly = null, MethodDefinitionHandle handle = default) => new()
+            LoadedAssembly? assembly = null, MethodDefinitionHandle handle = default, int resultId = 2, int target = 2) => new()
         {
             DisplayName = "get_Length", JsName = "get_Length", IsInstance = true, IsConstructor = false,
             GenericParameterCount = 0, ReturnType = new("int32", TypeSource.Other),
@@ -98,9 +101,9 @@ public sealed class VerifiedSemanticsTests
             Blocks = [
                 new IrBlock(0, 0, [
                     new IrLoadArg(loadSlot, StackType.Object, 0, "value", false)
-                ], new IrBranchIf(loadSlot, true, 2, 1)) { InstructionOffsets = [0] },
-                new IrBlock(1, 2, [], new IrJump(2)) { InstructionOffsets = [] },
-                new IrBlock(2, 4, [
+                ], new IrBranchIf(loadSlot, true, target, 1)) { InstructionOffsets = [0] },
+                new IrBlock(1, 2, [], new IrJump(resultId)) { InstructionOffsets = [] },
+                new IrBlock(resultId, 4, [
                     new IrLoadArg(loadSlot, StackType.Object, 0, "value", false),
                     new IrCall(0, StackType.Int32, new IrInlineCallTarget(template), [callArg], false)
                 ], new IrReturn(0)) { InstructionOffsets = [4, 6] }

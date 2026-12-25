@@ -3,30 +3,28 @@ using System.Text.Json;
 
 namespace SharpJs.WebIDL.Generator;
 
-internal sealed class InventoryArtifactGenerator
+/// <summary>将原始采集结果写为可复用的 JSON 清单和 Markdown 报告，两者统一使用 LF。</summary>
+internal sealed class InventoryArtifactGenerator(GeneratorOptions options)
 {
-    private readonly GeneratorOptions _options;
-    private readonly JsonSerializerOptions _jsonOptions;
-
-    public InventoryArtifactGenerator(GeneratorOptions options, JsonSerializerOptions jsonOptions)
+    private static readonly JsonSerializerOptions WriteOptions = new()
     {
-        _options = options;
-        _jsonOptions = jsonOptions;
-    }
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+    };
 
     public async Task WriteAsync(WebIdlInventory inventory, CancellationToken cancellationToken)
     {
-        Directory.CreateDirectory(_options.OutputDirectory);
+        Directory.CreateDirectory(options.OutputDirectory);
 
-        var inventoryPath = Path.IsPathRooted(_options.InventoryFileName)
-            ? _options.InventoryFileName
-            : Path.Combine(_options.OutputDirectory, _options.InventoryFileName);
+        var inventoryPath = Path.IsPathRooted(options.InventoryFileName)
+            ? options.InventoryFileName
+            : Path.Combine(options.OutputDirectory, options.InventoryFileName);
         await File.WriteAllTextAsync(
             inventoryPath,
-            NormalizeLineEndings(JsonSerializer.Serialize(inventory, _jsonOptions) + Environment.NewLine),
+            NormalizeLineEndings(JsonSerializer.Serialize(inventory, WriteOptions) + Environment.NewLine),
             cancellationToken);
 
-        var reportPath = Path.Combine(_options.OutputDirectory, "webidl.inventory.md");
+        var reportPath = Path.Combine(options.OutputDirectory, "webidl.inventory.md");
         await File.WriteAllTextAsync(reportPath, NormalizeLineEndings(BuildReport(inventory)), cancellationToken);
     }
 

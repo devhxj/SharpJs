@@ -1,9 +1,8 @@
+#!/usr/bin/env dotnet
+#:include ToolingContract.cs
 using System.Globalization;
 using System.Xml.Linq;
-
-const double MinimumLineRate = 0.95;
-const double MinimumBranchRate = 0.95;
-const string TargetPackage = "SharpJs.Compiler";
+using SharpJs.Tooling;
 
 var reportPath = args.Length == 1
     ? args[0]
@@ -11,17 +10,17 @@ var reportPath = args.Length == 1
 var root = XDocument.Load(reportPath).Root
     ?? throw new InvalidOperationException($"Coverage report has no root element: {reportPath}");
 var packages = root.Element("packages")?.Elements("package").ToList() ?? [];
-var target = packages.SingleOrDefault(static p => (string?)p.Attribute("name") == TargetPackage)
-    ?? throw new InvalidOperationException($"Coverage report does not contain package '{TargetPackage}'.");
+var target = packages.SingleOrDefault(static p => (string?)p.Attribute("name") == ToolingContract.CompilerAssemblyName)
+    ?? throw new InvalidOperationException($"Coverage report does not contain package '{ToolingContract.CompilerAssemblyName}'.");
 var lineRate = ReadRate(target, "line-rate");
 var branchRate = ReadRate(target, "branch-rate");
 
 Console.WriteLine(
     $"SharpJs.Compiler coverage: line {lineRate:P2}, branch {branchRate:P2}");
-if (lineRate < MinimumLineRate || branchRate < MinimumBranchRate)
+if (lineRate < ToolingContract.Gates.MinimumLineRate || branchRate < ToolingContract.Gates.MinimumBranchRate)
 {
     Console.Error.WriteLine(
-        $"Coverage gate failed: require line >= {MinimumLineRate:P0} and branch >= {MinimumBranchRate:P0}.");
+        $"Coverage gate failed: require line >= {ToolingContract.Gates.MinimumLineRate:P0} and branch >= {ToolingContract.Gates.MinimumBranchRate:P0}.");
     Environment.ExitCode = 1;
     return 1;
 }

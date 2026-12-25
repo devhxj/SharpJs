@@ -20,11 +20,9 @@ public static class OpCodeTable
         foreach (var field in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static))
         {
             if (field.FieldType != typeof(OpCode)) continue;
-            var name = field.Name;
-            // brnull / brzero / brinst are aliases of brfalse / brtrue; keep the spelling disassemblers print.
-            if (name.StartsWith("Brnull", StringComparison.Ordinal) || name.StartsWith("Brzero", StringComparison.Ordinal) || name.StartsWith("Brinst", StringComparison.Ordinal)) continue;
+            // 同一编码的别名共享 OpCode.Name。以编码和规范名称为准，避免依赖反射字段枚举顺序。
             var op = (OpCode)field.GetValue(null)!;
-            var code = new IlOpCode(op.Value, op.Name ?? name, op.OperandType, (op.Value & 0xFF00) == 0xFE00 ? 2 : 1);
+            var code = new IlOpCode(op.Value, op.Name ?? field.Name, op.OperandType, op.Size);
             if (code.Size == 2) TwoByte[op.Value & 0xFF] = code;
             else OneByte[op.Value & 0xFF] = code;
         }

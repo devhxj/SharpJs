@@ -6,8 +6,6 @@ using Microsoft.JavaScript.NodeApi.Runtime;
 
 namespace SharpJs.NodeHost;
 
-public sealed record NodeExecutionResult(int ExitCode, string Stdout, string Stderr);
-
 /// <summary>
 /// Executes ES modules in-process using embedded Microsoft LibNode 26 (no system <c>node</c> binary required).
 /// Windows executables hosting this library in-process must set <c>&lt;CETCompat&gt;false&lt;/CETCompat&gt;</c>.
@@ -32,9 +30,12 @@ public static class NodeHostClient
 
     private static string _linuxProcessTitle = AppDomain.CurrentDomain.FriendlyName;
 
+    /// <summary>同步执行模块文件，等待其专用线程释放运行时。</summary>
     public static NodeExecutionResult RunFile(string scriptPath, string? workingDirectory = null)
         => RunFileAsync(scriptPath, workingDirectory, CancellationToken.None).GetAwaiter().GetResult();
 
+    /// <summary>以绝对文件 URI 导入模块，默认从脚本所在目录解析 require。</summary>
+    /// <remarks>文件不存在时同步抛出 FileNotFoundException。取消会等待事件循环和线程退出。</remarks>
     public static Task<NodeExecutionResult> RunFileAsync(
         string scriptPath,
         string? workingDirectory = null,
@@ -49,6 +50,8 @@ public static class NodeHostClient
         return ExecuteAsync(specifier, cwd, cancellationToken);
     }
 
+    /// <summary>将 UTF-8 源码编码为 data URI 执行，workingDirectory 仅为加载器提供基准目录。</summary>
+    /// <remarks>不会改变宿主进程工作目录。取消时先等待运行时释放，再传播取消异常。</remarks>
     public static Task<NodeExecutionResult> EvalModuleAsync(
         string workingDirectory,
         string esmSource,
@@ -69,8 +72,7 @@ public static class NodeHostClient
 
         var platform = Platform.Value;
         var requireBase = JavaScriptEncoder.Default.Encode(Path.Combine(workingDirectory, "package.json"));
-        var stdout = new StringBuilder();
-        var stderr = new StringBuilder();
+        var output = new NodeOutputCapture();
         var exitCode = 0;
         var done = false;
         var stopping = false;
@@ -108,56 +110,19 @@ public static class NodeHostClient
                             runtime.TerminateEventLoop();
                     }
 
-                    // Capture per-execution streams so concurrent in-process runtimes
-                    // never interleave output or mutate Console.Out/Error or process cwd.
-                    var stdoutWrite = JSValue.CreateFunction("write", callArgs =>
-                    {
-                        WriteStream(stdout, callArgs);
-                        InvokeOptionalCallback(callArgs);
-                        return true;
-                    });
-                    var stderrWrite = JSValue.CreateFunction("write", callArgs =>
-                    {
-                        WriteStream(stderr, callArgs);
-                        InvokeOptionalCallback(callArgs);
-                        return true;
-                    });
+                    var process = output.Install(context);
 
-                    var process = JSValue.Global["process"];
-                    var stdoutStream = process["stdout"];
-                    stdoutStream["write"] = stdoutWrite;
-                    var stderrStream = process["stderr"];
-                    stderrStream["write"] = stderrWrite;
-
-                    var util = context.Import("node:util");
-                    var consoleObj = JSValue.Global["console"];
-                    var formatFn = (JSFunction)util["format"];
-                    var logFn = JSValue.CreateFunction("log", callArgs =>
+                    // 仅在 JS 线程更新退出码。先标记完成，再请求终止，便于区分强制退出和脚本异常。
+                    JSValue FinishImport(int code)
                     {
-                        stdout.AppendLine(FormatArgs(formatFn, callArgs));
-                        return JSValue.Undefined;
-                    });
-                    var errFn = JSValue.CreateFunction("error", callArgs =>
-                    {
-                        stderr.AppendLine(FormatArgs(formatFn, callArgs));
-                        return JSValue.Undefined;
-                    });
-                    consoleObj["log"] = logFn;
-                    consoleObj["info"] = logFn;
-                    consoleObj["debug"] = logFn;
-                    consoleObj["warn"] = errFn;
-                    consoleObj["error"] = errFn;
-
-                    // Attach .then()/.catch() on the JS thread so exitCode and TerminateEventLoop stay race-free.
-                    var onFulfilled = JSValue.CreateFunction("onFulfilled", _ =>
-                    {
-                        var procExit = process["exitCode"];
-                        if (procExit.IsNumber())
-                            exitCode = (int)(double)procExit;
+                        exitCode = code;
                         Volatile.Write(ref done, true);
                         runtime.TerminateEventLoop();
                         return JSValue.Undefined;
-                    });
+                    }
+
+                    var onFulfilled = JSValue.CreateFunction("onFulfilled", _ =>
+                        FinishImport(ReadExitCode(process, exitCode)));
                     var onRejected = JSValue.CreateFunction("onRejected", callArgs =>
                     {
                         if (callArgs.Length > 0)
@@ -166,16 +131,13 @@ public static class NodeHostClient
                             var text = err.IsObject() && err.HasProperty("stack") && err["stack"].IsString()
                                 ? (string)err["stack"]
                                 : (string)err.CoerceToString();
-                            stderr.AppendLine(text);
+                            output.WriteError(text);
                         }
                         else
                         {
-                            stderr.AppendLine("Unhandled JavaScript rejection.");
+                            output.WriteError("Unhandled JavaScript rejection.");
                         }
-                        exitCode = 1;
-                        Volatile.Write(ref done, true);
-                        runtime.TerminateEventLoop();
-                        return JSValue.Undefined;
+                        return FinishImport(1);
                     });
 
                     // Compile a virtual CommonJS module via node:module._compile so dynamic import()
@@ -209,24 +171,21 @@ public static class NodeHostClient
                         context.SynchronizationContext.Dispose();
                     }
 
+                    // 事件循环可能在 import 的 Promise 完成前自然退出，此时仍需读取脚本设置的退出码。
                     if (!Volatile.Read(ref done) && !Volatile.Read(ref stopping))
-                    {
-                        var procExit = process["exitCode"];
-                        if (procExit.IsNumber())
-                            exitCode = (int)(double)procExit;
-                    }
-                    finished.TrySetResult(new NodeExecutionResult(exitCode, stdout.ToString(), stderr.ToString()));
+                        exitCode = ReadExitCode(process, exitCode);
+                    finished.TrySetResult(output.Complete(exitCode));
                 }
                 catch (JSException jsEx)
                 {
-                    stderr.AppendLine(jsEx.ToString());
-                    finished.TrySetResult(new NodeExecutionResult(1, stdout.ToString(), stderr.ToString()));
+                    output.WriteError(jsEx.ToString());
+                    finished.TrySetResult(output.Complete(1));
                 }
             }
             catch (Exception ex)
             {
-                stderr.AppendLine(ex.ToString());
-                finished.TrySetResult(new NodeExecutionResult(1, stdout.ToString(), stderr.ToString()));
+                output.WriteError(ex.ToString());
+                finished.TrySetResult(output.Complete(1));
             }
         }) { Name = "SharpJs LibNode" };
 
@@ -240,6 +199,8 @@ public static class NodeHostClient
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // 取消可能先于运行时发布。锁内记录请求，由 JS 线程在发布时检查，
+            // 或投递到仍然有效的同步上下文，避免与该上下文的释放竞争。
             lock (cancelGate)
             {
                 Volatile.Write(ref stopping, true);
@@ -253,6 +214,12 @@ public static class NodeHostClient
             jsThread.Join();
             throw;
         }
+    }
+
+    private static int ReadExitCode(JSValue process, int fallback)
+    {
+        var value = process["exitCode"];
+        return value.IsNumber() ? (int)(double)value : fallback;
     }
 
     private static void ConfigureLinuxProcessTitle()
@@ -272,38 +239,5 @@ public static class NodeHostClient
         var process = JSValue.Global["process"];
         JSValue.Global["Reflect"].CallMethod("deleteProperty", process, "title");
         JSValue.Global["Object"].CallMethod("defineProperty", process, "title", descriptor);
-    }
-
-    private static void WriteStream(StringBuilder target, JSCallbackArgs args)
-    {
-        if (args.Length == 0) return;
-        var chunk = args[0];
-        if (chunk.IsString())
-        {
-            target.Append((string)chunk);
-            return;
-        }
-        if ((bool)JSValue.Global["ArrayBuffer"].CallMethod("isView", chunk))
-        {
-            // Use Node's UTF-8 decoder via Buffer.from(...).toString('utf8') for Buffer/TypedArray chunks.
-            target.Append((string)JSValue.Global["Buffer"].CallMethod("from", chunk).CallMethod("toString", "utf8"));
-            return;
-        }
-        target.Append((string)chunk.CoerceToString());
-    }
-
-    private static void InvokeOptionalCallback(JSCallbackArgs args)
-    {
-        if (args.Length >= 2 && args[1].IsFunction())
-            args[1].Call(JSValue.Undefined);
-        else if (args.Length >= 3 && args[2].IsFunction())
-            args[2].Call(JSValue.Undefined);
-    }
-
-    private static string FormatArgs(JSFunction formatFn, JSCallbackArgs args)
-    {
-        var values = new JSValue[args.Length];
-        for (var i = 0; i < values.Length; i++) values[i] = args[i];
-        return (string)formatFn.Call(JSValue.Undefined, values);
     }
 }

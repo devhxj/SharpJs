@@ -1,4 +1,6 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Globalization;
@@ -6,6 +8,7 @@ using SharpJs.Compiler;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Tooling;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 int rounds = args.Length == 0 ? 31 : int.Parse(args[0]);
@@ -25,8 +28,11 @@ listener.SetMeasurementEventCallback<double>((_, value, tags, _) =>
 });
 listener.Start();
 var timings = new Dictionary<string, List<double>>();
-var dll = Path.GetFullPath(args.Length > 1 ? args[1] : "tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll");
-using var set = AssemblySet.Open(dll, [Path.GetDirectoryName(dll)!, AssemblySet.FrameworkDirectory]);
+var dll = Path.GetFullPath(args.Length > 1
+    ? args[1]
+    : ToolingContract.Corpus.LocateCaseAssembly("readable-structures")
+        ?? throw new FileNotFoundException("readable-structures: build the corpus first; no assembly under bin/Release."));
+using var set = AssemblySet.Open(dll, ToolingContract.Corpus.SearchDirectories(dll, AssemblySet.FrameworkDirectory));
 for (int i = -2; i < rounds; i++)
 {
     stages.Clear();

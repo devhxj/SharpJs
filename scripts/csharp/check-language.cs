@@ -1,5 +1,8 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:project ../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj
+#:include ../../tests/SharpJs.Compiler.Tests/Infrastructure/LanguageCorpus.cs
+#:include ToolingContract.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:property PublishAot=false
 #:property CETCompat=false
@@ -13,17 +16,19 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SharpJs.Compiler;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Tests.Infrastructure;
 using SharpJs.NodeHost;
+using SharpJs.Tooling;
 
 const string root = "tests/conformance/language";
-var manifest = File.ReadAllLines(Path.Combine(root, "cases.txt"));
-var sources = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
-    .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).Order(StringComparer.Ordinal).ToArray();
-if (!sources.SequenceEqual(manifest) || sources.Count(p => p.StartsWith("audit/", StringComparison.Ordinal)) != 96 ||
-    sources.Count(p => !p.StartsWith("audit/", StringComparison.Ordinal) && !p.StartsWith("m13-", StringComparison.Ordinal)) != 111 ||
-    sources.Select(Path.GetFileNameWithoutExtension).Distinct(StringComparer.OrdinalIgnoreCase).Count() != sources.Length)
-    throw new InvalidDataException("Review cases.txt and ensure each language case has a unique assembly name.");
-int[] inputs = [-1, 0, 3];
+var inputSets = LanguageCorpus.Load(root);
+var sources = inputSets.Keys.ToArray();
+if (args is ["--prefix", var prefix, ..])
+{
+    sources = sources.Where(p => p.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+    if (sources.Length == 0) throw new ArgumentException($"No language cases under {prefix}.");
+    args = args[2..];
+}
 var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
     .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
     .Where(p => Path.GetDirectoryName(p) == Path.TrimEndingDirectorySeparator(AssemblySet.FrameworkDirectory))
@@ -36,7 +41,7 @@ var output = args switch
 {
     [] => Directory.CreateTempSubdirectory("sharpjs-language-"),
     ["--out", var path] => Directory.CreateDirectory(path),
-    _ => throw new ArgumentException("Expected [--out DIR].")
+    _ => throw new ArgumentException("Expected [--prefix PREFIX] [--out DIR].")
 };
 var reports = new List<Report>();
 var parser = new Acornima.Parser(new Acornima.ParserOptions { EcmaVersion = Acornima.EcmaVersion.ES2022 });
@@ -45,6 +50,7 @@ try
     foreach (var relative in sources)
     {
         var path = Path.Combine(root, relative);
+        var inputs = inputSets[relative];
         var name = Path.GetFileNameWithoutExtension(path);
         var area = relative[..relative.LastIndexOf('/')];
         var folder = output.CreateSubdirectory(name).FullName;
@@ -92,7 +98,7 @@ try
             if (!result.MethodTranslations.Any(m => m.Assembly == name))
                 throw new InvalidDataException($"Missing method translations for {name}.");
             foreach (var m in result.MethodTranslations)
-                if (!m.Structured || m.Provider != "ILSpy" || m.Profile != "ilspy-estree-v3" ||
+                if (!m.Structured || m.Provider != ToolingContract.Provider || m.Profile != ToolingContract.ExecutionProfile ||
                     m.FallbackReason != null || !m.VisitedNodes.Contains("ILFunction"))
                     throw new InvalidDataException($"{m.Method} {m.Profile} {m.FallbackReason} {string.Join(" ", m.Decisions)}");
             foreach (var file in result.Files)

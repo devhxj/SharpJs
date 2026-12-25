@@ -1,4 +1,6 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:property PublishAot=false
 
@@ -6,12 +8,13 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SharpJs.Compiler;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Tooling;
 
 // Always emit to a separate directory. Review the full module diff before
 // accepting changes to checked-in goldens. Mirror TranslationTest.EmitAssembly.
 if (args.Length != 1) throw new ArgumentException("Expected a preview directory.");
 var output = Path.GetFullPath(args[0]);
-if (output.StartsWith(Path.GetFullPath("tests/corpus") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+if (output.StartsWith(ToolingContract.Corpus.Root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
     throw new ArgumentException("The preview directory must be outside tests/corpus.");
 var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
     .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
@@ -33,7 +36,7 @@ foreach (var (name, file) in sources)
 {
     var folder = Directory.CreateDirectory(Path.Combine(output, name, Path.GetFileNameWithoutExtension(file)));
     var path = Path.Combine(folder.FullName, "Example.dll");
-    var source = File.ReadAllText(Path.Combine("tests/corpus", name, file));
+    var source = File.ReadAllText(ToolingContract.Corpus.SourcePath(name, file));
     var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp15),
         path: "Example0.cs", encoding: System.Text.Encoding.UTF8);
     var compilation = CSharpCompilation.Create("Example", [tree], references,
@@ -44,7 +47,7 @@ foreach (var (name, file) in sources)
         var emitted = compilation.Emit(stream);
         if (!emitted.Success) throw new InvalidOperationException(string.Join("\n", emitted.Diagnostics));
     }
-    using var set = AssemblySet.Open(path, [folder.FullName, AssemblySet.FrameworkDirectory]);
+    using var set = AssemblySet.Open(path, ToolingContract.Corpus.SearchDirectories(path, AssemblySet.FrameworkDirectory));
     var result = SharpJsCompiler.Compile(set);
     if (!result.Success)
     {

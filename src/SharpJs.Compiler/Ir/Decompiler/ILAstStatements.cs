@@ -1,3 +1,4 @@
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using IL = ICSharpCode.Decompiler.IL;
 using static SharpJs.Compiler.Ir.MethodStructurer;
@@ -6,6 +7,8 @@ namespace SharpJs.Compiler.Ir;
 
 internal sealed partial class ILAstTranslation
 {
+    /// <summary>从词法块构造控制流，记录本次翻译实际消耗的异常区域。</summary>
+    /// <remarks>每个受保护区域只允许认领一次。无法闭合的跳转或重复处理的 finally 会拒绝整个计划。</remarks>
     private sealed partial class Statements(ILAstTranslation owner) : IL.ILVisitor<Flow>
     {
         private readonly StructuredMethodIr function = owner.target;
@@ -27,6 +30,11 @@ internal sealed partial class ILAstTranslation
 
         protected override Flow VisitILFunction(IL.ILFunction function) => Visit(function.Body);
         protected override Flow VisitNop(IL.Nop inst) => Group([]);
+        protected override Flow VisitDebugBreak(IL.DebugBreak inst) => Group([DebugBreak(inst)]);
+
+        private StLoc DebugBreak(IL.DebugBreak inst) =>
+            new(null, Operation(new BoundDebugBreak(), owner.Origin(inst)), owner.Origin(inst));
+
         protected override Flow Default(IL.ILInstruction inst)
         {
             List<StLoc> stores = [];
@@ -61,13 +69,13 @@ internal sealed partial class ILAstTranslation
                 // The copy belongs before the first mutating setter.
                 if (variable.Kind is VariableKind.Local or VariableKind.Parameter &&
                     (store.Variable.Kind == IL.VariableKind.InitializerTarget && variable.StackType == StackType.ValueType ||
-                     owner.Site(store).LastOrDefault() is BoundStoreLocal { NeedsClone: true } or BoundStoreArg { NeedsClone: true }))
+                     owner.NeedsStoreCopy(store)))
                     value = new CopyValue(value, variable.StackType, origin);
                 stores.Add(new StLoc(variable, value, origin));
                 return;
             }
-            if (node is IL.Call { Method: { IsConstructor: true, DeclaringType.FullName: "System.Object" },
-                Arguments.Count: 1 } ctor && owner.Site(ctor).Length == 0)
+            if (node is IL.Call { Method.IsConstructor: true, Arguments.Count: 1 } ctor &&
+                ctor.Method.DeclaringType?.IsKnownType(KnownTypeCode.Object) == true && owner.Site(ctor).Length == 0)
             {
                 var receiver = expressions.Read(ctor.Arguments[0], stores);
                 if (!SemanticHelper.IsPure(receiver.Flags)) stores.Add(new StLoc(null, receiver, receiver.Origin));

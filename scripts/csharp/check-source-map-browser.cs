@@ -1,7 +1,10 @@
+#!/usr/bin/env dotnet
 #:package Microsoft.Playwright@1.65.1
+#:include ToolingContract.cs
 #:property PublishAot=false
 using System.Text.Json;
 using Microsoft.Playwright;
+using SharpJs.Tooling;
 
 // Optional local smoke test. Run the mapped differential corpus first.
 if (args.Length != 1 || !File.Exists(args[0]))
@@ -9,7 +12,7 @@ if (args.Length != 1 || !File.Exists(args[0]))
 
 const string site = "https://sharpjs.test/";
 const string module = "features/greetings.js";
-const string root = "tests/differential/out/mapped/sharpjs/greetings";
+var root = ToolingContract.DifferentialPaths.MappedSharpJsCase("greetings");
 var timeout = TimeSpan.FromSeconds(12);
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync(new()

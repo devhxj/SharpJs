@@ -1,10 +1,27 @@
 # C# 语言覆盖语料
 
-当前有 263 个独立输入，包括 111 个 M12 基线样本、96 个审查样本和 56 个新增组合样本。参阅 [M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
+当前有 287 个独立输入，包括 111 个 M12 基线样本、96 个审查样本、56 个 M13 组合样本、17 个 M15 边界样本和 7 个 M16 契约样本。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
 
 以 [cases.txt](cases.txt) 为完整输入清单。每个文件独立编译为一个程序集，驱动检查文件缺失、额外输入和重名。新增用例时按路径序号排序并同步更新清单。
 
-M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分组。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单，并为 96 个审查输入额外传入 1、2、255、256。两种模式共用 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
+M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分组。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单。两种模式共用 [输入配置](inputs.json) 和 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
+
+## M16 契约样本
+
+[m16-contracts](m16-contracts/) 用与 M15 相同的七个输入检查分隔符和次数、构造器补参、交换别名、泛型数值比较、同名工厂、显式接口与公开 Equals 的分派、委托查找的副作用。普通模式和映射模式均逐项对照 CoreCLR。
+
+## M15 边界样本
+
+用 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --prefix m15- --out artifacts/m15` 复查本组。[共享读取器](../../SharpJs.Compiler.Tests/Infrastructure/LanguageCorpus.cs) 在筛选前检查全量清单与各组数量，按最长前缀分配输入，空前缀接收剩余样本。增删用例时同步修改对应组的 `Count`。默认依次传入 -1、0、3。`audit/`、`m15-` 和 `m16-` 追加 1、2、255、256。
+
+| 目录 | 数量 | 对照内容 |
+| --- | ---: | --- |
+| [m15-ast](m15-ast/) | 2 | 实参写回、短路调用顺序与整数结果 |
+| [m15-async](m15-async/) | 2 | 输入数组被覆盖、取消和故障优先级、以取消异常构造失败任务 |
+| [m15-collections](m15-collections/) | 6 | 比较器与选择器重载、分组投影与异常清理、窗口重叠与元素复制 |
+| [m15-dispatch](m15-dispatch/) | 2 | 菱形继承的默认接口实现、原语和用户结构体共用泛型数学接口 |
+| [m15-numeric](m15-numeric/) | 1 | 有符号 64 位整数转单精度的舍入中点 |
+| [m15-text](m15-text/) | 4 | 格式化重载、字面替换、越界参数名与空白集合 |
 
 ## M12 基线
 
@@ -12,7 +29,7 @@ M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分
 每个 `.cs` 文件都是可单独编译的完整样本，保留 `[ESModule("probe.js")]`、`Entry`、`Run(int x)` 以及样本内的全部辅助类型，不按片段拆分。
 目录名表示语义领域；`scripts/csharp/check-language.cs` 按领域汇总编译通过率、运行或链接失败、静默错译和诊断分类。
 
-执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language`。脚本逐个编译程序集，依次传入 `-1`、`0`、`3`，对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。验收范围见 [M12](../../../docs/M12-ILAST.md)。
+执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language` 运行完整清单。脚本逐个编译程序集，按输入配置对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。早期验收范围见 [M12](../../../docs/M12-ILAST.md)。
 
 | 领域 | 样本数 | 原审计分组 |
 | --- | ---: | --- |

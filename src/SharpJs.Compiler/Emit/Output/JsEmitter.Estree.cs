@@ -1,0 +1,154 @@
+using System.Globalization;
+using System.Numerics;
+using System.Text;
+using Acornima;
+using Acornima.Ast;
+
+namespace SharpJs.Compiler.Emit;
+
+public static partial class JsEmitter
+{
+    // CIL constants stay CLR values until their expression is built here.
+    private static Expression Constant(object? value) => value switch
+    {
+        null => Null(),
+        string s => Literal(s),
+        bool b => ExprBoolean(b),
+        char c => Literal(c.ToString()),
+        sbyte or byte or short or ushort => Integer(Convert.ToInt32(value, CultureInfo.InvariantCulture)),
+        int i => Integer(i),
+        uint u => FloatingPoint(u),
+        long l => BigIntegerValue(l),
+        ulong u => BigIntegerValue(u),
+        BigInteger n => BigIntegerValue(n),
+        float f => MathMethod("fround", FloatingPoint(f)),
+        double d => FloatingPoint(d),
+        _ => throw new InvalidOperationException($"Unsupported constant type {value.GetType()}"),
+    };
+
+    private static Expression FloatingPoint(double value)
+    {
+        if (double.IsNaN(value)) return new Identifier("NaN");
+        var magnitude = Math.Abs(value);
+        Expression result = double.IsInfinity(magnitude)
+            ? new Identifier("Infinity")
+            : new NumericLiteral(magnitude, magnitude.ToString("R", CultureInfo.InvariantCulture));
+        return double.IsNegative(value) ? Unary(Operator.UnaryNegation, result) : result;
+    }
+
+    private static Expression BigIntegerValue(BigInteger value)
+    {
+        var magnitude = BigInteger.Abs(value);
+        var literal = new BigIntLiteral(magnitude, magnitude.ToString(CultureInfo.InvariantCulture) + "n");
+        return value.Sign < 0 ? Unary(Operator.UnaryNegation, literal) : literal;
+    }
+
+    internal static StringLiteral Literal(string text) => new(text, JsQuote(text));
+
+    private static string JsQuote(string text)
+    {
+        var sb = new StringBuilder(text.Length + 2).Append('"');
+        foreach (var c in text)
+        {
+            switch (c)
+            {
+                case '\\': sb.Append("\\\\"); break;
+                case '"': sb.Append("\\\""); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < ' ' || char.IsSurrogate(c) || c is '\u2028' or '\u2029')
+                        sb.Append("\\u").Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
+                    else sb.Append(c);
+                    break;
+            }
+        }
+        return sb.Append('"').ToString();
+    }
+
+    private static Expression Integer(int value) => FloatingPoint(value);
+
+    private static BooleanLiteral ExprBoolean(bool value) => new(value, value ? "true" : "false");
+
+    private static NullLiteral Null() => new("null");
+
+    private static MemberExpression Member(Expression receiver, string name) =>
+        new(receiver, new Identifier(name), computed: false, optional: false);
+
+    private static CallExpression Invoke(Expression callee, params Expression[] arguments) =>
+        new(callee, NodeList.From(arguments), optional: false);
+
+    private static CallExpression Helper(string name, params Expression[] arguments) =>
+        Invoke(new Identifier(name), arguments);
+
+    private static CallExpression BigIntMethod(string name, params Expression[] arguments) =>
+        Invoke(Member(new Identifier("BigInt"), name), arguments);
+
+    private static CallExpression NumberCall(Expression argument) =>
+        Invoke(new Identifier("Number"), argument);
+
+    private static CallExpression MathMethod(string name, params Expression[] arguments) =>
+        Invoke(Member(new Identifier("Math"), name), arguments);
+
+    /// <summary>Accumulates AST statements in emission order; no JavaScript text is concatenated here.</summary>
+    private sealed class StatementBuilder
+    {
+        public List<Statement> Items { get; } = [];
+        public Metadata.SourcePosition? Origin { get; set; }
+
+        public void Add(Statement statement)
+        {
+            if (Origin is not null) statement.UserData = Origin;
+            Items.Add(statement);
+        }
+
+    }
+
+    private static Expression NewExpressionOf(string callee) => new NewExpression(new Identifier(callee), NodeList.Empty<Expression>());
+
+    private static Statement ExportDeclaration(Declaration declaration) =>
+        new ExportNamedDeclaration(declaration, NodeList.Empty<ExportSpecifier>(), null, NodeList.Empty<ImportAttribute>());
+
+    private static FunctionDeclaration FunctionOf(string name, IEnumerable<string> parameters, FunctionBody body, bool isAsync = false)
+        => new(new Identifier(name), NodeList.From(parameters.Select(static p => (Node)new Identifier(p)).ToArray()), body, generator: false, async: isAsync);
+
+    private static FunctionBody BodyOf(IEnumerable<Statement> statements) =>
+        new(NodeList.From(statements.ToArray()), strict: false);
+
+    private static MethodDefinition MethodOf(string name, IEnumerable<string> parameters, FunctionBody body, bool isStatic,
+        PropertyKind kind = PropertyKind.Method) =>
+        new(kind,
+            new Identifier(name),
+            new FunctionExpression(null,
+                NodeList.From(parameters.Select(static p => (Node)new Identifier(p)).ToArray()),
+                body, generator: false, async: false),
+            computed: false,
+            isStatic,
+            NodeList.Empty<Decorator>());
+
+    private static PropertyDefinition FieldOf(string name, Expression value, bool isStatic) =>
+        new(new Identifier(name), value, computed: false, isStatic, NodeList.Empty<Decorator>());
+
+    private static ClassDeclaration ClassOf(string name, string? baseName, IEnumerable<Node> members) =>
+        new(new Identifier(name),
+            baseName is null ? null : new Identifier(baseName),
+            new ClassBody(NodeList.From(members.ToArray())),
+            NodeList.Empty<Decorator>());
+
+    private static AssignmentExpression Assign(Expression target, Expression value) =>
+        new(Operator.Assignment, target, value);
+
+    private static ConditionalExpression Conditional(Expression condition, Expression consequent, Expression alternate) =>
+        condition is UnaryExpression { Operator: Operator.LogicalNot } inverted
+            ? new(inverted.Argument, alternate, consequent) : new(condition, consequent, alternate);
+
+    private static NonLogicalBinaryExpression Binary(Operator op, Expression left, Expression right) =>
+        new(op, left, right);
+
+    private static LogicalExpression Logical(Operator op, Expression left, Expression right) =>
+        new(op, left, right);
+
+    private static NonUpdateUnaryExpression Unary(Operator op, Expression argument) =>
+        new(op, argument);
+}

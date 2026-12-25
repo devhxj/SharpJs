@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection;
 using System.Reflection.Metadata;
-using System.Text;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
@@ -18,21 +17,8 @@ namespace SharpJs.Compiler.Bindings;
 /// <see cref="JsNaming.HashName"/>; unmapped entries default to <c>BindingOp.Discard</c> so authors
 /// can implement and verify them one by one.
 /// </summary>
-public static class BindingManifestGenerator
+public static partial class BindingManifestGenerator
 {
-    private static readonly HashSet<string> CSharpKeywords = new(StringComparer.Ordinal)
-    {
-        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked",
-        "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else",
-        "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for",
-        "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
-        "long", "namespace", "new", "null", "object", "operator", "out", "override", "params",
-        "private", "protected", "public", "readonly", "ref", "return", "sbyte", "sealed", "short",
-        "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true",
-        "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual",
-        "void", "volatile", "while",
-    };
-
     /// <summary>
     /// Computes the Jazor-aligned module name (<c>&lt;SimpleName&gt;Module</c> or
     /// <c>&lt;SimpleName&gt;T&lt;Arity&gt;Module</c> for generic types).
@@ -58,6 +44,8 @@ public static class BindingManifestGenerator
             : leaf.Replace('`', '_');
     }
 
+    /// <summary>按类型生成清单和绑定骨架。跳过无法解析或模块名冲突的类型，并记录对应诊断。</summary>
+    /// <remarks>两份输出使用同一组去重、排序后的行。已有实现仅在骨架中留下签名注释。</remarks>
     public static ImmutableArray<EmittedFile> Generate(
         AssemblySet set,
         IReadOnlyList<string> typeNames,
@@ -93,79 +81,10 @@ public static class BindingManifestGenerator
             var metadata = assembly.Metadata;
             var typeDef = metadata.GetTypeDefinition(typeHandle);
             var typeGenericParams = ReadGenericParameterNames(metadata, typeDef.GetGenericParameters());
-            var typeArgs = typeGenericParams
-                .Select(static (name, idx) => new TypeInfo(name, TypeSource.GenericParameter, GenericParameterIndex: idx))
-                .ToImmutableArray();
-            var displayTypeName = typeArgs.IsEmpty
-                ? assembly.TypeName(typeHandle)
-                : Naming.StripArity(assembly.TypeName(typeHandle)) + "<" + string.Join(", ", typeGenericParams) + ">";
+            var typeArgs = GenericArguments(typeGenericParams, TypeSource.GenericParameter);
+            var displayTypeName = Naming.TypeWithArgs(assembly.TypeName(typeHandle), typeArgs);
 
-            var rows = new List<ManifestRow>();
-            foreach (var methodHandle in typeDef.GetMethods())
-            {
-                var method = metadata.GetMethodDefinition(methodHandle);
-                if (!IsConsumerAccessible(method.Attributes)) continue;
-                var methodName = metadata.GetString(method.Name);
-                if (methodName is ".cctor" or "Finalize") continue;
-
-                var methodGenericParams = ReadGenericParameterNames(metadata, method.GetGenericParameters());
-                var methodArgs = methodGenericParams
-                    .Select(static (name, idx) => new TypeInfo(name, TypeSource.GenericMethodParameter, GenericParameterIndex: idx))
-                    .ToImmutableArray();
-                var inst = new Instantiation(typeArgs, methodArgs);
-                var sig = method.DecodeSignature(formatter, inst);
-                if (ContainsUnsupportedPointer(sig)) continue;
-
-                var fullSig = Naming.MethodSignatureText(sig, displayTypeName + "::" + methodName);
-                var paramNames = ReadParameterNames(metadata, method, sig.ParameterTypes.Length);
-                AddRow(fullSig, sig, methodName, methodGenericParams, paramNames);
-            }
-
-            foreach (var fieldHandle in typeDef.GetFields())
-            {
-                var field = metadata.GetFieldDefinition(fieldHandle);
-                if ((field.Attributes & FieldAttributes.Literal) != 0 ||
-                    (field.Attributes & FieldAttributes.FieldAccessMask) is not
-                        (FieldAttributes.Public or FieldAttributes.Family or FieldAttributes.FamORAssem)) continue;
-                var type = field.DecodeSignature(formatter, new Instantiation(typeArgs, []));
-                if (IsPointerType(type)) continue;
-                var name = metadata.GetString(field.Name);
-                var isStatic = (field.Attributes & FieldAttributes.Static) != 0;
-                var operation = isStatic ? "ldsfld" : "ldfld";
-                var header = new SignatureHeader(SignatureKind.Method, SignatureCallingConvention.Default,
-                    isStatic ? SignatureAttributes.None : SignatureAttributes.Instance);
-                var read = new MethodSignature<TypeInfo>(header, type, 0, 0, []);
-                AddRow(FieldBindings.Signature(operation, type, displayTypeName, name), read, name, [], []);
-            }
-
-            void AddRow(string fullSig, MethodSignature<TypeInfo> sig, string methodName,
-                ImmutableArray<string> methodGenericParams, string[] paramNames)
-            {
-                var hashName = JsNaming.HashName(fullSig);
-                var isBound = activeBindings.TryGet(fullSig, out var existing);
-                var status = !isBound
-                    ? "Discard"
-                    : existing.Status == BindingStatus.Refused
-                        ? "Discard"
-                        : existing.Kind.ToString();
-                var note = isBound ? existing.FidelityNote : string.Empty;
-                var diffCase = isBound ? existing.DifferentialCase : string.Empty;
-                rows.Add(new ManifestRow(hashName, fullSig, status, isBound && existing.Status == BindingStatus.Bound, note, diffCase, sig, methodName, methodGenericParams, paramNames));
-            }
-
-            rows.Sort(static (l, r) =>
-            {
-                var c = string.CompareOrdinal(l.FullSignature, r.FullSignature);
-                return c != 0 ? c : string.CompareOrdinal(l.HashName, r.HashName);
-            });
-
-            // Deduplicate identical signature rows (rare metadata anomalies) while keeping output deterministic.
-            var uniqueRows = new List<ManifestRow>(rows.Count);
-            var seenKeys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var row in rows)
-                if (seenKeys.Add(row.HashName + "|" + row.FullSignature))
-                    uniqueRows.Add(row);
-
+            var uniqueRows = ReadRows(metadata, typeDef, formatter, activeBindings, displayTypeName, typeArgs);
             files.Add(new EmittedFile($"doc/{moduleName}.md", RenderMarkdown(moduleName, displayTypeName, assembly.Name, uniqueRows)));
             files.Add(new EmittedFile($"module/{moduleName}.cs", RenderScaffold(scaffoldNamespace, moduleName, displayTypeName, typeGenericParams, uniqueRows)));
         }
@@ -181,86 +100,76 @@ public static class BindingManifestGenerator
         return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];
     }
 
-    private static string RenderMarkdown(string moduleName, string displayTypeName, string assemblyName, List<ManifestRow> rows)
+    private static List<ManifestRow> ReadRows(MetadataReader metadata, TypeDefinition typeDef,
+        TypeNameFormatter formatter, BindingTable activeBindings, string displayTypeName, ImmutableArray<TypeInfo> typeArgs)
     {
-        var boundCount = rows.Count(static r => r.IsActiveBound);
-        var pendingCount = rows.Count - boundCount;
-        var sb = new StringBuilder();
-        sb.Append("# ").Append(moduleName).Append("\n\n");
-        sb.Append("> 目标类型：`").Append(displayTypeName).Append("`（`").Append(assemblyName).Append("`）  \n");
-        sb.Append("> 命名规则：`签名 = _ + SHA256(UTF8(规范签名))[0..8]`（16 位小写十六进制，对齐 Jazor `Format.HashName`）  \n");
-        sb.Append("> 统计：共 ").Append(rows.Count.ToString(CultureInfo.InvariantCulture))
-          .Append(" 项 · 已映射 ").Append(boundCount.ToString(CultureInfo.InvariantCulture))
-          .Append(" 项 · 待实现/Discard ").Append(pendingCount.ToString(CultureInfo.InvariantCulture)).Append(" 项\n\n");
-        sb.Append("| 签名 | 状态 | 规范签名 | 差分/注记 |\n");
-        sb.Append("| --- | --- | --- | --- |\n");
-        foreach (var row in rows)
+        var rows = new List<ManifestRow>();
+        foreach (var methodHandle in typeDef.GetMethods())
         {
-            var noteParts = new List<string>(2);
-            if (!string.IsNullOrWhiteSpace(row.DifferentialCase)) noteParts.Add("`" + EscapeMd(row.DifferentialCase) + "`");
-            if (!string.IsNullOrWhiteSpace(row.Note)) noteParts.Add(EscapeMd(row.Note));
-            sb.Append("| `").Append(row.HashName).Append("` | `").Append(row.Status).Append("` | `")
-              .Append(EscapeMd(row.FullSignature)).Append("` | ")
-              .Append(string.Join(" — ", noteParts)).Append(" |\n");
-        }
-        return sb.ToString();
-    }
+            var method = metadata.GetMethodDefinition(methodHandle);
+            if (!IsConsumerAccessible(method.Attributes)) continue;
+            var methodName = metadata.GetString(method.Name);
+            if (methodName is ".cctor" or "Finalize") continue;
 
-    private static string RenderScaffold(
-        string scaffoldNamespace,
-        string moduleName,
-        string displayTypeName,
-        ImmutableArray<string> typeGenericParams,
-        List<ManifestRow> rows)
-    {
-        var sb = new StringBuilder();
-        sb.Append("using SharpJs.Web;\n\n");
-        sb.Append("namespace ").Append(scaffoldNamespace).Append(";\n\n");
-        sb.Append("/// <summary>\n");
-        sb.Append("/// Generated binding scaffold for <c>").Append(EscapeXml(displayTypeName)).Append("</c>.\n");
-        sb.Append("/// Replace <see cref=\"BindingOp.Discard\"/> with <c>Alias</c>, <c>Inline</c>, or <c>Import</c> one member at a time.\n");
-        sb.Append("/// </summary>\n");
-        sb.Append("internal static class ").Append(moduleName);
-        if (!typeGenericParams.IsDefaultOrEmpty)
-            sb.Append('<').Append(string.Join(", ", typeGenericParams)).Append('>');
-        sb.Append("\n{\n");
+            var methodGenericParams = ReadGenericParameterNames(metadata, method.GetGenericParameters());
+            var methodArgs = GenericArguments(methodGenericParams, TypeSource.GenericMethodParameter);
+            var inst = new Instantiation(typeArgs, methodArgs);
+            var sig = method.DecodeSignature(formatter, inst);
+            if (ContainsUnsupportedPointer(sig)) continue;
 
-        foreach (var row in rows)
-        {
-            if (row.IsActiveBound)
-            {
-                sb.Append("    // [").Append(row.Status).Append("] ").Append(row.HashName).Append(' ').Append(row.FullSignature).Append('\n');
-                continue;
-            }
-
-            var returnType = row.MethodName == ".ctor" ? "object" : ToCSharpType(row.Signature.ReturnType);
-            var paramsList = new List<string>(row.Signature.ParameterTypes.Length + 1);
-            var usedNames = new HashSet<string>(StringComparer.Ordinal);
-            if (row.Signature.Header.IsInstance && row.MethodName != ".ctor")
-            {
-                paramsList.Add("object instance");
-                usedNames.Add("instance");
-            }
-            for (var i = 0; i < row.Signature.ParameterTypes.Length; i++)
-            {
-                var pType = row.Signature.ParameterTypes[i];
-                var pName = EscapeCSharpParam(row.ParameterNames[i], i, usedNames);
-                paramsList.Add(ToCSharpType(pType) + " " + pName);
-            }
-
-            var methodGenerics = row.MethodGenericParams.IsDefaultOrEmpty
-                ? string.Empty
-                : "<" + string.Join(", ", row.MethodGenericParams) + ">";
-
-            sb.Append("    /// <summary>").Append(EscapeXml(row.FullSignature)).Append("</summary>\n");
-            sb.Append("    [ESBinding(BindingOp.Discard, \"").Append(EscapeCSharpString(row.FullSignature)).Append("\")]\n");
-            sb.Append("    public static extern ").Append(returnType).Append(' ').Append(row.HashName).Append(methodGenerics)
-              .Append('(').Append(string.Join(", ", paramsList)).Append(");\n\n");
+            var fullSig = Naming.MethodSignatureText(sig, displayTypeName + "::" + methodName);
+            var paramNames = ReadParameterNames(metadata, method, sig.ParameterTypes.Length);
+            AddRow(fullSig, sig, methodName, methodGenericParams, paramNames);
         }
 
-        sb.Append("}\n");
-        return sb.ToString();
+        foreach (var fieldHandle in typeDef.GetFields())
+        {
+            var field = metadata.GetFieldDefinition(fieldHandle);
+            if ((field.Attributes & FieldAttributes.Literal) != 0 ||
+                (field.Attributes & FieldAttributes.FieldAccessMask) is not
+                    (FieldAttributes.Public or FieldAttributes.Family or FieldAttributes.FamORAssem)) continue;
+            var type = field.DecodeSignature(formatter, new Instantiation(typeArgs, []));
+            if (IsPointerType(type)) continue;
+            var name = metadata.GetString(field.Name);
+            var isStatic = (field.Attributes & FieldAttributes.Static) != 0;
+            // 骨架把字段读取表示成无参方法，绑定键仍保留具体 IL 操作，避免顺带允许写入或取址。
+            var operation = FieldBindings.ReadOperation(isStatic);
+            var header = new SignatureHeader(SignatureKind.Method, SignatureCallingConvention.Default,
+                isStatic ? SignatureAttributes.None : SignatureAttributes.Instance);
+            var read = new MethodSignature<TypeInfo>(header, type, 0, 0, []);
+            AddRow(FieldBindings.Signature(operation, type, displayTypeName, name), read, name, [], []);
+        }
+
+        void AddRow(string fullSig, MethodSignature<TypeInfo> sig, string methodName,
+            ImmutableArray<string> methodGenericParams, string[] paramNames)
+        {
+            var hashName = JsNaming.HashName(fullSig);
+            var isBound = activeBindings.TryGet(fullSig, out var existing);
+            var status = !isBound || existing.Status == BindingStatus.Refused
+                ? nameof(BindingKind.Discard)
+                : existing.Kind.ToString();
+            var note = isBound ? existing.FidelityNote : string.Empty;
+            var diffCase = isBound ? existing.DifferentialCase : string.Empty;
+            rows.Add(new ManifestRow(hashName, fullSig, status, isBound && existing.Status == BindingStatus.Bound,
+                note, diffCase, sig, methodName, methodGenericParams, paramNames));
+        }
+
+        rows.Sort(static (l, r) =>
+        {
+            var c = string.CompareOrdinal(l.FullSignature, r.FullSignature);
+            return c != 0 ? c : string.CompareOrdinal(l.HashName, r.HashName);
+        });
+
+        // 哈希名由签名确定。按完整签名去重，保留排序后的首行以及哈希碰撞时的不同签名。
+        var uniqueRows = new List<ManifestRow>(rows.Count);
+        foreach (var row in rows)
+            if (uniqueRows.Count == 0 || uniqueRows[^1].FullSignature != row.FullSignature)
+                uniqueRows.Add(row);
+        return uniqueRows;
     }
+
+    private static ImmutableArray<TypeInfo> GenericArguments(ImmutableArray<string> names, TypeSource source) =>
+        names.Select((name, index) => new TypeInfo(name, source, GenericParameterIndex: index)).ToImmutableArray();
 
     private static bool IsConsumerAccessible(MethodAttributes attributes)
         => (attributes & MethodAttributes.MemberAccessMask) is MethodAttributes.Public or MethodAttributes.Family or MethodAttributes.FamORAssem;
@@ -271,11 +180,10 @@ public static class BindingManifestGenerator
         foreach (var param in sig.ParameterTypes)
             if (IsPointerType(param)) return true;
         return false;
-
     }
 
     private static bool IsPointerType(TypeInfo t)
-        => t.Display.EndsWith('*') || t.Display.StartsWith("method ", StringComparison.Ordinal) || t.Display == "typedref";
+        => TypeShapeInfo.IsPointer(t) || TypeShapeInfo.IsFunctionPointer(t) || TypeShapeInfo.IsPrimitive(t, PrimitiveTypeCode.TypedReference);
 
     private static ImmutableArray<string> ReadGenericParameterNames(MetadataReader metadata, GenericParameterHandleCollection handles)
     {
@@ -298,63 +206,4 @@ public static class BindingManifestGenerator
         }
         return names;
     }
-
-    private static string ToCSharpType(TypeInfo type)
-    {
-        if (type.Source is TypeSource.GenericParameter or TypeSource.GenericMethodParameter)
-            return type.Display;
-        return type.Display switch
-        {
-            "void" => "void",
-            "bool" => "bool",
-            "char" => "char",
-            "int8" => "sbyte",
-            "uint8" => "byte",
-            "int16" => "short",
-            "uint16" => "ushort",
-            "int32" => "int",
-            "uint32" => "uint",
-            "int64" => "long",
-            "uint64" => "ulong",
-            "float32" => "float",
-            "float64" => "double",
-            "native int" or "System.IntPtr" => "nint",
-            "native uint" or "System.UIntPtr" => "nuint",
-            "string" => "string",
-            "object" => "object",
-            "string[]" => "string[]",
-            _ => "object",
-        };
-    }
-
-    private static string EscapeCSharpParam(string? raw, int index, HashSet<string> used)
-    {
-        var name = string.IsNullOrWhiteSpace(raw) ? "arg" + index.ToString(CultureInfo.InvariantCulture) : raw;
-        var candidate = name;
-        var suffix = 2;
-        while (!used.Add(candidate))
-            candidate = name + (suffix++).ToString(CultureInfo.InvariantCulture);
-        return CSharpKeywords.Contains(candidate) ? "@" + candidate : candidate;
-    }
-
-    private static string EscapeCSharpString(string value)
-        => value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
-
-    private static string EscapeXml(string value)
-        => value.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
-
-    private static string EscapeMd(string value)
-        => value.Replace("|", "\\|", StringComparison.Ordinal).Replace("\r\n", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
-
-    private sealed record ManifestRow(
-        string HashName,
-        string FullSignature,
-        string Status,
-        bool IsActiveBound,
-        string Note,
-        string DifferentialCase,
-        MethodSignature<TypeInfo> Signature,
-        string MethodName,
-        ImmutableArray<string> MethodGenericParams,
-        string[] ParameterNames);
 }

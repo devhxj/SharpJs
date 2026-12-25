@@ -23,6 +23,9 @@ jobs:
       - name: Build solution
         run: dotnet build SharpJs.slnx -c Release
 
+      - name: Check compiler contract boundaries
+        run: dotnet run --file scripts/csharp/audit-contracts.cs -c Release
+
       - name: Run unit, CI hard rules, and MSBuild incremental tests
         env:
           SHARPJS_VISITS: ${{ github.workspace }}/artifacts/test-visits.json

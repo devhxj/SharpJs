@@ -216,6 +216,31 @@ public sealed class SessionReuseTests : TranslationTest
     }
 
     [Fact]
+    public async Task ParallelSessionsEmitIdenticalModulesAfterTheirReadersAreDisposed()
+    {
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("Concurrent", _ => { });
+        EmitAssembly(path, Source);
+        CompilationResult CompileInput()
+        {
+            using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+            return SharpJsCompiler.Compile(set);
+        }
+
+        var cancellation = TestContext.Current.CancellationToken;
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(CompileInput, cancellation)));
+        var reference = CompileInput();
+        Assert.True(reference.Success, string.Join("\n", reference.Diagnostics));
+        Assert.Contains(reference.Files, file => file.RelativePath == "reuse.mjs");
+        Assert.All(results, result =>
+        {
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Equal(reference.Diagnostics.ToArray(), result.Diagnostics.ToArray());
+            Assert.Equal(reference.Files.ToArray(), result.Files.ToArray());
+        });
+    }
+
+    [Fact]
     public void CompilationTranslationsReportTheV3ExecutionProfile()
     {
         WithSession((set, _) =>

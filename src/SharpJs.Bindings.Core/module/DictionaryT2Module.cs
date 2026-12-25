@@ -7,6 +7,7 @@ namespace SharpJs.Bindings.Core;
 [ESBindingType("System.Collections.Generic.Dictionary")]
 internal static class DictionaryT2Module
 {
+    // 泛型擦除后只能从引用槽的当前表示区分数字、BigInt 和布尔值。其他表示沿用 null。
     [ESInline("(typeof __arg1 === \"bigint\" ? 0n : (typeof __arg1 === \"number\" ? 0 : (typeof __arg1 === \"boolean\" ? false : null)))")]
     private static extern object? DefaultLike(object? current);
 
@@ -74,6 +75,7 @@ internal static class DictionaryT2Module
         DifferentialCase = "Collections.DictTryGet")]
     public static bool _6835c9a31fdb7c74(object? map, object? key, ref object? outValue)
     {
+        // 已存在的键也可以映射到 null，必须单独判断命中。两条路径各写回一次引用槽。
         if (RuntimeModule.DictionaryContainsKey(map, key))
         {
             outValue = RuntimeModule.DictionaryGetValue(map, key);

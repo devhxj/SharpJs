@@ -8,12 +8,13 @@ public static partial class RuntimeModule
 {
     [RuntimeIntrinsic(RuntimeOp.CancellationTokenNone,
         DefaultValueFor = "System.Threading.CancellationToken")]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenNone, CilCall = "System.Threading.CancellationToken System.Threading.CancellationToken::get_None()")]
     public static object? GetCancellationTokenNone() => CreateCancellationToken(null);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenIsCancellationRequested)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenIsCancellationRequested, CilCall = "instance bool System.Threading.CancellationToken::get_IsCancellationRequested()")]
     public static bool IsCancellationRequested(object? token) => IsTokenCancelled(token);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenCanBeCanceled)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenCanBeCanceled, CilCall = "instance bool System.Threading.CancellationToken::get_CanBeCanceled()")]
     public static bool CanBeCanceled(object? token)
     {
         var t = Deref(token);
@@ -22,18 +23,18 @@ public static partial class RuntimeModule
         return JsRuntime.IsNotNullish(source);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenThrowIfCancellationRequested)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenThrowIfCancellationRequested, CilCall = "instance void System.Threading.CancellationToken::ThrowIfCancellationRequested()")]
     public static object? ThrowIfCancellationRequested(object? token)
     {
         if (IsTokenCancelled(token)) ThrowCanceled(false, "The operation was canceled.");
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegister)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegister, CilCall = "instance System.Threading.CancellationTokenRegistration System.Threading.CancellationToken::Register(System.Action)")]
     public static object? RegisterTokenCallback(object? token, object? callback)
         => RegisterTokenCallbackCore(token, callback, null);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegisterState)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegisterState, CilCall = "instance System.Threading.CancellationTokenRegistration System.Threading.CancellationToken::Register(System.Action<object>, object)")]
     public static object? RegisterTokenCallbackState(object? token, object? callback, object? state)
         => RegisterTokenCallbackCore(token, callback, state);
 
@@ -62,7 +63,7 @@ public static partial class RuntimeModule
         return CreateTokenRegistration(source, entry);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegistrationDispose)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegistrationDispose, CilCall = "instance void System.Threading.CancellationTokenRegistration::Dispose()")]
     public static object? DisposeTokenRegistration(object? registration)
     {
         var r = Deref(registration);
@@ -77,7 +78,7 @@ public static partial class RuntimeModule
         DefaultValueFor = "System.Threading.CancellationTokenRegistration")]
     public static object? DefaultCancellationTokenRegistration() => CreateTokenRegistration(null, null);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCreate)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCreate, CilCall = "instance void System.Threading.CancellationTokenSource::.ctor()")]
     public static object? CreateCancellationTokenSource()
     {
         var source = JsRuntime.NewObject();
@@ -90,7 +91,7 @@ public static partial class RuntimeModule
         return source;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCreateDelay)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCreateDelay, CilCall = "instance void System.Threading.CancellationTokenSource::.ctor(int32)")]
     public static object? CreateCancellationTokenSourceWithDelay(int milliseconds)
     {
         var source = CreateCancellationTokenSource();
@@ -98,7 +99,7 @@ public static partial class RuntimeModule
         return source;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceToken)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceToken, CilCall = "instance System.Threading.CancellationToken System.Threading.CancellationTokenSource::get_Token()")]
     public static object? GetCancellationTokenSourceToken(object? source)
     {
         var s = EnsureNotNull(Deref(source));
@@ -106,19 +107,19 @@ public static partial class RuntimeModule
         return JsRuntime.Get(s, "$token");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancel)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancel, CilCall = "instance void System.Threading.CancellationTokenSource::Cancel()")]
     public static object? CancelCancellationTokenSource(object? source)
         => CancelSource(source, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelWithException)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelWithException, CilCall = "instance void System.Threading.CancellationTokenSource::Cancel(bool)")]
     public static object? CancelCancellationTokenSourceWithException(object? source, bool throwOnFirstException)
         => CancelSource(source, throwOnFirstException);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelAfter)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelAfter, CilCall = "instance void System.Threading.CancellationTokenSource::CancelAfter(int32)")]
     public static object? CancelAfterCancellationTokenSource(object? source, int milliseconds)
         => CancelAfterSource(source, milliseconds);
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceDispose)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceDispose, CilCall = "instance void System.Threading.CancellationTokenSource::Dispose()")]
     public static object? DisposeCancellationTokenSource(object? source)
     {
         var s = EnsureNotNull(Deref(source));
@@ -130,7 +131,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceIsCancellationRequested)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceIsCancellationRequested, CilCall = "instance bool System.Threading.CancellationTokenSource::get_IsCancellationRequested()")]
     public static bool IsCancellationTokenSourceCancellationRequested(object? source)
     {
         var s = EnsureNotNull(Deref(source));
@@ -145,7 +146,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelAsync)]
+    [RuntimeIntrinsic(RuntimeOp.CancellationTokenSourceCancelAsync, CilCall = "instance System.Threading.Tasks.Task System.Threading.CancellationTokenSource::CancelAsync()")]
     public static object? CancelCancellationTokenSourceAsync(object? source)
     {
         var s = EnsureNotNull(Deref(source));
@@ -156,11 +157,11 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskDelayWithToken)]
+    [RuntimeIntrinsic(RuntimeOp.TaskDelayWithToken, CilCall = "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)")]
     public static object? DelayTaskWithCancellation(int milliseconds, object? token)
     {
         if (milliseconds < -1) ThrowArgument("millisecondsDelay");
-        if (IsTokenCancelled(token)) return RejectedTask(CreateCancellationError(true, "A task was canceled.", token));
+        if (IsTokenCancelled(token)) return RejectedTask(CreateCancellationError(true, "A task was canceled.", token), true);
         if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
         if (milliseconds == -1)
@@ -174,10 +175,12 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllSpan)]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllSpan, CilCall = "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task>)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllSpan, CilCall = "generic<1> System.Threading.Tasks.Task<!!0[]> System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task<!!0>>)")]
     public static object? WhenAllSpan(object? span) => WhenAllCore(SpanTasks(span));
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllEnumerable)]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllEnumerable, CilCall = "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllEnumerable, CilCall = "generic<1> System.Threading.Tasks.Task<!!0[]> System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<!!0>>)")]
     public static object? WhenAllEnumerable(object? tasks) => WhenAllCore(MaterializeTasks(tasks));
 
 
@@ -273,7 +276,7 @@ public static partial class RuntimeModule
                 var pending = JsRuntime.Get(entry, "$task");
                 var timerId = JsRuntime.Get(pending, "$timerId");
                 if (JsRuntime.IsNotNullish(timerId)) JsRuntime.ClearTimeout(timerId);
-                RejectTask(pending, CreateCancellationError(true, "A task was canceled.", JsRuntime.Get(entry, "$token")));
+                FailTask(pending, CreateCancellationError(true, "A task was canceled.", JsRuntime.Get(entry, "$token")), true);
                 continue;
             }
             var callback = JsRuntime.Get(entry, "$callback");
@@ -338,17 +341,17 @@ public static partial class RuntimeModule
         if (JsRuntime.GetBoolean(source, "$cancelled"))
         {
             JsRuntime.SetBoolean(entry, "$active", false);
-            RejectTask(task, CreateCancellationError(true, "A task was canceled.", t));
+            FailTask(task, CreateCancellationError(true, "A task was canceled.", t), true);
             return;
         }
         var callbacks = JsRuntime.Get(source, "$callbacks");
         JsRuntime.SetIndex(callbacks, JsRuntime.Length(callbacks), entry);
     }
 
-    private static object? RejectedTask(object? error)
+    private static object? RejectedTask(object? error, bool canceled)
     {
         var task = CreateTask();
-        RejectTask(task, error);
+        FailTask(task, error, canceled);
         return task;
     }
 

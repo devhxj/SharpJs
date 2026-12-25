@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reflection;
 using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Bindings.Generator;
@@ -17,7 +18,8 @@ internal static class ExceptionConstructors
         var result = new SortedDictionary<string, Shape>(StringComparer.Ordinal);
         var reader = core.Metadata;
         var module = typeof(Exception).Module;
-        if (reader.GetGuid(reader.GetModuleDefinition().Mvid) != module.ModuleVersionId)
+        // 后续 ResolveMethod 使用当前进程的令牌空间，必须先确认扫描的是同一映像。
+        if (BindingDeclarations.ModuleVersionId(core) != module.ModuleVersionId)
             throw new InvalidDataException("CoreLib metadata does not match the running framework.");
         foreach (var handle in reader.MethodDefinitions)
         {

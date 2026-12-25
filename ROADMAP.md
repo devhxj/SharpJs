@@ -1,6 +1,6 @@
 # SharpJs 路线图
 
-设计依据为 [GOAL v0.11](GOAL.md)。M13 按 §10.13 检查组合语义与编译覆盖。各阶段保留验收当时的数字，后续绑定范围见 [Jazor 迁移记录](docs/JAZOR-ECMASCRIPT-REUSE.md)。
+设计依据为 [GOAL v0.14](GOAL.md)。M16 按 §10.16 核对硬编码审计、规则归属和验证证据。早期阶段的实现描述与数字保留验收时的口径，后续绑定范围见 [Jazor 迁移记录](docs/JAZOR-ECMASCRIPT-REUSE.md)。
 
 ## 里程碑总览
 
@@ -20,6 +20,9 @@
 | **M11** | **已完成** | 统一槽分派和挂起翻译，补齐高层变换、ESTree 优化及组合语义 | 3607 项测试通过，两种模式各 2998 场景一致。1875 个方法体无栈槽声明、分派循环或保守重读 |
 | **M12** | **已完成** | 补齐语言样本与有效 ILAst 转换 | 111 个样本通过，98 种有效节点均有生成方法见证。[实际访问、差分与已知限制](docs/M12-ILAST.md) |
 | **M13** | **已完成** | 组合语义与编译覆盖 | [263 个独立输入、组合语料与第三方程序集验收](docs/M13-ILAST.md) |
+| **M14** | **已完成** | 编译阶段与共享语义 | [分层、契约与回归证据](docs/M14-REFACTOR.md) |
+| **M15** | **已完成** | 编译覆盖、生成质量与效率 | [新增样本、语义修复、编译开销与验收证据](docs/M15-COMPILER.md) |
+| **M16** | **已完成** | 消除分散的框架、类型、协议与工具判断 | [规则来源、扩展边界与回归记录](docs/M16-CONTRACTS.md) |
 
 > **移出主干的内容**（详见 GOAL §2）包括 Lean 4 形式化验证、Jazor-Roslyn 差分腿、完整 SSA/phi、标量化、`import()` 分割、双 word 逃逸分析、完整 DLR、任意表达式树执行与任意成员反射。
 
@@ -62,7 +65,7 @@
   - `src/SharpJs.Runtime/RuntimeModule*.cs`：按需发射 `runtime.mjs` 辅助函数（`__sjs_throw`、`__sjs_nullCheck`、有符号/无符号 `div`/`rem` 与 `MIN/-1 → OverflowException`、checked `*.ovf`、`conv.ovf.*`、`__sjs_box`/`__sjs_unboxAny`/`__sjs_isInst`/`__sjs_castClass`、`__sjs_clone`、`__sjs_ref`）。
   - `src/SharpJs.Compiler/Emit/TypePlan.cs` & `JsEmitter.cs`：共享内部类/结构体模块 `__types.js`（ES2022 `class` fields、`static {}`、`$clone()`、`$types` 继承/接口标签、签名 mangling）；模块 `.cctor` 顶层 eager 初始化；同步循环 TDZ 警告 **`SJS0012`**。
   - `src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs`：最小 RTA（`AllocatedTypes`、虚/接口 override 入队）、非模块 `.cctor`、`constrained.` 前缀联合解析。
-  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：全量数值/位运算/移位/比较/转换/溢出/分支/`switch`/`throw`；`struct` 按值 clone 与 `byref` 两级降级（`IrMakeFieldRef` 块级捕获防自引用）；`box`/`unbox.any`/`isinst`/`castclass`；`newobj`/`initobj`/`ldfld`/`stfld`/`ldflda`/`ldsflda`；`System.Object::.ctor()` 空操作。
+  - `src/SharpJs.Compiler/Ir/Verification/StackIr.cs` & `IrBuilder.cs`：全量数值/位运算/移位/比较/转换/溢出/分支/`switch`/`throw`；`struct` 按值 clone 与 `byref` 两级降级（`IrMakeFieldRef` 块级捕获防自引用）；`box`/`unbox.any`/`isinst`/`castclass`；`newobj`/`initobj`/`ldfld`/`stfld`/`ldflda`/`ldsflda`；`System.Object::.ctor()` 空操作。
   - `tests/corpus/numerics-and-objects/`：45 步 M2 综合差分语料（覆盖全部 M2 特性）；`CoreClrLeg.FormatException` 改为跨语言环境无关的 `ex:<FullName>`；`tests/SharpJs.Compiler.Tests/M2CompilerTests.cs` 新增 `SJS0012`、RTA 与数值边缘/随机 fuzz 测试。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 11 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release`：39 通过 / 0 失败 / 0 跳过（597 ms；含数值边缘与随机 fuzz 向量）。
@@ -74,8 +77,8 @@
 - **已落地组件**：
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs` & `Reachability/ReachabilityAnalyzer.cs`：新增 `IsStandardExceptionType`（12 类标准异常），命中即停止向下追踪 CoreLib 异常 IL。
   - `src/SharpJs.Runtime/RuntimeModule*.cs`：`__sjs_newEx`（ES2022 `new Error(msg, { cause: inner })`、`$types` 继承链、`ArgumentNullException`/`ArgumentOutOfRangeException` 单参消息对齐 CoreCLR）、`__sjs_exMessage`、`__sjs_exInner`（`__sjs_throw` 复用 `__sjs_newEx`）。
-  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
-  - `Ir/ILAst/ExceptionRegions.cs` 验证词法范围、回边、异步恢复入口和前向跳转。`JsEmitter.Exceptions.cs` 按规划生成异常语句。`JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 配合，在原生同步调用链上先筛选再清理。`fault` 或无法恢复的控制流由 `JsEmitter.Dispatcher.cs` 两遍分派，先处理本地捕获。
+  - `src/SharpJs.Compiler/Ir/Verification/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
+  - `Ir/ILAst/Analysis/ExceptionRegions.cs` 验证词法范围、回边、异步恢复入口和前向跳转。`JsEmitter.Exceptions.cs` 按规划生成异常语句。`JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 配合，在原生同步调用链上先筛选再清理。`fault` 或无法恢复的控制流由 `JsEmitter.Dispatcher.cs` 两遍分派，先处理本地捕获。
   - `tests/corpus/exceptions/` 含 41 步异常差分，覆盖 `throw null`、嵌套重抛、筛选与清理顺序。`M3ExceptionTests.cs` 检查 ES2022 `Error.cause`、类型链、合成 PE `fault` 及 `GraphCases.dll` 降级。`NativeExceptionTests.cs` 检查原生结构及迭代器清理。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 12 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：42 通过 / 0 失败 / 0 跳过（684 ms）。
@@ -89,7 +92,7 @@
   - `src/SharpJs.Compiler/Diagnostics/Diagnostic.cs`、`Compiler.cs`、`Emit/JsEmitter.cs`：新增 **`SJS0013`**（Error，CI 硬规则），发射前检测含顶层 `await` 的模块是否位于依赖循环（含自环与多节点环），命中则立即报错并返回空产物集合；无环 TLA 模块正常发射 `await`；同时支持 `__types.js` 通过模块底部 `export { ... }` 访问模块私有成员与单态化泛型方法（不污染 `.d.ts`）。
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs`、`Emit/TypePlan.cs`、`Reachability/ReachabilityAnalyzer.cs`：新增 `IsAsyncRuntimeType` / `IsDelegateRuntimeType` 截断 CoreLib 内部 IL；`ReachedType` 记录 `TypeArgs`；`AsyncTaskMethodBuilder::Start<SM>` 自动将状态机 `MoveNext`/`SetStateMachine` 入队；`ldvirtftn` 纳入 RTA 虚槽记录。
   - `src/SharpJs.Compiler/Emit/MarshallingTable.cs` & `src/SharpJs.Runtime/RuntimeModule.Async.cs`：`Task` / `Task<T>` 在 `.d.ts` 映射为 `Promise<void>` / `Promise<T>`；落地原生 `Promise` 驱动的 `AsyncTaskMethodBuilder` / `TaskAwaiter` / `YieldAwaitable` / `Task.FromResult` / `Task.CompletedTask` / `Task.Delay` / `Task.Yield` 与委托创建/多播合并移除运行时（携带 `$type`/`$types` 供 `castclass`）。
-  - `src/SharpJs.Compiler/Ir/StackIr.cs` & `IrBuilder.cs`：支持 `MethodSpecification` 双上下文与 `TypeSpecification` 字段/方法解析实现泛型类/结构体/私有泛型方法单态化；新增 `IrLoadFunction`/`IrNewDelegate`/`IrInvokeDelegate`/`IrRuntimeCall` 覆盖 `ldftn`/`ldvirtftn`/委托构造/多播/`Invoke` null 检查与 `async` 运行时调用；阻塞式 `Task.Wait`/`Task<T>.Result` 响亮失败（`SJS0009`）。
+  - `src/SharpJs.Compiler/Ir/Verification/StackIr.cs` & `IrBuilder.cs`：支持 `MethodSpecification` 双上下文与 `TypeSpecification` 字段/方法解析实现泛型类/结构体/私有泛型方法单态化；新增 `IrLoadFunction`/`IrNewDelegate`/`IrInvokeDelegate`/`IrRuntimeCall` 覆盖 `ldftn`/`ldvirtftn`/委托构造/多播/`Invoke` null 检查与 `async` 运行时调用；阻塞式 `Task.Wait`/`Task<T>.Result` 响亮失败（`SJS0009`）。
   - `tests/differential/Differential/`（`CoreClrLeg.cs`、`SharpJsLeg.cs`）：支持 `Task`/`Task<T>` 异步步骤的 `await` 差分比对。
   - `tests/corpus/async-delegates-generics/`：29 步 M4 综合差分语料；`tests/SharpJs.Compiler.Tests/M4CompilerTests.cs` 新增 TLA×循环（`SJS0013` 无产物）、无环 TLA、单态化产物断言与阻塞式调用（`SJS0009`）单测。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 13 项目 0 警告 0 错误）：
@@ -103,7 +106,7 @@
 - **已落地组件**：
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs`：扩展 `BindingEntry`（`DifferentialCase`、`BindingStatus`、`HelperDependencies`），纳入 36 项高频 BCL 绑定（`String` 16 项、`Math` 3 项、`List<T>` 5 项、`Dictionary<K, V>` 6 项、`Enumerable` 6 项；`Where`/`Select` 采用惰性生成器，匹配 CoreCLR 延迟求值；`Sum` 为 checked `OverflowException`；`TryGetValue` 经 M2 `byref` 槽回写；支持泛型集合/LINQ 归一化查找）；新增 `System.Collections.Generic.KeyNotFoundException` 至 `IsStandardExceptionType`。
   - `src/SharpJs.Compiler/Ir/IrBuilder.cs` & `Emit/JsEmitter.cs`：修复绑定命中分支对实例方法 `this` 槽与集合构造函数 `newobj` 的支持；自动展开 `BindingEntry.HelperDependencies` 到 `runtime.mjs`。
-  - `src/SharpJs.Compiler/Metadata/ProjectAssetsReader.cs`、`Metadata/IncrementalCache.cs`、`src/SharpJs.Compiler/build/SharpJs.targets` 与 `src/SharpJs.Cli/Program.cs` 支持 `sharpjs emit --assets <project.assets.json> --incremental` 和 `AfterTargets="Build"` 集成。SHA-256 输入包括编译器、入口 DLL、按覆盖顺序指定的绑定、解析到的传递依赖、资产清单和其中的运行时 DLL。哈希匹配且清单所列产物均存在时跳过发射。增量发射在编译成功后先清理旧清单中的孤儿文件，写完新产物后原子替换 `.sharpjs.hash`。
+  - `src/SharpJs.Compiler/Artifacts/ProjectAssetsReader.cs`、`Artifacts/IncrementalCache.cs`、`src/SharpJs.Compiler/build/SharpJs.targets` 与 `src/SharpJs.Cli/Program.cs` 支持 `sharpjs emit --assets <project.assets.json> --incremental` 和 `AfterTargets="Build"` 集成。SHA-256 输入包括编译器、入口 DLL、按覆盖顺序指定的绑定、解析到的传递依赖、资产清单和其中的运行时 DLL。哈希匹配且清单所列产物均存在时跳过发射。增量发射在编译成功后先清理旧清单中的孤儿文件，写完新产物后原子替换 `.sharpjs.hash`。
   - `tests/corpus/bcl-bindings/`：34 步绑定差分语料；`tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs` 新增 **CI 硬规则断言** `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、可达/不可达 `[JSImport]`、`System.Console::WriteLine` `SJS0009`、`ProjectAssetsReader` 与真实 `dotnet build` 增量集成测试。
 - **实测结果**（2026-12-22，.NET SDK `11.0.100`，Node `v26.13.1`，Release 18 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build --blame-hang-timeout 30s`：61 通过 / 0 失败 / 0 跳过（`14 s`；含 `BindingTable.Default` 清零断言、`SharpJs.Bindings.Core` 88 项差分硬规则，以及 `SelfHostedBindingTests` 9 条：WebIDL `URL`/`Headers`/`WindowRef.Fetch` 内联发射、`SharpJs.Web` 内联构造/属性/全局且无 `__types.js`、`_<hash>`/JSDoc/`Alias`/`Inline`/内联原语、外部 `--binding`、`Discard` 响亮 `SJS0009`、`[ESImport]`、`BindingManifestGenerator` 确定性清单/骨架、通用开放泛型 `SignatureTemplate` 与外部 `SortedSet<T>` 端到端测试）。
@@ -225,6 +228,18 @@
 ### M13 组合语义与编译覆盖
 
 2026-12-25 完成 [GOAL §10.13](GOAL.md#1013-m13-组合语义与编译覆盖) 本地验收。[96 个审查输入](docs/M13-AUDIT.tsv) 全部通过，连同 M12 基线和 56 个新样本共 263 个独立程序集。全量 4055 项通过。普通与 Source Map 各 26 组、3152 步一致。2550 个方法体零结构回退，合并专项测试后覆盖 [98 种有效节点](docs/M13-NODE-WITNESSES.tsv)。[验收报告](docs/M13-ILAST.md) 记录八项实现、覆盖率、第三方验证及复现步骤。
+
+### M14 编译阶段与共享语义
+
+统一元数据与框架调用的判定依据，拆分验证、ILSpy 变换、结构化方法 IR 和 ESTree 发射。核对公开 API、开放泛型签名、显式拒绝优先级、深继承和槽位投影。复跑 M13 语言与组合语料、双模式差分、完整模块 golden、确定性、覆盖率及 IL 双对照。见 [M14 报告](docs/M14-REFACTOR.md)。
+
+### M15 编译覆盖、生成质量与效率
+
+2026-12-25 完成 [GOAL §10.15](GOAL.md#1015-m15-编译覆盖生成质量与效率) 本地验收。新增 17 个独立输入，复现并修复 6 个编译诊断、5 个静默错译和 1 个运行时错误。280 个输入通过，4099 项测试通过。普通与 Source Map 各 26 组、3158 步一致。2601 个方法体均走标准 ILSpy 路径。固定 M14 输入的两组交错测量、API 增量及边界见 [M15 编译器报告](docs/M15-COMPILER.md)。
+
+### M16 硬编码审计与规则归属
+
+2026-12-25 按 [GOAL §10.16](GOAL.md#1016-m16-硬编码审计与规则归属) 完成本地验收。新增 [源码检查](scripts/csharp/audit-contracts.cs) 与 [7 个契约样本](tests/conformance/language/m16-contracts/)。直接片段匹配违规由 36 降至 0。287 个输入和 4113 项测试通过，两种差分模式各通过 3158 步。9 个产物的可见声明与 M15 一致。范围、保留规则及复现方式见 [M16 清单](docs/M16-CONTRACTS.md)。
 
 ## 复现与验证命令
 

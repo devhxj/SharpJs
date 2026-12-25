@@ -8,6 +8,30 @@ internal sealed partial class ILAstTranslation
 {
     private sealed partial class Statements
     {
+        protected override Flow VisitLockInstruction(IL.LockInstruction inst)
+        {
+            // 只有匹配到原始 Monitor.Exit 才可接管 finally。接收者只求值一次，
+            // 获取锁失败时不能进入释放路径，正文改写原变量也不能更换释放目标。
+            var clause = FindFinally(inst.Body);
+            if (clause == null || !owner.Sites.Any(pair => pair.Key >= clause.HandlerOffset &&
+                pair.Key < clause.HandlerOffset + clause.HandlerLength &&
+                pair.Value.Any(op => op is BoundRuntimeCall { Operation: RuntimeOp.MonitorExit })) ||
+                !Clauses.Add(clause.Index))
+                throw new Rejected(inst, "lock requires a verified Monitor.Exit finally");
+            List<StLoc> stores = [];
+            var key = owner.Snapshot(expressions.Read(inst.OnExpression, stores), stores, "lock receiver");
+            var origin = owner.Origin(inst) ?? key.Origin;
+            StLoc Monitor(RuntimeOp op) => new(null, Operation(new BoundRuntimeCall(null, op, 1, false), origin,
+                new LdLoc(key.Variable, key.Origin)), origin);
+            stores.Add(Monitor(RuntimeOp.MonitorAcquire));
+            var acquire = Group(stores);
+            var body = Visit(inst.Body);
+            var cleanup = Group([Monitor(RuntimeOp.MonitorExit)]);
+            function.Rewrites++;
+            function.Decisions.Add("lock: ILSpy monitor protocol");
+            return new Sequence(acquire, new Protected(body, [], cleanup) { Search = owner.plan?.SearchBeforeCleanup == true });
+        }
+
         // UsingTransform has already proved that this instruction owns one
         // resource local and one finally region. Recover the exact verified
         // Dispose call from the original method sites instead of guessing a

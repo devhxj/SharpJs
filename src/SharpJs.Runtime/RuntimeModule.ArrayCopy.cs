@@ -5,7 +5,7 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.InitializeArray)]
+    [RuntimeIntrinsic(RuntimeOp.InitializeArray, RawStack = true, CilCall = "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)")]
     public static void InitializeArray(object? array, string field)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
@@ -35,7 +35,7 @@ public static partial class RuntimeModule
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ListFind)]
+    [RuntimeIntrinsic(RuntimeOp.ListFind, PassResultPolicy = true, CilCall = "instance !0 System.Collections.Generic.List`1::Find(System.Predicate<!0>)")]
     public static object? FindInList(object? list, object? predicate, object? fallback, int copy)
     {
         if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
@@ -49,11 +49,11 @@ public static partial class RuntimeModule
         return fallback;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CopyArray)]
+    [RuntimeIntrinsic(RuntimeOp.CopyArray, CilCall = "void System.Array::Copy(System.Array, System.Array, int32)")]
     public static void CopyArray(object? source, object? destination, int length) =>
         CopyArrayRange(source, 0, destination, 0, length);
 
-    [RuntimeIntrinsic(RuntimeOp.CopyArrayRange)]
+    [RuntimeIntrinsic(RuntimeOp.CopyArrayRange, CilCall = "void System.Array::Copy(System.Array, int32, System.Array, int32, int32)")]
     public static void CopyArrayRange(object? source, int sourceIndex, object? destination, int destinationIndex, int length)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("sourceArray");

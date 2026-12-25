@@ -1,0 +1,69 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Reachability;
+
+namespace SharpJs.Compiler.Emit;
+
+public static partial class JsEmitter
+{
+    private sealed partial class EmissionSession
+    {
+        /// <summary>按闭合类型实例去重。JS 在 class 声明时求值 extends，必须先发射可达的基类。</summary>
+        private List<(ReachedType Type, string? BaseName)> OrderInternalTypes()
+        {
+            var byKey = new Dictionary<(int Assembly, int Token, string InstKey), ReachedType>();
+            foreach (var type in reachability.Types)
+            {
+                if (FrameworkAssembly.IsFramework(type.Assembly.Name)) continue;
+                if (bindings.IsRuntimeInterceptedType(type.DisplayName)) continue;
+                var isInterface = TypeFacts.IsInterfaceDefinition(type.Assembly, type.Handle);
+                if (reachability.IteratorImplementations is not null || isInterface)
+                {
+                    var name = TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs);
+                    if (reachability.IteratorImplementations?.Contains(name) == true) continue;
+                    if (isInterface &&
+                        !reachability.InterfaceBridges.Any(b => b.DefaultOwner == name) &&
+                        reachability.StaticInterfaceTypes?.Contains(name) != true) continue;
+                }
+                if (TypeFacts.IsDelegateDefinition(set, type.Assembly, type.Handle, formatter)) continue;
+                if (TypeShape.IsInlineArray(type.Assembly, type.Handle, formatter)) continue;
+                var def = type.Assembly.Metadata.GetTypeDefinition(type.Handle);
+                if (def.GetGenericParameters().Count > 0 && type.TypeArgs.IsDefaultOrEmpty) continue;
+                if (TypeFacts.IsOpenGeneric(type.TypeArgs)) continue;
+                var assembly = set.IndexOf(type.Assembly);
+                if (moduleByType.ContainsKey((assembly, type.Token))) continue;
+                byKey.TryAdd((assembly, type.Token, type.InstantiationKey), type);
+            }
+
+            var ordered = new List<(ReachedType Type, string? BaseName)>(byKey.Count);
+            var visited = new HashSet<ReachedType>(ReferenceEqualityComparer.Instance);
+            foreach (var type in byKey.Values.OrderBy(static t => t.Assembly.Name, StringComparer.Ordinal)
+                .ThenBy(static t => t.DisplayName, StringComparer.Ordinal)
+                .ThenBy(static t => t.InstantiationKey, StringComparer.Ordinal))
+                Visit(type);
+            return ordered;
+
+            void Visit(ReachedType type)
+            {
+                if (!visited.Add(type)) return;
+                string? baseName = null;
+                if (TypeFacts.HasDirectBaseInSameSet(set, type.Assembly, type.Handle, formatter,
+                    out var baseAsm, out var baseDef, out var baseArgs, type.TypeArgs))
+                {
+                    var key = (set.IndexOf(baseAsm), MetadataTokens.GetToken(baseDef), TypeArgumentKey(baseArgs));
+                    if (byKey.TryGetValue(key, out var baseType))
+                    {
+                        Visit(baseType);
+                        baseName = TypePlan.InternalTypeJsName(baseAsm, baseDef, baseArgs);
+                    }
+                }
+                ordered.Add((type, baseName));
+            }
+        }
+
+        private static string TypeArgumentKey(ImmutableArray<TypeInfo> args) =>
+            args.IsDefaultOrEmpty ? string.Empty : new Instantiation(args, []).Key;
+    }
+}

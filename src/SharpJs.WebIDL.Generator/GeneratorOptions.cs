@@ -1,5 +1,7 @@
 namespace SharpJs.WebIDL.Generator;
 
+/// <summary>解析采集、离线再生成和采集器自检共用的命令行选项。</summary>
+/// <remarks>相对输入路径以当前目录为基准，--inventory 的相对路径在写清单时才以输出目录为基准解析。</remarks>
 internal sealed record GeneratorOptions(
     string RepositoryRoot,
     string WorkerPath,
@@ -22,13 +24,14 @@ internal sealed record GeneratorOptions(
 
         for (var i = 0; i < args.Length; i++)
         {
-            switch (args[i])
+            var option = args[i];
+            switch (option)
             {
                 case "--worker":
-                    workerPath = RequireValue(args, ++i, "--worker");
+                    workerPath = RequireValue(args, ++i, option);
                     break;
                 case "--node-project":
-                    nodeProjectPath = RequireValue(args, ++i, "--node-project");
+                    nodeProjectPath = RequireValue(args, ++i, option);
                     break;
                 case "--skip-spec-prose":
                     skipSpecificationProse = true;
@@ -37,18 +40,18 @@ internal sealed record GeneratorOptions(
                     testCollector = true;
                     break;
                 case "--out":
-                    outputDirectory = RequireValue(args, ++i, "--out");
+                    outputDirectory = RequireValue(args, ++i, option);
                     break;
                 case "--inventory":
-                    inventoryFileName = RequireRawValue(args, ++i, "--inventory");
+                    inventoryFileName = RequireRawValue(args, ++i, option);
                     break;
                 case "--from-inventory":
-                    inputInventoryPath = RequireValue(args, ++i, "--from-inventory");
+                    inputInventoryPath = RequireValue(args, ++i, option);
                     break;
                 case "--deno-config":
                     throw new ArgumentException("--deno-config was replaced by --node-project <package.json>.", nameof(args));
                 default:
-                    throw new ArgumentException($"Unknown option '{args[i]}'.", nameof(args));
+                    throw new ArgumentException($"Unknown option '{option}'.", nameof(args));
             }
         }
 

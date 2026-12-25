@@ -77,15 +77,39 @@ public static partial class RuntimeModule
     }
 
     public static object? RejectTask(object? task, object? error)
+        => FailTask(task, error, false);
+
+    // Promise 只有一种拒绝状态。CLR 的取消由完成路径决定，FromException 即使
+    // 收到 OperationCanceledException 也必须保持 Faulted，不能只按异常类型推断。
+    private static object? FailTask(object? task, object? error, bool canceled)
     {
         var t = EnsureNotNull(task);
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$settled"))) return JsRuntime.Undefined();
         JsRuntime.SetBoolean(t, "$settled", true);
-        JsRuntime.Set(t, "$status", "rejected");
+        JsRuntime.Set(t, "$status", canceled ? "canceled" : "rejected");
         JsRuntime.Set(t, "$error", error);
+        // 已完成任务可能只被读取状态，或在稍后的 WhenAny 中落选。防止宿主
+        // 将它当作未处理的 Promise 拒绝，原任务仍保存同一异常供 await 重抛。
+        JsRuntime.ObserveRejection(t, new Action<object?>(ObservedRejection));
         JsRuntime.Invoke1(JsRuntime.Get(t, "$reject"), error);
         return JsRuntime.Undefined();
     }
+
+    [RuntimeIntrinsic(RuntimeOp.TaskIsCompleted, Binds = "instance bool System.Threading.Tasks.Task::get_IsCompleted()",
+        DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsCompleted(object? task) => JsRuntime.GetBoolean(EnsureNotNull(task), "$settled");
+
+    [RuntimeIntrinsic(RuntimeOp.TaskIsCanceled, Binds = "instance bool System.Threading.Tasks.Task::get_IsCanceled()",
+        DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsCanceled(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "canceled");
+
+    [RuntimeIntrinsic(RuntimeOp.TaskIsFaulted, Binds = "instance bool System.Threading.Tasks.Task::get_IsFaulted()",
+        DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsFaulted(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "rejected");
+
+    [RuntimeIntrinsic(RuntimeOp.TaskIsCompletedSuccessfully, Binds = "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()",
+        DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskSucceeded(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "fulfilled");
 
     [RuntimeIntrinsic(RuntimeOp.TaskCompleted, Binds = "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()",
         DifferentialCase = "AsyncCases.VoidCompleted")]
@@ -205,7 +229,7 @@ public static partial class RuntimeModule
     public static object? SetAsyncException(object? builder, object? error)
     {
         var b = EnsureNotNull(Deref(builder));
-        RejectTask(JsRuntime.Get(b, "$task"), error);
+        FailTask(JsRuntime.Get(b, "$task"), error, IsInstance(error, "System.OperationCanceledException") is not null);
         return JsRuntime.Undefined();
     }
 
@@ -337,13 +361,8 @@ public static partial class RuntimeModule
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return JsRuntime.Undefined();
         var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
         var status = JsRuntime.GetText(task, "$status");
-        if (SharpJs.Web.String.Equal(status, "rejected"))
-        {
-            // A synchronous GetResult skips AwaitAsync and its Promise.then.
-            // Observe the rejection on the host before rethrowing the same CLR error.
-            JsRuntime.ObserveRejection(task, new Action<object?>(ObservedRejection));
+        if (SharpJs.Web.String.Equal(status, "rejected") || SharpJs.Web.String.Equal(status, "canceled"))
             throw JsRuntime.AsException(JsRuntime.Get(task, "$error"));
-        }
         if (SharpJs.Web.String.Equal(status, "fulfilled"))
             return JsRuntime.Get(task, "$result");
         throw new InvalidOperationException("Task is not yet completed (blocking-over-async is not supported).");
@@ -361,42 +380,60 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(tasks)) throw new ArgumentNullException("tasks");
         var count = JsRuntime.Length(tasks);
-        var completed = true;
-        for (var i = 0; i < count; i++)
+        bool completed = true;
+        for (int i = 0; i < count; i++)
         {
             var item = JsRuntime.GetIndex(tasks, i);
-            if (JsRuntime.IsNullish(item))
-                throw new ArgumentException("The tasks argument included a null value.");
-            if (!SharpJs.Web.String.Equal(JsRuntime.GetText(item, "$status"), "fulfilled"))
-                completed = false;
-        }
-        if (completed)
-        {
-            var values = JsRuntime.NewArray();
-            for (var i = 0; i < count; i++)
-                JsRuntime.SetIndex(values, i, JsRuntime.Get(JsRuntime.GetIndex(tasks, i), "$result"));
-            return TaskFromResult(values);
+            if (JsRuntime.IsNullish(item)) throw new ArgumentException("The tasks argument included a null value.", "tasks");
+            if (!TaskIsCompleted(item)) completed = false;
         }
 
-        // A fault must not let the continuation observe unfinished siblings.
         var task = CreateTask();
+        if (completed)
+        {
+            // 包括失败与取消，所有输入都已完成时不插入 Promise 微任务边界。
+            SettleAll(task, tasks, null);
+            return task;
+        }
+
+        // 保存调用时的任务身份。调用方可以立即覆写传入数组，不能在恢复时重读该数组。
+        var state = JsRuntime.NewObject();
+        JsRuntime.Set(state, "$task", task);
+        var snapshot = JsRuntime.ArraySlice(tasks, 0, count);
+        JsRuntime.Set(state, "$inputs", snapshot);
         var finish = new Func<object?, object?, object?>(CompleteWhenAll);
         var reject = new Func<object?, object?, object?>(RejectTask);
-        JsRuntime.PromiseThen(JsRuntime.PromiseAllSettled(tasks), JsRuntime.BindReceiver(finish, task), JsRuntime.BindReceiver(reject, task));
+        JsRuntime.PromiseThen(JsRuntime.PromiseAllSettled(snapshot), JsRuntime.BindReceiver(finish, state), JsRuntime.BindReceiver(reject, task));
         return task;
     }
 
-    private static object? CompleteWhenAll(object? task, object? outcomes)
+    private static object? CompleteWhenAll(object? state, object? outcomes) =>
+        SettleAll(JsRuntime.Get(state, "$task"), JsRuntime.Get(state, "$inputs"), outcomes);
+
+    private static object? SettleAll(object? task, object? inputs, object? outcomes)
     {
+        object? cancellation = null;
         var values = JsRuntime.NewArray();
-        for (var i = 0; i < JsRuntime.Length(outcomes); i++)
+        for (int i = 0; i < JsRuntime.Length(inputs); i++)
         {
-            var item = JsRuntime.GetIndex(outcomes, i);
-            if (SharpJs.Web.String.Equal(JsRuntime.GetText(item, "status"), "rejected"))
-                return RejectTask(task, JsRuntime.Get(item, "reason"));
-            JsRuntime.SetIndex(values, i, JsRuntime.Get(item, "value"));
+            var input = JsRuntime.GetIndex(inputs, i);
+            // 普通宿主 Promise 没有 CLR 状态，只有这时才从 allSettled 读取结果。
+            // WhenAny 的 Promise 只负责恢复执行，实际获胜任务保存在 $result。
+            if (!TaskIsCompleted(input))
+            {
+                var outcome = JsRuntime.GetIndex(outcomes, i);
+                if (SharpJs.Web.String.Equal(JsRuntime.GetText(outcome, "status"), "rejected"))
+                    return RejectTask(task, JsRuntime.Get(outcome, "reason"));
+                JsRuntime.SetIndex(values, i, JsRuntime.Get(outcome, "value"));
+            }
+            else if (TaskIsFaulted(input))
+                return RejectTask(task, JsRuntime.Get(input, "$error"));
+            else if (TaskIsCanceled(input))
+                cancellation ??= JsRuntime.Get(input, "$error");
+            else
+                JsRuntime.SetIndex(values, i, JsRuntime.Get(input, "$result"));
         }
-        return ResolveTask(task, values);
+        return cancellation is null ? ResolveTask(task, values) : FailTask(task, cancellation, true);
     }
 
     [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait, Binds = "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)",

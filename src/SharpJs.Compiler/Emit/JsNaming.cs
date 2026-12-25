@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -8,8 +9,89 @@ namespace SharpJs.Compiler.Emit;
 /// </summary>
 public static class JsNaming
 {
+    internal const string LocalNamePrefix = "$local$";
+    internal const string LambdaNamePrefix = "$lambda$";
+    internal const string BackingFieldPrefix = "$backing$";
+    internal const string CachedDelegatePrefix = "$cached$";
+    internal const string StaticFieldPrefix = "$s_";
+    internal const string ClosureTypeSuffix = "$Closure";
+    internal const string LambdaCacheSuffix = "$Lambdas";
+    internal const string DelegateCacheSuffix = "$Delegates";
+    internal const string StateTypeSuffix = "$State";
+    internal const string StateFieldName = "$state";
+    internal const string CurrentFieldName = "$current";
+    internal const string BuilderFieldName = "$builder";
+    internal const string ReceiverFieldName = "$receiver";
+    internal const string InitialThreadIdFieldName = "$initialThreadId";
+    internal const string SingletonFieldName = "$singleton";
+    internal const string AwaiterFieldPrefix = "$awaiter";
+    internal const string CallbackFieldPrefix = "$callback";
+
+    /// <summary>把已解码的 Roslyn 类型名映射为 JS 类名片段；非生成类型返回 null。</summary>
+    internal static string? GeneratedTypeName(CompilerGeneratedType generated) => generated.Kind switch
+    {
+        CompilerGeneratedTypeKind.ClosureFrame => generated.OwnerName + ClosureTypeSuffix + generated.Name,
+        CompilerGeneratedTypeKind.LambdaCache => generated.OwnerName + LambdaCacheSuffix,
+        CompilerGeneratedTypeKind.DelegateCache => generated.OwnerName + DelegateCacheSuffix,
+        CompilerGeneratedTypeKind.StateMachine =>
+            generated.OwnerName + "$" + generated.Name + StateTypeSuffix + generated.Discriminator,
+        _ => null,
+    };
+
+    /// <summary>把已解码的 Roslyn 方法名映射为 JS 函数名片段；普通方法返回 null。</summary>
+    internal static string? GeneratedMethodName(CompilerGeneratedMethod generated) => generated.Kind switch
+    {
+        CompilerGeneratedMethodKind.LocalFunction =>
+            LocalNamePrefix + generated.OwnerName + "$" + generated.Name + "$" + generated.Discriminator,
+        CompilerGeneratedMethodKind.Lambda =>
+            LambdaNamePrefix + generated.OwnerName + "$" + generated.Name,
+        _ => null,
+    };
+
+    /// <summary>把已解码的 Roslyn 字段名映射为 JS 属性名；普通字段返回 null。</summary>
+    internal static string? GeneratedFieldName(CompilerGeneratedField generated) => generated.Kind switch
+    {
+        CompilerGeneratedFieldKind.State => StateFieldName,
+        CompilerGeneratedFieldKind.Current => CurrentFieldName,
+        CompilerGeneratedFieldKind.Builder => BuilderFieldName,
+        CompilerGeneratedFieldKind.Receiver => ReceiverFieldName,
+        CompilerGeneratedFieldKind.InitialThreadId => InitialThreadIdFieldName,
+        CompilerGeneratedFieldKind.Singleton => SingletonFieldName,
+        CompilerGeneratedFieldKind.Awaiter => AwaiterFieldPrefix + generated.Name,
+        CompilerGeneratedFieldKind.Callback => CallbackFieldPrefix + generated.Name,
+        CompilerGeneratedFieldKind.BackingField => BackingFieldPrefix + generated.Name,
+        CompilerGeneratedFieldKind.HoistedLocal =>
+            LocalNamePrefix + generated.Name + "$" + generated.Discriminator,
+        CompilerGeneratedFieldKind.CachedDelegate =>
+            CachedDelegatePrefix + generated.Name + "$" + generated.Discriminator,
+        _ => null,
+    };
+
+    /// <summary>从发射后的名称中恢复局部变量命名所用的可读词干；无法识别时返回 null。</summary>
+    internal static string? ReadableStem(string generatedName)
+    {
+        var text = generatedName;
+        if (text.StartsWith(BackingFieldPrefix, StringComparison.Ordinal))
+            text = text[BackingFieldPrefix.Length..];
+        var end = text.LastIndexOf('$');
+        if (text.StartsWith(LocalNamePrefix, StringComparison.Ordinal) && end > LocalNamePrefix.Length)
+            text = text[LocalNamePrefix.Length..end];
+        var name = text.Split("__", 2, StringSplitOptions.None)[0].TrimStart('_');
+        if (name.Length == 0 || !char.IsAsciiLetter(name[0]) || !name.All(char.IsAsciiLetterOrDigit)) return null;
+        return char.ToLowerInvariant(name[0]) + name[1..];
+    }
+
+    /// <summary>内部类型名形如 <c>$Assembly_Type</c>；按最后一个下划线取类型段，保持既有变量命名结果。</summary>
+    internal static string TypeStem(string generatedTypeName)
+    {
+        var separator = generatedTypeName.LastIndexOf('_');
+        return separator < 0 ? generatedTypeName : generatedTypeName[(separator + 1)..];
+    }
+
+    /// <summary>将元数据名称转为可在 JS 局部作用域中使用的标识符。</summary>
     public static string EscapeIdentifier(string name) => JsIdentifier.Escape(name);
 
+    /// <summary>转义模块成员名，避开编译器生成的绑定名称。</summary>
     public static string EscapeModuleMember(string name) => JsIdentifier.ModuleMember(name);
 
     internal static string AllocateParameter(string rawName, HashSet<string> used, IReadOnlySet<string>? moduleNames)

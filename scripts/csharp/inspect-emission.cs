@@ -1,12 +1,15 @@
+#!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ToolingContract.cs
 using System.Text;
 using System.Text.Json;
 using Acornima;
 using Acornima.Ast;
+using SharpJs.Tooling;
 
 // Inspect the two differential runs. Generated entry shims for the runner are not compiler output.
-var plain = args.Length >= 1 ? args[0] : "tests/differential/out/sharpjs";
-var mapped = args.Length >= 2 ? args[1] : "tests/differential/out/mapped/sharpjs";
+var plain = args.Length >= 1 ? args[0] : ToolingContract.DifferentialPaths.SharpJs;
+var mapped = args.Length >= 2 ? args[1] : ToolingContract.DifferentialPaths.MappedSharpJs;
 var modules = Modules(plain);
 if (modules.Count == 0 || !modules.SetEquals(Modules(mapped)))
     throw new InvalidDataException("Build both differential outputs from the same input set.");

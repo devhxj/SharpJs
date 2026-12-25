@@ -62,6 +62,17 @@ public static class DecimalOps
 [ESModule("async-ext.js")]
 public static class AsyncExt
 {
+    public static int TaskStates()
+    {
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        Task canceled = Task.Delay(5, source.Token);
+        Task failure = Task.FromException(new InvalidOperationException());
+        Task all = Task.WhenAll(new Task[] { canceled, failure });
+        return (canceled.IsCanceled ? 1 : 0) + (all.IsFaulted ? 2 : 0)
+            + (all.IsCompleted ? 4 : 0) + (Task.CompletedTask.IsCompletedSuccessfully ? 8 : 0);
+    }
+
     public static async ValueTask<int> ValueTaskSync(int x)
     {
         return await new ValueTask<int>(x + 1);
@@ -235,6 +246,42 @@ internal struct RangePoint
 [ESModule("ranges.js")]
 public static class Ranges
 {
+    public static int FillWindow()
+    {
+        int[] data = [1, 2, 3, 4];
+        new Span<int>(data, 1, 2).Fill(7);
+        return data[0] * 1000 + data[1] * 100 + data[2] * 10 + data[3];
+    }
+
+    public static int CopyWindow()
+    {
+        int[] data = [1, 2, 3, 4];
+        Span<int> all = data;
+        all[..3].CopyTo(all[1..]);
+        return data[1] * 100 + data[2] * 10 + data[3];
+    }
+
+    public static int CopyTextWindow()
+    {
+        char[] pair = new char[2];
+        "A😀Z".AsSpan(1, 2).CopyTo(pair);
+        return pair[0] * 100 + pair[1];
+    }
+
+    public static int TryCopyWindow()
+    {
+        int[] data = [1, 2, 3, 4];
+        Span<int> all = data;
+        return all.TryCopyTo(all[1..]) ? -1 : data[1];
+    }
+
+    public static int TryCopyReadOnlyWindow()
+    {
+        int[] data = [1, 2, 3, 4];
+        ReadOnlySpan<int> all = data;
+        return all[1..].TryCopyTo(data) ? data[0] * 100 + data[1] * 10 + data[2] : -1;
+    }
+
     public static int MutableWindow()
     {
         var data = new int[4];

@@ -6,13 +6,14 @@ namespace SharpJs.Runtime;
 [ESBindingType("System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1/Enumerator")]
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.TaskFromException)]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromException, CilCall = "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromException(System.Exception)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromException, CilCall = "generic<1> System.Threading.Tasks.Task<!!0> System.Threading.Tasks.Task::FromException(System.Exception)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromException, CilCall = "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromException(System.Exception)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskFromException, CilCall = "generic<1> System.Threading.Tasks.ValueTask<!!0> System.Threading.Tasks.ValueTask::FromException(System.Exception)")]
     public static object? TaskFromException(object? exception)
     {
         if (JsRuntime.IsNullish(exception)) ThrowArgumentNull("exception");
-        var task = RejectedTask(exception);
-        JsRuntime.ObserveRejection(task, new Action<object?>(ObservedRejection));
-        return task;
+        return RejectedTask(exception, false);
     }
 
     [RuntimeIntrinsic(RuntimeOp.TaskReferenceSpan)]
@@ -23,10 +24,12 @@ public static partial class RuntimeModule
         return span;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnySpan)]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnySpan, CilCall = "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task>)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnySpan, CilCall = "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<!!0>> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task<!!0>>)")]
     public static object? WhenAnySpan(object? span) => WhenAny(SpanTasks(span));
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnyPair)]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnyPair, CilCall = "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task, System.Threading.Tasks.Task)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnyPair, CilCall = "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<!!0>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<!!0>, System.Threading.Tasks.Task<!!0>)")]
     public static object? WhenAnyPair(object? first, object? second)
     {
         if (JsRuntime.IsNullish(first)) ThrowArgumentNull("task1");
@@ -37,7 +40,10 @@ public static partial class RuntimeModule
         return WhenAny(tasks);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny)]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny, CilCall = "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task[])")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny, CilCall = "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<!!0>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<!!0>[])")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny, CilCall = "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)")]
+    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny, CilCall = "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<!!0>> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<!!0>>)")]
     public static object? WhenAny(object? source)
     {
         var tasks = MaterializeTasks(source);
@@ -82,7 +88,7 @@ public static partial class RuntimeModule
         return outer;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.WithCancellation)]
+    [RuntimeIntrinsic(RuntimeOp.WithCancellation, CilCall = "generic<1> System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable<!!0> System.Threading.Tasks.TaskAsyncEnumerableExtensions::WithCancellation(System.Collections.Generic.IAsyncEnumerable<!!0>, System.Threading.CancellationToken)")]
     public static object? WithCancellation(object? source, object? token)
     {
         var configured = JsRuntime.NewObject();

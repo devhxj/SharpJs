@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 
 namespace SharpJs.NodeHost;
 
+/// <summary>在 Linux 上从 .NET 选择的原生资产目录加载 LibNode，隔离宿主与 Node 的 OpenSSL 符号。</summary>
+/// <remarks>两个库都保持到进程结束，后续运行时和原生插件仍需解析其符号。</remarks>
 internal static class LinuxLibNodeLoader
 {
     private const int Now = 0x2;
