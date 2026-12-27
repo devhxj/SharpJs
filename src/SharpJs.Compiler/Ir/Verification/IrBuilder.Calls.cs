@@ -37,7 +37,6 @@ public static partial class IrBuilder
             var declaration = call.IsFramework ? call.DeclarationSignature(ctx.Formatter) : null;
             if (!create && declaration != null && ProtocolFactory(ref ctx, insn, call, declaration, isVirtual) is bool factory) return factory;
             if (MemoryCall(ref ctx, insn, call, create) is bool memory) return memory;
-            if (declaration != null && DeclaredIntrinsic(ref ctx, insn, call, create, declaration) is bool intrinsic) return intrinsic;
             if (call.IsFramework && ConfiguredAsyncCall(ref ctx, insn, call) is bool asyncResult) return asyncResult;
             if (CollectionCall(ref ctx, insn, call, create) is bool collection) return collection;
             if (call.IsFramework && isVirtual && ConstrainedString(ref ctx, insn, call) is bool text) return text;
@@ -47,32 +46,6 @@ public static partial class IrBuilder
         // 多维数组的 Get/Set/Address 是 CIL 伪方法，沿用数组指令语义，不经过普通成员分派。
         if (RectangularCall(ref ctx, insn, call, create) is bool rectangular) return rectangular;
         return bound ? null : NullableCall(ref ctx, insn, call, create);
-    }
-
-    private static bool? DeclaredIntrinsic(ref LowerContext ctx, IlInstruction insn, RawCall call, bool create, string key)
-    {
-        // using 可能只留下 IDisposable.Dispose。只有已知框架接收者才能补查运行时声明，
-        // 否则仍须执行用户的释放逻辑。显式绑定（含拒绝项）优先于内建协议。
-        if (call.Parent.DefinitionName == typeof(IDisposable).FullName && call.Name == nameof(IDisposable.Dispose) &&
-            call.Signature is { Header.IsInstance: true, ParameterTypes: [], ReturnType.Display: "void" })
-        {
-            var receiver = DereferenceReceiver(ReceiverType(ref ctx, true, call.Signature));
-            if (receiver is null || !FrameworkAssembly.IsFramework(receiver.DeclaredAssemblyName)) return null;
-            key = Naming.MethodSignatureText(call.Signature, receiver.Display + "::" + call.Name);
-            if (ctx.Bindings.TryGet(key, out var binding))
-                return LowerBindingCall(ref ctx, insn, binding, key, call.Signature.ParameterTypes,
-                    call.Signature.ReturnType, hasReceiver: true);
-        }
-        if (!WhiteList.Runtime.CilCalls.TryGetValue(key, out var mapped) || mapped.RawStack) return null;
-        // call .ctor 只允许将构造值写回已有地址。基类构造器接收对象引用，不能替换 this。
-        if (!create && call.Name == ".ctor")
-        {
-            int receiver = ctx.Stack.Count - ArgumentCount(call.Signature);
-            if (receiver < 0 || ctx.Stack[receiver].Type != StackType.ManagedRef) return null;
-        }
-        if (mapped.PassResultPolicy)
-            return LowerResultPolicy(ref ctx, insn, call, mapped.Operation);
-        return LowerIntrinsic(ref ctx, insn, call, mapped.Operation, create, mapped);
     }
 
     // ref 形参保留 & 包装，ldloca 和 constrained. 已经携带接收者本身的类型。
@@ -105,7 +78,7 @@ public static partial class IrBuilder
         string fullSignature, string name, MethodSignature<TypeInfo> signature, TypeInfo owner,
         MethodDefinitionHandle definition = default)
     {
-        var receiver = ReceiverType(ref ctx, isVirtual, signature);
+        var receiver = DereferenceReceiver(ReceiverType(ref ctx, isVirtual, signature));
         if (!ctx.Bindings.TryGetCall(fullSignature, signature, name, receiver, out var matched, out var binding))
             return null;
         // 自托管绑定的实现体必须继续解析，避免调用自身。未解析的外部引用没有定义句柄。
@@ -113,6 +86,8 @@ public static partial class IrBuilder
             ReferenceEquals(self.Assembly, owner.Owner) && self.Handle == definition) return null;
         if (name == ".ctor" && signature.Header.IsInstance)
         {
+            int receiverIndex = ctx.Stack.Count - ArgumentCount(signature);
+            if (receiverIndex >= 0 && ctx.Stack[receiverIndex].Type != StackType.ManagedRef) return null;
             if (!definition.IsNil) owner = owner with { Display = Naming.TypeWithArgs(owner.Display, owner.Args) };
             return LowerBoundInitialization(ref ctx, insn, binding, signature.ParameterTypes, owner);
         }

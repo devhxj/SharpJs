@@ -19,17 +19,14 @@ public static partial class ReachabilityAnalyzer
 
         /// <summary>从框架调用的封闭签名发现用户代码中没有直接调用点的回调。</summary>
         /// <remarks>调用方先检查引用程序集。字典只用键参与相等比较，LINQ 和元组还需检查方法实参。</remarks>
-        private void DiscoverImplicitCalls(TypeInfo parent, string name, string declaration, MethodSignature<TypeInfo> signature,
+        private void DiscoverImplicitCalls(TypeInfo parent, string name, MethodSignature<TypeInfo> signature,
             Instantiation site, ModuleRecord module)
         {
             if (MethodDispatch.ConfiguredOperation(parent, name, signature) != null)
                 RecordVirtualSlot(MethodDispatch.AsyncDeclaration(set, parent.Args[0], name));
 
             var definition = parent.DefinitionName;
-            if (site.MethodArgs is [var root] && Bindings.WhiteList.Runtime.CilCalls.TryGetValue(declaration, out var intrinsic)
-                && intrinsic.Operation == Ir.RuntimeOp.BclJsonSerialize)
-                DiscoverJson(root, module);
-            else if (definition is "System.Collections.Generic.EqualityComparer`1" or
+            if (definition is "System.Collections.Generic.EqualityComparer`1" or
                 "System.Collections.Generic.Dictionary`2" or "System.Collections.Generic.HashSet`1" &&
                 site.TypeArgs is [var key, ..])
                 DiscoverEquality(key, module);

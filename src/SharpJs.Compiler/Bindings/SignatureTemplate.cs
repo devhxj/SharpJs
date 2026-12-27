@@ -137,11 +137,6 @@ internal sealed partial class SignatureTemplate
     public bool TryMatch(SignatureTemplate candidate, out int concreteMatches, out int boundVarCount)
         => TryMatch(candidate, BucketKey, out concreteMatches, out boundVarCount);
 
-    // 仅生成器显式请求的特化允许擦除方法元数。T&、T 和返回值中相同的变量仍必须统一。
-    internal bool MatchesSpecialization(SignatureTemplate candidate) =>
-        GenericArity > 0 && TryMatch(candidate, BucketKey with { GenericArity = 0 }, out _, out var count) &&
-        count == GenericArity;
-
     private bool TryMatch(SignatureTemplate candidate, SignatureBucketKey expected, out int concreteMatches, out int boundVarCount)
     {
         concreteMatches = 0;

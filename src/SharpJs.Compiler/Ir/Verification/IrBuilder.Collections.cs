@@ -9,10 +9,10 @@ public static partial class IrBuilder
     private static readonly Lazy<HashSet<string>> CollectionCursors = new(() =>
     {
         var cursors = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (key, call) in Bindings.WhiteList.Runtime.CilCalls)
+        foreach (var member in Bindings.WhiteList.Runtime.Members)
         {
-            if (call.Operation != RuntimeOp.CollectionGetEnumerator) continue;
-            if (!Bindings.SignatureTemplate.TryParse(key, false, out var method)) throw new InvalidDataException(key);
+            if (member.Operation != RuntimeOp.CollectionGetEnumerator) continue;
+            if (!Bindings.SignatureTemplate.TryParse(member.Signature, true, out var method)) throw new InvalidDataException(member.Signature);
             cursors.Add(method.ReturnType.Base);
         }
         return cursors;
@@ -46,16 +46,5 @@ public static partial class IrBuilder
             _ => null
         };
         return op == null ? null : LowerIntrinsic(ref ctx, insn, call, op.Value, create);
-    }
-
-    // List<T>.Find 未命中时返回 default(T)。命中和未命中都按同一闭合 T 处理值复制。
-    private static bool LowerResultPolicy(ref LowerContext ctx, IlInstruction insn, RawCall call, RuntimeOp operation)
-    {
-        var element = call.Signature.ReturnType;
-        if (!PushDefault(ref ctx, insn, element) || !TryPopArgs(ref ctx, insn, ArgumentCount(call.Signature) + 1, out var args)) return false;
-        bool copy = TypeFacts.IsStructType(ctx.Set, element, ctx.Formatter);
-        AddRuntime(ref ctx, operation, [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)],
-            copy ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, element), element, copy);
-        return true;
     }
 }

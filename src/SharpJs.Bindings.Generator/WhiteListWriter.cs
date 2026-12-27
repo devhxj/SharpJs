@@ -27,8 +27,6 @@ internal sealed class WhiteListWriter
     private readonly StringBuilder data = new();
 
     private static string Quote(string? value) => JsonSerializer.Serialize(value);
-    private static string Defaults(CilDefaults? plan) => plan == null ? "null" :
-        $"new({plan.Index}, {JsonSerializer.Serialize(plan.Value)}, {Defaults(plan.Next)})";
     private static string ProducerId(string name) => name.Replace(".", "");
 
     public void WriteProducer(string name, Guid mvid, BindingDeclarations table)
@@ -46,10 +44,8 @@ internal sealed class WhiteListWriter
             data.AppendLine($"        table.Types.Add({Quote(key)}, {Quote(alias)});");
         foreach (var (key, factory) in table.Defaults.OrderBy(p => p.Key, StringComparer.Ordinal))
             data.AppendLine($"        table.Defaults.Add({Quote(key)}, new(Ir.RuntimeOp.{factory.Operation}, {factory.ArgumentIndex}));");
-        foreach (var (key, call) in table.CilCalls.OrderBy(p => p.Key, StringComparer.Ordinal))
-            data.AppendLine($"        table.CilCalls.Add({Quote(key)}, new(Ir.RuntimeOp.{call.Operation}, {JsonSerializer.Serialize(call.RawStack)}, {Defaults(call.Defaults)}, {JsonSerializer.Serialize(call.PassResultPolicy)}));");
-        foreach (var (key, read) in table.CilFields.OrderBy(p => p.Key, StringComparer.Ordinal))
-            data.AppendLine($"        table.CilFields.Add({Quote(key)}, Ir.RuntimeOp.{read});");
+        foreach (var (key, op) in table.RawCalls.OrderBy(p => p.Key, StringComparer.Ordinal))
+            data.AppendLine($"        table.RawCalls.Add({Quote(key)}, Ir.RuntimeOp.{op});");
         foreach (var token in table.HostTypes.Order())
             data.AppendLine($"        table.HostTypes.Add({token});");
         foreach (var row in table.Members.OrderBy(m => m.Signature, StringComparer.Ordinal))
@@ -102,6 +98,7 @@ internal sealed class WhiteListWriter
     public string Finish()
     {
         code.AppendLine("        return null;").AppendLine("    }").Append(data)
+            .AppendLine($"    internal static BindingDeclarations CoreBindings => {ProducerId(ContractNames.CoreBindingsAssembly)}.Value;")
             .AppendLine($"    internal static BindingDeclarations Runtime => {ProducerId(ContractNames.RuntimeAssembly)}.Value;")
             .AppendLine("#else");
         WriteAnalyzerIndex();

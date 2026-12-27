@@ -7,8 +7,8 @@ using SharpJs.Compiler.Metadata;
 namespace SharpJs.Compiler.Bindings;
 
 /// <summary>
-/// Metadata-driven scanner for declarative <c>[ESBinding]</c> (<c>Import</c>/<c>Inline</c>/<c>Alias</c>/<c>Discard</c>),
-/// <c>[ESBindingType]</c> and host contracts from framework or explicitly supplied binding assemblies.
+/// Metadata-driven scanner for declarative <c>[Jazor(Op.*)]</c> (<c>Discard</c>/<c>Allowed</c>/<c>Alias</c>/<c>Import</c>/<c>Inline</c>/<c>Compile</c>)
+/// and host contracts from framework or explicitly supplied binding assemblies.
 /// Never loads or executes binding assemblies (GOAL D3, D8, §8).
 /// </summary>
 public static partial class BindingScanner
@@ -16,8 +16,8 @@ public static partial class BindingScanner
     // 声明对象对应唯一 MVID。跨编译只保留导出名前缀和与读取器无关的条目。
     private readonly record struct PreparedMember(BindingEntry Entry, int Token, string SourceName);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
-    public const string BindingAttributeFullName = BindingDeclarations.MemberAttribute;
-    public const string BindingTypeAttributeFullName = BindingDeclarations.TypeAttribute;
+    public const string BindingAttributeFullName = BindingDeclarations.JazorAttribute;
+    public const string BindingTypeAttributeFullName = BindingDeclarations.JazorAttribute;
     public const string InlineAttributeFullName = ContractNames.ESInlineAttribute;
     public const string HostAttributeFullName = BindingDeclarations.HostAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
@@ -43,9 +43,9 @@ public static partial class BindingScanner
             try
             {
                 var (entries, types) = ScanAssembly(asm, formatter, usedExportNames, hosts);
-                // Built-in runtime mappings are defaults. A caller may explicitly
+                // Built-in runtime and core mappings are defaults. A caller may explicitly
                 // refuse or replace them. Explicit extra producers still win last.
-                if (RuntimeModuleCatalog.IsRuntimeAssembly(asm))
+                if (RuntimeModuleCatalog.IsRuntimeAssembly(asm) || asm.Name == ContractNames.CoreBindingsAssembly)
                     discoveredEntries.AddRange(entries.Where(row => !baseTable.TryGet(row.FullSignature, out _)));
                 else
                     discoveredEntries.AddRange(entries);
@@ -127,8 +127,8 @@ public static partial class BindingScanner
             var target = row.Target;
             // 短别名只从当前声明程序集补足宿主对象，已限定的目标保持原样。
             if (row.Kind == BindingKind.Alias && target != null && !target.Contains('.') &&
-                SignatureTemplate.TryParse(row.Signature, true, out var signature) &&
-                source.Types.GetValueOrDefault(signature.DeclaringTypeBase) is { } owner)
+                SignatureTemplate.TryParse(row.Signature, true, out var signature) && !signature.IsInstance &&
+                FindTypeAlias(source.Types, signature.DeclaringTypeBase) is { } owner)
                 target = owner + "." + target;
             var entry = new BindingEntry(row.Signature, export, string.Empty,
                 row.Note ?? $"Self-hosted binding ({sourceName}).", row.DifferentialCase ?? string.Empty,
@@ -143,6 +143,17 @@ public static partial class BindingScanner
             members[index++] = new(entry, row.Token, sourceName);
         }
         return members;
+    }
+
+    private static string? FindTypeAlias(Dictionary<string, string?> types, string declaringTypeBase)
+    {
+        if (types.TryGetValue(declaringTypeBase, out var direct)) return direct;
+        foreach (var (key, alias) in types)
+        {
+            if (alias is null) continue;
+            if (BindingTable.NormalizeTypeBase(key) == declaringTypeBase) return alias;
+        }
+        return null;
     }
 
     private static string AllocateExport(string stem, HashSet<string> usedExportNames)

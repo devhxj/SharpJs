@@ -11,8 +11,7 @@ public static partial class IrBuilder
     private static bool? CoreOperation(ref LowerContext ctx, IlInstruction instruction, string signature,
         MethodSignature<TypeInfo> method, bool virtualCall)
     {
-        if (!WhiteList.Runtime.CilCalls.TryGetValue(signature, out var call) || !call.RawStack) return null;
-        var op = call.Operation;
+        if (!WhiteList.Runtime.RawCalls.TryGetValue(signature, out var op)) return null;
         // Object.ToString 的非虚调用要保留基实现，constrained. 的值还需要按实际类型分派。
         if (op == RuntimeOp.ObjectString && (!virtualCall || ctx.ConstrainedType != null)) return null;
         if (!TryPopArgs(ref ctx, instruction, ArgumentCount(method), out var slots)) return false;

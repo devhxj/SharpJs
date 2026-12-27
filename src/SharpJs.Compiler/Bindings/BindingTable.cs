@@ -21,6 +21,7 @@ public sealed class BindingTable
     private readonly Dictionary<SignatureBucketKey, List<(SignatureTemplate Template, BindingEntry Entry)>> _openTemplates;
     private readonly HashSet<string> _boundCtorTypeBases;
     private readonly HashSet<string> _extraRuntimeTypes;
+    private readonly HashSet<string> _extraRuntimeTypeBases;
     private readonly HashSet<string> _openMethodNames = new(StringComparer.Ordinal);
     // 同一 MemberRef 的闭合签名会依次经过可达性、验证与分派。只在这张表内复用
     // 匹配结果，弱键随调用点释放，使长期持有的表也不会积累任意用户传入的签名。
@@ -65,6 +66,7 @@ public sealed class BindingTable
             list.Sort(static (l, r) => string.CompareOrdinal(l.Entry.FullSignature, r.Entry.FullSignature));
 
         _extraRuntimeTypes = new HashSet<string>(extraRuntimeTypes ?? [], StringComparer.Ordinal);
+        _extraRuntimeTypeBases = new HashSet<string>(_extraRuntimeTypes.Select(NormalizeTypeBase), StringComparer.Ordinal);
     }
 
     private static BindingEntry NormalizeRuntimePrimitiveExport(BindingEntry entry)
@@ -117,10 +119,11 @@ public sealed class BindingTable
         return HasRuntimeProjection(fullTypeName, baseName) ||
                _boundCtorTypeBases.Contains(baseName) ||
                _extraRuntimeTypes.Contains(fullTypeName) ||
-               _extraRuntimeTypes.Contains(baseName);
+               _extraRuntimeTypes.Contains(baseName) ||
+               _extraRuntimeTypeBases.Contains(baseName);
     }
 
-    private static string NormalizeTypeBase(string fullTypeName)
+    internal static string NormalizeTypeBase(string fullTypeName)
     {
         var genericTick = fullTypeName.IndexOf('<');
         var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
@@ -134,12 +137,20 @@ public sealed class BindingTable
     /// </summary>
     public static BindingTable Default { get; } = new([]);
 
+    private static readonly Lazy<HashSet<string>> ProjectionBases = new(() =>
+        new HashSet<string>(
+            WhiteList.Runtime.Types.Keys
+                .Concat(WhiteList.CoreBindings.Types.Keys)
+                .Select(NormalizeTypeBase),
+            StringComparer.Ordinal));
+
     internal static bool IsRuntimeProjection(string fullTypeName) =>
         HasRuntimeProjection(fullTypeName, NormalizeTypeBase(fullTypeName));
 
     private static bool HasRuntimeProjection(string fullTypeName, string baseName) =>
         WhiteList.Runtime.Types.ContainsKey(fullTypeName) ||
-        WhiteList.Runtime.Types.ContainsKey(baseName) ||
+        WhiteList.CoreBindings.Types.ContainsKey(fullTypeName) ||
+        ProjectionBases.Value.Contains(baseName) ||
         WhiteList.FrameworkInlineArrays.ContainsKey(baseName);
 
     /// <summary>精确签名优先。开放模板依次按具体匹配数降序、变量数升序、签名字典序选择。</summary>

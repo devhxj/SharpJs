@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 using Text = SharpJs.Web.String;
 
@@ -28,8 +29,11 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName, RawStack = true, CilCall = "instance string System.Reflection.MemberInfo::get_Name()")]
-    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName, RawStack = true, CilCall = "instance string System.Type::get_Name()")]
+    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName)]
+    [Jazor(Op.Compile, "instance string System.Reflection.MemberInfo::get_Name()",
+        nameof(RuntimeOp.RuntimeTypeName), DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
+    [Jazor(Op.Compile, "instance string System.Type::get_Name()",
+        nameof(RuntimeOp.RuntimeTypeName), DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
     public static string RuntimeTypeName(object? value)
     {
         string tag = RuntimeTypeToken(value);

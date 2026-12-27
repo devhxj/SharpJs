@@ -78,7 +78,7 @@
   - `src/SharpJs.Compiler/Bindings/BindingTable.cs` & `Reachability/ReachabilityAnalyzer.cs`：新增 `IsStandardExceptionType`（12 类标准异常），命中即停止向下追踪 CoreLib 异常 IL。
   - `src/SharpJs.Runtime/RuntimeModule*.cs`：`__sjs_newEx`（ES2022 `new Error(msg, { cause: inner })`、`$types` 继承链、`ArgumentNullException`/`ArgumentOutOfRangeException` 单参消息对齐 CoreCLR）、`__sjs_exMessage`、`__sjs_exInner`（`__sjs_throw` 复用 `__sjs_newEx`）。
   - `src/SharpJs.Compiler/Ir/Verification/StackIr.cs` & `IrBuilder.cs`：`IrExceptionRegion`（含 `FilterOffset`）、`IrLoadException`/`IrNewException`/`IrGetExceptionMessage`/`IrGetExceptionInner`/`IrRethrow`/`IrEndFinally`/`IrEndFilter`/`IrLeave`；`ComputeLeaders` 切分全部异常边界保证块内区域集合恒定；`TryLowerStandardExceptionCtor` 严格校验 `( )`/`(string)`/`(string, System.Exception)` 签名并补齐 `LowerNewObj`/`LowerCall` 未解析 `MemberReference` 的 `SJS0009` 响亮失败。
-  - `Ir/ILAst/Analysis/ExceptionRegions.cs` 验证词法范围、回边、异步恢复入口和前向跳转。`JsEmitter.Exceptions.cs` 按规划生成异常语句。`JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 配合，在原生同步调用链上先筛选再清理。`fault` 或无法恢复的控制流由 `JsEmitter.Dispatcher.cs` 两遍分派，先处理本地捕获。
+  - 异常区域词法范围、回边、异步恢复入口与前向跳转的规划位于 `Ir/ILAst/Analysis/ExceptionRegions.cs`；原 M3 的 `JsEmitter.Exceptions.cs` 与两遍分派器 `JsEmitter.Dispatcher.cs` 已在 M9 统一并入 `ILAst` 结构化发射（`Emit/Methods/JsEmitter.Structured.cs`），同步调用链上的 `filter` 搜索由 `Emit/Methods/JsEmitter.ExceptionSearch.cs` 与自举的 `RuntimeModule.ExceptionSearch.cs` 协作完成。
   - `tests/corpus/exceptions/` 含 41 步异常差分，覆盖 `throw null`、嵌套重抛、筛选与清理顺序。`M3ExceptionTests.cs` 检查 ES2022 `Error.cause`、类型链、合成 PE `fault` 及 `GraphCases.dll` 降级。`NativeExceptionTests.cs` 检查原生结构及迭代器清理。
 - **实测结果**（2026-12-21，.NET SDK `11.0.100`，Node `v26.13.1`，Release 12 项目 0 警告 0 错误）：
   - `dotnet test SharpJs.slnx -c Release --no-build`：42 通过 / 0 失败 / 0 跳过（684 ms）。
@@ -248,8 +248,11 @@
 前置条件：.NET SDK `11.0.100`（`global.json`，已启用 `Microsoft.Testing.Platform`）、随验证项目按 RID 还原的 Microsoft `ildasm`（`--ildasm=<path>` 或 `ILDASM`）；JS 执行统一使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，无需本机 `node`；仅刷新 WebRef 依赖需 `pnpm`）。从仓库根目录运行：
 
 ```sh
-# 构建解决方案（含白名单生成器、SharpJs.Analyzer 与进程内 LibNode 宿主 SharpJs.NodeHost）
+# 构建解决方案（46 个项目，含白名单生成器、SharpJs.Analyzer 与进程内 LibNode 宿主 SharpJs.NodeHost）
 dotnet build SharpJs.slnx -c Release
+
+# 检查编译器源码契约边界（直接签名片段审计，CI 必跑）
+dotnet run --file scripts/csharp/audit-contracts.cs -c Release
 
 # 运行 WebIDL 采集器自测
 dotnet run --project src/SharpJs.WebIDL.Generator -c Release --no-build -- --test-collector
@@ -260,8 +263,25 @@ dotnet run --project src/SharpJs.WebIDL.Generator -c Release --no-build -- --fro
 # 生成声明式绑定清单与骨架
 dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest <TypeName> --out <dir> --framework
 
-# 运行回归、单元与 fuzz 测试（xUnit v3 4.0.4 / 原生 MTP v2）
+# 运行全量测试（xUnit v3 4.0.4 / 原生 MTP v2；可选设 SHARPJS_VISITS 输出节点访问记录）
 dotnet test --solution SharpJs.slnx -c Release --no-build
+
+# 双模式二方差分（普通与 Source Map 模式，各 26 组 3158 步；预期退出码 0：status=PASS）
+dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr
+dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out artifacts/maps/coreclr
+
+# 检查双模式生成结构、ESTree 确定性及 98 种有效 ILAst 节点覆盖
+dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/plain/sharpjs artifacts/maps/sharpjs
+dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/first.jsonl
+dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/second.jsonl
+dotnet run --file scripts/csharp/check-ilast.cs -c Release -- artifacts/first.jsonl --tests artifacts/test-visits.json
+
+# 运行 287 个独立 C# 语言样本对照 CoreCLR 与 LibNode
+dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language
+
+# 运行大应用与未修改第三方程序集双端对照（可选传 node=node 等参数给 check-engines.cs 做多引擎复验）
+dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/app
+dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/library
 
 # 采集编译器覆盖率并执行两个 95% 门槛
 DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj \
@@ -273,7 +293,7 @@ dotnet run --file scripts/csharp/check-coverage.cs -- TestResults/coverage.cober
 # IL reader 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 
-# 双 oracle 对照（ildasm + ILSpy）
+# 双 oracle 对照（Microsoft ildasm 11.0.1 + ILSpy 11.3.0.10298，共 35 个 DLL，与 .github/workflows/ci.yml 同步）
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
   src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
   src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
@@ -281,6 +301,9 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
   tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
   tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \
+  tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll \
+  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll \
+  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/Fastenshtein.dll \
   tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
   tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
   tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
@@ -288,10 +311,15 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
   tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
   tests/corpus/extensions/bin/Release/net11.0/Extensions.dll \
+  tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll \
+  tests/corpus/ilspy-adoption/bin/Release/net11.0/ILSpyAdoption.dll \
+  tests/corpus/high-level/bin/Release/net11.0/HighLevel.dll \
+  tests/corpus/suspension/bin/Release/net11.0/Suspension.dll \
+  tests/corpus/m11-semantics/bin/Release/net11.0/m11-semantics.dll \
+  tests/corpus/m12-types/bin/Release/net11.0/m12-types.dll \
+  tests/corpus/async-m12/bin/Release/net11.0/async-m12.dll \
+  tests/corpus/m13-composition/bin/Release/net11.0/m13-composition.dll \
   tests/corpus/scenario-*/bin/Release/net11.0/scenario-*.dll
-
-# 二方差分（CoreCLR vs SharpJs/Node；预期退出码 0：status=PASS）
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 
 # 编译发射 ES2022 .js + .d.ts + runtime.mjs
 dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --out out/greetings

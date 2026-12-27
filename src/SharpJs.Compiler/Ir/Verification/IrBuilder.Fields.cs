@@ -23,7 +23,6 @@ public static partial class IrBuilder
             return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, store ? [type] : [], result,
                 hasReceiver: op is "ldfld" or "stfld" or "ldflda");
         }
-        if (BclField(ref ctx, insn) is bool bclField) return bclField;
         if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle,
             out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;

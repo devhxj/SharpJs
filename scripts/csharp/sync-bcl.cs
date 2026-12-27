@@ -26,7 +26,7 @@ var result = new StringBuilder("""
     // Adapted from Jazor.CLR (10dc49ac) by scripts/csharp/sync-bcl.cs.
     // See docs/Jazor-LICENSE.txt. Edit scripts/csharp/bcl-mappings.json to refresh.
     #nullable enable
-    using SharpJs.Web;
+    using SharpJs.Bindings;
 
     namespace SharpJs.Bindings.Core;
 
@@ -42,7 +42,7 @@ foreach (var (module, type, digest, tests, refused) in inputs)
     var symbol = compilation.GetTypeByMetadataName(type) ?? throw new InvalidDataException(type);
     if (alias is not ["Alias", _, var runtimeName] || alias[1] != symbol.ToDisplayString(format))
         throw new InvalidDataException($"Unexpected type mapping on {module}.");
-    result.AppendLine().AppendLine($"[ESBindingType(\"{type}\", Alias = \"{runtimeName}\")]")
+    result.AppendLine().AppendLine($"[Jazor(Op.Alias, \"{type}\", \"{runtimeName}\")]")
         .AppendLine($"internal static partial class {module}Module").AppendLine("{");
     var upstream = declaration.Members.OfType<MethodDeclarationSyntax>().SelectMany(Attributes).Where(a => a.Length >= 2)
         .ToLookup(a => a[1], StringComparer.Ordinal);
@@ -61,9 +61,9 @@ foreach (var (module, type, digest, tests, refused) in inputs)
         var parameters = string.Join(", ", method.Parameters.Select((p, i) => $"{p.Type.ToDisplayString(format)} arg{i}"));
         var op = reason != null ? "Discard" : mapping[0];
         var target = op != "Discard" && mapping.Length == 3 ? ", " + SymbolDisplay.FormatLiteral(mapping[2], true) : "";
-        var evidence = reason != null ? ", FidelityNote = " + SymbolDisplay.FormatLiteral(reason, true)
+        var evidence = reason != null ? ", Note = " + SymbolDisplay.FormatLiteral(reason, true)
             : ", DifferentialCase = " + SymbolDisplay.FormatLiteral(test!, true);
-        result.AppendLine($"    [ESBinding(BindingOp.{op}, \"{signature}\"{target}{evidence})]")
+        result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{evidence})]")
             .AppendLine($"    public static extern {method.ReturnType.ToDisplayString(format)} {name}({parameters});");
     }
     if (tests.Count != 0 || refused.Count != 0)

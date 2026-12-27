@@ -61,7 +61,7 @@ public sealed class SelfHostedBindingTests
 
         var userJs = Assert.Single(result.Files, static f => f.RelativePath == "user.js").Content;
         Assert.Contains("./bindings.mjs", userJs, StringComparison.Ordinal);
-        // BindingOp.Alias and BindingOp.Inline expand directly at call site with zero wrapper overhead.
+        // Op.Alias and Op.Inline expand directly at call site with zero wrapper overhead.
         Assert.Contains("Math.sqrt(", userJs, StringComparison.Ordinal);
         Assert.Contains("Math.pow(2,", userJs, StringComparison.Ordinal);
 
@@ -89,10 +89,8 @@ public sealed class SelfHostedBindingTests
         using var fixture = new MetadataFixture();
         var bindingPath = fixture.WriteAssembly("CustomBind", b =>
         {
-            var bindAttrRef = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESBindingAttribute");
-            var bindAttrCtor = b.AddMemberRef(bindAttrRef, ".ctor", b.VoidMethodSig(true, 0, p => p.String()));
-            var bindTypeAttrRef = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESBindingTypeAttribute");
-            var bindTypeAttrCtor = b.AddMemberRef(bindTypeAttrRef, ".ctor", b.VoidMethodSig(true, 0, p => p.String()));
+            var jazorAttrRef = b.AddTypeRef(b.CoreLib, "SharpJs.Bindings", "JazorAttribute");
+            var jazorAttrCtor = b.AddMemberRef(jazorAttrRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Int32(), p => p.String()));
 
             var hostType = b.AddStaticClass("Custom", "ConsolePolyfill",
             [
@@ -101,13 +99,15 @@ public sealed class SelfHostedBindingTests
 
             var bindBlob = new BlobBuilder();
             bindBlob.WriteUInt16(0x0001);
+            bindBlob.WriteInt32(3); // Op.Import
             bindBlob.WriteSerializedString("void System.Console::WriteLine(string)");
-            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(1), bindAttrCtor, b.Metadata.GetOrAddBlob(bindBlob));
+            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(1), jazorAttrCtor, b.Metadata.GetOrAddBlob(bindBlob));
 
             var typeBlob = new BlobBuilder();
             typeBlob.WriteUInt16(0x0001);
+            typeBlob.WriteInt32(1); // Op.Allowed
             typeBlob.WriteSerializedString("Custom.FakeRuntime");
-            b.Metadata.AddCustomAttribute(hostType, bindTypeAttrCtor, b.Metadata.GetOrAddBlob(typeBlob));
+            b.Metadata.AddCustomAttribute(hostType, jazorAttrCtor, b.Metadata.GetOrAddBlob(typeBlob));
         });
 
         var appPath = fixture.WriteAssembly("CustomBindApp", b =>
@@ -248,7 +248,7 @@ public sealed class SelfHostedBindingTests
         var diagnostics = new List<Diagnostic>();
         var scaffold = BindingManifestGenerator.Generate(set, ["System.String"], formatter, BindingTable.Default, diagnostics);
         var source = Assert.Single(scaffold, f => f.RelativePath == "module/StringModule.cs").Content;
-        Assert.Contains($"[ESBinding(BindingOp.Discard, \"{signature}\")]\n    public static extern string {JsNaming.HashName(signature)}();", source);
+        Assert.Contains($"[Jazor(Op.Discard, \"{signature}\")]\n    public static extern string {JsNaming.HashName(signature)}();", source);
 
         var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics, includeCoreBindings: true);
         var manifest = BindingManifestGenerator.Generate(set, ["System.String"], formatter, bindings, diagnostics);
@@ -288,7 +288,7 @@ public sealed class SelfHostedBindingTests
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acos(float64)")}` | `Alias` | `float64 System.Math::Acos(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acosh(float64)")}` | `Discard` | `float64 System.Math::Acosh(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"// [Import] {JsNaming.HashName("int32 System.Math::Max(int32, int32)")} int32 System.Math::Max(int32, int32)", mathCs, StringComparison.Ordinal);
-        Assert.Contains($"[ESBinding(BindingOp.Discard, \"float64 System.Math::Acosh(float64)\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acosh(float64)")}(", mathCs, StringComparison.Ordinal);
+        Assert.Contains($"[Jazor(Op.Discard, \"float64 System.Math::Acosh(float64)\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acosh(float64)")}(", mathCs, StringComparison.Ordinal);
 
         Assert.Contains("internal static class ListT1Module<T>", listCs, StringComparison.Ordinal);
         Assert.Contains("instance void System.Collections.Generic.List<T>::Add(T)", listMd, StringComparison.Ordinal);
@@ -368,8 +368,8 @@ public sealed class SelfHostedBindingTests
         using var fixture = new MetadataFixture();
         var bindingPath = fixture.WriteAssembly("SortedSetBind", b =>
         {
-            var bindAttrRef = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESBindingAttribute");
-            var bindAttrCtor = b.AddMemberRef(bindAttrRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Int32(), p => p.String(), p => p.String()));
+            var jazorAttrRef = b.AddTypeRef(b.CoreLib, "SharpJs.Bindings", "JazorAttribute");
+            var jazorAttrCtor = b.AddMemberRef(jazorAttrRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Int32(), p => p.String(), p => p.String()));
 
             b.AddStaticClass("Custom", "SortedSetT1Module",
             [
@@ -379,17 +379,17 @@ public sealed class SelfHostedBindingTests
 
             var ctorBlob = new BlobBuilder();
             ctorBlob.WriteUInt16(0x0001);
-            ctorBlob.WriteInt32((int)BindingKind.Inline);
+            ctorBlob.WriteInt32(4); // Op.Inline
             ctorBlob.WriteSerializedString("instance void System.Collections.Generic.SortedSet<TItem>::.ctor()");
             ctorBlob.WriteSerializedString("new Set()");
-            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(1), bindAttrCtor, b.Metadata.GetOrAddBlob(ctorBlob));
+            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(1), jazorAttrCtor, b.Metadata.GetOrAddBlob(ctorBlob));
 
             var addBlob = new BlobBuilder();
             addBlob.WriteUInt16(0x0001);
-            addBlob.WriteInt32((int)BindingKind.Inline);
+            addBlob.WriteInt32(4); // Op.Inline
             addBlob.WriteSerializedString("instance bool System.Collections.Generic.SortedSet<TItem>::Add(TItem)");
             addBlob.WriteSerializedString("((__arg1).add(__arg2), true)");
-            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(2), bindAttrCtor, b.Metadata.GetOrAddBlob(addBlob));
+            b.Metadata.AddCustomAttribute(MetadataTokens.MethodDefinitionHandle(2), jazorAttrCtor, b.Metadata.GetOrAddBlob(addBlob));
         });
 
         var appPath = fixture.WriteAssembly("SortedSetUser", b =>

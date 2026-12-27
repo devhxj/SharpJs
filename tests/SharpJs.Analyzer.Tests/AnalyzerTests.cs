@@ -331,8 +331,40 @@ public sealed class AnalyzerTests
         Assert.Equal(["ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute"],
             web.GetExportedTypes().Where(t => typeof(Attribute).IsAssignableFrom(t))
                 .Select(t => t.Name).Order(StringComparer.Ordinal));
-        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name == "BindingOp");
+        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name is "BindingOp" or "Op" or "JazorAttribute");
         Assert.Null(web.GetType("SharpJs.Web.ESImportAttribute"));
+    }
+
+    [Fact]
+    public async Task ContractAttribute_EmptyJazorMemberOrInlineValue_ReportsSJS0014()
+    {
+        const string source = """
+            namespace SharpJs.Bindings
+            {
+                internal enum Op { Discard = 0, Allowed = 1, Alias = 2, Import = 3, Inline = 4, Compile = 5 }
+                internal sealed class JazorAttribute : System.Attribute
+                {
+                    public JazorAttribute(string value) { }
+                    public JazorAttribute(Op op, string member, string? value = null, string? modulePath = null) { }
+                }
+            }
+
+            namespace Demo
+            {
+                using SharpJs.Bindings;
+                internal static class BadBindings
+                {
+                    [Jazor(Op.Import, "   ")]
+                    public static void EmptyMember() { }
+
+                    [Jazor("  ")]
+                    public static extern void EmptyShorthand();
+                }
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
+        Assert.Equal(2, diagnostics.Count(static d => d.Id == "SJS0014"));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 using Text = SharpJs.Web.String;
 using JsArray = SharpJs.Web.Array<object?>;
@@ -103,15 +104,11 @@ public static partial class RuntimeModule
 
     // The JS host has no managed stack reservation API. Recursive entry
     // into the generated method is subject to the host's stack limit.
-    [RuntimeIntrinsic(RuntimeOp.EnsureExecutionStack, CilCall = "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()")]
+    [RuntimeIntrinsic(RuntimeOp.EnsureExecutionStack)]
+    [Jazor(Op.Compile, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()",
+        nameof(RuntimeOp.EnsureExecutionStack), DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]
     public static void EnsureExecutionStack() { }
 
-    // 这些非泛型重载的 CIL 已包含 alignment 和 format。省略操作数的调用仍由验证阶段补齐。
-    [RuntimeIntrinsic(RuntimeOp.AppendAligned, Defaults = new object?[] { null }, CilCall = "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(!!0, int32)")]
-    [RuntimeIntrinsic(RuntimeOp.AppendAligned, CilCall = "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(!!0, int32, string)")]
-    [RuntimeIntrinsic(RuntimeOp.AppendAligned, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>, int32, string)")]
-    [RuntimeIntrinsic(RuntimeOp.AppendAligned, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string, int32, string)")]
-    [RuntimeIntrinsic(RuntimeOp.AppendAligned, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(object, int32, string)")]
     public static void AppendAligned(object? receiver, object? value, int alignment, string? format)
     {
         var text = BclValueText(value, format);
@@ -140,7 +137,6 @@ public static partial class RuntimeModule
 
     /// <summary>为插值处理器分配独立的片段数组，按 UTF-16 码元累计长度。</summary>
     /// <remarks>两个容量提示不影响内容。清空时原地重置，保证引用同一处理器的别名可见。</remarks>
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedHandlerCreate, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32)")]
     public static object? CreateInterpolatedStringHandler(int literalLength, int formattedCount)
     {
         var state = JsRuntime.NewObject();
@@ -164,17 +160,12 @@ public static partial class RuntimeModule
         JsRuntime.SetInt32(state, "$len", JsRuntime.GetInt32(state, "$len") + Text.Length(value));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedAppendLiteral, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral(string)")]
     public static void AppendInterpolatedLiteral(object? receiver, string? value)
     {
         var state = InterpolatedState(receiver);
         if (value is not null) AppendInterpolatedPart(state, value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedAppendFormatted, Defaults = new object?[] { null }, CilCall = "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(!!0)")]
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedAppendFormatted, Defaults = new object?[] { null }, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string)")]
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedAppendFormatted, Defaults = new object?[] { null }, CilCall = "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>)")]
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedAppendFormatted, CilCall = "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(!!0, string)")]
     public static void AppendInterpolatedFormatted(object? receiver, object? value, string? format)
     {
         // 格式化可能进入用户的 ToString，先解引用并验证处理器，只读取一次接收者。
@@ -182,7 +173,6 @@ public static partial class RuntimeModule
         AppendInterpolatedPart(state, BclValueText(value, format));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.BclInterpolatedToStringAndClear, CilCall = "instance string System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::ToStringAndClear()")]
     public static string ToStringAndClearInterpolated(object? receiver)
     {
         var state = InterpolatedState(receiver);
@@ -219,20 +209,12 @@ public static partial class RuntimeModule
         return false;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChar, InsertAt = 2, Defaults = new object[] { int.MaxValue }, CilCall = "instance string[] System.String::Split(char, System.StringSplitOptions)")]
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChar, CilCall = "instance string[] System.String::Split(char, int32, System.StringSplitOptions)")]
     public static object? SplitChar(string s, char separator, int count, int options) =>
         SplitCore(s, separator, null, null, count, options);
 
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChars, Defaults = new object[] { int.MaxValue, 0 }, CilCall = "instance string[] System.String::Split(char[])")]
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChars, Defaults = new object[] { 0 }, CilCall = "instance string[] System.String::Split(char[], int32)")]
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChars, InsertAt = 2, Defaults = new object[] { int.MaxValue }, CilCall = "instance string[] System.String::Split(char[], System.StringSplitOptions)")]
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitChars, CilCall = "instance string[] System.String::Split(char[], int32, System.StringSplitOptions)")]
     public static object? SplitChars(string s, object? separators, int count, int options) =>
         SplitCore(s, -1, separators, null, count, options);
 
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitString, InsertAt = 2, Defaults = new object[] { int.MaxValue }, CilCall = "instance string[] System.String::Split(string, System.StringSplitOptions)")]
-    [RuntimeIntrinsic(RuntimeOp.BclStringSplitString, CilCall = "instance string[] System.String::Split(string, int32, System.StringSplitOptions)")]
     public static object? SplitString(string s, string? separator, int count, int options) =>
         SplitCore(s, -1, null, separator ?? "", count, options);
 

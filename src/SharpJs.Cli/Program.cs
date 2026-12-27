@@ -23,7 +23,7 @@ internal static class Program
             "Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, bindings.mjs, and runtime.mjs.", true),
         new("manifest", ManifestCommand.Run, "<typeName>...",
             [Option.Output, Option.Dll, Option.Reference, Option.Binding, Option.Framework],
-            "Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal BindingContract.cs for a binding project.", true)
+            "Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal JazorContract.cs for a binding project.", true)
     ];
 
     public static int Main(string[] args)

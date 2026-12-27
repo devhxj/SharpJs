@@ -2,7 +2,7 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　[M13](../../docs/M13-ILAST.md) 在普通和 Source Map 模式分别验证 26 组语料、3152 步。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
+**状态**　[M16](../../docs/M16-CONTRACTS.md)（与 [M15](../../docs/M15-COMPILER.md) 同口径）在普通和 Source Map 模式分别验证 26 组语料、3158 步。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
 异步入口在 CoreCLR 的独占任务调度器中执行，等待发生在调度器外。这样 `Task.Yield()` 恢复点和调用方当前的同步代码按顺序运行，对照 JS 的单线程执行模型。使用 `ConfigureAwait(false)` 的代码仍可脱离该调度器。此验证不覆盖多线程竞争。
 

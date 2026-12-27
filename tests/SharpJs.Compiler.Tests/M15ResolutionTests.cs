@@ -95,7 +95,7 @@ public sealed class M15ResolutionTests
             using var set = AssemblySet.Open(path);
             var catalog = Assert.IsType<RuntimeModuleCatalog>(RuntimeModuleCatalog.TryLoad(set, new TypeNameFormatter(set), []));
             Assert.Same(set.Main, catalog.Module.Assembly);
-            var name = Assert.IsType<string>(catalog.Resolve(RuntimeOp.CollectionGroupBy));
+            var name = Assert.IsType<string>(catalog.Resolve(RuntimeOp.CollectionGetEnumerator));
             Assert.True(catalog.TryGetMethod(name, out var handle));
             Assert.Equal(catalog.Module.TypeHandle, set.Main.Metadata.GetMethodDefinition(handle).GetDeclaringType());
         }

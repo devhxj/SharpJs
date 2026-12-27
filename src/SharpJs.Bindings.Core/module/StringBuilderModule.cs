@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
@@ -21,17 +22,17 @@ internal static class StringBuilderModule
     private static extern string FormatI32(int value);
 
     /// <summary>instance void System.Text.StringBuilder::.ctor()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Text.StringBuilder::.ctor()",
-        FidelityNote = "Chunked JS array buffer tracking UTF-16 length in O(1).",
+        Note = "Chunked JS array buffer tracking UTF-16 length in O(1).",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _9fa8913f0a8e5a50()
         => CreateEmpty();
 
     /// <summary>instance void System.Text.StringBuilder::.ctor(string)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Text.StringBuilder::.ctor(string)",
-        FidelityNote = "Null initial string produces empty builder, matching CoreCLR.",
+        Note = "Null initial string produces empty builder, matching CoreCLR.",
         DifferentialCase = "Collections.StringBuilderNullAndChar")]
     public static object _2587605c713e2991(string? value)
     {
@@ -49,9 +50,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(string)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance System.Text.StringBuilder System.Text.StringBuilder::Append(string)",
-        FidelityNote = "Null/empty string append is a no-op returning this.",
+        Note = "Null/empty string append is a no-op returning this.",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _7c5a93b3187a7702(object sb, string? value)
     {
@@ -69,9 +70,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)",
-        FidelityNote = "Formats signed 32-bit integer in base 10.",
+        Note = "Formats signed 32-bit integer in base 10.",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _8c5d10a844fc7217(object sb, int value)
     {
@@ -83,9 +84,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(char)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance System.Text.StringBuilder System.Text.StringBuilder::Append(char)",
-        FidelityNote = "Appends UTF-16 code unit as single-char chunk.",
+        Note = "Appends UTF-16 code unit as single-char chunk.",
         DifferentialCase = "Collections.StringBuilderNullAndChar")]
     public static object _0a36af34934186f7(object sb, char value)
     {
@@ -96,9 +97,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Clear()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance System.Text.StringBuilder System.Text.StringBuilder::Clear()",
-        FidelityNote = "Resets buffer and length to 0 returning this.",
+        Note = "Resets buffer and length to 0 returning this.",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _9d51d559cc83d608(object sb)
     {
@@ -109,9 +110,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance int32 System.Text.StringBuilder::get_Length()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance int32 System.Text.StringBuilder::get_Length()",
-        FidelityNote = "O(1) accumulated UTF-16 length.",
+        Note = "O(1) accumulated UTF-16 length.",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static int _5961ab6c54fb9292(object sb)
     {
@@ -120,9 +121,9 @@ internal static class StringBuilderModule
     }
 
     /// <summary>instance string System.Text.StringBuilder::ToString()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance string System.Text.StringBuilder::ToString()",
-        FidelityNote = "Joins accumulated chunks into a JS string.",
+        Note = "Joins accumulated chunks into a JS string.",
         DifferentialCase = "Collections.StringBuilderOps")]
     public static string _16e5e7739e396c58(object sb)
     {

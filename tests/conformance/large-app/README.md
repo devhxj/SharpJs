@@ -50,7 +50,7 @@ dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -
 
 ## 跨平台运行时
 
-用各目标平台的 .NET 11 运行同一份 `LargeApp.dll`，对照比较器输出的 `coreclr.txt`。将 [measure-compiler.cs](../../../scripts/csharp/measure-compiler.cs) 发布为不含 apphost 的框架依赖程序，使用每个平台的运行时执行 `dotnet measure-compiler.dll 3 LargeApp.dll`。对照产物摘要、JS 字节数、线程分配和进程峰值。平台、选项和结果见 [M11 实测](../../../docs/M11-ILAST.md)。
+用各目标平台的 .NET 11 运行同一份 `LargeApp.dll`，对照比较器输出的 `coreclr.txt`。将 [measure-compiler.cs](../../../scripts/csharp/measure-compiler.cs) 发布为不含 apphost 的框架依赖程序，使用每个平台的运行时执行 `dotnet measure-compiler.dll 3 LargeApp.dll`。对照产物摘要、JS 字节数、线程分配和进程峰值。平台、选项和结果见 [M11 实测](../../../docs/M11-ILAST.md)；最新 M16 多引擎复验见 [M16 规则清单](../../../docs/M16-CONTRACTS.md) 与 [HANDOFF.md](../../../HANDOFF.md)。
 
 ## 已知限制
 

@@ -91,7 +91,7 @@ public static partial class ReachabilityAnalyzer
                 ? FrameworkCall.Declaration(reference, _formatter, parentType, name, parentFullSignature,
                     !methodArguments.IsDefaultOrEmpty) : null;
             if (enableRta && declaration != null)
-                DiscoverImplicitCalls(parentType, name, declaration, signature, signatureContext, item.Module);
+                DiscoverImplicitCalls(parentType, name, signature, signatureContext, item.Module);
 
             if (bindings is not null && bindings.TryGetCall(parentFullSignature, signature, name, constrainedType,
                 out var matchedSignature, out var parentBinding))
@@ -100,6 +100,9 @@ public static partial class ReachabilityAnalyzer
                 if (parentBinding.CompileOperation is Ir.RuntimeOp.AsyncBuilderStart or Ir.RuntimeOp.AsyncBuilderAwait &&
                     signatureContext.MethodArgs is [.., var stateMachine])
                     EnqueueAsyncStateMachine(stateMachine, metadata, item.Module);
+                if (enableRta && parentBinding.CompileOperation == Ir.RuntimeOp.BclJsonSerialize &&
+                    signatureContext.MethodArgs is [var root])
+                    DiscoverJson(root, item.Module);
                 return null;
             }
 

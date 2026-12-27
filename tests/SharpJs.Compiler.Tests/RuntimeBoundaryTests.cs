@@ -168,7 +168,7 @@ public sealed class RuntimeBoundaryTests
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("Registration", b =>
         {
-            var attr = b.AddTypeRef(b.CoreLib, "SharpJs.Web", "ESBindingTypeAttribute");
+            var attr = b.AddTypeRef(b.CoreLib, "SharpJs.Bindings", "JazorAttribute");
             var owner = MetadataTokens.EntityHandle(0x20000001);
             void Register(BlobHandle signature, Action<BlobBuilder> write)
             {
@@ -178,11 +178,12 @@ public sealed class RuntimeBoundaryTests
                 write(blob);
                 b.Metadata.AddCustomAttribute(owner, ctor, b.Metadata.GetOrAddBlob(blob));
             }
-            var text = b.VoidMethodSig(true, 0, p => p.String());
-            Register(text, blob => blob.WriteSerializedString("Demo.Money"));
-            Register(text, blob => blob.WriteSerializedString(""));
-            Register(text, blob => blob.WriteSerializedString(null));
-            Register(text, _ => { });
+            var opAndText = b.VoidMethodSig(true, 0, p => p.Int32(), p => p.String());
+            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString("Demo.Money"); });
+            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString(""); });
+            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString(null); });
+            Register(opAndText, blob => { blob.WriteInt32(1); });
+            Register(opAndText, blob => { blob.WriteInt32(0); blob.WriteSerializedString("Demo.Refused"); });
             Register(b.VoidMethodSig(true, 0), _ => { });
             Register(b.VoidMethodSig(true, 0, p => p.Int32()), blob => blob.WriteInt32(1));
         });
@@ -247,7 +248,7 @@ public sealed class RuntimeBoundaryTests
         var files = BindingManifestGenerator.Generate(set, ["B.Api", "C.Missing", "A.Api"], new TypeNameFormatter(set),
             BindingTable.Default, diagnostics);
         Assert.Equal(3, files.Length);
-        Assert.Contains(files, file => file.RelativePath == "BindingContract.cs");
+        Assert.Contains(files, file => file.RelativePath == "JazorContract.cs");
         var source = Assert.Single(files, f => f.RelativePath == "module/ApiModule.cs").Content;
         Assert.Contains("A.Api::Read", source);
         Assert.Contains("extern object ", source);

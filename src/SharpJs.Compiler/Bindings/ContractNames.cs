@@ -9,13 +9,13 @@ internal static class ContractNames
     public const string RuntimeAssembly = "SharpJs.Runtime";
 
     private const string WebNamespace = "SharpJs.Web.";
-    public const string BindingOp = WebNamespace + nameof(BindingOp);
+    private const string BindingsNamespace = "SharpJs.Bindings.";
+    public const string JazorOp = BindingsNamespace + "Op";
+    public const string JazorAttribute = BindingsNamespace + nameof(JazorAttribute);
     public const string ESModuleAttribute = WebNamespace + nameof(ESModuleAttribute);
     public const string ESNameAttribute = WebNamespace + nameof(ESNameAttribute);
     public const string ESInlineAttribute = WebNamespace + nameof(ESInlineAttribute);
     public const string ESHostAttribute = WebNamespace + nameof(ESHostAttribute);
     public const string ESPreserveAttribute = WebNamespace + nameof(ESPreserveAttribute);
-    public const string ESBindingAttribute = WebNamespace + nameof(ESBindingAttribute);
-    public const string ESBindingTypeAttribute = WebNamespace + nameof(ESBindingTypeAttribute);
     public const string RuntimeIntrinsicAttribute = "SharpJs.Runtime." + nameof(RuntimeIntrinsicAttribute);
 }

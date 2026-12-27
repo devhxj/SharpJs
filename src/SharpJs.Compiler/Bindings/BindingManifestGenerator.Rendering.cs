@@ -54,11 +54,11 @@ public static partial class BindingManifestGenerator
         List<ManifestRow> rows)
     {
         var sb = new StringBuilder();
-        sb.Append("using SharpJs.Web;\n\n");
+        sb.Append("using SharpJs.Bindings;\n\n");
         sb.Append("namespace ").Append(scaffoldNamespace).Append(";\n\n");
         sb.Append("/// <summary>\n");
         sb.Append("/// Generated binding scaffold for <c>").Append(EscapeXml(displayTypeName)).Append("</c>.\n");
-        sb.Append("/// Replace <see cref=\"BindingOp.Discard\"/> with <c>Alias</c>, <c>Inline</c>, or <c>Import</c> one member at a time.\n");
+        sb.Append("/// Replace <see cref=\"Op.Discard\"/> with <c>Alias</c>, <c>Inline</c>, or <c>Import</c> one member at a time.\n");
         sb.Append("/// </summary>\n");
         sb.Append("internal static class ").Append(moduleName);
         if (!typeGenericParams.IsDefaultOrEmpty)
@@ -93,7 +93,7 @@ public static partial class BindingManifestGenerator
                 : "<" + string.Join(", ", row.MethodGenericParams) + ">";
 
             sb.Append("    /// <summary>").Append(EscapeXml(row.FullSignature)).Append("</summary>\n");
-            sb.Append("    [ESBinding(BindingOp.Discard, \"").Append(EscapeCSharpString(row.FullSignature)).Append("\")]\n");
+            sb.Append("    [Jazor(Op.Discard, \"").Append(EscapeCSharpString(row.FullSignature)).Append("\")]\n");
             sb.Append("    public static extern ").Append(returnType).Append(' ').Append(row.HashName).Append(methodGenerics)
               .Append('(').Append(string.Join(", ", paramsList)).Append(");\n\n");
         }

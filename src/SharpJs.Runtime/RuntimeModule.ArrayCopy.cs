@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 using Text = SharpJs.Web.String;
 
@@ -5,7 +6,9 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.InitializeArray, RawStack = true, CilCall = "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)")]
+    [RuntimeIntrinsic(RuntimeOp.InitializeArray)]
+    [Jazor(Op.Compile, "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)",
+        nameof(RuntimeOp.InitializeArray), DifferentialCase = "language:m13-types/M13RvaArrays.cs")]
     public static void InitializeArray(object? array, string field)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
@@ -35,7 +38,9 @@ public static partial class RuntimeModule
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ListFind, PassResultPolicy = true, CilCall = "instance !0 System.Collections.Generic.List`1::Find(System.Predicate<!0>)")]
+    [RuntimeIntrinsic(RuntimeOp.ListFind)]
+    [Jazor(Op.Compile, "instance T System.Collections.Generic.List<T>::Find(System.Predicate<T>)",
+        nameof(RuntimeOp.ListFind), DifferentialCase = "language:audit/collections/ListFind.cs")]
     public static object? FindInList(object? list, object? predicate, object? fallback, int copy)
     {
         if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
@@ -49,11 +54,6 @@ public static partial class RuntimeModule
         return fallback;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CopyArray, CilCall = "void System.Array::Copy(System.Array, System.Array, int32)")]
-    public static void CopyArray(object? source, object? destination, int length) =>
-        CopyArrayRange(source, 0, destination, 0, length);
-
-    [RuntimeIntrinsic(RuntimeOp.CopyArrayRange, CilCall = "void System.Array::Copy(System.Array, int32, System.Array, int32, int32)")]
     public static void CopyArrayRange(object? source, int sourceIndex, object? destination, int destinationIndex, int length)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("sourceArray");

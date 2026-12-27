@@ -1,10 +1,11 @@
+using SharpJs.Bindings;
 using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
-[ESBindingType("System.Collections.Generic.Dictionary")]
+[Jazor(Op.Alias, "System.Collections.Generic.Dictionary<K, V>", "Map")]
 internal static class DictionaryT2Module
 {
     // 泛型擦除后只能从引用槽的当前表示区分数字、BigInt 和布尔值。其他表示沿用 null。
@@ -12,25 +13,25 @@ internal static class DictionaryT2Module
     private static extern object? DefaultLike(object? current);
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor()",
-        FidelityNote = "Preserves input keys and tracks normalized lookup keys separately.",
+        Note = "Preserves input keys and tracks normalized lookup keys separately.",
         DifferentialCase = "Collections.DictOps")]
     public static object? _9a7c46b53a340073()
         => RuntimeModule.CreateDictionary(null);
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor(System.Collections.Generic.IEqualityComparer&lt;K&gt;)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
-        FidelityNote = "Supports StringComparer.Ordinal and StringComparer.OrdinalIgnoreCase; other custom comparers not yet mapped.",
+        Note = "Supports StringComparer.Ordinal and StringComparer.OrdinalIgnoreCase; other custom comparers not yet mapped.",
         DifferentialCase = "Collections.DictIgnoreCase")]
     public static object? _20bfe3d8dd3547a3(object? comparer)
         => RuntimeModule.CreateDictionary(comparer);
 
     /// <summary>instance int32 System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Count()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance int32 System.Collections.Generic.Dictionary<K, V>::get_Count()",
-        FidelityNote = "Returns the number of entries as int32.",
+        Note = "Returns the number of entries as int32.",
         DifferentialCase = "Collections.DictOps")]
     public static int _e192e2389ce3d101(object? map)
     {
@@ -39,9 +40,9 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::set_Item(K, V)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)",
-        FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
+        Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
     public static void _4782117440ef72b9(object? map, object? key, object? value)
     {
@@ -49,9 +50,9 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance V System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Item(K)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)",
-        FidelityNote = "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
+        Note = "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictMissing")]
     public static object? _e34658edc6032aec(object? map, object? key)
     {
@@ -59,9 +60,9 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::ContainsKey(K)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)",
-        FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
+        Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
     public static bool _9dc906f2fcaaecb3(object? map, object? key)
     {
@@ -69,9 +70,9 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::TryGetValue(K, V&amp;)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)",
-        FidelityNote = "Writes through M2 byref cell; resets default on miss; applies optional comparer normalization.",
+        Note = "Writes through M2 byref cell; resets default on miss; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictTryGet")]
     public static bool _6835c9a31fdb7c74(object? map, object? key, ref object? outValue)
     {
@@ -86,9 +87,9 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::Remove(K)</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)",
-        FidelityNote = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
+        Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictExtras")]
     public static bool _ae1fd75f376453a3(object? map, object? key)
     {
@@ -96,12 +97,17 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::Clear()</summary>
-    [ESBinding(
+    [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::Clear()",
-        FidelityNote = "Clears keys, values and normalized lookup keys.",
+        Note = "Clears keys, values and normalized lookup keys.",
         DifferentialCase = "Collections.DictExtras")]
     public static void _3ad350097ad5e164(object? map)
     {
         RuntimeModule.DictionaryClear(map);
     }
+
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::Add(K, V)",
+        DifferentialCase = "language:m13-collections/M13DuplicateKey.cs")]
+    public static void Add(object? map, object? key, object? value)
+        => RuntimeModule.DictionaryAddValue(map, key, value);
 }

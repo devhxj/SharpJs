@@ -18,7 +18,6 @@ public static partial class RuntimeModule
     private const int DaysToYear10000 = 3_652_059;
     private const long MaxDateTicks = DaysToYear10000 * TimeSpan.TicksPerDay - 1;
 
-    [RuntimeIntrinsic(RuntimeOp.AddDateDays, CilCall = "instance System.DateTime System.DateTime::AddDays(float64)")]
     public static object AddDateDays(object? receiver, double value)
     {
         if (!JsRuntime.IsFinite(value) || value < -DaysToYear10000 || value > DaysToYear10000)
@@ -50,7 +49,6 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ContainsStringComparison, CilCall = "instance bool System.String::Contains(string, System.StringComparison)")]
     public static bool ContainsStringComparison(string text, string value, int comparison)
     {
         if (JsRuntime.IsNullish(text)) throw new NullReferenceException();

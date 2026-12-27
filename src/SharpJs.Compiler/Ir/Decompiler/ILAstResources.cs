@@ -66,8 +66,8 @@ internal sealed partial class ILAstTranslation
             // A framework enumerator is a mutable runtime cursor. Its dispose
             // intrinsic accepts the cursor directly or through a managed ref.
             bool byValue = inst.Variable.Type.IsReferenceType != true;
-            if (byValue && dispose is not BoundRuntimeCall
-                { Operation: RuntimeOp.CollectionDispose or RuntimeOp.CancellationTokenRegistrationDispose })
+            if (byValue && dispose is not BoundRuntimeCall { Operation: RuntimeOp.CollectionDispose } &&
+                dispose is not BoundCall { Target: IrBoundCallTarget })
                 throw new Rejected(inst, "using requires a verified value-type dispose");
 
             // The resource acquisition is outside the protected region. Its
@@ -127,8 +127,7 @@ internal sealed partial class ILAstTranslation
                     if (operation is BoundRuntimeCall runtime)
                     {
                         if (found != null || runtime is not { ResultType: null, Arity: 1,
-                            Operation: RuntimeOp.CollectionDispose or RuntimeOp.CancellationTokenSourceDispose or
-                                RuntimeOp.CancellationTokenRegistrationDispose }) return null;
+                            Operation: RuntimeOp.CollectionDispose }) return null;
                         found = runtime;
                         continue;
                     }

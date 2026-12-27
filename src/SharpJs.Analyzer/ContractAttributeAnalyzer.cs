@@ -42,14 +42,20 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
                     ContractMetadata.ESInlineParameter, allowEmpty: false) is { } inline)
                 CheckInline(context, list, inline.Argument, inline.Value);
         }
-        else if (ContractMetadata.Is(type, ContractNames.ESBindingAttribute))
+        else if (ContractMetadata.Is(type, ContractNames.JazorAttribute))
         {
-            // 简写构造器省略 BindingOp，具名实参仍按参数名定位。
-            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.ESBindingParameter,
-                ctor.Parameters.Length == 1 ? 0 : 1);
+            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.JazorMemberParameter,
+                ctor.Parameters.Length >= 2 ? 1 : -1);
             if (index >= 0)
-                CheckStringArgument(context, list, index, ContractMetadata.ESBindingLabel,
-                    ContractMetadata.ESBindingParameter, allowEmpty: false);
+                CheckStringArgument(context, list, index, ContractMetadata.JazorLabel,
+                    ContractMetadata.JazorMemberParameter, allowEmpty: false);
+            else if (ctor.Parameters.Length == 1)
+            {
+                var valueIndex = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.JazorValueParameter, 0);
+                if (valueIndex >= 0)
+                    CheckStringArgument(context, list, valueIndex, ContractMetadata.JazorLabel,
+                        ContractMetadata.JazorValueParameter, allowEmpty: false);
+            }
         }
         else if (ContractMetadata.Is(type, ContractNames.ESNameAttribute))
         {

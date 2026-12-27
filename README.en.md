@@ -1,6 +1,6 @@
 # SharpJs
 
-See the [M16 contract audit](docs/M16-CONTRACTS.md), [M15 compiler coverage, output and performance report](docs/M15-COMPILER.md), [M14 compiler refactoring report](docs/M14-REFACTOR.md), [M13 compiler coverage report](docs/M13-ILAST.md), [M12 language and node coverage report](docs/M12-ILAST.md), [M11 translation and dispatch report](docs/M11-ILAST.md), [M10 production transforms and results](docs/M10-ILAST.md), [M9 structure recovery design](docs/ILSPY-ALGORITHM-REVIEW.md), [Jazor binding migration](docs/JAZOR-ECMASCRIPT-REUSE.md) and [earlier architecture comparison and benchmarks](docs/ARCHITECTURE-REVIEW.md) (in Chinese).
+See the [documentation index](docs/README.md) (in Chinese), or jump directly to the [M16 contract audit](docs/M16-CONTRACTS.md), [M15 compiler coverage, output and performance report](docs/M15-COMPILER.md), [M14 compiler refactoring report](docs/M14-REFACTOR.md), [M9 structure recovery design](docs/ILSPY-ALGORITHM-REVIEW.md), [Jazor binding migration](docs/JAZOR-ECMASCRIPT-REUSE.md) and [current handoff](HANDOFF.md).
 
 **SharpJs** is an independent **CIL→JavaScript compiler** (referencing [Jazor](https://github.com/devhxj/Jazor) for its class-as-module contract). After `dotnet build` produces the implementation assembly, SharpJs reads CIL metadata and IL method bodies directly, treats static classes marked with `[ESModule]` as module units, performs closed-world compilation, and emits **ES2022 ES Modules (`.js`) with companion type declarations (`.d.ts`)**. The design is in [GOAL.md](GOAL.md) (v0.14, Chinese). Milestones and verification commands are in [ROADMAP.md](ROADMAP.md) (Chinese).
 
@@ -50,15 +50,15 @@ SharpJs supports tested dynamic call sites and recoverable expression-tree conve
 | M5 | Done | Generate the whitelist from host, binding and runtime declarations, check differential evidence per API, reject unsupported calls and support incremental MSBuild. See [Jazor migration status](docs/JAZOR-ECMASCRIPT-REUSE.md) |
 | M6 | Done | Acornima AST emission, self-hosted C# runtime module, 821 differential scenarios and 70% line and branch coverage gates |
 | M7 | Done | 2280 differential scenarios, individual xUnit assertions and 95% gates for both line and branch coverage |
-| M8 | Complete | Emit ES2022 expressions, locals and control flow from ILSpy’s `ILFunction` |
-| M9 | Complete | Unify exception and state machine translation, remove the old structurer, and verify [node strategies](docs/M9-NODES.md) and [counterexamples](docs/M9-CASES.md) |
-| M10 | Complete | Extend high-level operators, nullable values, disposal, local functions and native suspension. Both modes pass 2893 scenarios each |
-| M11 | Complete | Unify dispatch and suspension translation, recover initializers and optimize ESTree. All 3607 tests pass, with 2998 scenarios per differential mode |
-| M12 | Complete | All 111 independent language cases pass. Corpus and targeted tests exercise all 98 valid ILAst node kinds and diagnose both invalid kinds |
-| M13 | Complete | All 263 independent cases pass, including 96 audit cases. Both differential runs pass 3,152 steps across 26 projects |
-| M14 | Complete | Separate verification, ILSpy transformations and ESTree emission. Share type facts, dispatch and framework call declarations |
-| M15 | Complete | All 280 language cases pass. Both differential modes pass 3,158 steps each. Compiler time and allocations measured on fixed M14 inputs |
-| M16 | Complete | Shared overload, type and protocol rules. All 287 language cases pass. CI checks for direct signature fragment matching |
+| M8 | Done | Emit ES2022 expressions, locals and control flow from ILSpy’s `ILFunction` |
+| M9 | Done | Unify exception and state machine translation, remove the old structurer, and verify [node strategies](docs/M9-NODES.md) and [counterexamples](docs/M9-CASES.md) |
+| M10 | Done | Extend high-level operators, nullable values, disposal, local functions and native suspension. Both modes pass 2893 scenarios each |
+| M11 | Done | Unify dispatch and suspension translation, recover initializers and optimize ESTree. All 3607 tests pass, with 2998 scenarios per differential mode |
+| M12 | Done | All 111 independent language cases pass. Corpus and targeted tests exercise all 98 valid ILAst node kinds and diagnose both invalid kinds |
+| M13 | Done | All 263 independent cases pass, including 96 audit cases. Both differential runs pass 3,152 steps across 26 projects |
+| M14 | Done | Separate verification, ILSpy transformations and ESTree emission. Share type facts, dispatch and framework call declarations |
+| M15 | Done | All 280 language cases pass. Both differential modes pass 3,158 steps each. Compiler time and allocations measured on fixed M14 inputs |
+| M16 | Done | Shared overload, type and protocol rules. All 287 language cases pass. CI checks for direct signature fragment matching |
 
 See the [roadmap](ROADMAP.md) for each milestone’s acceptance criteria, verification scope and commands (in Chinese).
 
@@ -122,12 +122,14 @@ The optional [Chrome breakpoint check](docs/ARCHITECTURE-REVIEW.md#源码调试�
 
 ```
 SharpJs/
-├── SharpJs.slnx           # Solution (Compiler / Verification / Corpus)
+├── SharpJs.slnx           # Solution (46 projects: Compiler / Verification / Corpus)
 ├── global.json              # Pins .NET SDK 11.0.100
 ├── GOAL.md                  # Design document v0.14 (O1–O8 closed, 7 boundary contracts pinned)
 ├── ROADMAP.md               # Roadmap (M0–M16, acceptance, commands)
 ├── HANDOFF.md               # Handoff: current state, progress, and next steps
 ├── AGENTS.md                # Repository guidelines
+├── docs/                    # Architecture notes, M8–M16 reports, node matrices and TSV witnesses (index in docs/README.md)
+├── scripts/csharp/          # Single-file C# scripts for verification, contract audit, coverage, benchmarks and Jazor sync
 ├── src/
 │   ├── Directory.Build.props # Shared compiler props (net11.0 / C# 15 / TreatWarningsAsErrors)
 │   ├── SharpJs.Analyzer/  # Standalone netstandard2.0 Roslyn IDE pre-diagnostic analyzer (SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015)
@@ -137,7 +139,7 @@ SharpJs/
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory collector & [ESHost]/[ESInline]/[ESName] generator (sharpjs-webidl)
 │   ├── SharpJs.Bindings.Core/ # BCL declarations and self-hosted implementations
 │   ├── SharpJs.Bindings.Generator/ # Generate the whitelist from assembly metadata
-│   ├── SharpJs.Compiler/       # Compiler library: metadata, IL reader, reachability, binding scanner, IR, JS/.d.ts emit
+│   ├── SharpJs.Compiler/       # Compiler library: metadata, IL reader, reachability, dispatch, binding scanner, IR/ILAst, JS/.d.ts emit
 │   └── SharpJs.Cli/   # CLI tool sharpjs (il / scan / emit / manifest)
 ├── tests/                   # Verification directory (created on demand, YAGNI)
 │   ├── SharpJs.Analyzer.Tests/ # Roslyn analyzer unit tests (xUnit v3)
@@ -155,7 +157,7 @@ SharpJs/
 
 ## Status
 
-The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. SharpJs verifies CIL and control flow and builds ESTree from ILSpy’s method tree. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. The [December 25, 2026 verification report](docs/M16-CONTRACTS.md) covers both differential modes, node witnesses and known limitations.
+The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. SharpJs verifies CIL and control flow and builds ESTree from ILSpy’s method tree. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. See [HANDOFF.md](HANDOFF.md) and the [M16 contract audit](docs/M16-CONTRACTS.md) (December 25, 2026) for current verification results and known limitations, and [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv) for per-node witnesses.
 
 ## Environment
 
@@ -163,7 +165,7 @@ The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI
 |---|---|---|
 | .NET SDK | Build corpora, compiler, and harnesses | `global.json` pins `11.0.100`; target TFM is `net11.0` |
 | LibNode | Differential runner and online WebIDL collection | In-process `Microsoft.JavaScript.LibNode` 26.3.28 (Node.js 26.15.0, via `SharpJs.NodeHost`; no system Node required) |
-| ildasm | IL reader oracle (alongside ILSpy) | Auto-detected or passed via `--ildasm=` / `ILDASM` |
+| ildasm | IL reader oracle (alongside ILSpy) | Restored by RID via `Microsoft.NETCore.ILDAsm` 11.0.1 (or override via `--ildasm=` / `ILDASM`) |
 
 ## License
 

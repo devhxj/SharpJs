@@ -120,7 +120,7 @@ public static partial class RuntimeModule
         return cell;
     }
 
-    private static object? Deref(object? value)
+    public static object? Deref(object? value)
         => value is not null && JsRuntime.GetBoolean(value, "$isRef")
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 

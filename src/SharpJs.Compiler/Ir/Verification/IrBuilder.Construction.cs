@@ -47,7 +47,8 @@ public static partial class IrBuilder
         }
         // A value type's implicit parameterless constructor has no MethodDef.
         if (mName == ".ctor" && mSig.Header.IsInstance && mSig.ParameterTypes.IsEmpty &&
-            mSig.ReturnType.Display == "void" && WhiteList.Runtime.Defaults.ContainsKey(pType.DefinitionName))
+            mSig.ReturnType.Display == "void" &&
+            (ctx.Bindings.TryGetDefaultValue(pType.Display, out _) || WhiteList.Runtime.Defaults.ContainsKey(pType.DefinitionName)))
             return PushDefault(ref ctx, insn, pType);
         return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的外部类型：{mFull}。");
     }

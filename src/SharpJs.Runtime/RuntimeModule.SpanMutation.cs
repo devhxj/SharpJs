@@ -1,9 +1,12 @@
+using SharpJs.Bindings;
+
 namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
     /// <summary>写入当前窗口。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
-    [RuntimeIntrinsic(RuntimeOp.SpanFill, Binds = "instance void System.Span<T>::Fill(T)",
+    [RuntimeIntrinsic(RuntimeOp.SpanFill)]
+    [Jazor(Op.Compile, "instance void System.Span<T>::Fill(T)", nameof(RuntimeOp.SpanFill),
         DifferentialCase = "Ranges.FillWindow")]
     public static void FillSpan(object? span, object? value)
     {
@@ -18,9 +21,10 @@ public static partial class RuntimeModule
     }
 
     /// <summary>目标窗口不足时抛出参数异常，目标内容保持不变。</summary>
-    [RuntimeIntrinsic(RuntimeOp.SpanCopyTo, Binds = "instance void System.Span<T>::CopyTo(System.Span<T>)",
+    [RuntimeIntrinsic(RuntimeOp.SpanCopyTo)]
+    [Jazor(Op.Compile, "instance void System.Span<T>::CopyTo(System.Span<T>)", nameof(RuntimeOp.SpanCopyTo),
         DifferentialCase = "Ranges.CopyWindow")]
-    [RuntimeIntrinsic(RuntimeOp.SpanCopyTo, Binds = "instance void System.ReadOnlySpan<T>::CopyTo(System.Span<T>)",
+    [Jazor(Op.Compile, "instance void System.ReadOnlySpan<T>::CopyTo(System.Span<T>)", nameof(RuntimeOp.SpanCopyTo),
         DifferentialCase = "Ranges.CopyTextWindow")]
     public static void CopySpanTo(object? source, object? destination)
     {
@@ -28,9 +32,10 @@ public static partial class RuntimeModule
     }
 
     /// <summary>按 memmove 语义复制同类型窗口，容量不足时返回 false。</summary>
-    [RuntimeIntrinsic(RuntimeOp.SpanTryCopyTo, Binds = "instance bool System.Span<T>::TryCopyTo(System.Span<T>)",
+    [RuntimeIntrinsic(RuntimeOp.SpanTryCopyTo)]
+    [Jazor(Op.Compile, "instance bool System.Span<T>::TryCopyTo(System.Span<T>)", nameof(RuntimeOp.SpanTryCopyTo),
         DifferentialCase = "Ranges.TryCopyWindow")]
-    [RuntimeIntrinsic(RuntimeOp.SpanTryCopyTo, Binds = "instance bool System.ReadOnlySpan<T>::TryCopyTo(System.Span<T>)",
+    [Jazor(Op.Compile, "instance bool System.ReadOnlySpan<T>::TryCopyTo(System.Span<T>)", nameof(RuntimeOp.SpanTryCopyTo),
         DifferentialCase = "Ranges.TryCopyReadOnlyWindow")]
     public static bool TryCopySpanTo(object? source, object? destination)
     {

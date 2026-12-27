@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Runtime;
@@ -47,9 +48,13 @@ public static partial class RuntimeModule
 
     /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
     /// <remarks>首次写入前列表可能没有版本字段。保留 undefined，确保首次修改也能使快照失效。</remarks>
-    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.List`1/Enumerator<!0> System.Collections.Generic.List`1::GetEnumerator()")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.Dictionary`2/Enumerator<!0, !1> System.Collections.Generic.Dictionary`2::GetEnumerator()")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator, CilCall = "instance System.Collections.Generic.IEnumerator<!0> System.Collections.Generic.IEnumerable`1::GetEnumerator()")]
+    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator)]
+    [Jazor(Op.Compile, "instance System.Collections.Generic.List`1/Enumerator<T> System.Collections.Generic.List<T>::GetEnumerator()",
+        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/ListForeach.cs")]
+    [Jazor(Op.Compile, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()",
+        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/DictionaryForeach.cs")]
+    [Jazor(Op.Compile, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()",
+        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
     public static object? GetCollectionEnumerator(object? source)
     {
         var enumerator = JsRuntime.NewObject();
@@ -135,9 +140,6 @@ public static partial class RuntimeModule
         throw new NotSupportedException("Unsupported comparer for collection sort.");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "instance void System.Collections.Generic.List`1::Sort()", Defaults = new object?[] { null })]
-    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "void System.Array::Sort(System.Array)", Defaults = new object?[] { null })]
-    [RuntimeIntrinsic(RuntimeOp.CollectionSort, CilCall = "generic<1> void System.Array::Sort(!!0[])", Defaults = new object?[] { null })]
     public static void SortCollection(object? collection, object? comparer)
     {
         var c = Deref(collection);
@@ -163,7 +165,6 @@ public static partial class RuntimeModule
     /// 三个并行数组按槽位对齐。空键标记空闲槽，此时 $norms 存储下一个空闲下标，
     /// $free 为链头，-1 表示链尾。$count 只统计有效槽，枚举按槽位顺序跳过空键。
     /// </remarks>
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryCreate)]
     public static object? CreateDictionary(object? comparer)
     {
         var map = JsRuntime.NewObject();
@@ -223,14 +224,12 @@ public static partial class RuntimeModule
         return -1;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryCount)]
     public static int GetDictionaryCount(object? map)
     {
         if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
         return JsRuntime.GetInt32(map, "$count");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionarySet)]
     public static void DictionarySetValue(object? map, object? key, object? value)
     {
         var index = FindKey(map, key);
@@ -243,7 +242,6 @@ public static partial class RuntimeModule
         InsertDictionaryEntry(map, key, value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryAdd, CilCall = "instance void System.Collections.Generic.Dictionary`2::Add(!0, !1)")]
     public static void DictionaryAddValue(object? map, object? key, object? value)
     {
         if (FindKey(map, key) >= 0)
@@ -266,7 +264,6 @@ public static partial class RuntimeModule
         JsRuntime.SetInt32(map, "$version", JsRuntime.GetInt32(map, "$version") + 1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryGet)]
     public static object? DictionaryGetValue(object? map, object? key)
     {
         var index = FindKey(map, key);
@@ -274,10 +271,8 @@ public static partial class RuntimeModule
         return JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryContainsKey)]
     public static bool DictionaryContainsKey(object? map, object? key) => FindKey(map, key) >= 0;
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryRemove)]
     public static bool DictionaryRemoveValue(object? map, object? key)
     {
         var index = FindKey(map, key);
@@ -295,7 +290,6 @@ public static partial class RuntimeModule
         return true;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDictionaryClear)]
     public static void DictionaryClear(object? map)
     {
         if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
@@ -312,7 +306,6 @@ public static partial class RuntimeModule
         JsRuntime.SetInt32(map, "$free", -1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairCreate, CilCall = "instance void System.Collections.Generic.KeyValuePair`2::.ctor(!0, !1)")]
     public static object? CreateKeyValuePair(object? key, object? value)
     {
         var pair = JsRuntime.NewObject();
@@ -321,7 +314,6 @@ public static partial class RuntimeModule
         return pair;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairKey, CilCall = "instance !0 System.Collections.Generic.KeyValuePair`2::get_Key()")]
     public static object? GetKeyValuePairKey(object? pair)
     {
         var p = Deref(pair);
@@ -329,7 +321,6 @@ public static partial class RuntimeModule
         return JsRuntime.Get(p, "$key");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionKeyValuePairValue, CilCall = "instance !1 System.Collections.Generic.KeyValuePair`2::get_Value()")]
     public static object? GetKeyValuePairValue(object? pair)
     {
         var p = Deref(pair);
@@ -337,8 +328,6 @@ public static partial class RuntimeModule
         return JsRuntime.Get(p, "$value");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionContainsSpan, CilCall = "generic<1> bool System.MemoryExtensions::Contains(System.Span<!!0>, !!0)")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionContainsSpan, CilCall = "generic<1> bool System.MemoryExtensions::Contains(System.ReadOnlySpan<!!0>, !!0)")]
     public static bool ContainsSpanValue(object? span, object? item)
     {
         var s = Deref(span);
@@ -354,7 +343,6 @@ public static partial class RuntimeModule
         return false;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionContainsEnumerable, CilCall = "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<!!0>, !!0)")]
     public static bool ContainsEnumerableValue(object? source, object? item)
     {
         RequireSequence(source);
@@ -371,8 +359,6 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionAny, CilCall = "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<!!0>)")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionAny, CilCall = "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, bool>)")]
     public static bool AnyEnumerable(object? source, object? predicate)
     {
         RequireSequence(source);
@@ -415,23 +401,15 @@ public static partial class RuntimeModule
         return query;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDistinct, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<!!0>)")]
     public static object? CreateDistinctQuery(object? source)
         => CreateCollectionQuery(source, null, null, null, QueryDistinct, 0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionTake, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Take(System.Collections.Generic.IEnumerable<!!0>, int32)")]
     public static object? CreateTakeQuery(object? source, int count)
         => CreateCollectionQuery(source, null, null, null, QueryTake, count, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionReverse, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Reverse(System.Collections.Generic.IEnumerable<!!0>)")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionReverse, CilCall = "generic<1> System.Collections.Generic.IEnumerable<!!0> System.Linq.Enumerable::Reverse(!!0[])")]
     public static object? CreateReverseQuery(object? source)
         => CreateCollectionQuery(source, null, null, null, QueryReverse, 0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionOrderBy, Defaults = new object?[] { null, false },
-        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::OrderBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionOrderBy, Defaults = new object?[] { null, true },
-        CilCall = "generic<2> System.Linq.IOrderedEnumerable<!!0> System.Linq.Enumerable::OrderByDescending(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
     public static object? CreateOrderByQuery(object? source, object? selector, object? comparer, bool descending)
     {
         RequireSequence(source);
@@ -439,10 +417,6 @@ public static partial class RuntimeModule
         return CreateCollectionQuery(source, selector, null, comparer, QueryOrderBy, 0, descending);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionGroupBy,
-        CilCall = "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<!!1, !!0>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>)")]
-    [RuntimeIntrinsic(RuntimeOp.CollectionGroupBy,
-        CilCall = "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<!!1, !!2>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<!!0>, System.Func<!!0, !!1>, System.Func<!!0, !!2>)")]
     public static object? CreateGroupByQuery(object? source, object? keySelector, object? elementSelector, object? comparer)
     {
         RequireSequence(source);
@@ -603,7 +577,6 @@ public static partial class RuntimeModule
         return OpenCollectionCursor(JsRuntime.Iterator(JsRuntime.Get(group, "$items")));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionGroupingKey, CilCall = "instance !0 System.Linq.IGrouping`2::get_Key()")]
     public static object? GetGroupingKey(object? group)
     {
         if (JsRuntime.IsNullish(group)) throw new NullReferenceException();

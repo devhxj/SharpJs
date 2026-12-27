@@ -1,6 +1,6 @@
 # SharpJs
 
-参阅 [M16 硬编码审计与规则归属](docs/M16-CONTRACTS.md)、[M15 编译覆盖、生成质量与效率](docs/M15-COMPILER.md)、[M14 编译阶段与共享语义](docs/M14-REFACTOR.md)、[M13 组合语义与编译覆盖](docs/M13-ILAST.md)、[M12 语言覆盖与节点实测](docs/M12-ILAST.md)、[M11 统一翻译与分派](docs/M11-ILAST.md)、[M10 生产变换与实测](docs/M10-ILAST.md)、[M9 结构恢复设计](docs/ILSPY-ALGORITHM-REVIEW.md)、[Jazor 绑定迁移](docs/JAZOR-ECMASCRIPT-REUSE.md) 和 [早期架构比对与基准](docs/ARCHITECTURE-REVIEW.md)。
+参阅 [文档索引](docs/README.md)，或直达 [M16 硬编码审计与规则归属](docs/M16-CONTRACTS.md)、[M15 编译覆盖、生成质量与效率](docs/M15-COMPILER.md)、[M14 编译阶段与共享语义](docs/M14-REFACTOR.md)、[M9 结构恢复设计](docs/ILSPY-ALGORITHM-REVIEW.md)、[Jazor 绑定迁移](docs/JAZOR-ECMASCRIPT-REUSE.md) 与 [工作交接](HANDOFF.md)。
 
 **SharpJs** 是一个独立的 **CIL→JavaScript 编译器**（模块契约参考 [Jazor](https://github.com/devhxj/Jazor)）。`dotnet build` 产出实现程序集后，SharpJs 直接读取 CIL 元数据与 IL 方法体，以 `[ESModule]` 标记的静态类为模块单元做封闭世界编译，产出 **ES2022 ES Module（`.js`）与伴随类型声明（`.d.ts`）**。设计规范见 [GOAL.md](GOAL.md)（v0.14），里程碑与验收见 [ROADMAP.md](ROADMAP.md)。
 
@@ -122,12 +122,14 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit \
 
 ```
 SharpJs/
-├── SharpJs.slnx           # 解决方案（Compiler / Verification / Corpus）
+├── SharpJs.slnx           # 解决方案（46 个项目：Compiler / Verification / Corpus）
 ├── global.json              # 钉定 .NET SDK 11.0.100
 ├── GOAL.md                  # 方案文档 v0.14（O1–O8 全部关闭，七项边界契约已定）
 ├── ROADMAP.md               # 精简路线图（M0–M16、验收与复现命令）
 ├── HANDOFF.md               # 工作交接：当前状态、进展与下一步
 ├── AGENTS.md                # 仓库指南
+├── docs/                    # 架构设计、M8–M16 里程碑验收报告、节点矩阵与 TSV 见证（索引见 docs/README.md）
+├── scripts/csharp/          # C# 单文件验证、契约审计、覆盖率门槛、性能度量与 Jazor 同步脚本
 ├── src/
 │   ├── Directory.Build.props # 编译器共用属性（net11.0 / C# 15 / TreatWarningsAsErrors）
 │   ├── SharpJs.Analyzer/  # 独立 netstandard2.0 Roslyn IDE 预诊断分析器（SJS0001–SJS0003 / SJS0007–SJS0009 / SJS0014–SJS0015）
@@ -137,7 +139,7 @@ SharpJs/
 │   ├── SharpJs.WebIDL.Generator/ # WebIDL inventory 采集与 [ESHost]/[ESInline]/[ESName] 生成器（sharpjs-webidl）
 │   ├── SharpJs.Bindings.Core/ # BCL 模块声明与自举实现
 │   ├── SharpJs.Bindings.Generator/ # 从程序集元数据生成白名单
-│   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、绑定扫描、IR、JS/.d.ts 发射
+│   ├── SharpJs.Compiler/       # 编译器核心库：元数据、IL reader、可达性、分派、绑定扫描、IR/ILAst、JS/.d.ts 发射
 │   └── SharpJs.Cli/   # 命令行工具 sharpjs（il / scan / emit / manifest）
 ├── tests/                   # 验证目录（按需建立，YAGNI）
 │   ├── SharpJs.Analyzer.Tests/ # Roslyn 分析器单元测试（xUnit v3）
@@ -155,7 +157,7 @@ SharpJs/
 
 ## 状态
 
-Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。[2026-12-25 验收记录](docs/M16-CONTRACTS.md) 包含双模式差分、节点见证与已知边界。
+Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。当前本地验收记录与已知边界见 [HANDOFF.md](HANDOFF.md) 与 [M16 规则清单](docs/M16-CONTRACTS.md)（2026-12-25），逐节点见证见 [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv)。
 
 ## 环境
 
@@ -163,7 +165,7 @@ Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 C
 |---|---|---|
 | .NET SDK | 构建语料、编译器与验证工具 | `global.json` 钉定 `11.0.100`，目标 TFM `net11.0` |
 | LibNode | 差分验证与 WebIDL 在线采集 | 进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，经 `SharpJs.NodeHost`，无需本机安装 Node） |
-| ildasm | IL reader 对照 oracle 之一 | 可经 `--ildasm=` 或 `ILDASM` 指定 |
+| ildasm | IL reader 对照 oracle 之一 | 随验证项目按 RID 还原 `Microsoft.NETCore.ILDAsm` 11.0.1（亦可经 `--ildasm=` 或 `ILDASM` 指定） |
 
 ## 许可证
 

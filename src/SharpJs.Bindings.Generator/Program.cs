@@ -16,7 +16,6 @@ foreach (var name in new[] { ContractNames.WebAssembly, ContractNames.CoreBindin
     var assembly = set.LoadFile(PathOf(name));
     var mvid = BindingDeclarations.ModuleVersionId(assembly);
     var table = BindingDeclarations.Read(assembly, formatter);
-    table.ExpandSpecializations(core, formatter);
     writer.WriteProducer(name, mvid, table);
     Console.WriteLine($"{name}: {table.Types.Count} types, {table.Members.Count} members, {table.Hosts.Count} host calls");
 }

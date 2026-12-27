@@ -107,13 +107,15 @@
 | `SharpJs.Web.ESInlineAttribute("template")` | `extern` 方法、构造函数、访问器 | 声明单个 JS 表达式。参数占位符从 `__arg1` 开始，实例方法首个参数为接收者。不能替代已有 C# 实现 |
 | `SharpJs.Web.ESNameAttribute("name")` | 方法、字段、属性、参数、枚举 | 指定模块中的名称或 WebIDL 线级名称。模块属性默认派生 `get_<name>` 和 `set_<name>`，访问器自己的名称优先。枚举项可保留空字符串 |
 
-下列特性只由框架内部使用。`ESHost` 由 Web 投影程序集声明。绑定特性和 `BindingOp` 在绑定项目内部定义，命名空间沿用 `SharpJs.Web` 以保持元数据兼容。`manifest` 向绑定开发者提供同一份内部声明 `BindingContract.cs`。编译器只扫描内置及通过 `--binding` 显式指定的绑定源。
+下列特性只由框架内部使用。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明；`RuntimeIntrinsic` 由 `SharpJs.Runtime` 声明；绑定特性和 `BindingOp` 在绑定项目内部定义，命名空间沿用 `SharpJs.Web` 以保持元数据兼容。`manifest` 向绑定开发者提供同一份内部声明 `BindingContract.cs`。编译器只扫描内置及通过 `--binding` 显式指定的绑定源。
 
 | 内部特性 | 目标 | 语义 |
 | --- | --- | --- |
 | `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在可达性与类型发射阶段自动截断、不产出 `types.mjs` |
+| `SharpJs.Web.ESPreserveAttribute` | 宿主投影方法参数 | 标记传递给可迭代宿主 API 的数组参数，按整体数组保留而非展开为变长实参 |
 | `SharpJs.Web.ESBindingAttribute("fullSignature")` / `(BindingOp op, "fullSignature", target = null)` | 绑定程序集中的 `static` 方法 | 声明绑定策略（可选命名属性 `FidelityNote`、`DifferentialCase`）：`Import` 编译自举 C# 方法体至 `bindings.mjs`，`Inline` 展开单表达式模板（1-based `__argN`），`Alias` 直连原生 JS 调用名（如 `Math.sqrt`），`Discard` 显式拒绝并报 `SJS0009` |
 | `SharpJs.Web.ESBindingTypeAttribute("fullTypeName")` | 绑定程序集/类/结构 | 声明需在可达性阶段截断的运行时类型（无需加载绑定程序集） |
+| `SharpJs.Runtime.RuntimeIntrinsicAttribute(RuntimeOp)` | `SharpJs.Runtime` 公开 `static` 方法 | 声明编译器运行时操作映射，并可附带 BCL 绑定（`Binds`）、框架 CIL 调用（`CilCall`）、只读静态字段工厂（`CilField`）、默认值工厂（`DefaultValueFor`）与实参适配元数据（详见 §8、§10.14） |
 
 匹配与校验规则：
 - 按**特性类型全名**字符串匹配；构造参数从 blob 解码；特性程序集永不加载、不执行。词汇表外特性一律惰性（D3）。
@@ -313,7 +315,7 @@ dotnet build（Roslyn，不变）
 
 - MSBuild task（`build/SharpJs.targets`）挂在 `Build` 之后；输入 = 输出 DLL + 依赖闭包；按特性路径输出 `.js` 与 `.d.ts`；支持基于输入哈希的增量跳过；并自动注册独立 Roslyn IDE 预诊断分析器 `SharpJs.Analyzer`（可用 `<SharpJsAnalyzerEnabled>false</SharpJsAnalyzerEnabled>` 关闭）。
 - 可选 `--source-map`、MSBuild 属性 `SharpJsSourceMap` 或编译 API 的 `sourceMap: true` 开启 Source Map v3。按 Portable PDB 序列点关联 IL 与 AST 语句，使用打印时的 UTF-16 偏移。仅为有可见映射的文件生成相邻 `.map`，不嵌入源文本。该选项和外部符号文件参与增量指纹。
-- **已落地诊断码（M0–M7 + `SharpJs.Analyzer`）**：
+- **已落地诊断码（M0–M16 + `SharpJs.Analyzer`）**：
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
@@ -415,7 +417,7 @@ dotnet build（Roslyn，不变）
 | --- | --- |
 | O1 | 已关闭。托管模块依赖来自类型化引用，旧的 `ESImport` 字符串桥接已移除，见 §4.1、§7 |
 | O2 | 已关闭。S.R.M 与自写 reader 负责扫描和验证，ILSpy 提供 ILAst 与 IL 变换，SharpJs 实现 ILAst → ESTree，见 D8、§5 |
-| O3 | 已关闭：`char → string(1)`、`struct → plain object`、基元数组 `TypedArray`、引用数组 `Array` |
+| O3 | 已关闭：`char → string(1)`、`struct → plain object`、基元数组 `TypedArray`（`bool[]` 映射 `Array<boolean>`）、引用数组 `Array` |
 | O4 | 已关闭：品牌/项目/CLI/诊断码统一为 `SharpJs` / `SharpJs.Compiler` / `SharpJs.Analyzer` / `sharpjs` / `SJS*` |
 | O5 | 已关闭。模块采用 ESM 顶层初始化，内部显式静态构造按 §6.3 在首次使用时执行 |
 | O6 | 已关闭：公开静态属性导出 `get_<Prop>` / `set_<Prop>` |
@@ -477,7 +479,7 @@ public static class B
 ```
 
 ```js
-// 为便于阅读，省略导入别名和临时栈槽。
+// 为便于阅读，省略导入别名。
 // b.js
 export let Counter = 0;
 export function __set_Counter(v) { Counter = v | 0; }

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Il;
@@ -9,7 +10,7 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     private static bool LowerIntrinsic(ref LowerContext ctx, IlInstruction instruction, RawCall call,
-        RuntimeOp operation, bool create, CilIntrinsic adaptation = default)
+        RuntimeOp operation, bool create)
     {
         // Use the same boolean, byref, value-copy and task boundary as table bindings.
         var binding = new BindingEntry(call.FullSignature, "", "", "", Kind: BindingKind.Compile)
@@ -17,31 +18,9 @@ public static partial class IrBuilder
             CompileOperation = operation
         };
         if (call.Name == ".ctor" && !create)
-            return LowerBoundInitialization(ref ctx, instruction, binding, call.Signature.ParameterTypes, call.Parent, adaptation);
+            return LowerBoundInitialization(ref ctx, instruction, binding, call.Signature.ParameterTypes, call.Parent);
         return LowerBindingCall(ref ctx, instruction, binding, call.FullSignature, call.Signature.ParameterTypes,
-            create ? call.Parent : call.Signature.ReturnType, !create && call.Signature.Header.IsInstance, create, adaptation);
-    }
-
-    // 原始实参已按 CIL 顺序求值和转换。插入常量只重排槽号，不移动实参表达式。
-    private static int[] InsertDefaults(ref LowerContext ctx, int[] args, CilDefaults defaults)
-    {
-        int count = 0;
-        for (var item = defaults; item != null; item = item.Next) count++;
-        int start = defaults.Index;
-        var result = new int[args.Length + count];
-        args.AsSpan(0, start).CopyTo(result);
-        args.AsSpan(start).CopyTo(result.AsSpan(start + count));
-        for (var item = defaults; item != null; item = item.Next)
-        {
-            if (item.Value is bool flag)
-            {
-                int slot = LiteralArgument(ref ctx, flag ? 1 : 0);
-                ctx.Ops.Add(new IrUnary(slot, StackType.Int32, IrUnaryOp.ToBoolean, slot));
-                result[item.Index] = slot;
-            }
-            else result[item.Index] = LiteralArgument(ref ctx, item.Value);
-        }
-        return result;
+            create ? call.Parent : call.Signature.ReturnType, !create && call.Signature.Header.IsInstance, create);
     }
 
     private static bool LowerHostCall(ref LowerContext ctx, IlInstruction insn, HostMember member, int count, TypeInfo type)
@@ -59,19 +38,28 @@ public static partial class IrBuilder
     }
 
     // Both initobj and call .ctor initialize an existing address below the explicit arguments.
-    private static bool LowerBoundInitialization(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, ImmutableArray<TypeInfo> parameters, TypeInfo type,
-        CilIntrinsic adaptation = default)
+    private static bool LowerBoundInitialization(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, ImmutableArray<TypeInfo> parameters, TypeInfo type)
     {
-        return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, parameters, type, isConstructor: true, adaptation: adaptation)
+        return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, parameters, type, isConstructor: true)
             && StoreConstructedValue(ref ctx, insn, type);
     }
 
     private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
-        ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false,
-        CilIntrinsic adaptation = default)
+        ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false)
     {
         if (binding.Status == BindingStatus.Refused || binding.Kind == BindingKind.Discard)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了被明确拒绝的 API：{fullSig}（{binding.FidelityNote}）。");
+
+        // List<T>.Find 未命中时返回 default(T)。必须在弹栈前压入默认值，避免覆写输入槽位。
+        if (binding.Kind == BindingKind.Compile && binding.CompileOperation == RuntimeOp.ListFind)
+        {
+            if (!PushDefault(ref ctx, insn, returnType) ||
+                !TryPopArgs(ref ctx, insn, parameters.Length + (hasReceiver ? 1 : 0) + 1, out var findArgs)) return false;
+            bool copy = TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+            AddRuntime(ref ctx, RuntimeOp.ListFind, [.. findArgs, LiteralArgument(ref ctx, copy ? 1 : 0)],
+                copy ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, returnType), returnType, copy);
+            return true;
+        }
 
         if (!TryPopArgs(ref ctx, insn, parameters.Length + (hasReceiver ? 1 : 0), out var args)) return false;
 
@@ -97,8 +85,6 @@ public static partial class IrBuilder
                 var slot = args[i + (hasReceiver ? 1 : 0)];
                 ctx.Ops.Add(new IrUnary(slot, StackType.Int32, IrUnaryOp.ToBoolean, slot));
             }
-            if (adaptation.Defaults is { } defaults)
-                args = InsertDefaults(ref ctx, args, defaults);
             var hasValue = isConstructor || returnType.Display != "void";
             var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
             var result = clone ? StackType.ValueType :
@@ -134,13 +120,21 @@ public static partial class IrBuilder
                 LiteralArgument(ref ctx, string.Join("|", tags.Distinct(StringComparer.Ordinal)))], StackType.Object, returnType);
             return true;
         }
-        // An imported binding can retain its arguments. Copy the value at
-        // the closed signature boundary even if ILSpy folded the original
-        // load into an assignment expression. Never copy a byref receiver.
+        // 自托管绑定可能缓存实参或将泛型形参擦除为 object。闭合边界处复制值类型，
+        // 并在目标形参不是 bool 时将 CIL int32 布尔值转为 JS boolean。不复制 byref 接收者。
+        var implParams = binding.SelfHosted is { } sh
+            ? sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes
+            : default;
         for (int i = 0; i < parameters.Length; i++)
         {
-            if (!TypeFacts.IsStructType(ctx.Set, parameters[i], ctx.Formatter)) continue;
             int index = hasReceiver ? i + 1 : i;
+            if (TypeShapeInfo.IsPrimitive(parameters[i], PrimitiveTypeCode.Boolean) &&
+                !implParams.IsDefault && index < implParams.Length &&
+                !TypeShapeInfo.IsPrimitive(implParams[index], PrimitiveTypeCode.Boolean))
+            {
+                ctx.Ops.Add(new IrUnary(args[index], StackType.Int32, IrUnaryOp.ToBoolean, args[index]));
+            }
+            if (!TypeFacts.IsStructType(ctx.Set, parameters[i], ctx.Formatter)) continue;
             int copy = ctx.TemporarySlot;
             ctx.Ops.Add(new IrRuntimeCall(copy, StackType.ValueType, RuntimeOp.CopyValue, [args[index]]));
             args[index] = copy;

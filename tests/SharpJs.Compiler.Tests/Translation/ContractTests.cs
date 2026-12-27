@@ -20,19 +20,20 @@ public sealed class ContractTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Factories.dll");
             EmitAssembly(path, """
-                namespace SharpJs.Web;
-                internal sealed class ESBindingAttribute(string signature) : System.Attribute
+                namespace SharpJs.Bindings;
+                internal enum Op { Discard = 0, Allowed = 1, Alias = 2, Import = 3, Inline = 4, Compile = 5 }
+                internal sealed class JazorAttribute(Op op, string member) : System.Attribute
                 {
                     public string? DefaultValueFor { get; set; }
                 }
                 """, $$"""
-                using SharpJs.Web;
+                using SharpJs.Bindings;
                 internal static class Factories
                 {
-                    [ESBinding("ldsfld int32 Demo::Zero", DefaultValueFor = "Demo")]
+                    [Jazor(Op.Import, "ldsfld int32 Demo::Zero", DefaultValueFor = "Demo")]
                     public static int Zero() => 0;
 
-                    [ESBinding("ldsfld int32 Demo::Other", DefaultValueFor = "Demo")]
+                    [Jazor(Op.Import, "ldsfld int32 Demo::Other", DefaultValueFor = "Demo")]
                     {{declaration}}
                 }
                 """);
@@ -207,14 +208,16 @@ public sealed class ContractTests : TranslationTest
     public void ConsumerDefinedBindingMetadataDoesNotChangeBclSemantics()
     {
         var code = """
+            using SharpJs.Bindings;
             using SharpJs.Web;
-            namespace SharpJs.Web
+            namespace SharpJs.Bindings
             {
-                internal sealed class ESBindingAttribute(string signature) : System.Attribute { }
+                internal enum Op { Import = 3 }
+                internal sealed class JazorAttribute(Op op, string member) : System.Attribute { }
             }
             internal static class Override
             {
-                [ESBinding("float64 System.Math::Sqrt(float64)")]
+                [Jazor(Op.Import, "float64 System.Math::Sqrt(float64)")]
                 public static double Ignore(double x) => 0;
             }
             [ESModule("math.js")]
@@ -258,7 +261,7 @@ public sealed class ContractTests : TranslationTest
             var files = BindingManifestGenerator.Generate(set, ["Vendor"], new TypeNameFormatter(set),
                 BindingTable.Default, diagnostics, "Example.Bindings");
             Assert.Empty(diagnostics);
-            var contract = Assert.Single(files, f => f.RelativePath == "BindingContract.cs").Content;
+            var contract = Assert.Single(files, f => f.RelativePath == "JazorContract.cs").Content;
             var scaffold = Assert.Single(files, f => f.RelativePath == "module/VendorModule.cs").Content;
             var bindingPath = Path.Combine(dir.FullName, "VendorBindings.dll");
             EmitAssembly(bindingPath, contract, scaffold);

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Il;
@@ -32,51 +31,22 @@ public sealed class M16ContractTests
     }
 
     [Fact]
-    public void SpecializationsUnifyTheReferenceValueAndResult()
+    public void CoreBindingsExposeExplicitInterlockedAndSplitOverloads()
     {
-        const string open = "generic<1> !!0 System.Threading.Interlocked::CompareExchange(!!0&, !!0, !!0)";
-        Assert.True(SignatureTemplate.TryParse(open, true, out var pattern));
-        Assert.Equal(RuntimeOp.BclInterlockedCompareExchange, WhiteList.Runtime.CilCalls[open].Operation);
-        bool Accept(string signature)
-        {
-            Assert.True(SignatureTemplate.TryParse(signature, false, out var candidate));
-            Assert.False(pattern.TryMatch(candidate, out _, out _));
-            return pattern.MatchesSpecialization(candidate);
-        }
-        const string valid = "int32 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)";
-        Assert.True(Accept(valid));
-        Assert.Equal(WhiteList.Runtime.CilCalls[open], WhiteList.Runtime.CilCalls[valid]);
-        Assert.False(Accept("int64 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)"));
-        Assert.False(Accept("int32 System.Threading.Interlocked::CompareExchange(int32, int32, int32)"));
-        Assert.False(Accept("int32 System.Threading.Interlocked::CompareExchange(int32&, int64, int32)"));
-    }
-
-    [Fact]
-    public void DefaultsAreCheckedAgainstTheImplementationBeforeEmission()
-    {
-        using var set = AssemblySet.Open(typeof(Runtime.RuntimeModule).Assembly.Location);
-        var formatter = new TypeNameFormatter(set);
-        var reader = set.Main.Metadata;
-        var method = reader.GetMethodDefinition(reader.MethodDefinitions.Single(h =>
-            reader.StringComparer.Equals(reader.GetMethodDefinition(h).Name, nameof(Runtime.RuntimeModule.SplitChar))));
-        const string key = "instance string[] System.String::Split(char, System.StringSplitOptions)";
-        static DecodedAttribute Attribute(int index, object value) => new(0, "", [], true,
-            ImmutableDictionary<string, object?>.Empty.Add("InsertAt", index).Add("Defaults", new[] { value }));
-        var valid = Attribute(2, int.MaxValue);
-        Assert.Equal(new CilDefaults(2, int.MaxValue, null), WhiteList.Runtime.CilCalls[key].Defaults);
-        Assert.Equal(WhiteList.Runtime.CilCalls[key].Defaults, CilDefaults.Read(valid, key, false, false, method, formatter));
-        Assert.Throws<InvalidDataException>(() => CilDefaults.Read(valid, key, true, false, method, formatter));
-        Assert.Throws<InvalidDataException>(() => CilDefaults.Read(valid, key, false, true, method, formatter));
-        Assert.Throws<InvalidDataException>(() => CilDefaults.Read(Attribute(2, false), key, false, false, method, formatter));
-        Assert.Throws<InvalidDataException>(() => CilDefaults.Read(Attribute(-1, 0), key, false, false, method, formatter));
-        Assert.Throws<InvalidDataException>(() => CilDefaults.Read(Attribute(4, 0), key, false, false, method, formatter));
-        Assert.DoesNotContain("instance string[] System.String::Split(string[], System.StringSplitOptions)", WhiteList.Runtime.CilCalls.Keys);
+        var coreMembers = WhiteList.CoreBindings.Members.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("generic<1> T System.Threading.Interlocked::CompareExchange(T&, T, T)", coreMembers);
+        Assert.Contains("int32 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", coreMembers);
+        Assert.DoesNotContain("int64 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", coreMembers);
+        Assert.Contains("instance string[] System.String::Split(char, System.StringSplitOptions)", coreMembers);
+        Assert.DoesNotContain("instance string[] System.String::Split(string[], System.StringSplitOptions)", coreMembers);
     }
 
     [Fact]
     public void FieldsFactoriesAndArrayShapesKeepDistinctContracts()
     {
-        Assert.Equal(RuntimeOp.BclGuidEmpty, WhiteList.Runtime.CilFields["System.Guid System.Guid::Empty"]);
+        var coreMembers = WhiteList.CoreBindings.Members.ToDictionary(m => m.Signature, StringComparer.Ordinal);
+        Assert.Equal("System.Guid", coreMembers["ldsfld System.Guid System.Guid::Empty"].DefaultValueFor);
+        Assert.True(coreMembers.ContainsKey("ldsflda System.Guid System.Guid::Empty"));
         Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile()", WhiteList.ExpressionFactories);
         Assert.DoesNotContain("instance !0 System.Linq.Expressions.Expression`1::Compile(bool)", WhiteList.ExpressionFactories);
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);

@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Runtime;
@@ -6,105 +7,106 @@ namespace SharpJs.Runtime;
 [ESModule("runtime.mjs")]
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ApplicationException::.ctor()",
+    [RuntimeIntrinsic(RuntimeOp.NewException)]
+    [Jazor(Op.Compile, "instance void System.ApplicationException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateApplicationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ApplicationException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ApplicationException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateApplicationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ApplicationException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ApplicationException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateApplicationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.ArgumentException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArgumentException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentNullException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.ArgumentNullException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentNullException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentNullException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentNullException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentNullException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentNullException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArgumentNullException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentNullException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentOutOfRangeException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.ArgumentOutOfRangeException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentOutOfRangeException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentOutOfRangeException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentOutOfRangeException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArgumentOutOfRangeException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArgumentOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArithmeticException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.ArithmeticException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArithmeticException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArithmeticException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ArithmeticException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArithmeticException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArithmeticException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArithmeticException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArithmeticException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArrayTypeMismatchException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.ArrayTypeMismatchException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArrayTypeMismatchException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArrayTypeMismatchException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.ArrayTypeMismatchException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArrayTypeMismatchException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArrayTypeMismatchException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArrayTypeMismatchException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateArrayTypeMismatchException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.DivideByZeroException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.DivideByZeroException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateDivideByZeroException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.DivideByZeroException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.DivideByZeroException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateDivideByZeroException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.DivideByZeroException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.DivideByZeroException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateDivideByZeroException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Exception::.ctor()",
+    [Jazor(Op.Compile, "instance void System.Exception::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Exception::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.Exception::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Exception::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.Exception::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.IndexOutOfRangeException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.IndexOutOfRangeException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateIndexOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.IndexOutOfRangeException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.IndexOutOfRangeException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateIndexOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.IndexOutOfRangeException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.IndexOutOfRangeException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateIndexOutOfRangeException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidCastException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.InvalidCastException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidCastException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidCastException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.InvalidCastException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidCastException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidCastException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.InvalidCastException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidCastException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidOperationException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.InvalidOperationException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidOperationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidOperationException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.InvalidOperationException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidOperationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.InvalidOperationException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.InvalidOperationException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateInvalidOperationException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Collections.Generic.KeyNotFoundException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.Collections.Generic.KeyNotFoundException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateKeyNotFoundException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Collections.Generic.KeyNotFoundException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.Collections.Generic.KeyNotFoundException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateKeyNotFoundException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.Collections.Generic.KeyNotFoundException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.Collections.Generic.KeyNotFoundException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateKeyNotFoundException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.NullReferenceException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.NullReferenceException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.NullReferenceException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.NullReferenceException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.NullReferenceException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.NullReferenceException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.OverflowException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.OverflowException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateOverflowException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.OverflowException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.OverflowException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateOverflowException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.OverflowException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.OverflowException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateOverflowException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.SystemException::.ctor()",
+    [Jazor(Op.Compile, "instance void System.SystemException::.ctor()", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.SystemException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.SystemException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.SystemException::.ctor(string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.SystemException::.ctor(string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentException::.ctor(string, string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentException::.ctor(string, string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentNullException::.ctor(string, string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentNullException::.ctor(string, string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentOutOfRangeException::.ctor(string, string)",
+    [Jazor(Op.Compile, "instance void System.ArgumentOutOfRangeException::.ctor(string, string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.ArgumentException::.ctor(string, string, System.Exception)",
+    [Jazor(Op.Compile, "instance void System.ArgumentException::.ctor(string, string, System.Exception)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.ParameterAndCause")]
-    [RuntimeIntrinsic(RuntimeOp.NewException, Binds = "instance void System.NotSupportedException::.ctor(string)",
+    [Jazor(Op.Compile, "instance void System.NotSupportedException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.UnsupportedOperation")]
     public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
     {
@@ -119,7 +121,8 @@ public static partial class RuntimeModule
         return error;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ExceptionParameterName, Binds = "instance string System.ArgumentException::get_ParamName()",
+    [RuntimeIntrinsic(RuntimeOp.ExceptionParameterName)]
+    [Jazor(Op.Compile, "instance string System.ArgumentException::get_ParamName()", nameof(RuntimeOp.ExceptionParameterName),
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
     public static string? GetExceptionParameterName(Error ex)
     {
@@ -128,7 +131,8 @@ public static partial class RuntimeModule
         return JsRuntime.IsNullish(parameter) ? null : parameter;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ExceptionMessage, Binds = "instance string System.Exception::get_Message()",
+    [RuntimeIntrinsic(RuntimeOp.ExceptionMessage)]
+    [Jazor(Op.Compile, "instance string System.Exception::get_Message()", nameof(RuntimeOp.ExceptionMessage),
         DifferentialCase = "Exceptions.InnerExceptionMessage")]
     public static string GetExceptionMessage(Error ex)
     {
@@ -136,7 +140,8 @@ public static partial class RuntimeModule
         return ex.Message ?? "";
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ExceptionInner, Binds = "instance System.Exception System.Exception::get_InnerException()",
+    [RuntimeIntrinsic(RuntimeOp.ExceptionInner)]
+    [Jazor(Op.Compile, "instance System.Exception System.Exception::get_InnerException()", nameof(RuntimeOp.ExceptionInner),
         DifferentialCase = "Exceptions.InnerExceptionMessage")]
     public static object? GetInnerException(Error ex)
     {

@@ -19,7 +19,8 @@ public sealed class M5BindingAndMsBuildTests
     [Fact]
     public void BindingTable_EveryBoundEntry_HasDifferentialEvidence()
     {
-        var corpusRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "corpus"));
+        var testsRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var corpusRoot = Path.Combine(testsRoot, "corpus");
         var caseSteps = new HashSet<string>(StringComparer.Ordinal);
         foreach (var caseFile in Directory.GetFiles(corpusRoot, "case.txt", SearchOption.AllDirectories))
         {
@@ -41,6 +42,14 @@ public sealed class M5BindingAndMsBuildTests
                 }
             }
         }
+        var languageRoot = Path.Combine(testsRoot, "conformance", "language");
+        foreach (var raw in File.ReadAllLines(Path.Combine(languageRoot, "cases.txt")))
+        {
+            var rel = raw.Trim();
+            if (rel.Length == 0 || rel.StartsWith('#')) continue;
+            Assert.True(File.Exists(Path.Combine(languageRoot, rel)), $"Missing language differential case '{rel}'.");
+            caseSteps.Add("language:" + rel);
+        }
 
         var corePath = BindingScanner.FindCoreBindingsPath();
         Assert.NotNull(corePath);
@@ -48,30 +57,37 @@ public sealed class M5BindingAndMsBuildTests
         var formatter = new TypeNameFormatter(coreSet);
         var runtime = coreSet.LoadFile(BindingScanner.FindCoreRuntimePath()!);
         var expected = new HashSet<string>(StringComparer.Ordinal);
+        var rawDifferential = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var assembly in new[] { coreSet.Main, runtime })
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
         {
-            var signature = attr.FullTypeName switch
-            {
-                BindingScanner.BindingAttributeFullName => attr.Arguments.Length == 1 ? attr.Arguments[0] : attr.Arguments[1],
-                "SharpJs.Runtime.RuntimeIntrinsicAttribute" => attr.Named.GetValueOrDefault("Binds"),
-                _ => null
-            };
-            if (signature is string key) Assert.True(expected.Add(key), $"Duplicate declaration {key}");
+            if (attr.FullTypeName != BindingScanner.BindingAttributeFullName) continue;
+            if (attr.Arguments is not [int, string key, ..]) continue;
+            if (attr.Named.GetValueOrDefault("DefaultValueFor") is string defaultType &&
+                string.Equals(key, defaultType, StringComparison.Ordinal)) continue;
+            Assert.True(expected.Add(key), $"Duplicate declaration {key}");
+            if (WhiteList.Runtime.RawCalls.ContainsKey(key))
+                rawDifferential[key] = attr.Named.GetValueOrDefault("DifferentialCase") as string ?? string.Empty;
         }
         Assert.NotEmpty(expected);
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
         var allBindings = BindingScanner.LoadAndScan(coreSet, BindingTable.Default, formatter, diagnostics);
         Assert.Empty(diagnostics);
-        Assert.Equal(expected.Order(StringComparer.Ordinal), allBindings.Entries.Select(e => e.FullSignature).Order(StringComparer.Ordinal));
+        Assert.Equal(expected.Order(StringComparer.Ordinal),
+            allBindings.Entries.Select(e => e.FullSignature).Concat(WhiteList.Runtime.RawCalls.Keys).Order(StringComparer.Ordinal));
         Assert.Contains(allBindings.Entries, e => e.Kind == BindingKind.Compile);
 
         foreach (var entry in allBindings.Entries.Where(static e => e.Status == BindingStatus.Bound))
         {
             Assert.False(string.IsNullOrWhiteSpace(entry.DifferentialCase), $"Binding '{entry.FullSignature}' is missing DifferentialCase evidence (GOAL §8 / §10.4).");
             Assert.True(caseSteps.Contains(entry.DifferentialCase), $"Binding '{entry.FullSignature}' references missing differential step '{entry.DifferentialCase}'.");
+        }
+        foreach (var (signature, diffCase) in rawDifferential)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(diffCase), $"Raw stack binding '{signature}' is missing DifferentialCase evidence (GOAL §8 / §10.4).");
+            Assert.True(caseSteps.Contains(diffCase), $"Raw stack binding '{signature}' references missing differential step '{diffCase}'.");
         }
     }
 

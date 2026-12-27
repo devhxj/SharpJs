@@ -14,7 +14,7 @@ namespace SharpJs.Compiler.Bindings;
 /// (<c>doc/&lt;Module&gt;.md</c> + <c>module/&lt;Module&gt;.cs</c>). Reads implementation assemblies through
 /// <see cref="System.Reflection.Metadata"/> without loading assemblies or pulling in Roslyn.
 /// Every consumer-accessible member gets a deterministic <c>_&lt;16-hex-sha256&gt;</c> identity via
-/// <see cref="JsNaming.HashName"/>; unmapped entries default to <c>BindingOp.Discard</c> so authors
+/// <see cref="JsNaming.HashName"/>; unmapped entries default to <c>[Jazor(Op.Discard, ...)]</c> so authors
 /// can implement and verify them one by one.
 /// </summary>
 public static partial class BindingManifestGenerator
@@ -93,9 +93,9 @@ public static partial class BindingManifestGenerator
         // never need a reference to a public binding API or friend access to SharpJs.Web.
         if (files.Count > 0)
         {
-            using var stream = typeof(BindingManifestGenerator).Assembly.GetManifestResourceStream("BindingContract.cs")!;
+            using var stream = typeof(BindingManifestGenerator).Assembly.GetManifestResourceStream("JazorContract.cs")!;
             using var reader = new StreamReader(stream);
-            files.Add(new EmittedFile("BindingContract.cs", reader.ReadToEnd().ReplaceLineEndings("\n")));
+            files.Add(new EmittedFile("JazorContract.cs", reader.ReadToEnd().ReplaceLineEndings("\n")));
         }
         return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];
     }

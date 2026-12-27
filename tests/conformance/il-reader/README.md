@@ -2,7 +2,7 @@
 
 **断言什么**　SharpJs 的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
 
-**状态**　M0 已完成。对照工具 `IlReaderConformance/`（`ildasm` + `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle）与输入语料均已就绪。
+**状态**　M0 起落地并随各里程碑持续扩展至 M16。对照工具 `IlReaderConformance/` 直接引用 `Microsoft.NETCore.ILDAsm` 11.0.1（按 RID 自动还原）与 `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle，CI 与本地验收共核对 35 个程序集。
 
 ## 语料 `corpus/`
 
@@ -20,7 +20,7 @@
 
 ## 构建与运行
 
-需要 .NET SDK `11.0.100`（`global.json` 钉定）与 NuGet 还原；运行对照还需可定位的 `ildasm.exe`（或传 `--ildasm=<path>` / 设置 `ILDASM` 环境变量）。从仓库根目录运行：
+需要 .NET SDK `11.0.100`（`global.json` 钉定）与 NuGet 还原；`IlReaderConformance` 会按 RID 自动还原 `Microsoft.NETCore.ILDAsm` 11.0.1（也可传 `--ildasm=<path>` 或设置 `ILDASM` 环境变量覆盖）。从仓库根目录运行：
 
 ```sh
 dotnet build SharpJs.slnx -c Release
@@ -28,23 +28,36 @@ dotnet build SharpJs.slnx -c Release
 # 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 
-# 双 oracle 对照（ildasm + ILSpy，12 个 DLL）
+# 双 oracle 对照（Microsoft ildasm 11.0.1 + ILSpy 11.3.0.10298，35 个 DLL，与 .github/workflows/ci.yml 同步）
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
   src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
   src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
+  src/SharpJs.Runtime/bin/Release/net11.0/SharpJs.Runtime.dll \
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
-  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/GraphCases.dll \
-  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/LegacyInterface.dll \
+  tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
+  tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \
+  tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll \
+  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll \
+  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/Fastenshtein.dll \
   tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
   tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
   tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
   tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
   tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
   tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
-  tests/corpus/extensions/bin/Release/net11.0/Extensions.dll
+  tests/corpus/extensions/bin/Release/net11.0/Extensions.dll \
+  tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll \
+  tests/corpus/ilspy-adoption/bin/Release/net11.0/ILSpyAdoption.dll \
+  tests/corpus/high-level/bin/Release/net11.0/HighLevel.dll \
+  tests/corpus/suspension/bin/Release/net11.0/Suspension.dll \
+  tests/corpus/m11-semantics/bin/Release/net11.0/m11-semantics.dll \
+  tests/corpus/m12-types/bin/Release/net11.0/m12-types.dll \
+  tests/corpus/async-m12/bin/Release/net11.0/async-m12.dll \
+  tests/corpus/m13-composition/bin/Release/net11.0/m13-composition.dll \
+  tests/corpus/scenario-*/bin/Release/net11.0/scenario-*.dll
 ```
 
-2026-12-22 实测记录（12 个 DLL，`ICSharpCode.Decompiler` 11.3.0.10298）：23458 个方法、263407 条指令、173 个异常区域（其中 `SharpJs.Web.dll` 22491 方法 / 248707 指令），`ildasm` 与 `ILSpy` 两条腿均 0 差异 0 未核对。
+2026-12-25 M16 实测记录（35 个 DLL，`Microsoft.NETCore.ILDAsm` 11.0.1 + `ICSharpCode.Decompiler` 11.3.0.10298，见 [M16 规则清单](../../../docs/M16-CONTRACTS.md)）：26274 个方法、314858 条指令、380 个异常区域，`ildasm` 与 `ILSpy` 两条腿均 0 问题 0 未核对。
 
 ## 用途与限制
 

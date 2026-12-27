@@ -11,13 +11,12 @@ namespace SharpJs.Compiler.Tests;
 public sealed class SharedSemanticsTests : TranslationTest
 {
     [Fact]
-    public void IntrinsicDeclarationsMatchFrameworkMetadataBeforeSubstitution()
+    public void RawStackDeclarationsMatchFrameworkMetadataBeforeSubstitution()
     {
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);
-        var assemblies = new[] { set.Main, set.LoadFile(typeof(Enumerable).Assembly.Location),
-            set.LoadFile(typeof(System.Text.Json.JsonSerializer).Assembly.Location) };
+        var assemblies = new[] { set.Main };
         var formatter = new TypeNameFormatter(set);
-        Assert.All(WhiteList.Runtime.CilCalls.Keys, key =>
+        Assert.All(WhiteList.Runtime.RawCalls.Keys, key =>
         {
             Assert.True(SignatureTemplate.TryParse(key, false, out var parsed), key);
             var owner = parsed.DeclaringType.Base;
@@ -78,20 +77,17 @@ public sealed class SharedSemanticsTests : TranslationTest
     {
         using var set = AssemblySet.Open(typeof(Runtime.RuntimeModule).Assembly.Location);
         var runtime = BindingDeclarations.Read(set.Main, new TypeNameFormatter(set));
-        runtime.ExpandSpecializations(set.LoadFile(typeof(object).Assembly.Location), new TypeNameFormatter(set));
-        Assert.Equal(runtime.CilFields, WhiteList.Runtime.CilFields);
-        var calls = WhiteList.Runtime.CilCalls;
-        Assert.Equal(runtime.CilCalls.OrderBy(pair => pair.Key, StringComparer.Ordinal),
+        var calls = WhiteList.Runtime.RawCalls;
+        Assert.Equal(runtime.RawCalls.OrderBy(pair => pair.Key, StringComparer.Ordinal),
             calls.OrderBy(pair => pair.Key, StringComparer.Ordinal));
         Assert.All(calls.Keys, signature => Assert.True(SignatureTemplate.TryParse(signature, false, out _), signature));
 
-        Assert.Equal(new CilIntrinsic(RuntimeOp.MonitorEnter, true),
-            calls["void System.Threading.Monitor::Enter(object, bool&)"]);
-        Assert.Equal(new CilIntrinsic(RuntimeOp.MonitorAcquire, true),
-            calls["void System.Threading.Monitor::Enter(object)"]);
-        Assert.Equal(new CilIntrinsic(RuntimeOp.CopyArrayRange, false),
-            calls["void System.Array::Copy(System.Array, int32, System.Array, int32, int32)"]);
-        Assert.DoesNotContain("void System.Array::Copy(System.Array, System.Array, int64)", calls.Keys);
+        Assert.Equal(RuntimeOp.MonitorEnter, calls["void System.Threading.Monitor::Enter(object, bool&)"]);
+        Assert.Equal(RuntimeOp.MonitorAcquire, calls["void System.Threading.Monitor::Enter(object)"]);
+
+        var coreMembers = WhiteList.CoreBindings.Members.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("void System.Array::Copy(System.Array, int32, System.Array, int32, int32)", coreMembers);
+        Assert.DoesNotContain("void System.Array::Copy(System.Array, System.Array, int64)", coreMembers);
     }
 
     [Theory]
@@ -181,7 +177,7 @@ public sealed class SharedSemanticsTests : TranslationTest
             Blocks = [new IrBlock(0, 0, [
                 new IrBinary(2, StackType.Int32, IrBinaryOp.Sub, 1, 0),
                 new IrBinary(1, StackType.Int32, IrBinaryOp.Sub, 1, 0),
-                new IrRuntimeCall(null, null, RuntimeOp.CopyArray, [1, 1, 2]),
+                new IrRuntimeCall(null, null, RuntimeOp.SpanFromSlice, [1, 1, 2]),
                 new IrNewException(0, ["System.Exception"], "", 1, null, 0)
             ], new IrReturn(null)) { InstructionOffsets = [0, 0, 0, 1] }]
         };

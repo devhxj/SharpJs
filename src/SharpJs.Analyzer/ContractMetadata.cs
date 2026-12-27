@@ -14,8 +14,9 @@ internal static class ContractMetadata
 {
     public const string ESInlineLabel = "ESInline";
     public const string ESInlineParameter = "template";
-    public const string ESBindingLabel = "ESBinding";
-    public const string ESBindingParameter = "fullSignature";
+    public const string JazorLabel = "Jazor";
+    public const string JazorMemberParameter = "member";
+    public const string JazorValueParameter = "value";
     public const string ESNameLabel = "ESName";
     public const string ESNameParameter = "name";
 

@@ -54,7 +54,7 @@ internal static class CallTargetFacts
             method.MethodName == nameof(IDisposable.Dispose) && method.Parameters.IsEmpty && method.ReturnType.Base == "void")
             return "resource.dispose";
         if (method.DeclaringType.Base != typeof(Monitor).FullName || method.IsInstance) return null;
-        return WhiteList.Runtime.CilCalls.GetValueOrDefault(bound.Binding.FullSignature).Operation switch
+        return WhiteList.Runtime.RawCalls.GetValueOrDefault(bound.Binding.FullSignature) switch
         {
             RuntimeOp.MonitorEnter or RuntimeOp.MonitorAcquire => "monitor.enter",
             RuntimeOp.MonitorExit when cleanup => "monitor.exit",

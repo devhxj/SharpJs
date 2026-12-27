@@ -203,8 +203,8 @@ public static class AttributeDecoder
             }
         }
         // During bootstrap the producer can reference the contract without
-        // its defining assembly in this set. BindingOp has an Int32 wire format.
-        if (type.Display == Bindings.ContractNames.BindingOp)
+        // its defining assembly in this set. SharpJs.Bindings.Op has an Int32 wire format.
+        if (type.Display == Bindings.ContractNames.JazorOp)
         {
             value = reader.ReadInt32();
             return true;
