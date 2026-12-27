@@ -73,6 +73,23 @@ public static class AsyncExt
             + (all.IsCompleted ? 4 : 0) + (Task.CompletedTask.IsCompletedSuccessfully ? 8 : 0);
     }
 
+    // default(CancellationTokenRegistration) and new CancellationTokenRegistration() both compile to initobj.
+    // The empty registration can be disposed repeatedly without effect and does not disturb a later registration.
+    public static int RegistrationDefault()
+    {
+        CancellationTokenRegistration d = default;
+        CancellationTokenRegistration n = new CancellationTokenRegistration();
+        d.Dispose();
+        d.Dispose();
+        n.Dispose();
+        using var source = new CancellationTokenSource();
+        var hits = 0;
+        CancellationTokenRegistration real = source.Token.Register(() => hits++);
+        source.Cancel();
+        real.Dispose();
+        return hits * 10 + (source.IsCancellationRequested ? 1 : 0);
+    }
+
     public static async ValueTask<int> ValueTaskSync(int x)
     {
         return await new ValueTask<int>(x + 1);
@@ -432,5 +449,16 @@ public static class Ranges
         var st = Index.Start;
         var en = Index.End;
         return copy.Length * 100 + (st.IsFromEnd ? 10 : 0) + (en.IsFromEnd ? 1 : 0) + st.Value + en.Value;
+    }
+
+    // default(Range) and new Range() both compile to initobj and must stay 0..0, unlike Range.All (0..^0).
+    // Only mapped members are observed: Start, End, GetOffset, IsFromEnd and Value.
+    public static int RangeDefault()
+    {
+        Range d = default;
+        Range n = new Range();
+        Range all = Range.All;
+        int Describe(Range r) => r.Start.GetOffset(7) * 1000 + r.End.GetOffset(7) * 100 + (r.Start.IsFromEnd ? 10 : 0) + (r.End.IsFromEnd ? 1 : 0);
+        return Describe(d) * 100000 + Describe(n) * 1000 + Describe(all) + n.End.Value * 10;
     }
 }

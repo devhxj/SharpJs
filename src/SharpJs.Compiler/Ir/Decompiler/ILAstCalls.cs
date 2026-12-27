@@ -213,8 +213,13 @@ internal sealed partial class ILAstTranslation
                     Apply(inst, load, [inst.Target], prefix),
                 _ => throw new Rejected(inst, "unknown field address")
             };
+        // 绑定声明的只读静态字段地址是一个无参调用，返回托管引用。实现方可以是运行时原语，
+        // 也可以是自托管绑定（如 Guid.Empty）；两者在验证层都已带上同一地址语义。
         protected override ILInstruction VisitLdsFlda(IL.LdsFlda inst, List<StLoc> prefix) =>
-            owner.Site(inst) is [BoundMakeRef or BoundMakeModuleFieldRef or BoundRuntimeCall { Arity: 0, ResultType: StackType.ManagedRef or StackType.NativeInt }] site ? Operation(site[0], owner.Origin(inst))
+            owner.Site(inst) is [BoundMakeRef or BoundMakeModuleFieldRef
+                    or BoundRuntimeCall { Arity: 0, ResultType: StackType.ManagedRef or StackType.NativeInt }
+                    or BoundCall { Arity: 0, ResultType: StackType.ManagedRef or StackType.NativeInt }] site
+                ? Operation(site[0], owner.Origin(inst))
                 : throw new Rejected(inst, "unknown static field address");
 
         protected override ILInstruction VisitLdObj(IL.LdObj load, List<StLoc> prefix)

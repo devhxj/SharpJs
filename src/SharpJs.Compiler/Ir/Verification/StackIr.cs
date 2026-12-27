@@ -185,10 +185,29 @@ public sealed record IrConv(int Slot, StackType TargetType, IrConvKind Kind, int
 
 public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
 
-public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+/// <summary>
+/// 目标已解析的调用。<see cref="InterfaceSlot"/> 非空时是接口分派：先调用接收者的接口槽，
+/// 槽不存在才执行 <see cref="Target"/> 描述的载体调用。
+/// </summary>
+public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
+{
+    /// <summary>声明位于接口的实例虚调用所用的槽名，与 types.mjs 中的桥接和 RTA 登记的槽同一来源。</summary>
+    internal string? InterfaceSlot { get; init; }
+
+    /// <summary>
+    /// 接口槽调用的操作数，接收者在首位。<see cref="ArgSlots"/> 已完成载体边界编整（布尔、值类型复制），
+    /// 用户方法需要原始值。为空表示两组操作数相同。
+    /// </summary>
+    internal ImmutableArray<int> SlotArgSlots { get; init; }
+}
 
 public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
+    /// <inheritdoc cref="IrCall.InterfaceSlot"/>
+    internal string? InterfaceSlot { get; init; }
+
+    /// <inheritdoc cref="IrCall.SlotArgSlots"/>
+    internal ImmutableArray<int> SlotArgSlots { get; init; }
     public string? TaskType { get; init; }
     public string? ElementTag { get; init; }
     public string? StructFactory { get; init; }

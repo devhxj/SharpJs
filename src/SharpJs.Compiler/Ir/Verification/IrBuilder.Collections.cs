@@ -41,6 +41,9 @@ public static partial class IrBuilder
         RuntimeOp? op = (type, call.Name, parameters) switch
         {
             (_, "MoveNext", []) when cursor && signature.ReturnType.Display == "bool" => RuntimeOp.CollectionMoveNext,
+            // 非泛型 IEnumerator.Current 的静态返回类型是 object，值类型元素要到调用点才知道具体类型，
+            // 必须包装成带 $type 的箱，才能让后续 unbox.any 按标签校验。
+            ("System.Collections.IEnumerator", "get_Current", []) when cursor && signature.ReturnType.Display == "object" => RuntimeOp.CollectionCurrentObject,
             (_, "get_Current", []) when cursor && signature.ReturnType != TypeInfo.Void => RuntimeOp.CollectionCurrent,
             (_, "Dispose", []) when cursor && signature.ReturnType == TypeInfo.Void => RuntimeOp.CollectionDispose,
             _ => null

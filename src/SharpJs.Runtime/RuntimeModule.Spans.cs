@@ -243,25 +243,14 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.IndexDefault)]
-    [Jazor(Op.Compile, "System.Index System.Index::get_Start()",
-        nameof(RuntimeOp.IndexDefault), DefaultValueFor = "System.Index",
-        DifferentialCase = "Ranges.IndexAndRangeProps")]
+    // System.Index 与 System.Range 是普通 BCL：成员映射由 SharpJs.Bindings.Core 的 IndexModule / RangeModule 声明。
+    // 下列方法只是共享的载体实现，供绑定模块与运行时内部的区间切片调用，不再导出为运行时操作。
     public static object? DefaultIndex() => CreateIndex(0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.IndexEnd)]
-    [Jazor(Op.Compile, "System.Index System.Index::get_End()",
-        nameof(RuntimeOp.IndexEnd), DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? EndIndex() => CreateIndex(0, true);
 
-    [RuntimeIntrinsic(RuntimeOp.IndexFromStart)]
-    [Jazor(Op.Compile, "System.Index System.Index::op_Implicit(int32)",
-        nameof(RuntimeOp.IndexFromStart), DifferentialCase = "Ranges.RangeWithVars")]
     public static object? IndexFromStart(int value) => CreateIndex(value, false);
 
-    [RuntimeIntrinsic(RuntimeOp.IndexCreate)]
-    [Jazor(Op.Compile, "instance void System.Index::.ctor(int32, bool)",
-        nameof(RuntimeOp.IndexCreate), DifferentialCase = "Ranges.IndexNegativeThrows")]
     public static object? CreateIndex(int value, bool fromEnd)
     {
         if (value < 0) throw new ArgumentOutOfRangeException("value");
@@ -272,27 +261,18 @@ public static partial class RuntimeModule
         return index;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.IndexValue)]
-    [Jazor(Op.Compile, "instance int32 System.Index::get_Value()",
-        nameof(RuntimeOp.IndexValue), DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static int GetIndexValue(object? index)
     {
         var x = Deref(index);
         return JsRuntime.IsNullish(x) ? 0 : JsRuntime.GetInt32(x, "$val");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.IndexIsFromEnd)]
-    [Jazor(Op.Compile, "instance bool System.Index::get_IsFromEnd()",
-        nameof(RuntimeOp.IndexIsFromEnd), DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static bool IsIndexFromEnd(object? index)
     {
         var x = Deref(index);
         return JsRuntime.IsNotNullish(x) && JsRuntime.GetBoolean(x, "$fromEnd");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.IndexOffset)]
-    [Jazor(Op.Compile, "instance int32 System.Index::GetOffset(int32)",
-        nameof(RuntimeOp.IndexOffset), DifferentialCase = "Ranges.RangeWithVars")]
     public static int GetIndexOffset(object? index, int length)
     {
         var x = Deref(index);
@@ -300,18 +280,10 @@ public static partial class RuntimeModule
         return IsIndexFromEnd(x) ? length - value : value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RangeDefault)]
-    [Jazor(Op.Compile, "System.Range", nameof(RuntimeOp.RangeDefault), DefaultValueFor = "System.Range")]
     public static object? DefaultRange() => CreateRange(DefaultIndex(), DefaultIndex());
 
-    [RuntimeIntrinsic(RuntimeOp.RangeAll)]
-    [Jazor(Op.Compile, "System.Range System.Range::get_All()",
-        nameof(RuntimeOp.RangeAll), DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? FullRange() => CreateRange(DefaultIndex(), EndIndex());
 
-    [RuntimeIntrinsic(RuntimeOp.RangeCreate)]
-    [Jazor(Op.Compile, "instance void System.Range::.ctor(System.Index, System.Index)",
-        nameof(RuntimeOp.RangeCreate), DifferentialCase = "Ranges.RangeWithVars")]
     public static object? CreateRange(object? start, object? end)
     {
         var range = JsRuntime.NewObject();
@@ -321,18 +293,12 @@ public static partial class RuntimeModule
         return range;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RangeStart)]
-    [Jazor(Op.Compile, "instance System.Index System.Range::get_Start()",
-        nameof(RuntimeOp.RangeStart), DifferentialCase = "Ranges.RangeWithVars")]
     public static object? GetRangeStart(object? range)
     {
         var r = Deref(range);
         return JsRuntime.IsNullish(r) ? DefaultIndex() : JsRuntime.Get(r, "$start");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RangeEnd)]
-    [Jazor(Op.Compile, "instance System.Index System.Range::get_End()",
-        nameof(RuntimeOp.RangeEnd), DifferentialCase = "Ranges.RangeWithVars")]
     public static object? GetRangeEnd(object? range)
     {
         var r = Deref(range);

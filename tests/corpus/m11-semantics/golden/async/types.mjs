@@ -1,5 +1,6 @@
 import { __set_trace, trace } from "./async-interfaces.js";
-import { AwaitAsync, Clone, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetCancellationTokenNone, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./runtime.mjs";
+import { _639ecffc1c116b80 } from "./bindings.mjs";
+import { AwaitAsync, Clone, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./runtime.mjs";
 
 export class $Example_AsyncInterfaces$Enumerate$State3 {
   $type = "AsyncInterfaces/<Enumerate>d__3";
@@ -28,7 +29,7 @@ export class $Example_AsyncInterfaces$Enumerate$State3 {
   }
   MoveNext__() {
     let trace2 = 0;
-    let value3 = null;
+    let value3 = _639ecffc1c116b80();
     let result = null;
     let value5 = null;
     let result2 = null;
@@ -52,7 +53,7 @@ export class $Example_AsyncInterfaces$Enumerate$State3 {
             const reference = CreateReference(() => value3, $v => {
               value3 = $v;
             });
-            const value12 = GetCancellationTokenNone();
+            const value12 = _639ecffc1c116b80();
             reference.set(value12);
             const value11 = value3;
             this._3C_3E7__wrap1 = value2.$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerable_601__int32$GetAsyncEnumerator__System_2EThreading_2ECancellationToken(value11);

@@ -15,7 +15,7 @@ public static partial class JsEmitter
             var queue = new Queue<BindingEntry>(usedSelfHosted.Values);
             var queued = new HashSet<string>(usedSelfHosted.Keys, StringComparer.Ordinal);
             var moduleImports = CreateModuleScope(catalog.Outputs.Bindings);
-            var scope = new IrBuilder.LoweringScope(symbols: symbols);
+            var scope = NewScope();
             var failed = false;
 
             while (queue.TryDequeue(out var entry))

@@ -72,6 +72,10 @@ public static partial class IrBuilder
     {
         public SourceSymbols? Symbols { get; } = symbols;
         public IReadOnlySet<string>? ModuleNames { get; } = moduleNames;
+        /// <summary>
+        /// 可达性闭包内有用户类型实现的接口槽名。为 null 表示没有闭世界事实，接口调用只按声明位置决定是否分派。
+        /// </summary>
+        public IReadOnlySet<string>? InterfaceBridges { get; init; }
         // A self-hosted binding has no user module owner, but still needs imports from types.mjs.
         public bool NeedsTypeImports { get; } = !emittingInternalTypes;
         private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;

@@ -31,6 +31,7 @@
     <Project Path="tests/corpus/exceptions/Exceptions.csproj" />
     <Project Path="tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.csproj" />
     <Project Path="tests/corpus/bcl-bindings/BclBindings.csproj" />
+    <Project Path="tests/corpus/bcl-interfaces/BclInterfaces.csproj" />
     <Project Path="tests/corpus/extensions/Extensions.csproj" />
     <Project Path="tests/corpus/scenario-boolean/scenario-boolean.csproj" />
     <Project Path="tests/corpus/scenario-char/scenario-char.csproj" />

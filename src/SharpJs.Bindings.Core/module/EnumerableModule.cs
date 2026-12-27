@@ -116,7 +116,11 @@ internal static class EnumerableModule
             while (true)
             {
                 var step = JsRuntime.Next(iterator);
-                if (JsRuntime.GetBoolean(step, "done")) return result;
+                if (JsRuntime.GetBoolean(step, "done"))
+                {
+                    RuntimeModule.RegisterListCarrier(result);
+                    return result;
+                }
                 result.Push(JsRuntime.Get(step, "value"));
             }
         }

@@ -241,6 +241,10 @@
 
 2026-12-25 按 [GOAL §10.16](GOAL.md#1016-m16-硬编码审计与规则归属) 完成本地验收。新增 [源码检查](scripts/csharp/audit-contracts.cs) 与 [7 个契约样本](tests/conformance/language/m16-contracts/)。直接片段匹配违规由 36 降至 0。287 个输入和 4113 项测试通过，两种差分模式各通过 3158 步。9 个产物的可见声明与 M15 一致。范围、保留规则及复现方式见 [M16 清单](docs/M16-CONTRACTS.md)。
 
+### 白名单与 `[Jazor]` 特性收敛（进行中，编号待定）
+
+按 [白名单设计](docs/WHITELIST-DESIGN.md) 分五个阶段执行，状态与证据见该文档 §10。里程碑编号未定，不预先登记为 M17。当前：Phase 1（`15a49e3`）与 Phase 2 完成；Phase 3 的接口声明分派（混合多态）、载体层、8 个接口/只读模块与 30 步 `bcl-interfaces` 差分完成（§10.4）；查表器统一与基类重写链回退、Phase 4 分析器门禁、Phase 5 `manifest` 未开始。覆盖率双 95% 门禁仍未通过（§10.3）。
+
 ## 复现与验证命令
 
 源码映射用法见 [README](README.md#源码调试)，双模式差分的第二条命令见 [差分运行器](tests/differential/README.md)。

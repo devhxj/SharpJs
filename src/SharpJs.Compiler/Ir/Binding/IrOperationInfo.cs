@@ -28,8 +28,9 @@ internal static class IrOperationInfo
         IrCastClass c => [c.SourceSlot],
         IrThrow t => [t.ExceptionSlot],
         IrEndFilter f => [f.ValueSlot],
-        IrCall c => [.. c.ArgSlots],
-        IrRuntimeCall c => [.. c.ArgSlots],
+        // 接口分派先读原始操作数，再读边界编整后的操作数。
+        IrCall c => c.SlotArgSlots.IsDefaultOrEmpty ? [.. c.ArgSlots] : [.. c.SlotArgSlots, .. c.ArgSlots],
+        IrRuntimeCall c => c.SlotArgSlots.IsDefaultOrEmpty ? [.. c.ArgSlots] : [.. c.SlotArgSlots, .. c.ArgSlots],
         IrNewObj c => [.. c.ArgSlots],
         IrInvokeDelegate d => [d.DelegateSlot, .. d.ArgSlots],
         IrLoadFunction { VirtualReceiverSlot: int slot } => [slot],

@@ -17,7 +17,7 @@ public static partial class JsEmitter
             if (ordered.Count == 0) return null;
 
             var moduleImports = CreateModuleScope(catalog.Outputs.Types, reachability.UncheckedReceivers);
-            var scope = new IrBuilder.LoweringScope(emittingInternalTypes: true, symbols: symbols);
+            var scope = NewScope(emittingInternalTypes: true);
             // Internal methods are printed as they are lowered. Reserve parameter names
             // across classes first so later methods cannot shadow an earlier import.
             foreach (var (type, _) in ordered)

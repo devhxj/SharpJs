@@ -81,6 +81,8 @@ call LiteralExact
 module: AsyncExt
 # @scenario extensions.asyncext.task-states | WhenAll prioritizes faults over cancellation and reports synchronous completion.
 call TaskStates
+# @scenario extensions.asyncext.registration-default | An empty registration disposes repeatedly without effect.
+call RegistrationDefault
 # @scenario extensions.asyncext.valuetasksync.41 | AsyncExt.ValueTaskSync with arguments 41 matches CoreCLR.
 call ValueTaskSync(41)
 # @scenario extensions.asyncext.valuetaskyield.21 | AsyncExt.ValueTaskYield with arguments 21 matches CoreCLR.
@@ -191,6 +193,8 @@ call RangeWithVars("disguiser", 2, 2)
 call IndexNegativeThrows(-1)
 # @scenario extensions.ranges.indexandrangeprops | Ranges.IndexAndRangeProps() matches CoreCLR for the recorded call.
 call IndexAndRangeProps
+# @scenario extensions.ranges.rangedefault | default(Range) and new Range() are the same 0..0 range, distinct from Range.All.
+call RangeDefault
 module: InlineBuffers
 # @scenario extensions.buffers.first-last | A fixed buffer preserves constant-index writes and zeros in between.
 call FirstAndLast

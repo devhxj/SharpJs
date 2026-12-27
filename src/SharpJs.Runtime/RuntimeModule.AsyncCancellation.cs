@@ -64,9 +64,7 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CancellationTokenRegistrationDefault)]
-    [Jazor(Op.Compile, "System.Threading.CancellationTokenRegistration", nameof(RuntimeOp.CancellationTokenRegistrationDefault),
-        DefaultValueFor = "System.Threading.CancellationTokenRegistration")]
+    // default(CancellationTokenRegistration) 的映射声明在 SharpJs.Bindings.Core 的 CancellationTokenModule；这里只保留共享的载体实现。
     public static object? DefaultCancellationTokenRegistration() => CreateTokenRegistration(null, null);
 
     public static object? CreateCancellationTokenSource()

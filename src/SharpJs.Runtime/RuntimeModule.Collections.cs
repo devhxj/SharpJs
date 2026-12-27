@@ -1,5 +1,6 @@
 using SharpJs.Bindings;
 using SharpJs.Web;
+using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
@@ -53,8 +54,13 @@ public static partial class RuntimeModule
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/ListForeach.cs")]
     [Jazor(Op.Compile, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()",
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/DictionaryForeach.cs")]
+    [Jazor(Op.Compile, "instance System.Collections.ObjectModel.ReadOnlyCollection<T>/Enumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()",
+        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
     [Jazor(Op.Compile, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()",
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
+    // 非泛型枚举没有元素类型标签，载体元素原样产出，由调用方的 unbox.any 负责拆箱。
+    [Jazor(Op.Compile, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()",
+        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
     {
         var enumerator = JsRuntime.NewObject();
@@ -92,6 +98,43 @@ public static partial class RuntimeModule
         var e = Deref(enumerator);
         if (JsRuntime.IsNullish(e)) throw new NullReferenceException();
         return JsRuntime.Get(e, "$current");
+    }
+
+    /// <summary>非泛型 IEnumerator.Current 把值类型元素装箱成带 <c>$type</c> 的引用，引用类型与未知元素标签原样返回。</summary>
+    /// <remarks>
+    /// 原生载体只在 List 与数组上带有元素标签：TagList 写入 <c>$listTypes</c>，CreateArray 写入 <c>$type</c>（引用数组另有
+    /// <c>$elemType</c>）。只读包装先解到 <c>$items</c>。Set 载体没有元素标签，仍然返回原始值。
+    /// </remarks>
+    [RuntimeIntrinsic(RuntimeOp.CollectionCurrentObject)]
+    public static object? GetCollectionEnumeratorCurrentObject(object? enumerator)
+    {
+        var e = Deref(enumerator);
+        if (JsRuntime.IsNullish(e)) throw new NullReferenceException();
+        var value = JsRuntime.Get(e, "$current");
+        if (!IsRawElement(value)) return value;
+        var tag = ElementTagOf(JsRuntime.Get(e, "$source"));
+        return JsRuntime.IsNullish(tag) ? value : Box(tag!, value, true);
+    }
+
+    // JS 原始值才需要装箱；string 是引用类型，对象元素已经带着自己的类型。
+    private static bool IsRawElement(object? value)
+    {
+        var type = JsRuntime.TypeOf(value);
+        return Text.Equal(type, "number") || Text.Equal(type, "bigint") || Text.Equal(type, "boolean");
+    }
+
+    private static string? ElementTagOf(object? source)
+    {
+        if (IsCollectionView(source)) source = UnwrapCollectionView(source);
+        if (JsRuntime.IsNullish(source)) return null;
+        var listTypes = JsRuntime.Get(source, "$listTypes");
+        if (JsRuntime.IsNotNullish(listTypes)) return JsRuntime.GetText(listTypes, "0");
+        var elemType = JsRuntime.GetText(source, "$elemType");
+        if (JsRuntime.IsNotNullish(elemType)) return elemType;
+        var type = JsRuntime.GetText(source, "$type");
+        if (JsRuntime.IsNotNullish(type) && Text.EndsWith(type, "[]"))
+            return Text.Slice(type, 0, Text.Length(type) - 2);
+        return null;
     }
 
     [RuntimeIntrinsic(RuntimeOp.CollectionDispose)]

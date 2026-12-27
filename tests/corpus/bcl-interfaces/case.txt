@@ -1,0 +1,62 @@
+assembly: BclInterfaces.dll
+module: Interfaces
+# @scenario bcl-interfaces.interfaces.enumerableoverlist | foreach over IEnumerable<int> backed by List<int>.
+call EnumerableOverList
+# @scenario bcl-interfaces.interfaces.enumerableoverarray | foreach over IEnumerable<int> backed by T[].
+call EnumerableOverArray
+# @scenario bcl-interfaces.interfaces.enumerableoveruser | foreach over IEnumerable<int> implemented by a user class.
+call EnumerableOverUser
+# @scenario bcl-interfaces.interfaces.enumerableoverreadonlycollection | foreach over IEnumerable<int> backed by ReadOnlyCollection<T>.
+call EnumerableOverReadOnlyCollection
+# @scenario bcl-interfaces.interfaces.enumerableoverhashset | foreach over IEnumerable<int> backed by HashSet<T>.
+call EnumerableOverHashSet
+# @scenario bcl-interfaces.interfaces.enumerableexplicitenumerator | An explicit enumerator drives MoveNext and Current without foreach.
+call EnumerableExplicitEnumerator
+# @scenario bcl-interfaces.interfaces.enumerablenongenericfirst | The non-generic IEnumerable yields boxed items.
+call EnumerableNonGenericFirst
+# @scenario bcl-interfaces.interfaces.collectionoverlist | ICollection<T> mutates a List<T>, copies to an array and clears.
+call CollectionOverList
+# @scenario bcl-interfaces.interfaces.collectionoverarray | Add on ICollection<T> over T[] throws NotSupportedException; reads still work.
+call CollectionOverArray
+# @scenario bcl-interfaces.interfaces.collectioncontainsoverarray | Contains on ICollection<T> over T[] reports membership.
+call CollectionContainsOverArray
+# @scenario bcl-interfaces.interfaces.collectionoverreadonlycollection | Add on ICollection<T> over ReadOnlyCollection<T> throws NotSupportedException.
+call CollectionOverReadOnlyCollection
+# @scenario bcl-interfaces.interfaces.collectionoveruser | ICollection<T> over a user implementation.
+call CollectionOverUser
+# @scenario bcl-interfaces.interfaces.collectionoverexplicituser | ICollection<T> over explicit (private MethodImpl) interface implementations.
+call CollectionOverExplicitUser
+# @scenario bcl-interfaces.interfaces.listoverlist | IList<T> index write, Insert and RemoveAt on List<T>.
+call ListOverList
+# @scenario bcl-interfaces.interfaces.listoverarray | IList<T> index write and IndexOf on T[].
+call ListOverArray
+# @scenario bcl-interfaces.interfaces.listsetonarraythrows | Insert on IList<T> over T[] throws NotSupportedException.
+call ListSetOnArrayThrows
+# @scenario bcl-interfaces.interfaces.listsetonreadonlycollectionthrows | Index write on IList<T> over ReadOnlyCollection<T> throws NotSupportedException.
+call ListSetOnReadOnlyCollectionThrows
+# @scenario bcl-interfaces.interfaces.listoveruser | IList<T> over a user implementation with a scaled indexer.
+call ListOverUser
+# @scenario bcl-interfaces.interfaces.readonlylistoverlist | IReadOnlyList<T> over List<T>.
+call ReadOnlyListOverList
+# @scenario bcl-interfaces.interfaces.readonlylistoverarray | IReadOnlyList<T> over T[].
+call ReadOnlyListOverArray
+# @scenario bcl-interfaces.interfaces.readonlylistoveruser | IReadOnlyList<T> over a user implementation.
+call ReadOnlyListOverUser
+# @scenario bcl-interfaces.interfaces.readonlycollectionmembers | ReadOnlyCollection<T> itself: Count, indexer, Contains and CopyTo.
+call ReadOnlyCollectionMembers
+# @scenario bcl-interfaces.interfaces.dictionaryoverdictionary | IDictionary<TKey, TValue> over Dictionary<TKey, TValue>.
+call DictionaryOverDictionary
+# @scenario bcl-interfaces.interfaces.readonlydictionaryoverdictionary | IReadOnlyDictionary<TKey, TValue> over Dictionary<TKey, TValue>.
+call ReadOnlyDictionaryOverDictionary
+# @scenario bcl-interfaces.interfaces.readonlydictionarytype | ReadOnlyDictionary<TKey, TValue> reads through the read-only view and refuses writes.
+call ReadOnlyDictionaryType
+# @scenario bcl-interfaces.interfaces.readonlydictionarymembers | ReadOnlyDictionary<K, V> itself: Count, indexer, ContainsKey and TryGetValue.
+call ReadOnlyDictionaryMembers
+# @scenario bcl-interfaces.interfaces.setoverhashset | ISet<T> Add deduplicates, Remove and Contains over HashSet<T>.
+call SetOverHashSet
+# @scenario bcl-interfaces.interfaces.mixedcollectiononecallsite | One call site receives a native List<T> carrier and two user collections.
+call MixedCollectionOneCallSite
+# @scenario bcl-interfaces.interfaces.mixedenumerableonecallsite | One loop sums a List<T>, an array and a user sequence.
+call MixedEnumerableOneCallSite
+# @scenario bcl-interfaces.interfaces.genericcountovermixed | One generic method instantiated over three collection representations.
+call GenericCountOverMixed

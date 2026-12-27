@@ -110,7 +110,7 @@ public static partial class JsEmitter
                     moduleImports.UseHelper(RuntimeOp.CopyValue);
             }
 
-            var scope = new IrBuilder.LoweringScope(memberNames.Keys.ToHashSet(StringComparer.Ordinal), symbols: symbols);
+            var scope = NewScope(memberNames.Keys.ToHashSet(StringComparer.Ordinal));
             IrMethod? cctorIr = null;
             if (cctorHandle is { } ch)
             {

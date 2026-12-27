@@ -111,7 +111,9 @@ public static partial class ReachabilityAnalyzer
             var methodName = declaration.Name;
             var sig = declaration.Definition.DecodeSignature(_formatter, owner.Inst);
             // 框架内部的虚调用不进入应用闭包。ToString 和资源协议仍会回调用户实现。
+            // 接口声明不受此限：接收者可能是实现了该接口的用户类型，白名单只覆盖原生载体。
             if (FrameworkAssembly.IsFramework(owner.Assembly.Name) &&
+                !TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type) &&
                 !(owner.Assembly.TypeName(owner.Type) == "System.Object" && methodName == nameof(object.ToString) &&
                   sig.ParameterTypes.IsEmpty) &&
                 !MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))

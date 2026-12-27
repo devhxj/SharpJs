@@ -1,6 +1,6 @@
 import { $Example_Composition$Closure11_0, $Example_Composition$Closure12_0, $Example_Composition$FirstCompleted$State14, $Example_Composition$Lambdas, $Example_Composition_2FBase, $Example_Composition_2FDerived, $Example_Composition_2FFailed, $Example_Composition_2FKey, $Example_Composition_2FPair } from "./types.mjs";
-import { _4782117440ef72b9, _9a7c46b53a340073, _e34658edc6032aec } from "./bindings.mjs";
-import { AddCheckedUInt32, AggregateSequence, AppendAligned, AppendInterpolatedFormatted, AppendInterpolatedLiteral, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateInterpolatedStringHandler, CreateOrderByQuery, CreateReference, EnsureNotNull, GetArrayElementReference, GetAsyncTask, GetInnerException, InitializeArray, IsInstance, SetArrayElement, StartAsyncBuilder, TagTask, ThenBy, ToStringAndClearInterpolated } from "./runtime.mjs";
+import { _007d3cd2c6c3c6f5, _2cc304310ab2e5d7, _356ea8922caaff18, _4631ae93d17363fb, _4782117440ef72b9, _90163225c83c7450, _97d717f0bbb1392d, _9a7c46b53a340073, _ccc3da6b4083e110, _d555995c2b14d493, _e34658edc6032aec } from "./bindings.mjs";
+import { AddCheckedUInt32, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateReference, EnsureNotNull, GetArrayElementReference, GetAsyncTask, GetInnerException, InitializeArray, IsInstance, SetArrayElement, StartAsyncBuilder, TagTask } from "./runtime.mjs";
 
 let attempts = 0;
 function __set_attempts($v) {
@@ -83,27 +83,27 @@ export function Formatted(n) {
   n = n | 0;
   let value = null;
   const reference = CreateReference(() => value, $v => {
-    value = Clone($v);
+    value = $v;
   });
-  const value2 = CreateInterpolatedStringHandler(3, 2);
+  const value2 = _97d717f0bbb1392d(3, 2);
   reference.set(value2);
-  AppendInterpolatedLiteral(CreateReference(() => value, $v => {
-    value = Clone($v);
+  _d555995c2b14d493(CreateReference(() => value, $v => {
+    value = $v;
   }), "|");
-  AppendAligned(CreateReference(() => value, $v => {
-    value = Clone($v);
-  }), n, 5, null);
-  AppendInterpolatedLiteral(CreateReference(() => value, $v => {
-    value = Clone($v);
+  _90163225c83c7450(CreateReference(() => value, $v => {
+    value = $v;
+  }), n, 5);
+  _d555995c2b14d493(CreateReference(() => value, $v => {
+    value = $v;
   }), "|");
-  AppendInterpolatedFormatted(CreateReference(() => value, $v => {
-    value = Clone($v);
+  _4631ae93d17363fb(CreateReference(() => value, $v => {
+    value = $v;
   }), Number(n) + 0.125, "F2");
-  AppendInterpolatedLiteral(CreateReference(() => value, $v => {
-    value = Clone($v);
+  _d555995c2b14d493(CreateReference(() => value, $v => {
+    value = $v;
   }), "|");
-  return ToStringAndClearInterpolated(CreateReference(() => value, $v => {
-    value = Clone($v);
+  return _007d3cd2c6c3c6f5(CreateReference(() => value, $v => {
+    value = $v;
   }));
 }
 export function Initializer(read) {
@@ -126,9 +126,9 @@ export function OrderedFold(n) {
   InitializeArray(array, "\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000");
   SetArrayElement(array, 1, n | 0, false);
   SetArrayElement(array, 4, n | 0, false);
-  const value3 = ThenBy(CreateOrderByQuery(array, $Example_Composition$Lambdas.$s_$callback11_0 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_0__int32.call($t, ...$a), "0:100663329:", "System.Func<int32, int32>"), null, false), CreateDelegate(value, ($t, ...$a) => $Example_Composition$Closure11_0.prototype.$lambda$OrderedFold$1__int32.call($t, ...$a), "0:100663332:", "System.Func<int32, int32>"), null, false);
+  const value3 = _ccc3da6b4083e110(_356ea8922caaff18(array, $Example_Composition$Lambdas.$s_$callback11_0 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_0__int32.call($t, ...$a), "0:100663329:", "System.Func<int32, int32>")), CreateDelegate(value, ($t, ...$a) => $Example_Composition$Closure11_0.prototype.$lambda$OrderedFold$1__int32.call($t, ...$a), "0:100663332:", "System.Func<int32, int32>"));
   const value2 = 0;
-  return Math.imul(AggregateSequence(value3, value2, $Example_Composition$Lambdas.$s_$callback11_2 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_2__int32_int32.call($t, ...$a), "0:100663330:", "System.Func<int32, int32, int32>")), 10) + value.count | 0;
+  return Math.imul(_2cc304310ab2e5d7(value3, value2, $Example_Composition$Lambdas.$s_$callback11_2 ??= CreateDelegate($Example_Composition$Lambdas.$s_$singleton, ($t, ...$a) => $Example_Composition$Lambdas.prototype.$lambda$OrderedFold$11_2__int32_int32.call($t, ...$a), "0:100663330:", "System.Func<int32, int32, int32>")), 10) + value.count | 0;
 }
 function Replace(whole, field, x) {
   let pair = new $Example_Composition_2FPair;

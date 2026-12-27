@@ -22,7 +22,7 @@ public static partial class ReachabilityAnalyzer
         /// <c>INumberBase&lt;!!1&gt;::CreateTruncating(!!0)&lt;uint32&gt;</c> inside <c>M&lt;T0, T1&gt;</c> means
         /// <c>INumberBase&lt;T1&gt;</c>, and the method's single parameter never shifts the caller's indices.
         /// </remarks>
-        private ResolvedMethod? ResolveMethod(MethodItem item, EntityHandle handle, TypeInfo? constrainedType,
+        private ResolvedMethod? ResolveMethod(MethodItem item, EntityHandle handle, TypeInfo? constrainedType, string opcode,
             ImmutableArray<TypeInfo>? methodArguments = null)
         {
             var from = item.Assembly;
@@ -50,6 +50,8 @@ public static partial class ReachabilityAnalyzer
                             (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != methodHandle))
                         {
                             RecordBindingHit(matchedSignature, binding, item.Module);
+                            RecordInterfaceCall(item, new TypeInfo(Naming.TypeWithArgs(from.TypeName(declaringType), enclosingArgs),
+                                TypeSource.Definition, declaringType, from), mName, signature, targetContext, opcode, constrainedType);
                             return null;
                         }
                     }
@@ -59,11 +61,11 @@ public static partial class ReachabilityAnalyzer
                 {
                     var specification = metadata.GetMethodSpecification((MethodSpecificationHandle)handle);
                     var arguments = specification.DecodeSignature(_formatter, item.Inst);
-                    var underlying = ResolveMethod(item, specification.Method, constrainedType, [.. arguments]);
+                    var underlying = ResolveMethod(item, specification.Method, constrainedType, opcode, [.. arguments]);
                     return underlying is null ? null : underlying.Value with { Inst = new Instantiation(underlying.Value.Inst.TypeArgs, [.. arguments]) };
                 }
                 case HandleKind.MemberReference:
-                    return ResolveMethodReference(item, (MemberReferenceHandle)handle, constrainedType, methodArguments ?? []);
+                    return ResolveMethodReference(item, (MemberReferenceHandle)handle, constrainedType, opcode, methodArguments ?? []);
                 default:
                     return null;
             }
@@ -72,7 +74,7 @@ public static partial class ReachabilityAnalyzer
         /// <summary>先按调用点签名匹配绑定，再用解析出的声明类型查找实际定义。</summary>
         /// <remarks>类型转发可能改变签名中的声明名称。缺少类型时保留原引用，缺少成员时报告已解析的签名。</remarks>
         private ResolvedMethod? ResolveMethodReference(MethodItem item, MemberReferenceHandle handle,
-            TypeInfo? constrainedType, ImmutableArray<TypeInfo> methodArguments)
+            TypeInfo? constrainedType, string opcode, ImmutableArray<TypeInfo> methodArguments)
         {
             var from = item.Assembly;
             var metadata = from.Metadata;
@@ -97,10 +99,11 @@ public static partial class ReachabilityAnalyzer
                 out var matchedSignature, out var parentBinding))
             {
                 RecordBindingHit(matchedSignature, parentBinding, item.Module);
+                RecordInterfaceCall(item, parentType, name, signature, signatureContext, opcode, constrainedType);
                 if (parentBinding.CompileOperation is Ir.RuntimeOp.AsyncBuilderStart or Ir.RuntimeOp.AsyncBuilderAwait &&
                     signatureContext.MethodArgs is [.., var stateMachine])
                     EnqueueAsyncStateMachine(stateMachine, metadata, item.Module);
-                if (enableRta && parentBinding.CompileOperation == Ir.RuntimeOp.BclJsonSerialize &&
+                if (enableRta && parentBinding.CompileOperation == Ir.RuntimeOp.JsonSerialize &&
                     signatureContext.MethodArgs is [var root])
                     DiscoverJson(root, item.Module);
                 return null;
@@ -150,6 +153,21 @@ public static partial class ReachabilityAnalyzer
             if (BindingScanner.TryReadInlineAttribute(assembly, match, _formatter, out _))
                 return null;
             return new ResolvedMethod(assembly, match, new Instantiation(site.TypeArgs, ImmutableArray<TypeInfo>.Empty), typeHandle);
+        }
+
+        /// <summary>命中白名单的接口虚调用仍按槽登记。白名单只描述原生载体，闭包内的用户实现要靠槽与分配类型配对后才进入发射。</summary>
+        /// <remarks>值类型接收者沿用 <see cref="ProcessVirtualCall"/> 的 constrained. 规则，只登记直接实现，不向其他分配类型广播。</remarks>
+        private void RecordInterfaceCall(MethodItem item, TypeInfo parent, string name, MethodSignature<TypeInfo> signature,
+            Instantiation context, string opcode, TypeInfo? constrainedType)
+        {
+            if (!enableRta || opcode != "callvirt" || !signature.Header.IsInstance ||
+                DefinitionOf(parent, item.Assembly.Metadata) is not { } definition) return;
+            var (assembly, type) = definition;
+            if (!TypeFacts.IsInterfaceDefinition(assembly, type) ||
+                assembly.FindMethod(type, name, Naming.MethodSignatureText(signature, name),
+                    new(context.TypeArgs, context.MethodArgs), _formatter) is not { } method) return;
+            ProcessVirtualCall(item, new ResolvedMethod(assembly, method, new(context.TypeArgs, ImmutableArray<TypeInfo>.Empty), type),
+                constrainedType);
         }
 
         private (TypeInfo Type, Instantiation Declaring) ParentType(LoadedAssembly from, TypeDefinitionHandle caller, EntityHandle parent, Instantiation context)

@@ -17,14 +17,46 @@ public static partial class IrBuilder
         bool isVirtual = insn.OpCode.Mnemonic == "callvirt";
         var handle = ReadMethodHandle(ref ctx, insn, out var methodArgs);
         RawCall? raw = handle.Kind == HandleKind.MemberReference ? ReadRawCall(ref ctx, handle, methodArgs) : null;
-        if (raw is { } call && TryLowerProtocol(ref ctx, insn, call, create, isVirtual) is bool handled)
-            return handled;
+        // 接口声明的实例虚调用先分派到接收者的槽。白名单命中只提供载体实现，所以槽要在查表之前确定。
+        var declaration = !create && isVirtual && handle.Kind is HandleKind.MethodDefinition or HandleKind.MemberReference
+            ? ResolveMethod(ref ctx, insn, handle, methodArgs, raw) : null;
+        if (declaration is { } interfaceTarget) ctx.InterfaceSlot = InterfaceSlot(ref ctx, interfaceTarget);
+        try
+        {
+            if (raw is { } call && TryLowerProtocol(ref ctx, insn, call, create, isVirtual) is bool handled)
+                return handled;
 
-        if (ResolveMethod(ref ctx, insn, handle, methodArgs, raw) is { } method)
-            return create ? LowerNewObj(ref ctx, insn, method) : LowerCall(ref ctx, insn, method, isVirtual);
-        if (raw is not { } external) return false;
-        return create ? !external.IsSpecification && LowerExternalConstructor(ref ctx, insn, external)
-            : LowerExternalCall(ref ctx, insn, external, isVirtual);
+            // 普通调用先解析声明，再用解析出的声明类型查找实际定义。
+            var resolved = declaration ?? ResolveMethod(ref ctx, insn, handle, methodArgs, raw);
+            if (resolved is { } method)
+                return create ? LowerNewObj(ref ctx, insn, method) : LowerCall(ref ctx, insn, method, isVirtual);
+            if (raw is not { } external) return false;
+            return create ? !external.IsSpecification && LowerExternalConstructor(ref ctx, insn, external)
+                : LowerExternalCall(ref ctx, insn, external, isVirtual);
+        }
+        finally { ctx.InterfaceSlot = null; }
+    }
+
+    /// <summary>接口声明的实例虚调用所用的槽名；不需要槽时返回 null。</summary>
+    /// <remarks>
+    /// 接收者的静态类型已经是数组、基元或框架类型时，它只能是原生载体，沿用具体类型的查表结果。
+    /// <c>constrained.</c> 前缀由 <see cref="LowerManagedCall"/> 解析到值类型自身的实现。其余接收者在运行时
+    /// 既可能是带槽的用户类型，也可能是没有槽的载体。槽名与 RTA 登记和 types.mjs 桥接共用同一来源。
+    /// </remarks>
+    private static string? InterfaceSlot(ref LowerContext ctx, ResolvedMethod method)
+    {
+        if (!method.Signature.Header.IsInstance || method.Name == ".ctor" || ctx.ConstrainedType is not null ||
+            !TypeFacts.IsInterfaceDefinition(method.Assembly, method.DeclaringType)) return null;
+        if (ReceiverType(ref ctx, true, method.Signature) is { } receiver && IsNativeReceiver(ref ctx, receiver)) return null;
+        return MethodDispatch.SlotName(ctx.Set, method.Assembly, method.Handle, method.Name, method.Signature, method.Inst, ctx.Formatter);
+    }
+
+    private static bool IsNativeReceiver(ref LowerContext ctx, TypeInfo receiver)
+    {
+        if (TypeShapeInfo.TryGetArray(receiver, out _, out _) || TypeShapeInfo.PrimitiveCode(receiver) != default) return true;
+        // 框架接口本身不是载体：它的静态类型同时允许用户实现和白名单载体。
+        return TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, receiver, out var assembly, out var definition) &&
+               FrameworkAssembly.IsFramework(assembly.Name) && !TypeFacts.IsInterfaceDefinition(assembly, definition);
     }
 
     // null 表示未识别，false 表示已匹配但验证失败。后者可能已经弹栈，不能继续尝试其他协议。
@@ -207,10 +239,16 @@ public static partial class IrBuilder
             if (IsObjectConstructor(declInfo, methodName, sig))
                 return true;
 
+            // 接口声明的调用分派到用户实现的槽；资源协议（IDisposable、异步枚举器等）由编译器生成的
+            // 状态机与迭代器承载，不属于白名单成员。其余成员在闭包内没有实现者时必然失败，提前报告。
             if (FrameworkAssembly.IsFramework(targetAsm.Name) && !constrainedNeedsBox)
             {
-                if (!MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig) || !isVirtual ||
-                    declIsVt || recvState.IsStruct || recvState.IsDirectRef)
+                bool resource = MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig) &&
+                    isVirtual && !declIsVt && !recvState.IsStruct && !recvState.IsDirectRef;
+                bool unsupported = ctx.InterfaceSlot is { } bridge
+                    ? ctx.Scope.InterfaceBridges is { } bridges && !bridges.Contains(bridge) && !resource
+                    : !resource;
+                if (unsupported)
                     return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了未映射的框架实例方法：{fullSig}。");
             }
 

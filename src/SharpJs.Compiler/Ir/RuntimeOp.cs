@@ -110,18 +110,6 @@ enum RuntimeOp
     SpanTryCopyTo = 821,
     SpanFill = 822,
 
-    IndexDefault = 900,
-    IndexEnd = 901,
-    IndexFromStart = 902,
-    IndexCreate = 903,
-    IndexValue = 904,
-    IndexIsFromEnd = 905,
-    IndexOffset = 906,
-    RangeDefault = 907,
-    RangeAll = 908,
-    RangeCreate = 909,
-    RangeStart = 910,
-    RangeEnd = 911,
     ArraySlice = 912,
 
     NullableHasValue = 920,
@@ -157,13 +145,15 @@ enum RuntimeOp
     RuntimeTypeToken = 1021,
     HandleEquals = 1022,
     HandleNotEquals = 1023,
-    BclJsonSerialize = 1530,
+    // 依赖闭合类型属性的编译钩子：可达性按 T 的公开属性扩展闭包，实现本身与 T 无关。
+    JsonSerialize = 1530,
     CollectionGetEnumerator = 1100,
     CollectionMoveNext = 1101,
     CollectionCurrent = 1102,
     CollectionDispose = 1103,
+    // 非泛型 IEnumerator.Current 返回 object：值类型元素必须按元素标签装箱后才能被 unbox.any 还原。
+    CollectionCurrentObject = 1104,
 
-    CancellationTokenRegistrationDefault = 1207,
     TaskDelayWithToken = 1218,
     TaskWhenAllSpan = 1219,
     TaskWhenAllEnumerable = 1220,

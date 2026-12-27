@@ -33,8 +33,8 @@ internal abstract record BoundOperation
 
     internal int OperandCount => this switch
     {
-        BoundCall c => c.Arity,
-        BoundRuntimeCall c => c.Arity,
+        BoundCall c => c.Arity + c.SlotArity,
+        BoundRuntimeCall c => c.Arity + c.SlotArity,
         BoundArguments c => c.Arity,
         BoundNewObj c => c.Arity,
         BoundInvokeDelegate c => 1 + c.Arity,
@@ -73,9 +73,13 @@ internal abstract record BoundOperation
         IrUnary op => new BoundUnary(op.Type, op.Op, op.IsFloat32),
         IrConv op => new BoundConv(op.TargetType, op.Kind, op.SourceType),
         IrCopy op => new BoundCopy(op.Type),
-        IrCall op => new BoundCall(op.ResultType, op.Target, op.ArgSlots.Length, op.CloneReturn),
+        IrCall op => new BoundCall(op.ResultType, op.Target, op.ArgSlots.Length, op.CloneReturn)
+            { InterfaceSlot = op.InterfaceSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length },
         IrRuntimeCall op => new BoundRuntimeCall(op.ResultType, op.Operation, op.ArgSlots.Length, op.CloneReturn)
-            { TaskType = op.TaskType, ElementTag = op.ElementTag, StructFactory = op.StructFactory },
+        {
+            TaskType = op.TaskType, ElementTag = op.ElementTag, StructFactory = op.StructFactory,
+            InterfaceSlot = op.InterfaceSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
+        },
         IrLoadFunction op => new BoundLoadFunction(op.IsInstance, op.MethodKey, op.IsVirtual, op.FromModulePath, op.IsCrossModule, op.MethodJsName, op.InternalTypeJsName, op.NeedsTypesImport),
         IrNewDelegate op => new BoundNewDelegate(op.TypeTag),
         IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn),
@@ -155,13 +159,24 @@ internal sealed record BoundConv(StackType TargetType, IrConvKind Kind, StackTyp
     };
 }
 internal sealed record BoundCopy(StackType Type) : BoundOperation;
-internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn) : BoundOperation;
+internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn) : BoundOperation
+{
+    /// <summary>
+    /// 非空时先调用接收者上同名的接口槽，子项的前 <see cref="SlotArity"/> 个是槽调用的原始操作数；
+    /// 其余子项是 <see cref="Target"/> 的操作数。槽不存在才执行载体调用。
+    /// </summary>
+    internal string? InterfaceSlot { get; init; }
+    internal int SlotArity { get; init; }
+}
 internal sealed record BoundArguments(int Arity) : BoundOperation;
 internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operation, int Arity, bool CloneReturn) : BoundOperation
 {
     internal string? TaskType { get; init; }
     internal string? ElementTag { get; init; }
     internal string? StructFactory { get; init; }
+    /// <inheritdoc cref="BoundCall.InterfaceSlot"/>
+    internal string? InterfaceSlot { get; init; }
+    internal int SlotArity { get; init; }
 }
 internal sealed record BoundLoadFunction(bool IsInstance, string MethodKey, bool IsVirtual, string? FromModulePath, bool IsCrossModule, string MethodJsName, string? InternalTypeJsName, bool NeedsTypesImport) : BoundOperation;
 internal sealed record BoundNewDelegate(string TypeTag) : BoundOperation;

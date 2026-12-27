@@ -29,6 +29,12 @@ public static partial class JsEmitter
                 .ToLookup(static m => (m.Assembly, m.Handle));
         private readonly Dictionary<string, SortedSet<string>> internalExportsByModule = new(StringComparer.Ordinal);
         private readonly RuntimeRequirements requirements = new();
+        // 闭包内由用户类型实现的接口槽。所有降级作用域共用这一份闭世界事实。
+        private readonly IReadOnlySet<string> interfaceBridges =
+            reachability.InterfaceBridges.Select(static bridge => bridge.Slot).ToHashSet(StringComparer.Ordinal);
+
+        private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null, bool emittingInternalTypes = false) =>
+            new(moduleNames, emittingInternalTypes, symbols) { InterfaceBridges = interfaceBridges };
 
         private ModuleScope CreateModuleScope(string path,
             IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? uncheckedReceivers = null) =>

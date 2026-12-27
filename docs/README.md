@@ -11,7 +11,7 @@
 
 | 文档 | 主题 |
 | --- | --- |
-| [WHITELIST-DESIGN.md](WHITELIST-DESIGN.md) | **提案（未开始）**：白名单与 `[Jazor]` 特性收敛、瘦身 `[RuntimeIntrinsic]`、BCL 接口模块与分析器门禁设计 |
+| [WHITELIST-DESIGN.md](WHITELIST-DESIGN.md) | **已拍板 · 执行中**：白名单与 `[Jazor]` 特性收敛、瘦身 `[RuntimeIntrinsic]`、BCL 接口模块与分析器门禁设计；§9.1 记录执行中已解决的问题，§10 为逐阶段执行记录、未完成项与覆盖率门禁的现状 |
 | [M16-CONTRACTS.md](M16-CONTRACTS.md) | M16 硬编码审计、16 组共享规则归属、扩展位置与 CI 检查边界 |
 | [M15-COMPILER.md](M15-COMPILER.md) | M15 编译覆盖、生成质量、编译会话复用与固定输入性能对比 |
 | [M14-REFACTOR.md](M14-REFACTOR.md) | M14 编译阶段分层、共享元数据/绑定契约与完整验收命令 |

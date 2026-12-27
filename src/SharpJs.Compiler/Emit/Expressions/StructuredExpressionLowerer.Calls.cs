@@ -58,6 +58,11 @@ public static partial class JsEmitter
             var children = instruction.Children;
             switch (instruction.Operation)
             {
+                case BoundCall { InterfaceSlot: { } slot } dispatch:
+                    return InterfaceDispatch(dispatch, slot, instruction,
+                        carrier => RenderCall(dispatch with { InterfaceSlot = null, SlotArity = 0 }, imports, carrier));
+                case BoundRuntimeCall { InterfaceSlot: { } slot, TaskType: null } dispatch:
+                    return InterfaceDispatch(dispatch, slot, instruction, carrier => imports.RuntimeCall(dispatch.Operation, carrier));
                 case BoundNewObj ctor:
                     return Invoke(Member(new Identifier(ctor.TypeJsName), ctor.FactoryName), Arguments(instruction, 0));
                 case BoundInvokeDelegate invoke:
@@ -128,6 +133,40 @@ public static partial class JsEmitter
                 default:
                     throw new InvalidOperationException($"Unexpected call instruction {instruction.Operation.GetType().Name}.");
             }
+        }
+
+        /// <summary>
+        /// 接口声明的实例虚调用。用户类型的槽由 types.mjs 的桥接提供；原生载体没有槽，回退到同一成员的
+        /// 载体实现。操作数在两个分支间重复出现，验证层已保证它们可以多次读取。
+        /// </summary>
+        /// <remarks>
+        /// 子项前 <see cref="BoundCall.SlotArity"/> 个（为 0 时是全部子项）是槽调用的原始操作数，
+        /// 其余是经过载体边界编整的操作数。接收者在两处是同一个值，共用一次判空。
+        /// </remarks>
+        private Expression InterfaceDispatch(BoundOperation call, string slot, ILInstruction instruction,
+            Func<Expression[], Expression> carrier)
+        {
+            var children = instruction.Children;
+            var slotArity = call switch
+            {
+                BoundCall bound => bound.SlotArity,
+                BoundRuntimeCall runtime => runtime.SlotArity,
+                _ => throw new InvalidOperationException($"Unexpected interface dispatch {call.GetType().Name}.")
+            };
+            var split = slotArity > 0 ? slotArity : children.Length;
+            var operands = new Expression[children.Length];
+            for (var i = 0; i < children.Length; i++) operands[i] = Lower(children[i]);
+            if (!KnownNonNull(children[0]))
+            {
+                operands[0] = imports.RuntimeCall(RuntimeOp.NullCheck, operands[0]);
+                if (split < children.Length) operands[split] = operands[0];
+            }
+            var method = Member(operands[0], slot);
+            var test = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, method), Literal("function"));
+            var user = Invoke(method, operands[1..split]);
+            var native = carrier(split < children.Length ? operands[split..] : operands);
+            return Clone(Conditional(test, user, native), call is BoundCall { CloneReturn: true } or
+                BoundRuntimeCall { CloneReturn: true });
         }
 
         private Expression[] Arguments(Instruction instruction, int first)

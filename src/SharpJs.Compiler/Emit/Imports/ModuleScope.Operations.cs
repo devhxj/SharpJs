@@ -63,6 +63,9 @@ public static partial class JsEmitter
         {
             if (op is BoundCall { Target: IrModuleCallTarget referenced }) Frontend.ObserveCall(referenced);
             if (op is BoundLoadFunction pointer) Frontend.ObservePointer(pointer);
+            // 接口分派在槽缺失时回退到载体实现，两条分支共用一次接收者判空。
+            if (op is BoundCall { InterfaceSlot: not null } or BoundRuntimeCall { InterfaceSlot: not null })
+                UseHelper(RuntimeOp.NullCheck);
             // 复制与操作自身的依赖可以同时存在。跨模块写入的值由目标 setter 复制一次。
             switch (op)
             {

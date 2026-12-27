@@ -58,6 +58,11 @@ public static partial class IrBuilder
         public Dictionary<int, int> BlockIdByOffset = blockIdByOffset;
         public int MaxStackSlots = maxStackSlots;
         public TypeInfo? ConstrainedType;
+        /// <summary>
+        /// 当前 callvirt 声明在接口上时接收者的接口槽名。实例调用先分派到该槽，命中白名单的调用只在槽缺失时
+        /// 回退到原生载体实现。只在整个调用指令的降级期间有效。
+        /// </summary>
+        public string? InterfaceSlot;
         public IlInstruction? NextInstruction;
         public List<Diagnostic> Diagnostics = diagnostics;
 

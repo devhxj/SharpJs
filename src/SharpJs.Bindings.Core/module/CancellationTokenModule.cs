@@ -39,6 +39,14 @@ internal static class CancellationTokenModule
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
     public static void DisposeRegistration(object? registration) => RuntimeModule.DisposeTokenRegistration(registration);
 
+    // default(CancellationTokenRegistration) 与 new CancellationTokenRegistration() 都编译为 initobj：值类型的隐式
+    // 无参构造没有 MethodDef。用它的规范签名声明一条普通成员映射并登记为默认值工厂。空注册是一个合法的
+    // “无可撤销回调”值：Register 在已取消或已释放的源上同样返回它，Dispose 对它是无操作。
+    [Jazor(Op.Import, "instance void System.Threading.CancellationTokenRegistration::.ctor()",
+        DefaultValueFor = "System.Threading.CancellationTokenRegistration",
+        DifferentialCase = "AsyncExt.RegistrationDefault")]
+    public static object? DefaultRegistration() => RuntimeModule.DefaultCancellationTokenRegistration();
+
     [Jazor(Op.Import, "instance void System.Threading.CancellationTokenSource::.ctor()",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
     public static object? CreateSource() => RuntimeModule.CreateCancellationTokenSource();

@@ -1,6 +1,7 @@
 bin/
 obj/
 out/
+artifacts/
 /TestResults/
 node_modules/
 .vs/

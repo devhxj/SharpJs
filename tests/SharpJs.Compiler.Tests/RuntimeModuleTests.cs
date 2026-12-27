@@ -122,7 +122,7 @@ public sealed class RuntimeModuleTests
     [Theory]
     [InlineData("MissingHelper")]
     [InlineData("RoundDecimalDigits")]
-    [InlineData("Deref")]
+    [InlineData("CheckDelegateTypes")]
     public void MissingOrPrivateHelper_ProducesDiagnosticAndNoOutput(string name)
     {
         using var fixture = new MetadataFixture();

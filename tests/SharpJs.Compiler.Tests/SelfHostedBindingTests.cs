@@ -83,6 +83,43 @@ public sealed class SelfHostedBindingTests
         Assert.Contains("from \"./runtime.mjs\"", bindingsJs, StringComparison.Ordinal);
     }
 
+    // A self-hosted binding may answer ldsflda (GuidModule answers the address of Guid.Empty).
+    // The bound call then carries no operands and yields a managed reference, which the ILAst
+    // translation must accept from a bound call just as it does from a runtime operation.
+    [Fact]
+    public void Compile_StaticFieldAddressFromSelfHostedBinding_CompilesThroughTheStructuredPipeline()
+    {
+        const string address = "ldsflda System.Guid System.Guid::Empty";
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("GuidAddressUser", b =>
+        {
+            var guidRef = b.AddTypeRef(b.CoreLib, "System", "Guid");
+            // Field signature (ECMA-335 II.23.2.4): FIELD 0x06 followed by the field's type.
+            var fieldBlob = new BlobBuilder();
+            new BlobEncoder(fieldBlob).FieldSignature().Type(guidRef, false);
+            var empty = b.AddMemberRef(guidRef, "Empty", b.Metadata.GetOrAddBlob(fieldBlob));
+            var toString = b.AddMemberRef(guidRef, "ToString", b.MethodSig(true, 0, r => r.Type().String()));
+            b.AddStaticClass("", "UserMod",
+            [
+                new("Text", b.MethodSig(false, 0, r => r.Type().String()), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldsflda);
+                    enc.Token(empty);
+                    enc.OpCode(ILOpCode.Call);
+                    enc.Token(toString);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+            ], modulePath: "user.js");
+        });
+
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        var result = SharpJsCompiler.Compile(set);
+
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains("from \"./bindings.mjs\"", Assert.Single(result.Files, f => f.RelativePath == "user.js").Content, StringComparison.Ordinal);
+        Assert.Contains(JsNaming.HashName(address), Assert.Single(result.Files, f => f.RelativePath == "bindings.mjs").Content, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Compile_ExternalBindingAssembly_BindsUnmappedApiAndRegistersRuntimeType()
     {

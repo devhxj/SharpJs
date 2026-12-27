@@ -523,6 +523,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     [InlineData("exceptions/Exceptions")]
     [InlineData("async-delegates-generics/AsyncDelegatesGenerics")]
     [InlineData("bcl-bindings/BclBindings")]
+    [InlineData("bcl-interfaces/BclInterfaces")]
     [InlineData("extensions/Extensions")]
     [InlineData("scenario-boolean/scenario-boolean")]
     [InlineData("scenario-char/scenario-char")]

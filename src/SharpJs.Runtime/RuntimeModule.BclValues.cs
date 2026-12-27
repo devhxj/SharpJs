@@ -5,9 +5,11 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.BclJsonSerialize)]
+    // 序列化按 T 的公开属性读取对象，实现本身与 T 无关；闭合类型的属性 getter 由可达性分析
+    // （DiscoverJson）纳入闭包，所以它是依赖 CIL 上下文的编译钩子，而不是普通 BCL 绑定。
+    [RuntimeIntrinsic(RuntimeOp.JsonSerialize)]
     [Jazor(Op.Compile, "generic<1> string System.Text.Json.JsonSerializer::Serialize(T, System.Text.Json.JsonSerializerOptions)",
-        nameof(RuntimeOp.BclJsonSerialize), DifferentialCase = "language:bcl/Json.cs")]
+        nameof(RuntimeOp.JsonSerialize), DifferentialCase = "language:bcl/Json.cs")]
     public static string SerializeJson(object? value, object? options)
     {
         if (JsRuntime.IsNotNullish(options)) throw new NotSupportedException("Custom JSON options.");

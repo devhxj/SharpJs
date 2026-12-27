@@ -23,7 +23,7 @@ public static partial class JsEmitter
             // 不能让它们变成新的编译入口。模块内的名字和异常计划仍由所有方法共享。
             var local = new RuntimeRequirements();
             var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, bindings, false, frontend, local);
-            var scope = new IrBuilder.LoweringScope(symbols: symbols);
+            var scope = NewScope();
             while (pending.TryDequeue(out var name))
             {
                 if (compiled.ContainsKey(name)) continue;

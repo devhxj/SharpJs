@@ -81,8 +81,9 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Threading.Tasks.ValueTask", "i", null)]
     [InlineData("System.InvalidCastException", "si", null)]
     [InlineData("System.ArgumentException", "ss", RuntimeOp.NewException)]
-    [InlineData("System.Index", "ib", RuntimeOp.IndexCreate)]
-    [InlineData("System.Range", "xx", RuntimeOp.RangeCreate)]
+    // Index 与 Range 是普通 BCL：构造器解析为自托管绑定，不再经过运行时操作。
+    [InlineData("System.Index", "ib", null, "int32, bool")]
+    [InlineData("System.Range", "xx", null, "System.Index, System.Index")]
     [InlineData("System.ReadOnlySpan", "", RuntimeOp.SpanEmpty)]
     [InlineData("System.Span", "a", RuntimeOp.SpanFromArray)]
     [InlineData("System.ReadOnlySpan", "aii", RuntimeOp.SpanFromSlice)]

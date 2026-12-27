@@ -46,8 +46,6 @@ internal static class ProtocolAnalysis
                                 Add("buffer.writable"); break;
                             case RuntimeOp.SpanItemRef: Add("span.address"); break;
                             case RuntimeOp.SpanToArray: Add("span.copy"); break;
-                            case RuntimeOp.IndexOffset: Add("index.offset"); break;
-                            case RuntimeOp.RangeCreate: Add("range.create"); break;
                             case RuntimeOp.SpanSlice or RuntimeOp.SpanSliceFrom: Add("span.slice"); break;
                             case RuntimeOp.ArraySlice: Add("array.copy"); break;
                         }

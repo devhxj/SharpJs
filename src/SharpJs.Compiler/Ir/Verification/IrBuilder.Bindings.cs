@@ -44,11 +44,22 @@ public static partial class IrBuilder
             && StoreConstructedValue(ref ctx, insn, type);
     }
 
+    // 两组操作数相同时只保留一份，绑定层让两个分支共用全部子项。
+    private static ImmutableArray<int> DistinctOperands(int[] args, ImmutableArray<int> slotOperands) =>
+        slotOperands.IsDefaultOrEmpty || slotOperands.SequenceEqual(args) ? default : slotOperands;
+
     private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
         ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false)
     {
         if (binding.Status == BindingStatus.Refused || binding.Kind == BindingKind.Discard)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了被明确拒绝的 API：{fullSig}（{binding.FidelityNote}）。");
+
+        // 接口分派把弹栈前的原始操作数交给接收者的槽。必须在下面改写实参槽之前记录。
+        // 栈不足时先记空集，随后的弹栈会报告下溢。
+        int arity = parameters.Length + 1;
+        var slotOperands = ctx.InterfaceSlot is not null && hasReceiver && ctx.Stack.Count >= arity
+            ? ImmutableArray.CreateRange(Enumerable.Range(ctx.Stack.Count - arity, arity))
+            : default;
 
         // List<T>.Find 未命中时返回 default(T)。必须在弹栈前压入默认值，避免覆写输入槽位。
         if (binding.Kind == BindingKind.Compile && binding.CompileOperation == RuntimeOp.ListFind)
@@ -79,11 +90,14 @@ public static partial class IrBuilder
             }
             // CIL booleans occupy int32 slots. Convert at the typed call boundary,
             // before an implementation can store the value in an object or Promise.
+            // 接口槽收到的是未转换的原始值，转换结果不能覆写原槽。
             for (var i = 0; i < parameters.Length; i++)
             {
                 if (TypeNameFormatter.SignatureName(parameters[i].Display) != "bool") continue;
                 var slot = args[i + (hasReceiver ? 1 : 0)];
-                ctx.Ops.Add(new IrUnary(slot, StackType.Int32, IrUnaryOp.ToBoolean, slot));
+                var converted = slotOperands.IsDefaultOrEmpty ? slot : ctx.TemporarySlot;
+                ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, slot));
+                if (!slotOperands.IsDefaultOrEmpty) args[i + (hasReceiver ? 1 : 0)] = converted;
             }
             var hasValue = isConstructor || returnType.Display != "void";
             var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
@@ -94,12 +108,17 @@ public static partial class IrBuilder
                 hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
             {
                 TaskType = returnType.Args.Length == 1 && SuspensionShape.Classify(returnType).IsTask
-                    ? TypeFacts.RuntimeTypeTag(returnType) : null
+                    ? TypeFacts.RuntimeTypeTag(returnType) : null,
+                InterfaceSlot = ctx.InterfaceSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
             });
             return true;
         }
         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
         {
+            // 模板直接在接收者上取成员，无法先分派到用户类型的接口槽。
+            if (!slotOperands.IsDefaultOrEmpty)
+                return ctx.Error(DiagnosticIds.InvalidContractArgument,
+                    $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用接口成员 {fullSig}：接口声明不能使用内联模板，否则用户实现无法被调用。");
             var source = binding.InlineTemplate ?? string.Empty;
             return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
         }
@@ -132,7 +151,10 @@ public static partial class IrBuilder
                 !implParams.IsDefault && index < implParams.Length &&
                 !TypeShapeInfo.IsPrimitive(implParams[index], PrimitiveTypeCode.Boolean))
             {
-                ctx.Ops.Add(new IrUnary(args[index], StackType.Int32, IrUnaryOp.ToBoolean, args[index]));
+                // 与编译钩子相同：接口槽需要未转换的原始值。
+                var converted = slotOperands.IsDefaultOrEmpty ? args[index] : ctx.TemporarySlot;
+                ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, args[index]));
+                if (!slotOperands.IsDefaultOrEmpty) args[index] = converted;
             }
             if (!TypeFacts.IsStructType(ctx.Set, parameters[i], ctx.Formatter)) continue;
             int copy = ctx.TemporarySlot;
@@ -140,21 +162,24 @@ public static partial class IrBuilder
             args[index] = copy;
         }
 
-        return EmitManagedCall(ref ctx, target, args, returnType, isConstructor);
+        return EmitManagedCall(ref ctx, target, args, returnType, isConstructor, ctx.InterfaceSlot, slotOperands);
     }
 
     private static bool EmitManagedCall(ref LowerContext ctx, IrCallTarget target, int[] args, TypeInfo returnType,
-        bool isConstructor = false)
+        bool isConstructor = false, string? interfaceSlot = null, ImmutableArray<int> slotOperands = default)
     {
+        IrCall Call(int? result, StackType? type, bool clone) => new(result, type, target, [.. args], clone)
+        {
+            InterfaceSlot = interfaceSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
+        };
         if (!isConstructor && returnType.Display == "void")
         {
-            ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
+            ctx.Ops.Add(Call(null, null, false));
             return true;
         }
         bool copyResult = !isConstructor && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
         var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, returnType);
-        ctx.Ops.Add(new IrCall(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType),
-            rt, target, [.. args], CloneReturn: copyResult));
+        ctx.Ops.Add(Call(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType), rt, copyResult));
         return true;
     }
 

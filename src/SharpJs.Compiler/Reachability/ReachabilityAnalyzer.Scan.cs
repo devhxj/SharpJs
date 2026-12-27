@@ -92,7 +92,7 @@ public static partial class ReachabilityAnalyzer
                 case HandleKind.MethodDefinition:
                 case HandleKind.MemberReference:
                 case HandleKind.MethodSpecification:
-                    if (ResolveMethod(item, handle, constrainedType) is { } target)
+                    if (ResolveMethod(item, handle, constrainedType, opcode) is { } target)
                         ProcessMethodTarget(item, target, opcode, constrainedType);
                     break;
                 case HandleKind.FieldDefinition:
