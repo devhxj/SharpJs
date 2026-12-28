@@ -27,6 +27,8 @@ public static partial class IrBuilder
     {
         staticImplementation = null;
         bool create = insn.OpCode == ILOpCode.Newobj;
+        if (resolved is { } native && WebProjection.IsHost(native.Assembly, native.DeclaringType))
+            return LowerWebMember(ref ctx, insn, native, create);
         if (isVirtual) ctx.DispatchSlot = DispatchSlot(ref ctx, resolved, lookup);
         try
         {
@@ -51,19 +53,19 @@ public static partial class IrBuilder
         var call = ctx.Members.Method(insn.Entity);
         raw = call.Definition.IsNil ? call : null;
         resolved = ResolveMethod(ref ctx, call);
+        if (resolved is { } native && WebProjection.IsHost(native.Assembly, native.DeclaringType))
+        {
+            lookup = new(native.FullSignature);
+            return ctx.Bindings.Restriction(ctx.Set, call) is not { } denied ||
+                RefuseBinding(ref ctx, insn, denied, call.FullSignature);
+        }
         var signature = call.Signature;
         var receiver = DereferenceReceiver(insn.OpCode == ILOpCode.Ldvirtftn
             ? ctx.Stack.LastOrDefault().ExactType : ReceiverType(ref ctx, isVirtual, signature));
-        lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, call, receiver);
-        // 已确认的禁用契约也约束宿主、内联和专用调用协议，必须在选择这些实现前检查。
+        lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, call, receiver, ctx.ConstrainedType != null);
+        // 已确认的禁用契约也约束内联和专用调用协议，必须在选择这些实现前检查。
         if (lookup.Entry is { Status: BindingStatus.Refused } refused)
             return RefuseBinding(ref ctx, insn, refused, lookup.Signature);
-        if (resolved == null && lookup is { UsesManagedBody: true, InheritedDeclaration: { } inherited } && raw is { } reference)
-        {
-            var owner = inherited.Owner;
-            resolved = new(owner.Assembly, inherited.Handle, reference.Name, reference.Signature, owner.Type, owner.Inst,
-                reference.SignatureOn(owner.Assembly, owner.Type, owner.Inst));
-        }
         return true;
     }
 
@@ -140,8 +142,7 @@ public static partial class IrBuilder
             return externalCore;
         if (TryLowerDelegateRuntimeCall(ref ctx, insn, call.Parent, call.Name, call.Signature) is bool invoked)
             return invoked;
-        var hint = call.IsFramework ? "请通过 --framework 或 --ref 提供匹配的实现程序集。" : "";
-        return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析 {mFull} 的实现，且没有可用的适配。{hint}");
+        return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析 {mFull} 的实现，且没有可用的适配。");
     }
 
     private static bool? TryLowerBoundCall(ref LowerContext ctx, IlInstruction insn, WhiteListLookup.Result lookup,
@@ -164,7 +165,7 @@ public static partial class IrBuilder
             return LowerBoundInitialization(ref ctx, insn, binding, signature.ParameterTypes, owner);
         }
         string? callbackSlot = null;
-        if (MethodDispatch.ResolveBuilderCallback(ctx.Set, ctx.Formatter, binding.CompileOperation, signature) is { } callback)
+        if (MethodDispatch.ResolveBuilderCallback(ctx.Set, ctx.Formatter, binding.RuntimeOperation, signature) is { } callback)
         {
             if (callback.Target is not { } target)
                 return ctx.Error(DiagnosticIds.UnmappedApi,
@@ -179,29 +180,12 @@ public static partial class IrBuilder
         WhiteListLookup.Result lookup, bool isVirtual, out MethodDispatch.Method? staticImplementation)
     {
         staticImplementation = null;
-        var (targetAsm, targetHandle, methodName, sig, declaringType, _, fullSig) = method;
-        // 普通调用先检查 extern 内联模板，再检查表绑定和宿主成员。
-        if (BindingScanner.TryReadInlineAttribute(targetAsm, targetHandle, ctx.Formatter, out var inlineTemplate))
-        {
-            if (targetAsm.Metadata.GetMethodDefinition(targetHandle).RelativeVirtualAddress != 0)
-                return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{fullSig} 的 [ESInline] 只能标在 extern 成员上。");
-            if (!TryPopArgs(ref ctx, insn, ArgumentCount(sig), out var iArgs)) return false;
-            return LowerInline(ref ctx, insn, fullSig, inlineTemplate, iArgs, sig.ReturnType, isConstructor: false);
-        }
-
+        var (_, targetHandle, methodName, sig, _, _, fullSig) = method;
+        if (TryLowerInlineMember(ref ctx, insn, method, create: false) is bool inline) return inline;
         var declInfo = method.OwnerType();
         if (TryLowerBoundCall(ref ctx, insn, lookup, methodName, sig, declInfo, targetHandle) is bool bound)
             return bound;
 
-        if (ctx.Bindings.Hosts.TryGet(targetAsm, targetHandle, out var host))
-        {
-            if (host.Operation == HostOperation.Construct)
-                return ctx.Error(DiagnosticIds.UnmappedApi, $"不能在已有对象上调用宿主构造函数 {fullSig}。");
-            return LowerHostCall(ref ctx, insn, host, ArgumentCount(sig), sig.ReturnType);
-        }
-
-        if (ctx.Bindings.Hosts.ContainsType(targetAsm, declaringType))
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"宿主成员缺少映射 {fullSig}。");
         if (ctx.ConstrainedType is { } constrainedStatic && MethodDispatch.IsStaticInterfaceMember(method.Declaration))
         {
             if (MethodDispatch.ResolveStatic(ctx.Set, ctx.Formatter, constrainedStatic, method.Declaration) is not { } implementation)

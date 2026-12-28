@@ -2,7 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using SharpJs.Web;
-using Math = System.Math;
+
+[ESModule("console-output.js")]
+public static class ConsoleOutput
+{
+    public static void Clear() => Console.Clear();
+    public static void Blank() => Console.WriteLine();
+    public static void Integer(int value) => Console.WriteLine(value);
+    public static void Text(string? text) => Console.WriteLine(text);
+    public static void Interpolate(int a) => Console.WriteLine($"{a}bbbb");
+}
 
 [ESModule("strings.js")]
 public static class Strings

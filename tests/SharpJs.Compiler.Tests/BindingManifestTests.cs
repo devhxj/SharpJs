@@ -170,7 +170,9 @@ public sealed class BindingManifestTests : TranslationTest
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var refusal = new BindingEntry(clear, "", "deliberately refused", Kind: BindingKind.Reject);
-        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics).Merge([refusal]);
+        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics).Merge([refusal,
+            new BindingEntry(get, "", "ignored", Kind: BindingKind.Alias, InlineTemplate: "other.get"),
+            new BindingEntry(item, "", "ignored", Kind: BindingKind.Import)]);
         var files = BindingManifestGenerator.Generate(set, ["SharpJs.Web.Map`2"], formatter, bindings, diagnostics);
         Assert.Empty(diagnostics);
         var source = files.Single(f => f.RelativePath == "module/MapT2Module.cs").Content;
@@ -260,7 +262,7 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("class Invalid { [Jazor(Op.Allowed, \"Demo\")] static void F() { } }", "requires a type declaration")]
     [InlineData("class Invalid { [Jazor(Op.Reject, \"void Demo::F()\", Note = \"denied\")] void F() { } }", "requires a static method")]
     [InlineData("class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"0\", DefaultValueFor = \"Demo\")] static int F() => 0; }",
-        "DefaultValueFor requires an Import or Compile")]
+        "DefaultValueFor requires an Import")]
     [InlineData("[Jazor(Op.Allowed, \"Demo\", TargetAssembly = \"Library\")] class Invalid { }", "type projection")]
     [InlineData("[Jazor(Op.Alias, \"Demo\", \"Array\", \"demo.js\")] class Invalid { }", "type projection")]
     [InlineData("class Invalid { [Jazor(Op.Import, \"void Demo::F()\", modulePath: \"x.js\")] public static void F() { } }", "non-generic static class")]
@@ -283,10 +285,13 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"1\", CompilerGenerated = true)] static int F() => 1; }", "CompilerGenerated")]
     [InlineData("static class Invalid { [Jazor(Op.Discard, \"void Demo::F()\", \"ignored\")] static void F() { } }", "cannot specify an implementation")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"string Demo::F()\", \"null\", RawStack = true)] static string F() => null; }", "RawStack")]
-    [InlineData("static class Invalid { [Jazor(Op.Compile, \"ldsfld int32 Demo::Zero\", \"ObjectString\", RawStack = true)] static string F() => null; }", "RawStack")]
-    [InlineData("static class Invalid { [Jazor(Op.Compile, \"Demo\", \"TaskCompleted\", DefaultValueFor = \"Demo\", TargetAssembly = \"Library\")] static object F() => null; }", "Runtime defaults")]
-    [InlineData("static class Invalid { [Jazor(Op.Inline, \"ldsfld int32 Demo::Zero\", \"0\", Fallback = true)] static int F() => 0; }", "Fallback")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"int32 Demo::Zero()\", DefaultValueFor = \"Demo\", Fallback = true)] static int F() => 0; }", "Fallback")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.ObjectString, \"ldsfld int32 Demo::Zero\", RawStack = true)] static string F() => null; }", "RawStack")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.TaskCompleted, \"Demo\", DefaultValueFor = \"Demo\", TargetAssembly = \"Library\")] static object F() => null; }", "DefaultValueFor requires an Import")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, SharpJs.Runtime.RuntimeOp.DivI4, \"int32 Demo::F()\")] public static int F() => 0; }", "Only the runtime module")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, SharpJs.Runtime.RuntimeOp.DivI4)] public static int F() => 0; }", "Only runtime operations")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.DivI4)] public static int F() => 0; }", "Only runtime operations")]
+    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", Optimize = \"0\")] static int F() => 0; }", "Optimize")]
+    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", \"0\", Optimize = \"0\", DifferentialCase = \"Case\")] static int F() => 0; }", "Optimize")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", PassSequenceType = true)] static object F(string a, object b) => null; }", "PassSequenceType")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F(int32)\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo Demo::F()\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]

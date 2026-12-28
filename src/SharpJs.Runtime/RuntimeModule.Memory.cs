@@ -1,5 +1,5 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
@@ -9,14 +9,14 @@ public static partial class RuntimeModule
     // arrays share the underlying buffer. A finally releases all intervals.
     private static object? _segments;
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryMark)]
+    [Jazor(Op.Import, RuntimeOp.MemoryMark)]
     public static int MemoryMark()
     {
         if (_segments == null) _segments = JsRuntime.NewArray();
         return JsRuntime.Length(_segments);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryRelease)]
+    [Jazor(Op.Import, RuntimeOp.MemoryRelease)]
     public static void MemoryRelease(int mark) => JsRuntime.SetLength(_segments, mark);
 
     private static int RegisterBytes(object? bytes)
@@ -44,17 +44,17 @@ public static partial class RuntimeModule
 
     private static object ViewConstructor(string tag)
     {
-        if (Text.Equal(tag, "System.SByte")) return JsRuntime.Int8View();
-        if (Text.Equal(tag, "System.Byte") || Text.Equal(tag, "System.Boolean")) return JsRuntime.Uint8View();
-        if (Text.Equal(tag, "System.Int16")) return JsRuntime.Int16View();
-        if (Text.Equal(tag, "System.UInt16") || Text.Equal(tag, "System.Char")) return JsRuntime.Uint16View();
-        if (Text.Equal(tag, "System.Int32")) return JsRuntime.Int32View();
-        if (Text.Equal(tag, "System.UInt32")) return JsRuntime.Uint32View();
-        if (Text.Equal(tag, "System.Int64") || Text.Equal(tag, "System.IntPtr")) return JsRuntime.BigInt64View();
-        if (Text.Equal(tag, "System.UInt64") || Text.Equal(tag, "System.UIntPtr")) return JsRuntime.BigUint64View();
-        if (Text.Equal(tag, "System.Single")) return JsRuntime.Float32View();
-        if (Text.Equal(tag, "System.Double")) return JsRuntime.Float64View();
-        throw new NotSupportedException(Text.Concat2("Unsupported element type ", tag));
+        if (JsRuntime.Equal(tag, "System.SByte")) return JsRuntime.Int8View();
+        if (JsRuntime.Equal(tag, "System.Byte") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Uint8View();
+        if (JsRuntime.Equal(tag, "System.Int16")) return JsRuntime.Int16View();
+        if (JsRuntime.Equal(tag, "System.UInt16") || JsRuntime.Equal(tag, "System.Char")) return JsRuntime.Uint16View();
+        if (JsRuntime.Equal(tag, "System.Int32")) return JsRuntime.Int32View();
+        if (JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.Uint32View();
+        if (JsRuntime.Equal(tag, "System.Int64") || JsRuntime.Equal(tag, "System.IntPtr")) return JsRuntime.BigInt64View();
+        if (JsRuntime.Equal(tag, "System.UInt64") || JsRuntime.Equal(tag, "System.UIntPtr")) return JsRuntime.BigUint64View();
+        if (JsRuntime.Equal(tag, "System.Single")) return JsRuntime.Float32View();
+        if (JsRuntime.Equal(tag, "System.Double")) return JsRuntime.Float64View();
+        throw new NotSupportedException(JsRuntime.Concat2("Unsupported element type ", tag));
     }
 
     private static object TypedView(object? pointer, int count, int size, string tag)
@@ -65,7 +65,7 @@ public static partial class RuntimeModule
         return JsRuntime.View(ViewConstructor(tag), buffer, offset, count);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryLocAlloc)]
+    [Jazor(Op.Import, RuntimeOp.MemoryLocAlloc)]
     public static object? LocAlloc(object? byteCount)
     {
         var length = JsRuntime.IntegerValue(byteCount);
@@ -74,7 +74,7 @@ public static partial class RuntimeModule
         return BigInt.From(RegisterBytes(JsRuntime.AllocateBytes(length)));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryLocAllocSpan)]
+    [Jazor(Op.Import, RuntimeOp.MemoryLocAllocSpan)]
     public static object? LocAllocSpan(int elementCount, int elementSize, string elementTag)
     {
         if (elementCount < 0) throw new OverflowException();
@@ -82,7 +82,7 @@ public static partial class RuntimeModule
         return MakeSpan(array, 0, elementCount, false);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemorySpanFromPointer)]
+    [Jazor(Op.Import, RuntimeOp.MemorySpanFromPointer)]
     public static object? SpanFromPointer(object? pointer, int count, int elementSize, string elementTag)
     {
         if (count < 0) throw new ArgumentOutOfRangeException("length");
@@ -90,7 +90,7 @@ public static partial class RuntimeModule
         return MakeSpan(TypedView(pointer, count, elementSize, elementTag), 0, count, false);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemorySpanFromReference)]
+    [Jazor(Op.Import, RuntimeOp.MemorySpanFromReference)]
     public static object? SpanFromReference(object? reference, int count, int elementSize, string elementTag)
     {
         if (count == 0) return CreateEmptySpan();
@@ -99,7 +99,7 @@ public static partial class RuntimeModule
         return SpanFromSlice(array, JsRuntime.GetInt32(reference, "$index"), count);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryRvaPointer)]
+    [Jazor(Op.Import, RuntimeOp.MemoryRvaPointer)]
     public static object? RvaPointer(string bytes, int length)
     {
         var data = JsRuntime.AllocateBytes(length);
@@ -107,7 +107,7 @@ public static partial class RuntimeModule
         return BigInt.From(RegisterBytes(data));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryBlockCopy)]
+    [Jazor(Op.Import, RuntimeOp.MemoryBlockCopy)]
     public static void BlockCopy(object? destination, object? source, object? byteCount)
     {
         int count = JsRuntime.IntegerValue(byteCount);
@@ -118,7 +118,7 @@ public static partial class RuntimeModule
         for (int i = 0; i < count; i++) JsRuntime.SetIndex(to, i, JsRuntime.GetIndex(copy, i));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryBlockInit)]
+    [Jazor(Op.Import, RuntimeOp.MemoryBlockInit)]
     public static void BlockInit(object? destination, object? value, object? byteCount)
     {
         int count = JsRuntime.IntegerValue(byteCount);
@@ -127,11 +127,11 @@ public static partial class RuntimeModule
         for (int i = 0; i < count; i++) JsRuntime.SetIndex(to, i, value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryPinnedReference)]
+    [Jazor(Op.Import, RuntimeOp.MemoryPinnedReference)]
     public static object? PinnedReference(object? value)
     {
         if (JsRuntime.IsNullish(value)) return BigInt.Zero;
-        if (Text.Equal(JsRuntime.TypeOf(value), "bigint")) return value;
+        if (JsRuntime.Equal(JsRuntime.TypeOf(value), "bigint")) return value;
         var cell = GetPinnableReference(value);
         if (JsRuntime.IsNullish(cell)) return BigInt.Zero;
         var array = JsRuntime.Get(cell, "$arr");
@@ -140,7 +140,7 @@ public static partial class RuntimeModule
         return BigInt.From(RegisterBytes(JsRuntime.AsBytes(array)) + index * JsRuntime.ElementWidth(array));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryGetPinnableReference)]
+    [Jazor(Op.Import, RuntimeOp.MemoryGetPinnableReference)]
     public static object? GetPinnableReference(object? value)
     {
         if (JsRuntime.IsNullish(value)) return null;
@@ -152,10 +152,10 @@ public static partial class RuntimeModule
         return GetSpanLength(target) == 0 ? null : GetSpanItemReference(target, 0);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryUtf8)]
+    [Jazor(Op.Import, RuntimeOp.MemoryUtf8)]
     public static object? Utf8(string text) => SpanFromArray(JsRuntime.EncodeUtf8(text));
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryMakeRefAny)]
+    [Jazor(Op.Import, RuntimeOp.MemoryMakeRefAny)]
     public static object? MakeRefAny(object? reference, string typeTag)
     {
         if (JsRuntime.IsNullish(reference)) throw new NullReferenceException();
@@ -166,26 +166,26 @@ public static partial class RuntimeModule
         return typed;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryRefAnyType)]
+    [Jazor(Op.Import, RuntimeOp.MemoryRefAnyType)]
     public static object? RefAnyType(object? typedReference)
     {
         if (JsRuntime.IsNullish(typedReference)) throw new NullReferenceException();
-        if (!Text.Equal(JsRuntime.GetText(typedReference, "$type"), "System.TypedReference"))
+        if (!JsRuntime.Equal(JsRuntime.GetText(typedReference, "$type"), "System.TypedReference"))
             throw new ArgumentException("Operand must be a TypedReference.", "typedReference");
         return JsRuntime.Get(typedReference, "$typeTag");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryRefAnyValue)]
+    [Jazor(Op.Import, RuntimeOp.MemoryRefAnyValue)]
     public static object? RefAnyValue(object? typedReference, string expectedTag)
     {
         if (JsRuntime.IsNullish(typedReference)) throw new NullReferenceException();
         var actual = JsRuntime.GetText(typedReference, "$typeTag");
-        if (!Text.Equal(actual, expectedTag)) throw new InvalidCastException();
+        if (!JsRuntime.Equal(actual, expectedTag)) throw new InvalidCastException();
         return JsRuntime.Get(typedReference, "$ref");
     }
 
     /// <summary>解出完整的托管调用体。calli 自行传入所有参数，不捕获接收者或首参。</summary>
-    [RuntimeIntrinsic(RuntimeOp.MemoryCallIndirect)]
+    [Jazor(Op.Import, RuntimeOp.MemoryCallIndirect)]
     public static object ResolveFunctionPointer(object? pointer)
     {
         if (JsRuntime.IsNullish(pointer)) throw new NullReferenceException();
@@ -194,7 +194,7 @@ public static partial class RuntimeModule
         return fn!;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryArglist)]
+    [Jazor(Op.Import, RuntimeOp.MemoryArglist)]
     public static object? CreateArglist(object? arguments, int fixedCount)
     {
         var handle = JsRuntime.NewObject();
@@ -204,7 +204,7 @@ public static partial class RuntimeModule
         return handle;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryArgIteratorCreate)]
+    [Jazor(Op.Import, RuntimeOp.MemoryArgIteratorCreate)]
     public static object? CreateArgIterator(object? handle)
     {
         if (JsRuntime.IsNullish(handle)) throw new ArgumentNullException("arglist");
@@ -215,7 +215,7 @@ public static partial class RuntimeModule
         return iterator;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryArgIteratorNext)]
+    [Jazor(Op.Import, RuntimeOp.MemoryArgIteratorNext)]
     public static object? NextArg(object? iterator)
     {
         iterator = Deref(iterator);
@@ -228,7 +228,7 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryArgIteratorCount)]
+    [Jazor(Op.Import, RuntimeOp.MemoryArgIteratorCount)]
     public static int ArgCount(object? iterator)
     {
         iterator = Deref(iterator);
@@ -238,11 +238,11 @@ public static partial class RuntimeModule
         return length - JsRuntime.GetInt32(iterator, "$index");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryLoad)]
+    [Jazor(Op.Import, RuntimeOp.MemoryLoad)]
     public static object? MemoryLoad(object? pointer, int size, string tag) =>
         JsRuntime.GetIndex(TypedView(pointer, 1, size, tag), 0);
 
-    [RuntimeIntrinsic(RuntimeOp.MemoryStore)]
+    [Jazor(Op.Import, RuntimeOp.MemoryStore)]
     public static void MemoryStore(object? pointer, object? value, int size, string tag) =>
         JsRuntime.SetIndex(TypedView(pointer, 1, size, tag), 0, value);
 }

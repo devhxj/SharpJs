@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Runtime;
@@ -5,7 +6,7 @@ namespace SharpJs.Runtime;
 public static partial class RuntimeModule
 {
     /// <summary>将有符号 64 位整数一次舍入到 Single，避免先转 Number 再 fround 的二次舍入。</summary>
-    [RuntimeIntrinsic(RuntimeOp.ConvI8Float32)]
+    [Jazor(Op.Import, RuntimeOp.ConvI8Float32)]
     public static float Int64ToSingle(long value)
     {
         // 超过 binary64 的精确整数范围后，binary32 的相邻中点至少相隔 2^30。
@@ -18,7 +19,7 @@ public static partial class RuntimeModule
         return (float)(double)value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DivI4)]
+    [Jazor(Op.Import, RuntimeOp.DivI4)]
     public static int DivideInt32(int a, int b)
     {
         if (b == 0) throw new DivideByZeroException();
@@ -26,7 +27,7 @@ public static partial class RuntimeModule
         return JsRuntime.I32DivRaw(a, b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RemI4)]
+    [Jazor(Op.Import, RuntimeOp.RemI4)]
     public static int RemainderInt32(int a, int b)
     {
         if (b == 0) throw new DivideByZeroException();
@@ -34,21 +35,21 @@ public static partial class RuntimeModule
         return JsRuntime.I32RemRaw(a, b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DivU4)]
+    [Jazor(Op.Import, RuntimeOp.DivU4)]
     public static uint DivideUInt32(uint a, uint b)
     {
         if (b == 0) throw new DivideByZeroException();
         return (uint)JsRuntime.U32DivRaw(a, b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RemU4)]
+    [Jazor(Op.Import, RuntimeOp.RemU4)]
     public static uint RemainderUInt32(uint a, uint b)
     {
         if (b == 0) throw new DivideByZeroException();
         return (uint)JsRuntime.U32RemRaw(a, b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DivI8)]
+    [Jazor(Op.Import, RuntimeOp.DivI8)]
     public static BigInt DivideInt64(BigInt a, BigInt b)
     {
         a = BigInt.AsIntN(64, a);
@@ -58,7 +59,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, a / b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RemI8)]
+    [Jazor(Op.Import, RuntimeOp.RemI8)]
     public static BigInt RemainderInt64(BigInt a, BigInt b)
     {
         a = BigInt.AsIntN(64, a);
@@ -68,7 +69,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, a % b);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DivU8)]
+    [Jazor(Op.Import, RuntimeOp.DivU8)]
     public static BigInt DivideUInt64(BigInt a, BigInt b)
     {
         var x = BigInt.AsUintN(64, a);
@@ -77,7 +78,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, x / y);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RemU8)]
+    [Jazor(Op.Import, RuntimeOp.RemU8)]
     public static BigInt RemainderUInt64(BigInt a, BigInt b)
     {
         var x = BigInt.AsUintN(64, a);
@@ -86,7 +87,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, x % y);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AddOvfI4)]
+    [Jazor(Op.Import, RuntimeOp.AddOvfI4)]
     public static int AddCheckedInt32(int a, int b)
     {
         var r = (double)a + b;
@@ -94,7 +95,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AddOvfU4)]
+    [Jazor(Op.Import, RuntimeOp.AddOvfU4)]
     public static uint AddCheckedUInt32(uint a, uint b)
     {
         var r = (double)a + b;
@@ -102,7 +103,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToUInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SubOvfI4)]
+    [Jazor(Op.Import, RuntimeOp.SubOvfI4)]
     public static int SubtractCheckedInt32(int a, int b)
     {
         var r = (double)a - b;
@@ -110,7 +111,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SubOvfU4)]
+    [Jazor(Op.Import, RuntimeOp.SubOvfU4)]
     public static uint SubtractCheckedUInt32(uint a, uint b)
     {
         var r = (double)a - b;
@@ -118,7 +119,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToUInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MulOvfI4)]
+    [Jazor(Op.Import, RuntimeOp.MulOvfI4)]
     public static int MultiplyCheckedInt32(int a, int b)
     {
         var r = (double)a * b;
@@ -126,7 +127,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MulOvfU4)]
+    [Jazor(Op.Import, RuntimeOp.MulOvfU4)]
     public static uint MultiplyCheckedUInt32(uint a, uint b)
     {
         var r = (double)a * b;
@@ -134,7 +135,7 @@ public static partial class RuntimeModule
         return JsRuntime.ToUInt32(r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AddOvfI8)]
+    [Jazor(Op.Import, RuntimeOp.AddOvfI8)]
     public static BigInt AddCheckedInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsIntN(64, a) + BigInt.AsIntN(64, b);
@@ -142,7 +143,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AddOvfU8)]
+    [Jazor(Op.Import, RuntimeOp.AddOvfU8)]
     public static BigInt AddCheckedUInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsUintN(64, a) + BigInt.AsUintN(64, b);
@@ -150,7 +151,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SubOvfI8)]
+    [Jazor(Op.Import, RuntimeOp.SubOvfI8)]
     public static BigInt SubtractCheckedInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsIntN(64, a) - BigInt.AsIntN(64, b);
@@ -158,7 +159,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SubOvfU8)]
+    [Jazor(Op.Import, RuntimeOp.SubOvfU8)]
     public static BigInt SubtractCheckedUInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsUintN(64, a) - BigInt.AsUintN(64, b);
@@ -166,7 +167,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MulOvfI8)]
+    [Jazor(Op.Import, RuntimeOp.MulOvfI8)]
     public static BigInt MultiplyCheckedInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsIntN(64, a) * BigInt.AsIntN(64, b);
@@ -174,7 +175,7 @@ public static partial class RuntimeModule
         return r;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MulOvfU8)]
+    [Jazor(Op.Import, RuntimeOp.MulOvfU8)]
     public static BigInt MultiplyCheckedUInt64(BigInt a, BigInt b)
     {
         var r = BigInt.AsUintN(64, a) * BigInt.AsUintN(64, b);
@@ -182,7 +183,7 @@ public static partial class RuntimeModule
         return BigInt.AsIntN(64, r);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ConvFloatI8)]
+    [Jazor(Op.Import, RuntimeOp.ConvFloatI8)]
     public static BigInt FloatToInt64(double x)
     {
         if (SharpJs.Web.Number.IsNaN(x)) return BigInt.Zero;
@@ -191,7 +192,7 @@ public static partial class RuntimeModule
         return BigInt.From(JsRuntime.Trunc(x));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ConvFloatU8)]
+    [Jazor(Op.Import, RuntimeOp.ConvFloatU8)]
     public static BigInt FloatToUInt64(double x)
     {
         if (SharpJs.Web.Number.IsNaN(x) || x <= 0) return BigInt.Zero;
@@ -200,7 +201,7 @@ public static partial class RuntimeModule
     }
 
     // CoreCLR saturates to the target width before placing the bits on the I4 stack.
-    [RuntimeIntrinsic(RuntimeOp.ConvFloatI4)]
+    [Jazor(Op.Import, RuntimeOp.ConvFloatI4)]
     public static int FloatToInt32(double x, double min, double max)
     {
         if (x < min) return JsRuntime.ToInt32(min);
@@ -208,12 +209,12 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(x); // Also truncates fractions and maps NaN to zero.
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ConvOvf)]
+    [Jazor(Op.Import, RuntimeOp.ConvOvf)]
     public static object? ConvertChecked(object? val, object? min, object? max, bool isBigInt)
     {
         if (isBigInt)
         {
-            if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(val), "number"))
+            if (JsRuntime.Equal(JsRuntime.TypeOf(val), "number"))
             {
                 if (!JsRuntime.IsFiniteObject(val)) throw new OverflowException();
                 var t = JsRuntime.Trunc(JsRuntime.ToNumber(val));
@@ -230,7 +231,7 @@ public static partial class RuntimeModule
             if (valueB < minBig || valueB > maxBig) throw new OverflowException();
             return BigInt.AsIntN(64, valueB);
         }
-        if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(val), "bigint"))
+        if (JsRuntime.Equal(JsRuntime.TypeOf(val), "bigint"))
         {
             var valueB = JsRuntime.ToBigInt(val);
             var minB = JsRuntime.ToBigInt(min);

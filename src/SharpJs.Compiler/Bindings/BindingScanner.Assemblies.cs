@@ -12,8 +12,8 @@ public static partial class BindingScanner
     public static string? FindCoreRuntimePath() => FindAdjacentAssembly(CoreRuntimeAssemblyFileName);
 
     /// <summary>缺失映像也必须进入输入指纹，防止应用目录的同名引用掩盖工具依赖的变化。</summary>
-    internal static IEnumerable<(string Name, string? Path)> ProducerPaths() =>
-        ContractNames.Producers.Select(name => (name, FindAdjacentAssembly(name + ".dll")));
+    internal static IEnumerable<(string Name, string? Path)> BuiltInPaths() =>
+        ContractNames.Producers.Prepend(ContractNames.WebAssembly).Select(name => (name, FindAdjacentAssembly(name + ".dll")));
 
     private static string? FindAdjacentAssembly(string fileName)
     {
@@ -31,7 +31,7 @@ public static partial class BindingScanner
     private static IEnumerable<(LoadedAssembly Assembly, BindingDeclarations Source)> LoadAssemblies(
         AssemblySet set, List<Diagnostic> diagnostics)
     {
-        foreach (var (name, path) in ProducerPaths())
+        foreach (var (name, path) in BuiltInPaths())
         {
             if (path == null)
             {
@@ -39,6 +39,13 @@ public static partial class BindingScanner
                 continue;
             }
             var assembly = set.LoadFile(path);
+            if (name == ContractNames.WebAssembly)
+            {
+                if (!WebProjection.IsPlatform(assembly))
+                    diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                        $"内置程序集 {name} 与编译器的 JS 平台声明映像不一致（{assembly.Path}）。"));
+                continue;
+            }
             if (assembly.Name != name || WhiteList.Find(assembly) is not { } source)
             {
                 diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,

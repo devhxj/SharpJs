@@ -20,12 +20,13 @@ internal static partial class BindingManifestGenerator
     private sealed record Manifest(string[] Interfaces, ManifestRow[] Rows);
 
     private sealed record ManifestRow(MemberOrder Order, string? InheritedFrom, string FullSignature, string HashName,
-        BindingEntry? Binding, OptimizationExclusion? Exclusion, string? MappedAs, string? Declaration, string TargetAssembly)
+        BindingEntry? Binding, OptimizationCandidate? Candidate, OptimizationExclusion? Exclusion,
+        string? MappedAs, string? Declaration, string TargetAssembly)
     {
         // Reject 是明确禁用，Discard 是保留原实现的可选替换排除。后者仍可作为骨架起点。
         internal bool IsExplicitReject => Binding is { Status: BindingStatus.Refused };
         internal bool IsActiveBound => MappedAs != null;
-        internal string Status => MappedAs ?? "Discard";
+        internal string Status => MappedAs ?? (Candidate != null ? "Optimize" : "Discard");
     }
 
     private static Manifest ReadManifest(AssemblySet set, MethodDispatch.Owner root, TypeNameFormatter formatter,
@@ -34,7 +35,7 @@ internal static partial class BindingManifestGenerator
         var interfaces = new SortedSet<string>(StringComparer.Ordinal);
         var rows = new List<ManifestRow>();
         var descendants = new List<MethodDispatch.Owner>();
-        var scaffold = new ScaffoldTypes(set, formatter, bindings);
+        var scaffold = new ScaffoldTypes(set, formatter);
         foreach (var owner in root.Hierarchy(set, formatter, includeFramework: true))
         {
             var metadata = owner.Assembly.Metadata;
@@ -69,12 +70,12 @@ internal static partial class BindingManifestGenerator
                 var order = properties.TryGetValue(handle, out var property) ? property :
                     new MemberOrder(MethodKind(definition, name), name);
                 if (isExplicit) order = order with { Kind = MemberKind.ExplicitInterface };
-                var lookup = WhiteListLookup.Resolve(set, formatter, bindings, call, receiver: null);
-                // 清单记录声明本身，包括有方法体时不会生效的 Fallback 和延后处理的运行时操作。
-                var binding = lookup.Declaration;
+                // 清单也要展示延后到调用点处理的原始栈操作。
+                var binding = WebProjection.IsHost(owner.Assembly, owner.Type) ? bindings.Restriction(set, call) :
+                    WhiteListLookup.Resolve(set, formatter, bindings, call, receiver: null).Declaration;
                 var status = binding != null ? binding.Kind.ToString() :
                     BindingScanner.TryReadInlineAttribute(owner.Assembly, handle, formatter, out _) ? nameof(BindingKind.Inline) :
-                    bindings.Hosts.TryGet(owner.Assembly, handle, out _) ? "Host" : null;
+                    WebProjection.Resolve(owner.Assembly, handle, formatter) != null ? "Host" : null;
                 Add(order, call.FullSignature, signature, generics, definition.GetParameters(), binding, status);
             }
 
@@ -105,10 +106,11 @@ internal static partial class BindingManifestGenerator
             {
                 var hash = JsNaming.HashName(key);
                 // Discard 是骨架的默认和显式排除共用形态；Reject 只能来自既有契约，绝不由骨架自动生成。
-                var declaration = status is null
+                var candidate = optimizations.Find(scope, key);
+                var declaration = status == null && candidate == null
                     ? scaffold.Declaration(owner.Assembly, hash, order.Kind == MemberKind.Constructor, signature, generics, parameters)
                     : null;
-                rows.Add(new(order, inheritedFrom, key, hash, binding, optimizations.Exclusion(scope, key),
+                rows.Add(new(order, inheritedFrom, key, hash, binding, candidate, optimizations.Exclusion(scope, key),
                     status, declaration, owner.Assembly.Name));
             }
         }

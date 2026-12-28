@@ -11,7 +11,15 @@
     "BigInt",
     "Number"
   ],
+  "MethodNames": {
+    "IPattern.SymbolReplace/2": "@@replace",
+    "IMatchPattern.SymbolMatch/1": "@@match",
+    "IMatchAllPattern.SymbolMatchAll/1": "@@matchAll",
+    "ISearchPattern.SymbolSearch/1": "@@search",
+    "ISplitPattern.SymbolSplit/2": "@@split"
+  },
   "MethodTemplates": {
+    "IArray.IsArray/1": "Array.isArray(__arg1)",
     "Global.Undefined/0": "void 0",
     "Global.TypeOf/1": "typeof __arg1",
     "Array.Clear/0": "__arg1.length = 0",
@@ -19,6 +27,15 @@
     "Array.Contains/1": "__arg1.includes(__arg2)"
   },
   "ConstructorTemplates": {
+    "Intl.Collator(CollatorOptions)": "new Intl.Collator(void 0, __arg1)",
+    "Intl.DateTimeFormat(DateTimeFormatOptions)": "new Intl.DateTimeFormat(void 0, __arg1)",
+    "Intl.DisplayNames(DisplayNamesOptions)": "new Intl.DisplayNames(void 0, __arg1)",
+    "Intl.DurationFormat(DurationFormatOptions)": "new Intl.DurationFormat(void 0, __arg1)",
+    "Intl.ListFormat(ListFormatOptions)": "new Intl.ListFormat(void 0, __arg1)",
+    "Intl.NumberFormat(NumberFormatOptions)": "new Intl.NumberFormat(void 0, __arg1)",
+    "Intl.PluralRules(PluralRulesOptions)": "new Intl.PluralRules(void 0, __arg1)",
+    "Intl.RelativeTimeFormat(RelativeTimeFormatOptions)": "new Intl.RelativeTimeFormat(void 0, __arg1)",
+    "Intl.Segmenter(SegmenterOptions)": "new Intl.Segmenter(void 0, __arg1)",
     "Number/1": "Number(__arg1)"
   },
   "IndexerTemplates": {
@@ -28,6 +45,8 @@
     }
   },
   "OperatorTypes": {
+    "Object": { "One": "1", "Equality": "===", "Inequality": "!==" },
+    "String": { "One": "1", "Equality": "===", "Inequality": "!==" },
     "Number": { "One": "1", "Equality": "===", "Inequality": "!==" },
     "BigInt": { "One": "1n", "Equality": "===", "Inequality": "!==" },
     "Date": { "One": "1", "Equality": "===", "Inequality": "!==" }

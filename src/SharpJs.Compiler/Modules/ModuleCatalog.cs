@@ -26,7 +26,7 @@ internal sealed class ModuleCatalog
             Runtime = runtime, Outputs = outputs,
             Roots = ReadRoots(set, formatter, diagnostics, bindings, outputs)
         };
-        var implementations = bindings.Entries.Select(e => e.SelfHosted).OfType<SelfHostedBinding>();
+        var implementations = bindings.Entries.Select(e => e.SelfHosted).OfType<SelfHostedBinding>().Where(s => !s.IsRuntime);
         foreach (var group in implementations.GroupBy(s =>
             (s.Assembly, Type: s.Assembly.Metadata.GetMethodDefinition(s.Handle).GetDeclaringType())))
         {
@@ -62,7 +62,7 @@ internal sealed class ModuleCatalog
         foreach (var assembly in set.Assemblies)
         {
             // 按本次加载的映像排除整份声明，空表和只含排除项的生产者也不产生入口。
-            if (bindings.Sources.Contains(assembly)) continue;
+            if (WebProjection.IsPlatform(assembly) || bindings.Sources.Contains(assembly)) continue;
             // 模块身份属于类型。即使元数据重复标注，同一个类型也只能成为一个入口。
             foreach (var (handle, attribute) in ModuleRecord.Declarations(assembly, formatter).DistinctBy(d => d.Handle))
             {

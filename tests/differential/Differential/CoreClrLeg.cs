@@ -131,8 +131,12 @@ internal static class CoreClrLeg
                 var (method, arguments) = Resolve(type, step);
                 var binding = StepBinding.From(method);
                 bindings.Add(binding);
+                // 只在显式观察输出的步骤重定向。统一行终止符，正文中的 CR、LF 保持原样。
+                using var output = step.ObserveOutput ? new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" } : null;
+                var original = output == null ? null : Console.Out;
                 try
                 {
+                    if (output != null) Console.SetOut(output);
                     // Model JS run-to-completion on CoreCLR. A Task.Yield
                     // continuation must not race the synchronous caller on a
                     // second worker. Wait for the returned task outside the
@@ -185,6 +189,11 @@ internal static class CoreClrLeg
                 {
                     lines.Add(Line(sequence, step, Canonical.FormatException(exception)));
                 }
+                finally
+                {
+                    if (original != null) Console.SetOut(original);
+                }
+                if (output != null) lines[^1] += "\tstdout:" + Canonical.Quote(output.ToString());
             }
             return (lines, bindings);
         }

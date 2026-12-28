@@ -138,8 +138,9 @@ internal static class ILInlining
         return false;
     }
 
-    private static bool IsStable(ILInstruction value) => value is Instruction { Operation: BoundLoadConst } or
-        LdLoc { Variable.AddressCount: 0 };
+    internal static bool IsStable(ILInstruction value) => value is Instruction { Operation: BoundLoadConst } or
+        LdLoc { Variable.AddressCount: 0 } ||
+        value is InterpolatedStringValue text && text.Children.All(IsStable);
 
     private static bool RequiresSnapshot(ILInstruction parent, int index) => parent switch
     {

@@ -59,10 +59,10 @@ public static partial class Global
     extension(object obj)
     {
         /// <summary>Uses JavaScript equality lowering for arbitrary runtime values. 对任意运行时值使用 JavaScript 相等比较 lowering。</summary>
-        public extern static bool operator ==(object? a, object? b);
+        [ESInline("__arg1 === __arg2")] public extern static bool operator ==(object? a, object? b);
 
         /// <summary>Uses JavaScript inequality lowering for arbitrary runtime values. 对任意运行时值使用 JavaScript 不等比较 lowering。</summary>
-        public extern static bool operator !=(object? a, object? b);
+        [ESInline("__arg1 !== __arg2")] public extern static bool operator !=(object? a, object? b);
 
         /// <summary>
         /// Calls the current object's base constructor; valid only inside a derived constructor.
@@ -314,7 +314,7 @@ public static partial class Global
         /// 当前 prototype 的遗留 JavaScript 访问器；保留精确 JavaScript 名称，因为 C# 可以直接表达，避免额外宿主别名。
         /// </summary>
         [ESName("__proto__")]
-        public extern object? __proto__ { [ESName("this.__proto__")] get; [ESName("this.__proto__")] set; }
+        public extern object? __proto__ { [ESInline("__arg1.__proto__")] get; [ESInline("__arg1.__proto__ = __arg2")] set; }
 
         /// <summary>
         /// Legacy JavaScript helper that installs a getter for the supplied property key on the current object.

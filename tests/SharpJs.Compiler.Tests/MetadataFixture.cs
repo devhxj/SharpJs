@@ -28,7 +28,7 @@ internal sealed class MetadataFixture : IDisposable
     }
 
     public AssemblySet OpenSingle(string assemblyName, Action<AssemblyBuilder> build)
-        => AssemblySet.Open(WriteAssembly(assemblyName, build), [_directory]);
+        => AssemblySet.Open(WriteAssembly(assemblyName, build), [_directory, AssemblySet.FrameworkDirectory]);
 
     public void Dispose()
     {

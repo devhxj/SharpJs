@@ -25,56 +25,56 @@ public static partial class Global
         /// JavaScript <c>Math.E</c> 的欧拉数常量；保留在 Math 宿主上以保持运行时形状，不转为 CLR 帮助 API。
         /// </summary>
         [ESName("E")]
-        public extern static Number E { [ESName("Math.E")] get; }
+        public extern static Number E { [ESInline("Math.E")] get; }
 
         /// <summary>
         /// The natural logarithm of 10.
         /// 10 的自然对数，对应 JavaScript <c>Math.LN10</c>。
         /// </summary>
         [ESName("LN10")]
-        public extern static Number LN10 { [ESName("Math.LN10")] get; }
+        public extern static Number LN10 { [ESInline("Math.LN10")] get; }
 
         /// <summary>
         /// The natural logarithm of 2.
         /// 2 的自然对数，对应 JavaScript <c>Math.LN2</c>。
         /// </summary>
         [ESName("LN2")]
-        public extern static Number LN2 { [ESName("Math.LN2")] get; }
+        public extern static Number LN2 { [ESInline("Math.LN2")] get; }
 
         /// <summary>
         /// The base-2 logarithm of e.
         /// e 的以 2 为底对数，对应 JavaScript <c>Math.LOG2E</c>。
         /// </summary>
         [ESName("LOG2E")]
-        public extern static Number LOG2E { [ESName("Math.LOG2E")] get; }
+        public extern static Number LOG2E { [ESInline("Math.LOG2E")] get; }
 
         /// <summary>
         /// The base-10 logarithm of e.
         /// e 的以 10 为底对数，对应 JavaScript <c>Math.LOG10E</c>。
         /// </summary>
         [ESName("LOG10E")]
-        public extern static Number LOG10E { [ESName("Math.LOG10E")] get; }
+        public extern static Number LOG10E { [ESInline("Math.LOG10E")] get; }
 
         /// <summary>
         /// Pi. This is the ratio of the circumference of a circle to its diameter.
         /// 圆周率，对应 JavaScript <c>Math.PI</c>。
         /// </summary>
         [ESName("PI")]
-        public extern static Number PI { [ESName("Math.PI")] get; }
+        public extern static Number PI { [ESInline("Math.PI")] get; }
 
         /// <summary>
         /// The square root of 0.5, or, equivalently, one divided by the square root of 2.
         /// 0.5 的平方根（即 1/sqrt(2)），对应 JavaScript <c>Math.SQRT1_2</c>。
         /// </summary>
         [ESName("SQRT1_2")]
-        public extern static Number SQRT1_2 { [ESName("Math.SQRT1_2")] get; }
+        public extern static Number SQRT1_2 { [ESInline("Math.SQRT1_2")] get; }
 
         /// <summary>
         /// The square root of 2.
         /// 2 的平方根，对应 JavaScript <c>Math.SQRT2</c>。
         /// </summary>
         [ESName("SQRT2")]
-        public extern static Number SQRT2 { [ESName("Math.SQRT2")] get; }
+        public extern static Number SQRT2 { [ESInline("Math.SQRT2")] get; }
 
         /// <summary>
         /// Returns the absolute value of a number (the value without regard to whether it is positive or negative).

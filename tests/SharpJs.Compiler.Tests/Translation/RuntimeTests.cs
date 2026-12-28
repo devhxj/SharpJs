@@ -168,7 +168,7 @@ public sealed class RuntimeTests : TranslationTest
             import { CreateException } from "./runtime.mjs";
 
             export function Fail() {
-              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "closed" ?? "Operation is not valid due to the current state of the object.", null, null);
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "closed", null, null);
             }
 
             """, CompileAndEmit(code, "errors.js"));

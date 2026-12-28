@@ -7,22 +7,17 @@ namespace SharpJs.Runtime;
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1/Enumerator")]
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.TaskFromException)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromException(System.Exception)",
-        nameof(RuntimeOp.TaskFromException), DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromException(System.Exception)",
-        nameof(RuntimeOp.TaskFromException), DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
-    [Jazor(Op.Compile, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromException(System.Exception)",
-        nameof(RuntimeOp.TaskFromException), DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromException(System.Exception)",
-        nameof(RuntimeOp.TaskFromException), DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
     public static object? TaskFromException(object? exception)
     {
         if (JsRuntime.IsNullish(exception)) ThrowArgumentNull("exception");
         return RejectedTask(exception, false);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskReferenceSpan)]
+    [Jazor(Op.Import, RuntimeOp.TaskReferenceSpan)]
     public static object? TaskReferenceSpan(object? reference)
     {
         var span = MakeSpan(null, 0, 1, false);
@@ -30,18 +25,12 @@ public static partial class RuntimeModule
         return span;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnySpan)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task>)",
-        nameof(RuntimeOp.TaskWhenAnySpan), DifferentialCase = "language:audit/async/WhenAny.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)",
-        nameof(RuntimeOp.TaskWhenAnySpan), DifferentialCase = "language:audit/async/WhenAny.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task>)", DifferentialCase = "language:audit/async/WhenAny.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:audit/async/WhenAny.cs")]
     public static object? WhenAnySpan(object? span) => WhenAny(SpanTasks(span));
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAnyPair)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task, System.Threading.Tasks.Task)",
-        nameof(RuntimeOp.TaskWhenAnyPair), DifferentialCase = "language:m13-async/M13WinnerIdentity.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<TResult>, System.Threading.Tasks.Task<TResult>)",
-        nameof(RuntimeOp.TaskWhenAnyPair), DifferentialCase = "language:m13-async/M13WinnerIdentity.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task, System.Threading.Tasks.Task)", DifferentialCase = "language:m13-async/M13WinnerIdentity.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<TResult>, System.Threading.Tasks.Task<TResult>)", DifferentialCase = "language:m13-async/M13WinnerIdentity.cs")]
     public static object? WhenAnyPair(object? first, object? second)
     {
         if (JsRuntime.IsNullish(first)) ThrowArgumentNull("task1");
@@ -52,15 +41,10 @@ public static partial class RuntimeModule
         return WhenAny(tasks);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAny)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task[])",
-        nameof(RuntimeOp.TaskWhenAny), DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<TResult>[])",
-        nameof(RuntimeOp.TaskWhenAny), DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)",
-        nameof(RuntimeOp.TaskWhenAny), DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)",
-        nameof(RuntimeOp.TaskWhenAny), DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task[])", DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<TResult>[])", DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)", DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
     public static object? WhenAny(object? source)
     {
         var tasks = MaterializeTasks(source);
@@ -105,9 +89,7 @@ public static partial class RuntimeModule
         return outer;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.WithCancellation)]
-    [Jazor(Op.Compile, "generic<1> System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable<T> System.Threading.Tasks.TaskAsyncEnumerableExtensions::WithCancellation(System.Collections.Generic.IAsyncEnumerable<T>, System.Threading.CancellationToken)",
-        nameof(RuntimeOp.WithCancellation), DifferentialCase = "language:m13-async/M13ConfiguredToken.cs")]
+    [Jazor(Op.Import, "generic<1> System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable<T> System.Threading.Tasks.TaskAsyncEnumerableExtensions::WithCancellation(System.Collections.Generic.IAsyncEnumerable<T>, System.Threading.CancellationToken)", DifferentialCase = "language:m13-async/M13ConfiguredToken.cs")]
     public static object? WithCancellation(object? source, object? token)
     {
         var configured = JsRuntime.NewObject();
@@ -116,7 +98,7 @@ public static partial class RuntimeModule
         return configured;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ConfiguredEnumerator)]
+    [Jazor(Op.Import, RuntimeOp.ConfiguredEnumerator)]
     public static object? ConfiguredEnumerator(object? value, string slot)
     {
         var configured = Deref(value);
@@ -124,11 +106,11 @@ public static partial class RuntimeModule
             JsRuntime.Get(configured, "$token"));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ConfiguredEnumeratorCall)]
+    [Jazor(Op.Import, RuntimeOp.ConfiguredEnumeratorCall)]
     public static object? ConfiguredEnumeratorCall(object? value, string slot) =>
         JsRuntime.InvokeMethod0(EnsureNotNull(Deref(value)), slot);
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncIterable)]
+    [Jazor(Op.Import, RuntimeOp.AsyncIterable)]
     public static object? AsyncIterable(object? source, string open, string move, string current, string dispose)
     {
         var slots = JsRuntime.NewObject();

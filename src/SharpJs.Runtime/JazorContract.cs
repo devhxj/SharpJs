@@ -18,7 +18,7 @@ internal enum Op
     Import = 3,
     /// <summary>Expands a single-expression template (<c>__arg1</c>, <c>__arg2</c>, ...).</summary>
     Inline = 4,
-    /// <summary>Routes to a dedicated compiler handler for CIL-context-sensitive operations.</summary>
+    /// <summary>仅当投影、别名、单表达式和自举导入都无法表达调用点语义时使用。必须指定成员。</summary>
     Compile = 5,
     /// <summary>独立禁用该成员。必须填写 Note，可达调用产生 SJS0009。</summary>
     Reject = 6,
@@ -44,8 +44,17 @@ internal sealed class JazorAttribute : Attribute
         ModulePath = modulePath;
     }
 
+    /// <summary>导入自举实现或指定编译器介入的成员。只有纯 CIL 操作的 Import 可以省略成员。</summary>
+    public JazorAttribute(Op op, Runtime.RuntimeOp operation, string? member = null)
+    {
+        Op = op;
+        Operation = operation;
+        Member = member;
+    }
+
     public Op Op { get; }
-    public string Member { get; }
+    public Runtime.RuntimeOp? Operation { get; }
+    public string? Member { get; }
     public string? Value { get; }
     public string? ModulePath { get; }
 
@@ -54,9 +63,6 @@ internal sealed class JazorAttribute : Attribute
 
     /// <summary>可选的目标程序集简单名。按类型转发后的声明映像匹配，未限定时仍须核实框架身份。</summary>
     public string? TargetAssembly { get; set; }
-
-    /// <summary>该适配仅用于缺少托管实现的环境。具备实现时保留原调用，由 ILAst 单独评估可选优化。</summary>
-    public bool Fallback { get; set; }
 
     /// <summary>序列工厂请求闭合结果类型和可赋值的元素类型。仅用于 Import。</summary>
     /// <remarks>实现末尾接收两个 string。元素标记以 | 分隔，首项为实际元素类型，后续项仅用于引用协变。</remarks>
@@ -69,10 +75,10 @@ internal sealed class JazorAttribute : Attribute
     /// <summary>Differential case ID proving CoreCLR-vs-JS behavior (GOAL §8).</summary>
     public string? DifferentialCase { get; set; }
 
-    /// <summary>Import 或 Inline 声明额外提供的 ILAst 候选。须有差分证据且通过方法体等价检查。</summary>
+    /// <summary>Inline 单独登记托管调用的可选表达式，Import 可为自举调用附加表达式。须有差分证据且通过方法体等价检查。</summary>
     public string? Optimize { get; set; }
 
-    /// <summary>Compile 目标由编译器合成在调用方程序集内，要求目标类型具有 CompilerGeneratedAttribute。</summary>
+    /// <summary>目标由编译器合成在调用方程序集内，要求目标类型具有 CompilerGeneratedAttribute。</summary>
     public bool CompilerGenerated { get; set; }
 
     /// <summary>Compile 入口在接收者解析后直接读取 CIL 栈操作数，保留托管地址和运行时句柄的表示。</summary>

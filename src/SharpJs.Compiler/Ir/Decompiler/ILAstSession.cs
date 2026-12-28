@@ -6,7 +6,7 @@ using SharpJs.Compiler.Metadata;
 namespace SharpJs.Compiler.Ir;
 
 /// <summary>持有一次编译所需的映像、符号和分模块流水线。每个工作线程使用独立会话。</summary>
-/// <remarks>会话借用当前编译的 PE，独立管理额外引用和 PDB。流水线及其检查视图必须在这些读取器释放前用完。</remarks>
+/// <remarks>会话借用程序集集合持有的 PE，独立管理附属模块和 PDB。流水线及其检查视图必须在这些读取器释放前用完。</remarks>
 internal sealed class ILAstSession : IDisposable
 {
     private readonly AssemblySet set;

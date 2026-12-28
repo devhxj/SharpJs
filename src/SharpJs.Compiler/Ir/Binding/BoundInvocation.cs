@@ -32,6 +32,10 @@ internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instr
                 ?? throw new InvalidOperationException("方法指针的操作数与已验证的调用不一致。");
             if (i == operations.Length - 1)
             {
+                if (op is BoundCall { Target: IrHostCallTarget host })
+                    for (int j = 0; j < host.Arguments.Length; j++)
+                        if (BoundOperation.HostConversion(host.Arguments[j]) is { } conversion)
+                            step.Children[j] = new Instruction(conversion, conversion.Representation, [step.Children[j]], null);
                 // 纯转发必须透传全部实参。运行时的多播入口还要收到签名外的参数。
                 // 只有验证过的操作数与输入逐项相同才可合并，模板和适配仍逐项消费。
                 if (i == 0 && op is BoundCall { DispatchSlot: null,

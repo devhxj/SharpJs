@@ -26,8 +26,8 @@ internal static class ProtocolAnalysis
                 line = block.OriginLineAt(index);
                 switch (operation)
                 {
-                    case BoundRuntimeCall call:
-                        switch (call.Operation)
+                    case { RuntimeOperation: { } runtime }:
+                        switch (runtime)
                         {
                             case RuntimeOp.AwaiterIsCompleted:
                                 Add("await.test", block.Transfer is { Kind: VerifiedTransferKind.Branch } branch ?
@@ -36,7 +36,7 @@ internal static class ProtocolAnalysis
                             case RuntimeOp.AsyncBuilderAwait: Add("await.suspend"); break;
                             case RuntimeOp.AwaiterGetResult: Add("await.result"); break;
                             case RuntimeOp.AsyncBuilderSetException: Add("async.fault"); break;
-                            case RuntimeOp.AsyncBuilderSetResult: Add("async.complete"); break;
+                            case RuntimeOp.AsyncBuilderComplete or RuntimeOp.AsyncBuilderSetResult: Add("async.complete"); break;
                             case RuntimeOp.ValueTaskWrap: Add("async.valueTask"); break;
                             case RuntimeOp.InlineArrayReadOnlySpan: Add("span.readonly"); break;
                             case RuntimeOp.InlineArrayMutableSpan: Add("span.mutable"); break;

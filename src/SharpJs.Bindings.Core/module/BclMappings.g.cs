@@ -8,8 +8,6 @@ namespace SharpJs.Bindings.Core;
 [Jazor(Op.Alias, "System.Math", "Math")]
 internal static partial class MathModule
 {
-    [Jazor(Op.Alias, "float64 System.Math::Abs(float64)", "abs", Fallback = true, DifferentialCase = "MathOps.DoubleOps")]
-    public static extern double _a567d0717dd24844(double arg0);
     [Jazor(Op.Alias, "float64 System.Math::Acos(float64)", "acos", DifferentialCase = "MathOps.Acos")]
     public static extern double _714c35889aa8c7c8(double arg0);
     [Jazor(Op.Discard, "float64 System.Math::Acosh(float64)", Note = "Acosh(2.0) differs by one ULP between CoreCLR and V8.")]
@@ -42,10 +40,6 @@ internal static partial class MathModule
     public static extern double _e40a0dbb11b963a4(double arg0);
     [Jazor(Op.Alias, "float64 System.Math::Log2(float64)", "log2", DifferentialCase = "MathOps.Log2")]
     public static extern double _cb47973e800113aa(double arg0);
-    [Jazor(Op.Alias, "float64 System.Math::Max(float64, float64)", "max", Fallback = true, DifferentialCase = "MathOps.Max")]
-    public static extern double _b4664b86bc4dd711(double arg0, double arg1);
-    [Jazor(Op.Alias, "float64 System.Math::Min(float64, float64)", "min", Fallback = true, DifferentialCase = "MathOps.Min")]
-    public static extern double _0b505c52d7475b2a(double arg0, double arg1);
     [Jazor(Op.Alias, "float64 System.Math::Pow(float64, float64)", "pow", DifferentialCase = "MathOps.DoubleOps")]
     public static extern double _f1dbb49eab2284ca(double arg0, double arg1);
     [Jazor(Op.Alias, "float64 System.Math::Sin(float64)", "sin", DifferentialCase = "MathOps.DoubleOps")]
@@ -65,30 +59,22 @@ internal static partial class MathModule
 [Jazor(Op.Alias, "System.Double", "Number")]
 internal static partial class DoubleModule
 {
-    [Jazor(Op.Inline, "bool System.Double::IsFinite(float64)", "Number.isFinite(__arg1)", Fallback = true, DifferentialCase = "MathOps.DoubleFlags")]
-    public static extern bool _565b14984a618a8b(double arg0);
-    [Jazor(Op.Inline, "bool System.Double::IsInfinity(float64)", "(__arg1 === Infinity || __arg1 === -Infinity)", Fallback = true, DifferentialCase = "MathOps.DoubleFlags")]
-    public static extern bool _8730532420c15132(double arg0);
-    [Jazor(Op.Inline, "bool System.Double::IsNaN(float64)", "Number.isNaN(__arg1)", Fallback = true, Optimize = "Number.isNaN(__arg1)", DifferentialCase = "MathOps.DoubleFlags")]
+    [Jazor(Op.Inline, "bool System.Double::IsNaN(float64)", Optimize = "Number.isNaN(__arg1)", DifferentialCase = "MathOps.DoubleFlags")]
     public static extern bool _2f23eeff208459af(double arg0);
-    [Jazor(Op.Inline, "bool System.Double::IsNegativeInfinity(float64)", "(__arg1 === -Infinity)", Fallback = true, Optimize = "(__arg1 === -Infinity)", DifferentialCase = "MathOps.DoubleFlags")]
+    [Jazor(Op.Inline, "bool System.Double::IsNegativeInfinity(float64)", Optimize = "(__arg1 === -Infinity)", DifferentialCase = "MathOps.DoubleFlags")]
     public static extern bool _6198df89b0317017(double arg0);
-    [Jazor(Op.Inline, "bool System.Double::IsPositiveInfinity(float64)", "(__arg1 === Infinity)", Fallback = true, Optimize = "(__arg1 === Infinity)", DifferentialCase = "MathOps.DoubleFlags")]
+    [Jazor(Op.Inline, "bool System.Double::IsPositiveInfinity(float64)", Optimize = "(__arg1 === Infinity)", DifferentialCase = "MathOps.DoubleFlags")]
     public static extern bool _fc1ffee8b8856620(double arg0);
 }
 
 [Jazor(Op.Alias, "System.Single", "Number")]
 internal static partial class SingleModule
 {
-    [Jazor(Op.Inline, "bool System.Single::IsFinite(float32)", "Number.isFinite(__arg1)", Fallback = true, DifferentialCase = "MathOps.SingleFlags")]
-    public static extern bool _716825a5a684cf34(float arg0);
-    [Jazor(Op.Inline, "bool System.Single::IsInfinity(float32)", "(__arg1 === Infinity || __arg1 === -Infinity)", Fallback = true, DifferentialCase = "MathOps.SingleFlags")]
-    public static extern bool _99368713f2087c5d(float arg0);
-    [Jazor(Op.Inline, "bool System.Single::IsNaN(float32)", "Number.isNaN(__arg1)", Fallback = true, Optimize = "Number.isNaN(__arg1)", DifferentialCase = "MathOps.SingleFlags")]
+    [Jazor(Op.Inline, "bool System.Single::IsNaN(float32)", Optimize = "Number.isNaN(__arg1)", DifferentialCase = "MathOps.SingleFlags")]
     public static extern bool _98fa5f53d8b43b14(float arg0);
-    [Jazor(Op.Inline, "bool System.Single::IsNegativeInfinity(float32)", "(__arg1 === -Infinity)", Fallback = true, Optimize = "(__arg1 === -Infinity)", DifferentialCase = "MathOps.SingleFlags")]
+    [Jazor(Op.Inline, "bool System.Single::IsNegativeInfinity(float32)", Optimize = "(__arg1 === -Infinity)", DifferentialCase = "MathOps.SingleFlags")]
     public static extern bool _102d78fc8c197af6(float arg0);
-    [Jazor(Op.Inline, "bool System.Single::IsPositiveInfinity(float32)", "(__arg1 === Infinity)", Fallback = true, Optimize = "(__arg1 === Infinity)", DifferentialCase = "MathOps.SingleFlags")]
+    [Jazor(Op.Inline, "bool System.Single::IsPositiveInfinity(float32)", Optimize = "(__arg1 === Infinity)", DifferentialCase = "MathOps.SingleFlags")]
     public static extern bool _16270feb9bde8580(float arg0);
 }
 

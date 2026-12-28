@@ -79,6 +79,7 @@ public static partial class JsEmitter
                     ExprBoolean(read.RefInput), ExprBoolean(read.RefOutput), ExprBoolean(read.ResultType == StackType.ValueType),
                     new Identifier("$nullExit")), read),
                 CapturedValue capture => new TranslatedExpression(new Identifier(capture.Name), capture),
+                InterpolatedStringValue text => new TranslatedExpression(Template(text), text),
                 ExpressionFactoryValue tree => new TranslatedExpression(new ArrowFunctionExpression(
                     NodeList.Empty<Node>(), new ArrowFunctionExpression(
                         NodeList.From<Node>(tree.Parameters.Select(p => (Node)new Identifier(p)).ToArray()),

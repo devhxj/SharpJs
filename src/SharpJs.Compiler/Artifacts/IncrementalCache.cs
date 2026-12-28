@@ -65,7 +65,7 @@ public static class IncrementalCache
         foreach (var loaded in set.Assemblies.Skip(1))
             inputs.LoadFile(loaded.Path);
 
-        foreach (var (name, path) in BindingScanner.ProducerPaths())
+        foreach (var (name, path) in BindingScanner.BuiltInPaths())
         {
             Feed("producer:" + name, path);
             if (path != null) inputs.LoadFile(path);

@@ -53,6 +53,12 @@ public sealed class LoadedAssembly : IDisposable
 
     public MetadataReader Metadata { get; }
 
+    private byte[]? publicKeyToken;
+
+    /// <summary>引用解析和框架身份检查共用映像中的公钥标记。未签名程序集和独立模块返回空序列。</summary>
+    internal ReadOnlySpan<byte> PublicKeyToken => publicKeyToken ??= Metadata.IsAssembly
+        ? Metadata.GetAssemblyDefinition().GetAssemblyName().GetPublicKeyToken() ?? [] : [];
+
     /// <summary>由 PEReader 核对 CodeView 身份并兼容嵌入式符号。调用方负责释放返回的 PDB。</summary>
     internal MetadataReaderProvider? OpenPortablePdb() =>
         PE.TryOpenAssociatedPortablePdb(Path, static path => File.Exists(path) ? File.OpenRead(path) : null,

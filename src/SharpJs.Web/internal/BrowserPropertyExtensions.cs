@@ -13,6 +13,6 @@ public static partial class Global
         /// Gets the native Location object for an authored window contract.
         /// </summary>
         [ESName("location")]
-        public extern LocationRef LiveLocation { [ESName("this.location")] get; }
+        public extern LocationRef LiveLocation { [ESInline("__arg1.location")] get; }
     }
 }

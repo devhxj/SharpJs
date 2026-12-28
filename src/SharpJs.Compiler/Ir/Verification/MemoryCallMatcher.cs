@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Metadata;
 
@@ -7,8 +6,6 @@ namespace SharpJs.Compiler.Ir;
 internal enum MemoryProtocol
 {
     None,
-    SpanFromArray,
-    SpanFromSlice,
     SpanFromPointer,
     TaskReferenceSpan,
     GetPinnableReference,
@@ -30,34 +27,14 @@ internal readonly record struct MemoryCallMatch(MemoryProtocol Protocol, TypeInf
 internal static class MemoryCallMatcher
 {
     internal static MemoryCallMatch Match(TypeInfo parent, string name,
-        MethodSignature<TypeInfo> signature, ImmutableArray<TypeInfo> methodArgs)
+        MethodSignature<TypeInfo> signature)
     {
         if (!IsFrameworkMemoryType(parent)) return MemoryCallMatch.None;
         var definition = parent.DefinitionName;
-        if (definition == typeof(MemoryExtensions).FullName)
-            return MatchMemoryExtensions(name, signature, methodArgs);
         if (IsSpan(definition) && parent.Args is [var element])
             return MatchSpan(element, name, signature);
         if (definition == typeof(ArgIterator).FullName)
             return MatchArgIterator(name, signature);
-        return MemoryCallMatch.None;
-    }
-
-    private static MemoryCallMatch MatchMemoryExtensions(string name, MethodSignature<TypeInfo> signature,
-        ImmutableArray<TypeInfo> methodArgs)
-    {
-        if (name != nameof(MemoryExtensions.AsSpan) || signature.Header.IsInstance || signature.GenericParameterCount != 1 ||
-            methodArgs.Length > 1 || signature.ReturnType.Args is not [var element])
-            return MemoryCallMatch.None;
-        if (!IsSpan(signature.ReturnType.DefinitionName) || !IsFrameworkMemoryType(signature.ReturnType) ||
-            methodArgs is [var argument] && !TypeShapeInfo.SameSignature(argument, element))
-            return MemoryCallMatch.None;
-        var parameters = signature.ParameterTypes;
-        if (parameters.Length == 1 && IsArrayOf(parameters[0], element))
-            return new(MemoryProtocol.SpanFromArray);
-        if (parameters.Length == 3 && IsArrayOf(parameters[0], element) &&
-            IsInt32(parameters[1]) && IsInt32(parameters[2]))
-            return new(MemoryProtocol.SpanFromSlice);
         return MemoryCallMatch.None;
     }
 
@@ -105,9 +82,6 @@ internal static class MemoryCallMatcher
 
     private static bool IsSpan(string definition) =>
         definition == typeof(Span<>).FullName || definition == typeof(ReadOnlySpan<>).FullName;
-
-    private static bool IsArrayOf(TypeInfo type, TypeInfo element) =>
-        TypeShapeInfo.IsSZArray(type, out var item) && TypeShapeInfo.SameSignature(item, element);
 
     private static bool IsByRefOf(TypeInfo type, TypeInfo element) =>
         TypeShapeInfo.IsByReference(type, out var item) && TypeShapeInfo.SameSignature(item, element);

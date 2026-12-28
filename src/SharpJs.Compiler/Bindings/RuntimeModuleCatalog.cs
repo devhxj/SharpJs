@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Ir;
@@ -68,25 +69,23 @@ internal sealed class RuntimeModuleCatalog
             var rawName = metadata.GetString(method.Name);
             var exported = ModuleRecord.IsExport(method);
             var name = TypePlan.ModuleMethodName(module, handle, rawName, [], formatter);
-            foreach (var attribute in AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter,
-                         ContractNames.RuntimeIntrinsicAttribute))
-            {
-                if (!exported || method.RelativeVirtualAddress == 0 ||
-                    !BindingDeclarations.TryGetOperation(attribute, out var operation))
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                        $"运行时方法 '{rawName}' 的操作声明无效，必须指定已知操作并提供公开静态方法体。"));
-                else if (index.Operations.TryGetValue(operation, out var existing) && existing != name)
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                        $"运行时操作 {operation} 重复映射到 '{existing}' 和 '{name}'。"));
-                else
-                    index.Operations[operation] = name;
-            }
             if (!method.Attributes.HasFlag(MethodAttributes.Static) || method.RelativeVirtualAddress == 0) continue;
             if (!index.Methods.TryAdd(name, handle))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                     $"运行时方法名重复 '{name}'。"));
             if (exported)
                 index.Exports.Add(name);
+        }
+        // 生成器已按声明方法去重。这里仅把同一 MVID 下的令牌连接到实际的模块导出名。
+        foreach (var (operation, token) in WhiteList.Runtime.Operations)
+        {
+            var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(token);
+            var method = metadata.GetMethodDefinition(handle);
+            var name = TypePlan.ModuleMethodName(module, handle, metadata.GetString(method.Name), [], formatter);
+            if (!index.Exports.Contains(name) || index.Methods[name] != handle)
+                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"运行时操作 {operation} 缺少公开静态实现。"));
+            else index.Operations.Add(operation, name);
         }
         if (diagnostics.Count == initialDiagnostics)
             Interlocked.CompareExchange(ref builtIn, index, null);

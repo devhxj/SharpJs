@@ -41,6 +41,6 @@ public static partial class IrBuilder
             (_, "Dispose", []) when cursor && signature.ReturnType == TypeInfo.Void => RuntimeOp.CollectionDispose,
             _ => null
         };
-        return op == null ? null : LowerIntrinsic(ref ctx, insn, call, op.Value, create);
+        return op == null ? null : LowerProtocolCall(ref ctx, insn, call, op.Value, create);
     }
 }

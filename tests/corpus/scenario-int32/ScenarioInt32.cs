@@ -1,5 +1,4 @@
 using SharpJs.Web;
-using Math = System.Math;
 
 [ESModule("scenario-int32.js")]
 public static class Int32Scenarios

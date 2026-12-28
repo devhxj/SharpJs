@@ -41,8 +41,6 @@ internal sealed class WhiteListWriter
         var name = assembly.Name;
         if (name == ContractNames.RuntimeAssembly)
             runtimePath = table.RuntimePath;
-        foreach (var member in table.Hosts.Values)
-            if (member.Global is { } global) globals.Add(global);
         foreach (var (type, alias) in table.Types)
         {
             if (alias is null) continue;
@@ -59,8 +57,8 @@ internal sealed class WhiteListWriter
             data.AppendLine($"        table.Types.Add({Quote(key)}, {Quote(alias)});");
         foreach (var (key, factory) in table.Defaults.OrderBy(p => p.Key, StringComparer.Ordinal))
             data.AppendLine($"        table.Defaults.Add({Quote(key)}, new(Ir.RuntimeOp.{factory.Operation}, {factory.ArgumentIndex}));");
-        foreach (var token in table.HostTypes.Order())
-            data.AppendLine($"        table.HostTypes.Add({token});");
+        foreach (var (operation, token) in table.Operations.OrderBy(p => p.Key))
+            data.AppendLine($"        table.Operations.Add(Ir.RuntimeOp.{operation}, {token});");
         foreach (var row in table.Members.OrderBy(m => m.Signature, StringComparer.Ordinal))
         {
             Register(row.Signature, row.TargetAssembly);
@@ -69,15 +67,12 @@ internal sealed class WhiteListWriter
             var operation = row.Operation == null ? "null" : $"Ir.RuntimeOp.{row.Operation}";
             var generated = row.CompilerGenerated ? ", CompilerGenerated: true" : "";
             if (row.TargetAssembly != null) generated += ", TargetAssembly: " + Quote(row.TargetAssembly);
-            if (row.Fallback) generated += ", Fallback: true";
             if (row.ExtraArguments != ImportArguments.None) generated += $", ExtraArguments: ImportArguments.{row.ExtraArguments}";
             if (row.RawStack) generated += ", RawStack: true";
             if (row.ModulePath != null) generated += ", ModulePath: " + Quote(row.ModulePath);
             if (row.ExportName != null) generated += ", ExportName: " + Quote(row.ExportName);
             data.AppendLine($"        table.Members.Add(new({Quote(row.Signature)}, BindingKind.{row.Kind}, {row.Token}, {Quote(row.InlineTemplate)}, {Quote(row.Note)}, {Quote(row.DifferentialCase)}, {Quote(row.DefaultValueFor)}, {operation}{generated}));");
         }
-        foreach (var (key, host) in table.Hosts.OrderBy(p => p.Key))
-            data.AppendLine($"        table.Hosts.Add({key}, new(HostOperation.{host.Operation}, {Quote(host.Global)}, {Quote(host.Name)}, {(host.IsComputed ? "true" : "false")}, {(host.SpreadLast ? "true" : "false")}, {host.OptionalCount}));");
         data.AppendLine("        return table;").AppendLine("    });");
 
         // 只把可选数据写入编译器分支的工厂。加载基础声明和分析器索引都不会创建候选。
@@ -95,29 +90,6 @@ internal sealed class WhiteListWriter
         {
             var types = string.Join(", ", shape.Types.Select(Quote));
             data.AppendLine($"        [{Quote(key)}] = new([{types}], {Quote(shape.DefaultMessage)}, {shape.Message}, {shape.Inner}, {shape.Parameter}),");
-        }
-        data.AppendLine("    };");
-
-        // 未提供框架引用时，编译器仍需识别委托调用及内联数组的存储布局。
-        data.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, int?> FrameworkDelegates = new(System.StringComparer.Ordinal)")
-            .AppendLine("    {");
-        foreach (var handle in core.Metadata.TypeDefinitions.Where(h => TypeShape.DelegateBase(core, h, formatter) != null)
-                     .OrderBy(core.TypeName, StringComparer.Ordinal))
-        {
-            var arity = TypeShape.DelegateParameterCount(core, handle, formatter);
-            data.AppendLine($"        [{Quote(core.TypeName(handle))}] = {arity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"},");
-        }
-        data.AppendLine("    };");
-
-        data.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, (int Length, int ElementParameter)> FrameworkInlineArrays = new(System.StringComparer.Ordinal)")
-            .AppendLine("    {");
-        foreach (var handle in core.Metadata.TypeDefinitions)
-        {
-            if (!TypeShape.TryGetInlineArrayLength(core, handle, formatter, out var length)) continue;
-            // 只有直接使用类型参数的字段，才能在未加载 CoreLib 时仅凭调用点实参恢复元素。
-            var element = TypeShape.SingleInstanceField(core, handle, formatter, Instantiation.Empty);
-            int parameter = element is { Source: TypeSource.GenericParameter } ? element.GenericParameterIndex : -1;
-            data.AppendLine($"        [{Quote(core.TypeName(handle))}] = ({length}, {parameter}),");
         }
         data.AppendLine("    };");
     }

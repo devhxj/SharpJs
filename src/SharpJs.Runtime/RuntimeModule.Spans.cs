@@ -5,7 +5,7 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayCreate)]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayCreate)]
     public static object? CreateInlineArray(int length, object? defaultValue, bool cloneElements)
     {
         var array = JsRuntime.ArrayFilled(length, null);
@@ -16,33 +16,21 @@ public static partial class RuntimeModule
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayElementRef)]
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlyElementRef)]
-    [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRef(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayElementRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
-    [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRefReadOnly(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayReadOnlyElementRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayElementRef, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRef(TBuffer&, int32)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayReadOnlyElementRef, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRefReadOnly(TBuffer&, int32)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? GetInlineArrayElementReference(object? buffer, int index)
         => ElementRef(Deref(buffer), index, false, false);
 
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayFirstRef)]
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlyFirstRef)]
-    [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRef(TBuffer&)",
-        nameof(RuntimeOp.InlineArrayFirstRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
-    [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRefReadOnly(TBuffer&)",
-        nameof(RuntimeOp.InlineArrayReadOnlyFirstRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayFirstRef, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRef(TBuffer&)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayReadOnlyFirstRef, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRefReadOnly(TBuffer&)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? GetInlineArrayFirstElementReference(object? buffer)
         => ElementRef(Deref(buffer), 0, false, false);
 
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayMutableSpan)]
-    [Jazor(Op.Compile, "generic<2> System.Span<TElement> <PrivateImplementationDetails>::InlineArrayAsSpan(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayMutableSpan), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayMutableSpan, "generic<2> System.Span<TElement> <PrivateImplementationDetails>::InlineArrayAsSpan(TBuffer&, int32)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? InlineArrayAsSpan(object? buffer, int length)
         => SpanFromSlice(Deref(buffer), 0, length);
 
-    [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlySpan)]
-    [Jazor(Op.Compile, "generic<2> System.ReadOnlySpan<TElement> <PrivateImplementationDetails>::InlineArrayAsReadOnlySpan(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayReadOnlySpan), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
+    [Jazor(Op.Import, RuntimeOp.InlineArrayReadOnlySpan, "generic<2> System.ReadOnlySpan<TElement> <PrivateImplementationDetails>::InlineArrayAsReadOnlySpan(TBuffer&, int32)", CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? InlineArrayAsReadOnlySpan(object? buffer, int length)
         => SpanFromSlice(Deref(buffer), 0, length);
 
@@ -63,28 +51,21 @@ public static partial class RuntimeModule
             throw new ArgumentOutOfRangeException("length");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanEmpty)]
-    [Jazor(Op.Compile, "System.Span`1", nameof(RuntimeOp.SpanEmpty), DefaultValueFor = "System.Span`1")]
-    [Jazor(Op.Compile, "System.ReadOnlySpan`1", nameof(RuntimeOp.SpanEmpty), DefaultValueFor = "System.ReadOnlySpan`1")]
+    [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.Span`1", DefaultValueFor = "System.Span`1")]
+    [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.ReadOnlySpan`1", DefaultValueFor = "System.ReadOnlySpan`1")]
     public static object? CreateEmptySpan() => MakeSpan(JsRuntime.NewArray(), 0, 0, false);
 
-    [RuntimeIntrinsic(RuntimeOp.SpanFromArray)]
-    [Jazor(Op.Compile, "instance void System.Span<T>::.ctor(T[])",
-        nameof(RuntimeOp.SpanFromArray), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance void System.ReadOnlySpan<T>::.ctor(T[])",
-        nameof(RuntimeOp.SpanFromArray), DifferentialCase = "Ranges.ReadOnlyWindow")]
-    [Jazor(Op.Compile, "System.Span<T> System.Span<T>::op_Implicit(T[])",
-        nameof(RuntimeOp.SpanFromArray), DifferentialCase = "Ranges.SharedView")]
-    [Jazor(Op.Compile, "System.ReadOnlySpan<T> System.ReadOnlySpan<T>::op_Implicit(T[])",
-        nameof(RuntimeOp.SpanFromArray), DifferentialCase = "Ranges.SpanRangeSum")]
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[])", DifferentialCase = "AsyncM12.WhenAllSpan")]
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[])", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[])", DifferentialCase = "Ranges.ReadOnlyWindow")]
+    [Jazor(Op.Import, "System.Span<T> System.Span<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SharedView")]
+    [Jazor(Op.Import, "System.ReadOnlySpan<T> System.ReadOnlySpan<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SpanRangeSum")]
     public static object? SpanFromArray(object? array)
         => JsRuntime.IsNullish(array) ? CreateEmptySpan() : MakeSpan(array, 0, JsRuntime.Length(array), false);
 
-    [RuntimeIntrinsic(RuntimeOp.SpanFromSlice)]
-    [Jazor(Op.Compile, "instance void System.Span<T>::.ctor(T[], int32, int32)",
-        nameof(RuntimeOp.SpanFromSlice), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance void System.ReadOnlySpan<T>::.ctor(T[], int32, int32)",
-        nameof(RuntimeOp.SpanFromSlice), DifferentialCase = "SliceCases.ArrayWindow")]
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32, int32)", DifferentialCase = "SliceCases.SharedSlice")]
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[], int32, int32)", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[], int32, int32)", DifferentialCase = "SliceCases.ArrayWindow")]
     public static object? SpanFromSlice(object? array, int start, int length)
     {
         if (JsRuntime.IsNullish(array))
@@ -96,29 +77,20 @@ public static partial class RuntimeModule
         return MakeSpan(array, start, length, false);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanLength)]
-    [Jazor(Op.Compile, "instance int32 System.Span<T>::get_Length()",
-        nameof(RuntimeOp.SpanLength), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance int32 System.ReadOnlySpan<T>::get_Length()",
-        nameof(RuntimeOp.SpanLength), DifferentialCase = "SliceCases.ArrayWindow")]
+    [Jazor(Op.Import, "instance int32 System.Span<T>::get_Length()", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, "instance int32 System.ReadOnlySpan<T>::get_Length()", DifferentialCase = "SliceCases.ArrayWindow")]
     public static int GetSpanLength(object? span)
     {
         var s = Deref(span);
         return JsRuntime.IsNullish(s) ? 0 : JsRuntime.GetInt32(s, "$len");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanIsEmpty)]
-    [Jazor(Op.Compile, "instance bool System.Span<T>::get_IsEmpty()",
-        nameof(RuntimeOp.SpanIsEmpty), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance bool System.ReadOnlySpan<T>::get_IsEmpty()",
-        nameof(RuntimeOp.SpanIsEmpty), DifferentialCase = "Ranges.CharSpanNullEmpty")]
+    [Jazor(Op.Import, "instance bool System.Span<T>::get_IsEmpty()", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, "instance bool System.ReadOnlySpan<T>::get_IsEmpty()", DifferentialCase = "Ranges.CharSpanNullEmpty")]
     public static bool IsSpanEmpty(object? span) => GetSpanLength(span) == 0;
 
-    [RuntimeIntrinsic(RuntimeOp.SpanSliceFrom)]
-    [Jazor(Op.Compile, "instance System.Span<T> System.Span<T>::Slice(int32)",
-        nameof(RuntimeOp.SpanSliceFrom), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance System.ReadOnlySpan<T> System.ReadOnlySpan<T>::Slice(int32)",
-        nameof(RuntimeOp.SpanSliceFrom), DifferentialCase = "Ranges.ReadOnlyWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanSliceFrom, "instance System.Span<T> System.Span<T>::Slice(int32)", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanSliceFrom, "instance System.ReadOnlySpan<T> System.ReadOnlySpan<T>::Slice(int32)", DifferentialCase = "Ranges.ReadOnlyWindow")]
     public static object? SliceSpanFrom(object? span, int start)
     {
         var s = Deref(span);
@@ -127,11 +99,8 @@ public static partial class RuntimeModule
         return SliceSpan(s, start, size - start);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanSlice)]
-    [Jazor(Op.Compile, "instance System.Span<T> System.Span<T>::Slice(int32, int32)",
-        nameof(RuntimeOp.SpanSlice), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance System.ReadOnlySpan<T> System.ReadOnlySpan<T>::Slice(int32, int32)",
-        nameof(RuntimeOp.SpanSlice), DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
+    [Jazor(Op.Import, RuntimeOp.SpanSlice, "instance System.Span<T> System.Span<T>::Slice(int32, int32)", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanSlice, "instance System.ReadOnlySpan<T> System.ReadOnlySpan<T>::Slice(int32, int32)", DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
     public static object? SliceSpan(object? span, int start, int length)
     {
         var s = Deref(span);
@@ -141,11 +110,8 @@ public static partial class RuntimeModule
             JsRuntime.GetBoolean(s, "$str"));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanItemRef)]
-    [Jazor(Op.Compile, "instance T& System.Span<T>::get_Item(int32)",
-        nameof(RuntimeOp.SpanItemRef), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance T& System.ReadOnlySpan<T>::get_Item(int32)",
-        nameof(RuntimeOp.SpanItemRef), DifferentialCase = "Ranges.CharFromStringSpan")]
+    [Jazor(Op.Import, RuntimeOp.SpanItemRef, "instance T& System.Span<T>::get_Item(int32)", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanItemRef, "instance T& System.ReadOnlySpan<T>::get_Item(int32)", DifferentialCase = "Ranges.CharFromStringSpan")]
     public static object? GetSpanItemReference(object? span, int index)
     {
         var s = Deref(span);
@@ -174,11 +140,8 @@ public static partial class RuntimeModule
         return copy;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanToArray)]
-    [Jazor(Op.Compile, "instance T[] System.Span<T>::ToArray()",
-        nameof(RuntimeOp.SpanToArray), DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Compile, "instance T[] System.ReadOnlySpan<T>::ToArray()",
-        nameof(RuntimeOp.SpanToArray), DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
+    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.Span<T>::ToArray()", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.ReadOnlySpan<T>::ToArray()", DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
     public static object? SpanToArray(object? span)
     {
         var s = Deref(span);
@@ -194,15 +157,11 @@ public static partial class RuntimeModule
         return chars;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.StringAsSpan)]
-    [Jazor(Op.Compile, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string)",
-        nameof(RuntimeOp.StringAsSpan), DifferentialCase = "Ranges.CharSpanNullEmpty")]
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string)", DifferentialCase = "Ranges.CharSpanNullEmpty")]
     public static object? StringAsSpan(string? text)
         => StringAsSpanFrom(text, 0);
 
-    [RuntimeIntrinsic(RuntimeOp.StringAsSpanFrom)]
-    [Jazor(Op.Compile, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32)",
-        nameof(RuntimeOp.StringAsSpanFrom), DifferentialCase = "Ranges.SliceStringSpan1")]
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32)", DifferentialCase = "Ranges.SliceStringSpan1")]
     public static object? StringAsSpanFrom(string? text, int start)
     {
         var size = JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text);
@@ -210,22 +169,16 @@ public static partial class RuntimeModule
         return MakeSpan(text ?? "", start, size - start, true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.StringAsSpanSlice)]
-    [Jazor(Op.Compile, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32, int32)",
-        nameof(RuntimeOp.StringAsSpanSlice), DifferentialCase = "Ranges.SliceStringSpan")]
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32, int32)", DifferentialCase = "Ranges.SliceStringSpan")]
     public static object? StringAsSpanSlice(string? text, int start, int length)
     {
         CheckSlice(JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text), start, length);
         return MakeSpan(text ?? "", start, length, true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.SpanToString)]
-    [Jazor(Op.Compile, "instance string System.Span<char>::ToString()",
-        nameof(RuntimeOp.SpanToString), DifferentialCase = "Ranges.CharWindow")]
-    [Jazor(Op.Compile, "instance string System.ReadOnlySpan<char>::ToString()",
-        nameof(RuntimeOp.SpanToString), DifferentialCase = "Ranges.SliceStringSpan")]
-    [Jazor(Op.Compile, "instance void System.String::.ctor(System.ReadOnlySpan<char>)",
-        nameof(RuntimeOp.SpanToString), DifferentialCase = "Ranges.SliceStringSpan1")]
+    [Jazor(Op.Import, "instance string System.Span<char>::ToString()", DifferentialCase = "Ranges.CharWindow")]
+    [Jazor(Op.Import, "instance string System.ReadOnlySpan<char>::ToString()", DifferentialCase = "Ranges.SliceStringSpan")]
+    [Jazor(Op.Import, "instance void System.String::.ctor(System.ReadOnlySpan<char>)", DifferentialCase = "Ranges.SliceStringSpan1")]
     public static string SpanToString(object? span)
     {
         var s = Deref(span);
@@ -238,7 +191,7 @@ public static partial class RuntimeModule
         for (var i = 0; i < length; i++)
         {
             var code = JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.GetIndex(source, start + i)));
-            result = SharpJs.Web.String.Concat2(result, JsRuntime.FromCharCode(code));
+            result = JsRuntime.Concat2(result, JsRuntime.FromCharCode(code));
         }
         return result;
     }
@@ -305,9 +258,7 @@ public static partial class RuntimeModule
         return JsRuntime.IsNullish(r) ? DefaultIndex() : JsRuntime.Get(r, "$end");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ArraySlice)]
-    [Jazor(Op.Compile, "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)",
-        nameof(RuntimeOp.ArraySlice), DifferentialCase = "Ranges.ArrayRange")]
+    [Jazor(Op.Import, RuntimeOp.ArraySlice, "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)", DifferentialCase = "Ranges.ArrayRange")]
     public static object? GetSubArray(object? array, object? range)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");

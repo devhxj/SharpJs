@@ -33,12 +33,11 @@ var result = new StringBuilder("""
     namespace SharpJs.Bindings.Core;
 
     """);
-foreach (var (module, type, digest, tests, refused, exclusions, fallbacks, optimizations) in inputs)
+foreach (var (module, type, digest, tests, refused, exclusions, optimizations) in inputs)
 {
-    var adapters = new HashSet<string>(fallbacks ?? [], StringComparer.Ordinal);
     var optimized = new HashSet<string>(optimizations ?? [], StringComparer.Ordinal);
-    if (!adapters.IsSubsetOf(tests.Keys) || !optimized.IsSubsetOf(tests.Keys))
-        throw new InvalidDataException($"Fallback or optimization without evidence in {module}.");
+    if (!optimized.IsSubsetOf(tests.Keys))
+        throw new InvalidDataException($"Optimization without evidence in {module}.");
     var discarded = exclusions ?? [];
     var source = Path.Combine(directory, module + "Module.cs");
     if (Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(source))) != digest)
@@ -73,14 +72,14 @@ foreach (var (module, type, digest, tests, refused, exclusions, fallbacks, optim
         var target = implemented && mapping.Length == 3 ? ", " + SymbolDisplay.FormatLiteral(mapping[2], true) : "";
         var evidence = reason != null ? ", Note = " + SymbolDisplay.FormatLiteral(reason, true)
             : ", DifferentialCase = " + SymbolDisplay.FormatLiteral(test!, true);
-        // 基础实现的选择与 ILAst 改写的授权分别审核。别名也可以只在缺少实现时启用。
-        var fallback = adapters.Contains(key) ? ", Fallback = true" : "";
-        var optimize = optimized.Contains(key)
-            ? mapping is ["Inline", _, var expression]
-                ? ", Optimize = " + SymbolDisplay.FormatLiteral(expression, true)
-                : throw new InvalidDataException($"Missing inline expression for {key}.")
-            : "";
-        result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{fallback}{optimize}{evidence})]")
+        // 复用上游表达式时只登记一次。Optimize 不向基础绑定表写入实现。
+        if (optimized.Contains(key))
+        {
+            if (mapping is not ["Inline", _, var expression])
+                throw new InvalidDataException($"Missing inline expression for {key}.");
+            target = ", Optimize = " + SymbolDisplay.FormatLiteral(expression, true);
+        }
+        result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{evidence})]")
             .AppendLine($"    public static extern {method.ReturnType.ToDisplayString(format)} {name}({parameters});");
     }
     if (tests.Count != 0 || refused.Count != 0 || discarded.Count != 0)
@@ -116,4 +115,4 @@ static string Cil(ITypeSymbol type) => type.SpecialType switch
 
 record Selection(string Module, string Type, string Digest, Dictionary<string, string> Tests,
     Dictionary<string, string> Refused, Dictionary<string, string>? Discarded = null,
-    string[]? Fallbacks = null, string[]? Optimizations = null);
+    string[]? Optimizations = null);

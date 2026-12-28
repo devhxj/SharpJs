@@ -21,14 +21,12 @@ public static partial class BindingScanner
     public static BindingTable LoadBuiltIns(AssemblySet set, List<Diagnostic> diagnostics)
     {
         var entries = new List<BindingEntry>();
-        var hosts = new HostBindings();
         var sources = new HashSet<LoadedAssembly>();
         foreach (var (assembly, source) in LoadAssemblies(set, diagnostics))
         {
             sources.Add(assembly);
             try
             {
-                if (source.HostTypes.Count != 0) hosts.Add(assembly, source);
                 entries.AddRange(Attach(assembly, source));
             }
             catch (InvalidDataException ex)
@@ -36,7 +34,7 @@ public static partial class BindingScanner
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, ex.Message));
             }
         }
-        return new BindingTable(entries) { Hosts = hosts, Sources = sources };
+        return new BindingTable(entries) { Sources = sources };
     }
 
     internal static void ValidateDefaultFactories(BindingTable table, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
@@ -96,7 +94,7 @@ public static partial class BindingScanner
                 if (!JsIdentifier.CanBindImport(export))
                     throw new InvalidDataException($"Invalid Import export '{export}' for {sourceName}.");
                 if (!ModuleOutputPath.TryNormalize(row.ModulePath,
-                    out path, out var reason, [WhiteList.RuntimePath]))
+                    out path, out var reason, source == WhiteList.Runtime ? [] : [WhiteList.RuntimePath]))
                     throw new InvalidDataException($"{sourceName}: {reason}");
             }
             var target = row.InlineTemplate;
@@ -112,11 +110,10 @@ public static partial class BindingScanner
                 Scope = row.CompilerGenerated ? BindingScope.CompilerGenerated :
                     row.TargetAssembly != null ? BindingScope.Explicit : BindingScope.Framework,
                 TargetAssembly = row.TargetAssembly,
-                Fallback = row.Fallback,
                 ExtraArguments = row.ExtraArguments,
                 RawStack = row.RawStack,
                 DefaultValueFor = row.DefaultValueFor,
-                CompileOperation = row.Operation,
+                RuntimeOperation = row.Operation,
                 ExceptionConstructor = row.Operation == Ir.RuntimeOp.NewException
                     ? WhiteList.Exceptions.GetValueOrDefault(row.Signature) : null
             };

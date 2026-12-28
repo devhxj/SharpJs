@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { format } from "node:util";
 
 // Only data crosses the test boundary. No strings from the manifest are executed as JS.
 const plan = JSON.parse(await readFile(new URL("./__steps.json", import.meta.url), "utf8"));
@@ -79,9 +80,16 @@ for (const step of plan.steps) {
   const member = module[step.member];
   if (step.args !== null && typeof member !== "function") throw new TypeError(step.prefix + "not callable: " + step.member);
   const args = step.args?.map(argument);
-  const result = step.args === null
-    ? fmt(step, member)
-    : await callStep(step, () => member(...args));
-  out.push(step.prefix + result);
+  let output = "";
+  const original = console.log;
+  try {
+    if (step.observeOutput) console.log = (...values) => { output += format(...values) + "\n"; };
+    const result = step.args === null
+      ? fmt(step, member)
+      : await callStep(step, () => member(...args));
+    out.push(step.prefix + result + (step.observeOutput ? "\tstdout:" + JSON.stringify(output) : ""));
+  } finally {
+    if (step.observeOutput) console.log = original;
+  }
 }
 process.stdout.write(out.join("\n") + "\n");

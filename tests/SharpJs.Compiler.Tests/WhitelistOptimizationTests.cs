@@ -21,10 +21,8 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         }
         """;
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void EmptyOptimizationIndexPreservesTheCompleteBaseline(bool framework)
+    [Fact]
+    public void EmptyOptimizationIndexPreservesTheCompleteBaseline()
     {
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -33,7 +31,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             EmitAssembly(path, true, Selection);
             CompilationResult Translate(bool enabled, OptimizationIndex? rules = null)
             {
-                using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
+                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
                 using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new(rules) : null);
                 return compilation.Emit();
             }
@@ -47,7 +45,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 empty.Reachability.Methods.Select(m => m.DisplayName));
             Assert.Equal(baseline.Files.ToArray(), empty.Files.ToArray());
             Assert.Equal(baseline.ModuleDependencies.ToArray(), empty.ModuleDependencies.ToArray());
-            Assert.Equal(!framework, empty.GeneratedModules.Contains("clr/MathModule.js"));
+            Assert.False(empty.GeneratedModules.Contains("clr/MathModule.js"));
             Assert.Contains(optimized.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
             Assert.True(ScriptBytes(optimized) < ScriptBytes(empty));
         }
@@ -63,13 +61,27 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         {
             var path = Path.Combine(directory.FullName, "Selection.dll");
             EmitAssembly(path, Selection);
-            var valid = Assert.Single(WhiteList.CreateOptimizations().Candidates, c => c.Signature == key);
+            var producer = Path.Combine(directory.FullName, "Producer.dll");
+            ProducerFixture.Emit(producer, """
+                using SharpJs.Bindings;
+                [SharpJs.Web.ESModule("ops/selection.js")]
+                internal static class Mapping
+                {
+                    [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)",
+                        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+                    public static int Pick(int a, int b) => a >= b ? a : b;
+                }
+                """);
+            using var inputs = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            var valid = Assert.Single(ProducerFixture.Read(inputs, inputs.LoadFile(producer)).Optimizations.Candidates,
+                c => c.Signature == key);
             CompilationResult Translate(OptimizationCandidate candidate)
             {
-                // 缺少框架实现时由自举方法提供行为证明。模拟候选索引与生产映像不一致。
-                using var set = AssemblySet.Open(path);
+                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+                var image = set.LoadFile(producer);
+                var table = BindingScanner.LoadBuiltIns(set, []).Merge(ProducerFixture.Read(set, image).Entries, image);
                 var index = new OptimizationIndex(new() { Candidates = { candidate } });
-                using var compilation = new CompilationSession(set, optimizations: new(index));
+                using var compilation = new CompilationSession(set, optimizations: new(index), bindings: table);
                 return compilation.Emit();
             }
             Assert.Contains(Translate(valid).MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
@@ -77,7 +89,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             {
                 var result = Translate(stale);
                 Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                Assert.Contains("clr/MathModule.js", FileOf(result, "select.js"));
+                Assert.Contains("ops/selection.js", FileOf(result, "select.js"));
                 Assert.DoesNotContain(result.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
             }
         }
@@ -85,18 +97,18 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     }
 
     [Fact]
-    public void InlineFallbackDoesNotAuthorizeAnImplicitOptimization()
+    public void InlineAdapterDoesNotAuthorizeAnImplicitOptimization()
     {
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            var producer = Path.Combine(directory.FullName, "Fallback.dll");
+            var producer = Path.Combine(directory.FullName, "Inline.dll");
             ProducerFixture.Emit(producer, """
                 using SharpJs.Bindings;
                 internal static class Flags
                 {
                     [Jazor(Op.Inline, "bool System.Double::IsNaN(float64)", "Number.isNaN(__arg1)",
-                        Fallback = true, DifferentialCase = "MathOps.DoubleFlags")]
+                        DifferentialCase = "MathOps.DoubleFlags")]
                     public static extern bool Test(double x);
                 }
                 """);
@@ -105,22 +117,17 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 [SharpJs.Web.ESModule("flags.js")]
                 public static class Flags { public static bool Test(double x) => double.IsNaN(x); }
                 """);
-            foreach (var framework in new[] { true, false })
+            CompilationResult Translate(bool enabled)
             {
-                CompilationResult Translate(bool enabled)
-                {
-                    using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
-                    return ProducerFixture.CompileWithProducer(set, producer, enabled);
-                }
-                var baseline = Translate(false);
-                var enabled = Translate(true);
-                Assert.True(enabled.Success, string.Join("\n", enabled.Diagnostics));
-                Assert.Equal(baseline.Files.ToArray(), enabled.Files.ToArray());
-                Assert.DoesNotContain(enabled.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
-                var script = FileOf(enabled, "flags.js");
-                if (framework) Assert.Contains("static IsNaN__", script);
-                else Assert.Contains("Number.isNaN(", script);
+                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+                return ProducerFixture.CompileWithProducer(set, producer, enabled);
             }
+            var baseline = Translate(false);
+            var enabled = Translate(true);
+            Assert.True(enabled.Success, string.Join("\n", enabled.Diagnostics));
+            Assert.Equal(baseline.Files.ToArray(), enabled.Files.ToArray());
+            Assert.DoesNotContain(enabled.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
+            Assert.Contains("Number.isNaN(", FileOf(enabled, "flags.js"));
         }
         finally { directory.Delete(true); }
     }
@@ -335,7 +342,8 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 using var unresolved = AssemblySet.Open(path);
                 var missing = SharpJsCompiler.Compile(unresolved, whitelistOptimizations: enabled);
                 Assert.Empty(missing.Files);
-                Assert.Contains(missing.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("--framework"));
+                Assert.Contains(missing.Diagnostics, d => d.Id == "SJS0009" &&
+                    d.Message.Contains("System.Math::Max(int16, int16)") && d.Message.Contains("IL_"));
             }
         }
         finally

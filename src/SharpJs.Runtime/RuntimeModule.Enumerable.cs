@@ -79,7 +79,7 @@ public static partial class RuntimeModule
     }
 
     private static object? NormalizeKey(object? key)
-        => SharpJs.Web.String.Equal(JsRuntime.TypeOf(key), "string") ? JsRuntime.Lowercase(key) : key;
+        => JsRuntime.Equal(JsRuntime.TypeOf(key), "string") ? JsRuntime.Lowercase(key) : key;
 
     public static string ConcatSpan(object? span)
     {
@@ -90,7 +90,7 @@ public static partial class RuntimeModule
         var start = JsRuntime.GetInt32(s, "$start");
         var result = "";
         for (var i = 0; i < size; i++)
-            result = SharpJs.Web.String.Concat2(result, JsRuntime.GetStringAt(source, start + i));
+            result = JsRuntime.Concat2(result, JsRuntime.GetStringAt(source, start + i));
         return result;
     }
 }

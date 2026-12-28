@@ -25,7 +25,7 @@ internal sealed partial class ILAstTranslation
                 var local = scratch ?? [];
                 scratch = null;
                 var value = Read(nodes[i], local);
-                var force = op != null && ILInlining.RequiresSnapshot(op, i) && !Stable(value) &&
+                var force = op != null && ILInlining.RequiresSnapshot(op, i) && !ILInlining.IsStable(value) &&
                     !(i > 0 && nodes[0] is IL.NullableUnwrap { RefInput: false } && CanUseOptionalAccess(op)) &&
                     !(op is BoundStoreIndirect && i == 1 && values[0] is Instruction
                         { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } && SemanticHelper.IsPure(value.Flags));
@@ -84,8 +84,9 @@ internal sealed partial class ILAstTranslation
             // with the original ctor range. Its outer store now performs the
             // write. Evaluate just the verified constructor and its literals.
             if (call is IL.NewObj { ILRangeIsEmpty: true, Parent: IL.StLoc store } &&
-                owner.Site(store) is [.. var constants, BoundRuntimeCall constructor, BoundStoreIndirect] &&
-                constructor.Arity == nodes.Length + constants.Length && constants.All(c => c is BoundLoadConst))
+                owner.Site(store) is [.. var constants, var constructor, BoundStoreIndirect] &&
+                constructor is BoundRuntimeCall or BoundCall &&
+                constructor.OperandCount == nodes.Length + constants.Length && constants.All(c => c is BoundLoadConst))
             {
                 var location = owner.Origin(store);
                 var args = Arguments(nodes, prefix, constructor);
@@ -112,10 +113,12 @@ internal sealed partial class ILAstTranslation
                 return Expand(call, site, Arguments(nodes, prefix), prefix);
             if (!IsCallTarget(op))
                 throw new Rejected(call, "invalid verified call target");
+            if (site is [BoundCall { Target: IrHostCallTarget host } invocation])
+                return HostInvocation(call, invocation, host, nodes, prefix);
             var values = Arguments(nodes, prefix, op);
             // A direct RVA initializer needs only the bytes. Do not embed the
             // input MVID and field identity in a literal array initializer.
-            if (op is BoundRuntimeCall { Operation: RuntimeOp.InitializeArray } &&
+            if (op.RuntimeOperation == RuntimeOp.InitializeArray &&
                 values is [_, Instruction { Operation: BoundLoadConst { Value: string field } }] &&
                 field.IndexOf('\0') is >= 0 and var start)
                 values[1] = Constant(field[start..], StackType.Object, origin);
@@ -197,8 +200,10 @@ internal sealed partial class ILAstTranslation
             };
         protected override ILInstruction VisitLdElemaInlineArray(IL.LdElemaInlineArray inst, List<StLoc> prefix)
         {
-            if (owner.Site(inst) is not [BoundRuntimeCall call]) throw new Rejected(inst, "unknown inline array helper");
-            return Apply(inst, call, call.Arity == 1 ? [inst.Array] : [inst.Array, .. inst.Indices], prefix);
+            if (owner.Site(inst) is not [{ RuntimeOperation: RuntimeOp.InlineArrayFirstRef or RuntimeOp.InlineArrayReadOnlyFirstRef
+                or RuntimeOp.InlineArrayElementRef or RuntimeOp.InlineArrayReadOnlyElementRef } call])
+                throw new Rejected(inst, "unknown inline array helper");
+            return Apply(inst, call, call.OperandCount == 1 ? [inst.Array] : [inst.Array, .. inst.Indices], prefix);
         }
         protected override ILInstruction VisitLdFlda(IL.LdFlda inst, List<StLoc> prefix) =>
             owner.Site(inst) switch

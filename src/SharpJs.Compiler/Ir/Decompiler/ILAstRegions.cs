@@ -203,7 +203,7 @@ internal sealed partial class ILAstTranslation
 
         // 必须同时有已验证的挂起与取值操作，用户定义的同名 GetResult 不能决定控制流。
         private bool IsAwaitResult(IL.Call call) =>
-            owner.Site(call) is [.., BoundRuntimeCall { Operation: RuntimeOp.AwaiterGetResult }];
+            owner.Site(call) is [.., { RuntimeOperation: RuntimeOp.AwaiterGetResult }];
 
         // 名为 AwaitOnCompleted 的用户方法不能证明这里是挂起边。验证绑定和两条
         // 合法边共享一次遍历，遇到其他内部出口立即放弃该模式。

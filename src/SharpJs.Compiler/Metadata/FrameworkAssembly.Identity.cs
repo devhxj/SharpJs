@@ -1,13 +1,10 @@
 using System.Reflection.Metadata;
-using System.Runtime.CompilerServices;
 using SharpJs.Compiler.Bindings;
 
 namespace SharpJs.Compiler.Metadata;
 
 internal static partial class FrameworkAssembly
 {
-    private static readonly ConditionalWeakTable<LoadedAssembly, byte[]> Tokens = new();
-
     /// <summary>优先核实转发后的定义。没有实现程序集时仅使用引用携带的框架身份。</summary>
     internal static bool IsFramework(AssemblySet set, TypeInfo type)
     {
@@ -40,6 +37,5 @@ internal static partial class FrameworkAssembly
     /// <summary>按实际映像缓存公钥标记，编译器和分析器使用相同的框架身份清单。</summary>
     internal static bool IsFramework(LoadedAssembly assembly) =>
         assembly.Metadata.IsAssembly && WhiteList.FrameworkAssemblies.TryGetValue(assembly.Name, out var expected) &&
-        Tokens.GetValue(assembly, static a => a.Metadata.GetAssemblyDefinition().GetAssemblyName().GetPublicKeyToken() ?? [])
-            .AsSpan().SequenceEqual(expected);
+        assembly.PublicKeyToken.SequenceEqual(expected);
 }

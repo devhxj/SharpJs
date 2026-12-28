@@ -56,7 +56,13 @@ public sealed class ILAstExecutionTests
             if (!result.CompletedStages.Contains("BlockILTransform (LoopDetection)"))
             {
                 Assert.Equal(["ILReader", "SplitVariables", "ILInlining", "DetectPinnedRegions", "EarlyExpressionTransforms"], result.CompletedStages.Take(5).ToArray());
-                Assert.Equal(result.Recovery == null ? [] : new[] { "HighLevelStatements" }, result.CompletedStages.Skip(5).ToArray());
+                string[] expected = result.Recovery switch
+                {
+                    null => [],
+                    { NeedsDefiniteAssignment: true } => ["RemoveDeadVariableInit", "HighLevelStatements"],
+                    _ => ["HighLevelStatements"]
+                };
+                Assert.Equal(expected, result.CompletedStages.Skip(5).ToArray());
             }
             methods++;
         }

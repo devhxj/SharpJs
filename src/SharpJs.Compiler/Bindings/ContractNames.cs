@@ -9,8 +9,8 @@ internal static class ContractNames
     public const string RuntimeAssembly = "SharpJs.Runtime";
 
 #if NET11_0_OR_GREATER
-    /// <summary>生成器预加载、编译器按映像验证和增量输入共用的有序列表。IDE 只消费生成的诊断数据。</summary>
-    internal static IReadOnlyList<string> Producers { get; } = [WebAssembly, CoreBindingsAssembly, RuntimeAssembly];
+    /// <summary>只有内部自举模块生产白名单。Web 是单独核实的 JS 平台声明映像。</summary>
+    internal static IReadOnlyList<string> Producers { get; } = [CoreBindingsAssembly, RuntimeAssembly];
 #endif
 
     private const string WebNamespace = "SharpJs.Web.";
@@ -19,5 +19,4 @@ internal static class ContractNames
     public const string ESInlineAttribute = WebNamespace + nameof(ESInlineAttribute);
     public const string ESHostAttribute = WebNamespace + nameof(ESHostAttribute);
     public const string ESPreserveAttribute = WebNamespace + nameof(ESPreserveAttribute);
-    public const string RuntimeIntrinsicAttribute = "SharpJs.Runtime." + nameof(RuntimeIntrinsicAttribute);
 }

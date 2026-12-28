@@ -13,7 +13,7 @@ internal static class YieldProtocol
 
     internal static bool IsIntact(BindingTable? bindings) =>
         bindings != null && Contract.Length != 0 &&
-        Contract.All(row => bindings.TryGet(row.Signature, out var entry) && entry.CompileOperation == row.Operation);
+        Contract.All(row => bindings.TryGet(row.Signature, out var entry) && entry.RuntimeOperation == row.Operation);
 
     private static MemberDeclaration[] ResolveContract()
     {

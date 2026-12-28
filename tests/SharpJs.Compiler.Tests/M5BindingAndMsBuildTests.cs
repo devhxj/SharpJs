@@ -54,25 +54,8 @@ public sealed class M5BindingAndMsBuildTests
         var corpusRoot = Path.Combine(testsRoot, "corpus");
         var caseSteps = new HashSet<string>(StringComparer.Ordinal);
         foreach (var caseFile in Directory.GetFiles(corpusRoot, "case.txt", SearchOption.AllDirectories))
-        {
-            string? currentModule = null;
-            foreach (var raw in File.ReadAllLines(caseFile))
-            {
-                var line = raw.Trim();
-                if (line.Length == 0 || line.StartsWith('#')) continue;
-                if (line.StartsWith("module:", StringComparison.Ordinal))
-                {
-                    currentModule = line["module:".Length..].Trim();
-                }
-                else if (line.StartsWith("call ", StringComparison.Ordinal) && currentModule is not null)
-                {
-                    var callText = line["call ".Length..].Trim();
-                    var paren = callText.IndexOf('(');
-                    var methodName = paren >= 0 ? callText[..paren] : callText;
-                    caseSteps.Add(currentModule + "." + methodName);
-                }
-            }
-        }
+        foreach (var step in Differential.CaseFile.Load(Path.GetDirectoryName(caseFile)!).Steps)
+            if (!step.IsField) caseSteps.Add(step.Module + "." + step.Member);
         var languageRoot = Path.Combine(testsRoot, "conformance", "language");
         foreach (var raw in File.ReadAllLines(Path.Combine(languageRoot, "cases.txt")))
         {
@@ -91,12 +74,28 @@ public sealed class M5BindingAndMsBuildTests
         var candidates = new List<OptimizationCandidate>();
         var exclusions = new List<OptimizationExclusion>();
         var rawStackSignatures = new HashSet<string>(StringComparer.Ordinal);
+        var operations = new Dictionary<Ir.RuntimeOp, int>();
         foreach (var assembly in new[] { coreSet.Main, runtime })
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
         {
             if (attr.FullTypeName != BindingDeclarationReader.AttributeName) continue;
-            if (attr.Arguments is not [int op, string key, ..]) continue;
+            var op = Assert.IsType<int>(attr.Arguments[0]);
+            string key;
+            if (attr.Arguments is [_, int id, var signature])
+            {
+                Assert.Same(runtime, assembly);
+                var operation = (Ir.RuntimeOp)id;
+                var token = MetadataTokens.GetToken(handle);
+                Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
+                if (signature == null)
+                {
+                    Assert.Equal(SharpJs.Bindings.Op.Import, (SharpJs.Bindings.Op)op);
+                    continue;
+                }
+                key = Assert.IsType<string>(signature);
+            }
+            else key = Assert.IsType<string>(attr.Arguments[1]);
             var scope = attr.Named.GetValueOrDefault("TargetAssembly") as string;
             if ((SharpJs.Bindings.Op)op == SharpJs.Bindings.Op.Discard)
             {
@@ -104,14 +103,19 @@ public sealed class M5BindingAndMsBuildTests
                 continue;
             }
             if (attr.Named.GetValueOrDefault("Optimize") is string expression)
+            {
                 candidates.Add(new(key, scope, expression, Assert.IsType<string>(attr.Named["DifferentialCase"]),
                     BindingDeclarations.ModuleVersionId(assembly), MetadataTokens.GetToken(handle)));
+                if ((SharpJs.Bindings.Op)op == SharpJs.Bindings.Op.Inline) continue;
+            }
             if (attr.Named.GetValueOrDefault("DefaultValueFor") is string defaultType &&
                 string.Equals(key, defaultType, StringComparison.Ordinal)) continue;
             Assert.True(expected.Add((scope, key)), $"Duplicate declaration {key} in {scope}");
             if (attr.Named.GetValueOrDefault("RawStack") is true) rawStackSignatures.Add(key);
         }
         Assert.NotEmpty(expected);
+        Assert.Equal(operations.OrderBy(p => p.Key), WhiteList.Runtime.Operations.OrderBy(p => p.Key));
+        Assert.Equal(Enum.GetValues<Ir.RuntimeOp>().Order(), operations.Keys.Order());
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
         var allBindings = BindingScanner.LoadBuiltIns(coreSet, diagnostics);
@@ -204,7 +208,7 @@ public sealed class M5BindingAndMsBuildTests
     }
 
     [Fact]
-    public void Compile_UnmappedConsoleWriteLine_ReportsSJS0009WithFullName()
+    public void Compile_ConsoleWriteLineInWrongAssembly_DoesNotUseThePlatformBinding()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("UnmappedConsole", b =>
@@ -326,7 +330,6 @@ public sealed class M5BindingAndMsBuildTests
                     <Nullable>enable</Nullable>
                     <DebugType>embedded</DebugType>
                     <SharpJsCliDll>{cliDll}</SharpJsCliDll>
-                    <SharpJsUseSharedFramework>true</SharpJsUseSharedFramework>
                   </PropertyGroup>
                   <ItemGroup>
                     <ProjectReference Include="{webProj}" />

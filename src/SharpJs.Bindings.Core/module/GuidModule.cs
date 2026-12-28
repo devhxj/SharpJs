@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Runtime;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Bindings.Core;
 
@@ -52,7 +51,7 @@ internal static class GuidModule
     {
         var l = RuntimeModule.Deref(left);
         var r = RuntimeModule.Deref(right);
-        return Text.Equal(
+        return JsRuntime.Equal(
             JsRuntime.IsNullish(l) ? ZeroGuid : JsRuntime.ObjectText(l),
             JsRuntime.IsNullish(r) ? ZeroGuid : JsRuntime.ObjectText(r));
     }

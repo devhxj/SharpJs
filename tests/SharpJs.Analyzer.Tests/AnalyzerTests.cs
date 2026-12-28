@@ -203,7 +203,7 @@ public sealed partial class AnalyzerTests
                 public static double PrecisionDiscard() => System.Math.Acosh(2.0);
                 public static double PrecisionDiscard2() => System.Math.Atanh(0.5);
                 public static string Reject() => string.IsInterned("sample");
-                public static void Unmapped() => System.Console.WriteLine("native only");
+                public static void Output() => System.Console.WriteLine("text");
             }
             """, new ModuleContractAnalyzer());
         var blocked = diagnostics.Where(d => d.Id == "SJS0009").ToArray();

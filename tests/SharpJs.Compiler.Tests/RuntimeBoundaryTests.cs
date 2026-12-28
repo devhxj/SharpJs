@@ -15,10 +15,9 @@ namespace SharpJs.Compiler.Tests;
 public sealed class RuntimeBoundaryTests
 {
     [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    public void BuilderUsesMethodImplAndRejectsAnUnrelatedMoveNext(bool framework, bool implements)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BuilderUsesMethodImplAndRejectsAnUnrelatedMoveNext(bool implements)
     {
         // C# 会给显式实现加接口名前缀。合法的 MethodImpl 可以指向任意名称，且同名公开方法仍然独立。
         using var fixture = new MetadataFixture();
@@ -59,7 +58,7 @@ public sealed class RuntimeBoundaryTests
             })], modulePath: "api.js");
         });
 
-        using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
+        using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
         var result = SharpJsCompiler.Compile(set);
         if (!implements)
         {
@@ -78,7 +77,7 @@ public sealed class RuntimeBoundaryTests
     [InlineData(true, "InlineArray5`1", true)]
     [InlineData(false, "InlineArray5`1", false)]
     [InlineData(true, "InlineArrayLookalike`1", false)]
-    public void UnresolvedInlineArrayRequiresFrameworkIdentityAndMetadataName(bool framework, string name, bool recognized)
+    public void InlineArrayRequiresAResolvedDefinition(bool framework, string name, bool recognized)
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("Buffers", b =>
@@ -114,7 +113,7 @@ public sealed class RuntimeBoundaryTests
     [InlineData(true, "Action`1", true)]
     [InlineData(false, "Action`1", false)]
     [InlineData(true, "Action`18", false)]
-    public void UnresolvedDelegateUsesTheDeclaredAssemblyAndArity(bool framework, string name, bool recognized)
+    public void DelegateRequiresAResolvedDefinition(bool framework, string name, bool recognized)
     {
         TypeReferenceHandle handle = default;
         using var fixture = new MetadataFixture();
@@ -145,8 +144,8 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Index", "ib", null, "int32, bool")]
     [InlineData("System.Range", "xx", null, "System.Index, System.Index")]
     [InlineData("System.ReadOnlySpan", "", RuntimeOp.SpanEmpty)]
-    [InlineData("System.Span", "a", RuntimeOp.SpanFromArray)]
-    [InlineData("System.ReadOnlySpan", "aii", RuntimeOp.SpanFromSlice)]
+    [InlineData("System.Span", "a", null, "T[]")]
+    [InlineData("System.ReadOnlySpan", "aii", null, "T[], int32, int32")]
     [InlineData("System.Decimal", "d", null)]
     [InlineData("System.Decimal", "ii", null)]
     [InlineData("System.Span", "i", null)]
@@ -155,10 +154,10 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Span", "aid", null)]
     [InlineData("System.Index", "ii", null)]
     [InlineData("Other.External", "", null)]
-    public void ConstructorWithNoFrameworkResolution_UsesOnlySupportedSignatures(string type, string shape, RuntimeOp? helper, string? parametersText = null)
+    public void ConstructorUsesOnlySupportedSignatures(string type, string shape, RuntimeOp? helper, string? parametersText = null)
     {
         using var fixture = new MetadataFixture();
-        using var set = fixture.OpenSingle("NoFramework", b =>
+        using var set = fixture.OpenSingle("Constructors", b =>
         {
             var dot = type.LastIndexOf('.');
             EntityHandle owner = b.AddTypeRef(b.CoreLib, type[..dot], type[(dot + 1)..]);
@@ -198,7 +197,10 @@ public sealed class RuntimeBoundaryTests
             Assert.Empty(diagnostics);
             Assert.NotNull(method);
             var bound = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrCall>());
-            Assert.Equal($"instance void {type}::.ctor({parametersText})", Assert.IsType<IrBoundCallTarget>(bound.Target).Binding.FullSignature);
+            var declaring = type.EndsWith("Span", StringComparison.Ordinal) ? type + "<T>" : type;
+            var imported = Assert.IsType<IrBoundCallTarget>(bound.Target).Binding;
+            Assert.Equal($"instance void {declaring}::.ctor({parametersText})", imported.FullSignature);
+            Assert.NotNull(imported.SelfHosted);
             Assert.Equal(Enumerable.Range(0, shape.Length), bound.ArgSlots);
             return;
         }
@@ -218,8 +220,19 @@ public sealed class RuntimeBoundaryTests
             Assert.Equal(1, exception.ParameterSlot);
             return;
         }
-        var call = Assert.Single(Assert.Single(method.Blocks).Ops.OfType<IrRuntimeCall>());
-        Assert.Equal(helper, call.Operation);
+        var ops = Assert.Single(method.Blocks).Ops;
+        if (shape.Length == 0)
+        {
+            var factory = Assert.Single(ops.OfType<IrRuntimeCall>());
+            Assert.Equal(helper, factory.Operation);
+            Assert.Empty(factory.ArgSlots);
+            return;
+        }
+        var call = Assert.Single(ops.OfType<IrCall>());
+        var binding = Assert.IsType<IrBoundCallTarget>(call.Target).Binding;
+        Assert.Equal(BindingKind.Import, binding.Kind);
+        Assert.Equal(helper, binding.RuntimeOperation);
+        Assert.Equal(WhiteList.Runtime.Operations[helper.Value], binding.SelfHosted?.Token);
         Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
     }
 
@@ -288,8 +301,8 @@ public sealed class RuntimeBoundaryTests
         var generic = Assert.Single(files, f => f.RelativePath == "module/ConfiguredTaskAwaitableT1_ConfiguredTaskAwaiterModule.cs");
         Assert.Contains("instance void System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::GetResult()", plain.Content);
         Assert.Contains("instance TResult System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::GetResult()", generic.Content);
-        Assert.Contains("// [Compile]", plain.Content);
-        Assert.Contains("// [Compile]", generic.Content);
+        Assert.Contains("// [Import]", plain.Content);
+        Assert.Contains("// [Import]", generic.Content);
     }
 
     [Fact]
@@ -304,7 +317,8 @@ public sealed class RuntimeBoundaryTests
         Assert.True(table.TryGet(signature, out var match));
         Assert.Same(refusal, match);
         Assert.True(table.TryGet("System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", out var completed));
-        Assert.Equal(BindingKind.Compile, completed.Kind);
+        Assert.Equal(BindingKind.Import, completed.Kind);
+        Assert.Equal("CreateCompletedTask", completed.SelfHosted?.ExportName);
         Assert.True(table.TryGet("string System.String::Concat(string, string)", out _));
     }
 

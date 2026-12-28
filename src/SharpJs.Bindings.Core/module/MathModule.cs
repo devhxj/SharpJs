@@ -5,131 +5,27 @@ using BigInt = SharpJs.Web.BigInt;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>
-/// System.Math 的缺省实现和框架内部的整数异常适配。
+/// 有符号整数选择的可选改写和框架内部的整数异常适配。
 /// </summary>
 [SharpJs.Web.ESModule("clr/MathModule.js")]
 internal static partial class MathModule
 {
+    // 保留 CoreLib 的比较与返回分支供 ILAst 核对。只有实参可安全复用时才内联。
+    [Jazor(Op.Inline, "int32 System.Math::Max(int32, int32)",
+        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+    public static extern int Max(int a, int b);
 
-    /// <summary>float64 System.Math::ScaleB(float64, int32)</summary>
-    /// <remarks>用 CoreCLR scalbln 的分段算法避免先构造 <c>2^n</c> 造成 overflow/underflow；
-    /// JavaScript Number 保留 IEEE-754 binary64 的 signed zero 和 round-to-nearest-even 语义。</remarks>
-    [Jazor(Op.Import,
-        "float64 System.Math::ScaleB(float64, int32)",
-        Fallback = true,
-        Note = "Self-hosted C# binding; CoreCLR scalbln algorithm preserves signed zeros and exact boundary rounding.",
-        DifferentialCase = "Float64Scenarios.ScaleB")]
-    public static double _efb7586772024aea(double x, int n)
-    {
-        // SCALEB_C1 = 2^1023. 先分段乘，使最终指数落在 [-1022, 1023] 内。
-        const double scaleUp = 8.98846567431158e307;
-        // SCALEB_C2 * SCALEB_C3 = 2^-1022 * 2^53。先把 y 移回正常精度，再做最终一次乘法。
-        const double scaleDown = 2.2250738585072014e-308 * 9007199254740992;
+    [Jazor(Op.Inline, "int32 System.Math::Min(int32, int32)",
+        Optimize = "__arg1 <= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+    public static extern int Min(int a, int b);
 
-        double y = x;
-        if (n > 1023)
-        {
-            y *= scaleUp;
-            n -= 1023;
-            if (n > 1023)
-            {
-                y *= scaleUp;
-                n -= 1023;
-                if (n > 1023)
-                    n = 1023;
-            }
-        }
-        else if (n < -1022)
-        {
-            y *= scaleDown;
-            n += 1022 - 53;
-            if (n < -1022)
-            {
-                y *= scaleDown;
-                n += 1022 - 53;
-                if (n < -1022)
-                    n = -1022;
-            }
-        }
+    [Jazor(Op.Inline, "int64 System.Math::Max(int64, int64)",
+        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.LongOps")]
+    public static extern long Max(long a, long b);
 
-        return y * Math.Pow(2, n);
-    }
-
-    /// <summary>int32 System.Math::Abs(int32)</summary>
-    [Jazor(Op.Import,
-        "int32 System.Math::Abs(int32)",
-        Fallback = true,
-        Note = "Self-hosted C# binding; throws OverflowException on int.MinValue, matching CoreCLR.",
-        DifferentialCase = "MathOps.AbsI32")]
-    public static int _5fb82e66304f4dd5(int x)
-    {
-        if (x == int.MinValue)
-            throw new OverflowException(FrameworkResources.Overflow_NegateTwosCompNum);
-        return x < 0 ? -x : x;
-    }
-
-    /// <summary>int64 System.Math::Abs(int64)</summary>
-    [Jazor(Op.Import,
-        "int64 System.Math::Abs(int64)",
-        Fallback = true,
-        Note = "Self-hosted C# binding; throws OverflowException on long.MinValue, matching CoreCLR.",
-        DifferentialCase = "MathOps.LongOps")]
-    public static long _599af0bedcf789b5(long x)
-    {
-        if (x == long.MinValue)
-            throw new OverflowException(FrameworkResources.Overflow_NegateTwosCompNum);
-        return x < 0L ? -x : x;
-    }
-
-    /// <summary>int32 System.Math::Max(int32, int32)</summary>
-    [Jazor(Op.Import,
-        "int32 System.Math::Max(int32, int32)",
-        Fallback = true,
-        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2",
-        Note = "Self-hosted C# binding; exact 32-bit signed max.",
-        DifferentialCase = "MathOps.MinMax")]
-    public static int _07ad61ecbf88c974(int a, int b) => a >= b ? a : b;
-
-    /// <summary>int32 System.Math::Min(int32, int32)</summary>
-    [Jazor(Op.Import,
-        "int32 System.Math::Min(int32, int32)",
-        Fallback = true,
-        Optimize = "__arg1 <= __arg2 ? __arg1 : __arg2",
-        Note = "Self-hosted C# binding; exact 32-bit signed min.",
-        DifferentialCase = "MathOps.MinMax")]
-    public static int _5a555223f7c1b939(int a, int b) => a <= b ? a : b;
-
-    /// <summary>int64 System.Math::Max(int64, int64)</summary>
-    [Jazor(Op.Import,
-        "int64 System.Math::Max(int64, int64)",
-        Fallback = true,
-        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2",
-        Note = "Self-hosted C# binding; exact 64-bit signed max.",
-        DifferentialCase = "MathOps.LongOps")]
-    public static long _e84d7d61458439a3(long a, long b) => a >= b ? a : b;
-
-    /// <summary>int64 System.Math::Min(int64, int64)</summary>
-    [Jazor(Op.Import,
-        "int64 System.Math::Min(int64, int64)",
-        Fallback = true,
-        Optimize = "__arg1 <= __arg2 ? __arg1 : __arg2",
-        Note = "Self-hosted C# binding; exact 64-bit signed min.",
-        DifferentialCase = "MathOps.LongOps")]
-    public static long _3b6c6ab686a0a9d5(long a, long b) => a <= b ? a : b;
-
-    /// <summary>int32 System.Math::Clamp(int32, int32, int32)</summary>
-    [Jazor(Op.Import,
-        "int32 System.Math::Clamp(int32, int32, int32)",
-        Fallback = true,
-        Note = "Self-hosted C# binding; throws ArgumentException when min > max.",
-        DifferentialCase = "MathOps.Clamp")]
-    public static int _5b723acf68cb7cfb(int value, int min, int max)
-    {
-        if (min > max) ThrowInvalidBounds(JsRuntime.ToI32Object(min), JsRuntime.ToI32Object(max));
-        if (value < min) return min;
-        if (value > max) return max;
-        return value;
-    }
+    [Jazor(Op.Inline, "int64 System.Math::Min(int64, int64)",
+        Optimize = "__arg1 <= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.LongOps")]
+    public static extern long Min(long a, long b);
 
     /// <summary>按闭合的整数表示生成上下界文本，保留 CoreLib 的异常类型和中性消息。</summary>
     /// <remarks>签名中的 object 接收原始 JS 数值。8/16 位参数已按各自符号扩展，
@@ -165,17 +61,4 @@ internal static partial class MathModule
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampUNative")]
     public static void ThrowInvalidUnsignedWideBounds(BigInt min, BigInt max) =>
         ThrowInvalidBounds(BigInt.AsUintN(64, min), BigInt.AsUintN(64, max));
-
-    /// <summary>int32 System.Math::Sign(int32)</summary>
-    [Jazor(Op.Import,
-        "int32 System.Math::Sign(int32)",
-        Fallback = true,
-        Note = "Self-hosted C# binding; returns -1, 0, or 1.",
-        DifferentialCase = "MathOps.Sign")]
-    public static int _34734214e812623a(int value)
-    {
-        if (value < 0) return -1;
-        if (value > 0) return 1;
-        return 0;
-    }
 }

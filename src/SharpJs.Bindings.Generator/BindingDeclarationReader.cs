@@ -64,12 +64,6 @@ internal static class BindingDeclarationReader
             var path = module?.Arguments is [string declared] ? declared : null;
             var first = result.Members.Count;
             ReadTypes(type.GetCustomAttributes());
-            if (AttributeDecoder.Decode(assembly, type.GetCustomAttributes(), formatter, HostAttribute).Any())
-            {
-                result.Types.TryAdd(assembly.TypeName(handle), null);
-                result.HostTypes.Add(MetadataTokens.GetToken(handle));
-                HostBindings.Register(assembly, handle, formatter, result.Hosts);
-            }
             foreach (var methodHandle in type.GetMethods())
             {
                 var method = reader.GetMethodDefinition(methodHandle);
@@ -88,7 +82,7 @@ internal static class BindingDeclarationReader
                 if (module != null && (!module.ArgumentsComplete || !ModuleOutputPath.TryNormalize(path, out _, out _)))
                     throw new InvalidDataException($"Invalid ESModule path for {assembly.Name}::{assembly.TypeName(handle)}.");
             }
-            else if (module != null && assembly.Name == ContractNames.RuntimeAssembly) result.RuntimePath = path;
+            if (module != null && assembly.Name == ContractNames.RuntimeAssembly) result.RuntimePath = path;
         }
         return (result, optimizations);
     }
@@ -98,7 +92,7 @@ internal static class BindingDeclarationReader
         var metadata = assembly.Metadata;
         if (constructor.Kind == HandleKind.MethodDefinition)
             return ModuleVersionId(assembly) == typeof(JazorAttribute).Module.ModuleVersionId &&
-                MetadataTokens.GetToken(constructor) == typeof(JazorAttribute).GetConstructors().Single().MetadataToken;
+                typeof(JazorAttribute).GetConstructors().Any(c => c.MetadataToken == MetadataTokens.GetToken(constructor));
 
         var reference = metadata.GetMemberReference((MemberReferenceHandle)constructor);
         return metadata.StringComparer.Equals(reference.Name, ".ctor") &&
@@ -107,8 +101,13 @@ internal static class BindingDeclarationReader
             {
                 Header.IsInstance: true, Header.CallingConvention: SignatureCallingConvention.Default,
                 GenericParameterCount: 0, ReturnType: { Source: TypeSource.Other, Display: "void" },
-                ParameterTypes: [var op, var member, var value, var path]
-            } && Matches(op, typeof(Op)) && IsString(member) && IsString(value) && IsString(path);
+                ParameterTypes: [var op, ..] and var parameters
+            } && Matches(op, typeof(Op)) && parameters switch
+            {
+                [_, var member, var value, var path] => IsString(member) && IsString(value) && IsString(path),
+                [_, var operation, var member] => Matches(operation, typeof(SharpJs.Runtime.RuntimeOp)) && IsString(member),
+                _ => false
+            };
 
         static bool IsString(Metadata.TypeInfo type) => type is { Source: TypeSource.Other, Display: "string" };
 
@@ -122,10 +121,43 @@ internal static class BindingDeclarationReader
         TypeNameFormatter formatter, string? modulePath, string methodName)
     {
         var assemblyName = assembly.Name;
-        if (!attr.ArgumentsComplete || attr.Arguments is not [int opValue, string key, var value, var declaredPath] || !Enum.IsDefined((Op)opValue))
+        if (!attr.ArgumentsComplete || attr.Arguments is not [int opValue, ..] || !Enum.IsDefined((Op)opValue))
             throw new InvalidDataException($"Invalid binding in {assemblyName} at {token:X8}.");
         var op = (Op)opValue;
-        var target = value as string;
+        string key;
+        string? target = null, declaredPath = null;
+        RuntimeOp? operation = null;
+        if (op == Op.Compile || attr.Arguments is [_, int, _])
+        {
+            if (op is not (Op.Import or Op.Compile) || attr.Arguments is not [_, int id, var signature] || !Enum.IsDefined((RuntimeOp)id) ||
+                !method.Attributes.HasFlag(MethodAttributes.Static) || !assembly.HasManagedBody(method))
+                throw new InvalidDataException($"Invalid {op} binding in {assemblyName} at {token:X8}.");
+            operation = (RuntimeOp)id;
+            // 只有运行时模块能定义操作。其它内部生产者可以为已有操作补充签名，不能替换实现。
+            if (assemblyName == ContractNames.RuntimeAssembly)
+            {
+                if (modulePath == null || (method.Attributes & MethodAttributes.MemberAccessMask) != MethodAttributes.Public ||
+                    method.GetGenericParameters().Count != 0)
+                    throw new InvalidDataException($"Invalid runtime export for {operation}: {methodName}.");
+                result.RegisterOperation(operation.Value, token);
+            }
+            if (signature == null)
+            {
+                if (op != Op.Import || assemblyName != ContractNames.RuntimeAssembly || attr.Named.Count != 0)
+                    throw new InvalidDataException($"Only runtime operations declared as Import may omit the member signature: {operation}.");
+                return;
+            }
+            if (op == Op.Import && assemblyName != ContractNames.RuntimeAssembly)
+                throw new InvalidDataException($"Only the runtime module can import a runtime operation: {operation}.");
+            key = (string)signature;
+        }
+        else if (attr.Arguments is [_, string member, var value, var pathValue])
+        {
+            key = member;
+            target = value as string;
+            declaredPath = pathValue as string;
+        }
+        else throw new InvalidDataException($"Invalid {op} binding in {assemblyName} at {token:X8}.");
         var note = attr.Named.GetValueOrDefault(nameof(JazorAttribute.Note)) as string;
         if (op == Op.Reject && (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(note)))
             throw new InvalidDataException($"{Diagnostics.DiagnosticIds.MissingRejectNote}: Reject requires a member signature and a non-empty Note in {assemblyName} at {token:X8} ({key}).");
@@ -137,26 +169,26 @@ internal static class BindingDeclarationReader
             throw new InvalidDataException($"Allowed requires a type declaration for {key}.");
         var diffCase = attr.Named.GetValueOrDefault(nameof(JazorAttribute.DifferentialCase)) as string;
         var defaultType = attr.Named.GetValueOrDefault(nameof(JazorAttribute.DefaultValueFor)) as string;
-        if (defaultType != null && op is not (Op.Import or Op.Compile))
-            throw new InvalidDataException($"DefaultValueFor requires an Import or Compile implementation for {key}.");
+        if (defaultType != null && op != Op.Import)
+            throw new InvalidDataException($"DefaultValueFor requires an Import implementation for {key}.");
         var scope = attr.Named.GetValueOrDefault(nameof(JazorAttribute.TargetAssembly)) as string;
         var generated = attr.Named.GetValueOrDefault(nameof(JazorAttribute.CompilerGenerated)) is true;
         var raw = attr.Named.GetValueOrDefault(nameof(JazorAttribute.RawStack)) is true;
-        var fallback = attr.Named.GetValueOrDefault(nameof(JazorAttribute.Fallback)) is true;
-        if (generated && op != Op.Compile)
-            throw new InvalidDataException($"CompilerGenerated requires a Compile operation for {key}.");
+        var expression = attr.Named.GetValueOrDefault(nameof(JazorAttribute.Optimize)) as string;
+        if (expression != null && (op is not (Op.Inline or Op.Import) || op == Op.Inline && target != null ||
+            string.IsNullOrWhiteSpace(expression) || string.IsNullOrWhiteSpace(diffCase)))
+            throw new InvalidDataException($"Optimize requires a single expression and differential evidence for {key}.");
+        if (generated && op is not (Op.Import or Op.Compile))
+            throw new InvalidDataException($"CompilerGenerated requires an Import or Compile operation for {key}.");
         if (declaredPath != null && op != Op.Import)
             throw new InvalidDataException($"ModulePath requires an Import implementation for {key}.");
         if (op is Op.Reject or Op.Discard && target != null)
             throw new InvalidDataException($"{op} cannot specify an implementation for {key}.");
-        if (fallback && op is not (Op.Import or Op.Inline or Op.Alias))
-            throw new InvalidDataException($"Fallback requires an implementation for {key}.");
         if (raw && op != Op.Compile)
             throw new InvalidDataException($"RawStack requires a Compile operation for {key}.");
-        if ((fallback || raw) && (defaultType != null || !SignatureTemplate.TryParse(key, true, out var template) ||
+        if (raw && (!SignatureTemplate.TryParse(key, true, out var template) ||
             template.MethodName is ".ctor" or ".cctor"))
-            throw new InvalidDataException($"Fallback and RawStack require an ordinary method for {key}.");
-        var extra = ReadImportArguments(attr, op, key, defaultType, method, formatter);
+            throw new InvalidDataException($"RawStack requires an ordinary method for {key}.");
         if (scope != null && (string.IsNullOrWhiteSpace(scope) || scope != scope.Trim() || scope.Contains(',')))
             throw new InvalidDataException($"TargetAssembly requires a simple assembly name for {key}.");
 
@@ -165,31 +197,36 @@ internal static class BindingDeclarationReader
             optimizations.Exclusions.Add(new(key, scope, note));
             return;
         }
+        if (operation is { } runtime && defaultType != null)
+        {
+            // 运行时默认值表只按框架类型检索，不能把带范围的规则降格为无条件命中。
+            if (scope != null || generated)
+                throw new InvalidDataException($"Runtime defaults require an unscoped Import for {key}.");
+            var factory = method.DecodeSignature(formatter, Instantiation.Empty);
+            var argumentIndex = factory.ParameterTypes.Length == 0 ? -1 : 0;
+            if (argumentIndex >= 0 && (!int.TryParse(defaultType.AsSpan(defaultType.LastIndexOf('`') + 1), out var arity) || argumentIndex >= arity))
+                throw new InvalidDataException($"Invalid default type argument for {defaultType}.");
+            if (!IsDefaultFactory(defaultType, factory, argumentIndex) ||
+                !result.Defaults.TryAdd(defaultType, new(runtime, argumentIndex)))
+                throw new InvalidDataException($"Invalid or duplicate default factory for {defaultType}.");
+            result.Types.TryAdd(Naming.StripArity(defaultType), null);
+            if (string.Equals(key, defaultType, StringComparison.Ordinal)) return;
+            defaultType = null;
+        }
+        var extra = ReadImportArguments(attr, op, key, defaultType, method, formatter);
         if (op == Op.Compile)
         {
-            if (!assembly.HasManagedBody(method) || string.IsNullOrWhiteSpace(target) ||
-                !Enum.TryParse<RuntimeOp>(target, ignoreCase: false, out var operation) || !Enum.IsDefined(operation))
-                throw new InvalidDataException($"Invalid Compile binding for {key}.");
-            if (defaultType != null)
-            {
-                // 运行时默认值表只按框架类型检索，不能把带范围的规则降格为无条件命中。
-                if (scope != null || generated)
-                    throw new InvalidDataException($"Runtime defaults cannot specify TargetAssembly or CompilerGenerated for {key}.");
-                var factory = method.DecodeSignature(formatter, Instantiation.Empty);
-                var argumentIndex = factory.ParameterTypes.Length == 0 ? -1 : 0;
-                if (argumentIndex >= 0 && (!int.TryParse(defaultType.AsSpan(defaultType.LastIndexOf('`') + 1), out var arity) || argumentIndex >= arity))
-                    throw new InvalidDataException($"Invalid default type argument for {defaultType}.");
-                if (!IsDefaultFactory(defaultType, factory, argumentIndex) ||
-                    !result.Defaults.TryAdd(defaultType, new(operation, argumentIndex)))
-                    throw new InvalidDataException($"Invalid or duplicate default factory for {defaultType}.");
-                result.Types.TryAdd(Naming.StripArity(defaultType), null);
-                if (string.Equals(key, defaultType, StringComparison.Ordinal)) return;
-            }
             result.Members.Add(new(key, BindingKind.Compile, token, null, note, diffCase, null, operation,
                 CompilerGenerated: generated, TargetAssembly: scope, RawStack: raw));
             return;
         }
 
+        // 托管调用的可选模板只进优化索引。不得在可达性阶段把目标换成内联表达式。
+        if (expression != null)
+        {
+            optimizations.Candidates.Add(new(key, scope, expression, diffCase!, ModuleVersionId(assembly), token));
+            if (op == Op.Inline) return;
+        }
         if (op == Op.Import && !assembly.HasManagedBody(method) ||
             op is Op.Alias or Op.Inline && string.IsNullOrWhiteSpace(target))
             throw new InvalidDataException($"Missing implementation for {key}.");
@@ -197,15 +234,16 @@ internal static class BindingDeclarationReader
         var import = op == Op.Import;
         if (import && method.GetGenericParameters().Count != 0)
             throw new InvalidDataException($"{(defaultType == null ? "Import" : "DefaultValueFor")} requires a non-generic implementation for {key}.");
-        var path = import ? declaredPath as string ?? modulePath : null;
+        var path = import ? declaredPath ?? modulePath : null;
+        // Runtime 的调用闭包按真实导出查找。成员声明不得把该方法指向模块外或虚构另一个名称。
+        if (import && assemblyName == ContractNames.RuntimeAssembly &&
+            (modulePath == null || path != modulePath || target != null && target != methodName ||
+             (method.Attributes & MethodAttributes.MemberAccessMask) != MethodAttributes.Public))
+            throw new InvalidDataException($"Invalid runtime import for {key}.");
         if (import && !ModuleOutputPath.TryNormalize(path, out _, out var reason))
             throw new InvalidDataException($"Invalid Import module path for {assemblyName}::{methodName} ({key}): {reason}.");
-        if (op is Op.Import or Op.Inline && !string.IsNullOrWhiteSpace(diffCase) &&
-            attr.Named.GetValueOrDefault(nameof(JazorAttribute.Optimize)) is string expression &&
-            !string.IsNullOrWhiteSpace(expression))
-            optimizations.Candidates.Add(new(key, scope, expression, diffCase, ModuleVersionId(assembly), token));
         result.Members.Add(new(key, Enum.Parse<BindingKind>(op.ToString()), token, import ? null : target,
-            note, diffCase, defaultType, null, TargetAssembly: scope, Fallback: fallback,
+            note, diffCase, defaultType, operation, CompilerGenerated: generated, TargetAssembly: scope,
             ModulePath: path, ExportName: import ? target ?? methodName : null, ExtraArguments: extra));
     }
 
@@ -238,10 +276,11 @@ internal static class BindingDeclarationReader
         bool constructor = target.IsInstance && target.MethodName == ".ctor";
         var result = constructor ? target.DeclaringType : target.ReturnType;
         int receiver = target.IsInstance && !constructor ? 1 : 0;
-        // 生产者可以用 object 或宿主类型表示闭合值。真正约束调用的是接收者、参数位置和结果。
+        // 生产者可以用 object 或宿主类型表示闭合值。例如 GetResult 的 void 和 TResult 重载
+        // 可以共用实现，void 调用仅执行副作用。需要返回值的调用不能反向使用 void 实现。
         bool expectsVoid = result.Base == "void" && result.Suffix.Length == 0;
         if (implementation.ParameterTypes.Length != target.Parameters.Length + receiver + (extra ? 2 : 0) ||
-            returnsVoid != expectsVoid || extra && expectsVoid)
+            returnsVoid && !expectsVoid || extra && expectsVoid)
             throw new InvalidDataException(extra
                 ? $"PassSequenceType or PassResultDefault requires a result and two trailing parameters for {key}."
                 : $"Import parameter count or return value does not match {key}.");

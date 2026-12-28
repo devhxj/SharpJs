@@ -6,6 +6,32 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class AssemblySetTests
 {
+    [Fact]
+    public void ReferenceTokenIsCheckedBeforeAndAfterLoadingTheSameName()
+    {
+        using var fixture = new MetadataFixture();
+        AssemblyReferenceHandle valid = default, wrong = default;
+        using var set = fixture.OpenSingle("References", b =>
+        {
+            var metadata = b.Metadata;
+            var runtime = System.Reflection.AssemblyName.GetAssemblyName(
+                Path.Combine(AssemblySet.FrameworkDirectory, "System.Runtime.dll"));
+            var token = runtime.GetPublicKeyToken()!;
+            AssemblyReferenceHandle Reference() => metadata.AddAssemblyReference(
+                metadata.GetOrAddString(runtime.Name!), runtime.Version!, default, metadata.GetOrAddBlob(token), 0, default);
+            valid = Reference();
+            token[0] ^= 1;
+            wrong = Reference();
+        });
+        var reader = set.Main.Metadata;
+        Assert.Null(set.ResolveAssembly(reader, wrong));
+        Assert.Single(set.Assemblies);
+        var runtime = Assert.IsType<LoadedAssembly>(set.ResolveAssembly(reader, valid));
+        Assert.Equal("System.Runtime", runtime.Name);
+        Assert.Null(set.ResolveAssembly(reader, wrong));
+        Assert.Same(runtime, set.ResolveAssembly(reader, valid));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

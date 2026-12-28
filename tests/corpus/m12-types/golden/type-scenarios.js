@@ -1,5 +1,5 @@
 import { _108a0cebdc4430d6 } from "./clr/StringModule.js";
-import { ArrayDimension, Clone, CreateArray, CreateException, CreateObject, CreateReference, DecimalConstant, GetArrayElement, IsInstance, LiftedAnd, LiftedOr, MonitorAcquire, MonitorExit, NullableValue, ObjectString, ObjectType, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray, TagTask, TaskFromResult, TypeEquals, TypeHandle } from "./runtime.mjs";
+import { ArrayDimension, Clone, CreateArray, CreateException, CreateObject, CreateReference, DecimalConstant, GetArrayElement, IsInstance, LiftedAnd, LiftedOr, MonitorAcquire, MonitorExit, NullableValue, ObjectString, ObjectType, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray, TagTask, TaskFromResult, TypeHandle } from "./runtime.mjs";
 
 class $Example_Cell {
   $type = "Cell";
@@ -184,7 +184,7 @@ function Or(a, b) {
 }
 export function RuntimeType(text) {
   const value2 = text ? "x" : $Example_Item_601__int32.$new__();
-  return TypeEquals(ObjectType(value2), TypeHandle("Item<int32>")) ? _108a0cebdc4430d6(ObjectString(value2)) : -1;
+  return ObjectType(value2) !== TypeHandle("Item<int32>") ? -1 : _108a0cebdc4430d6(ObjectString(value2));
 }
 export function StructMatrix(value) {
   value = value | 0;

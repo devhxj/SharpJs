@@ -19,6 +19,14 @@ public static class SliceCases
     public static int Offset(int value, bool fromEnd, int size)
         => new Index(value, fromEnd).GetOffset(size);
 
+    public static int SharedSlice(int start, int length)
+    {
+        int[] data = [2, 3, 5];
+        var slice = data.AsSpan(start, length);
+        if (!slice.IsEmpty) slice[0] = 17;
+        return data[1] + slice.Length;
+    }
+
     public static int RangeCopy(int size, int start, int back)
     {
         var array = new int[size];

@@ -69,6 +69,15 @@ internal sealed partial class PreviewBindingEmitter
             AppendBridgeDocumentation(builder, "仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。", 1);
             AppendDictionaryParameterDocumentation(builder, group, 1, factory: true);
             builder.AppendLine("    /// <returns>包含本组已指定成员的字典对象。</returns>");
+            // 分组工厂只构造当前组。使用原始 WebIDL 键，避免把 C# 的转义、重命名带给宿主。
+            var fields = group.Select((p, i) =>
+            {
+                var value = $"__arg{i + 1}";
+                if (p.IsBoolean) value = "!!" + value;
+                if (p.OmitNull) value += " ?? void 0";
+                return $"{JsonSerializer.Serialize(p.WireName)}: {value}";
+            });
+            builder.AppendLine($"    [ESInline({EscapeInlineTemplate("({ " + string.Join(", ", fields) + " })")})]");
             builder.Append($"    public extern static {recordName} Optional{methodNameSuffix}(");
             if (group.Length == 0)
             {
@@ -131,6 +140,7 @@ internal sealed partial class PreviewBindingEmitter
 
             var argumentName = WebIdlNaming.ToCamelCase(memberName);
             return new DictionaryParameterEmission(
+                memberName, type == "bool", value == "default" && !isNullable && type.EndsWith('?'),
                 pascalName,
                 argumentName.TrimStart('@'),
                 $"[property: ESName({JsonSerializer.Serialize(memberName)})] {type} {pascalName} = {value}",
@@ -140,6 +150,7 @@ internal sealed partial class PreviewBindingEmitter
 
         var propertyType = _typeMapper.IsOptionalPrimitive(typeKey) ? typeKey : $"{typeKey}?";
         return new DictionaryParameterEmission(
+            memberName, propertyType == "bool", !isNullable && propertyType.EndsWith('?'),
             pascalName,
             pascalName.TrimStart('@'),
             $"[property: ESName({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
@@ -148,6 +159,9 @@ internal sealed partial class PreviewBindingEmitter
     }
 
     private sealed record DictionaryParameterEmission(
+        string WireName,
+        bool IsBoolean,
+        bool OmitNull,
         string PascalName,
         string ArgumentName,
         string Code,

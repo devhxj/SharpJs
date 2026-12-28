@@ -1,5 +1,5 @@
 import { GetNone } from "./clr/CancellationTokenModule.js";
-import { AwaitAsync, Clone, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
+import { AwaitAsync, Clone, CompleteAsyncBuilder, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
 
 class $Example_AsyncInterfaces$Enumerate$State3 {
   $type = "AsyncInterfaces/<Enumerate>d__3";
@@ -545,7 +545,7 @@ class $Example_AsyncInterfaces_2FCursor$System_2DIAsyncDisposable_2DDisposeAsync
         throw $caught;
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
+    CompleteAsyncBuilder(($r => CreateReference(() => $r.$builder, $v => {
       $r.$builder = $v;
     }))(this));
   }

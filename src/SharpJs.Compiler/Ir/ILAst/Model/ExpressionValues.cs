@@ -22,6 +22,15 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
+/// <summary>每个插值孔按顺序求值一次。首尾文字段始终存在，连续两个孔之间的文字段为空。</summary>
+internal sealed class InterpolatedStringValue(string[] literals, ILInstruction[] values, SourcePosition? origin)
+    : ILInstruction(StackType.Object, origin)
+{
+    public string[] Literals { get; } = literals;
+    public override ILInstruction[] Children { get; } = values;
+    public override InstructionFlags DirectFlags => InstructionFlags.None;
+}
+
 /// <summary>从外层词法作用域读取已验证的捕获值，沿用发射器分配的绑定名。</summary>
 internal sealed class CapturedValue(string name, SourcePosition? origin, StackType type = StackType.Int32) : ILInstruction(type, origin)
 {

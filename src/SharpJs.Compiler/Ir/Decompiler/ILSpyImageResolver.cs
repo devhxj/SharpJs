@@ -8,18 +8,14 @@ namespace SharpJs.Compiler.Ir;
 /// 以便下次读取能发现新加入的引用。模块按所属目录隔离。</remarks>
 internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, IDisposable
 {
-    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     // ILSpy 在 MetadataFile 上构建类型与命名空间索引。只让宿主自身的只读核心库
-    // 与加载上下文同寿命，所有引用目录中的替代映像和反编译状态仍归各自会话。
+    // 与加载上下文同寿命，其他映像从本次编译借用，反编译状态归各自会话。
     private static PEFile? hostCore;
-    private readonly string[] directories = set.SearchDirectories
-        .Append(Path.GetDirectoryName(set.Main.Path)!).Append(AssemblySet.FrameworkDirectory)
-        .Distinct(PathComparer).ToArray();
-    private readonly Dictionary<string, PEFile> images = new(PathComparer);
+    private readonly Dictionary<string, PEFile> images = new(ModuleOutputPath.Comparer);
     private readonly List<PEFile> owned = [];
-    private readonly Dictionary<string, PEFile> resolvedAssemblies = new(PathComparer);
+    private readonly Dictionary<string, PEFile> resolvedAssemblies = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<(string Directory, string Name), PEFile> resolvedModules = [];
-    private readonly HashSet<string> missingAssemblies = new(PathComparer);
+    private readonly HashSet<string> missingAssemblies = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<(string Directory, string Name)> missingModules = [];
     private int snapshotDepth;
     private int probeCount;
@@ -38,7 +34,7 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
         if (images.TryGetValue(path, out var image)) return image;
         // PEFile.Dispose 会关闭传入的 PEReader。借用当前编译的读取器时只创建会话独享的
         // 元数据视图，底层流仍由 LoadedAssembly 释放。独立探测到的引用才归本会话释放。
-        if (PathComparer.Equals(path, typeof(object).Assembly.Location))
+        if (ModuleOutputPath.Comparer.Equals(path, typeof(object).Assembly.Location))
         {
             image = OpenHostCore(path);
             if (!ReferenceEquals(image, Volatile.Read(ref hostCore))) owned.Add(image);
@@ -65,25 +61,23 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
 
     public MetadataFile? Resolve(IAssemblyReference reference)
     {
-        var name = reference.Name;
-        if (set.Find(name) is { } known) return Open(known.Path);
-        if (!SimpleName(name)) return null;
-        if (resolvedAssemblies.TryGetValue(name, out var resolved)) return resolved;
-        if (missingAssemblies.Contains(name)) return null;
-
-        probeCount++;
-        foreach (var directory in directories)
+        // 同名引用可能携带不同的公钥标记，不能按简单名复用另一个引用的命中或缺失结果。
+        var key = reference.FullName;
+        if (set.Find(reference.Name) == null)
         {
-            var path = Path.Combine(directory, name + ".dll");
-            if (File.Exists(path)) return resolvedAssemblies[name] = Open(path);
+            if (resolvedAssemblies.TryGetValue(key, out var resolved)) return resolved;
+            if (missingAssemblies.Contains(key)) return null;
+            probeCount++;
         }
-        if (snapshotDepth > 0) missingAssemblies.Add(name);
+        if (set.ResolveImage(reference.Name, reference.PublicKeyToken) is { } image)
+            return resolvedAssemblies[key] = Open(image.Path);
+        if (snapshotDepth > 0) missingAssemblies.Add(key);
         return null;
     }
 
     public MetadataFile? ResolveModule(MetadataFile mainModule, string moduleName)
     {
-        if (!SimpleName(moduleName)) return null;
+        if (!AssemblySet.IsSimpleName(moduleName)) return null;
         var directory = Path.GetDirectoryName(mainModule.FileName)!;
         var key = (directory, moduleName);
         if (resolvedModules.TryGetValue(key, out var resolved)) return resolved;
@@ -95,8 +89,6 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
         return null;
     }
 
-    private static bool SimpleName(string name) => name.Length > 0 && name is not "." and not ".." &&
-        name.IndexOfAny(['/', '\\', ':', '\0']) < 0;
     public Task<MetadataFile?> ResolveAsync(IAssemblyReference reference) => Task.FromResult(Resolve(reference));
     public Task<MetadataFile?> ResolveModuleAsync(MetadataFile mainModule, string moduleName) => Task.FromResult(ResolveModule(mainModule, moduleName));
 

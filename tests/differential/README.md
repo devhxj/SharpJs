@@ -2,7 +2,7 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　2026-12-28 的 [D6 与 D8 验证](../../HANDOFF.md) 覆盖优化和 Source Map 开关的四种组合，每组 27 个项目、3,315 步全部通过。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
+**状态**　2026-12-28 的 [D6 与 D8 验证](../../HANDOFF.md#工程输入与调用点映射)覆盖优化和 Source Map 开关的四种组合，每组 27 个项目、3,339 步全部通过。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
 异步入口在 CoreCLR 的独占任务调度器中执行，等待发生在调度器外。这样 `Task.Yield()` 恢复点和调用方当前的同步代码按顺序运行，对照 JS 的单线程执行模型。使用 `ConfigureAwait(false)` 的代码仍可脱离该调度器。此验证不覆盖多线程竞争。
 
@@ -34,11 +34,12 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- \
 | 指令 | 说明 |
 |---|---|
 | `assembly: <Name.dll>` | 可选；指定要加载的程序集名，缺省为 `<目录名>.dll` |
-| `module: <TypeName>` | 切换后续 `field` / `call` / `take` 步骤的目标模块类 |
+| `module: <TypeName>` | 切换后续步骤的目标模块类 |
 | `field <FieldName>` | 读取当前模块的公开静态字段并记录其值 |
 | `call <MethodName>(arg1, arg2)` | 调用当前模块的公开静态方法（无参可省略括号）并记录返回值 |
+| `stdout <MethodName>(args)` | 同时比较调用结果和本次调用写到 `Console.Out` 与 `console.log` 的文本。行结束符统一为 LF，正文中的换行原样保留。步骤结束后恢复输出 |
 | `take N <MethodName>(args)` | 调用整数序列入口，最多消费 N 个元素并关闭同步或异步枚举器。后续步骤可以观察提前退出触发的清理 |
-| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记；紧随其后的 `call`、`take` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
+| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记。紧随其后的 `call`、`stdout`、`take` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
 
 `tests/corpus/` 下所有语料都用 `# @scenario` 为每个行为场景标注稳定 id 与意图说明；运行器按原有 `case.txt` 语法逐条执行，因此场景数与差分覆盖直接绑定。专项语料覆盖整数、浮点、decimal、布尔与字符边界，既有语料覆盖模块图、对象/结构体、异常、异步/委托/泛型、BCL 绑定、span/range 与扩展 API。
 

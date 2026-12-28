@@ -1,5 +1,4 @@
 using SharpJs.Web;
-using Math = System.Math;
 
 [ESModule("scenario-float32.js")]
 public static class Float32Scenarios

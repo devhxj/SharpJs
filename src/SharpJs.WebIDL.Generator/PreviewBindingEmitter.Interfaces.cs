@@ -217,7 +217,7 @@ internal sealed partial class PreviewBindingEmitter
         {
             "constructor" => EmitConstructor(member, context.OwnerName, context.NamespaceName, documentation),
             "attribute" => EmitAttribute(member, context, documentation?.Documentation),
-            "const" => EmitConst(member, context.NamespaceName, documentation?.Documentation),
+            "const" => EmitConst(member, context.OwnerName, context.NamespaceName, documentation?.Documentation),
             "operation" => EmitOperation(member, context, accessorInfo, documentation),
             "iterable" => EmitIterableMember(member, context.NamespaceName, documentation?.Documentation),
             "maplike" => EmitMaplikeMember(member, context.NamespaceName, documentation?.Documentation),
@@ -233,7 +233,7 @@ internal sealed partial class PreviewBindingEmitter
         return type switch
         {
             "attribute" => EmitAttribute(member, context, documentation?.Documentation),
-            "const" => EmitConst(member, context.NamespaceName, documentation?.Documentation),
+            "const" => EmitConst(member, context.OwnerName, context.NamespaceName, documentation?.Documentation),
             "operation" => EmitOperation(member, context, accessorInfo, documentation),
             _ => null,
         };

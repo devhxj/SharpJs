@@ -19,11 +19,19 @@ internal static partial class ReachabilityAnalyzer
             var signatureContext = call.Context;
             var signature = call.Signature;
             var receiver = opcode == ILOpCode.Callvirt ? constrainedType : null;
+            // C# 已选定扩展实现所在的类型。原生声明没有需要追踪的托管实现，
+            // 具体操作和实参形状由验证阶段按同一映像的 MethodDef 解释。
+            if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) && WebProjection.IsHost(image, type))
+            {
+                if (bindings.Restriction(set, call) is { } denied)
+                    RecordBindingHit(call.FullSignature, denied, item.Module);
+                return null;
+            }
             if (!call.Definition.IsNil)
             {
                 var method = call.Definition;
                 if (BindingScanner.TryReadInlineAttribute(from, method, _formatter, out _)) return null;
-                var direct = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver);
+                var direct = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver, receiver != null);
                 // 自托管实现必须能进入自己的方法体，不能被同一条绑定再次截断。
                 if (direct.Entry is { } binding &&
                     (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != method))
@@ -44,14 +52,11 @@ internal static partial class ReachabilityAnalyzer
             if (framework)
                 DiscoverImplicitCalls(parentType, name, signature, signatureContext, item.Module);
 
-            var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver);
+            var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver, receiver != null);
             if (lookup.Entry is { } parentBinding)
             {
                 RecordBindingHit(lookup.Signature, parentBinding, item.Module);
                 RecordBoundCall(item, call, opcode, constrainedType, lookup);
-                if (parentBinding.CompileOperation == Ir.RuntimeOp.JsonSerialize &&
-                    signatureContext.MethodArgs is [var root])
-                    DiscoverJson(root, item.Module);
                 return null;
             }
 
@@ -90,8 +95,6 @@ internal static partial class ReachabilityAnalyzer
                 return null;
             if (call.Resolve(assembly, typeHandle, _formatter) is not { } match)
             {
-                // MemberRef 可指向继承方法的派生类。Fallback 已让位时沿用解析出的最近声明。
-                if (lookup is { UsesManagedBody: true, InheritedDeclaration: { } inherited }) return ResolvedMethod.From(inherited);
                 External(assembly.Name, "method", call.SignatureOn(assembly, typeHandle, signatureContext));
                 return null;
             }
@@ -110,13 +113,15 @@ internal static partial class ReachabilityAnalyzer
         {
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
             var signature = call.Signature;
+            if (binding.RuntimeOperation == Ir.RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
+                DiscoverJson(root, item.Module);
             // CIL 中没有显式的 initobj。声明需要默认值时也必须扫描它的工厂和依赖。
             if (binding.ExtraArguments == ImportArguments.ResultDefault)
             {
                 MarkTypeInfo(signature.ReturnType, item.Assembly.Metadata, item.Module);
                 RecordConstructedDefault(signature.ReturnType, item.Module);
             }
-            if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.CompileOperation, signature) is { } callback)
+            if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.RuntimeOperation, signature) is { } callback)
                 EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
             if (opcode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
             if (lookup.InheritedDeclaration is not { } declaration)

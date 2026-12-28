@@ -20,6 +20,7 @@ public interface IArray : IEnumerable
     Number Length { get; }
 
     /// <summary>Checks whether a runtime value is a JavaScript array. 检查运行时值是否为 JavaScript 数组。</summary>
+    [ESInline("Array.isArray(__arg1)")]
     [ESName("isArray")]
     static extern bool IsArray(object? obj);
 }
@@ -886,16 +887,19 @@ public partial class Array<T> : object, IArray<T>
     /// 这些成员只为集合初始化器与集合式 CLR 互操作保留，不对应独立的 JavaScript <c>Array.prototype</c> 成员。
     /// </summary>
     /// <summary>Adds an item through the CLR collection-initializer bridge. 通过 CLR 集合初始化器桥接添加元素。</summary>
+    [ESInline("__arg1.push(__arg2)")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-[ESInline("__arg1.push(__arg2)")]     public extern void Add(T item);
+    public extern void Add(T item);
 
     /// <summary>Clears items through the CLR collection bridge. 通过 CLR 集合桥接清空元素。</summary>
+    [ESInline("__arg1.length = 0")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-[ESInline("__arg1.length = 0")]     public extern virtual void Clear();
+    public extern virtual void Clear();
 
     /// <summary>Checks an item through the CLR collection bridge. 通过 CLR 集合桥接检查是否包含元素。</summary>
+    [ESInline("__arg1.includes(__arg2)")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-[ESInline("__arg1.includes(__arg2)")]     public extern bool Contains(T item);
+    public extern bool Contains(T item);
 
     /// <summary>Copies items through the CLR collection bridge. 通过 CLR 集合桥接复制元素。</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]

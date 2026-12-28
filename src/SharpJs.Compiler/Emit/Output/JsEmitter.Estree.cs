@@ -48,6 +48,22 @@ public static partial class JsEmitter
 
     internal static StringLiteral Literal(string text) => new(text, JsQuote(text));
 
+    private sealed partial class StructuredExpressionLowerer
+    {
+        private TemplateLiteral Template(Ir.ILAst.InterpolatedStringValue text)
+        {
+            var parts = new TemplateElement[text.Literals.Length];
+            for (var i = 0; i < parts.Length; i++)
+            {
+                // 共用字符串的 UTF-16 转义，另保护模板分隔符和字面量中的插值起始符。
+                var value = text.Literals[i];
+                var raw = JsQuote(value)[1..^1].Replace("`", "\\`").Replace("${", "\\${");
+                parts[i] = new TemplateElement(TemplateValue.From(value, raw), i == parts.Length - 1);
+            }
+            return new TemplateLiteral(NodeList.From(parts), NodeList.From(text.Children.Select(Lower)));
+        }
+    }
+
     private static string JsQuote(string text)
     {
         var sb = new StringBuilder(text.Length + 2).Append('"');

@@ -15,7 +15,7 @@ internal sealed partial class ILAstTranslation
             var clause = FindFinally(inst.Body);
             if (clause == null || !owner.Sites.Any(pair => pair.Key >= clause.HandlerOffset &&
                 pair.Key < clause.HandlerOffset + clause.HandlerLength &&
-                pair.Value.Any(op => op is BoundRuntimeCall { Operation: RuntimeOp.MonitorExit })) ||
+                pair.Value.Any(op => op.RuntimeOperation == RuntimeOp.MonitorExit)) ||
                 !Clauses.Add(clause.Index))
                 throw new Rejected(inst, "lock requires a verified Monitor.Exit finally");
             List<StLoc> stores = [];

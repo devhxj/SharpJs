@@ -9,31 +9,57 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static bool LowerIntrinsic(ref LowerContext ctx, IlInstruction instruction, RawCall call,
+    /// <summary>语言和内存协议在调用点确定实际操作。普通成员绑定由生成表提供，不构造临时白名单条目。</summary>
+    private static bool LowerProtocolCall(ref LowerContext ctx, IlInstruction instruction, RawCall call,
         RuntimeOp operation, bool create)
     {
-        // Use the same boolean, byref, value-copy and task boundary as table bindings.
-        var binding = new BindingEntry(call.FullSignature, "", "", Kind: BindingKind.Compile)
-        {
-            CompileOperation = operation
-        };
-        if (call.Name == ".ctor" && !create)
-            return LowerBoundInitialization(ref ctx, instruction, binding, call.Signature.ParameterTypes, call.Parent);
-        return LowerBindingCall(ref ctx, instruction, binding, call.FullSignature, call.Signature.ParameterTypes,
-            create ? call.Parent : call.Signature.ReturnType, !create && call.Signature.Header.IsInstance, create);
+        var parameters = call.Signature.ParameterTypes;
+        bool constructor = create || call.Name == ".ctor";
+        bool receiver = !constructor && call.Signature.Header.IsInstance;
+        var slots = DispatchOperands(ref ctx, parameters.Length, receiver);
+        if (!TryPopArgs(ref ctx, instruction, parameters.Length + (receiver ? 1 : 0), out var args)) return false;
+        return EmitRuntimeCall(ref ctx, operation, parameters, constructor ? call.Parent : call.Signature.ReturnType,
+            args, slots, receiver, constructor, null) && (!constructor || create || StoreConstructedValue(ref ctx, instruction, call.Parent));
     }
 
-    private static bool LowerHostCall(ref LowerContext ctx, IlInstruction insn, HostMember member, int count, TypeInfo type)
+    // 虚槽分派必须收到转换前的操作数。栈不足交给 TryPopArgs 报告，不能在这里提前访问。
+    private static ImmutableArray<int> DispatchOperands(ref LowerContext ctx, int parameterCount, bool hasReceiver)
     {
-        var target = new IrHostCallTarget(member);
-        if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
-        if (type.Display == "void")
-            ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
-        else
+        int arity = parameterCount + 1;
+        return ctx.DispatchSlot is not null && hasReceiver && ctx.Stack.Count >= arity
+            ? ImmutableArray.CreateRange(Enumerable.Range(ctx.Stack.Count - arity, arity))
+            : default;
+    }
+
+    private static string? TaskTag(TypeInfo returnType) =>
+        returnType.Args.Length == 1 && SuspensionShape.Classify(returnType).IsTask ? TypeFacts.RuntimeTypeTag(returnType) : null;
+
+    private static bool EmitRuntimeCall(ref LowerContext ctx, RuntimeOp operation, ImmutableArray<TypeInfo> parameters,
+        TypeInfo returnType, int[] args, ImmutableArray<int> slotOperands, bool hasReceiver, bool isConstructor, string? callbackSlot)
+    {
+        // CIL booleans occupy int32 slots. Convert at the typed call boundary,
+        // before an implementation can store the value in an object or Promise.
+        // 用户实现收到的是未转换的原始值，转换结果不能覆写原槽。
+        for (var i = 0; i < parameters.Length; i++)
         {
-            var result = StackTypeOf(type);
-            ctx.Ops.Add(new IrCall(ctx.Push(result, type.Display == "float32", exactType: type), result, target, [.. args]));
+            if (!TypeShapeInfo.IsPrimitive(parameters[i], PrimitiveTypeCode.Boolean)) continue;
+            var slot = args[i + (hasReceiver ? 1 : 0)];
+            var converted = slotOperands.IsDefaultOrEmpty ? slot : ctx.TemporarySlot;
+            ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, slot));
+            if (!slotOperands.IsDefaultOrEmpty) args[i + (hasReceiver ? 1 : 0)] = converted;
         }
+        var hasValue = isConstructor || returnType.Display != "void";
+        var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+        var result = clone ? StackType.ValueType :
+            StorageStack(ctx.Formatter, returnType);
+        ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
+            // 构造器工厂交付新值。保留值类型的栈标记供后续赋值使用，普通方法返回值仍需隔离别名。
+            hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
+        {
+            TaskType = TaskTag(returnType),
+            CallbackSlot = callbackSlot,
+            DispatchSlot = ctx.DispatchSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
+        });
         return true;
     }
 
@@ -59,12 +85,7 @@ public static partial class IrBuilder
         if (binding.Status == BindingStatus.Refused)
             return RefuseBinding(ref ctx, insn, binding, fullSig);
 
-        // 用户实现接收弹栈前的原始操作数。必须在下面改写实参槽之前记录。
-        // 栈不足时先记空集，随后的弹栈会报告下溢。
-        int arity = parameters.Length + 1;
-        var slotOperands = ctx.DispatchSlot is not null && hasReceiver && ctx.Stack.Count >= arity
-            ? ImmutableArray.CreateRange(Enumerable.Range(ctx.Stack.Count - arity, arity))
-            : default;
+        var slotOperands = DispatchOperands(ref ctx, parameters.Length, hasReceiver);
 
         // 默认值工厂也会使用 CIL 栈。先在原实参上方构造，再一起弹出，避免覆盖接收者或回调。
         var count = parameters.Length + (hasReceiver ? 1 : 0);
@@ -77,7 +98,7 @@ public static partial class IrBuilder
 
         if (binding.Kind == BindingKind.Compile)
         {
-            if (binding.CompileOperation is not { } operation)
+            if (binding.RuntimeOperation is not { } operation)
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少编译操作 {fullSig}。");
             if (operation == RuntimeOp.NewException)
             {
@@ -89,31 +110,10 @@ public static partial class IrBuilder
                     ctor.DefaultMessage, Argument(ctor.MessageIndex), Argument(ctor.InnerIndex), Argument(ctor.ParameterIndex)));
                 return true;
             }
-            // CIL booleans occupy int32 slots. Convert at the typed call boundary,
-            // before an implementation can store the value in an object or Promise.
-            // 用户实现收到的是未转换的原始值，转换结果不能覆写原槽。
-            for (var i = 0; i < parameters.Length; i++)
-            {
-                if (TypeNameFormatter.SignatureName(parameters[i].Display) != "bool") continue;
-                var slot = args[i + (hasReceiver ? 1 : 0)];
-                var converted = slotOperands.IsDefaultOrEmpty ? slot : ctx.TemporarySlot;
-                ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, slot));
-                if (!slotOperands.IsDefaultOrEmpty) args[i + (hasReceiver ? 1 : 0)] = converted;
-            }
-            var hasValue = isConstructor || returnType.Display != "void";
-            var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
-            var result = clone ? StackType.ValueType :
-                StorageStack(ctx.Formatter, returnType);
-            ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
-                // 构造器工厂交付新值。保留值类型的栈标记供后续赋值使用，普通方法返回值仍需隔离别名。
-                hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
-            {
-                TaskType = returnType.Args.Length == 1 && SuspensionShape.Classify(returnType).IsTask
-                    ? TypeFacts.RuntimeTypeTag(returnType) : null,
-                CallbackSlot = callbackSlot,
-                DispatchSlot = ctx.DispatchSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
-            });
-            return true;
+            // 普通自举调用必须经过 Import 的签名校验与模块解析。这里仅剩需要追加回调的构建器。
+            if (callbackSlot == null)
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少调用点编译规则：{fullSig}。");
+            return EmitRuntimeCall(ref ctx, operation, parameters, returnType, args, slotOperands, hasReceiver, isConstructor, callbackSlot);
         }
         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
         {
@@ -128,6 +128,7 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少自举实现 {fullSig}。");
         var target = new IrBoundCallTarget(binding)
         {
+            TaskType = TaskTag(returnType),
             Signature = fullSig,
             DeclaringScope = declaringType == null ? default : WhiteListLookup.Scope(ctx.Set, declaringType)
         };

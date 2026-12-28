@@ -45,7 +45,8 @@ public static partial class JsEmitter
         {
             var source = entry.SelfHosted!;
             _imports.AddPeer(source.ModulePath, source.ExportName);
-            requirements.SelfHosted.Add((source.Assembly, source.Handle));
+            if (source.IsRuntime) requirements.Helpers.Add(source.ExportName);
+            else requirements.SelfHosted.Add((source.Assembly, source.Handle));
         }
 
         public string BindingMember(BindingEntry entry)

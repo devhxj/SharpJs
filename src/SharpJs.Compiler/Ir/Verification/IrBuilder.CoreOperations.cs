@@ -26,8 +26,7 @@ public static partial class IrBuilder
             }
         }
         if (!TryPopArgs(ref ctx, instruction, ArgumentCount(method), out var slots)) return false;
-        StackType? result = method.ReturnType.Display == "void" ? null :
-            op == RuntimeOp.RuntimeTypeToken ? StackType.ValueType : StackTypeOf(method.ReturnType);
+        StackType? result = method.ReturnType.Display == "void" ? null : StackTypeOf(method.ReturnType);
         ctx.Ops.Add(new IrRuntimeCall(result.HasValue ? ctx.Push(result.Value, exactType: method.ReturnType) : null,
             result, op, [.. slots]));
         return true;

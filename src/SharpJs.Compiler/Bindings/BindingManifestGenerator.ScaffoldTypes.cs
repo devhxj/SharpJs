@@ -26,7 +26,7 @@ internal static partial class BindingManifestGenerator
         }));
 
     /// <summary>把 CIL 形状投影为绑定项目可以声明的 C# 类型。未知类型只在骨架中擦除，绝不改写查表键。</summary>
-    private sealed class ScaffoldTypes(AssemblySet set, TypeNameFormatter formatter, BindingTable bindings)
+    private sealed class ScaffoldTypes(AssemblySet set, TypeNameFormatter formatter)
     {
         internal string Declaration(LoadedAssembly assembly, string hash, bool constructor,
             MethodSignature<TypeInfo> signature, ImmutableArray<TypeParameter> generics, ParameterHandleCollection? handles)
@@ -116,7 +116,7 @@ internal static partial class BindingManifestGenerator
                 if (FrameworkTypeInfo.IsCoreIdentity(set, owner, type, typeof(Span<>).FullName!) ||
                     FrameworkTypeInfo.IsCoreIdentity(set, owner, type, typeof(ReadOnlySpan<>).FullName!) ||
                     TypeFacts.TryResolve(set, owner, type, out var assembly, out var handle) &&
-                    assembly.Name == ContractNames.WebAssembly && bindings.Hosts.ContainsType(assembly, handle))
+                    WebProjection.IsHost(assembly, handle))
                 {
                     var name = Naming.StripArity(type.DefinitionName).Replace('/', '.');
                     var args = type.Args.IsEmpty ? "" : "<" + string.Join(", ", type.Args.Select(TypeName)) + ">";

@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Runtime;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Bindings.Core;
 
@@ -14,7 +13,7 @@ internal static class Int32Module
     public static bool TryParse(string? input, object? destination)
     {
         var text = input == null ? "" : RuntimeModule.BclTrim(input);
-        var length = Text.Length(text);
+        var length = JsRuntime.StringLength(text);
         var sign = length == 0 ? 0 : JsRuntime.CharCodeAt(text, 0);
         int i = sign == '-' || sign == '+' ? 1 : 0;
         // 负数允许多一个单位的绝对值，先提升到 double 才能表示 -Int32.MinValue。

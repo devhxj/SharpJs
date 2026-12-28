@@ -38,15 +38,13 @@ internal static class WhiteListLookup
     internal readonly record struct Result(string Signature, BindingEntry? Declaration = null,
         Factory Protocol = Factory.None, MethodDispatch.Method? InheritedDeclaration = null)
     {
-        internal bool UsesManagedBody => Declaration is { Fallback: true } && InheritedDeclaration is { } method &&
-            method.Owner.Assembly.HasManagedBody(method.Definition);
-        internal RuntimeOp? RawOperation => Declaration is { RawStack: true } ? Declaration.CompileOperation : null;
-        internal BindingEntry? Entry => RawOperation == null && !UsesManagedBody ? Declaration : null;
+        internal RuntimeOp? RawOperation => Declaration is { RawStack: true } ? Declaration.RuntimeOperation : null;
+        internal BindingEntry? Entry => RawOperation == null ? Declaration : null;
     }
 
-    /// <summary>虚调用和虚方法指针可提供已知接收者。没有框架元数据时仍能按原始引用查声明。</summary>
+    /// <summary>虚调用和虚方法指针可提供已知接收者。</summary>
     internal static Result Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable table,
-        RawCall call, TypeInfo? receiver)
+        RawCall call, TypeInfo? receiver, bool constrained = false)
     {
         var owner = call.Parent;
         var selected = Lookup(owner, call.FullSignature);
@@ -65,7 +63,9 @@ internal static class WhiteListLookup
                 var key = Naming.MethodSignatureText(call.Signature, receiver.Display + "::" + call.Name);
                 // 重试可以选中普通适配或禁项。原始操作数的表示由调用声明决定，不能借用接收者的
                 // RawStack 约定，例如 Object.ToString 收到的是装箱对象，Char.ToString 收到的是字符地址。
-                if (Lookup(receiver, key) is { Entry: not null } implementation) return implementation;
+                if (Lookup(receiver, key) is { Entry: { } entry } implementation &&
+                    (entry.Status == BindingStatus.Refused || selected == null || constrained ||
+                     !TypeFacts.IsValueType(set, receiver, formatter))) return implementation;
             }
         }
         if (selected is { } raw) return raw;
@@ -75,21 +75,8 @@ internal static class WhiteListLookup
             Naming.MethodSignatureText(call.Declaration(formatter), owner.DefinitionName + "::" + call.Name);
         return new(call.FullSignature, Protocol: Classify(owner, declaration));
 
-        // Fallback 只补缺少实现的入口。最近的声明决定是否有方法体，不能跨过抽象重写去找更远的基类。
-        Result? Lookup(TypeInfo target, string key)
-        {
-            if (!table.TryGet(set, target, key, out var entry)) return null;
-            if (!entry.Fallback || target.Owner is not { } source ||
-                !TypeFacts.TryResolve(set, source, target, out var assembly, out var type)) return new(key, entry);
-            var start = new MethodDispatch.Owner(assembly, type, new(target.Args, call.MethodArgs));
-            foreach (var current in start.Hierarchy(set, formatter, includeFramework: true))
-            {
-                if (ResolveAt(call, current, current == start && ReferenceEquals(target, owner), formatter) is not { } match)
-                    continue;
-                return new(key, entry, InheritedDeclaration: new(current, match));
-            }
-            return new(key, entry);
-        }
+        Result? Lookup(TypeInfo target, string key) =>
+            table.TryGet(set, target, key, out var entry) ? new(key, entry) : null;
     }
 
     // 只有原声明层可以解释调用点的令牌与开放形参。换到基类或接收者时要按该层的实参匹配。

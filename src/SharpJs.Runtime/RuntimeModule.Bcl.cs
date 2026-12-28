@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 using JsArray = SharpJs.Web.Array<object?>;
 
 namespace SharpJs.Runtime;
@@ -16,7 +15,7 @@ public static partial class RuntimeModule
     /// <summary>按 CLR 空白字符截取。JS trim 会移除 U+FEFF，却保留 U+0085。</summary>
     public static string BclTrim(string value)
     {
-        var len = Text.Length(value);
+        var len = JsRuntime.StringLength(value);
         var start = 0;
         while (start < len && BclIsWhite(JsRuntime.CharCodeAt(value, start))) start++;
         var end = len;
@@ -34,20 +33,20 @@ public static partial class RuntimeModule
         var n = negative ? -(long)value : (long)value;
         while (n > 0)
         {
-            text = Text.Concat2(JsRuntime.FromCharCode('0' + (int)(n % 10)), text);
+            text = JsRuntime.Concat2(JsRuntime.FromCharCode('0' + (int)(n % 10)), text);
             n /= 10;
         }
-        return negative ? Text.Concat2("-", text) : text;
+        return negative ? JsRuntime.Concat2("-", text) : text;
     }
 
     private static string BclFormatNumber(double value, string? format)
     {
-        if (format is null || Text.Length(format) == 0) return JsRuntime.NumberString(value);
+        if (format is null || JsRuntime.StringLength(format) == 0) return JsRuntime.NumberString(value);
         var code = JsRuntime.CharCodeAt(format, 0);
         var upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
         var digits = 0;
         var hasDigits = false;
-        for (var i = 1; i < Text.Length(format); i++)
+        for (var i = 1; i < JsRuntime.StringLength(format); i++)
         {
             var c = JsRuntime.CharCodeAt(format, i);
             if (!BclIsDigit(c)) break;
@@ -57,11 +56,11 @@ public static partial class RuntimeModule
         if (upper == 'D')
         {
             var text = BclFormatInt32(JsRuntime.ToInt32(value));
-            var negative = Text.Length(text) > 0 && JsRuntime.CharCodeAt(text, 0) == '-';
-            var body = negative ? JsRuntime.SliceText(text, 1, Text.Length(text) - 1) : text;
+            var negative = JsRuntime.StringLength(text) > 0 && JsRuntime.CharCodeAt(text, 0) == '-';
+            var body = negative ? JsRuntime.SliceText(text, 1, JsRuntime.StringLength(text) - 1) : text;
             var width = hasDigits ? digits : 1;
-            while (Text.Length(body) < width) body = Text.Concat2("0", body);
-            return negative ? Text.Concat2("-", body) : body;
+            while (JsRuntime.StringLength(body) < width) body = JsRuntime.Concat2("0", body);
+            return negative ? JsRuntime.Concat2("-", body) : body;
         }
         if (upper == 'X')
         {
@@ -70,11 +69,11 @@ public static partial class RuntimeModule
             while (u != 0)
             {
                 var d = (int)(u & 15u);
-                hex = Text.Concat2(JsRuntime.FromCharCode(d < 10 ? '0' + d : ('a' - 10) + d), hex);
+                hex = JsRuntime.Concat2(JsRuntime.FromCharCode(d < 10 ? '0' + d : ('a' - 10) + d), hex);
                 u >>= 4;
             }
-            if (hasDigits) while (Text.Length(hex) < digits) hex = Text.Concat2("0", hex);
-            return code >= 'A' && code <= 'Z' ? Text.ToUpperCase(hex) : hex;
+            if (hasDigits) while (JsRuntime.StringLength(hex) < digits) hex = JsRuntime.Concat2("0", hex);
+            return code >= 'A' && code <= 'Z' ? JsRuntime.ToUpperCase(hex) : hex;
         }
         if (upper == 'F') return FormatFixed(value, hasDigits ? digits : 2);
         if (upper == 'E') return JsRuntime.ToExponential(value, hasDigits ? digits : 6);
@@ -89,35 +88,33 @@ public static partial class RuntimeModule
         if (digits < 0 || digits > 100) ThrowFormat("Format specifier was invalid.");
         string text = JsRuntime.ToFixed(value, digits);
         if (!JsRuntime.IsFinite(value)) return text;
-        if (value == 0 && 1d / value < 0) return Text.Concat2("-", text);
-        int last = Text.Length(text) - 1;
-        int digit = Text.CharCodeAt(text, last);
+        if (value == 0 && 1d / value < 0) return JsRuntime.Concat2("-", text);
+        int last = JsRuntime.StringLength(text) - 1;
+        int digit = JsRuntime.StringCharCodeAt(text, last);
         if ((digit & 1) == 0) return text;
         double scaled = value < 0 ? -value : value;
         for (int i = 0; i <= digits; ++i) scaled *= 2;
         if (scaled % 2 != 1) return text;
-        return Text.Concat2(Text.Slice(text, 0, last), Text.FromCharCode(digit - 1));
+        return JsRuntime.Concat2(JsRuntime.SliceText(text, 0, last), JsRuntime.FromCharCode(digit - 1));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.PrimitiveString)]
+    [Jazor(Op.Import, RuntimeOp.PrimitiveString)]
     public static string PrimitiveString(object? value, string type) => ValueToString(value, type);
 
     // The JS host has no managed stack reservation API. Recursive entry
     // into the generated method is subject to the host's stack limit.
-    [RuntimeIntrinsic(RuntimeOp.EnsureExecutionStack)]
-    [Jazor(Op.Compile, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()",
-        nameof(RuntimeOp.EnsureExecutionStack), DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]
+    [Jazor(Op.Import, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()", DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]
     public static void EnsureExecutionStack() { }
 
     public static void AppendAligned(object? receiver, object? value, int alignment, string? format)
     {
         var text = BclValueText(value, format);
         int width = alignment < 0 ? -alignment : alignment;
-        int length = Text.Length(text);
+        int length = JsRuntime.StringLength(text);
         if (width > length)
         {
             string spaces = JsRuntime.Spaces(width - length);
-            text = alignment < 0 ? Text.Concat2(text, spaces) : Text.Concat2(spaces, text);
+            text = alignment < 0 ? JsRuntime.Concat2(text, spaces) : JsRuntime.Concat2(spaces, text);
         }
         AppendInterpolatedLiteral(receiver, text);
     }
@@ -127,9 +124,9 @@ public static partial class RuntimeModule
         if (value is null) return "";
         value = JsRuntime.Payload(value);
         var type = JsRuntime.TypeOf(value);
-        if (Text.Equal(type, "string")) return JsRuntime.ObjectText(value);
-        if (Text.Equal(type, "boolean")) return JsRuntime.Truthy(value) ? "True" : "False";
-        if (Text.Equal(type, "number")) return BclFormatNumber(JsRuntime.ToNumber(value), format);
+        if (JsRuntime.Equal(type, "string")) return JsRuntime.ObjectText(value);
+        if (JsRuntime.Equal(type, "boolean")) return JsRuntime.Truthy(value) ? "True" : "False";
+        if (JsRuntime.Equal(type, "number")) return BclFormatNumber(JsRuntime.ToNumber(value), format);
         if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
             return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
         return JsRuntime.ObjectText(value);
@@ -155,9 +152,9 @@ public static partial class RuntimeModule
 
     private static void AppendInterpolatedPart(object state, string value)
     {
-        if (Text.Length(value) == 0) return;
+        if (JsRuntime.StringLength(value) == 0) return;
         JsRuntime.GetArray(state, "$parts").Push(value);
-        JsRuntime.SetInt32(state, "$len", JsRuntime.GetInt32(state, "$len") + Text.Length(value));
+        JsRuntime.SetInt32(state, "$len", JsRuntime.GetInt32(state, "$len") + JsRuntime.StringLength(value));
     }
 
     public static void AppendInterpolatedLiteral(object? receiver, string? value)
@@ -178,7 +175,7 @@ public static partial class RuntimeModule
         var state = InterpolatedState(receiver);
         var parts = JsRuntime.GetArray(state, "$parts");
         var result = "";
-        for (var i = 0; i < parts.Length; i++) result = Text.Concat2(result, JsRuntime.GetStringAt(parts, i) ?? "");
+        for (var i = 0; i < parts.Length; i++) result = JsRuntime.Concat2(result, JsRuntime.GetStringAt(parts, i) ?? "");
         parts.Clear();
         JsRuntime.SetInt32(state, "$len", 0);
         return result;
@@ -191,7 +188,7 @@ public static partial class RuntimeModule
     private static string? PrepareSplitPart(string value, int options)
     {
         if ((options & TrimEntries) != 0) value = BclTrim(value);
-        if ((options & RemoveEmptyEntries) != 0 && Text.Length(value) == 0) return null;
+        if ((options & RemoveEmptyEntries) != 0 && JsRuntime.StringLength(value) == 0) return null;
         return value;
     }
 
@@ -225,8 +222,8 @@ public static partial class RuntimeModule
         BclCheckOptions(options);
         var result = new JsArray();
         if (count == 0) return result;
-        var length = Text.Length(s);
-        var width = delimiter == null ? 1 : Text.Length(delimiter);
+        var length = JsRuntime.StringLength(s);
+        var width = delimiter == null ? 1 : JsRuntime.StringLength(delimiter);
         var start = 0;
         // The limit counts retained entries. Skip empty fields even after the
         // penultimate entry, then return the entire remaining suffix.

@@ -20,9 +20,7 @@ namespace SharpJs.Runtime;
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.IAsyncStateMachine")]
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.ExceptionCapture)]
-    [Jazor(Op.Compile, "System.Runtime.ExceptionServices.ExceptionDispatchInfo System.Runtime.ExceptionServices.ExceptionDispatchInfo::Capture(System.Exception)",
-        nameof(RuntimeOp.ExceptionCapture), DifferentialCase = "Exceptions.DispatchIdentity")]
+    [Jazor(Op.Import, "System.Runtime.ExceptionServices.ExceptionDispatchInfo System.Runtime.ExceptionServices.ExceptionDispatchInfo::Capture(System.Exception)", DifferentialCase = "Exceptions.DispatchIdentity")]
     public static object ExceptionCapture(object? source)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("source");
@@ -31,9 +29,7 @@ public static partial class RuntimeModule
         return dispatch;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ExceptionDispatchThrow)]
-    [Jazor(Op.Compile, "instance void System.Runtime.ExceptionServices.ExceptionDispatchInfo::Throw()",
-        nameof(RuntimeOp.ExceptionDispatchThrow), DifferentialCase = "Exceptions.DispatchIdentity")]
+    [Jazor(Op.Import, "instance void System.Runtime.ExceptionServices.ExceptionDispatchInfo::Throw()", DifferentialCase = "Exceptions.DispatchIdentity")]
     public static void ExceptionDispatchThrow(object? dispatch) =>
         throw JsRuntime.AsException(JsRuntime.Get(EnsureNotNull(dispatch), "$source"));
 
@@ -95,33 +91,21 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskIsCompleted)]
-    [Jazor(Op.Compile, "instance bool System.Threading.Tasks.Task::get_IsCompleted()",
-        nameof(RuntimeOp.TaskIsCompleted), DifferentialCase = "AsyncExt.TaskStates")]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCompleted()", DifferentialCase = "AsyncExt.TaskStates")]
     public static bool TaskIsCompleted(object? task) => JsRuntime.GetBoolean(EnsureNotNull(task), "$settled");
 
-    [RuntimeIntrinsic(RuntimeOp.TaskIsCanceled)]
-    [Jazor(Op.Compile, "instance bool System.Threading.Tasks.Task::get_IsCanceled()",
-        nameof(RuntimeOp.TaskIsCanceled), DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskIsCanceled(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "canceled");
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCanceled()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsCanceled(object? task) => JsRuntime.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "canceled");
 
-    [RuntimeIntrinsic(RuntimeOp.TaskIsFaulted)]
-    [Jazor(Op.Compile, "instance bool System.Threading.Tasks.Task::get_IsFaulted()",
-        nameof(RuntimeOp.TaskIsFaulted), DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskIsFaulted(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "rejected");
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsFaulted()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsFaulted(object? task) => JsRuntime.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "rejected");
 
-    [RuntimeIntrinsic(RuntimeOp.TaskIsCompletedSuccessfully)]
-    [Jazor(Op.Compile, "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()",
-        nameof(RuntimeOp.TaskIsCompletedSuccessfully), DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskSucceeded(object? task) => SharpJs.Web.String.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "fulfilled");
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskSucceeded(object? task) => JsRuntime.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "fulfilled");
 
-    [RuntimeIntrinsic(RuntimeOp.TaskCompleted)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()",
-        nameof(RuntimeOp.TaskCompleted), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::get_CompletedTask()",
-        nameof(RuntimeOp.TaskCompleted), DifferentialCase = "AsyncCases.ValueTaskCompleted")]
-    [Jazor(Op.Compile, "System.Threading.Tasks.ValueTask",
-        nameof(RuntimeOp.TaskCompleted), DefaultValueFor = "System.Threading.Tasks.ValueTask")]
+    [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::get_CompletedTask()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.ValueTask", DefaultValueFor = "System.Threading.Tasks.ValueTask")]
     public static object? CreateCompletedTask()
     {
         var task = CreateTask();
@@ -129,13 +113,9 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskFromResult)]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromResult(TResult)",
-        nameof(RuntimeOp.TaskFromResult), DifferentialCase = "AsyncCases.SyncCompleted")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromResult(TResult)",
-        nameof(RuntimeOp.TaskFromResult), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(TResult)",
-        nameof(RuntimeOp.TaskFromResult), DefaultValueFor = "System.Threading.Tasks.ValueTask`1",
+    [Jazor(Op.Import, RuntimeOp.TaskFromResult, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromResult(TResult)", DifferentialCase = "AsyncCases.SyncCompleted")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromResult, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromResult(TResult)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromResult, "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(TResult)", DefaultValueFor = "System.Threading.Tasks.ValueTask`1",
         DifferentialCase = "AsyncExt.ValueTaskSync")]
     public static object? TaskFromResult(object? value)
     {
@@ -144,9 +124,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskDelay)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)",
-        nameof(RuntimeOp.TaskDelay), DifferentialCase = "AsyncCases.DelayAndResume")]
+    [Jazor(Op.Import, RuntimeOp.TaskDelay, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)", DifferentialCase = "AsyncCases.DelayAndResume")]
     public static object? DelayTask(int milliseconds)
     {
         if (milliseconds < -1) throw new ArgumentOutOfRangeException("millisecondsDelay");
@@ -158,9 +136,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskYield)]
-    [Jazor(Op.Compile, "System.Runtime.CompilerServices.YieldAwaitable System.Threading.Tasks.Task::Yield()",
-        nameof(RuntimeOp.TaskYield), DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, RuntimeOp.TaskYield, "System.Runtime.CompilerServices.YieldAwaitable System.Threading.Tasks.Task::Yield()", DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? Yield()
     {
         var value = JsRuntime.NewObject();
@@ -168,15 +144,10 @@ public static partial class RuntimeModule
         return value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderCreate)]
-    [Jazor(Op.Compile, "System.Runtime.CompilerServices.AsyncTaskMethodBuilder System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Create()",
-        nameof(RuntimeOp.AsyncBuilderCreate), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Create()",
-        nameof(RuntimeOp.AsyncBuilderCreate), DifferentialCase = "AsyncCases.YieldAndResume")]
-    [Jazor(Op.Compile, "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Create()",
-        nameof(RuntimeOp.AsyncBuilderCreate), DifferentialCase = "AsyncExt.ValueTaskVoid")]
-    [Jazor(Op.Compile, "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Create()",
-        nameof(RuntimeOp.AsyncBuilderCreate), DifferentialCase = "AsyncExt.ValueTaskYield")]
+    [Jazor(Op.Import, "System.Runtime.CompilerServices.AsyncTaskMethodBuilder System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Create()", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Import, "System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Create()", DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Create()", DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [Jazor(Op.Import, "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Create()", DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? CreateAsyncBuilder()
     {
         var builder = JsRuntime.NewObject();
@@ -185,15 +156,10 @@ public static partial class RuntimeModule
     }
 
     /// <summary>在原状态机上同步执行编译器提供的接口回调，使首次挂起前的写入对调用方可见。</summary>
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart)]
-    [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Start(TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Start(TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncCases.YieldAndResume")]
-    [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Start(TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncExt.ValueTaskVoid")]
-    [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Start(TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncExt.ValueTaskYield")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Start(TStateMachine&)", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Start(TStateMachine&)", DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Start(TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Start(TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? StartAsyncBuilder(object? builder, object? stateMachine, Action<object?> moveNext)
     {
         var sm = EnsureNotNull(Deref(stateMachine));
@@ -201,62 +167,42 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderTask)]
-    [Jazor(Op.Compile, "instance System.Threading.Tasks.Task System.Runtime.CompilerServices.AsyncTaskMethodBuilder::get_Task()",
-        nameof(RuntimeOp.AsyncBuilderTask), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "instance System.Threading.Tasks.Task<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::get_Task()",
-        nameof(RuntimeOp.AsyncBuilderTask), DifferentialCase = "AsyncCases.YieldAndResume")]
-    [Jazor(Op.Compile, "instance System.Threading.Tasks.ValueTask System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::get_Task()",
-        nameof(RuntimeOp.AsyncBuilderTask), DifferentialCase = "AsyncExt.ValueTaskVoid")]
-    [Jazor(Op.Compile, "instance System.Threading.Tasks.ValueTask<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::get_Task()",
-        nameof(RuntimeOp.AsyncBuilderTask), DifferentialCase = "AsyncExt.ValueTaskYield")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.Task System.Runtime.CompilerServices.AsyncTaskMethodBuilder::get_Task()", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.Task<TResult> System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::get_Task()", DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::get_Task()", DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask<TResult> System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::get_Task()", DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? GetAsyncTask(object? builder)
     {
         var b = EnsureNotNull(Deref(builder));
         return JsRuntime.Get(b, "$task");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetResult)]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetResult()",
-        nameof(RuntimeOp.AsyncBuilderSetResult), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetResult(TResult)",
-        nameof(RuntimeOp.AsyncBuilderSetResult), DifferentialCase = "AsyncCases.YieldAndResume")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetResult()",
-        nameof(RuntimeOp.AsyncBuilderSetResult), DifferentialCase = "AsyncExt.ValueTaskVoid")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetResult(TResult)",
-        nameof(RuntimeOp.AsyncBuilderSetResult), DifferentialCase = "AsyncExt.ValueTaskYield")]
-    public static object? SetAsyncResult(object? builder, object? value)
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderComplete, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetResult()", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderComplete, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetResult()", DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    public static void CompleteAsyncBuilder(object? builder) => SetAsyncResult(builder, JsRuntime.Undefined());
+
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetResult, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetResult(TResult)", DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetResult, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetResult(TResult)", DifferentialCase = "AsyncExt.ValueTaskYield")]
+    public static void SetAsyncResult(object? builder, object? value)
     {
         var b = EnsureNotNull(Deref(builder));
         ResolveTask(JsRuntime.Get(b, "$task"), value);
-        return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetException)]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetException(System.Exception)",
-        nameof(RuntimeOp.AsyncBuilderSetException), DifferentialCase = "AsyncCases.TryCatchAcrossAwait")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetException(System.Exception)",
-        nameof(RuntimeOp.AsyncBuilderSetException), DifferentialCase = "AsyncCases.UnhandledAsyncThrows")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetException(System.Exception)",
-        nameof(RuntimeOp.AsyncBuilderSetException), DifferentialCase = "AsyncExt.FailVoidValueTask")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetException(System.Exception)",
-        nameof(RuntimeOp.AsyncBuilderSetException), DifferentialCase = "AsyncExt.FailValueTask")]
-    public static object? SetAsyncException(object? builder, object? error)
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetException, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetException(System.Exception)", DifferentialCase = "AsyncCases.TryCatchAcrossAwait")]
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetException, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetException(System.Exception)", DifferentialCase = "AsyncCases.UnhandledAsyncThrows")]
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetException, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetException(System.Exception)", DifferentialCase = "AsyncExt.FailVoidValueTask")]
+    [Jazor(Op.Import, RuntimeOp.AsyncBuilderSetException, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetException(System.Exception)", DifferentialCase = "AsyncExt.FailValueTask")]
+    public static void SetAsyncException(object? builder, object? error)
     {
         var b = EnsureNotNull(Deref(builder));
         FailTask(JsRuntime.Get(b, "$task"), error, IsInstance(error, "System.OperationCanceledException") is not null);
-        return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderSetStateMachine)]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
-        nameof(RuntimeOp.AsyncBuilderSetStateMachine), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
-        nameof(RuntimeOp.AsyncBuilderSetStateMachine), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
-        nameof(RuntimeOp.AsyncBuilderSetStateMachine), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)",
-        nameof(RuntimeOp.AsyncBuilderSetStateMachine), DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
     public static void SetAsyncStateMachine(object? builder, object? stateMachine)
     {
         // JS continuations capture the state machine directly and need no boxed copy.
@@ -264,23 +210,14 @@ public static partial class RuntimeModule
     }
 
     /// <summary>用注册时的状态机实例和编译器提供的接口回调恢复执行。任务成功和失败都由同一入口处理。</summary>
-    [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait)]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncCases.VoidCompleted")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncCases.YieldAndResume")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncExt.ValueTaskVoid")]
-    [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
-        nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncExt.ValueTaskYield")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncCases.VoidCompleted")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskVoid")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskYield")]
     public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine, Action<object?> moveNext)
     {
         var aw = EnsureNotNull(Deref(awaiter));
@@ -298,31 +235,21 @@ public static partial class RuntimeModule
         return JsRuntime.Undefined();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter)]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncCases.DelayAndResume")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter System.Runtime.CompilerServices.ConfiguredTaskAwaitable::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.TaskAwaiter<TResult> System.Threading.Tasks.Task<TResult>::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncCases.SyncCompleted")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult>::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ValueTaskAwaiter System.Threading.Tasks.ValueTask::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncCases.ValueTaskCompleted")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ValueTaskAwaiter<TResult> System.Threading.Tasks.ValueTask<TResult>::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncExt.ValueTaskSync")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult>::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter System.Runtime.CompilerServices.YieldAwaitable::GetAwaiter()",
-        nameof(RuntimeOp.TaskGetAwaiter), DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()", DifferentialCase = "AsyncCases.DelayAndResume")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter System.Runtime.CompilerServices.ConfiguredTaskAwaitable::GetAwaiter()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.TaskAwaiter<TResult> System.Threading.Tasks.Task<TResult>::GetAwaiter()", DifferentialCase = "AsyncCases.SyncCompleted")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult>::GetAwaiter()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ValueTaskAwaiter System.Threading.Tasks.ValueTask::GetAwaiter()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable::GetAwaiter()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ValueTaskAwaiter<TResult> System.Threading.Tasks.ValueTask<TResult>::GetAwaiter()", DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult> System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult>::GetAwaiter()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter System.Runtime.CompilerServices.YieldAwaitable::GetAwaiter()", DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? GetAwaiter(object? task)
     {
         var t = EnsureNotNull(Deref(task));
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$isYield"))) return t;
         var status = JsRuntime.Get(t, "$status");
-        if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(status), "string"))
+        if (JsRuntime.Equal(JsRuntime.TypeOf(status), "string"))
             return Awaiter(t);
 
         var wrapper = CreateTask();
@@ -330,72 +257,49 @@ public static partial class RuntimeModule
         return Awaiter(wrapper);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AwaiterIsCompleted)]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.TaskAwaiter::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncCases.DelayAndResume")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.TaskAwaiter<TResult>::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncCases.SyncCompleted")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncCases.ValueTaskCompleted")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncExt.ValueTaskSync")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance bool System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::get_IsCompleted()",
-        nameof(RuntimeOp.AwaiterIsCompleted), DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.TaskAwaiter::get_IsCompleted()", DifferentialCase = "AsyncCases.DelayAndResume")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::get_IsCompleted()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.TaskAwaiter<TResult>::get_IsCompleted()", DifferentialCase = "AsyncCases.SyncCompleted")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::get_IsCompleted()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter::get_IsCompleted()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::get_IsCompleted()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::get_IsCompleted()", DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::get_IsCompleted()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::get_IsCompleted()", DifferentialCase = "AsyncCases.YieldAndResume")]
     public static bool IsAwaiterCompleted(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return false;
         var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
-        return !SharpJs.Web.String.Equal(JsRuntime.GetText(task, "$status"), "pending");
+        return !JsRuntime.Equal(JsRuntime.GetText(task, "$status"), "pending");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.AwaiterGetResult)]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.TaskAwaiter::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncCases.DelayAndResume")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance TResult System.Runtime.CompilerServices.TaskAwaiter<TResult>::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncCases.SyncCompleted")]
-    [Jazor(Op.Compile, "instance TResult System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.ValueTaskAwaiter::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncCases.ValueTaskCompleted")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance TResult System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncExt.ValueTaskSync")]
-    [Jazor(Op.Compile, "instance TResult System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance void System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::GetResult()",
-        nameof(RuntimeOp.AwaiterGetResult), DifferentialCase = "AsyncCases.YieldAndResume")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.TaskAwaiter::GetResult()", DifferentialCase = "AsyncCases.DelayAndResume")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter::GetResult()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.TaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncCases.SyncCompleted")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.ValueTaskAwaiter::GetResult()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable/ConfiguredValueTaskAwaiter::GetResult()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncExt.ValueTaskSync")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::GetResult()", DifferentialCase = "AsyncCases.YieldAndResume")]
     public static object? GetAwaiterResult(object? awaiter)
     {
         var a = EnsureNotNull(Deref(awaiter));
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return JsRuntime.Undefined();
         var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
         var status = JsRuntime.GetText(task, "$status");
-        if (SharpJs.Web.String.Equal(status, "rejected") || SharpJs.Web.String.Equal(status, "canceled"))
+        if (JsRuntime.Equal(status, "rejected") || JsRuntime.Equal(status, "canceled"))
             throw JsRuntime.AsException(JsRuntime.Get(task, "$error"));
-        if (SharpJs.Web.String.Equal(status, "fulfilled"))
+        if (JsRuntime.Equal(status, "fulfilled"))
             return JsRuntime.Get(task, "$result");
         throw new InvalidOperationException("Task is not yet completed (blocking-over-async is not supported).");
     }
 
     private static void ObservedRejection(object? error) { }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAll)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task[])",
-        nameof(RuntimeOp.TaskWhenAll), DifferentialCase = "AsyncExt.WhenAllVoidTasks")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task<TResult>[])",
-        nameof(RuntimeOp.TaskWhenAll), DifferentialCase = "AsyncExt.WhenAllSum")]
+    [Jazor(Op.Import, RuntimeOp.TaskWhenAll, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task[])", DifferentialCase = "AsyncExt.WhenAllVoidTasks")]
+    [Jazor(Op.Import, RuntimeOp.TaskWhenAll, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task<TResult>[])", DifferentialCase = "AsyncExt.WhenAllSum")]
     public static object? WhenAll(IPromise[] tasks) => WhenAllCore(tasks);
 
     private static object? WhenAllCore(object? tasks)
@@ -444,7 +348,7 @@ public static partial class RuntimeModule
             if (!TaskIsCompleted(input))
             {
                 var outcome = JsRuntime.GetIndex(outcomes, i);
-                if (SharpJs.Web.String.Equal(JsRuntime.GetText(outcome, "status"), "rejected"))
+                if (JsRuntime.Equal(JsRuntime.GetText(outcome, "status"), "rejected"))
                     return RejectTask(task, JsRuntime.Get(outcome, "reason"));
                 JsRuntime.SetIndex(values, i, JsRuntime.Get(outcome, "value"));
             }
@@ -458,22 +362,14 @@ public static partial class RuntimeModule
         return cancellation is null ? ResolveTask(task, values) : FailTask(task, cancellation, true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskConfigureAwait)]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)",
-        nameof(RuntimeOp.TaskConfigureAwait), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult> System.Threading.Tasks.Task<TResult>::ConfigureAwait(bool)",
-        nameof(RuntimeOp.TaskConfigureAwait), DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable System.Threading.Tasks.ValueTask::ConfigureAwait(bool)",
-        nameof(RuntimeOp.TaskConfigureAwait), DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult> System.Threading.Tasks.ValueTask<TResult>::ConfigureAwait(bool)",
-        nameof(RuntimeOp.TaskConfigureAwait), DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult> System.Threading.Tasks.Task<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable System.Threading.Tasks.ValueTask::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult> System.Threading.Tasks.ValueTask<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
     public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => EnsureNotNull(Deref(task));
 
-    [RuntimeIntrinsic(RuntimeOp.ValueTaskWrap)]
-    [Jazor(Op.Compile, "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(System.Threading.Tasks.Task<TResult>)",
-        nameof(RuntimeOp.ValueTaskWrap), DifferentialCase = "AsyncExt.ValueTaskFromTask")]
-    [Jazor(Op.Compile, "instance void System.Threading.Tasks.ValueTask::.ctor(System.Threading.Tasks.Task)",
-        nameof(RuntimeOp.ValueTaskWrap), DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.ValueTaskWrap, "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(System.Threading.Tasks.Task<TResult>)", DifferentialCase = "AsyncExt.ValueTaskFromTask")]
+    [Jazor(Op.Import, RuntimeOp.ValueTaskWrap, "instance void System.Threading.Tasks.ValueTask::.ctor(System.Threading.Tasks.Task)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
     public static object? WrapValueTask(object? value)
     {
         if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("task");

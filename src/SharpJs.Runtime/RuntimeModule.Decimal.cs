@@ -36,17 +36,17 @@ public static partial class RuntimeModule
         var neg = v < BigInt.Zero;
         var digits = BigInt.ToText(neg ? -v : v);
         var sign = neg ? "-" : "";
-        if (scale == 0) return SharpJs.Web.String.Concat2(sign, digits);
-        if (SharpJs.Web.String.Length(digits) <= scale)
+        if (scale == 0) return JsRuntime.Concat2(sign, digits);
+        if (JsRuntime.Length(digits) <= scale)
         {
-            var zeros = JsRuntime.RepeatText("0", scale - SharpJs.Web.String.Length(digits));
-            return SharpJs.Web.String.Concat2(sign,
-                SharpJs.Web.String.Concat2("0.", SharpJs.Web.String.Concat2(zeros, digits)));
+            var zeros = JsRuntime.RepeatText("0", scale - JsRuntime.Length(digits));
+            return JsRuntime.Concat2(sign,
+                JsRuntime.Concat2("0.", JsRuntime.Concat2(zeros, digits)));
         }
-        var split = SharpJs.Web.String.Length(digits) - scale;
-        return SharpJs.Web.String.Concat2(sign,
-            SharpJs.Web.String.Concat2(JsRuntime.SliceText(digits, 0, split),
-                SharpJs.Web.String.Concat2(".", JsRuntime.SliceText(digits, split, scale))));
+        var split = JsRuntime.Length(digits) - scale;
+        return JsRuntime.Concat2(sign,
+            JsRuntime.Concat2(JsRuntime.SliceText(digits, 0, split),
+                JsRuntime.Concat2(".", JsRuntime.SliceText(digits, split, scale))));
     }
 
     private static BigInt RoundDecimalDigits(BigInt value, int drop)

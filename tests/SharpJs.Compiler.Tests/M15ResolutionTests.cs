@@ -2,12 +2,80 @@ using ICSharpCode.Decompiler.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Tests.Infrastructure;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
 
 public sealed class M15ResolutionTests
 {
+    [Fact]
+    public void DecompilerUsesOnlySuppliedDirectoriesAndExplicitlyLoadedImages()
+    {
+        using var fixture = new MetadataFixture();
+        var entry = fixture.WriteAssembly("Entry", _ => { });
+        var sibling = fixture.WriteAssembly("Sibling", _ => { });
+        var reference = AssemblyNameReference.Parse(System.Reflection.AssemblyName.GetAssemblyName(sibling).FullName);
+        var framework = AssemblyNameReference.Parse(typeof(object).Assembly.FullName!);
+        using var set = AssemblySet.Open(entry);
+        using var resolver = new ILSpyImageResolver(set);
+        Assert.Null(resolver.Resolve(framework));
+        Assert.Null(resolver.Resolve(reference));
+        Assert.Equal(0, resolver.OpenCount);
+        var loaded = set.LoadFile(sibling);
+        Assert.Same(loaded.PE, Assert.IsType<PEFile>(resolver.Resolve(reference)).Reader);
+    }
+
+    [Fact]
+    public void DecompilerAndMetadataShareTheSameReferencedImageAndTokenChecks()
+    {
+        using var fixture = new MetadataFixture();
+        var runtime = System.Reflection.AssemblyName.GetAssemblyName(Path.Combine(AssemblySet.FrameworkDirectory, "System.Runtime.dll"));
+        var valid = AssemblyNameReference.Parse(runtime.FullName);
+        var token = runtime.GetPublicKeyToken()!;
+        token[0] ^= 1;
+        runtime.SetPublicKeyToken(token);
+        var wrong = AssemblyNameReference.Parse(runtime.FullName);
+        using var set = fixture.OpenSingle("Entry", _ => { });
+        using var resolver = new ILSpyImageResolver(set);
+        using var snapshot = resolver.BeginSnapshot();
+        Assert.Null(resolver.Resolve(wrong));
+        var image = Assert.IsType<PEFile>(resolver.Resolve(valid));
+        Assert.Single(set.Assemblies);
+        Assert.Null(resolver.Resolve(wrong));
+        var registered = set.LoadFile(image.FileName);
+        Assert.Same(registered.PE, image.Reader);
+        Assert.Same(image, resolver.Resolve(valid));
+        Assert.Null(resolver.Resolve(wrong));
+    }
+
+    [Fact]
+    public async Task ModuleReferencesAreRelativeToTheDeclaringImageAndRespectSnapshotLifetime()
+    {
+        using var fixture = new MetadataFixture();
+        var main = fixture.WriteAssembly("Main", _ => { });
+        using var set = AssemblySet.Open(main);
+        using var resolver = new ILSpyImageResolver(set);
+        var owner = resolver.Open(main);
+        const string name = "Part.netmodule";
+        var path = Path.Combine(Path.GetDirectoryName(main)!, name);
+        using (resolver.BeginSnapshot())
+        {
+            Assert.Null(resolver.ResolveModule(owner, name));
+            var compiler = TranslationTest.CreateCompilation("Part", [], "public class Item { }");
+            using (var output = File.Create(path))
+                Assert.True(compiler.WithOptions(compiler.Options.WithOutputKind(Microsoft.CodeAnalysis.OutputKind.NetModule))
+                    .Emit(output, cancellationToken: TestContext.Current.CancellationToken).Success);
+            Assert.Null(await resolver.ResolveModuleAsync(owner, name));
+        }
+        var part = Assert.IsType<PEFile>(await resolver.ResolveModuleAsync(owner, name));
+        Assert.False(part.IsAssembly);
+        Assert.Equal(path, part.FileName);
+        Assert.Same(part, resolver.ResolveModule(owner, name));
+        Assert.Null(resolver.ResolveModule(owner, path));
+        Assert.Single(set.Assemblies);
+    }
+
     [Fact]
     public void RejectWinsInEitherOrderAcrossAllIndexes()
     {

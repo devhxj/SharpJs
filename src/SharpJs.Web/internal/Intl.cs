@@ -14,6 +14,7 @@ public static class Intl
     /// This is not a runtime global; it models the part records produced by Intl host objects.
     /// Intl <c>formatToParts()</c> API 返回的通用 JavaScript 对象形状；不是运行时全局对象，而是 Intl 宿主生成的 part 记录模型。
     /// </summary>
+    [ESHost]
     public sealed class FormatPart
     {
         /// <summary>Gets the semantic part type, such as <c>integer</c> or <c>currency</c>. 获取语义 part 类型，例如 <c>integer</c> 或 <c>currency</c>。</summary>
@@ -29,6 +30,7 @@ public static class Intl
     /// JavaScript object shape returned by <c>Intl.ListFormat.prototype.formatToParts()</c>.
     /// <c>Intl.ListFormat.prototype.formatToParts()</c> 返回的 JavaScript 对象形状。
     /// </summary>
+    [ESHost]
     public sealed class ListFormatPart
     {
         /// <summary>Gets the list part type, such as <c>element</c> or <c>literal</c>. 获取列表 part 类型，例如 <c>element</c> 或 <c>literal</c>。</summary>
@@ -45,6 +47,7 @@ public static class Intl
     /// In addition to <c>type</c> and <c>value</c>, the runtime exposes a <c>source</c> field telling whether a part came from the start range, end range, or a shared section.
     /// Intl <c>formatRangeToParts()</c> API 返回的 JavaScript 对象形状；除 <c>type</c>、<c>value</c> 外，运行时还通过 <c>source</c> 表示 part 来自起始、结束或共享区段。
     /// </summary>
+    [ESHost]
     public sealed class RangeFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
@@ -279,6 +282,7 @@ public static class Intl
         [property: ESName("numeric")] bool numeric);
 
     /// <summary>JavaScript <c>Intl.Collator</c> constructor host. JavaScript <c>Intl.Collator</c> 构造器宿主。</summary>
+    [ESHost]
     [ESName("Collator")]
     public class Collator
     {
@@ -306,7 +310,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法在构造调用中自然表达省略前导可选参数。
         /// </summary>
-        public extern Collator(CollatorOptions options);
+        [ESInline("new Intl.Collator(void 0, __arg1)")] public extern Collator(CollatorOptions options);
 
         /// <summary>Creates a collator for a locale and options. 为 locale 和 options 创建比较器。</summary>
         public extern Collator(string locales, CollatorOptions options);
@@ -615,6 +619,7 @@ public static class Intl
         [property: ESName("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
 
     /// <summary>JavaScript <c>Intl.NumberFormat</c> constructor host. JavaScript <c>Intl.NumberFormat</c> 构造器宿主。</summary>
+    [ESHost]
     [ESName("NumberFormat")]
     public sealed class NumberFormat : IFormatProvider
     {
@@ -642,7 +647,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern NumberFormat(NumberFormatOptions options);
+        [ESInline("new Intl.NumberFormat(void 0, __arg1)")] public extern NumberFormat(NumberFormatOptions options);
 
         /// <summary>Creates a number formatter for a locale and options. 为 locale 和 options 创建数值格式化器。</summary>
         public extern NumberFormat(string locales, NumberFormatOptions options);
@@ -759,6 +764,7 @@ public static class Intl
     }
 
     /// <summary>JavaScript <c>Intl.Locale</c> constructor host. JavaScript <c>Intl.Locale</c> 构造器宿主。</summary>
+    [ESHost]
     [ESName("Locale")]
     public sealed class Locale
     {
@@ -944,6 +950,7 @@ public static class Intl
     /// JavaScript object shape returned by <c>Intl.Locale.prototype.getTextInfo()</c>.
     /// <c>Intl.Locale.prototype.getTextInfo()</c> 返回的 JavaScript 对象形状。
     /// </summary>
+    [ESHost]
     public sealed class LocaleTextInfo
     {
         /// <summary>Gets text direction, such as <c>ltr</c> or <c>rtl</c>. 获取文本方向，例如 <c>ltr</c> 或 <c>rtl</c>。</summary>
@@ -955,6 +962,7 @@ public static class Intl
     /// JavaScript object shape returned by <c>Intl.Locale.prototype.getWeekInfo()</c>.
     /// <c>Intl.Locale.prototype.getWeekInfo()</c> 返回的 JavaScript 对象形状。
     /// </summary>
+    [ESHost]
     public sealed class LocaleWeekInfo
     {
         /// <summary>Gets the locale first day of week. 获取 locale 一周的首日。</summary>
@@ -1132,6 +1140,7 @@ public static class Intl
         [property: ESName("timeStyle")] DateTimeStyle? TimeStyle = null);
 
     /// <summary>JavaScript <c>Intl.DateTimeFormat</c> constructor host. JavaScript <c>Intl.DateTimeFormat</c> 构造器宿主。</summary>
+    [ESHost]
     [ESName("DateTimeFormat")]
     public class DateTimeFormat
     {
@@ -1159,7 +1168,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern DateTimeFormat(DateTimeFormatOptions options);
+        [ESInline("new Intl.DateTimeFormat(void 0, __arg1)")] public extern DateTimeFormat(DateTimeFormatOptions options);
 
         /// <summary>Creates a date/time formatter for a locale and options. 为 locale 和 options 创建日期时间格式化器。</summary>
         public extern DateTimeFormat(string locales, DateTimeFormatOptions options);
@@ -1357,6 +1366,7 @@ public static class Intl
     /// Relative time parts may also carry the formatted unit that produced the part.
     /// <c>Intl.RelativeTimeFormat.prototype.formatToParts()</c> 返回的 JavaScript 对象形状；相对时间 part 还可能携带生成它的格式化单位。
     /// </summary>
+    [ESHost]
     public sealed class RelativeTimeFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
@@ -1396,6 +1406,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.RelativeTimeFormat</c> constructor host.
     /// JavaScript <c>Intl.RelativeTimeFormat</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("RelativeTimeFormat")]
     public sealed class RelativeTimeFormat
     {
@@ -1423,7 +1434,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern RelativeTimeFormat(RelativeTimeFormatOptions options);
+        [ESInline("new Intl.RelativeTimeFormat(void 0, __arg1)")] public extern RelativeTimeFormat(RelativeTimeFormatOptions options);
 
         /// <summary>Creates a formatter for a locale and options. 为 locale 和 options 创建格式化器。</summary>
         public extern RelativeTimeFormat(string locales, RelativeTimeFormatOptions options);
@@ -1594,6 +1605,7 @@ public static class Intl
     /// JavaScript object shape returned by <c>Intl.DurationFormat.prototype.formatToParts()</c>.
     /// <c>Intl.DurationFormat.prototype.formatToParts()</c> 返回的 JavaScript 对象形状。
     /// </summary>
+    [ESHost]
     public sealed class DurationFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
@@ -1613,6 +1625,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.DurationFormat</c> constructor host.
     /// JavaScript <c>Intl.DurationFormat</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("DurationFormat")]
     public sealed class DurationFormat
     {
@@ -1640,7 +1653,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern DurationFormat(DurationFormatOptions options);
+        [ESInline("new Intl.DurationFormat(void 0, __arg1)")] public extern DurationFormat(DurationFormatOptions options);
 
         /// <summary>Creates a duration formatter for a locale and options. 为 locale 和 options 创建 Duration 格式化器。</summary>
         public extern DurationFormat(string locales, DurationFormatOptions options);
@@ -1731,6 +1744,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.ListFormat</c> constructor host.
     /// JavaScript <c>Intl.ListFormat</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("ListFormat")]
     public sealed class ListFormat
     {
@@ -1758,7 +1772,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern ListFormat(ListFormatOptions options);
+        [ESInline("new Intl.ListFormat(void 0, __arg1)")] public extern ListFormat(ListFormatOptions options);
 
         /// <summary>Creates a list formatter for a locale and options. 为 locale 和 options 创建列表格式化器。</summary>
         public extern ListFormat(string locales, ListFormatOptions options);
@@ -1882,6 +1896,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.PluralRules</c> constructor host.
     /// JavaScript <c>Intl.PluralRules</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("PluralRules")]
     public sealed class PluralRules
     {
@@ -1909,7 +1924,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern PluralRules(PluralRulesOptions options);
+        [ESInline("new Intl.PluralRules(void 0, __arg1)")] public extern PluralRules(PluralRulesOptions options);
 
         /// <summary>Creates plural rules for a locale and options. 为 locale 和 options 创建复数规则。</summary>
         public extern PluralRules(string locales, PluralRulesOptions options);
@@ -2058,6 +2073,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.DisplayNames</c> constructor host.
     /// JavaScript <c>Intl.DisplayNames</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("DisplayNames")]
     public sealed class DisplayNames
     {
@@ -2074,7 +2090,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern DisplayNames(DisplayNamesOptions options);
+        [ESInline("new Intl.DisplayNames(void 0, __arg1)")] public extern DisplayNames(DisplayNamesOptions options);
 
         /// <summary>
         /// Creates display names for a locale identifier and options. 为 locale 标识符和 options 创建显示名称格式化器。
@@ -2159,6 +2175,7 @@ public static class Intl
     /// JavaScript object shape produced while iterating <c>Intl.Segmenter</c> results.
     /// 迭代 <c>Intl.Segmenter</c> 结果时产生的 JavaScript 对象形状。
     /// </summary>
+    [ESHost]
     public sealed class SegmentData
     {
         /// <summary>Gets the segmented text. 获取分段文本。</summary>
@@ -2187,6 +2204,7 @@ public static class Intl
     /// This is not a global host; it models the runtime result object directly, including <c>containing()</c>.
     /// <c>Intl.Segmenter.prototype.segment()</c> 返回的 JavaScript iterable 对象；不是全局宿主，直接建模运行时结果对象（包括 <c>containing()</c>）。
     /// </summary>
+    [ESHost]
     public sealed class Segments : IEnumerable<SegmentData>
     {
         /// <summary>
@@ -2205,6 +2223,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.Segmenter</c> constructor host.
     /// JavaScript <c>Intl.Segmenter</c> 构造器宿主投影。
     /// </summary>
+    [ESHost]
     [ESName("Segmenter")]
     public sealed class Segmenter
     {
@@ -2232,7 +2251,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        public extern Segmenter(SegmenterOptions options);
+        [ESInline("new Intl.Segmenter(void 0, __arg1)")] public extern Segmenter(SegmenterOptions options);
 
         /// <summary>Creates a segmenter for a locale and options. 为 locale 和 options 创建分词器。</summary>
         public extern Segmenter(string locales, SegmenterOptions options);

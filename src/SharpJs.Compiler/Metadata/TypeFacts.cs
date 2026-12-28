@@ -40,28 +40,20 @@ internal static class TypeFacts
            formatter.EnumStorage(type) == null &&
            !IsHostValue(set, type);
 
-    // 宿主值的复制规则由生成器核实过的映像和令牌决定。应用中的同名特性不能改变值类型语义。
+    // 只有已核实的 Web 声明能改变值复制语义。应用中的同名特性不具有宿主身份。
     private static bool IsHostValue(AssemblySet set, TypeInfo type) =>
         type.Owner is { } owner && TryResolve(set, owner, type, out var assembly, out var handle) &&
-        WhiteList.Find(assembly) is { } source &&
-        source.HostTypes.Contains(System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(handle));
+        WebProjection.IsHost(assembly, handle);
 
-    internal static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
-    {
-        if (TryResolve(set, owner, type, out var asm, out var def))
-            return IsDelegateDefinition(set, asm, def, formatter);
-        return WhiteList.FrameworkDelegates.ContainsKey(type.DefinitionName) && FrameworkAssembly.IsCoreScope(type);
-    }
+    internal static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter) =>
+        TryResolve(set, owner, type, out var assembly, out var handle) &&
+        IsDelegateDefinition(set, assembly, handle, formatter);
 
-    /// <summary>优先读取实际委托定义。缺少框架映像时使用同一元数据规则生成的 Invoke 参数数。</summary>
-    internal static int? DelegateParameterCount(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
-    {
-        if (TryResolve(set, owner, type, out var assembly, out var handle))
-            return IsDelegateDefinition(set, assembly, handle, formatter)
-                ? TypeShape.DelegateParameterCount(assembly, handle, formatter) : null;
-        return WhiteList.FrameworkDelegates.TryGetValue(type.DefinitionName, out var count) &&
-            FrameworkAssembly.IsCoreScope(type) ? count : null;
-    }
+    /// <summary>从委托定义的 Invoke 签名确定实际参数个数。</summary>
+    internal static int? DelegateParameterCount(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter) =>
+        TryResolve(set, owner, type, out var assembly, out var handle) &&
+        IsDelegateDefinition(set, assembly, handle, formatter)
+            ? TypeShape.DelegateParameterCount(assembly, handle, formatter) : null;
 
     internal static bool IsDelegateDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
         => TypeShape.DelegateBase(assembly, handle, formatter) is { } parent &&
@@ -70,18 +62,13 @@ internal static class TypeFacts
     internal static bool IsInlineArray(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
         InlineArrayLayout(set, type, formatter) != null;
 
-    /// <summary>内联数组以实际定义为准。只有未解析的框架引用才使用构建时记录的布局。</summary>
+    /// <summary>从实际类型定义读取内联数组长度，并用闭合实参解析元素字段。</summary>
     /// <remarks>能识别布局但缺少元素信息时，仍按值复制；构造默认值必须报告诊断。</remarks>
     internal static (int Length, TypeInfo? Element)? InlineArrayLayout(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
-        if (type.Owner is not { } owner) return null;
-        if (TryResolve(set, owner, type, out var asm, out var def))
-            return TypeShape.TryGetInlineArrayLength(asm, def, formatter, out var length)
-                ? (length, TypeShape.SingleInstanceField(asm, def, formatter, new(type.Args, []))) : null;
-        if (!FrameworkAssembly.IsFrameworkScope(type) ||
-            !WhiteList.FrameworkInlineArrays.TryGetValue(type.DefinitionName, out var layout)) return null;
-        int index = layout.ElementParameter;
-        return (layout.Length, (uint)index < (uint)type.Args.Length ? type.Args[index] : null);
+        if (type.Owner is not { } owner || !TryResolve(set, owner, type, out var asm, out var def) ||
+            !TypeShape.TryGetInlineArrayLength(asm, def, formatter, out var length)) return null;
+        return (length, TypeShape.SingleInstanceField(asm, def, formatter, new(type.Args, [])));
     }
 
     internal static bool IsOpenGeneric(ImmutableArray<TypeInfo> typeArgs)

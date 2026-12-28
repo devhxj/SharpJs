@@ -156,7 +156,9 @@ internal sealed class InlineTemplate(Expression root)
     {
         // The IL stack has eagerly evaluated every argument, including unused placeholders.
         var eager = !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
-        var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression));
+        // 仅包含常量和局部读取的模板没有隐式用户转换。带调用的插值仍须在进入模板前求值一次。
+        var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression)
+            && !(a is TemplateLiteral text && text.Expressions.All(static x => x is Literal or Identifier)));
         if (!capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
 
         var parameters = Enumerable.Range(1, arguments.Length).Select(static i => (Node)Placeholder(i));

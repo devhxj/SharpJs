@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
@@ -49,18 +48,12 @@ public static partial class RuntimeModule
 
     /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
     /// <remarks>首次写入前列表可能没有版本字段。保留 undefined，确保首次修改也能使快照失效。</remarks>
-    [RuntimeIntrinsic(RuntimeOp.CollectionGetEnumerator)]
-    [Jazor(Op.Compile, "instance System.Collections.Generic.List`1/Enumerator<T> System.Collections.Generic.List<T>::GetEnumerator()",
-        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/ListForeach.cs")]
-    [Jazor(Op.Compile, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()",
-        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:collections/DictionaryForeach.cs")]
-    [Jazor(Op.Compile, "instance System.Collections.ObjectModel.ReadOnlyCollection<T>/Enumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()",
-        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
-    [Jazor(Op.Compile, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()",
-        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.List`1/Enumerator<T> System.Collections.Generic.List<T>::GetEnumerator()", DifferentialCase = "language:collections/ListForeach.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()", DifferentialCase = "language:collections/DictionaryForeach.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.ObjectModel.ReadOnlyCollection<T>/Enumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()", DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()", DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
     // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
-    [Jazor(Op.Compile, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()",
-        nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()", DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
     {
         var enumerator = JsRuntime.NewObject();
@@ -77,7 +70,7 @@ public static partial class RuntimeModule
         return enumerator;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionMoveNext)]
+    [Jazor(Op.Import, RuntimeOp.CollectionMoveNext)]
     public static bool MoveNextCollectionEnumerator(object? enumerator)
     {
         var e = Deref(enumerator);
@@ -98,7 +91,7 @@ public static partial class RuntimeModule
         return true;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionCurrent)]
+    [Jazor(Op.Import, RuntimeOp.CollectionCurrent)]
     public static object? GetCollectionEnumeratorCurrent(object? enumerator)
     {
         var e = Deref(enumerator);
@@ -111,7 +104,7 @@ public static partial class RuntimeModule
     /// <see cref="RegisterListCarrier"/> 写入 <c>$listTypes</c>，CreateArray 写入 <c>$type</c>（引用数组另有
     /// <c>$elemType</c>）。只读包装先解到 <c>$items</c>。Set 载体没有元素标签，仍然返回原始值。
     /// </remarks>
-    [RuntimeIntrinsic(RuntimeOp.CollectionCurrentObject)]
+    [Jazor(Op.Import, RuntimeOp.CollectionCurrentObject)]
     public static object? GetCollectionEnumeratorCurrentObject(object? enumerator)
     {
         var e = Deref(enumerator);
@@ -126,7 +119,7 @@ public static partial class RuntimeModule
     private static bool IsRawElement(object? value)
     {
         var type = JsRuntime.TypeOf(value);
-        return Text.Equal(type, "number") || Text.Equal(type, "bigint") || Text.Equal(type, "boolean");
+        return JsRuntime.Equal(type, "number") || JsRuntime.Equal(type, "bigint") || JsRuntime.Equal(type, "boolean");
     }
 
     private static string? ElementTagOf(object? source)
@@ -138,12 +131,12 @@ public static partial class RuntimeModule
         var elemType = JsRuntime.GetText(source, "$elemType");
         if (JsRuntime.IsNotNullish(elemType)) return elemType;
         var type = JsRuntime.GetText(source, "$type");
-        if (JsRuntime.IsNotNullish(type) && Text.EndsWith(type, "[]"))
-            return Text.Slice(type, 0, Text.Length(type) - 2);
+        if (JsRuntime.IsNotNullish(type) && JsRuntime.EndsWith(type, "[]"))
+            return JsRuntime.SliceText(type, 0, JsRuntime.StringLength(type) - 2);
         return null;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CollectionDispose)]
+    [Jazor(Op.Import, RuntimeOp.CollectionDispose)]
     public static void DisposeCollectionEnumerator(object? enumerator)
     {
         var e = Deref(enumerator);

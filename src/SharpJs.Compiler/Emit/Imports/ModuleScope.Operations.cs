@@ -156,8 +156,17 @@ public static partial class JsEmitter
                 case BoundConv c:
                     if (c.RequiredHelper is { } ch) UseHelper(ch);
                     break;
-                case BoundCall { Target: IrBoundCallTarget { Binding: var binding } }:
-                    UseSelfHosted(binding);
+                case BoundCall { Target: IrHostCallTarget host }:
+                    // 数组展开后只对单个动态值投影。最终 ESTree 未引用的名字由 RuntimeImports 删除。
+                    foreach (var argument in host.Arguments)
+                    {
+                        if (argument == HostArgument.SpreadValues) UseHelper(RuntimeOp.HostArguments);
+                        if (argument is HostArgument.Value or HostArgument.SpreadValues) UseHelper(RuntimeOp.HostValue);
+                    }
+                    break;
+                case BoundCall { Target: IrBoundCallTarget target }:
+                    UseSelfHosted(target.Binding);
+                    if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     break;
                 case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                     _imports.AddPeer(target, name);

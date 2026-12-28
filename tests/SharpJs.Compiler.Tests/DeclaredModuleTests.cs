@@ -37,6 +37,44 @@ public sealed class DeclaredModuleTests : TranslationTest
     }
 
     [Fact]
+    public void WebDeclarationOwnsTheCallAndStillHonorsExplicitRestrictions()
+    {
+        const string source = """
+            using SharpJs.Web;
+            [ESModule("web.js")]
+            public static class Entry { public static void Run() => Global.Clear(); }
+            """;
+        const string member = "void SharpJs.Web.Global::Clear()";
+        var direct = CompileWithProducer($$"""
+            using SharpJs.Bindings;
+            static class Proposal
+            {
+                [Jazor(Op.Inline, "{{member}}", "other.clear()", TargetAssembly = "SharpJs.Web")]
+                public static extern void Clear();
+            }
+            """, source);
+        Assert.True(direct.Success, string.Join("\n", direct.Diagnostics));
+        var script = Assert.Single(direct.Files, f => f.RelativePath == "web.js").Content;
+        Assert.Contains("console.clear()", script);
+        Assert.DoesNotContain("other.clear", script);
+        Assert.DoesNotContain(direct.Reachability.BoundReferences, b => b.FullSignature == member);
+
+        var restricted = CompileWithProducer($$"""
+            using SharpJs.Bindings;
+            static class Policy
+            {
+                [Jazor(Op.Reject, "{{member}}", TargetAssembly = "SharpJs.Web", Note = "preserve log history")]
+                public static extern void Clear();
+            }
+            """, source);
+        Assert.Empty(restricted.Files);
+        Assert.Contains(restricted.Reachability.BoundReferences, b => b.FullSignature == member);
+        var error = Assert.Single(restricted.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
+        Assert.Contains(member, error.Message);
+        Assert.Contains("preserve log history", error.Message);
+    }
+
+    [Fact]
     public void MonitorEventsFollowTheResolvedOperationAndDoNotSurviveAnImportOverride()
     {
         const string application = """

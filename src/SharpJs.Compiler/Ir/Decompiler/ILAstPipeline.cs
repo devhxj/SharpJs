@@ -246,7 +246,7 @@ internal sealed partial class ILAstPipeline
                 recovery.Current = evidence;
                 try
                 {
-                    function.RunTransforms(Track(plan, straight, candidates.HasDeconstruction), context);
+                    function.RunTransforms(Track(plan, straight, evidence?.NeedsDefiniteAssignment == true), context);
                     if (straight && evidence != null)
                     {
                         var block = ((BlockContainer)function.Body).EntryPoint;
@@ -276,16 +276,16 @@ internal sealed partial class ILAstPipeline
             return Fail(ex.GetType().Name + " - " + ex.Message);
         }
 
-        IEnumerable<IILTransform> Track(TransformPlan plan, bool linear, bool deconstruction)
+        IEnumerable<IILTransform> Track(TransformPlan plan, bool linear, bool definiteAssignment)
         {
             bool inlined = false;
             foreach (var step in plan.Steps)
             {
                 // ILSpy counts the implicit default as a store until definite
-                // assignment proves an out argument overwritten before use.
+                // assignment proves an out argument or interpolation handler was overwritten before use.
                 if (step.Transform is RemoveDeadVariableInit)
                 {
-                    if (execution && !deconstruction) continue;
+                    if (execution && !definiteAssignment) continue;
                 }
                 else if (linear && step.Transform is not (EarlyValues or DetectPinnedRegions) &&
                     (inlined || step.Transform is not (SplitVariables or ILInlining))) continue;
@@ -295,7 +295,7 @@ internal sealed partial class ILAstPipeline
                 if (start != 0) Metrics.RecordMeasurement("ILSpy." + stage, start);
                 completed.Add(stage);
                 if (linear && step.Transform is ILInlining) inlined = true;
-                if (linear && step.Transform is EarlyValues && !deconstruction) yield break;
+                if (linear && step.Transform is EarlyValues && !definiteAssignment) yield break;
                 if (linear && step.Transform is RemoveDeadVariableInit) yield break;
             }
         }

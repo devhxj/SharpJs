@@ -4,7 +4,11 @@
 
 ## 声明、索引与消费
 
+[JS 原生映射](JAZOR-ECMASCRIPT-REUSE.md#js-原生映射)负责解释 Web 声明。白名单生成器只消费核心绑定和运行时的内部规则。宿主构造、属性读写、方法调用和参数展开均独立于白名单命中及其优化开关。
+
 [Jazor 的做法](JAZOR-ECMASCRIPT-REUSE.md)将目标成员、实现及导入位置放在生产者一侧。SharpJs 的 [StringModule](../src/SharpJs.Bindings.Core/module/StringModule.cs) 给出完整实例。实现使用 C# 编写，宿主原语由 Web 投影表达。
+
+按 CIL 实际引用的成员区分平台入口。例如 `Console.Time` 由 `SharpJs.Web.Global` 的扩展声明提供，`Console.WriteLine` 是 `System.Console` 自身的重载，需由 BCL 声明处理输出语义。参数中的插值由通用 ILAst 转换处理。基础实现可用后仍可逐重载优化，选择依据是语义等价和生成效果。
 
 | 阶段 | 输入与职责 |
 | --- | --- |
@@ -16,18 +20,47 @@
 
 ## 契约与验证
 
+选择声明时先检查已有投影，再依次考虑 `Alias` 改名、`Inline` 单表达式、`Import` 自举实现。只有前几种形式无法表达调用点语义时才用 `Compile`。SharpJs 的 `Allowed` 只描述类型投影。声明顺序与编译器查找、分派的顺序相互独立。
+
+`[Jazor(Op.Import, RuntimeOp.DivI4)]` 为 CIL 整数除法指定自举实现。纯操作不参与成员查找。`[Jazor(Op.Import, RuntimeOp.TaskWhenAll, member)]` 还关联完整的 BCL 签名。普通方法只写 `[Jazor(Op.Import, member)]`。模块、导出和方法体来自声明方。生成器允许多个重载共用同一实现，拒绝同一操作绑定到不同方法。关闭可选优化时仍须保留除零、溢出等行为。
+
 - [JazorContract](../src/SharpJs.Runtime/JazorContract.cs) 仅供编译器内部模块使用。[内部测试](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)通过友元访问真实契约。[业务编译](../tests/Infrastructure/ApplicationReferences.cs)的 SharpJs 引用只有 `SharpJs.Web`。自行定义同名特性不能登记或禁用规则。
 - 自举方法允许用 `object` 等类型表示目标形参。生成器检查实例接收者、显式参数、附加参数和返回值。构造器的实现直接返回新值。[字段指令](../src/SharpJs.Compiler/Bindings/FieldBindings.Syntax.cs)分别说明接收者、写入值和取址约定。残缺的目标签名在生成时失败。
 - `PassSequenceType` 仅用于创建单元素类型序列的 `Import`。目标构造器取闭合声明类型，工厂取闭合返回类型。验证器按顺序追加两个字符串常量，分别为结果的运行时类型标记和以 `|` 分隔的元素标记。首项是实际元素类型，其余项只描述引用协变。实际存储和版本初始化由创建载体的 C# 实现负责。来自业务参数的求值顺序、次数和虚槽实参均保持不变。
 - `PassResultDefault` 用于需要返回类型默认值的普通 `Import` 方法。实现以 `object` 接收闭合返回类型的默认值，以 `int` 接收该类型是否需要值复制的标志。生成器校验附加形参的数量、类型和位置。两种附加参数约定互斥，均不能用于隐式默认值工厂，避免递归构造。以 `List<T>.Find` 为例，谓词对结构体的修改不应写入原列表，对引用对象的修改则可见。
 - `ldftn` 和 `ldvirtftn` 保存闭合方法身份及验证后的调用。静态接口保留约束分派选中的实现，适配保留被适配的原方法。托管方法、内部适配和宿主投影均使用直接调用的选择规则。捕获目标和实际调用分属两个求值时机。即使没有直接调用，委托体所引用的自举实现、默认值工厂、运行时操作与用户虚槽也要进入依赖分析。用 `Enumerable.ToList<int>`、绑定源序列的扩展方法和 `list.Find` 分别核对静态、绑定首参和实例调用，另行验证空目标、重复调用和共享导出的相等性。
-- `TargetAssembly` 限定成员规则，`CompilerGenerated` 限定 `Compile` 入口。不能把这些条件写到无法按范围检索的类型投影或运行时默认值表上。字段和隐式默认值没有可供检查的目标方法体，不能使用 `Fallback`。
-- `RawStack` 表示当前 `Compile` 调用须保留栈上的原始值或地址。例如 `Monitor.Enter(object, ref bool)` 需要写回调用方传入的地址。生成器保留完整声明，编译器从同一成员表选择实现，协议分析在已验证的运行时调用上识别进入与退出。覆盖声明后，同名自举方法不能继承该协议。
-- `Inline`、`Alias`、`Compile` 与 `Import` 表达实现方式。`Import` 或 `Inline` 可用 `Optimize` 附加可选改写。`Discard` 仅排除优化。`Reject` 独立生效并要求非空 `Note`。生产程序集身份独立于有效行数。空模块或只包含排除项的模块不会成为业务入口。默认值工厂按类型与目标程序集登记，显式拒绝优先于同一成员的工厂实现。
+- `TargetAssembly` 限定成员规则，`CompilerGenerated` 限定编译器合成的目标。不能把这些条件写到无法按范围检索的类型投影或运行时默认值表上。
+- `RawStack` 为需要延迟到接收者解析之后的 `Compile` 调用保留栈表示，例如受约束的 `Object.ToString`。普通自举方法可以接收托管地址。例如 `Monitor.Enter(object, ref bool)` 通过导入实现写回地址。协议分析按实际选中的声明识别锁操作，同名替代方法不能继承该协议。
+- `Inline` 的位置参数提供基础表达式。写成 `[Jazor(Op.Inline, member, Optimize = expression, DifferentialCase = test)]` 时只登记可选改写，保留托管调用。`Import` 也可以为自举方法附加 `Optimize`。`Discard` 仅排除优化。`Reject` 独立生效并要求非空 `Note`。生产程序集身份独立于有效行数。空模块或只包含排除项的模块不会成为业务入口。默认值工厂按类型与目标程序集登记，显式拒绝优先于同一成员的工厂实现。
 - [浮点位模式](CIL-FIRST.md#浮点位模式的适配边界)展示多条精确声明如何共用自举实现。上层分类、极值和缩放方法保留实际框架 IL。[模块测试](../tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)另行验证两个自举类直接调用时的导出名、导入别名和静态状态。
 - [整数异常与框架资源](CIL-FIRST.md#整数异常与框架资源)说明如何限定资源访问器的程序集身份，保留原有的溢出和上下界检查。多个重载共用一个实现时，导出注释只记录实际用到的声明。
 - [生成绑定骨架](JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)提供重载清单和稳定的 C# 标识符。新适配需要差分证据及邻近反例。不能通过添加编译器签名分支来选模块或实现。
 - 验证应覆盖更换生产者路径、显式导出名、同名导入、跨模块状态、未请求方法、委托与默认值工厂。关闭优化和开启优化分别对照 CoreCLR，按实际传递依赖统计体积，单独测试 Source Map。
+
+## 需要编译器介入的成员
+
+2026-12-28 的生产声明中，`SharpJs.Bindings.Core` 没有 `Compile`。`SharpJs.Runtime` 有 64 个签名，归为 4 个操作。完整签名可在下表链接的声明中查看。
+
+| 操作 | 签名数 | 调用点需要补充的语义 |
+| --- | ---: | --- |
+| [NewException](../src/SharpJs.Runtime/RuntimeModule.cs) | 51 | 根据框架构造器提取继承链、默认消息、消息参数、内部异常和参数名。`newobj` 创建实例，基类构造调用初始化已有实例 |
+| [AsyncBuilderStart](../src/SharpJs.Runtime/RuntimeModule.Async.cs) | 4 | 从闭合的 `ref TStateMachine` 解析 `IAsyncStateMachine.MoveNext` 并传给启动方法 |
+| [AsyncBuilderAwait](../src/SharpJs.Runtime/RuntimeModule.Async.cs) | 8 | 为 `AwaitOnCompleted` 与 `AwaitUnsafeOnCompleted` 传入正确的恢复回调，保留显式接口实现和虚分派 |
+| [ObjectString](../src/SharpJs.Runtime/RuntimeModule.TypeSystem.cs) | 1 | 区分非虚基类调用、装箱接收者和 `constrained.` 值类型调用，保留真实重写 |
+
+两组异步调用分别覆盖 `AsyncTaskMethodBuilder`、`AsyncTaskMethodBuilder<TResult>`、`AsyncValueTaskMethodBuilder` 和 `AsyncValueTaskMethodBuilder<TResult>`。
+
+异常构造器覆盖 17 种类型。以下 15 种均有无参、`(string)`、`(string, Exception)` 三种重载。
+
+- `Exception`、`ApplicationException`、`SystemException`、`InvalidOperationException`、`KeyNotFoundException`
+- `ArithmeticException`、`DivideByZeroException`、`OverflowException`、`ArrayTypeMismatchException`、`IndexOutOfRangeException`
+- `InvalidCastException`、`NullReferenceException`、`ArgumentException`、`ArgumentNullException`、`ArgumentOutOfRangeException`
+
+三种参数异常还各有 `(string, string)`，其中 `ArgumentException` 另有 `(string, string, Exception)`。余下两种是 `NotSupportedException(string)` 和 `PlatformNotSupportedException()`。相同形参类型对应的参数角色可能不同，由[生成器](../src/SharpJs.Bindings.Generator/ExceptionConstructors.cs)根据真实声明核对。
+
+运行时共有 287 条 `Import`。其中 130 条为纯操作，3 条只提供默认值工厂，154 条映射成员。成员中有 72 条同时提供协议标识。例如 `JsonSerializer.Serialize<T>` 的可达性分析需发现闭合类型的公开 getter，调用仍按原签名导入。另有 6 条类型与句柄比较用 `Inline` 直接生成严格相等或不相等表达式。生成表的 229 个运行时成员包括 154 个导入、6 个内联、64 个编译入口及 5 个显式禁项。
+
+[实现检查](../tests/SharpJs.Compiler.Tests/RuntimeModuleTests.cs)核对需要介入的调用形态、模块归属和方法令牌。[证据检查](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)从实际程序集逐条对照操作、签名与差分用例。新增重载时先检查已有规则能否处理，再考虑新增编译逻辑。
 
 ## 10. 执行记录
 
@@ -39,7 +72,7 @@
 
 ### 10.2 Phase 2 · 收窄运行时操作
 
-2026-12-27 将 `Index`、`Range` 与 `CancellationTokenRegistration` 的部分成员及默认值构造迁入自举方法。JSON 序列化依赖闭合类型，保留编译器操作。该批仅验证实际调用的重载，不能外推到所有方法。
+2026-12-27 将 `Index`、`Range` 与 `CancellationTokenRegistration` 的部分成员及默认值构造迁入自举方法。该批仅验证实际调用的重载，不能外推到所有方法。
 
 | 检查 | 结果 |
 | --- | --- |

@@ -13,7 +13,7 @@ internal enum ImportArguments { None, SequenceType, ResultDefault }
 /// <summary>生成器将声明按完整签名写入 WhiteList，扫描器再用对应模块的令牌定位实现。</summary>
 internal sealed record MemberDeclaration(string Signature, BindingKind Kind, int Token, string? InlineTemplate,
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation, bool CompilerGenerated = false,
-    string? TargetAssembly = null, bool Fallback = false, string? ModulePath = null, string? ExportName = null,
+    string? TargetAssembly = null, string? ModulePath = null, string? ExportName = null,
     ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false);
 
 /// <summary>默认值工厂及所需的泛型实参索引。-1 表示无参工厂。</summary>
@@ -23,12 +23,11 @@ internal readonly record struct RuntimeDefault(RuntimeOp Operation, int Argument
 /// <remarks>只记录可序列化的数据。令牌仅在同一 MVID 下有效，不能跨编译复用已打开的程序集。</remarks>
 internal sealed class BindingDeclarations
 {
-    public const string HostAttribute = ContractNames.ESHostAttribute;
     public Dictionary<string, string?> Types { get; } = new(StringComparer.Ordinal);
     public List<MemberDeclaration> Members { get; } = [];
-    public Dictionary<int, HostMember> Hosts { get; } = [];
     public Dictionary<string, RuntimeDefault> Defaults { get; } = new(StringComparer.Ordinal);
-    public HashSet<int> HostTypes { get; } = [];
+    /// <summary>运行时操作到实际实现的 MethodDef 令牌。成员签名与纯 CIL 操作共享这一份实现身份。</summary>
+    public Dictionary<RuntimeOp, int> Operations { get; } = [];
     public string? RuntimePath { get; set; }
 
     /// <summary>从 GetEnumerator 的返回类型推导验证器需要识别的游标协议拥有者。</summary>
@@ -46,12 +45,10 @@ internal sealed class BindingDeclarations
     internal static Guid ModuleVersionId(LoadedAssembly assembly) =>
         assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid);
 
-    internal static bool TryGetOperation(DecodedAttribute attr, out RuntimeOp operation)
+    internal void RegisterOperation(RuntimeOp operation, int token)
     {
-        operation = default;
-        if (!attr.ArgumentsComplete || attr.Arguments is not [int id]) return false;
-        operation = (RuntimeOp)id;
-        return Enum.IsDefined(operation);
+        if (!Operations.TryAdd(operation, token) && Operations[operation] != token)
+            throw new InvalidDataException($"Duplicate implementation for {operation}: {Operations[operation]:X8}, {token:X8}.");
     }
 
     // 调用方只传入静态方法。运行时工厂可以接收一个类型实参，自托管工厂始终无参。

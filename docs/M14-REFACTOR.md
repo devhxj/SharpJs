@@ -19,7 +19,7 @@
 
 ## 框架调用如何选取实现
 
-先按[框架 IL 的当前边界](CIL-FIRST.md#框架-il-的当前边界)核实可达托管实现。必要适配在所属内部模块用 [Jazor 契约](../src/SharpJs.Runtime/JazorContract.cs) 声明。`RuntimeIntrinsic` 只登记 VM 操作号。需要原始地址或句柄的 `Compile` 操作由同一条成员声明指定 `RawStack`。可选优化不参与可达性。
+先按[框架 IL 的当前边界](CIL-FIRST.md#框架-il-的当前边界)核实可达托管实现。必要适配在所属内部模块用 [Jazor 契约](../src/SharpJs.Runtime/JazorContract.cs) 声明。`Import` 可为运行时自举方法提供协议标识。`Compile` 只处理依赖调用点上下文的成员。可选优化不参与可达性。
 
 依赖上下文的操作由[调用验证](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Calls.cs)及相应协议处理。例如 `call .ctor` 写回地址，基类构造器不能替换对象引用。接口调用要保留用户实现和原生接收者各自的分派语义。
 
@@ -31,7 +31,7 @@
 |---|---|
 | 构建与公开接口 | 全新 Release 零警告、零错误。对比 9 个产物的 Roslyn 可见声明快照，差异 0。离线重建 332 份 WebIDL，生成目录逐文件一致 |
 | 测试与覆盖率 | 专项 33 项通过。全量 4070 项通过，失败 0，跳过 0，含 Compiler 4056 和 Analyzer 14。Compiler 行 98.30%，分支 96.17% |
-| 共享规则 | [SharedSemanticsTests](../tests/SharpJs.Compiler.Tests/SharedSemanticsTests.cs) 中的 `IntrinsicDeclarationsMatchFrameworkMetadataBeforeSubstitution`、`ExplicitRefusalWinsOverRuntimeIntrinsic`、`ArrayLayoutAndDeclarationAgree` 分别核对真实签名、两条拒绝路径和表示一致性 |
+| 共享规则 | [SharedSemanticsTests](../tests/SharpJs.Compiler.Tests/SharedSemanticsTests.cs) 中的 `RawStackDeclarationsMatchFrameworkMetadataBeforeSubstitution`、`ExplicitRefusalWinsOverRuntimeMapping`、`ArrayLayoutAndDeclarationAgree` 分别核对真实签名、拒绝优先级和表示一致性 |
 | 分派和栈槽隔离 | [DeepInheritancePreservesHiddenSlotsAndClosedInterfaceImplementation](../tests/SharpJs.Compiler.Tests/MethodDispatchTests.cs) 执行 70 层继承输入。[BindingProofsRemainSlotSensitiveAtTheVerificationBoundary](../tests/SharpJs.Compiler.Tests/VerifiedSemanticsTests.cs) 检查错误槽位反例 |
 | 输入与输出 | 263 个独立语言输入通过。普通与 Source Map 各 26 组、3152 步，CoreCLR 与 JS、模块图、类型声明、逐字节确定性均通过。完整源码预览与仓库的 15 个 golden 逐字节一致 |
 | 结构恢复 | 2553 个方法体均为 `ilspy-estree-v3`，无保守重读和结构回退。两次结构报告字节一致。语料访问 90/98 种有效节点，合并测试后为 98/98。[节点矩阵](M9-NODES.md) 检查 100 种节点和 145 项机制。检查 94 个模块与 92 份映射，栈槽声明与分派循环均为 0 |

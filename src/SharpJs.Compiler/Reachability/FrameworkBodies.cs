@@ -120,9 +120,9 @@ internal sealed class FrameworkBodies
     private string? Check(AssemblySet set, BindingTable bindings, LoadedAssembly assembly, MethodDefinitionHandle handle,
         MethodDefinition method, Instantiation inst, TypeNameFormatter formatter, ILAstSession session)
     {
-        if (assembly.IsReferenceImage) return "引用程序集没有真实实现，请通过 --framework 或 --ref 提供实现程序集";
+        if (assembly.IsReferenceImage) return "引用程序集没有真实实现";
         if (!assembly.HasManagedBody(method))
-            return "无可读取的托管 IL 方法体，需要运行时适配";
+            return "无可读取的托管 IL 方法体";
         var reader = assembly.Metadata;
         var owner = method.GetDeclaringType();
         if ((method.ImplAttributes & MethodImplAttributes.Synchronized) != 0)

@@ -24,7 +24,7 @@ public static partial class IrBuilder
 
         if (method.RelativeVirtualAddress == 0)
         {
-            diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, $"{display} 没有 IL 方法体且未命中绑定活表。"));
+            diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, $"{display} 没有可读取的 IL 方法体。"));
             return null;
         }
 

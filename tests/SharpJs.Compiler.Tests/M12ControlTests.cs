@@ -137,10 +137,8 @@ public sealed class M12ControlTests : TranslationTest
         Assert.Equal(15, json.RootElement[0].GetInt32());
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task SharedPointerBindsOnlyAtTheDelegateConstructor(bool framework)
+    [Fact]
+    public async Task SharedPointerBindsOnlyAtTheDelegateConstructor()
     {
         using var fixture = new MetadataFixture();
         var path = fixture.WriteAssembly("SharedPointer", WriteSharedPointer);
@@ -151,7 +149,7 @@ public sealed class M12ControlTests : TranslationTest
 
         foreach (var enabled in new[] { false, true })
         {
-            using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
+            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
             var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             var output = Path.Combine(Path.GetDirectoryName(path)!, enabled ? "optimized" : "baseline");

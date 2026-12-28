@@ -346,7 +346,7 @@ class $Example_Resource {
   Dispose__() {
     $Example_Trace.Record__int32(this._mark);
     if (this._fail) {
-      throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "dispose" ?? "Operation is not valid due to the current state of the object.", null, null);
+      throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "dispose", null, null);
     }
   }
   $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose__() {
@@ -537,7 +537,7 @@ class $Example_Semantics$AsyncCombination$State38 {
                       }));
                       Next(this.value);
                       if (this.fail) {
-                        throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "async" ?? "Operation is not valid due to the current state of the object.", null, null);
+                        throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "async", null, null);
                       }
                       result = Yield();
                       total2 = GetAwaiter(CreateReference(() => result, $v => {
@@ -958,7 +958,7 @@ function Filter(error, mode) {
   $Example_Trace.Record__int32(1);
   switch (mode | 0) {
     case 2:
-      throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "filter" ?? "Value does not fall within the expected range.", null, null);
+      throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "filter", null, null);
     case 1:
       return (_108a0cebdc4430d6(GetExceptionMessage(error)) | 0) > 0 ? 1 : 0;
     default:
@@ -1000,7 +1000,7 @@ export function FilteredException(mode) {
                 try {
                   Next(2);
                   if (mode) {
-                    throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "boom" ?? "Operation is not valid due to the current state of the object.", null, null);
+                    throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "boom", null, null);
                   }
                   Next(3);
                 } finally {
@@ -1061,7 +1061,7 @@ export function ForeachAndDispose(limit, fail) {
               const current = EnsureNotNull(enumerator).get_Current__();
               Next(current);
               if (fail && (current | 0) === 1) {
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "loop" ?? "Operation is not valid due to the current state of the object.", null, null);
+                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "loop", null, null);
               }
             }
           } catch ($caught) {
@@ -1366,7 +1366,7 @@ export function UsingAndFilteredThrow(fail, filterThrows) {
           try {
             Next(2);
             if (fail) {
-              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "body" ?? "Operation is not valid due to the current state of the object.", null, null);
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "body", null, null);
             }
             Next(3);
           } catch ($caught) {

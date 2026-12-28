@@ -40,7 +40,8 @@ internal static class JsIdentifier
 
     internal static bool IsEmitterName(string name)
     {
-        if (name is "NaN" or "Infinity" or "undefined" or "Boolean" || SharpJs.Compiler.Bindings.WhiteList.Globals.Contains(name))
+        if (name is "NaN" or "Infinity" or "undefined" or "Boolean" ||
+            Compiler.Metadata.WebPlatform.Globals.Contains(name) || Compiler.Bindings.WhiteList.Globals.Contains(name))
             return true;
         if (name.Length < 2 || name[0] is not ('s' or 'l')) return false;
         for (var i = 1; i < name.Length; i++)

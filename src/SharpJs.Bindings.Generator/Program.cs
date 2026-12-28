@@ -17,9 +17,10 @@ foreach (var assembly in producers)
     var mvid = BindingDeclarations.ModuleVersionId(assembly);
     var (table, optimizations) = BindingDeclarationReader.Read(assembly, formatter);
     writer.WriteProducer(assembly, mvid, table, optimizations);
-    Console.WriteLine($"{assembly.Name}: {table.Types.Count} types, {table.Members.Count} members, {table.Hosts.Count} host calls, " +
+    Console.WriteLine($"{assembly.Name}: {table.Types.Count} types, {table.Members.Count} members, " +
         $"{optimizations.Candidates.Count} candidates, {optimizations.Exclusions.Count} exclusions");
 }
 writer.WriteFramework(core, formatter);
 writer.WriteFactories(set);
 File.WriteAllText(output, writer.Finish());
+File.WriteAllText(Path.Combine(Path.GetDirectoryName(output)!, "WebPlatform.g.cs"), WebPlatformWriter.Write(set.Main, formatter));

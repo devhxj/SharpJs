@@ -97,7 +97,7 @@ export function Create(name: string): string;
 | 用途 | 命令行选项 | MSBuild 属性 |
 | --- | --- | --- |
 | 指定输出目录 | `--out` | `SharpJsEmitOutDir` |
-| 读取共享框架实现 | `--framework` | `SharpJsUseSharedFramework=true` |
+| 读取共享框架实现 | `--framework` | 由构建目标自动传入 |
 | 生成源码映射 | `--source-map` | `SharpJsSourceMap=true` |
 | 关闭白名单优化 | `--no-whitelist-optimizations` | `SharpJsWhitelistOptimizations=false` |
 
@@ -109,7 +109,7 @@ export function Create(name: string): string;
 
 SharpJs 读取 `dotnet build` 生成的实现程序集。应用、引用库、.NET 基础类库和内部自举模块中的可编译方法共用 **CIL → ILSpy ILAst → ESTree** 管线。ILSpy 负责恢复求值栈和控制流。带警告的方法树继续编译，警告随方法记录保留。
 
-可以直接调用受支持的 .NET API。编译器内部的自举模块提供必要适配，关闭白名单优化后这些适配仍然有效。部分框架方法尚未支持。普通枚举默认输出 `number`，公开的 `[String]` 标记尚未接入。[框架支持范围](docs/CIL-FIRST.md#框架-il-的当前边界) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+可以直接调用受支持的 .NET API。白名单可逐个重载改善生成代码的可读性和性能。关闭优化后，基础 ILAst 翻译和平台适配仍然有效。部分框架方法尚未支持。普通枚举默认输出 `number`，公开的 `[String]` 标记尚未接入。[框架支持范围](docs/CIL-FIRST.md#框架-il-的当前边界) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## 相关文档
 

@@ -24,6 +24,51 @@ public sealed class RuntimeModuleTests
         }
     }
 
+    [Fact]
+    public void OperationIdentityCannotBeReassignedToAnotherExport()
+    {
+        var table = new BindingDeclarations();
+        table.RegisterOperation(Ir.RuntimeOp.DivI4, 0x06000001);
+        table.RegisterOperation(Ir.RuntimeOp.DivI4, 0x06000001);
+        Assert.Throws<InvalidDataException>(() => table.RegisterOperation(Ir.RuntimeOp.DivI4, 0x06000002));
+        Assert.Equal(0x06000001, table.Operations[Ir.RuntimeOp.DivI4]);
+    }
+
+    [Fact]
+    public void CompileRequiresCallSiteSemanticsAndImportsUseTheDeclaringMethod()
+    {
+        using var set = AssemblySet.Open(typeof(RuntimeModule).Assembly.Location);
+        var diagnostics = new List<Diagnostic>();
+        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
+        Assert.Empty(diagnostics);
+        foreach (var row in WhiteList.Runtime.Members)
+        {
+            Assert.True(bindings.TryGet(row.Signature, out var entry), row.Signature);
+            if (row.Kind == BindingKind.Compile)
+            {
+                // 每个接管点都应有可指出的编译器工作。只有导出名或协议身份的实现用 Import。
+                Assert.True(row.Operation switch
+                {
+                    Ir.RuntimeOp.NewException => entry.ExceptionConstructor != null,
+                    Ir.RuntimeOp.AsyncBuilderStart or Ir.RuntimeOp.AsyncBuilderAwait =>
+                        SignatureTemplate.TryParse(row.Signature, true, out var target) &&
+                        target.Parameters is [.., { Suffix: "&" }],
+                    Ir.RuntimeOp.ObjectString => row.RawStack,
+                    _ => false
+                }, row.Signature);
+                Assert.Null(entry.SelfHosted);
+            }
+            else if (row.Kind == BindingKind.Import)
+            {
+                var implementation = Assert.IsType<SelfHostedBinding>(entry.SelfHosted);
+                Assert.True(implementation.IsRuntime);
+                Assert.Equal(WhiteList.RuntimePath, implementation.ModulePath);
+                Assert.Equal(row.Token, implementation.Token);
+                Assert.Equal(typeof(RuntimeModule).Module.ResolveMethod(row.Token)!.Name, implementation.ExportName);
+            }
+        }
+    }
+
     [Theory]
     [InlineData("import { Run } from './consumer.js'; await Promise.resolve();", true)]
     [InlineData("export { Run as Start } from './consumer.js'; await 1;", true)]

@@ -97,15 +97,11 @@ public static partial class IrBuilder
     private static bool? MemoryCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create)
     {
         var parent = call.Parent;
-        var match = MemoryCallMatcher.Match(parent, call.Name, call.Signature, call.MethodArgs);
+        var match = MemoryCallMatcher.Match(parent, call.Name, call.Signature);
         switch (match.Protocol)
         {
-            case MemoryProtocol.SpanFromArray:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.SpanFromArray, false);
-            case MemoryProtocol.SpanFromSlice:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.SpanFromSlice, false);
             case MemoryProtocol.TaskReferenceSpan:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.TaskReferenceSpan, create);
+                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.TaskReferenceSpan, create);
             case MemoryProtocol.SpanFromPointer:
             {
                 if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
@@ -119,13 +115,13 @@ public static partial class IrBuilder
                 return create || StoreConstructedValue(ref ctx, instruction, parent);
             }
             case MemoryProtocol.GetPinnableReference:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.MemoryGetPinnableReference, false);
+                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryGetPinnableReference, false);
             case MemoryProtocol.ArgIteratorCreate:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCreate, create);
+                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCreate, create);
             case MemoryProtocol.ArgIteratorNext:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorNext, create);
+                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorNext, create);
             case MemoryProtocol.ArgIteratorRemainingCount:
-                return LowerIntrinsic(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCount, create);
+                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCount, create);
             default:
                 return null;
         }

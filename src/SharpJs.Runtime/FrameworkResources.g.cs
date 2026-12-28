@@ -17,8 +17,8 @@ public static partial class RuntimeModule
 {
     /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string Arg_ParamName_Name(string parameter) =>
-        SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2("(Parameter \u0027", parameter), "\u0027)");
+        JsRuntime.Concat2(JsRuntime.Concat2("(Parameter \u0027", parameter), "\u0027)");
     /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string Argument_MinMaxValue(string minimum, string maximum) =>
-        SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2(SharpJs.Web.String.Concat2("\u0027", minimum), "\u0027 cannot be greater than "), maximum), ".");
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("\u0027", minimum), "\u0027 cannot be greater than "), maximum), ".");
 }

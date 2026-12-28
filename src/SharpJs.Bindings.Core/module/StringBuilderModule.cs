@@ -1,9 +1,10 @@
 using SharpJs.Bindings;
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
-/// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="SharpJs.Web.String"/>.</summary>
+/// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="JsRuntime"/>.</summary>
 [SharpJs.Web.ESModule("clr/StringBuilderModule.js")]
 internal static class StringBuilderModule
 {
@@ -40,7 +41,7 @@ internal static class StringBuilderModule
         var sb = CreateEmpty();
         if (value is not null)
         {
-            var len = SharpJs.Web.String.Length(value);
+            var len = JsRuntime.StringLength(value);
             if (len > 0)
             {
                 GetParts(sb).Push(value);
@@ -60,7 +61,7 @@ internal static class StringBuilderModule
         if (sb is null) throw new NullReferenceException();
         if (value is not null)
         {
-            var len = SharpJs.Web.String.Length(value);
+            var len = JsRuntime.StringLength(value);
             if (len > 0)
             {
                 GetParts(sb).Push(value);
@@ -80,7 +81,7 @@ internal static class StringBuilderModule
         if (sb is null) throw new NullReferenceException();
         var s = FormatI32(value);
         GetParts(sb).Push(s);
-        SetLen(sb, GetLen(sb) + SharpJs.Web.String.Length(s));
+        SetLen(sb, GetLen(sb) + JsRuntime.StringLength(s));
         return sb;
     }
 
@@ -92,7 +93,7 @@ internal static class StringBuilderModule
     public static object _0a36af34934186f7(object sb, char value)
     {
         if (sb is null) throw new NullReferenceException();
-        GetParts(sb).Push(SharpJs.Web.String.FromCharCode(value));
+        GetParts(sb).Push(JsRuntime.FromCharCode(value));
         SetLen(sb, GetLen(sb) + 1);
         return sb;
     }

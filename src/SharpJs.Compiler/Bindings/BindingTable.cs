@@ -7,7 +7,6 @@ public sealed class BindingTable
 {
     /// <summary>加载时核实的声明映像。是否提供 Import、声明是否被选用都不改变其身份。</summary>
     internal IReadOnlySet<Metadata.LoadedAssembly> Sources { get; init; } = new HashSet<Metadata.LoadedAssembly>();
-    internal HostBindings Hosts { get; init; } = new();
     internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
     private readonly Dictionary<string, string> _defaultValues = new(StringComparer.Ordinal);
@@ -79,6 +78,10 @@ public sealed class BindingTable
     private BindingTable? Scoped(Metadata.AssemblySet set, Metadata.TypeInfo owner) =>
         _scoped.Count != 0 && WhiteListLookup.Scope(set, owner).TargetAssembly is { } name ? _scoped.GetValueOrDefault(name) : null;
 
+    /// <summary>宿主实现由原生声明决定。该入口只检查适用于该声明的显式限制。</summary>
+    internal BindingEntry? Restriction(Metadata.AssemblySet set, Metadata.RawCall call) =>
+        TryGet(set, call.Parent, call.FullSignature, out var entry) && entry.Status == BindingStatus.Refused ? entry : null;
+
     /// <summary>用实际声明映像选择注册范围。任一适用的显式禁项均优先于实现，包括更具体的实现。</summary>
     internal bool TryGet(Metadata.AssemblySet set, Metadata.TypeInfo owner, string signature, out BindingEntry entry)
     {
@@ -102,15 +105,14 @@ public sealed class BindingTable
     public bool IsRuntimeInterceptedType(string fullTypeName)
         => IsRuntimeInterceptedType(fullTypeName, framework: true);
 
-    /// <summary>宿主投影按实际声明程序集查找，不能因业务类型与投影或 BCL 同名而省略发射。</summary>
+    /// <summary>只判断内部声明接管的类型。JS 原生类型另由实际 Web 声明确定。</summary>
     internal bool IsRuntimeInterceptedType(string fullTypeName, bool framework, string? assembly = null)
     {
         var baseName = NormalizeTypeBase(fullTypeName);
         return new SignatureScope(assembly, framework).TargetAssembly is { } name && _scoped.TryGetValue(name, out var scoped) &&
                    scoped._boundCtorTypeBases.Contains(baseName) ||
                framework && HasRuntimeProjection(fullTypeName, baseName) ||
-               (framework ? _boundCtorTypeBases : _explicitCtorTypeBases).Contains(baseName) ||
-               Hosts.ContainsType(assembly, baseName);
+               (framework ? _boundCtorTypeBases : _explicitCtorTypeBases).Contains(baseName);
     }
 
     internal static string NormalizeTypeBase(string fullTypeName)
@@ -136,8 +138,7 @@ public sealed class BindingTable
     private static bool HasRuntimeProjection(string fullTypeName, string baseName) =>
         WhiteList.Runtime.Types.ContainsKey(fullTypeName) ||
         WhiteList.CoreBindings.Types.ContainsKey(fullTypeName) ||
-        ProjectionBases.Value.Contains(baseName) ||
-        WhiteList.FrameworkInlineArrays.ContainsKey(baseName);
+        ProjectionBases.Value.Contains(baseName);
 
     /// <summary>精确签名优先。开放模板依次按具体匹配数降序、变量数升序、签名字典序选择。</summary>
     /// <remarks>显式拒绝也是命中，调用方需检查 <see cref="BindingEntry.Status"/>。</remarks>

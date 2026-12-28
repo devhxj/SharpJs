@@ -2,10 +2,10 @@ using System.Reflection.Metadata;
 
 namespace SharpJs.Compiler.Metadata;
 
-/// <summary>Structural facts shared by the framework inventory and CIL lowering.</summary>
+/// <summary>从实际类型定义读取委托、枚举和内联数组的结构。</summary>
 internal static class TypeShape
 {
-    /// <summary>提取候选委托基类。生成器只枚举实际核心库，编译器还须核实返回类型的声明范围。</summary>
+    /// <summary>提取候选委托基类。调用方还须核实基类的声明范围。</summary>
     internal static TypeInfo? DelegateBase(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
     {
         var parent = assembly.Metadata.GetTypeDefinition(handle).BaseType;

@@ -14,6 +14,7 @@ public interface IPattern
     /// The replacement argument stays as <see cref="object"/> because JavaScript accepts either a string or a callback function here.
     /// JavaScript <c>@@replace</c> 的桥接；replacement 保持 <see cref="object"/>，因为 JavaScript 接受文本或回调函数。
     /// </summary>
+    [ESName("@@replace")]
     string SymbolReplace(string value, object? replacement);
 }
 
@@ -26,6 +27,7 @@ public interface IMatchPattern
     /// Bridge for JavaScript <c>@@match</c>.
     /// JavaScript <c>@@match</c> 的桥接；结果可为 <see langword="null"/>，对应没有匹配项。
     /// </summary>
+    [ESName("@@match")]
     Array<string?>? SymbolMatch(string value);
 }
 
@@ -38,6 +40,7 @@ public interface IMatchAllPattern
     /// Bridge for JavaScript <c>@@matchAll</c>.
     /// JavaScript <c>@@matchAll</c> 的桥接，返回可枚举的匹配结果投影。
     /// </summary>
+    [ESName("@@matchAll")]
     IEnumerable<RegExpResult> SymbolMatchAll(string value);
 }
 
@@ -50,6 +53,7 @@ public interface ISearchPattern
     /// Bridge for JavaScript <c>@@search</c>.
     /// JavaScript <c>@@search</c> 的桥接，未匹配时返回 JavaScript 约定的 <c>-1</c>。
     /// </summary>
+    [ESName("@@search")]
     Number SymbolSearch(string value);
 }
 
@@ -62,6 +66,7 @@ public interface ISplitPattern
     /// Bridge for JavaScript <c>@@split</c>.
     /// JavaScript <c>@@split</c> 的桥接，返回真正的 JavaScript 数组投影。
     /// </summary>
+    [ESName("@@split")]
     Array<string> SymbolSplit(string value, Number? limit = null);
 }
 
@@ -583,9 +588,9 @@ public static partial class Global
         public extern string ToWellFormed();
 
         /// <summary>Uses JavaScript relational comparison for two strings. 对两个字符串使用 JavaScript 关系比较。</summary>
-        public extern static bool operator >(string x, string y);
+        [ESInline("__arg1 > __arg2")] public extern static bool operator >(string x, string y);
 
         /// <summary>Uses JavaScript relational comparison for two strings. 对两个字符串使用 JavaScript 关系比较。</summary>
-        public extern static bool operator <(string x, string y);
+        [ESInline("__arg1 < __arg2")] public extern static bool operator <(string x, string y);
     }
 }

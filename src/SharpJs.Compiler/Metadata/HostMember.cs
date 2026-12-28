@@ -1,4 +1,4 @@
-namespace SharpJs.Compiler.Bindings;
+namespace SharpJs.Compiler.Metadata;
 
 internal enum HostOperation { Construct, Invoke, Read, Write }
 

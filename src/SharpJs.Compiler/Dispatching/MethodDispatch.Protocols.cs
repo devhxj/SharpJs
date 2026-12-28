@@ -29,7 +29,7 @@ internal static partial class MethodDispatch
     }
 
     /// <summary>解析只有一个实例成员匹配的核心接口回调。由实际 InterfaceImpl 提供封闭实参。</summary>
-    /// <remarks>相等比较和状态机恢复没有显式调用点。优先复用常规分派，未加载框架时按元数据中的声明匹配。</remarks>
+    /// <remarks>相等比较和状态机恢复没有显式调用点。按接口定义找到槽，再通过常规分派解析实际实现。</remarks>
     internal static Method? ImplicitCallback(AssemblySet set, TypeNameFormatter formatter, Owner receiver,
         Type contract, string name, TypeInfo? argument = null, bool virtualDispatch = false)
     {
@@ -47,33 +47,9 @@ internal static partial class MethodDispatch
                 if (!FrameworkTypeInfo.IsCoreIdentity(set, owner.Assembly, iface, contract.FullName!)) continue;
                 if (argument != null && (iface.Args is not [var element] ||
                     !FrameworkTypeInfo.SameType(set, owner.Assembly, element, argument))) continue;
-                if (TypeFacts.TryResolve(set, owner.Assembly, iface, out var assembly, out var type))
-                {
-                    var slot = FindSlot(new Owner(assembly, type, new(iface.Args, [])));
-                    return virtualDispatch || slot == null ? slot : Resolve(set, formatter, receiver, slot.Value);
-                }
-
-                // 只提供用户程序集时仍能读取 MethodImpl 的 MemberRef。显式实现优先于同名公开方法。
-                foreach (var entry in owner.Definition.GetMethodImplementations())
-                {
-                    var impl = reader.GetMethodImplementation(entry);
-                    if (impl.MethodBody.Kind != HandleKind.MethodDefinition ||
-                        impl.MethodDeclaration.Kind != HandleKind.MemberReference) continue;
-                    var member = reader.GetMemberReference((MemberReferenceHandle)impl.MethodDeclaration);
-                    if (!reader.StringComparer.Equals(member.Name, name) ||
-                        !TypeShapeInfo.SameSignature(iface, TokenResolver.TypeOf(owner.Assembly, member.Parent, formatter, owner.Inst)))
-                        continue;
-                    var body = new Method(owner, (MethodDefinitionHandle)impl.MethodBody);
-                    if (MatchesSignature(body)) return body;
-                }
-                foreach (var level in owner.Hierarchy(set, formatter))
-                foreach (var method in level.Definition.GetMethods())
-                {
-                    var body = new Method(level, method);
-                    if (body.Name == name && (body.Definition.Attributes & System.Reflection.MethodAttributes.MemberAccessMask) == System.Reflection.MethodAttributes.Public
-                        && MatchesSignature(body)) return body;
-                }
-                return null;
+                if (!TypeFacts.TryResolve(set, owner.Assembly, iface, out var assembly, out var type)) return null;
+                var slot = FindSlot(new Owner(assembly, type, new(iface.Args, [])));
+                return virtualDispatch || slot == null ? slot : Resolve(set, formatter, receiver, slot.Value);
             }
         }
         return null;

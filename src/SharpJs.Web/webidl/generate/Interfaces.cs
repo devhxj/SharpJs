@@ -71987,7 +71987,7 @@ public class WebGL2RenderingContext
     /// <remarks>
     /// <see href="https://registry.khronos.org/webgl/specs/latest/2.0/">WebGL 2.0 Specification: WebGL2RenderingContextBase.TIMEOUT_IGNORED</see>
     /// </remarks>
-    public static extern GLint64 TIMEOUT_IGNORED { get; }
+    public static extern GLint64 TIMEOUT_IGNORED { [ESInline("WebGL2RenderingContext.TIMEOUT_IGNORED")] get; }
 
     /// <summary>
     /// WebGL2RenderingContextBase 的规范常量 MAX_CLIENT_WAIT_TIMEOUT_WEBGL，WebIDL 类型为 GLenum，值为 0x9247。

@@ -29,7 +29,8 @@ internal static partial class ReachabilityAnalyzer
         private void RecordBindingHit(string fullSignature, BindingEntry binding, ModuleRecord fromModule)
         {
             _bound.TryAdd(fullSignature, new BoundReference(fullSignature, binding));
-            if (binding.SelfHosted is { } sh)
+            // 运行时闭包由最终导入驱动，不能在业务模块下重复展开其私有依赖。
+            if (binding.SelfHosted is { IsRuntime: false } sh)
             {
                 var declaring = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).GetDeclaringType();
                 EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule);

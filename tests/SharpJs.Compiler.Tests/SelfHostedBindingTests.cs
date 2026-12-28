@@ -12,7 +12,7 @@ namespace SharpJs.Compiler.Tests;
 public sealed class SelfHostedBindingTests
 {
     [Fact]
-    public void MissingFrameworkImageUsesDeclaredModuleFilesWithAliasInlineAndInlinedPrimitives()
+    public void ManagedMathUsesCoreLibAlongsideAliasesAndSelfHostedStrings()
     {
         using var fixture = new MetadataFixture();
         var path = fixture.WriteAssembly("CoreBindUser", b =>
@@ -53,43 +53,30 @@ public sealed class SelfHostedBindingTests
             ], modulePath: "user.js");
         });
 
-        // 有真实框架 IL 时 ScaleB 会进入 CoreLib。此处专门验证无实现映像时的声明与导出。
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!]);
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.DoesNotContain(result.Reachability.Methods, static m => m.Assembly.Name == "System.Private.CoreLib");
-
+        var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib" && t.Provider == "ILSpy");
+        Assert.Contains(methods, m => m.Method == "System.Math::float64 ScaleB(float64, int32)");
+        Assert.Contains(methods, m => m.Method == "System.Math::int32 Abs(int32)");
         var userJs = Assert.Single(result.Files, static f => f.RelativePath == "user.js").Content;
-        Assert.Contains("./clr/MathModule.js", userJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("./clr/MathModule.js", userJs, StringComparison.Ordinal);
         Assert.Contains("./clr/StringModule.js", userJs, StringComparison.Ordinal);
-        // Sqrt 可直接使用宿主函数。ScaleB 必须先分段缩放，避免先计算 2^n 丢失有效值。
         Assert.Contains("Math.sqrt(", userJs, StringComparison.Ordinal);
         Assert.DoesNotContain("Math.pow(2,", userJs, StringComparison.Ordinal);
-        var scaleExport = JsNaming.HashName("float64 System.Math::ScaleB(float64, int32)");
-        Assert.Contains($"{scaleExport}(", userJs, StringComparison.Ordinal);
-
-        var absExport = JsNaming.HashName("int32 System.Math::Abs(int32)");
-        Assert.Matches("^_[0-9a-f]{16}$", absExport);
-        var mathJs = Assert.Single(result.Files, static f => f.RelativePath == "clr/MathModule.js").Content;
-        Assert.Contains($"export function {scaleExport}(", mathJs, StringComparison.Ordinal);
-        Assert.Contains("Math.pow(2,", mathJs, StringComparison.Ordinal);
-        Assert.DoesNotContain("$bind_", mathJs, StringComparison.Ordinal);
-        Assert.Contains($"export function {absExport}(", mathJs, StringComparison.Ordinal);
         var strings = Assert.Single(result.Files, static f => f.RelativePath == "clr/StringModule.js").Content;
-        Assert.DoesNotContain(absExport, strings);
-        Assert.DoesNotContain("System.String::IsNullOrEmpty", mathJs);
-        Assert.Contains($"export function {JsNaming.HashName("bool System.String::IsNullOrEmpty(string)")}(", strings, StringComparison.Ordinal);
+        var empty = JsNaming.HashName("bool System.String::IsNullOrEmpty(string)");
+        Assert.Matches("^_[0-9a-f]{16}$", empty);
+        Assert.Contains($"export function {empty}(", strings, StringComparison.Ordinal);
         Assert.Contains($"export function {JsNaming.HashName("bool System.String::op_Inequality(string, string)")}(", strings, StringComparison.Ordinal);
-        Assert.Contains(" * int32 System.Math::Abs(int32)\n", mathJs, StringComparison.Ordinal);
-        Assert.Contains($" * Source: `SharpJs.Bindings.Core::SharpJs.Bindings.Core.MathModule.{absExport}`\n", mathJs, StringComparison.Ordinal);
-        Assert.Contains(" * @param {number} x\n", mathJs, StringComparison.Ordinal);
-        Assert.Contains(" * @returns {number}\n", mathJs, StringComparison.Ordinal);
-        // Private [ESInline] / SharpJs.Web primitives inline directly inside the string module without importing String_Length/String_Eq.
+        Assert.Contains(" * bool System.String::IsNullOrEmpty(string)\n", strings, StringComparison.Ordinal);
+        Assert.Contains($" * Source: `SharpJs.Bindings.Core::SharpJs.Bindings.Core.StringModule.{empty}`\n", strings, StringComparison.Ordinal);
+        Assert.Contains(" * @returns {boolean}\n", strings, StringComparison.Ordinal);
+        // 字符串原语来自内部 JsRuntime 的 ESInline 声明，调用模块无需导入原语。
         Assert.DoesNotContain("String_Length", strings, StringComparison.Ordinal);
         Assert.DoesNotContain("String_Eq", strings, StringComparison.Ordinal);
         Assert.Contains(".length | 0", strings, StringComparison.Ordinal);
-        Assert.Contains("from \"../runtime.mjs\"", mathJs, StringComparison.Ordinal);
     }
 
     // A self-hosted binding may answer ldsflda (GuidModule answers the address of Guid.Empty).
@@ -317,11 +304,11 @@ public sealed class SelfHostedBindingTests
         var listMd = Assert.Single(run1, static f => f.RelativePath == "doc/ListT1Module.md").Content;
         var listCs = Assert.Single(run1, static f => f.RelativePath == "module/ListT1Module.cs").Content;
 
-        Assert.Contains($"| `{JsNaming.HashName("int32 System.Math::Max(int32, int32)")}` | `Import` | `int32 System.Math::Max(int32, int32)` |", mathMd, StringComparison.Ordinal);
+        Assert.Contains($"| `{JsNaming.HashName("int32 System.Math::Max(int32, int32)")}` | `Optimize` | `int32 System.Math::Max(int32, int32)` | `MathOps.MinMax`", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Sqrt(float64)")}` | `Alias` | `float64 System.Math::Sqrt(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acos(float64)")}` | `Alias` | `float64 System.Math::Acos(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acosh(float64)")}` | `Discard` | `float64 System.Math::Acosh(float64)` |", mathMd, StringComparison.Ordinal);
-        Assert.Contains($"// [Import] {JsNaming.HashName("int32 System.Math::Max(int32, int32)")} int32 System.Math::Max(int32, int32)", mathCs, StringComparison.Ordinal);
+        Assert.Contains($"// [Optimize] {JsNaming.HashName("int32 System.Math::Max(int32, int32)")} int32 System.Math::Max(int32, int32)", mathCs, StringComparison.Ordinal);
         Assert.Contains($"[Jazor(Op.Discard, \"float64 System.Math::Acosh(float64)\", TargetAssembly = \"System.Private.CoreLib\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acosh(float64)")}(", mathCs, StringComparison.Ordinal);
 
         Assert.Contains("internal static class ListT1Module<T>", listCs, StringComparison.Ordinal);
@@ -495,90 +482,21 @@ public sealed class SelfHostedBindingTests
     [Fact]
     public void Compile_SharpJsWebHostProjections_InlineConstructorsPropertiesAndGlobalsWithoutTypesJs()
     {
-        using var fixture = new MetadataFixture();
-        var webPath = BindingScanner.FindCoreWebPath();
-        Assert.NotNull(webPath);
-
-        var appPath = fixture.WriteAssembly("WebHostUser", b =>
-        {
-            var webAsm = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("SharpJs.Web"), new Version(1, 0, 0, 0), default, default, 0, default);
-            var mapRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Map`2");
-            var mapSpec = b.AddTypeSpec(t =>
+        var result = Infrastructure.TranslationTest.CompileApplication("""
+            using System;
+            using SharpJs.Web;
+            [ESModule("web.js")]
+            public static class WebMod
             {
-                var g = t.GenericInstantiation(mapRef, 2, isValueType: false);
-                g.AddArgument().String();
-                g.AddArgument().Int32();
-            });
-            var mapCtor = b.AddMemberRef(mapSpec, ".ctor", b.VoidMethodSig(true, 0));
-            var mapSet = b.AddMemberRef(mapSpec, "Set", b.MethodSig(true, 0, r =>
-            {
-                var g = r.Type().GenericInstantiation(mapRef, 2, isValueType: false);
-                g.AddArgument().GenericTypeParameter(0);
-                g.AddArgument().GenericTypeParameter(1);
-            }, p => p.GenericTypeParameter(0), p => p.GenericTypeParameter(1)));
-            var number = b.AddTypeRef(webAsm, "SharpJs.Web", "Number");
-            var mapSize = b.AddMemberRef(mapSpec, "get_Size", b.MethodSig(true, 0, r => r.Type().Type(number, true)));
-            var regexRef = b.AddTypeRef(webAsm, "SharpJs.Web", "RegExp");
-            var regexCtor = b.AddMemberRef(regexRef, ".ctor", b.VoidMethodSig(true, 0, p => p.String(), p => p.String()));
-            var regexTest = b.AddMemberRef(regexRef, "Test", b.MethodSig(true, 0, r => r.Type().Boolean(), p => p.String()));
-            var jsonRef = b.AddTypeRef(webAsm, "SharpJs.Web", "JSON");
-            var jsonStr = b.AddMemberRef(jsonRef, "Stringify", b.MethodSig(false, 0, r => r.Type().String(), p => p.Object()));
-            var consoleRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Console");
-            var consoleLog = b.AddMemberRef(consoleRef, "Log", b.VoidMethodSig(false, 0, p => p.Object()));
-            var dateRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Date");
-            var dateCtor = b.AddMemberRef(dateRef, ".ctor", b.VoidMethodSig(true, 0, p => p.Type(number, true)));
-            var toNumber = b.AddMemberRef(number, "op_Implicit", b.MethodSig(false, 0, r => r.Type().Type(number, true), p => p.Double()));
-            var dateIso = b.AddMemberRef(dateRef, "ToISOString", b.MethodSig(true, 0, r => r.Type().String()));
-            var mathRef = b.AddTypeRef(webAsm, "SharpJs.Web", "Math");
-            var mathPi = b.AddMemberRef(mathRef, "get_PI", b.MethodSig(false, 0, r => r.Type().Double()));
-
-            b.AddStaticClass("", "WebMod",
-            [
-                new("Run", b.MethodSig(false, 0, r => r.Type().Int32()), Body: enc =>
+                public static int Run()
                 {
-                    enc.OpCode(ILOpCode.Newobj);
-                    enc.Token(mapCtor);
-                    enc.LoadString(b.Metadata.GetOrAddUserString("k"));
-                    enc.OpCode(ILOpCode.Ldc_i4_7);
-                    enc.OpCode(ILOpCode.Callvirt);
-                    enc.Token(mapSet);
-                    enc.OpCode(ILOpCode.Callvirt);
-                    enc.Token(mapSize);
-                    enc.OpCode(ILOpCode.Pop);
-
-                    enc.LoadString(b.Metadata.GetOrAddUserString("a+"));
-                    enc.LoadString(b.Metadata.GetOrAddUserString("i"));
-                    enc.OpCode(ILOpCode.Newobj);
-                    enc.Token(regexCtor);
-                    enc.LoadString(b.Metadata.GetOrAddUserString("AAA"));
-                    enc.OpCode(ILOpCode.Callvirt);
-                    enc.Token(regexTest);
-                    enc.OpCode(ILOpCode.Pop);
-
-                    enc.OpCode(ILOpCode.Ldc_r8);
-                    enc.CodeBuilder.WriteDouble(0.0);
-                    enc.OpCode(ILOpCode.Call);
-                    enc.Token(toNumber);
-                    enc.OpCode(ILOpCode.Newobj);
-                    enc.Token(dateCtor);
-                    enc.OpCode(ILOpCode.Callvirt);
-                    enc.Token(dateIso);
-                    enc.OpCode(ILOpCode.Call);
-                    enc.Token(jsonStr);
-                    enc.OpCode(ILOpCode.Call);
-                    enc.Token(consoleLog);
-
-                    enc.OpCode(ILOpCode.Call);
-                    enc.Token(mathPi);
-                    enc.OpCode(ILOpCode.Conv_i4);
-                    enc.OpCode(ILOpCode.Ret);
-                }),
-            ], modulePath: "web.js");
-        });
-
-        using var set = AssemblySet.Open(appPath, [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set);
-
+                    _ = new Map<string, int>().Set("k", 7).Size;
+                    _ = new RegExp("a+", "i").Test("AAA");
+                    Console.Dir(JSON.Stringify(new Date(0d).ToISOString()));
+                    return (int)(double)Math.LN10;
+                }
+            }
+            """, set => SharpJsCompiler.Compile(set));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.All(result.GeneratedModules.Paths, path => Assert.Equal(result.GeneratedModules.Runtime, path));
         // Only the conv.i4 opcode itself pulls FloatToInt32 from runtime.mjs; zero JS host wrappers are emitted.
@@ -593,8 +511,8 @@ public sealed class SelfHostedBindingTests
         Assert.Contains("new Date(", webJs, StringComparison.Ordinal);
         Assert.Contains(".toISOString()", webJs, StringComparison.Ordinal);
         Assert.Contains("JSON.stringify(", webJs, StringComparison.Ordinal);
-        Assert.Contains("console.log(", webJs, StringComparison.Ordinal);
-        Assert.Contains("Math.PI", webJs, StringComparison.Ordinal);
+        Assert.Contains("console.dir(", webJs, StringComparison.Ordinal);
+        Assert.Contains("Math.LN10", webJs, StringComparison.Ordinal);
     }
 
     [Fact]

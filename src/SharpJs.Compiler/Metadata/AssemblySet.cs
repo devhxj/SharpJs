@@ -13,16 +13,20 @@ public sealed class AssemblySet : IDisposable
     private readonly List<LoadedAssembly> _assemblies = [];
     private readonly Dictionary<string, int> _byName = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<MetadataReader, LoadedAssembly> _byReader = [];
+    // ILSpy 的类型系统也借用这些映像。只有显式加载或元数据解析确认的依赖才进入 Assemblies。
     private readonly Dictionary<string, LoadedAssembly> _byPath = new(ModuleOutputPath.Comparer);
     private readonly Dictionary<(MetadataReader, TypeReferenceHandle), (LoadedAssembly Assembly, TypeDefinitionHandle Definition)> _resolvedTypes = [];
     private readonly Dictionary<(MetadataReader, AssemblyReferenceHandle), LoadedAssembly?> _resolvedAssemblies = [];
     private readonly string[] _searchDirectories;
 
-    private AssemblySet(IEnumerable<string> searchDirectories) => _searchDirectories = searchDirectories.ToArray();
+    private AssemblySet(IEnumerable<string> searchDirectories) =>
+        _searchDirectories = searchDirectories.Distinct(ModuleOutputPath.Comparer).ToArray();
 
     /// <summary>Directory of the shared framework hosting the current process; lets framework references resolve to real IL.</summary>
     public static string FrameworkDirectory => RuntimeEnvironment.GetRuntimeDirectory();
 
+    /// <summary>打开入口映像。元数据解析和 ILSpy 共用调用方指定的依赖目录，按传入顺序查找。</summary>
+    /// <remarks>调用方决定是否加入入口目录和共享框架。释放集合时统一关闭已登记和仅供类型系统借用的 PE。</remarks>
     public static AssemblySet Open(string mainPath, IEnumerable<string>? searchDirectories = null)
     {
         var set = new AssemblySet(searchDirectories ?? []);
@@ -58,22 +62,35 @@ public sealed class AssemblySet : IDisposable
         return false;
     }
 
-    public LoadedAssembly LoadFile(string path)
+    public LoadedAssembly LoadFile(string path) => Register(OpenImage(path, null, null)!);
+
+    // 在加入集合之前核实引用身份。同名但标记不同的映像不能占据后续合法引用的缓存项。
+    private LoadedAssembly? OpenImage(string path, string? name, byte[]? token)
     {
         path = System.IO.Path.GetFullPath(path);
-        if (_byPath.TryGetValue(path, out var existing)) return existing;
+        if (_byPath.TryGetValue(path, out var existing)) return Matches(existing, name, token) ? existing : null;
         var loaded = LoadedAssembly.Open(path);
-        if (_byName.TryGetValue(loaded.Name, out var index))
+        if (!Matches(loaded, name, token))
         {
             loaded.Dispose();
-            return _assemblies[index];
+            return null;
         }
-        _byName.Add(loaded.Name, _assemblies.Count);
         _byPath.Add(path, loaded);
+        return loaded;
+    }
+
+    private LoadedAssembly Register(LoadedAssembly loaded)
+    {
+        if (Find(loaded.Name) is { } existing) return existing;
+        _byName.Add(loaded.Name, _assemblies.Count);
         _byReader.Add(loaded.Metadata, loaded);
         _assemblies.Add(loaded);
         return loaded;
     }
+
+    private static bool Matches(LoadedAssembly image, string? name, byte[]? token) => name == null ||
+        StringComparer.OrdinalIgnoreCase.Equals(name, image.Name) &&
+        (token is not { Length: > 0 } || image.PublicKeyToken.SequenceEqual(token));
 
     public LoadedAssembly? ResolveAssembly(MetadataReader from, AssemblyReferenceHandle handle)
     {
@@ -81,21 +98,25 @@ public sealed class AssemblySet : IDisposable
         // only hits. A second reference to the same image still resolves via Find.
         var key = (from, handle);
         if (_resolvedAssemblies.TryGetValue(key, out var cached)) return cached;
-        var name = from.GetString(from.GetAssemblyReference(handle).Name);
-        if (Find(name) is { } loaded)
-        {
-            _resolvedAssemblies[key] = loaded;
-            return loaded;
-        }
+        var reference = from.GetAssemblyReference(handle);
+        var name = from.GetString(reference.Name);
+        var token = reference.PublicKeyOrToken.IsNil ? null : reference.GetAssemblyName().GetPublicKeyToken();
+        if (ResolveImage(name, token) is not { } resolved) return null;
+        return _resolvedAssemblies[key] = Register(resolved);
+    }
+
+    /// <summary>按工程输入顺序解析映像。ILSpy 可借用同一份 PE，只有调用 ResolveAssembly 时才登记依赖。</summary>
+    internal LoadedAssembly? ResolveImage(string name, byte[]? token)
+    {
+        if (Find(name) is { } loaded) return Matches(loaded, name, token) ? loaded : null;
+        if (!IsSimpleName(name)) return null;
         foreach (var directory in _searchDirectories)
         {
             var candidate = System.IO.Path.Combine(directory, name + ".dll");
             if (!File.Exists(candidate)) continue;
             try
             {
-                var resolved = LoadFile(candidate);
-                _resolvedAssemblies[key] = resolved;
-                return resolved;
+                if (OpenImage(candidate, name, token) is { } resolved) return resolved;
             }
             catch (BadImageFormatException)
             {
@@ -104,6 +125,9 @@ public sealed class AssemblySet : IDisposable
         }
         return null;
     }
+
+    internal static bool IsSimpleName(string name) => name.Length > 0 && name is not "." and not ".." &&
+        name.IndexOfAny(['/', '\\', ':', '\0']) < 0;
 
     /// <summary>Resolves a type reference, following type forwarders, to a definition inside the set.</summary>
     public bool TryResolveType(MetadataReader from, TypeReferenceHandle handle, out LoadedAssembly assembly, out TypeDefinitionHandle definition)
@@ -183,6 +207,6 @@ public sealed class AssemblySet : IDisposable
 
     public void Dispose()
     {
-        foreach (var assembly in _assemblies) assembly.Dispose();
+        foreach (var assembly in _byPath.Values) assembly.Dispose();
     }
 }

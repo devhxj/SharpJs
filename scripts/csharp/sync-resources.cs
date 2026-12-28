@@ -90,5 +90,5 @@ static string Expression(string message, string[] parameters)
         else parts.Add(JsonSerializer.Serialize(part.Value));
     }
     if (used.Count != parameters.Length || parts.Count == 0) throw new InvalidDataException(message);
-    return parts.Aggregate((a, b) => $"SharpJs.Web.String.Concat2({a}, {b})");
+    return parts.Aggregate((a, b) => $"JsRuntime.Concat2({a}, {b})");
 }

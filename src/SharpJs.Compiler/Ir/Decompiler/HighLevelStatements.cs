@@ -12,6 +12,7 @@ internal sealed class RecoverySites
     internal readonly Dictionary<ILInstruction, Update> Updates = new(ReferenceEqualityComparer.Instance);
     internal readonly List<CallInstruction> Deconstructors = [];
     internal bool Initializers;
+    internal bool NeedsDefiniteAssignment;
 }
 
 /// <summary>在块内挑选可恢复的语句，先保存操作身份，再交给 ILSpy 折叠。</summary>
@@ -38,21 +39,23 @@ internal sealed class HighLevelStatements : IBlockTransform
     {
         private bool arithmetic, writes, initializer, needsRecovery;
         private int calls;
-        internal bool HasDeconstruction { readonly get; private set; }
+        internal bool NeedsDefiniteAssignment { readonly get; private set; }
 
         internal void Observe(ILInstruction node)
         {
             if (node is BinaryNumericInstruction or Call { Method.IsOperator: true }) arithmetic = true;
             if (node is NewArr or NewObj || node is CallInstruction && ++calls >= 2) initializer = true;
-            if (node is CallInstruction { Method.Name: Deconstruct }) HasDeconstruction = true;
+            if (node is CallInstruction { Method.Name: Deconstruct } ||
+                node is NewObj ctor && ctor.Method.DeclaringType?.IsKnownType(KnownTypeCode.DefaultInterpolatedStringHandler) == true)
+                NeedsDefiniteAssignment = true;
             if (node is StObj || node is CallInstruction { Method.IsAccessor: true } accessor &&
                 accessor.Method.ReturnType.IsKnownType(KnownTypeCode.Void)) writes = true;
             if (node is LdVirtFtn or CallInstruction { Method.Name: FalseOperator or TrueOperator }) needsRecovery = true;
         }
 
         internal readonly RecoverySites? CreateSites() =>
-            initializer || HasDeconstruction || needsRecovery || arithmetic && writes
-                ? new RecoverySites { Initializers = initializer } : null;
+            initializer || NeedsDefiniteAssignment || needsRecovery || arithmetic && writes
+                ? new RecoverySites { Initializers = initializer, NeedsDefiniteAssignment = NeedsDefiniteAssignment } : null;
     }
 
     internal StatementTransform? Upstream { get; set; }

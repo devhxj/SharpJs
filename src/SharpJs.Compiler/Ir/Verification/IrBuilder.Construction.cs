@@ -99,16 +99,7 @@ public static partial class IrBuilder
             ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, RuntimeOp.CreateObject, []));
             return true;
         }
-        if (BindingScanner.TryReadInlineAttribute(targetAsm, targetHandle, ctx.Formatter, out var inlineCtorTemplate))
-        {
-            if (targetAsm.Metadata.GetMethodDefinition(targetHandle).RelativeVirtualAddress != 0)
-                return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{fullSig} 的 [ESInline] 只能标在 extern 构造函数上。");
-            if (!TryPopArgs(ref ctx, insn, sig.ParameterTypes.Length, out var cArgs)) return false;
-            return LowerInline(ref ctx, insn, fullSig, inlineCtorTemplate, cArgs, typeInfo, isConstructor: true);
-        }
-
-        if (ctx.Bindings.Hosts.TryGet(targetAsm, targetHandle, out var hostCtor) && hostCtor.Operation == HostOperation.Construct)
-            return LowerHostCall(ref ctx, insn, hostCtor, sig.ParameterTypes.Length, typeInfo);
+        if (TryLowerInlineMember(ref ctx, insn, method, create: true) is bool inline) return inline;
 
         if (FrameworkAssembly.IsFramework(targetAsm)
             ? ctx.Scope.FrameworkBodies?.Contains(targetAsm, targetHandle, targetInst) != true

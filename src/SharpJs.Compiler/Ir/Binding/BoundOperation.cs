@@ -7,6 +7,23 @@ namespace SharpJs.Compiler.Ir;
 // target expression. No evaluation-stack location survives this boundary.
 internal abstract record BoundOperation
 {
+    /// <summary>直接调用可在 ILSpy 树上消去可证明的装箱。方法指针只能使用完整的动态转换。</summary>
+    internal static BoundOperation? HostConversion(HostArgument argument) => argument switch
+    {
+        HostArgument.Boolean => new BoundUnary(StackType.Int32, IrUnaryOp.ToBoolean, false),
+        HostArgument.Value => new BoundRuntimeCall(StackType.Object, RuntimeOp.HostValue, 1, false),
+        HostArgument.SpreadValues => new BoundRuntimeCall(StackType.Object, RuntimeOp.HostArguments, 1, false),
+        _ => null
+    };
+
+    /// <summary>协议只跟随已选中的实现。普通导入保留实际调用目标，无需改写成编译器操作。</summary>
+    internal RuntimeOp? RuntimeOperation => this switch
+    {
+        BoundRuntimeCall call => call.Operation,
+        BoundCall { Target: IrBoundCallTarget target } => target.Binding.RuntimeOperation,
+        _ => null
+    };
+
     internal StackType? Representation => this switch
     {
         BoundLoadConst c => c.Type,

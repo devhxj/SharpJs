@@ -81,6 +81,7 @@ sealed record Adaptations(
     Dictionary<string, string> StaticExtensionOwners,
     HashSet<string> PartialTypes,
     Dictionary<string, string> MethodTemplates,
+    Dictionary<string, string> MethodNames,
     Dictionary<string, string> ConstructorTemplates,
     Dictionary<string, IndexerTemplate> IndexerTemplates,
     Dictionary<string, OperatorType> OperatorTypes,
@@ -160,9 +161,16 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
             var result = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
             var name = result.AttributeLists.SelectMany(list => list.Attributes).Single(a => a.Name.ToString() == "ESName");
             var wire = ((LiteralExpressionSyntax)name.ArgumentList!.Arguments.Single().Expression).Token.ValueText;
-            // Only the static accessor is called by CIL. C# keeps the property on a separate extension marker type.
+            // CIL 只调用扩展块生成的静态方法。属性留在另一个标记类型上，方法没有 Property 行。
+            // 在仍能区分读写时生成访问表达式，编译器不需要从 get_/set_ 猜测操作。
+            var owner = ExtensionOwner(block, node.Modifiers);
+            var access = (owner == "this" ? "__arg1" : owner) + "." + wire;
             return result.ReplaceNodes(result.AccessorList!.Accessors, (_, accessor) =>
-                accessor.AddAttributeLists(List(Annotation("ESName", ExtensionOwner(block, node.Modifiers) + "." + wire))));
+            {
+                var expression = accessor.IsKind(SyntaxKind.GetAccessorDeclaration)
+                    ? access : access + (owner == "this" ? " = __arg2" : " = __arg1");
+                return accessor.AddAttributeLists(List(Annotation("ESInline", expression)));
+            });
         }
         var inline = node.AttributeLists.SelectMany(static list => list.Attributes)
             .Where(static attribute => attribute.Name.ToString() == "Jazor")
@@ -196,7 +204,9 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     {
         var result = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
         var key = $"{node.Identifier.Text}/{node.ParameterList.Parameters.Count}";
-        return adaptations.ConstructorTemplates.TryGetValue(key, out var template)
+        var signature = $"{string.Join(".", node.Ancestors().OfType<TypeDeclarationSyntax>().Reverse().Select(t => t.Identifier.Text))}({string.Join(",", node.ParameterList.Parameters.Select(p => p.Type))})";
+        return adaptations.ConstructorTemplates.TryGetValue(signature, out var template) ||
+               adaptations.ConstructorTemplates.TryGetValue(key, out template)
             ? result.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("ESInline", template)))
                 .WithLeadingTrivia(result.GetLeadingTrivia())
             : result;
@@ -216,6 +226,18 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
     {
         var result = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
+        // Jazor 在外层声明 ECMAScript 边界。嵌套的 extern 类也属于这个宿主，
+        // 包括没有全局名称、只能从宿主方法返回的结果对象。普通选项记录不受影响。
+        if (node.Parent is ClassDeclarationSyntax outer &&
+            outer.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString() == "ECMAScript") &&
+            node.Members.Any(m => m.Modifiers.Any(SyntaxKind.ExternKeyword)) &&
+            !result.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString() == "ESHost"))
+        {
+            var host = List(SyntaxFactory.Attribute(SyntaxFactory.IdentifierName("ESHost"))).WithTrailingTrivia(
+                SyntaxFactory.LineFeed, SyntaxFactory.Tab);
+            var declaration = result.WithoutLeadingTrivia();
+            result = declaration.WithAttributeLists(declaration.AttributeLists.Insert(0, host)).WithLeadingTrivia(result.GetLeadingTrivia());
+        }
         return adaptations.PartialTypes.Contains(node.Identifier.Text) ? result.AddModifiers(Partial()) : result;
     }
 
@@ -240,10 +262,15 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
         var result = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-        if (adaptations.MethodTemplates.TryGetValue(MethodKey(node), out var template) &&
-            !result.AttributeLists.SelectMany(static list => list.Attributes).Any(static a => a.Name.ToString() == "ESInline"))
-            return result.AddAttributeLists(List(Annotation("ESInline", template)));
-        return result;
+        var key = MethodKey(node);
+        var annotation = adaptations.MethodNames.TryGetValue(key, out var name) ? Annotation("ESName", name)
+            : adaptations.MethodTemplates.TryGetValue(key, out var template) ? Annotation("ESInline", template) : null;
+        if (annotation == null || result.AttributeLists.SelectMany(static list => list.Attributes)
+            .Any(a => a.Name.ToString() == annotation.Name.ToString())) return result;
+        var declaration = result.WithoutLeadingTrivia();
+        return declaration.WithAttributeLists(declaration.AttributeLists.Insert(0,
+            List(annotation).WithTrailingTrivia(SyntaxFactory.LineFeed, SyntaxFactory.Tab)))
+            .WithLeadingTrivia(result.GetLeadingTrivia());
     }
 
     static string MethodKey(MethodDeclarationSyntax method) =>
@@ -251,8 +278,16 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitOperatorDeclaration(OperatorDeclarationSyntax node)
     {
+        if (node.Parent is ExtensionBlockDeclarationSyntax receiver &&
+            adaptations.OperatorTypes.TryGetValue(ExtensionOwner(receiver, node.Modifiers), out var extension))
+            return ProjectOperator(node, extension);
         var owner = (node.Parent as TypeDeclarationSyntax)?.Identifier.Text;
         if (owner is null || !adaptations.OperatorTypes.TryGetValue(owner, out var type)) return base.VisitOperatorDeclaration(node);
+        return ProjectOperator(node, type);
+    }
+
+    private static OperatorDeclarationSyntax ProjectOperator(OperatorDeclarationSyntax node, OperatorType type)
+    {
         var op = node.OperatorToken.Text;
         var inline = op switch
         {

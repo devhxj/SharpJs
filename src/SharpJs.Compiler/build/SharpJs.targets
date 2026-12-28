@@ -23,8 +23,7 @@
       <_SharpJsAssetsArg Condition="'$(SharpJsAssetsFile)' != '' and Exists('$(SharpJsAssetsFile)')">--assets &quot;$(SharpJsAssetsFile)&quot;</_SharpJsAssetsArg>
       <_SharpJsMapArg Condition="'$(SharpJsSourceMap)' == 'true'">--source-map</_SharpJsMapArg>
       <_SharpJsOptimizationArg Condition="'$(SharpJsWhitelistOptimizations)' == 'false'">--no-whitelist-optimizations</_SharpJsOptimizationArg>
-      <_SharpJsFrameworkArg Condition="'$(SharpJsUseSharedFramework)' == 'true'">--framework</_SharpJsFrameworkArg>
     </PropertyGroup>
-    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) $(_SharpJsFrameworkArg) $(_SharpJsMapArg) $(_SharpJsOptimizationArg) --incremental" />
+    <Exec Command="dotnet &quot;$(SharpJsCliDll)&quot; emit &quot;$(TargetPath)&quot; --out &quot;$(_SharpJsOutDir)&quot; $(_SharpJsAssetsArg) --framework $(_SharpJsMapArg) $(_SharpJsOptimizationArg) --incremental" />
   </Target>
 </Project>

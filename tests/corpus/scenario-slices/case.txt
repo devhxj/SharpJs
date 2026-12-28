@@ -1,5 +1,11 @@
 assembly: scenario-slices.dll
 module: SliceCases
+# @scenario slices.shared.write | Writes through the array slice update the original storage.
+call SharedSlice(1, 2)
+# @scenario slices.shared.end | The empty slice at the end is valid.
+call SharedSlice(3, 0)
+# @scenario slices.shared.invalid | A slice past the last element throws.
+call SharedSlice(2, 2)
 # @scenario slices.text.size0.neg1.neg1 | AsSpan rejects an invalid slice for size0, start -1, length -1.
 call Text("", -1, -1)
 # @scenario slices.text.size0.neg1.0 | AsSpan rejects an invalid slice for size0, start -1, length 0.

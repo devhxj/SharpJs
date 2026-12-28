@@ -28,6 +28,8 @@ public sealed record SelfHostedBinding(
 {
     /// <summary>仅构建时核实的自举映像可以参与依赖内置表示约定的结构恢复。</summary>
     internal bool IsBuiltIn => WhiteList.Find(Assembly) != null;
+    /// <summary>运行时模块独立收集方法闭包，与普通自举模块共用导入语义。</summary>
+    internal bool IsRuntime => RuntimeModuleCatalog.IsRuntimeAssembly(Assembly);
 }
 
 /// <summary>由完整 CIL 签名索引的基础适配或限制。Import 的实现必须来自当前映像。</summary>
@@ -45,13 +47,11 @@ public sealed record BindingEntry(
     internal BindingScope Scope { get; init; }
     /// <summary>内部声明限定的目标程序集简单名，按转发后的元数据身份核对。</summary>
     public string? TargetAssembly { get; init; }
-    /// <summary>缺少目标实现映像时才启用的基础适配，与可选改写开关无关。</summary>
-    public bool Fallback { get; init; }
     /// <summary>自举方法在原操作数之后接收的附加信息。用户虚槽始终使用原签名。</summary>
     internal ImportArguments ExtraArguments { get; init; }
     /// <summary>以原始 CIL 栈表示传给运行时，选定接收者前不转换参数。</summary>
     internal bool RawStack { get; init; }
     internal string? DefaultValueFor { get; init; }
-    internal Ir.RuntimeOp? CompileOperation { get; init; }
+    internal Ir.RuntimeOp? RuntimeOperation { get; init; }
     internal ExceptionConstructor? ExceptionConstructor { get; init; }
 }

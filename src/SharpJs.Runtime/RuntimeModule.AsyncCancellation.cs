@@ -129,9 +129,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskDelayWithToken)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)",
-        nameof(RuntimeOp.TaskDelayWithToken), DifferentialCase = "language:async-iterators/TaskDelay.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/TaskDelay.cs")]
     public static object? DelayTaskWithCancellation(int milliseconds, object? token)
     {
         if (milliseconds < -1) ThrowArgument("millisecondsDelay");
@@ -149,18 +147,12 @@ public static partial class RuntimeModule
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllSpan)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task>)",
-        nameof(RuntimeOp.TaskWhenAllSpan), DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)",
-        nameof(RuntimeOp.TaskWhenAllSpan), DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
     public static object? WhenAllSpan(object? span) => WhenAllCore(SpanTasks(span));
 
-    [RuntimeIntrinsic(RuntimeOp.TaskWhenAllEnumerable)]
-    [Jazor(Op.Compile, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)",
-        nameof(RuntimeOp.TaskWhenAllEnumerable), DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    [Jazor(Op.Compile, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)",
-        nameof(RuntimeOp.TaskWhenAllEnumerable), DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
     public static object? WhenAllEnumerable(object? tasks) => WhenAllCore(MaterializeTasks(tasks));
 
 
@@ -251,7 +243,7 @@ public static partial class RuntimeModule
             if (JsRuntime.IsNullish(entry) || !JsRuntime.GetBoolean(entry, "$active")) continue;
             JsRuntime.SetBoolean(entry, "$active", false);
             var kind = JsRuntime.Get(entry, "$kind");
-            if (JsRuntime.IsNotNullish(kind) && SharpJs.Web.String.Equal(JsRuntime.GetText(entry, "$kind"), "task"))
+            if (JsRuntime.IsNotNullish(kind) && JsRuntime.Equal(JsRuntime.GetText(entry, "$kind"), "task"))
             {
                 var pending = JsRuntime.Get(entry, "$task");
                 var timerId = JsRuntime.Get(pending, "$timerId");

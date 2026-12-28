@@ -97,7 +97,7 @@ Import [SharpJs.targets](src/SharpJs.Compiler/build/SharpJs.targets) to run incr
 | Task | CLI option | MSBuild property |
 | --- | --- | --- |
 | Set the output directory | `--out` | `SharpJsEmitOutDir` |
-| Use shared framework implementations | `--framework` | `SharpJsUseSharedFramework=true` |
+| Use shared framework implementations | `--framework` | Supplied by the build target |
 | Generate source maps | `--source-map` | `SharpJsSourceMap=true` |
 | Disable whitelist optimizations | `--no-whitelist-optimizations` | `SharpJsWhitelistOptimizations=false` |
 
@@ -109,7 +109,7 @@ Append `--source-map` to the `emit` command. SharpJs reads the matching Portable
 
 SharpJs reads the implementation assemblies produced by `dotnet build`. Compilable methods in your app, referenced libraries, the .NET base class library and internal bootstrap modules share the **CIL → ILSpy ILAst → ESTree** pipeline. ILSpy recovers the evaluation stack and control flow. SharpJs compiles recovered trees with warnings and records the warnings for each method.
 
-Call supported .NET APIs directly. Internal bootstrap modules provide required adapters, which remain active when whitelist optimizations are off. Some framework methods are still unsupported. Ordinary enums default to `number`. The public `[String]` attribute is still pending. [Framework support](docs/CIL-FIRST.md#框架-il-的当前边界) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+Call supported .NET APIs directly. Whitelist rewrites can improve readability and performance one overload at a time. The baseline ILAst translation and platform adapters stay active when optimizations are off. Some framework methods are still unsupported. Ordinary enums default to `number`. The public `[String]` attribute is still pending. [Framework support](docs/CIL-FIRST.md#框架-il-的当前边界) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## Documentation
 

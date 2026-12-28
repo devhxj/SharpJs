@@ -25,13 +25,15 @@ internal static partial class BindingManifestGenerator
         var rejectedCount = manifest.Rows.Count(static r => r.IsExplicitReject);
         // 适配与排除可以同时存在。统计按基础状态分组，排除原因单独列在对应行。
         var discardedCount = manifest.Rows.Count(static r => !r.IsActiveBound && r.Exclusion != null);
-        var pendingCount = manifest.Rows.Length - boundCount - rejectedCount - discardedCount;
+        var optimizedCount = manifest.Rows.Count(static r => !r.IsActiveBound && r.Candidate != null);
+        var pendingCount = manifest.Rows.Length - boundCount - rejectedCount - discardedCount - optimizedCount;
         var sb = new StringBuilder();
         sb.Append("# ").Append(moduleName).Append("\n\n");
         sb.Append("> 目标类型：").Append(Code(displayTypeName)).Append("（").Append(Code(assemblyName)).Append("）  \n");
         sb.Append("> 命名规则：`签名 = _ + SHA256(UTF8(规范签名))[0..8]`（16 位小写十六进制，对齐 Jazor `Format.HashName`）  \n");
         sb.Append("> 统计：共 ").Append(manifest.Rows.Length.ToString(CultureInfo.InvariantCulture))
           .Append(" 项 · 已映射 ").Append(boundCount.ToString(CultureInfo.InvariantCulture))
+          .Append(" 项 · 仅优化 ").Append(optimizedCount.ToString(CultureInfo.InvariantCulture))
           .Append(" 项 · Reject ").Append(rejectedCount.ToString(CultureInfo.InvariantCulture))
           .Append(" 项 · Discard ").Append(discardedCount.ToString(CultureInfo.InvariantCulture))
           .Append(" 项 · 待实现 ").Append(pendingCount.ToString(CultureInfo.InvariantCulture)).Append(" 项\n");
@@ -50,6 +52,8 @@ internal static partial class BindingManifestGenerator
                 var notes = new List<string>();
                 if (row.InheritedFrom != null) notes.Add("继承自 " + Code(row.InheritedFrom));
                 if (!string.IsNullOrWhiteSpace(row.Binding?.DifferentialCase)) notes.Add(Code(row.Binding.DifferentialCase));
+                if (row.Candidate is { } candidate && candidate.DifferentialCase != row.Binding?.DifferentialCase)
+                    notes.Add(Code(candidate.DifferentialCase));
                 if (!string.IsNullOrWhiteSpace(row.Binding?.FidelityNote)) notes.Add(EscapeMd(row.Binding.FidelityNote));
                 if (row.Exclusion is { } exclusion)
                     notes.Add(string.IsNullOrWhiteSpace(exclusion.Note) ? "排除优化" : "排除优化 " + EscapeMd(exclusion.Note));
@@ -84,7 +88,7 @@ internal static partial class BindingManifestGenerator
             foreach (var row in group)
             {
                 if (row.InheritedFrom != null) sb.Append("    // 继承自 ").Append(row.InheritedFrom).Append('\n');
-                if (row.IsActiveBound)
+                if (row.IsActiveBound || row.Candidate != null)
                 {
                     sb.Append("    // [").Append(row.Status).Append("] ").Append(row.HashName).Append(' ').Append(row.FullSignature).Append('\n');
                     continue;

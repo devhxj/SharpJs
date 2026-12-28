@@ -6,6 +6,29 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class InlineTests : TranslationTest
 {
     [Fact]
+    public void ConstructorReceivesExplicitArgumentsAndGetterReceivesTheCreatedObject()
+    {
+        var script = CompileAndEmit("""
+            using SharpJs.Web;
+            public class Point
+            {
+                [ESInline("({ x: __arg1, y: __arg2 })")]
+                public extern Point(int x, int y);
+                public extern int Y { [ESInline("__arg1.y")] get; }
+            }
+            [ESModule("point.js")]
+            public static class Entry
+            {
+                public static int Read(int value) => new Point(11, value).Y;
+            }
+            """, "point.js");
+        Assert.Contains("x: 11", script);
+        Assert.Contains("y: value", script);
+        Assert.Contains(".y", script);
+        Assert.DoesNotContain("import ", script);
+    }
+
+    [Fact]
     public void InlineExpressionReordersParametersWithoutImportingAWrapper()
     {
         var code = """

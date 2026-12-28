@@ -11,7 +11,14 @@ internal sealed partial class ILAstPipeline
     // memory operations and explicit async protocol calls at their CIL sites.
     private sealed class EarlyValues : EarlyExpressionTransforms
     {
-        protected override void VisitStObj(StObj inst) => Default(inst);
+        protected override void VisitStObj(StObj inst)
+        {
+            // ILSpy 的插值恢复需要先把对处理器局部地址的构造写入还原成 stloc。
+            // 其他间接写入仍保留验证过的地址、复制与截断语义。
+            if (inst.Value is NewObj && inst.Type.IsKnownType(KnownTypeCode.DefaultInterpolatedStringHandler))
+                base.VisitStObj(inst);
+            else Default(inst);
+        }
         protected override void VisitLdObj(LdObj inst) => Default(inst);
         protected override void VisitCall(Call inst) => Default(inst);
 
@@ -30,7 +37,8 @@ internal sealed partial class ILAstPipeline
     }
 
     internal static StatementTransform Initializers() => new(new ArrayWrites(new TransformArrayInitializers()),
-        new TransformCollectionAndObjectInitializers(), new TransformExpressionTrees(), new NamedArgumentTransform());
+        new TransformCollectionAndObjectInitializers(), new TransformExpressionTrees(), new NamedArgumentTransform(),
+        new InterpolatedStringTransform());
 
     // ILSpy creates a fresh newarr and fresh stores, including padding for
     // missing elements. Only the RHS objects survive the transformation.

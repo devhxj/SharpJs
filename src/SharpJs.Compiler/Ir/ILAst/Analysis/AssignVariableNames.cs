@@ -132,7 +132,7 @@ internal static class AssignVariableNames
             Instruction { Operation: BoundIsInst test } => TypeName(test.TypeTag),
             Instruction { Operation: BoundUnboxAny unbox } => TypeName(unbox.TypeTag),
             Instruction { Operation: BoundCastClass cast } => TypeName(cast.TypeTag),
-            Instruction { Operation: BoundRuntimeCall call } => call.Operation switch
+            Instruction { Operation.RuntimeOperation: { } operation } => operation switch
             {
                 RuntimeOp.TaskGetAwaiter => "awaiter",
                 RuntimeOp.TaskFromResult or RuntimeOp.TaskDelay or RuntimeOp.TaskWhenAll => "task",

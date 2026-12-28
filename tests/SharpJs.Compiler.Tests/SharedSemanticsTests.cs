@@ -49,7 +49,7 @@ public sealed class SharedSemanticsTests : TranslationTest
     [InlineData("_ = new System.DateTime(2024, 2, 29)", "instance void System.DateTime::.ctor(int32, int32, int32)")]
     [InlineData("_ = System.Threading.Interlocked.Exchange(ref a[0], 1)", "int32 System.Threading.Interlocked::Exchange(int32&, int32)")]
     [InlineData("_ = System.Guid.Empty", "ldsfld System.Guid System.Guid::Empty")]
-    public void ExplicitRefusalWinsOverRuntimeIntrinsic(string statement, string signature)
+    public void ExplicitRefusalWinsOverRuntimeMapping(string statement, string signature)
     {
         var directory = Directory.CreateTempSubdirectory("sharpjs-refusal-");
         try
@@ -78,9 +78,9 @@ public sealed class SharedSemanticsTests : TranslationTest
     {
         using var set = AssemblySet.Open(typeof(Runtime.RuntimeModule).Assembly.Location);
         var (runtime, _) = BindingDeclarationReader.Read(set.Main, new TypeNameFormatter(set));
-        var rows = WhiteList.Runtime.Members.Where(r => r.RawStack).ToArray();
-        Assert.Equal(runtime.Members.Where(r => r.RawStack).OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
-        var calls = rows.ToDictionary(r => r.Signature, r => r.Operation);
+        var rows = WhiteList.Runtime.Members;
+        Assert.Equal(runtime.Members.OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
+        var calls = rows.Where(r => r.Kind == BindingKind.Import && r.Operation != null).ToDictionary(r => r.Signature, r => r.Operation);
         Assert.All(calls.Keys, signature => Assert.True(SignatureTemplate.TryParse(signature, false, out _), signature));
 
         Assert.Equal(RuntimeOp.MonitorEnter, calls["void System.Threading.Monitor::Enter(object, bool&)"]);
@@ -178,7 +178,7 @@ public sealed class SharedSemanticsTests : TranslationTest
             Blocks = [new IrBlock(0, 0, [
                 new IrBinary(2, StackType.Int32, IrBinaryOp.Sub, 1, 0),
                 new IrBinary(1, StackType.Int32, IrBinaryOp.Sub, 1, 0),
-                new IrRuntimeCall(null, null, RuntimeOp.SpanFromSlice, [1, 1, 2]),
+                new IrRuntimeCall(null, null, RuntimeOp.StElem, [1, 1, 2]),
                 new IrNewException(0, ["System.Exception"], "", 1, null, 0)
             ], new IrReturn(null)) { InstructionOffsets = [0, 0, 0, 1] }]
         };

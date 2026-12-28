@@ -1,5 +1,4 @@
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
@@ -41,15 +40,15 @@ public static partial class RuntimeModule
 
     /// <summary>Dictionary&lt;K, V&gt; 的载体由运行时创建，带 <c>$kind</c> 标记。调用方须先排除 null。</summary>
     public static bool IsDictionaryCarrier(object? value) =>
-        JsRuntime.IsNotNullish(value) && Text.Equal(JsRuntime.GetText(value, "$kind"), "Dictionary");
+        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$kind"), "Dictionary");
 
     public static bool IsSetCarrier(object? value) => JsRuntime.IsSet(value);
 
     public static bool IsCollectionView(object? value) =>
-        JsRuntime.IsNotNullish(value) && Text.Equal(JsRuntime.GetText(value, "$view"), CollectionView);
+        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$view"), CollectionView);
 
     public static bool IsDictionaryView(object? value) =>
-        JsRuntime.IsNotNullish(value) && Text.Equal(JsRuntime.GetText(value, "$view"), DictionaryView);
+        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$view"), DictionaryView);
 
     /// <summary>只读集合包装上的读操作落到被包装的载体；其他接收者原样返回。</summary>
     public static object? UnwrapCollectionView(object? value) =>

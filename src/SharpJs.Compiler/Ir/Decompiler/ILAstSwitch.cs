@@ -37,6 +37,8 @@ internal sealed partial class ILAstTranslation
 
         protected override ILInstruction VisitBlock(IL.Block block, List<StLoc> prefix)
         {
+            if (block.Kind == IL.BlockKind.InterpolatedString && Interpolate(block, prefix) is { } text)
+                return text;
             if (block.Kind is IL.BlockKind.ObjectInitializer or IL.BlockKind.CollectionInitializer or
                 IL.BlockKind.ArrayInitializer or IL.BlockKind.WithInitializer or IL.BlockKind.CallWithNamedArgs)
             {

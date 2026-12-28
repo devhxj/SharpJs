@@ -1,3 +1,4 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Runtime;
@@ -8,7 +9,7 @@ public static partial class RuntimeModule
     // The head is private to this compilation's runtime ES module.
     private static object? _activeHandler;
 
-    [RuntimeIntrinsic(RuntimeOp.HandlerEnter)]
+    [Jazor(Op.Import, RuntimeOp.HandlerEnter)]
     public static object? EnterHandler(object? select)
     {
         var frame = JsRuntime.NewObject();
@@ -18,7 +19,7 @@ public static partial class RuntimeModule
         return frame;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.HandlerLeave)]
+    [Jazor(Op.Import, RuntimeOp.HandlerLeave)]
     public static void LeaveHandler(object? frame)
         => _activeHandler = JsRuntime.Get(frame, "outer");
 
@@ -49,7 +50,7 @@ public static partial class RuntimeModule
 
     // Search before the first finally. The selection travels separately from the
     // exception so even frozen host errors keep their original identity.
-    [RuntimeIntrinsic(RuntimeOp.UnwindSearch)]
+    [Jazor(Op.Import, RuntimeOp.UnwindSearch)]
     public static object? BeforeUnwind(object? error)
     {
         var frame = _activeHandler;
@@ -72,14 +73,14 @@ public static partial class RuntimeModule
 
     // Called only on normal completion of cleanup. If cleanup throws, its new
     // exception starts an independent search and the old selection is discarded.
-    [RuntimeIntrinsic(RuntimeOp.UnwindResume)]
+    [Jazor(Op.Import, RuntimeOp.UnwindResume)]
     public static void ResumeUnwind(object? result)
     {
         if (result is not null && _activeHandler is not null)
             JsRuntime.Set(_activeHandler, "pending", result);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.HandlerMatch)]
+    [Jazor(Op.Import, RuntimeOp.HandlerMatch)]
     public static int MatchHandler(object? frame, object? error)
     {
         var pending = TakeSelection(frame, error);

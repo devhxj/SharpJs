@@ -85,6 +85,8 @@ public abstract record IrCallTarget;
 
 public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
 {
+    /// <summary>擦除泛型的自举实现返回 Task 时需要恢复闭合标签。</summary>
+    internal string? TaskType { get; init; }
     /// <summary>开放声明可命中多个闭合调用，ILAst 上的精确排除只约束实际调用的实例。</summary>
     internal string Signature { get; init; } = Binding.FullSignature;
     internal SignatureScope DeclaringScope { get; init; }
@@ -101,7 +103,10 @@ public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodD
 
 internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
-internal sealed record IrHostCallTarget(HostMember Member) : IrCallTarget;
+/// <summary>按闭合参数决定原生边界的转换。实例接收者占第一项，动态 params 必须保留原数组。</summary>
+internal enum HostArgument { Pass, Boolean, Value, SpreadValues }
+
+internal sealed record IrHostCallTarget(HostMember Member, ImmutableArray<HostArgument> Arguments) : IrCallTarget;
 
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,

@@ -22,7 +22,8 @@ public static partial class JsEmitter
                         byKey.TryAdd((set.IndexOf(type.Assembly), type.Token, type.InstantiationKey), type);
                     continue;
                 }
-                if (bindings.IsRuntimeInterceptedType(type.DisplayName, framework: false, type.Assembly.Name)) continue;
+                if (WebProjection.IsHost(type.Assembly, type.Handle) ||
+                    bindings.IsRuntimeInterceptedType(type.DisplayName, framework: false, type.Assembly.Name)) continue;
                 var isInterface = TypeFacts.IsInterfaceDefinition(type.Assembly, type.Handle);
                 if (reachability.IteratorImplementations is not null || isInterface)
                 {

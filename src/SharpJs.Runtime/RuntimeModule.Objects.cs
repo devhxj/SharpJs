@@ -1,10 +1,14 @@
+using SharpJs.Bindings;
 using SharpJs.Web;
 
 namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.Box)]
+    // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
+    private static object? _boxes;
+
+    [Jazor(Op.Import, RuntimeOp.Box)]
     public static object? Box(string typeName, object? value, bool isValueType)
     {
         if (!isValueType) return value;
@@ -16,15 +20,42 @@ public static partial class RuntimeModule
         var boxed = JsRuntime.NewObject();
         JsRuntime.Set(boxed, "$type", typeName);
         JsRuntime.Set(boxed, "value", Clone(value));
+        if (_boxes is null) _boxes = JsRuntime.NewWeakSet();
+        JsRuntime.WeakSetAdd(_boxes!, boxed);
         return boxed;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.UnboxReference)]
+    /// <summary>原生实参使用 JS 基元。托管结构体和普通 JS 对象保留原来的身份。</summary>
+    [Jazor(Op.Import, RuntimeOp.HostValue)]
+    public static object? HostValue(object? value)
+    {
+        var boxes = _boxes;
+        if (boxes is null || !JsRuntime.WeakSetHas(boxes, value)) return value;
+        var payload = JsRuntime.Get(value, "value");
+        var tag = JsRuntime.GetText(value, "$type");
+        if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(JsRuntime.Truthy(payload));
+        if (JsRuntime.Equal(tag, "System.Char")) return CharacterString(payload);
+        return payload;
+    }
+
+    /// <summary>动态 params 数组可能仍被托管代码引用。只为本次 spread 投影，不能原地修改元素。</summary>
+    [Jazor(Op.Import, RuntimeOp.HostArguments)]
+    public static object? HostArguments(object? values)
+    {
+        if (_boxes is null || JsRuntime.IsNullish(values)) return values;
+        var projected = JsRuntime.NewArray();
+        var length = JsRuntime.Length(values);
+        for (var i = 0; i < length; i++)
+            JsRuntime.Push(projected, HostValue(JsRuntime.GetIndex(values, i)));
+        return projected;
+    }
+
+    [Jazor(Op.Import, RuntimeOp.UnboxReference)]
     public static object? UnboxReference(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-        if (!SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") ||
-            !SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName))
+        if (!JsRuntime.Equal(JsRuntime.TypeOf(value), "object") ||
+            !JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName))
             throw new InvalidCastException();
         return CreateReference(
             JsRuntime.BindReceiver(new Func<object?, object?>(ReadBox), value),
@@ -42,14 +73,14 @@ public static partial class RuntimeModule
             JsRuntime.Set(box, "value", value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.UnboxAny)]
+    [Jazor(Op.Import, RuntimeOp.UnboxAny)]
     public static object? UnboxAny(object? value, string typeName, bool isValueType)
     {
         if (isValueType)
         {
             if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-            if (!SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") ||
-                !SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName))
+            if (!JsRuntime.Equal(JsRuntime.TypeOf(value), "object") ||
+                !JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName))
                 throw new InvalidCastException();
 
             return JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))
@@ -59,22 +90,22 @@ public static partial class RuntimeModule
         return CastClass(value, typeName);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.IsInst)]
+    [Jazor(Op.Import, RuntimeOp.IsInst)]
     public static object? IsInstance(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
-        if (SharpJs.Web.String.Equal(typeName, "System.Object")) return value;
-        if (SharpJs.Web.String.Equal(typeName, "System.Type") &&
-            SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), "System.RuntimeType")) return value;
-        if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "string"))
-            return SharpJs.Web.String.Equal(typeName, "System.String") ? value : null;
+        if (JsRuntime.Equal(typeName, "System.Object")) return value;
+        if (JsRuntime.Equal(typeName, "System.Type") &&
+            JsRuntime.Equal(JsRuntime.GetText(value, "$type"), "System.RuntimeType")) return value;
+        if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string"))
+            return JsRuntime.Equal(typeName, "System.String") ? value : null;
 
         var status = JsRuntime.Get(value, "$status");
-        if (SharpJs.Web.String.Equal(JsRuntime.TypeOf(status), "string") &&
-            SharpJs.Web.String.Equal(typeName, "System.Threading.Tasks.Task"))
+        if (JsRuntime.Equal(JsRuntime.TypeOf(status), "string") &&
+            JsRuntime.Equal(typeName, "System.Threading.Tasks.Task"))
             return value;
         if (JsRuntime.GetBoolean(value, "$isRefArray") && JsRuntime.IsNullish(JsRuntime.Get(value, "$dimensions")) &&
-            SharpJs.Web.String.Equal(typeName, "System.Object[]"))
+            JsRuntime.Equal(typeName, "System.Object[]"))
             return value;
         if (JsRuntime.IsArray(value) || JsRuntime.IsTypedArray(value))
         {
@@ -82,10 +113,10 @@ public static partial class RuntimeModule
         }
         var types = JsRuntime.Get(value, "$types");
         if (types is not null && JsRuntime.ArrayIncludes(types, typeName)) return value;
-        return SharpJs.Web.String.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
+        return JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CastClass)]
+    [Jazor(Op.Import, RuntimeOp.CastClass)]
     public static object? CastClass(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) return null;
@@ -93,7 +124,7 @@ public static partial class RuntimeModule
         throw new InvalidCastException();
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CopyValue)]
+    [Jazor(Op.Import, RuntimeOp.CopyValue)]
     public static object? Clone(object? value)
     {
         if (value is not null && JsRuntime.IsArray(value))
@@ -106,13 +137,13 @@ public static partial class RuntimeModule
             JsRuntime.SetBoolean(copy, "$inlineArray", true);
             return copy;
         }
-        if (value is not null && SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") &&
+        if (value is not null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object") &&
             JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
             return JsRuntime.InvokeMethod0(value, "$clone");
         return value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ManagedReference)]
+    [Jazor(Op.Import, RuntimeOp.ManagedReference)]
     public static object? CreateReference(object? get, object? set)
     {
         var cell = JsRuntime.NewObject();
@@ -126,37 +157,37 @@ public static partial class RuntimeModule
         => value is not null && JsRuntime.GetBoolean(value, "$isRef")
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 
-    [RuntimeIntrinsic(RuntimeOp.NewArr)]
+    [Jazor(Op.Import, RuntimeOp.NewArr)]
     public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory)
     {
         if (length < 0) throw new OverflowException();
         if (ctor is not null)
         {
             var array = JsRuntime.Construct(ctor, length);
-            JsRuntime.Set(array, "$type", SharpJs.Web.String.Concat2(elemTag, "[]"));
+            JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
             return array;
         }
         if (structFactory is not null)
         {
             var array = JsRuntime.ArrayFromFactory(length, structFactory);
-            JsRuntime.Set(array, "$type", SharpJs.Web.String.Concat2(elemTag, "[]"));
+            JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
             JsRuntime.SetBoolean(array, "$elemIsStruct", true);
             return array;
         }
-        if (SharpJs.Web.String.Equal(elemTag, "System.Boolean"))
+        if (JsRuntime.Equal(elemTag, "System.Boolean"))
         {
             var array = JsRuntime.BooleanArray(length);
             JsRuntime.Set(array, "$type", "System.Boolean[]");
             return array;
         }
         var refArray = JsRuntime.ArrayFilled(length, null);
-        JsRuntime.Set(refArray, "$type", SharpJs.Web.String.Concat2(elemTag, "[]"));
+        JsRuntime.Set(refArray, "$type", JsRuntime.Concat2(elemTag, "[]"));
         JsRuntime.Set(refArray, "$elemType", elemTag);
         JsRuntime.SetBoolean(refArray, "$isRefArray", true);
         return refArray;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.LdLen)]
+    [Jazor(Op.Import, RuntimeOp.LdLen)]
     public static BigInt GetArrayLength(object? arr) => BigInt.From(JsRuntime.Length(EnsureNotNull(arr)));
 
     public static int CheckArrayIndex(object? arr, object? idx)
@@ -168,14 +199,14 @@ public static partial class RuntimeModule
         return JsRuntime.ToInt32(raw);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.LdElem)]
+    [Jazor(Op.Import, RuntimeOp.LdElem)]
     public static object? GetArrayElement(object? arr, object? idx, bool cloneStruct)
     {
         var value = JsRuntime.GetIndex(arr, CheckArrayIndex(arr, idx));
         return cloneStruct ? Clone(value) : value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.StElem)]
+    [Jazor(Op.Import, RuntimeOp.StElem)]
     public static object? SetArrayElement(object? arr, object? idx, object? value, bool cloneStruct)
     {
         StoreElement(arr, CheckArrayIndex(arr, idx), cloneStruct, value);
@@ -185,18 +216,18 @@ public static partial class RuntimeModule
     private static void StoreElement(object? arr, int i, bool cloneStruct, object? value)
     {
         if (JsRuntime.GetBoolean(arr, "$isRefArray") && JsRuntime.IsNotNullish(value) &&
-            !SharpJs.Web.String.Equal(JsRuntime.GetText(arr, "$elemType"), "System.Object") &&
+            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), "System.Object") &&
             IsInstance(value, JsRuntime.GetText(arr, "$elemType")) is null)
             throw new ArrayTypeMismatchException();
         JsRuntime.SetIndex(arr, i, cloneStruct ? Clone(value) : value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.LdElemA)]
+    [Jazor(Op.Import, RuntimeOp.LdElemA)]
     public static object? GetArrayElementReference(object? arr, object? idx, bool cloneStruct, string? expectedElementType = null)
     {
         int index = CheckArrayIndex(arr, idx);
         if (JsRuntime.IsNotNullish(expectedElementType) && JsRuntime.GetBoolean(arr, "$isRefArray") &&
-            !SharpJs.Web.String.Equal(JsRuntime.GetText(arr, "$elemType"), expectedElementType!))
+            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), expectedElementType!))
             throw new ArrayTypeMismatchException();
         return ElementRef(arr, index, cloneStruct, false);
     }

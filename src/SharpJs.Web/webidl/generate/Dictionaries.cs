@@ -22,6 +22,7 @@ public record AnimationEventInit(
     /// <param name="elapsedTime">AnimationEventInit 字典中的 elapsedTime 成员，WebIDL 类型为 double。可省略。WebIDL 默认值：0.0。 <see href="https://drafts.csswg.org/css-animations-1/#dom-animationeventinit-elapsedtime">CSS Animations Module Level 1: 5.1.1 IDL Definition</see></param>
     /// <param name="pseudoElement">AnimationEventInit 字典中的 pseudoElement 成员，WebIDL 类型为 CSSOMString。可省略。WebIDL 默认值：。 <see href="https://drafts.csswg.org/css-animations-1/#dom-animationeventinit-pseudoelement">CSS Animations Module Level 1: 5.1.1 IDL Definition</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022animationName\u0022: __arg1 ?? void 0, \u0022elapsedTime\u0022: __arg2, \u0022pseudoElement\u0022: __arg3 ?? void 0 })")]
     public extern static AnimationEventInit OptionalAnimationNameElapsedTimePseudoElement(
         [ESName("animationName")] string? animationName = default,
         [ESName("elapsedTime")] double elapsedTime = 0.0d,
@@ -30,6 +31,7 @@ public record AnimationEventInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="animation">AnimationEventInit 字典中的 animation 成员，WebIDL 类型为 CSSAnimation?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://drafts.csswg.org/css-animations-2/#dom-animationeventinit-animation">CSS Animations Module Level 2: 5.2.1 IDL Definition</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022animation\u0022: __arg1 })")]
     public extern static AnimationEventInit OptionalAnimation(
         [ESName("animation")] CSSAnimation? animation = null);
 }
@@ -66,6 +68,7 @@ public record AudioEncoderConfig(
     /// <param name="Bitrate">AudioEncoderConfig 字典中的 bitrate 成员，WebIDL 类型为 unsigned long long。可省略。 <see href="https://w3c.github.io/webcodecs/#dom-audioencoderconfig-bitrate">WebCodecs: 7.7 AudioEncoderConfig</see></param>
     /// <param name="bitrateMode">AudioEncoderConfig 字典中的 bitrateMode 成员，WebIDL 类型为 BitrateMode。可省略。WebIDL 默认值：variable。 <see href="https://w3c.github.io/webcodecs/#dom-audioencoderconfig-bitratemode">WebCodecs: 7.7 AudioEncoderConfig</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022codec\u0022: __arg1 ?? void 0, \u0022sampleRate\u0022: __arg2, \u0022numberOfChannels\u0022: __arg3, \u0022bitrate\u0022: __arg4 ?? void 0, \u0022bitrateMode\u0022: __arg5 })")]
     public extern static AudioEncoderConfig OptionalCodecSampleRateNumberOfChannels5(
         [ESName("codec")] string? Codec = default,
         [ESName("sampleRate")] uint SampleRate = default,
@@ -76,18 +79,21 @@ public record AudioEncoderConfig(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Aac">AudioEncoderConfig 字典中的 aac 成员，WebIDL 类型为 AacEncoderConfig。可省略。 <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-audioencoderconfig-aac">AAC WebCodecs Registration: 5 AudioEncoderConfig extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022aac\u0022: __arg1 ?? void 0 })")]
     public extern static AudioEncoderConfig OptionalAac(
         [ESName("aac")] AacEncoderConfig? Aac = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Flac">AudioEncoderConfig 字典中的 flac 成员，WebIDL 类型为 FlacEncoderConfig。可省略。 <see href="https://w3c.github.io/webcodecs/flac_codec_registration.html#dom-audioencoderconfig-flac">FLAC WebCodecs Registration: 5 AudioEncoderConfig extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022flac\u0022: __arg1 ?? void 0 })")]
     public extern static AudioEncoderConfig OptionalFlac(
         [ESName("flac")] FlacEncoderConfig? Flac = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Opus">AudioEncoderConfig 字典中的 opus 成员，WebIDL 类型为 OpusEncoderConfig。可省略。 <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-audioencoderconfig-opus">Opus WebCodecs Registration: 5 AudioEncoderConfig extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022opus\u0022: __arg1 ?? void 0 })")]
     public extern static AudioEncoderConfig OptionalOpus(
         [ESName("opus")] OpusEncoderConfig? Opus = default);
 }
@@ -135,6 +141,7 @@ public record AuthenticationExtensionsClientInputs(
     /// <param name="CredentialProtectionPolicy">AuthenticationExtensionsClientInputs 字典中的 credentialProtectionPolicy 成员，WebIDL 类型为 USVString。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-credentialprotectionpolicy">Client to Authenticator Protocol (CTAP): 12.1.1 Feature detection</see></param>
     /// <param name="enforceCredentialProtectionPolicy">AuthenticationExtensionsClientInputs 字典中的 enforceCredentialProtectionPolicy 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-enforcecredentialprotectionpolicy">Client to Authenticator Protocol (CTAP): 12.1.1 Feature detection</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credentialProtectionPolicy\u0022: __arg1 ?? void 0, \u0022enforceCredentialProtectionPolicy\u0022: !!__arg2 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalCredentialProtectionPolicyEnforceCredentialProtectionPolicy(
         [ESName("credentialProtectionPolicy")] string? CredentialProtectionPolicy = default,
         [ESName("enforceCredentialProtectionPolicy")] bool enforceCredentialProtectionPolicy = false);
@@ -142,82 +149,96 @@ public record AuthenticationExtensionsClientInputs(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredBlob">AuthenticationExtensionsClientInputs 字典中的 credBlob 成员，WebIDL 类型为 ArrayBuffer。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-credblob">Client to Authenticator Protocol (CTAP): 12.2.1 Feature detection</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalCredBlob(
         [ESName("credBlob")] ArrayBuffer? CredBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GetCredBlob">AuthenticationExtensionsClientInputs 字典中的 getCredBlob 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-getcredblob">Client to Authenticator Protocol (CTAP): 12.2.1 Feature detection</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022getCredBlob\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalGetCredBlob(
         [ESName("getCredBlob")] bool GetCredBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="MinPinLength">AuthenticationExtensionsClientInputs 字典中的 minPinLength 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-minpinlength">Client to Authenticator Protocol (CTAP): 12.4 Minimum PIN Length Extension (minPinLength)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022minPinLength\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalMinPinLength(
         [ESName("minPinLength")] bool MinPinLength = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PinComplexityPolicy">AuthenticationExtensionsClientInputs 字典中的 pinComplexityPolicy 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.3-ps-20260226/fido-client-to-authenticator-protocol-v2.3-ps-20260226.html">Client to Authenticator Protocol (CTAP): AuthenticationExtensionsClientInputs.pinComplexityPolicy</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022pinComplexityPolicy\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalPinComplexityPolicy(
         [ESName("pinComplexityPolicy")] bool PinComplexityPolicy = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HmacCreateSecret">AuthenticationExtensionsClientInputs 字典中的 hmacCreateSecret 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-hmaccreatesecret">Client to Authenticator Protocol (CTAP): 12.5 HMAC Secret Extension (hmac-secret)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hmacCreateSecret\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalHmacCreateSecret(
         [ESName("hmacCreateSecret")] bool HmacCreateSecret = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HmacGetSecret">AuthenticationExtensionsClientInputs 字典中的 hmacGetSecret 成员，WebIDL 类型为 HMACGetSecretInput。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientinputs-hmacgetsecret">Client to Authenticator Protocol (CTAP): 12.5 HMAC Secret Extension (hmac-secret)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hmacGetSecret\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalHmacGetSecret(
         [ESName("hmacGetSecret")] HMACGetSecretInput? HmacGetSecret = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Payment">AuthenticationExtensionsClientInputs 字典中的 payment 成员，WebIDL 类型为 AuthenticationExtensionsPaymentInputs。可省略。 <see href="https://w3c.github.io/secure-payment-confirmation/#dom-authenticationextensionsclientinputs-payment">Secure Payment Confirmation: 5 WebAuthn Extension - &quot;payment&quot;</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022payment\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalPayment(
         [ESName("payment")] AuthenticationExtensionsPaymentInputs? Payment = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({  })")]
     public extern static AuthenticationExtensionsClientInputs Optional();
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Appid">AuthenticationExtensionsClientInputs 字典中的 appid 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-appid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.1 FIDO AppID Extension (appid)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appid\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalAppid(
         [ESName("appid")] string? Appid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="AppidExclude">AuthenticationExtensionsClientInputs 字典中的 appidExclude 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-appidexclude">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.2 FIDO AppID Exclusion Extension (appidExclude)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appidExclude\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalAppidExclude(
         [ESName("appidExclude")] string? AppidExclude = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredProps">AuthenticationExtensionsClientInputs 字典中的 credProps 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-credprops">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.3 Credential Properties Extension (credProps)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credProps\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalCredProps(
         [ESName("credProps")] bool CredProps = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Prf">AuthenticationExtensionsClientInputs 字典中的 prf 成员，WebIDL 类型为 AuthenticationExtensionsPRFInputs。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-prf">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.4 Pseudo-random function extension (prf)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022prf\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalPrf(
         [ESName("prf")] AuthenticationExtensionsPRFInputs? Prf = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LargeBlob">AuthenticationExtensionsClientInputs 字典中的 largeBlob 成员，WebIDL 类型为 AuthenticationExtensionsLargeBlobInputs。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-largeblob">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022largeBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalLargeBlob(
         [ESName("largeBlob")] AuthenticationExtensionsLargeBlobInputs? LargeBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="RemoteClientDataJSON">AuthenticationExtensionsClientInputs 字典中的 remoteClientDataJSON 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputs-remoteclientdatajson">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.6 Remote Client Data JSON extension (remoteClientDataJSON)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022remoteClientDataJSON\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputs OptionalRemoteClientDataJSON(
         [ESName("remoteClientDataJSON")] string? RemoteClientDataJSON = default);
 }
@@ -245,41 +266,48 @@ public record AuthenticationExtensionsClientInputsJSON(
 {
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({  })")]
     public extern static AuthenticationExtensionsClientInputsJSON Optional();
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Appid">AuthenticationExtensionsClientInputsJSON 字典中的 appid 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-appid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.1 FIDO AppID Extension (appid)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appid\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalAppid(
         [ESName("appid")] string? Appid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="AppidExclude">AuthenticationExtensionsClientInputsJSON 字典中的 appidExclude 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-appidexclude">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.2 FIDO AppID Exclusion Extension (appidExclude)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appidExclude\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalAppidExclude(
         [ESName("appidExclude")] string? AppidExclude = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredProps">AuthenticationExtensionsClientInputsJSON 字典中的 credProps 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-credprops">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.3 Credential Properties Extension (credProps)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credProps\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalCredProps(
         [ESName("credProps")] bool CredProps = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Prf">AuthenticationExtensionsClientInputsJSON 字典中的 prf 成员，WebIDL 类型为 AuthenticationExtensionsPRFInputsJSON。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-prf">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.4 Pseudo-random function extension (prf)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022prf\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalPrf(
         [ESName("prf")] AuthenticationExtensionsPRFInputsJSON? Prf = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LargeBlob">AuthenticationExtensionsClientInputsJSON 字典中的 largeBlob 成员，WebIDL 类型为 AuthenticationExtensionsLargeBlobInputsJSON。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-largeblob">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022largeBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalLargeBlob(
         [ESName("largeBlob")] AuthenticationExtensionsLargeBlobInputsJSON? LargeBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="RemoteClientDataJSON">AuthenticationExtensionsClientInputsJSON 字典中的 remoteClientDataJSON 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientinputsjson-remoteclientdatajson">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.6 Remote Client Data JSON extension (remoteClientDataJSON)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022remoteClientDataJSON\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientInputsJSON OptionalRemoteClientDataJSON(
         [ESName("remoteClientDataJSON")] string? RemoteClientDataJSON = default);
 }
@@ -318,70 +346,82 @@ public record AuthenticationExtensionsClientOutputs(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredBlob">AuthenticationExtensionsClientOutputs 字典中的 credBlob 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.3-ps-20260226/fido-client-to-authenticator-protocol-v2.3-ps-20260226.html">Client to Authenticator Protocol (CTAP): AuthenticationExtensionsClientOutputs.credBlob</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credBlob\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalCredBlob(
         [ESName("credBlob")] bool CredBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GetCredBlob">AuthenticationExtensionsClientOutputs 字典中的 getCredBlob 成员，WebIDL 类型为 ArrayBuffer。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.3-ps-20260226/fido-client-to-authenticator-protocol-v2.3-ps-20260226.html">Client to Authenticator Protocol (CTAP): AuthenticationExtensionsClientOutputs.getCredBlob</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022getCredBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalGetCredBlob(
         [ESName("getCredBlob")] ArrayBuffer? GetCredBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HmacCreateSecret">AuthenticationExtensionsClientOutputs 字典中的 hmacCreateSecret 成员，WebIDL 类型为 boolean。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientoutputs-hmaccreatesecret">Client to Authenticator Protocol (CTAP): 12.5 HMAC Secret Extension (hmac-secret)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hmacCreateSecret\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalHmacCreateSecret(
         [ESName("hmacCreateSecret")] bool HmacCreateSecret = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HmacGetSecret">AuthenticationExtensionsClientOutputs 字典中的 hmacGetSecret 成员，WebIDL 类型为 HMACGetSecretOutput。可省略。 <see href="https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#dom-authenticationextensionsclientoutputs-hmacgetsecret">Client to Authenticator Protocol (CTAP): 12.5 HMAC Secret Extension (hmac-secret)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hmacGetSecret\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalHmacGetSecret(
         [ESName("hmacGetSecret")] HMACGetSecretOutput? HmacGetSecret = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Payment">AuthenticationExtensionsClientOutputs 字典中的 payment 成员，WebIDL 类型为 AuthenticationExtensionsPaymentOutputs。可省略。 <see href="https://w3c.github.io/secure-payment-confirmation/#dom-authenticationextensionsclientoutputs-payment">Secure Payment Confirmation: 5 WebAuthn Extension - &quot;payment&quot;</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022payment\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalPayment(
         [ESName("payment")] AuthenticationExtensionsPaymentOutputs? Payment = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({  })")]
     public extern static AuthenticationExtensionsClientOutputs Optional();
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Appid">AuthenticationExtensionsClientOutputs 字典中的 appid 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-appid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.1 FIDO AppID Extension (appid)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appid\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalAppid(
         [ESName("appid")] bool Appid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="AppidExclude">AuthenticationExtensionsClientOutputs 字典中的 appidExclude 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-appidexclude">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.2 FIDO AppID Exclusion Extension (appidExclude)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appidExclude\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalAppidExclude(
         [ESName("appidExclude")] bool AppidExclude = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredProps">AuthenticationExtensionsClientOutputs 字典中的 credProps 成员，WebIDL 类型为 CredentialPropertiesOutput。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-credprops">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.3 Credential Properties Extension (credProps)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credProps\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalCredProps(
         [ESName("credProps")] CredentialPropertiesOutput? CredProps = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Prf">AuthenticationExtensionsClientOutputs 字典中的 prf 成员，WebIDL 类型为 AuthenticationExtensionsPRFOutputs。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-prf">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.4 Pseudo-random function extension (prf)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022prf\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalPrf(
         [ESName("prf")] AuthenticationExtensionsPRFOutputs? Prf = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LargeBlob">AuthenticationExtensionsClientOutputs 字典中的 largeBlob 成员，WebIDL 类型为 AuthenticationExtensionsLargeBlobOutputs。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-largeblob">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022largeBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalLargeBlob(
         [ESName("largeBlob")] AuthenticationExtensionsLargeBlobOutputs? LargeBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="RemoteClientDataJSON">AuthenticationExtensionsClientOutputs 字典中的 remoteClientDataJSON 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputs-remoteclientdatajson">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.6 Remote Client Data JSON extension (remoteClientDataJSON)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022remoteClientDataJSON\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputs OptionalRemoteClientDataJSON(
         [ESName("remoteClientDataJSON")] bool RemoteClientDataJSON = default);
 }
@@ -409,41 +449,48 @@ public record AuthenticationExtensionsClientOutputsJSON(
 {
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({  })")]
     public extern static AuthenticationExtensionsClientOutputsJSON Optional();
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Appid">AuthenticationExtensionsClientOutputsJSON 字典中的 appid 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-appid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.1 FIDO AppID Extension (appid)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appid\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalAppid(
         [ESName("appid")] bool Appid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="AppidExclude">AuthenticationExtensionsClientOutputsJSON 字典中的 appidExclude 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-appidexclude">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.2 FIDO AppID Exclusion Extension (appidExclude)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022appidExclude\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalAppidExclude(
         [ESName("appidExclude")] bool AppidExclude = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CredProps">AuthenticationExtensionsClientOutputsJSON 字典中的 credProps 成员，WebIDL 类型为 CredentialPropertiesOutput。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-credprops">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.3 Credential Properties Extension (credProps)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022credProps\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalCredProps(
         [ESName("credProps")] CredentialPropertiesOutput? CredProps = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Prf">AuthenticationExtensionsClientOutputsJSON 字典中的 prf 成员，WebIDL 类型为 AuthenticationExtensionsPRFOutputsJSON。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-prf">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.4 Pseudo-random function extension (prf)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022prf\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalPrf(
         [ESName("prf")] AuthenticationExtensionsPRFOutputsJSON? Prf = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LargeBlob">AuthenticationExtensionsClientOutputsJSON 字典中的 largeBlob 成员，WebIDL 类型为 AuthenticationExtensionsLargeBlobOutputsJSON。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-largeblob">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022largeBlob\u0022: __arg1 ?? void 0 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalLargeBlob(
         [ESName("largeBlob")] AuthenticationExtensionsLargeBlobOutputsJSON? LargeBlob = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="RemoteClientDataJSON">AuthenticationExtensionsClientOutputsJSON 字典中的 remoteClientDataJSON 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webauthn/#dom-authenticationextensionsclientoutputsjson-remoteclientdatajson">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.6 Remote Client Data JSON extension (remoteClientDataJSON)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022remoteClientDataJSON\u0022: !!__arg1 })")]
     public extern static AuthenticationExtensionsClientOutputsJSON OptionalRemoteClientDataJSON(
         [ESName("remoteClientDataJSON")] bool RemoteClientDataJSON = default);
 }
@@ -473,6 +520,7 @@ public record ComputedEffectTiming(
     /// <param name="Progress">ComputedEffectTiming 字典中的 progress 成员，WebIDL 类型为 double?。可省略。 <see href="https://drafts.csswg.org/web-animations-1/#dom-computedeffecttiming-progress">Web Animations Module Level 1: 6.5.5 The ComputedEffectTiming dictionary</see></param>
     /// <param name="CurrentIteration">ComputedEffectTiming 字典中的 currentIteration 成员，WebIDL 类型为 unrestricted double?。可省略。 <see href="https://drafts.csswg.org/web-animations-1/#dom-computedeffecttiming-currentiteration">Web Animations Module Level 1: 6.5.5 The ComputedEffectTiming dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022progress\u0022: __arg1, \u0022currentIteration\u0022: __arg2 })")]
     public extern static ComputedEffectTiming OptionalProgressCurrentIteration(
         [ESName("progress")] double Progress = default,
         [ESName("currentIteration")] double CurrentIteration = default);
@@ -483,6 +531,7 @@ public record ComputedEffectTiming(
     /// <param name="ActiveDuration">ComputedEffectTiming 字典中的 activeDuration 成员，WebIDL 类型为 CSSNumberish。可省略。 <see href="https://drafts.csswg.org/web-animations-2/#dom-computedeffecttiming-activeduration">Web Animations Module Level 2: 4.6 The ComputedEffectTiming dictionary</see></param>
     /// <param name="LocalTime">ComputedEffectTiming 字典中的 localTime 成员，WebIDL 类型为 CSSNumberish?。可省略。 <see href="https://drafts.csswg.org/web-animations-2/#dom-computedeffecttiming-localtime">Web Animations Module Level 2: 4.6 The ComputedEffectTiming dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022startTime\u0022: __arg1 ?? void 0, \u0022endTime\u0022: __arg2 ?? void 0, \u0022activeDuration\u0022: __arg3 ?? void 0, \u0022localTime\u0022: __arg4 })")]
     public extern static ComputedEffectTiming OptionalStartTimeEndTimeActiveDuration4(
         [ESName("startTime")] CSSNumberish? StartTime = default,
         [ESName("endTime")] CSSNumberish? EndTime = default,
@@ -515,6 +564,7 @@ public record CredentialCreationOptions(
     /// <param name="mediation">CredentialCreationOptions 字典中的 mediation 成员，WebIDL 类型为 CredentialMediationRequirement。可省略。WebIDL 默认值：optional。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialcreationoptions-mediation">Credential Management Level 1: 2.4 The CredentialCreationOptions Dictionary</see></param>
     /// <param name="Signal">CredentialCreationOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialcreationoptions-signal">Credential Management Level 1: 2.4 The CredentialCreationOptions Dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022mediation\u0022: __arg1, \u0022signal\u0022: __arg2 ?? void 0 })")]
     public extern static CredentialCreationOptions OptionalMediationSignal(
         [ESName("mediation")] CredentialMediationRequirement mediation = CredentialMediationRequirement.Optional,
         [ESName("signal")] AbortSignal? Signal = default);
@@ -522,24 +572,28 @@ public record CredentialCreationOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Password">CredentialCreationOptions 字典中的 password 成员，WebIDL 类型为 PasswordCredentialInit。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialcreationoptions-password">Credential Management Level 1: 3.2 The PasswordCredential Interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022password\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialCreationOptions OptionalPassword(
         [ESName("password")] PasswordCredentialInit? Password = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Federated">CredentialCreationOptions 字典中的 federated 成员，WebIDL 类型为 FederatedCredentialInit。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialcreationoptions-federated">Credential Management Level 1: 4.1 The FederatedCredential Interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022federated\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialCreationOptions OptionalFederated(
         [ESName("federated")] FederatedCredentialInit? Federated = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Digital">The digital member allows for options to configure the issuance of a digital credential. <see href="https://w3c-fedid.github.io/digital-credentials/#dom-credentialcreationoptions-digital">Digital Credentials: 7.4.1 The digital member</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022digital\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialCreationOptions OptionalDigital(
         [ESName("digital")] DigitalCredentialCreationOptions? Digital = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PublicKey">CredentialCreationOptions 字典中的 publicKey 成员，WebIDL 类型为 PublicKeyCredentialCreationOptions。可省略。 <see href="https://w3c.github.io/webauthn/#dom-credentialcreationoptions-publickey">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.1.1 CredentialCreationOptions Dictionary Extension</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022publicKey\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialCreationOptions OptionalPublicKey(
         [ESName("publicKey")] PublicKeyCredentialCreationOptions? PublicKey = default);
 }
@@ -576,6 +630,7 @@ public record CredentialRequestOptions(
     /// <param name="UiMode">CredentialRequestOptions 字典中的 uiMode 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialrequestoptions-uimode">Credential Management Level 1: 2.3.1 The CredentialRequestOptions Dictionary</see></param>
     /// <param name="Signal">CredentialRequestOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialrequestoptions-signal">Credential Management Level 1: 2.3.1 The CredentialRequestOptions Dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022mediation\u0022: __arg1, \u0022uiMode\u0022: __arg2 ?? void 0, \u0022signal\u0022: __arg3 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalMediationUiModeSignal(
         [ESName("mediation")] CredentialMediationRequirement mediation = CredentialMediationRequirement.Optional,
         [ESName("uiMode")] string? UiMode = default,
@@ -584,36 +639,42 @@ public record CredentialRequestOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="password">CredentialRequestOptions 字典中的 password 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialrequestoptions-password">Credential Management Level 1: 3.2 The PasswordCredential Interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022password\u0022: !!__arg1 })")]
     public extern static CredentialRequestOptions OptionalPassword(
         [ESName("password")] bool password = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Federated">CredentialRequestOptions 字典中的 federated 成员，WebIDL 类型为 FederatedCredentialRequestOptions。可省略。 <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialrequestoptions-federated">Credential Management Level 1: 4.1 The FederatedCredential Interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022federated\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalFederated(
         [ESName("federated")] FederatedCredentialRequestOptions? Federated = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Digital">The digital member allows for options to configure the request for a digital credential. <see href="https://w3c-fedid.github.io/digital-credentials/#dom-credentialrequestoptions-digital">Digital Credentials: 7.1.1 The digital member</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022digital\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalDigital(
         [ESName("digital")] DigitalCredentialRequestOptions? Digital = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Identity">CredentialRequestOptions 字典中的 identity 成员，WebIDL 类型为 IdentityCredentialRequestOptions。可省略。 <see href="https://w3c-fedid.github.io/FedCM/#dom-credentialrequestoptions-identity">Federated Credential Management API: 2.4 The CredentialRequestOptions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022identity\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalIdentity(
         [ESName("identity")] IdentityCredentialRequestOptions? Identity = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Otp">CredentialRequestOptions 字典中的 otp 成员，WebIDL 类型为 OTPCredentialRequestOptions。可省略。 <see href="https://wicg.github.io/web-otp/#dom-credentialrequestoptions-otp">WebOTP API: 2.2 CredentialRequestOptions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022otp\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalOtp(
         [ESName("otp")] OTPCredentialRequestOptions? Otp = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PublicKey">CredentialRequestOptions 字典中的 publicKey 成员，WebIDL 类型为 PublicKeyCredentialRequestOptions。可省略。 <see href="https://w3c.github.io/webauthn/#dom-credentialrequestoptions-publickey">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.1.2 CredentialRequestOptions Dictionary Extension</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022publicKey\u0022: __arg1 ?? void 0 })")]
     public extern static CredentialRequestOptions OptionalPublicKey(
         [ESName("publicKey")] PublicKeyCredentialRequestOptions? PublicKey = default);
 }
@@ -652,6 +713,7 @@ public record EffectTiming(
     /// <param name="direction">EffectTiming 字典中的 direction 成员，WebIDL 类型为 PlaybackDirection。可省略。WebIDL 默认值：normal。 <see href="https://drafts.csswg.org/web-animations-1/#dom-effecttiming-direction">Web Animations Module Level 1: 6.5.1 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <param name="easing">EffectTiming 字典中的 easing 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：linear。 <see href="https://drafts.csswg.org/web-animations-1/#dom-effecttiming-easing">Web Animations Module Level 1: 6.5.1 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022fill\u0022: __arg1, \u0022iterationStart\u0022: __arg2, \u0022iterations\u0022: __arg3, \u0022direction\u0022: __arg4, \u0022easing\u0022: __arg5 ?? void 0 })")]
     public extern static EffectTiming OptionalFillIterationStartIterations5(
         [ESName("fill")] FillMode fill = FillMode.Auto,
         [ESName("iterationStart")] double iterationStart = 0.0d,
@@ -665,6 +727,7 @@ public record EffectTiming(
     /// <param name="playbackRate">EffectTiming 字典中的 playbackRate 成员，WebIDL 类型为 double。可省略。WebIDL 默认值：1.0。 <see href="https://drafts.csswg.org/web-animations-2/#dom-effecttiming-playbackrate">Web Animations Module Level 2: 4.4 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <param name="duration">The timing parameter passed to the GroupEffect() or SequenceEffect() constructor may be an EffectTiming object, a double representing the duration of the animation effect in milliseconds, or undefined. <see href="https://drafts.csswg.org/web-animations-2/#dom-effecttiming-duration">Web Animations Module Level 2: 4.4 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022delay\u0022: __arg1, \u0022endDelay\u0022: __arg2, \u0022playbackRate\u0022: __arg3, \u0022duration\u0022: __arg4 ?? void 0 })")]
     public extern static EffectTiming OptionalDelayEndDelayPlaybackRate4(
         [ESName("delay")] double Delay = default,
         [ESName("endDelay")] double EndDelay = default,
@@ -691,6 +754,7 @@ public record FullscreenOptions(
     /// <param name="keyboardLock">FullscreenOptions 字典中的 keyboardLock 成员，WebIDL 类型为 FullscreenKeyboardLock。可省略。WebIDL 默认值：none。 <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreenoptions-keyboardlock">Fullscreen API Standard: 3 API</see></param>
     /// <param name="navigationUI">FullscreenOptions 字典中的 navigationUI 成员，WebIDL 类型为 FullscreenNavigationUI。可省略。WebIDL 默认值：auto。 <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreenoptions-navigationui">Fullscreen API Standard: 3 API</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022keyboardLock\u0022: __arg1, \u0022navigationUI\u0022: __arg2 })")]
     public extern static FullscreenOptions OptionalKeyboardLockNavigationUI(
         [ESName("keyboardLock")] FullscreenKeyboardLock keyboardLock = FullscreenKeyboardLock.None,
         [ESName("navigationUI")] FullscreenNavigationUI navigationUI = FullscreenNavigationUI.Auto);
@@ -698,6 +762,7 @@ public record FullscreenOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Screen">FullscreenOptions 字典中的 screen 成员，WebIDL 类型为 ScreenDetailed。可省略。 <see href="https://w3c.github.io/window-management/#dom-fullscreenoptions-screen">Window Management: 3.5 Extensions to FullscreenOptions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022screen\u0022: __arg1 ?? void 0 })")]
     public extern static FullscreenOptions OptionalScreen(
         [ESName("screen")] ScreenDetailed? Screen = default);
 }
@@ -725,6 +790,7 @@ public record InputEventInit(
     /// <param name="dataTransfer">The attributes inputType, dataTransfer and targetRanges of InputEventInit initialize the corresponding attributes of the InputEvent object. <see href="https://w3c.github.io/input-events/#dom-inputeventinit-datatransfer">Input Events Level 2: 6.1 Interface InputEvent</see></param>
     /// <param name="targetRanges">The attributes inputType, dataTransfer and targetRanges of InputEventInit initialize the corresponding attributes of the InputEvent object. <see href="https://w3c.github.io/input-events/#dom-inputeventinit-targetranges">Input Events Level 2: 6.1 Interface InputEvent</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022dataTransfer\u0022: __arg1, \u0022targetRanges\u0022: __arg2 ?? void 0 })")]
     public extern static InputEventInit OptionalDataTransferTargetRanges(
         [ESName("dataTransfer")] DataTransfer? dataTransfer = null,
         [ESName("targetRanges")] StaticRange[]? targetRanges = default);
@@ -734,6 +800,7 @@ public record InputEventInit(
     /// <param name="isComposing">InputEventInit 字典中的 isComposing 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/uievents/#dom-inputeventinit-iscomposing">UI Events: 3.4.1.2 InputEventInit</see></param>
     /// <param name="inputType">InputEventInit 字典中的 inputType 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://w3c.github.io/uievents/#dom-inputeventinit-inputtype">UI Events: 3.4.1.2 InputEventInit</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022data\u0022: __arg1, \u0022isComposing\u0022: !!__arg2, \u0022inputType\u0022: __arg3 ?? void 0 })")]
     public extern static InputEventInit OptionalDataIsComposingInputType(
         [ESName("data")] string? data = null,
         [ESName("isComposing")] bool isComposing = false,
@@ -809,6 +876,7 @@ public record JsonWebKey(
     /// <param name="Oth">JsonWebKey 字典中的 oth 成员，WebIDL 类型为 sequence&lt;RsaOtherPrimesInfo&gt;。可省略。 <see href="https://w3c.github.io/webcrypto/#dom-jsonwebkey-oth">Web Cryptography API Level 2: 15. JsonWebKey dictionary</see></param>
     /// <param name="K">JsonWebKey 字典中的 k 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webcrypto/#dom-jsonwebkey-k">Web Cryptography API Level 2: 15. JsonWebKey dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022kty\u0022: __arg1 ?? void 0, \u0022use\u0022: __arg2 ?? void 0, \u0022key_ops\u0022: __arg3 ?? void 0, \u0022alg\u0022: __arg4 ?? void 0, \u0022ext\u0022: !!__arg5, \u0022crv\u0022: __arg6 ?? void 0, \u0022x\u0022: __arg7 ?? void 0, \u0022y\u0022: __arg8 ?? void 0, \u0022d\u0022: __arg9 ?? void 0, \u0022n\u0022: __arg10 ?? void 0, \u0022e\u0022: __arg11 ?? void 0, \u0022p\u0022: __arg12 ?? void 0, \u0022q\u0022: __arg13 ?? void 0, \u0022dp\u0022: __arg14 ?? void 0, \u0022dq\u0022: __arg15 ?? void 0, \u0022qi\u0022: __arg16 ?? void 0, \u0022oth\u0022: __arg17 ?? void 0, \u0022k\u0022: __arg18 ?? void 0 })")]
     public extern static JsonWebKey OptionalKtyUseKeyOps18(
         [ESName("kty")] string? Kty = default,
         [ESName("use")] string? Use = default,
@@ -833,6 +901,7 @@ public record JsonWebKey(
     /// <param name="Pub">If the pub attribute of jwk does not contain the base64url encoded public key representing the ML-KEM public key corresponding to key, then exception/throw a DataError. <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-jsonwebkey-pub">Modern Algorithms in the Web Cryptography API: 5 Partial JsonWebKey dictionary</see></param>
     /// <param name="Priv">JsonWebKey 字典中的 priv 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-jsonwebkey-priv">Modern Algorithms in the Web Cryptography API: 5 Partial JsonWebKey dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022pub\u0022: __arg1 ?? void 0, \u0022priv\u0022: __arg2 ?? void 0 })")]
     public extern static JsonWebKey OptionalPubPriv(
         [ESName("pub")] string? Pub = default,
         [ESName("priv")] string? Priv = default);
@@ -868,6 +937,7 @@ public record KeyboardEventInit(
     /// <param name="repeat">KeyboardEventInit 字典中的 repeat 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/uievents/#dom-keyboardeventinit-repeat">UI Events: 3.5.1.2 KeyboardEventInit</see></param>
     /// <param name="isComposing">KeyboardEventInit 字典中的 isComposing 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/uievents/#dom-keyboardeventinit-iscomposing">UI Events: 3.5.1.2 KeyboardEventInit</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022key\u0022: __arg1 ?? void 0, \u0022code\u0022: __arg2 ?? void 0, \u0022location\u0022: __arg3, \u0022repeat\u0022: !!__arg4, \u0022isComposing\u0022: !!__arg5 })")]
     public extern static KeyboardEventInit OptionalKeyCodeLocation5(
         [ESName("key")] string? key = default,
         [ESName("code")] string? code = default,
@@ -879,6 +949,7 @@ public record KeyboardEventInit(
     /// <param name="charCode">KeyboardEventInit 字典中的 charCode 成员，WebIDL 类型为 unsigned long。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/uievents/#dom-keyboardeventinit-charcode">UI Events: 7.2.2 Interface KeyboardEventInit (supplemental)</see></param>
     /// <param name="keyCode">KeyboardEventInit 字典中的 keyCode 成员，WebIDL 类型为 unsigned long。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/uievents/#dom-keyboardeventinit-keycode">UI Events: 7.2.2 Interface KeyboardEventInit (supplemental)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022charCode\u0022: __arg1, \u0022keyCode\u0022: __arg2 })")]
     public extern static KeyboardEventInit OptionalCharCodeKeyCode(
         [ESName("charCode")] uint charCode = 0,
         [ESName("keyCode")] uint keyCode = 0);
@@ -907,6 +978,7 @@ public record KeyframeAnimationOptions(
     /// <param name="id">KeyframeAnimationOptions 字典中的 id 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://drafts.csswg.org/web-animations-1/#dom-keyframeanimationoptions-id">Web Animations Module Level 1: 6.8 The Animatable interface mixin</see></param>
     /// <param name="Timeline">KeyframeAnimationOptions 字典中的 timeline 成员，WebIDL 类型为 AnimationTimeline?。可省略。 <see href="https://drafts.csswg.org/web-animations-1/#dom-keyframeanimationoptions-timeline">Web Animations Module Level 1: 6.8 The Animatable interface mixin</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022id\u0022: __arg1 ?? void 0, \u0022timeline\u0022: __arg2 })")]
     public extern static KeyframeAnimationOptions OptionalIdTimeline(
         [ESName("id")] string? id = default,
         [ESName("timeline")] AnimationTimeline? Timeline = default);
@@ -916,6 +988,7 @@ public record KeyframeAnimationOptions(
     /// <param name="rangeEnd">KeyframeAnimationOptions 字典中的 rangeEnd 成员，WebIDL 类型为 TimelineRangeOffset, CSSNumericValue, CSSKeywordValue, DOMString。可省略。WebIDL 默认值：normal。 <see href="https://drafts.csswg.org/web-animations-2/#dom-keyframeanimationoptions-rangeend">Web Animations Module Level 2: 4.14 The Animatable interface mixin</see></param>
     /// <param name="Trigger">KeyframeAnimationOptions 字典中的 trigger 成员，WebIDL 类型为 AnimationTrigger?。可省略。 <see href="https://drafts.csswg.org/web-animations-2/#dom-keyframeanimationoptions-trigger">Web Animations Module Level 2: 4.14 The Animatable interface mixin</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022rangeStart\u0022: __arg1 ?? void 0, \u0022rangeEnd\u0022: __arg2 ?? void 0, \u0022trigger\u0022: __arg3 })")]
     public extern static KeyframeAnimationOptions OptionalRangeStartRangeEndTrigger(
         [ESName("rangeStart")] KeyframeAnimationOptionsRangeStart? rangeStart = default,
         [ESName("rangeEnd")] KeyframeAnimationOptionsRangeEnd? rangeEnd = default,
@@ -941,6 +1014,7 @@ public record KeyframeEffectOptions(
     /// <param name="composite">KeyframeEffectOptions 字典中的 composite 成员，WebIDL 类型为 CompositeOperation。可省略。WebIDL 默认值：replace。 <see href="https://drafts.csswg.org/web-animations-1/#dom-keyframeeffectoptions-composite">Web Animations Module Level 1: 6.6.4 The KeyframeEffectOptions dictionary</see></param>
     /// <param name="pseudoElement">KeyframeEffectOptions 字典中的 pseudoElement 成员，WebIDL 类型为 CSSOMString?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://drafts.csswg.org/web-animations-1/#dom-keyframeeffectoptions-pseudoelement">Web Animations Module Level 1: 6.6.4 The KeyframeEffectOptions dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022composite\u0022: __arg1, \u0022pseudoElement\u0022: __arg2 })")]
     public extern static KeyframeEffectOptions OptionalCompositePseudoElement(
         [ESName("composite")] CompositeOperation composite = CompositeOperation.Replace,
         [ESName("pseudoElement")] string? pseudoElement = null);
@@ -948,6 +1022,7 @@ public record KeyframeEffectOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="iterationComposite">KeyframeEffectOptions 字典中的 iterationComposite 成员，WebIDL 类型为 IterationCompositeOperation。可省略。WebIDL 默认值：replace。 <see href="https://drafts.csswg.org/web-animations-2/#dom-keyframeeffectoptions-iterationcomposite">Web Animations Module Level 2: 4.10.3 The KeyframeEffectOptions dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022iterationComposite\u0022: __arg1 })")]
     public extern static KeyframeEffectOptions OptionalIterationComposite(
         [ESName("iterationComposite")] IterationCompositeOperation iterationComposite = IterationCompositeOperation.Replace);
 }
@@ -1168,6 +1243,7 @@ public record MLOpSupportLimits(
     /// <param name="Constant">MLOpSupportLimits 字典中的 constant 成员，WebIDL 类型为 MLTensorLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-constant">Web Neural Network API: 8.3.7.1 MLOpSupportLimits dictionary</see></param>
     /// <param name="Output">MLOpSupportLimits 字典中的 output 成员，WebIDL 类型为 MLTensorLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-output">Web Neural Network API: 8.3.7.1 MLOpSupportLimits dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022preferredInputLayout\u0022: __arg1 ?? void 0, \u0022maxTensorByteLength\u0022: __arg2 ?? void 0, \u0022input\u0022: __arg3 ?? void 0, \u0022constant\u0022: __arg4 ?? void 0, \u0022output\u0022: __arg5 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalPreferredInputLayoutMaxTensorByteLengthInput5(
         [ESName("preferredInputLayout")] MLInputOperandLayout? PreferredInputLayout = default,
         [ESName("maxTensorByteLength")] Number? MaxTensorByteLength = default,
@@ -1179,6 +1255,7 @@ public record MLOpSupportLimits(
     /// <param name="ArgMin">MLOpSupportLimits 字典中的 argMin 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-argmin">Web Neural Network API: 8.9.5 argMin/argMax operations</see></param>
     /// <param name="ArgMax">MLOpSupportLimits 字典中的 argMax 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-argmax">Web Neural Network API: 8.9.5 argMin/argMax operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022argMin\u0022: __arg1 ?? void 0, \u0022argMax\u0022: __arg2 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalArgMinArgMax(
         [ESName("argMin")] MLSingleInputSupportLimits? ArgMin = default,
         [ESName("argMax")] MLSingleInputSupportLimits? ArgMax = default);
@@ -1186,42 +1263,49 @@ public record MLOpSupportLimits(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BatchNormalization">MLOpSupportLimits 字典中的 batchNormalization 成员，WebIDL 类型为 MLBatchNormalizationSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-batchnormalization">Web Neural Network API: 8.9.6 batchNormalization</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022batchNormalization\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalBatchNormalization(
         [ESName("batchNormalization")] MLBatchNormalizationSupportLimits? BatchNormalization = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Cast">MLOpSupportLimits 字典中的 cast 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-cast">Web Neural Network API: 8.9.7 cast</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022cast\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalCast(
         [ESName("cast")] MLSingleInputSupportLimits? Cast = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Clamp">MLOpSupportLimits 字典中的 clamp 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-clamp">Web Neural Network API: 8.9.8 clamp</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022clamp\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalClamp(
         [ESName("clamp")] MLSingleInputSupportLimits? Clamp = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Concat">MLOpSupportLimits 字典中的 concat 成员，WebIDL 类型为 MLConcatSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-concat">Web Neural Network API: 8.9.9 concat</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022concat\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalConcat(
         [ESName("concat")] MLConcatSupportLimits? Concat = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Conv2d">MLOpSupportLimits 字典中的 conv2d 成员，WebIDL 类型为 MLConv2dSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-conv2d">Web Neural Network API: 8.9.10 conv2d</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022conv2d\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalConv2d(
         [ESName("conv2d")] MLConv2dSupportLimits? Conv2d = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="ConvTranspose2d">MLOpSupportLimits 字典中的 convTranspose2d 成员，WebIDL 类型为 MLConv2dSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-convtranspose2d">Web Neural Network API: 8.9.11 convTranspose2d</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022convTranspose2d\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalConvTranspose2d(
         [ESName("convTranspose2d")] MLConv2dSupportLimits? ConvTranspose2d = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="CumulativeSum">MLOpSupportLimits 字典中的 cumulativeSum 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-cumulativesum">Web Neural Network API: 8.9.12 cumulativeSum</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022cumulativeSum\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalCumulativeSum(
         [ESName("cumulativeSum")] MLSingleInputSupportLimits? CumulativeSum = default);
 
@@ -1234,6 +1318,7 @@ public record MLOpSupportLimits(
     /// <param name="Min">MLOpSupportLimits 字典中的 min 成员，WebIDL 类型为 MLBinarySupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-min">Web Neural Network API: 8.9.13 Element-wise binary operations</see></param>
     /// <param name="Pow">MLOpSupportLimits 字典中的 pow 成员，WebIDL 类型为 MLBinarySupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-pow">Web Neural Network API: 8.9.13 Element-wise binary operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022add\u0022: __arg1 ?? void 0, \u0022sub\u0022: __arg2 ?? void 0, \u0022mul\u0022: __arg3 ?? void 0, \u0022div\u0022: __arg4 ?? void 0, \u0022max\u0022: __arg5 ?? void 0, \u0022min\u0022: __arg6 ?? void 0, \u0022pow\u0022: __arg7 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalAddSubMul7(
         [ESName("add")] MLBinarySupportLimits? Add = default,
         [ESName("sub")] MLBinarySupportLimits? Sub = default,
@@ -1257,6 +1342,7 @@ public record MLOpSupportLimits(
     /// <param name="IsNaN">MLOpSupportLimits 字典中的 isNaN 成员，WebIDL 类型为 MLLogicalNotSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-isnan">Web Neural Network API: 8.9.14 Element-wise logical operations</see></param>
     /// <param name="IsInfinite">MLOpSupportLimits 字典中的 isInfinite 成员，WebIDL 类型为 MLLogicalNotSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-isinfinite">Web Neural Network API: 8.9.14 Element-wise logical operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022equal\u0022: __arg1 ?? void 0, \u0022notEqual\u0022: __arg2 ?? void 0, \u0022greater\u0022: __arg3 ?? void 0, \u0022greaterOrEqual\u0022: __arg4 ?? void 0, \u0022lesser\u0022: __arg5 ?? void 0, \u0022lesserOrEqual\u0022: __arg6 ?? void 0, \u0022logicalNot\u0022: __arg7 ?? void 0, \u0022logicalAnd\u0022: __arg8 ?? void 0, \u0022logicalOr\u0022: __arg9 ?? void 0, \u0022logicalXor\u0022: __arg10 ?? void 0, \u0022isNaN\u0022: __arg11 ?? void 0, \u0022isInfinite\u0022: __arg12 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalEqualNotEqualGreater12(
         [ESName("equal")] MLBinarySupportLimits? Equal = default,
         [ESName("notEqual")] MLBinarySupportLimits? NotEqual = default,
@@ -1288,6 +1374,7 @@ public record MLOpSupportLimits(
     /// <param name="Sqrt">MLOpSupportLimits 字典中的 sqrt 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-sqrt">Web Neural Network API: 8.9.15 Element-wise unary operations</see></param>
     /// <param name="Tan">MLOpSupportLimits 字典中的 tan 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-tan">Web Neural Network API: 8.9.15 Element-wise unary operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022abs\u0022: __arg1 ?? void 0, \u0022ceil\u0022: __arg2 ?? void 0, \u0022cos\u0022: __arg3 ?? void 0, \u0022erf\u0022: __arg4 ?? void 0, \u0022exp\u0022: __arg5 ?? void 0, \u0022floor\u0022: __arg6 ?? void 0, \u0022identity\u0022: __arg7 ?? void 0, \u0022log\u0022: __arg8 ?? void 0, \u0022neg\u0022: __arg9 ?? void 0, \u0022reciprocal\u0022: __arg10 ?? void 0, \u0022roundEven\u0022: __arg11 ?? void 0, \u0022sin\u0022: __arg12 ?? void 0, \u0022sign\u0022: __arg13 ?? void 0, \u0022sqrt\u0022: __arg14 ?? void 0, \u0022tan\u0022: __arg15 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalAbsCeilCos15(
         [ESName("abs")] MLSingleInputSupportLimits? Abs = default,
         [ESName("ceil")] MLSingleInputSupportLimits? Ceil = default,
@@ -1308,126 +1395,147 @@ public record MLOpSupportLimits(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="DequantizeLinear">MLOpSupportLimits 字典中的 dequantizeLinear 成员，WebIDL 类型为 MLQuantizeDequantizeLinearSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-dequantizelinear">Web Neural Network API: 8.9.16 dequantizeLinear</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022dequantizeLinear\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalDequantizeLinear(
         [ESName("dequantizeLinear")] MLQuantizeDequantizeLinearSupportLimits? DequantizeLinear = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="QuantizeLinear">MLOpSupportLimits 字典中的 quantizeLinear 成员，WebIDL 类型为 MLQuantizeDequantizeLinearSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-quantizelinear">Web Neural Network API: 8.9.17 quantizeLinear</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022quantizeLinear\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalQuantizeLinear(
         [ESName("quantizeLinear")] MLQuantizeDequantizeLinearSupportLimits? QuantizeLinear = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Elu">MLOpSupportLimits 字典中的 elu 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-elu">Web Neural Network API: 8.9.18 elu</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022elu\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalElu(
         [ESName("elu")] MLSingleInputSupportLimits? Elu = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Expand">MLOpSupportLimits 字典中的 expand 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-expand">Web Neural Network API: 8.9.19 expand</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022expand\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalExpand(
         [ESName("expand")] MLSingleInputSupportLimits? Expand = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Gather">MLOpSupportLimits 字典中的 gather 成员，WebIDL 类型为 MLGatherSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gather">Web Neural Network API: 8.9.20 gather</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gather\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGather(
         [ESName("gather")] MLGatherSupportLimits? Gather = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GatherElements">MLOpSupportLimits 字典中的 gatherElements 成员，WebIDL 类型为 MLGatherSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gatherelements">Web Neural Network API: 8.9.21 gatherElements</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gatherElements\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGatherElements(
         [ESName("gatherElements")] MLGatherSupportLimits? GatherElements = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GatherND">MLOpSupportLimits 字典中的 gatherND 成员，WebIDL 类型为 MLGatherSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gathernd">Web Neural Network API: 8.9.22 gatherND</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gatherND\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGatherND(
         [ESName("gatherND")] MLGatherSupportLimits? GatherND = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Gelu">MLOpSupportLimits 字典中的 gelu 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gelu">Web Neural Network API: 8.9.23 gelu</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gelu\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGelu(
         [ESName("gelu")] MLSingleInputSupportLimits? Gelu = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Gemm">MLOpSupportLimits 字典中的 gemm 成员，WebIDL 类型为 MLGemmSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gemm">Web Neural Network API: 8.9.24 gemm</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gemm\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGemm(
         [ESName("gemm")] MLGemmSupportLimits? Gemm = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Gru">MLOpSupportLimits 字典中的 gru 成员，WebIDL 类型为 MLGruSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-gru">Web Neural Network API: 8.9.25 gru</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gru\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGru(
         [ESName("gru")] MLGruSupportLimits? Gru = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GruCell">MLOpSupportLimits 字典中的 gruCell 成员，WebIDL 类型为 MLGruCellSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-grucell">Web Neural Network API: 8.9.26 gruCell</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gruCell\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalGruCell(
         [ESName("gruCell")] MLGruCellSupportLimits? GruCell = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HardSigmoid">MLOpSupportLimits 字典中的 hardSigmoid 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-hardsigmoid">Web Neural Network API: 8.9.27 hardSigmoid</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hardSigmoid\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalHardSigmoid(
         [ESName("hardSigmoid")] MLSingleInputSupportLimits? HardSigmoid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HardSwish">MLOpSupportLimits 字典中的 hardSwish 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-hardswish">Web Neural Network API: 8.9.28 hardSwish</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hardSwish\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalHardSwish(
         [ESName("hardSwish")] MLSingleInputSupportLimits? HardSwish = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="InstanceNormalization">MLOpSupportLimits 字典中的 instanceNormalization 成员，WebIDL 类型为 MLNormalizationSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-instancenormalization">Web Neural Network API: 8.9.29 instanceNormalization</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022instanceNormalization\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalInstanceNormalization(
         [ESName("instanceNormalization")] MLNormalizationSupportLimits? InstanceNormalization = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LayerNormalization">MLOpSupportLimits 字典中的 layerNormalization 成员，WebIDL 类型为 MLNormalizationSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-layernormalization">Web Neural Network API: 8.9.30 layerNormalization</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022layerNormalization\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalLayerNormalization(
         [ESName("layerNormalization")] MLNormalizationSupportLimits? LayerNormalization = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LeakyRelu">MLOpSupportLimits 字典中的 leakyRelu 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-leakyrelu">Web Neural Network API: 8.9.31 leakyRelu</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022leakyRelu\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalLeakyRelu(
         [ESName("leakyRelu")] MLSingleInputSupportLimits? LeakyRelu = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Linear">MLOpSupportLimits 字典中的 linear 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-linear">Web Neural Network API: 8.9.32 linear</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022linear\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalLinear(
         [ESName("linear")] MLSingleInputSupportLimits? Linear = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Lstm">MLOpSupportLimits 字典中的 lstm 成员，WebIDL 类型为 MLLstmSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-lstm">Web Neural Network API: 8.9.33 lstm</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022lstm\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalLstm(
         [ESName("lstm")] MLLstmSupportLimits? Lstm = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="LstmCell">MLOpSupportLimits 字典中的 lstmCell 成员，WebIDL 类型为 MLLstmCellSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-lstmcell">Web Neural Network API: 8.9.34 lstmCell</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022lstmCell\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalLstmCell(
         [ESName("lstmCell")] MLLstmCellSupportLimits? LstmCell = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Matmul">MLOpSupportLimits 字典中的 matmul 成员，WebIDL 类型为 MLBinarySupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-matmul">Web Neural Network API: 8.9.35 matmul</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022matmul\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalMatmul(
         [ESName("matmul")] MLBinarySupportLimits? Matmul = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Pad">MLOpSupportLimits 字典中的 pad 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-pad">Web Neural Network API: 8.9.36 pad</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022pad\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalPad(
         [ESName("pad")] MLSingleInputSupportLimits? Pad = default);
 
@@ -1436,6 +1544,7 @@ public record MLOpSupportLimits(
     /// <param name="L2Pool2d">MLOpSupportLimits 字典中的 l2Pool2d 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-l2pool2d">Web Neural Network API: 8.9.37 Pooling operations</see></param>
     /// <param name="MaxPool2d">MLOpSupportLimits 字典中的 maxPool2d 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-maxpool2d">Web Neural Network API: 8.9.37 Pooling operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022averagePool2d\u0022: __arg1 ?? void 0, \u0022l2Pool2d\u0022: __arg2 ?? void 0, \u0022maxPool2d\u0022: __arg3 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalAveragePool2dL2Pool2dMaxPool2d(
         [ESName("averagePool2d")] MLSingleInputSupportLimits? AveragePool2d = default,
         [ESName("l2Pool2d")] MLSingleInputSupportLimits? L2Pool2d = default,
@@ -1444,6 +1553,7 @@ public record MLOpSupportLimits(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Prelu">MLOpSupportLimits 字典中的 prelu 成员，WebIDL 类型为 MLPreluSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-prelu">Web Neural Network API: 8.9.38 prelu</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022prelu\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalPrelu(
         [ESName("prelu")] MLPreluSupportLimits? Prelu = default);
 
@@ -1459,6 +1569,7 @@ public record MLOpSupportLimits(
     /// <param name="ReduceSum">MLOpSupportLimits 字典中的 reduceSum 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-reducesum">Web Neural Network API: 8.9.39 Reduction operations</see></param>
     /// <param name="ReduceSumSquare">MLOpSupportLimits 字典中的 reduceSumSquare 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-reducesumsquare">Web Neural Network API: 8.9.39 Reduction operations</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022reduceL1\u0022: __arg1 ?? void 0, \u0022reduceL2\u0022: __arg2 ?? void 0, \u0022reduceLogSum\u0022: __arg3 ?? void 0, \u0022reduceLogSumExp\u0022: __arg4 ?? void 0, \u0022reduceMax\u0022: __arg5 ?? void 0, \u0022reduceMean\u0022: __arg6 ?? void 0, \u0022reduceMin\u0022: __arg7 ?? void 0, \u0022reduceProduct\u0022: __arg8 ?? void 0, \u0022reduceSum\u0022: __arg9 ?? void 0, \u0022reduceSumSquare\u0022: __arg10 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalReduceL1ReduceL2ReduceLogSum10(
         [ESName("reduceL1")] MLSingleInputSupportLimits? ReduceL1 = default,
         [ESName("reduceL2")] MLSingleInputSupportLimits? ReduceL2 = default,
@@ -1474,102 +1585,119 @@ public record MLOpSupportLimits(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Relu">MLOpSupportLimits 字典中的 relu 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-relu">Web Neural Network API: 8.9.40 relu</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022relu\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalRelu(
         [ESName("relu")] MLSingleInputSupportLimits? Relu = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Resample2d">MLOpSupportLimits 字典中的 resample2d 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-resample2d">Web Neural Network API: 8.9.41 resample2d</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022resample2d\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalResample2d(
         [ESName("resample2d")] MLSingleInputSupportLimits? Resample2d = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Reshape">MLOpSupportLimits 字典中的 reshape 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-reshape">Web Neural Network API: 8.9.42 reshape</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022reshape\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalReshape(
         [ESName("reshape")] MLSingleInputSupportLimits? Reshape = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Reverse">MLOpSupportLimits 字典中的 reverse 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-reverse">Web Neural Network API: 8.9.43 reverse</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022reverse\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalReverse(
         [ESName("reverse")] MLSingleInputSupportLimits? Reverse = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="ScatterElements">MLOpSupportLimits 字典中的 scatterElements 成员，WebIDL 类型为 MLScatterSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-scatterelements">Web Neural Network API: 8.9.44 scatterElements</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022scatterElements\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalScatterElements(
         [ESName("scatterElements")] MLScatterSupportLimits? ScatterElements = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="ScatterND">MLOpSupportLimits 字典中的 scatterND 成员，WebIDL 类型为 MLScatterSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-scatternd">Web Neural Network API: 8.9.45 scatterND</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022scatterND\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalScatterND(
         [ESName("scatterND")] MLScatterSupportLimits? ScatterND = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Sigmoid">MLOpSupportLimits 字典中的 sigmoid 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-sigmoid">Web Neural Network API: 8.9.46 sigmoid</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022sigmoid\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSigmoid(
         [ESName("sigmoid")] MLSingleInputSupportLimits? Sigmoid = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Slice">MLOpSupportLimits 字典中的 slice 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-slice">Web Neural Network API: 8.9.47 slice</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022slice\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSlice(
         [ESName("slice")] MLSingleInputSupportLimits? Slice = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Softmax">MLOpSupportLimits 字典中的 softmax 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-softmax">Web Neural Network API: 8.9.48 softmax</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022softmax\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSoftmax(
         [ESName("softmax")] MLSingleInputSupportLimits? Softmax = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Softplus">MLOpSupportLimits 字典中的 softplus 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-softplus">Web Neural Network API: 8.9.49 softplus</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022softplus\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSoftplus(
         [ESName("softplus")] MLSingleInputSupportLimits? Softplus = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Softsign">MLOpSupportLimits 字典中的 softsign 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-softsign">Web Neural Network API: 8.9.50 softsign</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022softsign\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSoftsign(
         [ESName("softsign")] MLSingleInputSupportLimits? Softsign = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Split">MLOpSupportLimits 字典中的 split 成员，WebIDL 类型为 MLSplitSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-split">Web Neural Network API: 8.9.51 split</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022split\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalSplit(
         [ESName("split")] MLSplitSupportLimits? Split = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Tanh">MLOpSupportLimits 字典中的 tanh 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-tanh">Web Neural Network API: 8.9.52 tanh</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022tanh\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalTanh(
         [ESName("tanh")] MLSingleInputSupportLimits? Tanh = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Tile">MLOpSupportLimits 字典中的 tile 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-tile">Web Neural Network API: 8.9.53 tile</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022tile\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalTile(
         [ESName("tile")] MLSingleInputSupportLimits? Tile = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Transpose">MLOpSupportLimits 字典中的 transpose 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-transpose">Web Neural Network API: 8.9.54 transpose</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022transpose\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalTranspose(
         [ESName("transpose")] MLSingleInputSupportLimits? Transpose = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Triangular">MLOpSupportLimits 字典中的 triangular 成员，WebIDL 类型为 MLSingleInputSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-triangular">Web Neural Network API: 8.9.55 triangular</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022triangular\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalTriangular(
         [ESName("triangular")] MLSingleInputSupportLimits? Triangular = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Where">MLOpSupportLimits 字典中的 where 成员，WebIDL 类型为 MLWhereSupportLimits。可省略。 <see href="https://webmachinelearning.github.io/webnn/#dom-mlopsupportlimits-where">Web Neural Network API: 8.9.56 where</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022where\u0022: __arg1 ?? void 0 })")]
     public extern static MLOpSupportLimits OptionalWhere(
         [ESName("where")] MLWhereSupportLimits? Where = default);
 }
@@ -1596,6 +1724,7 @@ public record MediaStreamConstraints(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Semantics">MediaStreamConstraints 字典中的 semantics 成员，WebIDL 类型为 GetUserMediaSemantics。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediastreamconstraints-semantics">Media Capture and Streams Extensions: Dictionary MediaStreamConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022semantics\u0022: __arg1 ?? void 0 })")]
     public extern static MediaStreamConstraints OptionalSemantics(
         [ESName("semantics")] GetUserMediaSemantics? Semantics = default);
 
@@ -1603,6 +1732,7 @@ public record MediaStreamConstraints(
     /// <param name="video">MediaStreamConstraints 字典中的 video 成员，WebIDL 类型为 boolean, MediaTrackConstraints。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediastreamconstraints-video">Media Capture and Streams: Dictionary MediaStreamConstraints Members</see></param>
     /// <param name="audio">MediaStreamConstraints 字典中的 audio 成员，WebIDL 类型为 boolean, MediaTrackConstraints。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediastreamconstraints-audio">Media Capture and Streams: Dictionary MediaStreamConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022video\u0022: __arg1 ?? void 0, \u0022audio\u0022: __arg2 ?? void 0 })")]
     public extern static MediaStreamConstraints OptionalVideoAudio(
         [ESName("video")] MediaStreamConstraintsVideo? video = default,
         [ESName("audio")] MediaStreamConstraintsAudio? audio = default);
@@ -1610,12 +1740,14 @@ public record MediaStreamConstraints(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="preferCurrentTab">MediaStreamConstraints 字典中的 preferCurrentTab 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://wicg.github.io/prefer-current-tab/#dom-mediastreamconstraints-prefercurrenttab">preferCurrentTab: 3 preferCurrentTab</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022preferCurrentTab\u0022: !!__arg1 })")]
     public extern static MediaStreamConstraints OptionalPreferCurrentTab(
         [ESName("preferCurrentTab")] bool preferCurrentTab = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PeerIdentity">An application willingly relinquishes access to media by including a peerIdentity parameter in the MediaStreamConstraints. This attribute is set to a DOMString containing the identity of a specific peer. <see href="https://w3c.github.io/webrtc-identity/#dom-mediastreamconstraints-peeridentity">Identity for WebRTC 1.0: Dictionary MediaStreamConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022peerIdentity\u0022: __arg1 ?? void 0 })")]
     public extern static MediaStreamConstraints OptionalPeerIdentity(
         [ESName("peerIdentity")] string? PeerIdentity = default);
 }
@@ -1733,6 +1865,7 @@ public record MediaTrackCapabilities(
     /// <param name="Zoom">MediaTrackCapabilities 字典中的 zoom 成员，WebIDL 类型为 MediaSettingsRange。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatrackcapabilities-zoom">MediaStream Image Capture: 9.2.1 Members</see></param>
     /// <param name="Torch">MediaTrackCapabilities 字典中的 torch 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatrackcapabilities-torch">MediaStream Image Capture: 9.2.1 Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022whiteBalanceMode\u0022: __arg1 ?? void 0, \u0022exposureMode\u0022: __arg2 ?? void 0, \u0022focusMode\u0022: __arg3 ?? void 0, \u0022exposureCompensation\u0022: __arg4 ?? void 0, \u0022exposureTime\u0022: __arg5 ?? void 0, \u0022colorTemperature\u0022: __arg6 ?? void 0, \u0022iso\u0022: __arg7 ?? void 0, \u0022brightness\u0022: __arg8 ?? void 0, \u0022contrast\u0022: __arg9 ?? void 0, \u0022saturation\u0022: __arg10 ?? void 0, \u0022sharpness\u0022: __arg11 ?? void 0, \u0022focusDistance\u0022: __arg12 ?? void 0, \u0022pan\u0022: __arg13 ?? void 0, \u0022tilt\u0022: __arg14 ?? void 0, \u0022zoom\u0022: __arg15 ?? void 0, \u0022torch\u0022: __arg16 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalWhiteBalanceModeExposureModeFocusMode16(
         [ESName("whiteBalanceMode")] string[]? WhiteBalanceMode = default,
         [ESName("exposureMode")] string[]? ExposureMode = default,
@@ -1754,48 +1887,56 @@ public record MediaTrackCapabilities(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PowerEfficient">MediaTrackCapabilities 字典中的 powerEfficient 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-powerefficient">Media Capture and Streams Extensions: Dictionary MediaTrackCapabilities Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficient\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalPowerEfficient(
         [ESName("powerEfficient")] bool[]? PowerEfficient = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PowerEfficientPixelFormat">MediaTrackCapabilities 字典中的 powerEfficientPixelFormat 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-powerefficientpixelformat">Media Capture and Streams Extensions: Dictionary MediaTrackCapabilities Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficientPixelFormat\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalPowerEfficientPixelFormat(
         [ESName("powerEfficientPixelFormat")] bool[]? PowerEfficientPixelFormat = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GestureReactions">MediaTrackCapabilities 字典中的 gestureReactions 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-gesturereactions">Media Capture and Streams Extensions: 12. Exposing MediaStreamTrack source heuristic reactions support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gestureReactions\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalGestureReactions(
         [ESName("gestureReactions")] bool[]? GestureReactions = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="FaceFraming">MediaTrackCapabilities 字典中的 faceFraming 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-faceframing">Media Capture and Streams Extensions: 13. Exposing MediaStreamTrack source automatic face framing support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022faceFraming\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalFaceFraming(
         [ESName("faceFraming")] bool[]? FaceFraming = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="EyeGazeCorrection">MediaTrackCapabilities 字典中的 eyeGazeCorrection 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-eyegazecorrection">Media Capture and Streams Extensions: 14. Exposing MediaStreamTrack source eye gaze correction support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022eyeGazeCorrection\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalEyeGazeCorrection(
         [ESName("eyeGazeCorrection")] bool[]? EyeGazeCorrection = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="VoiceIsolation">MediaTrackCapabilities 字典中的 voiceIsolation 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-voiceisolation">Media Capture and Streams Extensions: 15. VoiceIsolation constraint</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022voiceIsolation\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalVoiceIsolation(
         [ESName("voiceIsolation")] bool[]? VoiceIsolation = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HumanFaceDetectionMode">MediaTrackCapabilities 字典中的 humanFaceDetectionMode 成员，WebIDL 类型为 sequence&lt;DOMString&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-humanfacedetectionmode">Media Capture and Streams Extensions: Dictionary MediaTrackCapabilities Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022humanFaceDetectionMode\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalHumanFaceDetectionMode(
         [ESName("humanFaceDetectionMode")] string[]? HumanFaceDetectionMode = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BackgroundSegmentationMask">MediaTrackCapabilities 字典中的 backgroundSegmentationMask 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackcapabilities-backgroundsegmentationmask">Media Capture and Streams Extensions: 20. Background segmentation mask</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundSegmentationMask\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalBackgroundSegmentationMask(
         [ESName("backgroundSegmentationMask")] bool[]? BackgroundSegmentationMask = default);
 
@@ -1817,6 +1958,7 @@ public record MediaTrackCapabilities(
     /// <param name="GroupId">MediaTrackCapabilities 字典中的 groupId 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatrackcapabilities-groupid">Media Capture and Streams: Dictionary MediaTrackCapabilities Members</see></param>
     /// <param name="BackgroundBlur">MediaTrackCapabilities 字典中的 backgroundBlur 成员，WebIDL 类型为 sequence&lt;boolean&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatrackcapabilities-backgroundblur">Media Capture and Streams: Dictionary MediaTrackCapabilities Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022width\u0022: __arg1 ?? void 0, \u0022height\u0022: __arg2 ?? void 0, \u0022aspectRatio\u0022: __arg3 ?? void 0, \u0022frameRate\u0022: __arg4 ?? void 0, \u0022facingMode\u0022: __arg5 ?? void 0, \u0022resizeMode\u0022: __arg6 ?? void 0, \u0022sampleRate\u0022: __arg7 ?? void 0, \u0022sampleSize\u0022: __arg8 ?? void 0, \u0022echoCancellation\u0022: __arg9 ?? void 0, \u0022autoGainControl\u0022: __arg10 ?? void 0, \u0022noiseSuppression\u0022: __arg11 ?? void 0, \u0022latency\u0022: __arg12 ?? void 0, \u0022channelCount\u0022: __arg13 ?? void 0, \u0022deviceId\u0022: __arg14 ?? void 0, \u0022groupId\u0022: __arg15 ?? void 0, \u0022backgroundBlur\u0022: __arg16 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalWidthHeightAspectRatio16(
         [ESName("width")] ULongRange? Width = default,
         [ESName("height")] ULongRange? Height = default,
@@ -1840,6 +1982,7 @@ public record MediaTrackCapabilities(
     /// <param name="LogicalSurface">MediaTrackCapabilities 字典中的 logicalSurface 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatrackcapabilities-logicalsurface">Screen Capture: 5.4.14 Extensions to MediaTrackCapabilities</see></param>
     /// <param name="Cursor">MediaTrackCapabilities 字典中的 cursor 成员，WebIDL 类型为 sequence&lt;DOMString&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatrackcapabilities-cursor">Screen Capture: 5.4.14 Extensions to MediaTrackCapabilities</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022displaySurface\u0022: __arg1 ?? void 0, \u0022logicalSurface\u0022: !!__arg2, \u0022cursor\u0022: __arg3 ?? void 0 })")]
     public extern static MediaTrackCapabilities OptionalDisplaySurfaceLogicalSurfaceCursor(
         [ESName("displaySurface")] string? DisplaySurface = default,
         [ESName("logicalSurface")] bool LogicalSurface = default,
@@ -1962,6 +2105,7 @@ public record MediaTrackConstraintSet(
     /// <param name="Zoom">MediaTrackConstraintSet 字典中的 zoom 成员，WebIDL 类型为 boolean, ConstrainDouble。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatrackconstraintset-zoom">MediaStream Image Capture: 9.3.1 Members</see></param>
     /// <param name="Torch">MediaTrackConstraintSet 字典中的 torch 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatrackconstraintset-torch">MediaStream Image Capture: 9.3.1 Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022whiteBalanceMode\u0022: __arg1 ?? void 0, \u0022exposureMode\u0022: __arg2 ?? void 0, \u0022focusMode\u0022: __arg3 ?? void 0, \u0022pointsOfInterest\u0022: __arg4 ?? void 0, \u0022exposureCompensation\u0022: __arg5 ?? void 0, \u0022exposureTime\u0022: __arg6 ?? void 0, \u0022colorTemperature\u0022: __arg7 ?? void 0, \u0022iso\u0022: __arg8 ?? void 0, \u0022brightness\u0022: __arg9 ?? void 0, \u0022contrast\u0022: __arg10 ?? void 0, \u0022saturation\u0022: __arg11 ?? void 0, \u0022sharpness\u0022: __arg12 ?? void 0, \u0022focusDistance\u0022: __arg13 ?? void 0, \u0022pan\u0022: __arg14 ?? void 0, \u0022tilt\u0022: __arg15 ?? void 0, \u0022zoom\u0022: __arg16 ?? void 0, \u0022torch\u0022: __arg17 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalWhiteBalanceModeExposureModeFocusMode17(
         [ESName("whiteBalanceMode")] ConstrainDOMString? WhiteBalanceMode = default,
         [ESName("exposureMode")] ConstrainDOMString? ExposureMode = default,
@@ -1984,36 +2128,42 @@ public record MediaTrackConstraintSet(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GestureReactions">MediaTrackConstraintSet 字典中的 gestureReactions 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-gesturereactions">Media Capture and Streams Extensions: 12. Exposing MediaStreamTrack source heuristic reactions support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gestureReactions\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalGestureReactions(
         [ESName("gestureReactions")] ConstrainBoolean? GestureReactions = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="FaceFraming">MediaTrackConstraintSet 字典中的 faceFraming 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-faceframing">Media Capture and Streams Extensions: 13. Exposing MediaStreamTrack source automatic face framing support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022faceFraming\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalFaceFraming(
         [ESName("faceFraming")] ConstrainBoolean? FaceFraming = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="EyeGazeCorrection">MediaTrackConstraintSet 字典中的 eyeGazeCorrection 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-eyegazecorrection">Media Capture and Streams Extensions: 14. Exposing MediaStreamTrack source eye gaze correction support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022eyeGazeCorrection\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalEyeGazeCorrection(
         [ESName("eyeGazeCorrection")] ConstrainBoolean? EyeGazeCorrection = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="VoiceIsolation">MediaTrackConstraintSet 字典中的 voiceIsolation 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-voiceisolation">Media Capture and Streams Extensions: 15. VoiceIsolation constraint</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022voiceIsolation\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalVoiceIsolation(
         [ESName("voiceIsolation")] ConstrainBoolean? VoiceIsolation = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HumanFaceDetectionMode">MediaTrackConstraintSet 字典中的 humanFaceDetectionMode 成员，WebIDL 类型为 ConstrainDOMString。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-humanfacedetectionmode">Media Capture and Streams Extensions: Dictionary MediaTrackConstraintSet Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022humanFaceDetectionMode\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalHumanFaceDetectionMode(
         [ESName("humanFaceDetectionMode")] ConstrainDOMString? HumanFaceDetectionMode = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BackgroundSegmentationMask">MediaTrackConstraintSet 字典中的 backgroundSegmentationMask 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatrackconstraintset-backgroundsegmentationmask">Media Capture and Streams Extensions: 20. Background segmentation mask</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundSegmentationMask\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalBackgroundSegmentationMask(
         [ESName("backgroundSegmentationMask")] ConstrainBoolean? BackgroundSegmentationMask = default);
 
@@ -2035,6 +2185,7 @@ public record MediaTrackConstraintSet(
     /// <param name="GroupId">MediaTrackConstraintSet 字典中的 groupId 成员，WebIDL 类型为 ConstrainDOMString。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatrackconstraintset-groupid">Media Capture and Streams: Dictionary MediaTrackConstraintSet Members</see></param>
     /// <param name="BackgroundBlur">MediaTrackConstraintSet 字典中的 backgroundBlur 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatrackconstraintset-backgroundblur">Media Capture and Streams: Dictionary MediaTrackConstraintSet Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022width\u0022: __arg1 ?? void 0, \u0022height\u0022: __arg2 ?? void 0, \u0022aspectRatio\u0022: __arg3 ?? void 0, \u0022frameRate\u0022: __arg4 ?? void 0, \u0022facingMode\u0022: __arg5 ?? void 0, \u0022resizeMode\u0022: __arg6 ?? void 0, \u0022sampleRate\u0022: __arg7 ?? void 0, \u0022sampleSize\u0022: __arg8 ?? void 0, \u0022echoCancellation\u0022: __arg9 ?? void 0, \u0022autoGainControl\u0022: __arg10 ?? void 0, \u0022noiseSuppression\u0022: __arg11 ?? void 0, \u0022latency\u0022: __arg12 ?? void 0, \u0022channelCount\u0022: __arg13 ?? void 0, \u0022deviceId\u0022: __arg14 ?? void 0, \u0022groupId\u0022: __arg15 ?? void 0, \u0022backgroundBlur\u0022: __arg16 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalWidthHeightAspectRatio16(
         [ESName("width")] ConstrainULong? Width = default,
         [ESName("height")] ConstrainULong? Height = default,
@@ -2060,6 +2211,7 @@ public record MediaTrackConstraintSet(
     /// <param name="RestrictOwnAudio">MediaTrackConstraintSet 字典中的 restrictOwnAudio 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatrackconstraintset-restrictownaudio">Screen Capture: 5.4.12 Extensions to MediaTrackConstraintSet</see></param>
     /// <param name="SuppressLocalAudioPlayback">MediaTrackConstraintSet 字典中的 suppressLocalAudioPlayback 成员，WebIDL 类型为 ConstrainBoolean。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatrackconstraintset-suppresslocalaudioplayback">Screen Capture: 5.4.12 Extensions to MediaTrackConstraintSet</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022displaySurface\u0022: __arg1 ?? void 0, \u0022logicalSurface\u0022: __arg2 ?? void 0, \u0022cursor\u0022: __arg3 ?? void 0, \u0022restrictOwnAudio\u0022: __arg4 ?? void 0, \u0022suppressLocalAudioPlayback\u0022: __arg5 ?? void 0 })")]
     public extern static MediaTrackConstraintSet OptionalDisplaySurfaceLogicalSurfaceCursor5(
         [ESName("displaySurface")] ConstrainDOMString? DisplaySurface = default,
         [ESName("logicalSurface")] ConstrainBoolean? LogicalSurface = default,
@@ -2190,6 +2342,7 @@ public record MediaTrackSettings(
     /// <param name="Zoom">MediaTrackSettings 字典中的 zoom 成员，WebIDL 类型为 double。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatracksettings-zoom">MediaStream Image Capture: 9.4.1 Members</see></param>
     /// <param name="Torch">MediaTrackSettings 字典中的 torch 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatracksettings-torch">MediaStream Image Capture: 9.4.1 Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022whiteBalanceMode\u0022: __arg1 ?? void 0, \u0022exposureMode\u0022: __arg2 ?? void 0, \u0022focusMode\u0022: __arg3 ?? void 0, \u0022pointsOfInterest\u0022: __arg4 ?? void 0, \u0022exposureCompensation\u0022: __arg5, \u0022exposureTime\u0022: __arg6, \u0022colorTemperature\u0022: __arg7, \u0022iso\u0022: __arg8, \u0022brightness\u0022: __arg9, \u0022contrast\u0022: __arg10, \u0022saturation\u0022: __arg11, \u0022sharpness\u0022: __arg12, \u0022focusDistance\u0022: __arg13, \u0022pan\u0022: __arg14, \u0022tilt\u0022: __arg15, \u0022zoom\u0022: __arg16, \u0022torch\u0022: !!__arg17 })")]
     public extern static MediaTrackSettings OptionalWhiteBalanceModeExposureModeFocusMode17(
         [ESName("whiteBalanceMode")] string? WhiteBalanceMode = default,
         [ESName("exposureMode")] string? ExposureMode = default,
@@ -2212,48 +2365,56 @@ public record MediaTrackSettings(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PowerEfficient">MediaTrackSettings 字典中的 powerEfficient 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-powerefficient">Media Capture and Streams Extensions: Dictionary MediaTrackSettings Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficient\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalPowerEfficient(
         [ESName("powerEfficient")] bool PowerEfficient = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PowerEfficientPixelFormat">MediaTrackSettings 字典中的 powerEfficientPixelFormat 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-powerefficientpixelformat">Media Capture and Streams Extensions: Dictionary MediaTrackSettings Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficientPixelFormat\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalPowerEfficientPixelFormat(
         [ESName("powerEfficientPixelFormat")] bool PowerEfficientPixelFormat = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="GestureReactions">MediaTrackSettings 字典中的 gestureReactions 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-gesturereactions">Media Capture and Streams Extensions: 12. Exposing MediaStreamTrack source heuristic reactions support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gestureReactions\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalGestureReactions(
         [ESName("gestureReactions")] bool GestureReactions = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="FaceFraming">MediaTrackSettings 字典中的 faceFraming 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-faceframing">Media Capture and Streams Extensions: 13. Exposing MediaStreamTrack source automatic face framing support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022faceFraming\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalFaceFraming(
         [ESName("faceFraming")] bool FaceFraming = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="EyeGazeCorrection">MediaTrackSettings 字典中的 eyeGazeCorrection 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-eyegazecorrection">Media Capture and Streams Extensions: 14. Exposing MediaStreamTrack source eye gaze correction support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022eyeGazeCorrection\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalEyeGazeCorrection(
         [ESName("eyeGazeCorrection")] bool EyeGazeCorrection = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="VoiceIsolation">MediaTrackSettings 字典中的 voiceIsolation 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-voiceisolation">Media Capture and Streams Extensions: 15. VoiceIsolation constraint</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022voiceIsolation\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalVoiceIsolation(
         [ESName("voiceIsolation")] bool VoiceIsolation = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HumanFaceDetectionMode">MediaTrackSettings 字典中的 humanFaceDetectionMode 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-humanfacedetectionmode">Media Capture and Streams Extensions: Dictionary MediaTrackSettings Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022humanFaceDetectionMode\u0022: __arg1 ?? void 0 })")]
     public extern static MediaTrackSettings OptionalHumanFaceDetectionMode(
         [ESName("humanFaceDetectionMode")] string? HumanFaceDetectionMode = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BackgroundSegmentationMask">MediaTrackSettings 字典中的 backgroundSegmentationMask 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksettings-backgroundsegmentationmask">Media Capture and Streams Extensions: 20. Background segmentation mask</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundSegmentationMask\u0022: !!__arg1 })")]
     public extern static MediaTrackSettings OptionalBackgroundSegmentationMask(
         [ESName("backgroundSegmentationMask")] bool BackgroundSegmentationMask = default);
 
@@ -2275,6 +2436,7 @@ public record MediaTrackSettings(
     /// <param name="GroupId">MediaTrackSettings 字典中的 groupId 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatracksettings-groupid">Media Capture and Streams: Dictionary MediaTrackSettings Members</see></param>
     /// <param name="BackgroundBlur">MediaTrackSettings 字典中的 backgroundBlur 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatracksettings-backgroundblur">Media Capture and Streams: Dictionary MediaTrackSettings Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022width\u0022: __arg1, \u0022height\u0022: __arg2, \u0022aspectRatio\u0022: __arg3, \u0022frameRate\u0022: __arg4, \u0022facingMode\u0022: __arg5 ?? void 0, \u0022resizeMode\u0022: __arg6 ?? void 0, \u0022sampleRate\u0022: __arg7, \u0022sampleSize\u0022: __arg8, \u0022echoCancellation\u0022: __arg9 ?? void 0, \u0022autoGainControl\u0022: !!__arg10, \u0022noiseSuppression\u0022: !!__arg11, \u0022latency\u0022: __arg12, \u0022channelCount\u0022: __arg13, \u0022deviceId\u0022: __arg14 ?? void 0, \u0022groupId\u0022: __arg15 ?? void 0, \u0022backgroundBlur\u0022: !!__arg16 })")]
     public extern static MediaTrackSettings OptionalWidthHeightAspectRatio16(
         [ESName("width")] uint Width = default,
         [ESName("height")] uint Height = default,
@@ -2301,6 +2463,7 @@ public record MediaTrackSettings(
     /// <param name="SuppressLocalAudioPlayback">MediaTrackSettings 字典中的 suppressLocalAudioPlayback 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatracksettings-suppresslocalaudioplayback">Screen Capture: 5.4.13 Extensions to MediaTrackSettings</see></param>
     /// <param name="ScreenPixelRatio">MediaTrackSettings 字典中的 screenPixelRatio 成员，WebIDL 类型为 double。可省略。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatracksettings-screenpixelratio">Screen Capture: 5.4.13 Extensions to MediaTrackSettings</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022displaySurface\u0022: __arg1 ?? void 0, \u0022logicalSurface\u0022: !!__arg2, \u0022cursor\u0022: __arg3 ?? void 0, \u0022restrictOwnAudio\u0022: !!__arg4, \u0022suppressLocalAudioPlayback\u0022: !!__arg5, \u0022screenPixelRatio\u0022: __arg6 })")]
     public extern static MediaTrackSettings OptionalDisplaySurfaceLogicalSurfaceCursor6(
         [ESName("displaySurface")] string? DisplaySurface = default,
         [ESName("logicalSurface")] bool LogicalSurface = default,
@@ -2430,6 +2593,7 @@ public record MediaTrackSupportedConstraints(
     /// <param name="zoom">MediaTrackSupportedConstraints 字典中的 zoom 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatracksupportedconstraints-zoom">MediaStream Image Capture: 9.1.1 Members</see></param>
     /// <param name="torch">MediaTrackSupportedConstraints 字典中的 torch 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-image/#dom-mediatracksupportedconstraints-torch">MediaStream Image Capture: 9.1.1 Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022whiteBalanceMode\u0022: !!__arg1, \u0022exposureMode\u0022: !!__arg2, \u0022focusMode\u0022: !!__arg3, \u0022pointsOfInterest\u0022: !!__arg4, \u0022exposureCompensation\u0022: !!__arg5, \u0022exposureTime\u0022: !!__arg6, \u0022colorTemperature\u0022: !!__arg7, \u0022iso\u0022: !!__arg8, \u0022brightness\u0022: !!__arg9, \u0022contrast\u0022: !!__arg10, \u0022pan\u0022: !!__arg11, \u0022saturation\u0022: !!__arg12, \u0022sharpness\u0022: !!__arg13, \u0022focusDistance\u0022: !!__arg14, \u0022tilt\u0022: !!__arg15, \u0022zoom\u0022: !!__arg16, \u0022torch\u0022: !!__arg17 })")]
     public extern static MediaTrackSupportedConstraints OptionalWhiteBalanceModeExposureModeFocusMode17(
         [ESName("whiteBalanceMode")] bool whiteBalanceMode = false,
         [ESName("exposureMode")] bool exposureMode = false,
@@ -2452,48 +2616,56 @@ public record MediaTrackSupportedConstraints(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="powerEfficient">MediaTrackSupportedConstraints 字典中的 powerEfficient 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-powerefficient">Media Capture and Streams Extensions: Dictionary MediaTrackSupportedConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficient\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalPowerEfficient(
         [ESName("powerEfficient")] bool powerEfficient = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="powerEfficientPixelFormat">MediaTrackSupportedConstraints 字典中的 powerEfficientPixelFormat 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-powerefficientpixelformat">Media Capture and Streams Extensions: Dictionary MediaTrackSupportedConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022powerEfficientPixelFormat\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalPowerEfficientPixelFormat(
         [ESName("powerEfficientPixelFormat")] bool powerEfficientPixelFormat = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="gestureReactions">MediaTrackSupportedConstraints 字典中的 gestureReactions 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-gesturereactions">Media Capture and Streams Extensions: 12. Exposing MediaStreamTrack source heuristic reactions support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022gestureReactions\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalGestureReactions(
         [ESName("gestureReactions")] bool gestureReactions = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="faceFraming">MediaTrackSupportedConstraints 字典中的 faceFraming 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-faceframing">Media Capture and Streams Extensions: 13. Exposing MediaStreamTrack source automatic face framing support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022faceFraming\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalFaceFraming(
         [ESName("faceFraming")] bool faceFraming = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="eyeGazeCorrection">MediaTrackSupportedConstraints 字典中的 eyeGazeCorrection 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-eyegazecorrection">Media Capture and Streams Extensions: 14. Exposing MediaStreamTrack source eye gaze correction support</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022eyeGazeCorrection\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalEyeGazeCorrection(
         [ESName("eyeGazeCorrection")] bool eyeGazeCorrection = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="voiceIsolation">MediaTrackSupportedConstraints 字典中的 voiceIsolation 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-voiceisolation">Media Capture and Streams Extensions: 15. VoiceIsolation constraint</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022voiceIsolation\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalVoiceIsolation(
         [ESName("voiceIsolation")] bool voiceIsolation = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="humanFaceDetectionMode">MediaTrackSupportedConstraints 字典中的 humanFaceDetectionMode 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-humanfacedetectionmode">Media Capture and Streams Extensions: Dictionary MediaTrackSupportedConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022humanFaceDetectionMode\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalHumanFaceDetectionMode(
         [ESName("humanFaceDetectionMode")] bool humanFaceDetectionMode = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="backgroundSegmentationMask">MediaTrackSupportedConstraints 字典中的 backgroundSegmentationMask 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-mediatracksupportedconstraints-backgroundsegmentationmask">Media Capture and Streams Extensions: 20. Background segmentation mask</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundSegmentationMask\u0022: !!__arg1 })")]
     public extern static MediaTrackSupportedConstraints OptionalBackgroundSegmentationMask(
         [ESName("backgroundSegmentationMask")] bool backgroundSegmentationMask = false);
 
@@ -2515,6 +2687,7 @@ public record MediaTrackSupportedConstraints(
     /// <param name="groupId">MediaTrackSupportedConstraints 字典中的 groupId 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatracksupportedconstraints-groupid">Media Capture and Streams: Dictionary MediaTrackSupportedConstraints Members</see></param>
     /// <param name="backgroundBlur">MediaTrackSupportedConstraints 字典中的 backgroundBlur 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-main/#dom-mediatracksupportedconstraints-backgroundblur">Media Capture and Streams: Dictionary MediaTrackSupportedConstraints Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022width\u0022: !!__arg1, \u0022height\u0022: !!__arg2, \u0022aspectRatio\u0022: !!__arg3, \u0022frameRate\u0022: !!__arg4, \u0022facingMode\u0022: !!__arg5, \u0022resizeMode\u0022: !!__arg6, \u0022sampleRate\u0022: !!__arg7, \u0022sampleSize\u0022: !!__arg8, \u0022echoCancellation\u0022: !!__arg9, \u0022autoGainControl\u0022: !!__arg10, \u0022noiseSuppression\u0022: !!__arg11, \u0022latency\u0022: !!__arg12, \u0022channelCount\u0022: !!__arg13, \u0022deviceId\u0022: !!__arg14, \u0022groupId\u0022: !!__arg15, \u0022backgroundBlur\u0022: !!__arg16 })")]
     public extern static MediaTrackSupportedConstraints OptionalWidthHeightAspectRatio16(
         [ESName("width")] bool width = false,
         [ESName("height")] bool height = false,
@@ -2540,6 +2713,7 @@ public record MediaTrackSupportedConstraints(
     /// <param name="restrictOwnAudio">MediaTrackSupportedConstraints 字典中的 restrictOwnAudio 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatracksupportedconstraints-restrictownaudio">Screen Capture: 5.4.11 Extensions to MediaTrackSupportedConstraints</see></param>
     /// <param name="suppressLocalAudioPlayback">MediaTrackSupportedConstraints 字典中的 suppressLocalAudioPlayback 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://w3c.github.io/mediacapture-screen-share/#dom-mediatracksupportedconstraints-suppresslocalaudioplayback">Screen Capture: 5.4.11 Extensions to MediaTrackSupportedConstraints</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022displaySurface\u0022: !!__arg1, \u0022logicalSurface\u0022: !!__arg2, \u0022cursor\u0022: !!__arg3, \u0022restrictOwnAudio\u0022: !!__arg4, \u0022suppressLocalAudioPlayback\u0022: !!__arg5 })")]
     public extern static MediaTrackSupportedConstraints OptionalDisplaySurfaceLogicalSurfaceCursor5(
         [ESName("displaySurface")] bool displaySurface = false,
         [ESName("logicalSurface")] bool logicalSurface = false,
@@ -2584,6 +2758,7 @@ public record MouseEventInit(
     /// <param name="buttons">MouseEventInit 字典中的 buttons 成员，WebIDL 类型为 unsigned short。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/pointerevents/#dom-mouseeventinit-buttons">Pointer Events: 11.1 MouseEvent interface</see></param>
     /// <param name="relatedTarget">Similar to MouseEvent relatedTarget, the relatedTarget should be initialized to the element whose bounds the pointer just left (in the case of a pointerover or pointerenter event) or the element whose bounds the pointer is entering (in the case of a pointerout or pointerleave). For other pointer events, this value will default to null. Note that when an element receives the pointer capture all the following events for that pointer are considered to be inside the boundary of the capturing element. <see href="https://w3c.github.io/pointerevents/#dom-mouseeventinit-relatedtarget">Pointer Events: 11.1 MouseEvent interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022screenX\u0022: __arg1, \u0022screenY\u0022: __arg2, \u0022clientX\u0022: __arg3, \u0022clientY\u0022: __arg4, \u0022button\u0022: __arg5, \u0022buttons\u0022: __arg6, \u0022relatedTarget\u0022: __arg7 })")]
     public extern static MouseEventInit OptionalScreenXScreenYClientX7(
         [ESName("screenX")] int screenX = 0,
         [ESName("screenY")] int screenY = 0,
@@ -2597,6 +2772,7 @@ public record MouseEventInit(
     /// <param name="movementX">MouseEventInit 字典中的 movementX 成员，WebIDL 类型为 double。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/pointerlock/#dom-mouseeventinit-movementx">Pointer Lock 2.0: 7 Extensions to the MouseEventInit Dictionary</see></param>
     /// <param name="movementY">MouseEventInit 字典中的 movementY 成员，WebIDL 类型为 double。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/pointerlock/#dom-mouseeventinit-movementy">Pointer Lock 2.0: 7 Extensions to the MouseEventInit Dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022movementX\u0022: __arg1, \u0022movementY\u0022: __arg2 })")]
     public extern static MouseEventInit OptionalMovementXMovementY(
         [ESName("movementX")] double movementX = 0d,
         [ESName("movementY")] double movementY = 0d);
@@ -2639,6 +2815,7 @@ public record OptionalEffectTiming(
     /// <param name="Direction">OptionalEffectTiming 字典中的 direction 成员，WebIDL 类型为 PlaybackDirection。可省略。 <see href="https://drafts.csswg.org/web-animations-1/#dom-optionaleffecttiming-direction">Web Animations Module Level 1: 6.5.1 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <param name="Easing">OptionalEffectTiming 字典中的 easing 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://drafts.csswg.org/web-animations-1/#dom-optionaleffecttiming-easing">Web Animations Module Level 1: 6.5.1 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022delay\u0022: __arg1, \u0022endDelay\u0022: __arg2, \u0022fill\u0022: __arg3 ?? void 0, \u0022iterationStart\u0022: __arg4, \u0022iterations\u0022: __arg5, \u0022duration\u0022: __arg6 ?? void 0, \u0022direction\u0022: __arg7 ?? void 0, \u0022easing\u0022: __arg8 ?? void 0 })")]
     public extern static OptionalEffectTiming OptionalDelayEndDelayFill8(
         [ESName("delay")] double Delay = default,
         [ESName("endDelay")] double EndDelay = default,
@@ -2652,6 +2829,7 @@ public record OptionalEffectTiming(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PlaybackRate">OptionalEffectTiming 字典中的 playbackRate 成员，WebIDL 类型为 double。可省略。 <see href="https://drafts.csswg.org/web-animations-2/#dom-optionaleffecttiming-playbackrate">Web Animations Module Level 2: 4.4 The EffectTiming and OptionalEffectTiming dictionaries</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022playbackRate\u0022: __arg1 })")]
     public extern static OptionalEffectTiming OptionalPlaybackRate(
         [ESName("playbackRate")] double PlaybackRate = default);
 }
@@ -2676,6 +2854,7 @@ public record PerformanceObserverInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="DurationThreshold">PerformanceObserverInit 字典中的 durationThreshold 成员，WebIDL 类型为 DOMHighResTimeStamp。可省略。 <see href="https://w3c.github.io/event-timing/#dom-performanceobserverinit-durationthreshold">Event Timing API: 3.3 Modifications to the Performance Timeline specification</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022durationThreshold\u0022: __arg1 })")]
     public extern static PerformanceObserverInit OptionalDurationThreshold(
         [ESName("durationThreshold")] double DurationThreshold = default);
 
@@ -2684,6 +2863,7 @@ public record PerformanceObserverInit(
     /// <param name="Type">There are special considerations regarding initial page load when using the PerformanceObserver interface: a registration must be active to receive events but the registration script may not be available or may not be desired in the critical path. To address this, user agents buffer some number of events while the page is being constructed, and these buffered events can be accessed via the buffered flag when registering the observer. When this flag is set, the user agent retrieves and dispatches events that it has buffered, for the specified entry type, and delivers them in the first callback after the observe() call occurs. <see href="https://w3c.github.io/performance-timeline/#dom-performanceobserverinit-type">Performance Timeline: 4.2.1 PerformanceObserverInit dictionary</see></param>
     /// <param name="Buffered">There are special considerations regarding initial page load when using the PerformanceObserver interface: a registration must be active to receive events but the registration script may not be available or may not be desired in the critical path. To address this, user agents buffer some number of events while the page is being constructed, and these buffered events can be accessed via the buffered flag when registering the observer. When this flag is set, the user agent retrieves and dispatches events that it has buffered, for the specified entry type, and delivers them in the first callback after the observe() call occurs. <see href="https://w3c.github.io/performance-timeline/#dom-performanceobserverinit-buffered">Performance Timeline: 4.2.1 PerformanceObserverInit dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022entryTypes\u0022: __arg1 ?? void 0, \u0022type\u0022: __arg2 ?? void 0, \u0022buffered\u0022: !!__arg3 })")]
     public extern static PerformanceObserverInit OptionalEntryTypesTypeBuffered(
         [ESName("entryTypes")] string[]? EntryTypes = default,
         [ESName("type")] string? Type = default,
@@ -2721,6 +2901,7 @@ public record RTCConfiguration(
     /// <param name="certificates">RTCConfiguration 字典中的 certificates 成员，WebIDL 类型为 sequence&lt;RTCCertificate&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;sequence&quot;,&#10;                  &quot;value&quot;: []&#10;                }。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcconfiguration-certificates">WebRTC: Real-Time Communication in Browsers: Dictionary RTCConfiguration Members</see></param>
     /// <param name="iceCandidatePoolSize">iceCandidatePoolSize of type octet, defaulting to 0 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcconfiguration-icecandidatepoolsize">WebRTC: Real-Time Communication in Browsers: Dictionary RTCConfiguration Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022iceServers\u0022: __arg1 ?? void 0, \u0022iceTransportPolicy\u0022: __arg2, \u0022bundlePolicy\u0022: __arg3, \u0022rtcpMuxPolicy\u0022: __arg4, \u0022certificates\u0022: __arg5 ?? void 0, \u0022iceCandidatePoolSize\u0022: __arg6 })")]
     public extern static RTCConfiguration OptionalIceServersIceTransportPolicyBundlePolicy6(
         [ESName("iceServers")] RTCIceServer[]? iceServers = default,
         [ESName("iceTransportPolicy")] RTCIceTransportPolicy iceTransportPolicy = RTCIceTransportPolicy.All,
@@ -2732,6 +2913,7 @@ public record RTCConfiguration(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PeerIdentity">The identity of the peer. For identity providers that bind their assertions to a particular pair of communication peers, this allows them to generate an assertion that includes both local and remote identities. If this value is omitted, but a value is provided for the peerIdentity member of RTCConfiguration !WEBRTC, the value from RTCConfiguration is used. <see href="https://w3c.github.io/webrtc-identity/#dom-rtcconfiguration-peeridentity">Identity for WebRTC 1.0: Dictionary RTCConfiguration Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022peerIdentity\u0022: __arg1 ?? void 0 })")]
     public extern static RTCConfiguration OptionalPeerIdentity(
         [ESName("peerIdentity")] string? PeerIdentity = default);
 }
@@ -2767,6 +2949,7 @@ public record RTCDataChannelInit(
     /// <param name="negotiated">Initialize channel.Negotiated to option.negotiated. <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelinit-negotiated">WebRTC: Real-Time Communication in Browsers: Dictionary RTCDataChannelInit Members</see></param>
     /// <param name="Id">RTCDataChannelInit 字典中的 id 成员，WebIDL 类型为 unsigned short。可省略。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelinit-id">WebRTC: Real-Time Communication in Browsers: Dictionary RTCDataChannelInit Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022ordered\u0022: !!__arg1, \u0022maxPacketLifeTime\u0022: __arg2, \u0022maxRetransmits\u0022: __arg3, \u0022protocol\u0022: __arg4 ?? void 0, \u0022negotiated\u0022: !!__arg5, \u0022id\u0022: __arg6 })")]
     public extern static RTCDataChannelInit OptionalOrderedMaxPacketLifeTimeMaxRetransmits6(
         [ESName("ordered")] bool ordered = false,
         [ESName("maxPacketLifeTime")] ushort MaxPacketLifeTime = default,
@@ -2778,6 +2961,7 @@ public record RTCDataChannelInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="priority">RTCDataChannelInit 字典中的 priority 成员，WebIDL 类型为 RTCPriorityType。可省略。WebIDL 默认值：low。 <see href="https://w3c.github.io/webrtc-priority/#dom-rtcdatachannelinit-priority">WebRTC Priority Control API: 4.2 New RTCDataChannelInit member</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022priority\u0022: __arg1 })")]
     public extern static RTCDataChannelInit OptionalPriority(
         [ESName("priority")] RTCPriorityType priority = RTCPriorityType.Low);
 }
@@ -2810,6 +2994,7 @@ public record RTCErrorInit(
     /// <param name="ReceivedAlert">The errorDetail, sdpLineNumber, sctpCauseCode, receivedAlert and sentAlert members of RTCErrorInit have the same definitions as the attributes of the same name of RTCError. <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrorinit-receivedalert">WebRTC: Real-Time Communication in Browsers: 11.1.3 RTCErrorInit Dictionary</see></param>
     /// <param name="SentAlert">The errorDetail, sdpLineNumber, sctpCauseCode, receivedAlert and sentAlert members of RTCErrorInit have the same definitions as the attributes of the same name of RTCError. <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrorinit-sentalert">WebRTC: Real-Time Communication in Browsers: 11.1.3 RTCErrorInit Dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022errorDetail\u0022: __arg1 ?? void 0, \u0022sdpLineNumber\u0022: __arg2, \u0022sctpCauseCode\u0022: __arg3, \u0022receivedAlert\u0022: __arg4, \u0022sentAlert\u0022: __arg5 })")]
     public extern static RTCErrorInit OptionalErrorDetailSdpLineNumberSctpCauseCode5(
         [ESName("errorDetail")] RTCErrorDetailType? ErrorDetail = default,
         [ESName("sdpLineNumber")] int SdpLineNumber = default,
@@ -2820,6 +3005,7 @@ public record RTCErrorInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="HttpRequestStatusCode">The httpRequestStatusCode member of RTCErrorInit has the same definition as the attribute of the same name of RTCError. <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrorinit-httprequeststatuscode">Identity for WebRTC 1.0: RTCErrorInit Dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022httpRequestStatusCode\u0022: __arg1 })")]
     public extern static RTCErrorInit OptionalHttpRequestStatusCode(
         [ESName("httpRequestStatusCode")] int HttpRequestStatusCode = default);
 }
@@ -2843,6 +3029,7 @@ public record RTCIceParameters(
     /// <param name="UsernameFragment">The generated SDP will also contain the ICE agent &apos;s usernameFragment, password and ICE options (as defined in RFC5245, Section 14) and may also contain any local candidates that have been gathered by the agent. <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceparameters-usernamefragment">WebRTC: Real-Time Communication in Browsers: Dictionary RTCIceParameters Members</see></param>
     /// <param name="Password">The generated SDP will also contain the ICE agent &apos;s usernameFragment, password and ICE options (as defined in RFC5245, Section 14) and may also contain any local candidates that have been gathered by the agent. <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceparameters-password">WebRTC: Real-Time Communication in Browsers: Dictionary RTCIceParameters Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022usernameFragment\u0022: __arg1 ?? void 0, \u0022password\u0022: __arg2 ?? void 0 })")]
     public extern static RTCIceParameters OptionalUsernameFragmentPassword(
         [ESName("usernameFragment")] string? UsernameFragment = default,
         [ESName("password")] string? Password = default);
@@ -2850,6 +3037,7 @@ public record RTCIceParameters(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="IceLite">The RTCIceParameters dictionary is extended with an iceLite member. <see href="https://w3c.github.io/webrtc-ice/#dom-rtciceparameters-icelite">IceTransport Extensions for WebRTC: Dictionary RTCIceParameters Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022iceLite\u0022: !!__arg1 })")]
     public extern static RTCIceParameters OptionalIceLite(
         [ESName("iceLite")] bool IceLite = default);
 }
@@ -2872,6 +3060,7 @@ public record RTCOfferOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="iceRestart">RTCOfferOptions 字典中的 iceRestart 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcofferoptions-icerestart">WebRTC: Real-Time Communication in Browsers: Dictionary RTCOfferOptions Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022iceRestart\u0022: !!__arg1 })")]
     public extern static RTCOfferOptions OptionalIceRestart(
         [ESName("iceRestart")] bool iceRestart = false);
 
@@ -2879,6 +3068,7 @@ public record RTCOfferOptions(
     /// <param name="OfferToReceiveAudio">RTCOfferOptions 字典中的 offerToReceiveAudio 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcofferoptions-offertoreceiveaudio">WebRTC: Real-Time Communication in Browsers: Attributes</see></param>
     /// <param name="OfferToReceiveVideo">RTCOfferOptions 字典中的 offerToReceiveVideo 成员，WebIDL 类型为 boolean。可省略。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcofferoptions-offertoreceivevideo">WebRTC: Real-Time Communication in Browsers: Attributes</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022offerToReceiveAudio\u0022: !!__arg1, \u0022offerToReceiveVideo\u0022: !!__arg2 })")]
     public extern static RTCOfferOptions OptionalOfferToReceiveAudioOfferToReceiveVideo(
         [ESName("offerToReceiveAudio")] bool OfferToReceiveAudio = default,
         [ESName("offerToReceiveVideo")] bool OfferToReceiveVideo = default);
@@ -2916,6 +3106,7 @@ public record RTCRtpEncodingParameters(
     /// <param name="MaxFramerate">RTCRtpEncodingParameters 字典中的 maxFramerate 成员，WebIDL 类型为 double。可省略。 <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtpencodingparameters-maxframerate">WebRTC: Real-Time Communication in Browsers: Dictionary RTCRtpEncodingParameters Members</see></param>
     /// <param name="ScaleResolutionDownBy">If proposedSendEncodings is non-empty, set each encoding&apos;s scaleResolutionDownBy to 2^(length of proposedSendEncodings - encoding index - 1). <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtpencodingparameters-scaleresolutiondownby">WebRTC: Real-Time Communication in Browsers: Dictionary RTCRtpEncodingParameters Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022active\u0022: !!__arg1, \u0022codec\u0022: __arg2 ?? void 0, \u0022maxBitrate\u0022: __arg3, \u0022maxFramerate\u0022: __arg4, \u0022scaleResolutionDownBy\u0022: __arg5 })")]
     public extern static RTCRtpEncodingParameters OptionalActiveCodecMaxBitrate5(
         [ESName("active")] bool active = false,
         [ESName("codec")] RTCRtpCodec? Codec = default,
@@ -2927,6 +3118,7 @@ public record RTCRtpEncodingParameters(
     /// <param name="priority">RTCRtpEncodingParameters 字典中的 priority 成员，WebIDL 类型为 RTCPriorityType。可省略。WebIDL 默认值：low。 <see href="https://w3c.github.io/webrtc-priority/#dom-rtcrtpencodingparameters-priority">WebRTC Priority Control API: 3.2 Extension to RTCRtpEncodingParameters</see></param>
     /// <param name="NetworkPriority">networkPriority <see href="https://w3c.github.io/webrtc-priority/#dom-rtcrtpencodingparameters-networkpriority">WebRTC Priority Control API: 3.2 Extension to RTCRtpEncodingParameters</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022priority\u0022: __arg1, \u0022networkPriority\u0022: __arg2 ?? void 0 })")]
     public extern static RTCRtpEncodingParameters OptionalPriorityNetworkPriority(
         [ESName("priority")] RTCPriorityType priority = RTCPriorityType.Low,
         [ESName("networkPriority")] RTCPriorityType? NetworkPriority = default);
@@ -2934,6 +3126,7 @@ public record RTCRtpEncodingParameters(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="ScalabilityMode">The term &quot;S mode&quot; refers to a scalability mode in which multiple encodings are sent on the same SSRC. This includes the &quot;S2T1&quot;, &quot;S2T1h&quot;, &quot;S2T2&quot;, &quot;S2T2h&quot;, &quot;S2T3&quot;, &quot;S2T3h&quot;, &quot;S3T1&quot;, &quot;S3T1h&quot;, &quot;S3T2&quot;, &quot;S3T2h&quot;, &quot;S3T3&quot; and &quot;S3T3h&quot; scalabilityMode values. <see href="https://w3c.github.io/webrtc-svc/#dom-rtcrtpencodingparameters-scalabilitymode">Scalable Video Coding (SVC) Extension for WebRTC: Dictionary RTCRtpEncodingParameters Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022scalabilityMode\u0022: __arg1 ?? void 0 })")]
     public extern static RTCRtpEncodingParameters OptionalScalabilityMode(
         [ESName("scalabilityMode")] string? ScalabilityMode = default);
 }
@@ -2956,6 +3149,7 @@ public record RTCRtpSendParameters(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="DegradationPreference">When bandwidth is constrained and the RTCRtpSender needs to choose between degrading resolution or degrading framerate, degradationPreference indicates which is preferred. <see href="https://w3c.github.io/mst-content-hint/#dom-rtcrtpsendparameters-degradationpreference">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022degradationPreference\u0022: __arg1 ?? void 0 })")]
     public extern static RTCRtpSendParameters OptionalDegradationPreference(
         [ESName("degradationPreference")] RTCDegradationPreference? DegradationPreference = default);
 
@@ -2963,6 +3157,7 @@ public record RTCRtpSendParameters(
     /// <param name="TransactionId">transactionId is set to a new unique identifier. <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtpsendparameters-transactionid">WebRTC: Real-Time Communication in Browsers: Dictionary RTCRtpSendParameters Members</see></param>
     /// <param name="Encodings">If the length of the SendEncodings slot of the RTCRtpSender is larger than 1, then for each encoding given in SendEncodings of the RTCRtpSender, add an a=rid send line to the corresponding media section, and add an a=simulcast:send line giving the RIDs in the same order as given in the encodings field. No RID restrictions are set. <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtpsendparameters-encodings">WebRTC: Real-Time Communication in Browsers: Dictionary RTCRtpSendParameters Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022transactionId\u0022: __arg1 ?? void 0, \u0022encodings\u0022: __arg2 ?? void 0 })")]
     public extern static RTCRtpSendParameters OptionalTransactionIdEncodings(
         [ESName("transactionId")] string? TransactionId = default,
         [ESName("encodings")] RTCRtpEncodingParameters[]? Encodings = default);
@@ -3028,6 +3223,7 @@ public record RequestInit(
     /// <param name="Priority">If request&apos;s internal priority is null, then use request&apos;s priority, initiator, destination, and render-blocking in an implementation-defined manner to set request&apos;s internal priority to an implementation-defined object. <see href="https://fetch.spec.whatwg.org/#dom-requestinit-priority">Fetch Standard: 5.4 Request class</see></param>
     /// <param name="Window">If init[&quot;window&quot;] exists and is non-null, then throw a TypeError. <see href="https://fetch.spec.whatwg.org/#dom-requestinit-window">Fetch Standard: 5.4 Request class</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022method\u0022: __arg1 ?? void 0, \u0022headers\u0022: __arg2 ?? void 0, \u0022body\u0022: __arg3, \u0022referrer\u0022: __arg4 ?? void 0, \u0022referrerPolicy\u0022: __arg5 ?? void 0, \u0022mode\u0022: __arg6 ?? void 0, \u0022credentials\u0022: __arg7 ?? void 0, \u0022cache\u0022: __arg8 ?? void 0, \u0022redirect\u0022: __arg9 ?? void 0, \u0022integrity\u0022: __arg10 ?? void 0, \u0022keepalive\u0022: !!__arg11, \u0022signal\u0022: __arg12, \u0022duplex\u0022: __arg13 ?? void 0, \u0022priority\u0022: __arg14 ?? void 0, \u0022window\u0022: __arg15 ?? void 0 })")]
     public extern static RequestInit OptionalMethodHeadersBody15(
         [ESName("method")] string? Method = default,
         [ESName("headers")] HeadersInit? Headers = default,
@@ -3048,12 +3244,14 @@ public record RequestInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="TargetAddressSpace">RequestInit 字典中的 targetAddressSpace 成员，WebIDL 类型为 IPAddressSpace。可省略。 <see href="https://wicg.github.io/local-network-access/#dom-requestinit-targetaddressspace">Local Network Access: 3.1.2 Fetch API</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022targetAddressSpace\u0022: __arg1 ?? void 0 })")]
     public extern static RequestInit OptionalTargetAddressSpace(
         [ESName("targetAddressSpace")] IPAddressSpace? TargetAddressSpace = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="PrivateToken">RequestInit 字典中的 privateToken 成员，WebIDL 类型为 PrivateToken。可省略。 <see href="https://wicg.github.io/trust-token-api/#dom-requestinit-privatetoken">Private State Token API: Private State Token API</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022privateToken\u0022: __arg1 ?? void 0 })")]
     public extern static RequestInit OptionalPrivateToken(
         [ESName("privateToken")] PrivateToken? PrivateToken = default);
 }
@@ -3074,12 +3272,14 @@ public record SharedWorkerOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="extendedLifetime">Set worker global scope&apos;s extended lifetime to options[&quot;extendedLifetime&quot;]. <see href="https://html.spec.whatwg.org/multipage/workers.html#dom-sharedworkeroptions-extendedlifetime">HTML Standard: 10.2.6.4 Shared workers and the SharedWorker interface</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022extendedLifetime\u0022: !!__arg1 })")]
     public extern static SharedWorkerOptions OptionalExtendedLifetime(
         [ESName("extendedLifetime")] bool extendedLifetime = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="SameSiteCookies">SharedWorkerOptions 字典中的 sameSiteCookies 成员，WebIDL 类型为 SameSiteCookiesType。可省略。 <see href="https://privacycg.github.io/saa-non-cookie-storage/#dom-sharedworkeroptions-samesitecookies">Extending Storage Access API (SAA) to non-cookie storage: 2.3.9 Shared Workers</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022sameSiteCookies\u0022: __arg1 ?? void 0 })")]
     public extern static SharedWorkerOptions OptionalSameSiteCookies(
         [ESName("sameSiteCookies")] SameSiteCookiesType? SameSiteCookies = default);
 }
@@ -3106,6 +3306,7 @@ public record TransitionEventInit(
     /// <param name="elapsedTime">TransitionEventInit 字典中的 elapsedTime 成员，WebIDL 类型为 double。可省略。WebIDL 默认值：0.0。 <see href="https://drafts.csswg.org/css-transitions-1/#dom-transitioneventinit-elapsedtime">CSS Transitions Module Level 1: 6.1.1 IDL Definition</see></param>
     /// <param name="pseudoElement">TransitionEventInit 字典中的 pseudoElement 成员，WebIDL 类型为 CSSOMString。可省略。WebIDL 默认值：。 <see href="https://drafts.csswg.org/css-transitions-1/#dom-transitioneventinit-pseudoelement">CSS Transitions Module Level 1: 6.1.1 IDL Definition</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022propertyName\u0022: __arg1 ?? void 0, \u0022elapsedTime\u0022: __arg2, \u0022pseudoElement\u0022: __arg3 ?? void 0 })")]
     public extern static TransitionEventInit OptionalPropertyNameElapsedTimePseudoElement(
         [ESName("propertyName")] string? propertyName = default,
         [ESName("elapsedTime")] double elapsedTime = 0.0d,
@@ -3114,6 +3315,7 @@ public record TransitionEventInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="animation">TransitionEventInit 字典中的 animation 成员，WebIDL 类型为 CSSTransition?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://drafts.csswg.org/css-transitions-2/#dom-transitioneventinit-animation">CSS Transitions Module Level 2: 5.2.1 IDL Definition</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022animation\u0022: __arg1 })")]
     public extern static TransitionEventInit OptionalAnimation(
         [ESName("animation")] CSSTransition? animation = null);
 }
@@ -3138,6 +3340,7 @@ public record UIEventInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="sourceCapabilities">UIEventInit 字典中的 sourceCapabilities 成员，WebIDL 类型为 InputDeviceCapabilities?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://wicg.github.io/input-device-capabilities/#dom-uieventinit-sourcecapabilities">Input Device Capabilities: 4 Extensions to the UIEvent interface and UIEventInit dictionary</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022sourceCapabilities\u0022: __arg1 })")]
     public extern static UIEventInit OptionalSourceCapabilities(
         [ESName("sourceCapabilities")] InputDeviceCapabilities? sourceCapabilities = null);
 
@@ -3145,6 +3348,7 @@ public record UIEventInit(
     /// <param name="view">UIEventInit 字典中的 view 成员，WebIDL 类型为 Window?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://w3c.github.io/uievents/#dom-uieventinit-view">UI Events: 3.2.1.2 UIEventInit</see></param>
     /// <param name="detail">UIEventInit 字典中的 detail 成员，WebIDL 类型为 long。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/uievents/#dom-uieventinit-detail">UI Events: 3.2.1.2 UIEventInit</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022view\u0022: __arg1, \u0022detail\u0022: __arg2 })")]
     public extern static UIEventInit OptionalViewDetail(
         [ESName("view")] WindowRef? view = null,
         [ESName("detail")] int detail = 0);
@@ -3152,6 +3356,7 @@ public record UIEventInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="which">UIEventInit 字典中的 which 成员，WebIDL 类型为 unsigned long。可省略。WebIDL 默认值：0。 <see href="https://w3c.github.io/uievents/#dom-uieventinit-which">UI Events: 7.1.2 Interface UIEventInit (supplemental)</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022which\u0022: __arg1 })")]
     public extern static UIEventInit OptionalWhich(
         [ESName("which")] uint which = 0);
 }
@@ -3210,6 +3415,7 @@ public record VideoEncoderConfig(
     /// <param name="latencyMode">The expected frame rate in frames per second, if known. This value, along with the frame timestamp, SHOULD be used by the video encoder to calculate the optimal byte length for each encoded frame. Additionally, the value SHOULD be considered a target deadline for outputting encoding chunks when latencyMode is set to realtime. <see href="https://w3c.github.io/webcodecs/#dom-videoencoderconfig-latencymode">WebCodecs: 7.8 VideoEncoderConfig</see></param>
     /// <param name="ContentHint">VideoEncoderConfig 字典中的 contentHint 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://w3c.github.io/webcodecs/#dom-videoencoderconfig-contenthint">WebCodecs: 7.8 VideoEncoderConfig</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022codec\u0022: __arg1 ?? void 0, \u0022width\u0022: __arg2, \u0022height\u0022: __arg3, \u0022displayWidth\u0022: __arg4, \u0022displayHeight\u0022: __arg5, \u0022bitrate\u0022: __arg6 ?? void 0, \u0022framerate\u0022: __arg7, \u0022hardwareAcceleration\u0022: __arg8, \u0022alpha\u0022: __arg9, \u0022scalabilityMode\u0022: __arg10 ?? void 0, \u0022bitrateMode\u0022: __arg11, \u0022latencyMode\u0022: __arg12, \u0022contentHint\u0022: __arg13 ?? void 0 })")]
     public extern static VideoEncoderConfig OptionalCodecWidthHeight13(
         [ESName("codec")] string? Codec = default,
         [ESName("width")] uint Width = default,
@@ -3228,12 +3434,14 @@ public record VideoEncoderConfig(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Avc">VideoEncoderConfig 字典中的 avc 成员，WebIDL 类型为 AvcEncoderConfig。可省略。 <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#dom-videoencoderconfig-avc">AVC (H.264) WebCodecs Registration: 5 VideoEncoderConfig extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022avc\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderConfig OptionalAvc(
         [ESName("avc")] AvcEncoderConfig? Avc = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Hevc">VideoEncoderConfig 字典中的 hevc 成员，WebIDL 类型为 HevcEncoderConfig。可省略。 <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#dom-videoencoderconfig-hevc">HEVC (H.265) WebCodecs Registration: 5 VideoEncoderConfig extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hevc\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderConfig OptionalHevc(
         [ESName("hevc")] HevcEncoderConfig? Hevc = default);
 }
@@ -3260,30 +3468,35 @@ public record VideoEncoderEncodeOptions(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="keyFrame">VideoEncoderEncodeOptions 字典中的 keyFrame 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://w3c.github.io/webcodecs/#dom-videoencoderencodeoptions-keyframe">WebCodecs: 7.13 VideoEncoderEncodeOptions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022keyFrame\u0022: !!__arg1 })")]
     public extern static VideoEncoderEncodeOptions OptionalKeyFrame(
         [ESName("keyFrame")] bool keyFrame = false);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Av1">VideoEncoderEncodeOptions 字典中的 av1 成员，WebIDL 类型为 VideoEncoderEncodeOptionsForAv1。可省略。 <see href="https://w3c.github.io/webcodecs/av1_codec_registration.html#dom-videoencoderencodeoptions-av1">AV1 WebCodecs Registration: 5 VideoEncoderEncodeOptions extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022av1\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderEncodeOptions OptionalAv1(
         [ESName("av1")] VideoEncoderEncodeOptionsForAv1? Av1 = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Avc">VideoEncoderEncodeOptions 字典中的 avc 成员，WebIDL 类型为 VideoEncoderEncodeOptionsForAvc。可省略。 <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#dom-videoencoderencodeoptions-avc">AVC (H.264) WebCodecs Registration: 6 VideoEncoderEncodeOptions extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022avc\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderEncodeOptions OptionalAvc(
         [ESName("avc")] VideoEncoderEncodeOptionsForAvc? Avc = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Hevc">VideoEncoderEncodeOptions 字典中的 hevc 成员，WebIDL 类型为 VideoEncoderEncodeOptionsForHevc。可省略。 <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#dom-videoencoderencodeoptions-hevc">HEVC (H.265) WebCodecs Registration: 6 VideoEncoderEncodeOptions extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022hevc\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderEncodeOptions OptionalHevc(
         [ESName("hevc")] VideoEncoderEncodeOptionsForHevc? Hevc = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Vp9">VideoEncoderEncodeOptions 字典中的 vp9 成员，WebIDL 类型为 VideoEncoderEncodeOptionsForVp9。可省略。 <see href="https://w3c.github.io/webcodecs/vp9_codec_registration.html#dom-videoencoderencodeoptions-vp9">VP9 WebCodecs Registration: 5 VideoEncoderEncodeOptions extensions</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022vp9\u0022: __arg1 ?? void 0 })")]
     public extern static VideoEncoderEncodeOptions OptionalVp9(
         [ESName("vp9")] VideoEncoderEncodeOptionsForVp9? Vp9 = default);
 }
@@ -3306,23 +3519,27 @@ public record VideoFrameMetadata(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="Segments">VideoFrameMetadata 字典中的 segments 成员，WebIDL 类型为 sequence&lt;Segment&gt;。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-videoframemetadata-segments">Media Capture and Streams Extensions: Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022segments\u0022: __arg1 ?? void 0 })")]
     public extern static VideoFrameMetadata OptionalSegments(
         [ESName("segments")] Segment[]? Segments = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BackgroundBlur">VideoFrameMetadata 字典中的 backgroundBlur 成员，WebIDL 类型为 BackgroundBlur。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-videoframemetadata-backgroundblur">Media Capture and Streams Extensions: Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundBlur\u0022: __arg1 ?? void 0 })")]
     public extern static VideoFrameMetadata OptionalBackgroundBlur(
         [ESName("backgroundBlur")] BackgroundBlur? BackgroundBlur = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="BackgroundSegmentationMask">VideoFrameMetadata 字典中的 backgroundSegmentationMask 成员，WebIDL 类型为 ImageBitmap。可省略。 <see href="https://w3c.github.io/mediacapture-extensions/#dom-videoframemetadata-backgroundsegmentationmask">Media Capture and Streams Extensions: Members</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022backgroundSegmentationMask\u0022: __arg1 ?? void 0 })")]
     public extern static VideoFrameMetadata OptionalBackgroundSegmentationMask(
         [ESName("backgroundSegmentationMask")] ImageBitmap? BackgroundSegmentationMask = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({  })")]
     public extern static VideoFrameMetadata Optional();
 }
 
@@ -3366,6 +3583,7 @@ public record WebGLContextAttributes(
     /// <param name="failIfMajorPerformanceCaveat">WebGLContextAttributes 字典中的 failIfMajorPerformanceCaveat 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLContextAttributes.failIfMajorPerformanceCaveat</see></param>
     /// <param name="desynchronized">WebGLContextAttributes 字典中的 desynchronized 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLContextAttributes.desynchronized</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022alpha\u0022: !!__arg1, \u0022depth\u0022: !!__arg2, \u0022stencil\u0022: !!__arg3, \u0022antialias\u0022: !!__arg4, \u0022premultipliedAlpha\u0022: !!__arg5, \u0022preserveDrawingBuffer\u0022: !!__arg6, \u0022powerPreference\u0022: __arg7, \u0022failIfMajorPerformanceCaveat\u0022: !!__arg8, \u0022desynchronized\u0022: !!__arg9 })")]
     public extern static WebGLContextAttributes OptionalAlphaDepthStencil9(
         [ESName("alpha")] bool alpha = false,
         [ESName("depth")] bool depth = false,
@@ -3380,6 +3598,7 @@ public record WebGLContextAttributes(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="xrCompatible">WebGLContextAttributes 字典中的 xrCompatible 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://immersive-web.github.io/webxr/#dom-webglcontextattributes-xrcompatible">WebXR Device API: 11.3 WebGL Context Compatibility</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022xrCompatible\u0022: !!__arg1 })")]
     public extern static WebGLContextAttributes OptionalXrCompatible(
         [ESName("xrCompatible")] bool xrCompatible = false);
 }
@@ -3405,6 +3624,7 @@ public record XRSessionInit(
     /// <param name="RequiredFeatures">XRSessionInit 字典中的 requiredFeatures 成员，WebIDL 类型为 sequence&lt;DOMString&gt;。可省略。 <see href="https://immersive-web.github.io/webxr/#dom-xrsessioninit-requiredfeatures">WebXR Device API: 3.4 Feature Dependencies</see></param>
     /// <param name="OptionalFeatures">XRSessionInit 字典中的 optionalFeatures 成员，WebIDL 类型为 sequence&lt;DOMString&gt;。可省略。 <see href="https://immersive-web.github.io/webxr/#dom-xrsessioninit-optionalfeatures">WebXR Device API: 3.4 Feature Dependencies</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022requiredFeatures\u0022: __arg1 ?? void 0, \u0022optionalFeatures\u0022: __arg2 ?? void 0 })")]
     public extern static XRSessionInit OptionalRequiredFeaturesOptionalFeatures(
         [ESName("requiredFeatures")] string[]? RequiredFeatures = default,
         [ESName("optionalFeatures")] string[]? OptionalFeatures = default);
@@ -3412,12 +3632,14 @@ public record XRSessionInit(
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="DepthSensing">XRSessionInit 字典中的 depthSensing 成员，WebIDL 类型为 XRDepthStateInit。可省略。 <see href="https://immersive-web.github.io/depth-sensing/#dom-xrsessioninit-depthsensing">WebXR Depth Sensing Module: 2.3 Session configuration</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022depthSensing\u0022: __arg1 ?? void 0 })")]
     public extern static XRSessionInit OptionalDepthSensing(
         [ESName("depthSensing")] XRDepthStateInit? DepthSensing = default);
 
     /// <summary>仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。</summary>
     /// <param name="DomOverlay">XRSessionInit 字典中的 domOverlay 成员，WebIDL 类型为 XRDOMOverlayInit?。可省略。 <see href="https://immersive-web.github.io/dom-overlays/#dom-xrsessioninit-domoverlay">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see></param>
     /// <returns>包含本组已指定成员的字典对象。</returns>
+    [ESInline("({ \u0022domOverlay\u0022: __arg1 })")]
     public extern static XRSessionInit OptionalDomOverlay(
         [ESName("domOverlay")] XRDOMOverlayInit? DomOverlay = default);
 }

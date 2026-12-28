@@ -10,7 +10,7 @@ public static partial class RuntimeModule
     /// 静态扩展方法可绑定 null。JS 剩余参数又会改变函数的 length，因此只有两端的 CIL 参数数目
     /// 能区分绑定与直接转发。每次构造都要有独立的函数对象，避免共享指针上的委托类型和调用列表相互覆盖。
     /// </remarks>
-    [RuntimeIntrinsic(RuntimeOp.DelegateCreate)]
+    [Jazor(Op.Import, RuntimeOp.DelegateCreate)]
     public static object CreateDelegate(object? target, object fn, string key, string typeTag,
         int methodArity, int invokeArity, Array<string>? conversions = null)
     {
@@ -65,9 +65,7 @@ public static partial class RuntimeModule
         JsRuntime.StrictEquals(JsRuntime.Get(a, "target"), JsRuntime.Get(b, "target")) &&
         JsRuntime.StrictEquals(JsRuntime.Get(a, "key"), JsRuntime.Get(b, "key"));
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateEqual)]
-    [Jazor(Op.Compile, "bool System.Delegate::op_Equality(System.Delegate, System.Delegate)",
-        nameof(RuntimeOp.DelegateEqual), RawStack = true, DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
+    [Jazor(Op.Import, "bool System.Delegate::op_Equality(System.Delegate, System.Delegate)", DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
     public static bool DelegateEqual(object? left, object? right)
     {
         if (JsRuntime.StrictEquals(left, right)) return true;
@@ -81,9 +79,7 @@ public static partial class RuntimeModule
         return true;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateNotEqual)]
-    [Jazor(Op.Compile, "bool System.Delegate::op_Inequality(System.Delegate, System.Delegate)",
-        nameof(RuntimeOp.DelegateNotEqual), RawStack = true, DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
+    [Jazor(Op.Import, "bool System.Delegate::op_Inequality(System.Delegate, System.Delegate)", DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
     public static bool DelegateNotEqual(object? left, object? right) => !DelegateEqual(left, right);
 
     private static void CheckDelegateTypes(object? left, object? right)
@@ -92,8 +88,7 @@ public static partial class RuntimeModule
             throw new ArgumentException("Delegates must be of the same type.");
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateCombine)]
-    [Jazor(Op.Compile, "System.Delegate System.Delegate::Combine(System.Delegate, System.Delegate)", nameof(RuntimeOp.DelegateCombine),
+    [Jazor(Op.Import, "System.Delegate System.Delegate::Combine(System.Delegate, System.Delegate)",
         DifferentialCase = "Delegates.MulticastCombineAndRemove")]
     public static object? CombineDelegates(object? left, object? right)
     {
@@ -104,8 +99,7 @@ public static partial class RuntimeModule
         return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DelegateRemove)]
-    [Jazor(Op.Compile, "System.Delegate System.Delegate::Remove(System.Delegate, System.Delegate)", nameof(RuntimeOp.DelegateRemove),
+    [Jazor(Op.Import, "System.Delegate System.Delegate::Remove(System.Delegate, System.Delegate)",
         DifferentialCase = "Delegates.MulticastCombineAndRemove")]
     public static object? RemoveDelegate(object? source, object? value)
     {

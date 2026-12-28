@@ -133,7 +133,7 @@ internal sealed partial class PreviewBindingEmitter
             }
             else if (type == "const")
             {
-                bodyMembers.Add(Indent(EmitConst(member, namespaceName, memberDocumentation?.Documentation), 1));
+                bodyMembers.Add(Indent(EmitConst(member, declaration.Name!, namespaceName, memberDocumentation?.Documentation), 1));
             }
         }
 
@@ -162,7 +162,7 @@ internal sealed partial class PreviewBindingEmitter
         return builder.ToString();
     }
 
-    private string EmitConst(JsonElement member, string? namespaceName, WebIdlDocumentation? documentation = null)
+    private string EmitConst(JsonElement member, string owner, string? namespaceName, WebIdlDocumentation? documentation = null)
     {
         var memberName = member.GetStringOrNull("name") ?? throw new InvalidOperationException("Const name is required.");
         var type = ResolveInlineType(member.GetProperty("idlType"), namespaceName, WebIdlNaming.ToPascalCase(memberName));
@@ -174,7 +174,7 @@ internal sealed partial class PreviewBindingEmitter
         // JavaScript Number/BigInt hosts are not C# const-compatible. Keep these constants
         // bound to the native interface object; CLR primitive WebIDL constants remain const.
         builder.Append(_typeMapper.IsNonConstHostType(type)
-            ? $"public static extern {type} {propertyName} {{ get; }}"
+            ? $"public static extern {type} {propertyName} {{ [ESInline({EscapeInlineTemplate(FormatMemberAccess(owner, memberName))})] get; }}"
             : $"public const {type} {propertyName} = {value};");
         return builder.ToString();
     }

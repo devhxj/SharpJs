@@ -103,7 +103,7 @@ internal static class WebIdlTypeCatalog
             ["Location"] = new("LocationRef"),
         };
 
-    // Console 已由 internal/Console.Primitives.cs 提供。再次生成会造成公开类型重名。
+    // Global 在 System.Console 上声明扩展。生成同名 Web 类型会遮蔽扩展的接收类型。
     private static readonly HashSet<string> AuthoredHostDeclarations = ["Console"];
 
     private static readonly IReadOnlyDictionary<string, WebIdlHostTypeDescriptor> HostTypesByName =

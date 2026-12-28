@@ -89,6 +89,7 @@ internal static partial class ReachabilityAnalyzer
         /// <remarks>两边都按发现顺序遍历，确保首次入队的来源模块和原因稳定。</remarks>
         private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
         {
+            if (WebProjection.IsHost(assembly, typeHandle)) return;
             if (FrameworkAssembly.IsFramework(assembly) &&
                 !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
             var fullName = assembly.TypeName(typeHandle);

@@ -32,8 +32,12 @@ public sealed class WhiteListLookupTests
             WhiteListLookup.Resolve(set, formatter, bindings, new(target, "ToString", signature, Instantiation.Empty), receiver);
 
         Assert.Null(Resolve(BindingTable.Default, owner).RawOperation);
+        Assert.Equal(RuntimeOp.ObjectString, WhiteListLookup.Resolve(set, formatter, table,
+            new(owner, "ToString", signature, Instantiation.Empty), null).RawOperation);
+        Assert.Equal("CharacterString", Resolve(table, receiver).Entry?.SelfHosted?.ExportName);
         Assert.Equal(RuntimeOp.ObjectString, Resolve(table, owner).RawOperation);
-        Assert.Equal(RuntimeOp.CharacterString, Resolve(table, receiver).RawOperation);
+        Assert.Same(Resolve(table, receiver).Entry, WhiteListLookup.Resolve(set, formatter, table,
+            new(owner, "ToString", signature, Instantiation.Empty), receiver, constrained: true).Entry);
         var reject = new BindingEntry("instance string System.Char::ToString()", "", "blocked", Kind: BindingKind.Reject);
         Assert.Same(reject, Resolve(table.Merge([reject]), owner).Entry);
     }
@@ -54,7 +58,7 @@ public sealed class WhiteListLookupTests
             using SharpJs.Bindings;
             static class Gates
             {
-                [Jazor(Op.Compile, "void Gate::Start(object)", "MonitorAcquire",
+                [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.MonitorAcquire, "void Gate::Start(object)",
                     TargetAssembly = "Library", RawStack = true, DifferentialCase = "gate")]
                 public static void Enter(object key) { }
             }
@@ -82,22 +86,18 @@ public sealed class WhiteListLookupTests
         Assert.Same(reject, refused.Entry);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void FallbackRespectsTheNearestBodyForBothBaseAndReceiverLookup(bool fallback)
+    [Fact]
+    public void BaseAndReceiverLookupRetainTheNearestDispatchSlot()
     {
         using var fixture = new MetadataFixture();
         var producer = Path.Combine(Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!, "Producer.dll");
-        ProducerFixture.Emit(producer, $$"""
+        ProducerFixture.Emit(producer, """
             using SharpJs.Bindings;
             static class Messages
             {
-                [Jazor(Op.Inline, "instance string System.Exception::get_Message()", "'adapter'",
-                    Fallback = {{(fallback ? "true" : "false")}})]
+                [Jazor(Op.Inline, "instance string System.Exception::get_Message()", "'adapter'")]
                 public static extern string Message(object error);
-                [Jazor(Op.Inline, "instance int32 System.Collections.ArrayList::get_Count()", "0",
-                    Fallback = {{(fallback ? "true" : "false")}})]
+                [Jazor(Op.Inline, "instance int32 System.Collections.ArrayList::get_Count()", "0")]
                 public static extern int Count(object list);
             }
             """);
@@ -114,7 +114,7 @@ public sealed class WhiteListLookupTests
         WhiteListLookup.Result Lookup(TypeInfo target, TypeInfo? receiver = null) =>
             WhiteListLookup.Resolve(set, formatter, table, new(target, "get_Message", signature, Instantiation.Empty), receiver);
 
-        var expected = fallback ? null : Assert.Single(entries, e => e.FullSignature.Contains("get_Message"));
+        var expected = Assert.Single(entries, e => e.FullSignature.Contains("get_Message"));
         Assert.Same(expected, Lookup(owner).Entry);
         Assert.True(core.TryFindType("System.InvalidOperationException", out var derived));
         var inherited = Lookup(core.DefinitionType(derived));
@@ -132,7 +132,7 @@ public sealed class WhiteListLookupTests
         var count = core.Metadata.GetMethodDefinition(getter).DecodeSignature(formatter, Instantiation.Empty);
         var retry = WhiteListLookup.Resolve(set, formatter, table,
             new(core.DefinitionType(contract), "get_Count", count, Instantiation.Empty, getter), core.DefinitionType(list));
-        Assert.Same(fallback ? null : Assert.Single(entries, e => e.FullSignature.Contains("get_Count")), retry.Entry);
+        Assert.Same(Assert.Single(entries, e => e.FullSignature.Contains("get_Count")), retry.Entry);
     }
 
     [Theory]
@@ -201,7 +201,8 @@ public sealed class WhiteListLookupTests
         if (refused == null)
         {
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            Assert.Equal(RuntimeOp.ExceptionMessage, hit.Binding.CompileOperation);
+            Assert.Equal(BindingKind.Import, hit.Binding.Kind);
+            Assert.Equal("GetExceptionMessage", hit.Binding.SelfHosted?.ExportName);
             Assert.Contains("GetExceptionMessage", Assert.Single(result.Files, f => f.RelativePath == "messages.js").Content);
         }
         else
@@ -311,7 +312,7 @@ public sealed class WhiteListLookupTests
         Assert.Empty(diagnostics);
         var lookup = WhiteListLookup.Resolve(set, formatter, table,
             new(core.DefinitionType(type), nameof(GetType), signature, Instantiation.Empty, method), null);
-        Assert.Null(lookup.Entry);
-        Assert.Equal(RuntimeOp.ObjectType, lookup.RawOperation);
+        Assert.Null(lookup.RawOperation);
+        Assert.Equal("ObjectType", lookup.Entry?.SelfHosted?.ExportName);
     }
 }

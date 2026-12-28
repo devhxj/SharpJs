@@ -3,6 +3,7 @@ using Acornima.Ast;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -19,7 +20,8 @@ public static partial class JsEmitter
             IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
             _ => throw new InvalidOperationException($"Unknown call target {call.Target.GetType().Name}"),
         };
-        return value;
+        return call.Target is IrBoundCallTarget { TaskType: { } task } ?
+            imports.RuntimeCall(RuntimeOp.TagTask, value, Literal(task)) : value;
     }
 
     private static Identifier ModuleFunction(IrModuleCallTarget method, ModuleScope imports) =>
@@ -29,10 +31,15 @@ public static partial class JsEmitter
 
     private static Expression HostCall(HostMember target, Expression[] args)
     {
-        for (var i = args.Length - target.OptionalCount; i < args.Length; i++)
-            args[i] = Logical(Operator.NullishCoalescing, args[i], Unary(Operator.Void, Integer(0)));
+        var firstOptional = args.Length - target.OptionalCount;
+        var count = args.Length;
+        while (count > firstOptional && args[count - 1] is NullLiteral) count--;
+        if (count < args.Length) args = args[..count];
+        for (var i = firstOptional; i < args.Length; i++)
+            if (args[i] is not (StringLiteral or BooleanLiteral or NumericLiteral or TemplateLiteral))
+                args[i] = Logical(Operator.NullishCoalescing, args[i], Unary(Operator.Void, Integer(0)));
         if (target.SpreadLast) args[^1] = new SpreadElement(args[^1]);
-        var owner = target.Global is { } name ? new Identifier(name) : args[0];
+        var owner = target.Global is { } name ? HostPath(name) : args[0];
         if (target.Operation == HostOperation.Construct)
             return new NewExpression(owner, NodeList.From(args));
         var member = target.IsComputed
@@ -47,6 +54,12 @@ public static partial class JsEmitter
             HostOperation.Invoke => Invoke(member, target.Global is null ? args[1..] : args),
             _ => throw new InvalidOperationException(),
         };
+
+        static Expression HostPath(string name)
+        {
+            var separator = name.LastIndexOf('.');
+            return separator < 0 ? new Identifier(name) : Member(HostPath(name[..separator]), name[(separator + 1)..]);
+        }
     }
 
     private static MemberExpression PrototypeCall(string type, string method) =>

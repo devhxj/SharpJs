@@ -23,7 +23,7 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
 
     private InlineTemplate? Template(SignatureScope scope, string signature, int arity, BindingEntry? implementation = null)
     {
-        // 首次遇到有方法体证明的调用才加载索引。托管调用直接使用真实定义，不能回查适配或 Fallback。
+        // 首次遇到有方法体证明的调用才加载索引。托管调用直接使用真实定义，不回查基础适配。
         var candidate = (rules ?? OptimizationIndex.BuiltIns).Find(scope, signature);
         if (candidate == null) return null;
         if (implementation?.SelfHosted is { } source &&

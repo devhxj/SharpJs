@@ -348,12 +348,7 @@ export function FirstCompleted(n) {
 }
 export function Formatted(n) {
   n = n | 0;
-  let value = null;
-  const reference = CreateReference(() => value, $v => {
-    value = $v;
-  });
-  const value2 = Create(3, 2);
-  reference.set(value2);
+  let value = Create(3, 2);
   AppendLiteral(CreateReference(() => value, $v => {
     value = $v;
   }), "|");

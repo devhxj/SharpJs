@@ -103,7 +103,7 @@ public sealed class CoverageDeepTests
                     new IrLoadException(4),
                     new IrNewException(4, ["System.Exception", "System.Object"], "message", null, null, null),
                     new IrRuntimeCall(4, StackType.Object, RuntimeOp.ExceptionMessage, [0]),
-                    new IrRuntimeCall(4, StackType.Object, RuntimeOp.ExceptionInner, [0]),
+                    new IrRuntimeCall(4, StackType.Object, RuntimeOp.NullCheck, [0]),
                     new IrRethrow(),
                     new IrEndFinally(),
                     new IrEndFilter(0),

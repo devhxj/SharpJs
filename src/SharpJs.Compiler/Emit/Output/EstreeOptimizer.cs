@@ -15,6 +15,7 @@ internal sealed class EstreeOptimizer : AstRewriter
         Node result = updated switch
         {
             ConditionalExpression choice => Simplify(choice),
+            LogicalExpression { Operator: Operator.NullishCoalescing, Left: StringLiteral or TemplateLiteral } text => text.Left,
             NonLogicalBinaryExpression { Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 } } cast
                 when SignedInteger(cast.Left) => cast.Left,
             NonUpdateUnaryExpression { Operator: Operator.LogicalNot, Argument: BinaryExpression comparison } negation =>

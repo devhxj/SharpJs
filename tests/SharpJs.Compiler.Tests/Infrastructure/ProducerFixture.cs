@@ -29,7 +29,6 @@ internal static class ProducerFixture
     internal static BindingTable Merge(this BindingTable table, IEnumerable<BindingEntry> declarations,
         LoadedAssembly? producer = null) => new(table.Entries.Concat(declarations))
         {
-            Hosts = table.Hosts,
             Sources = producer == null ? table.Sources : table.Sources.Append(producer).ToHashSet()
         };
 

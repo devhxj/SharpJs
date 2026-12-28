@@ -1,4 +1,17 @@
 assembly: BclBindings.dll
+module: ConsoleOutput
+# @scenario bcl-bindings.console.clear | Clearing a redirected console does not write a text line.
+stdout Clear()
+# @scenario bcl-bindings.console.blank | A parameterless call writes one newline.
+stdout Blank()
+# @scenario bcl-bindings.console.integer | Signed output preserves the Int32 minimum.
+stdout Integer(-2147483648)
+# @scenario bcl-bindings.console.null | A null string writes an empty line.
+stdout Text(null)
+# @scenario bcl-bindings.console.literal | A single string preserves percent signs and embedded line endings.
+stdout Text("100% %s\r\nend")
+# @scenario bcl-bindings.console.interpolated | The formatted argument is written as one line.
+stdout Interpolate(42)
 module: Strings
 # @scenario bcl-bindings.strings.empty | Reading string.Empty returns the empty string.
 call Empty()

@@ -7,6 +7,7 @@ namespace Differential;
 public sealed record Step(string Module, string Member, IReadOnlyList<string> Arguments, bool IsField, string? ScenarioId = null, string? ScenarioIntent = null)
 {
     public int? Take { get; init; }
+    public bool ObserveOutput { get; init; }
     public string Display => IsField ? $"{Module}.{Member}" :
         (Take is int count ? $"take {count} " : "") + $"{Module}.{Member}({string.Join(", ", Arguments)})";
 
@@ -16,7 +17,8 @@ public sealed record Step(string Module, string Member, IReadOnlyList<string> Ar
 /// <summary>
 /// The per-case manifest (<c>case.txt</c>): the two legs share it so neither picks its own inputs.
 /// Lines: <c>assembly: X.dll</c> (optional, default &lt;directory&gt;.dll), <c>module: Name</c> (switches the target),
-/// <c>field Name</c>, <c>call Name(args)</c>, <c>take N Name(args)</c> for bounded enumeration and disposal.
+/// <c>field Name</c>, <c>call Name(args)</c>, <c>stdout Name(args)</c> to include console output,
+/// <c>take N Name(args)</c> for bounded enumeration and disposal.
 /// </summary>
 public sealed class CaseFile
 {
@@ -66,7 +68,7 @@ public sealed class CaseFile
                 continue;
             }
             var separator = line.IndexOfAny([' ', '\t']);
-            if (separator < 0 || line[..separator] is not ("field" or "call" or "take")) throw Error($"unreadable line '{line}'");
+            if (separator < 0 || line[..separator] is not ("field" or "call" or "stdout" or "take")) throw Error($"unreadable line '{line}'");
             if (module.Length == 0) throw Error("missing module");
             var isField = line[..separator] == "field";
             var target = line[separator..].TrimStart();
@@ -86,7 +88,8 @@ public sealed class CaseFile
                 throw Error("invalid member name");
             if (open >= 0 && (isField || !target.EndsWith(')'))) throw Error("invalid argument list");
             var args = open < 0 ? [] : SplitArguments(target[(open + 1)..^1]);
-            file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent) { Take = take });
+            file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent)
+                { Take = take, ObserveOutput = line[..separator] == "stdout" });
             pendingScenario = null;
         }
         if (pendingScenario is not null) throw new FormatException($"{file.Name}/case.txt: scenario '{pendingScenario.Value.Id}' has no observation.");

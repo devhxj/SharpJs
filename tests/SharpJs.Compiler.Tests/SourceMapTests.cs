@@ -29,8 +29,8 @@ public sealed class SourceMapTests
     [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-arg", 32, 28)]
     [InlineData("exceptions", "Exceptions.dll", "exceptions.js", "Exceptions.cs", "null-reference", 424, 13)]
     [InlineData("two-modules", "TwoModules.dll", "a.js", "A.cs", "RecordFilter(accept)", 54, 42)]
-    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "return a + b | 0;", 7, 44)]
-    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", " = RemainderInt32(x, y);", 80, 13)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", "return a + b | 0;", 6, 44)]
+    [InlineData("scenario-int32", "scenario-int32.dll", "scenario-int32.js", "ScenarioInt32.cs", " = RemainderInt32(x, y);", 79, 13)]
     [InlineData("scenario-boolean", "scenario-boolean.dll", "scenario-boolean.js", "ScenarioBoolean.cs", "DivideInt32(24, value)", 128, 9)]
     public async Task NodeReadsOriginalStatementPosition(string project, string dll, string jsPath,
         string sourceFile, string marker, int expectedLine, int expectedColumn)

@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
@@ -49,23 +48,27 @@ internal static partial class JsRuntime
     internal static extern string ObjectText(object? value);
 }
 
+// 句柄的不可变标记由 ldtoken 创建。传递句柄时按值使用该标记，无需按托管结构体复制字段。
+[Jazor(Op.Allowed, "System.RuntimeTypeHandle")]
+[Jazor(Op.Allowed, "System.RuntimeMethodHandle")]
+[Jazor(Op.Allowed, "System.RuntimeFieldHandle")]
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.TagArray)]
+    [Jazor(Op.Import, RuntimeOp.TagArray)]
     public static object? TagArray(object? array, object tags)
     {
         JsRuntime.Set(array, "$types", tags);
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TagTask)]
+    [Jazor(Op.Import, RuntimeOp.TagTask)]
     public static object? TagTask(object? task, string closedType)
     {
         JsRuntime.Set(task, "$type", closedType);
         return task;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CreateObject)]
+    [Jazor(Op.Import, RuntimeOp.CreateObject)]
     public static object CreateObject()
     {
         var value = JsRuntime.NewObject();
@@ -77,51 +80,42 @@ public static partial class RuntimeModule
     {
         var target = Deref(value);
         if (JsRuntime.IsNullish(target)) throw new NullReferenceException();
-        if (Text.Equal(JsRuntime.TypeOf(target), "string")) return "System.String";
+        if (JsRuntime.Equal(JsRuntime.TypeOf(target), "string")) return "System.String";
         var tag = JsRuntime.GetText(target, "$type");
         if (JsRuntime.IsNotNullish(tag)) return tag;
         if (JsRuntime.IsNotNullish(JsRuntime.Get(target, "$status"))) return "System.Threading.Tasks.Task";
         return "System.Object";
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ObjectString)]
-    [Jazor(Op.Compile, "instance string System.Object::ToString()",
-        nameof(RuntimeOp.ObjectString), RawStack = true, DifferentialCase = "language:objects-members/ObjectToString.cs")]
+    [Jazor(Op.Compile, RuntimeOp.ObjectString, "instance string System.Object::ToString()", RawStack = true, DifferentialCase = "language:objects-members/ObjectToString.cs")]
     public static string ObjectString(object? receiver)
     {
         var value = Deref(receiver);
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-        if (Text.Equal(JsRuntime.TypeOf(value), "string")) return JsRuntime.ObjectText(value);
+        if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string")) return JsRuntime.ObjectText(value);
         if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
             return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
         var payload = JsRuntime.Get(value, "value");
         if (JsRuntime.IsNotNullish(payload) && JsRuntime.IsNullish(JsRuntime.Get(value, "$types")))
         {
-            if (Text.Equal(TypeNameOf(value), "System.Boolean")) return JsRuntime.Truthy(payload) ? "True" : "False";
-            if (Text.Equal(TypeNameOf(value), "System.Char")) return CharacterString(payload);
+            if (JsRuntime.Equal(TypeNameOf(value), "System.Boolean")) return JsRuntime.Truthy(payload) ? "True" : "False";
+            if (JsRuntime.Equal(TypeNameOf(value), "System.Char")) return CharacterString(payload);
             return JsRuntime.ObjectText(payload);
         }
         return TypeNameOf(value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.CharacterString)]
-    [Jazor(Op.Compile, "instance string System.Char::ToString()",
-        nameof(RuntimeOp.CharacterString), RawStack = true, DifferentialCase = "language:audit/types/BoxedChar.cs")]
+    [Jazor(Op.Import, "instance string System.Char::ToString()", DifferentialCase = "language:audit/types/BoxedChar.cs")]
     public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
 
     private static object? _runtimeTypes;
 
     // Exception.GetType 是隐藏 Object.GetType 的转发方法，两个声明都返回同一运行时类型句柄。
-    [RuntimeIntrinsic(RuntimeOp.ObjectType)]
-    [Jazor(Op.Compile, "instance System.Type System.Exception::GetType()",
-        nameof(RuntimeOp.ObjectType), RawStack = true, DifferentialCase = "Exceptions.ExceptionType")]
-    [Jazor(Op.Compile, "instance System.Type System.Object::GetType()",
-        nameof(RuntimeOp.ObjectType), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "instance System.Type System.Exception::GetType()", DifferentialCase = "Exceptions.ExceptionType")]
+    [Jazor(Op.Import, "instance System.Type System.Object::GetType()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static object ObjectType(object? value) => TypeHandle(TypeNameOf(value));
 
-    [RuntimeIntrinsic(RuntimeOp.TypeHandle)]
-    [Jazor(Op.Compile, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)",
-        nameof(RuntimeOp.TypeHandle), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static object TypeHandle(string token)
     {
         if (_runtimeTypes is null) _runtimeTypes = JsRuntime.NewMonitorTable();
@@ -134,9 +128,7 @@ public static partial class RuntimeModule
         return type;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RuntimeTypeToken)]
-    [Jazor(Op.Compile, "instance System.RuntimeTypeHandle System.Type::get_TypeHandle()",
-        nameof(RuntimeOp.RuntimeTypeToken), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "instance System.RuntimeTypeHandle System.Type::get_TypeHandle()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static string RuntimeTypeToken(object? type)
     {
         if (JsRuntime.IsNullish(type)) throw new NullReferenceException();
@@ -146,42 +138,28 @@ public static partial class RuntimeModule
     // RuntimeTypeHandle operators compare a token with an object. A string
     // containing the same spelling as a token is never a boxed handle.
     private static bool MatchesHandle(object? boxed, object? token) =>
-        JsRuntime.IsNotNullish(boxed) && Text.Equal(JsRuntime.GetText(boxed, "$type"), "System.RuntimeTypeHandle")
+        JsRuntime.IsNotNullish(boxed) && JsRuntime.Equal(JsRuntime.GetText(boxed, "$type"), "System.RuntimeTypeHandle")
         && JsRuntime.StrictEquals(JsRuntime.Get(boxed, "value"), token);
 
-    [RuntimeIntrinsic(RuntimeOp.HandleEquals)]
-    [Jazor(Op.Compile, "bool System.RuntimeTypeHandle::op_Equality(System.RuntimeTypeHandle, object)",
-        nameof(RuntimeOp.HandleEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.RuntimeTypeHandle::op_Equality(object, System.RuntimeTypeHandle)",
-        nameof(RuntimeOp.HandleEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Equality(System.RuntimeTypeHandle, object)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Equality(object, System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static bool HandleEquals(object? a, object? b) => MatchesHandle(a, b) || MatchesHandle(b, a);
 
-    [RuntimeIntrinsic(RuntimeOp.HandleNotEquals)]
-    [Jazor(Op.Compile, "bool System.RuntimeTypeHandle::op_Inequality(System.RuntimeTypeHandle, object)",
-        nameof(RuntimeOp.HandleNotEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.RuntimeTypeHandle::op_Inequality(object, System.RuntimeTypeHandle)",
-        nameof(RuntimeOp.HandleNotEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Inequality(System.RuntimeTypeHandle, object)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Inequality(object, System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static bool HandleNotEquals(object? a, object? b) => !HandleEquals(a, b);
 
-    [RuntimeIntrinsic(RuntimeOp.TypeEquals)]
-    [Jazor(Op.Compile, "bool System.RuntimeMethodHandle::op_Equality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)",
-        nameof(RuntimeOp.TypeEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.RuntimeFieldHandle::op_Equality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)",
-        nameof(RuntimeOp.TypeEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.Type::op_Equality(System.Type, System.Type)",
-        nameof(RuntimeOp.TypeEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    public static bool TypeEquals(object? a, object? b) => JsRuntime.StrictEquals(a, b);
+    [Jazor(Op.Inline, "bool System.RuntimeMethodHandle::op_Equality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.RuntimeFieldHandle::op_Equality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.Type::op_Equality(System.Type, System.Type)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    private static void TypeEquals() { }
 
-    [RuntimeIntrinsic(RuntimeOp.TypeNotEquals)]
-    [Jazor(Op.Compile, "bool System.RuntimeMethodHandle::op_Inequality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)",
-        nameof(RuntimeOp.TypeNotEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.RuntimeFieldHandle::op_Inequality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)",
-        nameof(RuntimeOp.TypeNotEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    [Jazor(Op.Compile, "bool System.Type::op_Inequality(System.Type, System.Type)",
-        nameof(RuntimeOp.TypeNotEquals), RawStack = true, DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    public static bool TypeNotEquals(object? a, object? b) => !TypeEquals(a, b);
+    [Jazor(Op.Inline, "bool System.RuntimeMethodHandle::op_Inequality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.RuntimeFieldHandle::op_Inequality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.Type::op_Inequality(System.Type, System.Type)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    private static void TypeNotEquals() { }
 
-    [RuntimeIntrinsic(RuntimeOp.CheckFinite)]
+    [Jazor(Op.Import, RuntimeOp.CheckFinite)]
     public static double CheckFinite(double number)
     {
         if (!JsRuntime.IsFinite(number)) throw new OverflowException();
@@ -192,9 +170,7 @@ public static partial class RuntimeModule
     // Recursion still matters, especially when an exception crosses a lock.
     private static object? _monitorDepths;
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorAcquire)]
-    [Jazor(Op.Compile, "void System.Threading.Monitor::Enter(object)",
-        nameof(RuntimeOp.MonitorAcquire), RawStack = true, DifferentialCase = "language:objects-members/MonitorProbe.cs")]
+    [Jazor(Op.Import, RuntimeOp.MonitorAcquire, "void System.Threading.Monitor::Enter(object)", DifferentialCase = "language:objects-members/MonitorProbe.cs")]
     public static void MonitorAcquire(object? key)
     {
         if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("obj");
@@ -202,9 +178,7 @@ public static partial class RuntimeModule
         JsRuntime.SetMonitorDepth(_monitorDepths, key, JsRuntime.MonitorDepth(_monitorDepths, key) + 1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorEnter)]
-    [Jazor(Op.Compile, "void System.Threading.Monitor::Enter(object, bool&)",
-        nameof(RuntimeOp.MonitorEnter), RawStack = true, DifferentialCase = "language:objects-members/MonitorProbe.cs")]
+    [Jazor(Op.Import, RuntimeOp.MonitorEnter, "void System.Threading.Monitor::Enter(object, bool&)", DifferentialCase = "language:objects-members/MonitorProbe.cs")]
     public static void MonitorEnter(object? key, object? taken)
     {
         if (JsRuntime.Truthy(Deref(taken))) throw new ArgumentException("lockTaken must be false.", "lockTaken");
@@ -212,9 +186,7 @@ public static partial class RuntimeModule
         JsRuntime.WriteLockTaken(taken, true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.MonitorExit)]
-    [Jazor(Op.Compile, "void System.Threading.Monitor::Exit(object)",
-        nameof(RuntimeOp.MonitorExit), RawStack = true, DifferentialCase = "language:objects-members/MonitorProbe.cs")]
+    [Jazor(Op.Import, RuntimeOp.MonitorExit, "void System.Threading.Monitor::Exit(object)", DifferentialCase = "language:objects-members/MonitorProbe.cs")]
     public static void MonitorExit(object? key)
     {
         if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("obj");
@@ -227,10 +199,10 @@ public static partial class RuntimeModule
         else JsRuntime.SetMonitorDepth(_monitorDepths, key, depth - 1);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.DecimalConstant)]
+    [Jazor(Op.Import, RuntimeOp.DecimalConstant)]
     public static object? DecimalConstant(string digits, int scale) => CreateDecimal(digits, scale);
 
-    [RuntimeIntrinsic(RuntimeOp.NullableRead)]
+    [Jazor(Op.Import, RuntimeOp.NullableRead)]
     public static object? NullableRead(object? input, bool refInput, bool refOutput, bool copy, object marker)
     {
         var value = refInput ? Deref(input) : input;
@@ -238,7 +210,7 @@ public static partial class RuntimeModule
         return refOutput ? input : copy ? Clone(value) : value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.LiftedAnd)]
+    [Jazor(Op.Import, RuntimeOp.LiftedAnd)]
     public static object? LiftedAnd(object? a, object? b)
     {
         if (JsRuntime.IsNotNullish(a) && !JsRuntime.Truthy(a) ||
@@ -247,7 +219,7 @@ public static partial class RuntimeModule
         return JsRuntime.LiftBool(true);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.LiftedOr)]
+    [Jazor(Op.Import, RuntimeOp.LiftedOr)]
     public static object? LiftedOr(object? a, object? b)
     {
         if (JsRuntime.Truthy(a) || JsRuntime.Truthy(b)) return JsRuntime.LiftBool(true);
@@ -255,7 +227,7 @@ public static partial class RuntimeModule
         return JsRuntime.LiftBool(false);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RectangularArray)]
+    [Jazor(Op.Import, RuntimeOp.RectangularArray)]
     public static object? RectangularArray(string element, object dimensions, object? ctor, object? factory)
     {
         int rank = JsRuntime.Length(dimensions);
@@ -268,14 +240,12 @@ public static partial class RuntimeModule
         }
         var array = CreateArray(ctor, length, element, factory);
         JsRuntime.Set(array, "$dimensions", dimensions);
-        var suffix = Text.Concat2("[", Text.Concat2(JsRuntime.RepeatText(",", rank - 1), "]"));
-        JsRuntime.Set(array, "$type", Text.Concat2(element, suffix));
+        var suffix = JsRuntime.Concat2("[", JsRuntime.Concat2(JsRuntime.RepeatText(",", rank - 1), "]"));
+        JsRuntime.Set(array, "$type", JsRuntime.Concat2(element, suffix));
         return array;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.ArrayDimension)]
-    [Jazor(Op.Compile, "instance int32 System.Array::GetLength(int32)",
-        nameof(RuntimeOp.ArrayDimension), RawStack = true, DifferentialCase = "language:arrays/Rectangular.cs")]
+    [Jazor(Op.Import, "instance int32 System.Array::GetLength(int32)", DifferentialCase = "language:arrays/Rectangular.cs")]
     public static int ArrayDimension(object? array, int dimension)
     {
         if (JsRuntime.IsNullish(array)) throw new NullReferenceException();
@@ -302,7 +272,7 @@ public static partial class RuntimeModule
         return index;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RectangularGet)]
+    [Jazor(Op.Import, RuntimeOp.RectangularGet)]
     public static object? RectangularGet(object? array, object indices)
     {
         int index = RectangularIndex(array, indices);
@@ -310,14 +280,14 @@ public static partial class RuntimeModule
         return JsRuntime.GetBoolean(array, "$elemIsStruct") ? Clone(value) : value;
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RectangularSet)]
+    [Jazor(Op.Import, RuntimeOp.RectangularSet)]
     public static void RectangularSet(object? array, object indices, object? value)
     {
         int index = RectangularIndex(array, indices);
         StoreElement(array, index, JsRuntime.GetBoolean(array, "$elemIsStruct"), value);
     }
 
-    [RuntimeIntrinsic(RuntimeOp.RectangularAddress)]
+    [Jazor(Op.Import, RuntimeOp.RectangularAddress)]
     public static object? RectangularAddress(object? array, object indices)
     {
         int index = RectangularIndex(array, indices);

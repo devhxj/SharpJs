@@ -1,24 +1,21 @@
 using SharpJs.Bindings;
 using SharpJs.Web;
-using Text = SharpJs.Web.String;
 
 namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.InitializeArray)]
-    [Jazor(Op.Compile, "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)",
-        nameof(RuntimeOp.InitializeArray), RawStack = true, DifferentialCase = "language:m13-types/M13RvaArrays.cs")]
+    [Jazor(Op.Import, RuntimeOp.InitializeArray, "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)", DifferentialCase = "language:m13-types/M13RvaArrays.cs")]
     public static void InitializeArray(object? array, string field)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
-        int start = Text.IndexOf(field, "\0") + 1;
-        bool boolean = Text.Equal(JsRuntime.GetText(array, "$type"), "System.Boolean[]");
+        int start = JsRuntime.StringIndexOf(field, "\0") + 1;
+        bool boolean = JsRuntime.Equal(JsRuntime.GetText(array, "$type"), "System.Boolean[]");
         if (start == 0 || !boolean && JsRuntime.ElementWidth(array) == 0)
             throw new ArgumentException("Expected primitive array and RVA field.");
         var view = boolean ? array : JsRuntime.AsBytes(array);
         int length = JsRuntime.Length(view);
-        if (length > Text.Length(field) - start) throw new ArgumentException("RVA field too small.");
+        if (length > JsRuntime.StringLength(field) - start) throw new ArgumentException("RVA field too small.");
         for (int i = 0; i < length; i++)
         {
             int octet = JsRuntime.CharCodeAt(field, start + i);
@@ -27,12 +24,12 @@ public static partial class RuntimeModule
         }
     }
 
-    [RuntimeIntrinsic(RuntimeOp.TupleArray)]
+    [Jazor(Op.Import, RuntimeOp.TupleArray)]
     public static object? TupleArray(int length, object initial)
     {
         if (length < 0) throw new OverflowException();
         var array = JsRuntime.ArrayFilled(length, null);
-        JsRuntime.Set(array, "$type", Text.Concat2(JsRuntime.GetText(initial, "$type"), "[]"));
+        JsRuntime.Set(array, "$type", JsRuntime.Concat2(JsRuntime.GetText(initial, "$type"), "[]"));
         JsRuntime.SetBoolean(array, "$elemIsStruct", true);
         for (int i = 0; i < length; ++i) JsRuntime.SetIndex(array, i, Clone(initial));
         return array;
@@ -53,14 +50,14 @@ public static partial class RuntimeModule
         bool dstReference = JsRuntime.GetBoolean(destination, "$isRefArray");
         var src = JsRuntime.GetText(source, "$type");
         var dst = JsRuntime.GetText(destination, "$type");
-        if (!srcReference && !dstReference && !Text.Equal(src, dst)) throw new ArrayTypeMismatchException();
+        if (!srcReference && !dstReference && !JsRuntime.Equal(src, dst)) throw new ArrayTypeMismatchException();
         for (int i = 0; i < length; ++i)
         {
             int offset = backwards ? length - 1 - i : i;
             var value = JsRuntime.GetIndex(source, sourceIndex + offset);
-            if (srcReference && !dstReference) value = UnboxAny(value, Text.Slice(dst, 0, Text.Length(dst) - 2), true);
-            if (!srcReference && dstReference) value = Box(Text.Slice(src, 0, Text.Length(src) - 2), value, true);
-            if (dstReference && JsRuntime.IsNotNullish(value) && !Text.Equal(dst, "System.Object[]") &&
+            if (srcReference && !dstReference) value = UnboxAny(value, JsRuntime.SliceText(dst, 0, JsRuntime.StringLength(dst) - 2), true);
+            if (!srcReference && dstReference) value = Box(JsRuntime.SliceText(src, 0, JsRuntime.StringLength(src) - 2), value, true);
+            if (dstReference && JsRuntime.IsNotNullish(value) && !JsRuntime.Equal(dst, "System.Object[]") &&
                 IsInstance(value, JsRuntime.GetText(destination, "$elemType")) is null)
                 throw new InvalidCastException();
             JsRuntime.SetIndex(destination, destinationIndex + offset, clone ? Clone(value) : value);

@@ -114,6 +114,37 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Fact]
+    public void ExportWithAManagedBodyCannotDeclareAnExternTemplate()
+    {
+        AssertDiagnostic("""
+            using SharpJs.Web;
+            [ESModule("entry.js")]
+            public static class Entry
+            {
+                [ESInline("0")] public static int Value() => 1;
+            }
+            """, DiagnosticIds.InvalidInlineTemplate);
+    }
+
+    [Fact]
+    public void UnmappedWebConversionIdentifiesTheCallerAndTheActualOverload()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [ESModule("entry.js")]
+            public static class Entry
+            {
+                public static Number Convert(decimal value) => value;
+            }
+            """);
+        Assert.Empty(result.Files);
+        var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
+        Assert.Contains("Convert", error.Message);
+        Assert.Contains("IL_", error.Message);
+        Assert.Contains("SharpJs.Web.Number::op_Implicit(System.Decimal)", error.Message);
+    }
+
+    [Fact]
     public void InlineCannotReplaceACSharpImplementation()
     {
         var code = """
