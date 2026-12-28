@@ -65,8 +65,6 @@ public static partial class JsEmitter
         }
         if (iterator)
             w.Add(new ReturnStatement(RenderIterator(ir, imports, body, function.Suspension == StateMachineKind.AsyncIterator)));
-        else if (nativeAsync && ir.StateMachine is { } machine)
-            imports.RecoveredMachines.Add(TypePlan.InternalTypeJsName(ir.Assembly!, machine.Type));
 
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report

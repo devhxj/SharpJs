@@ -20,11 +20,10 @@ internal static partial class JsRuntime
     [ESInline("Number(__arg1) | 0")]
     public static extern int IntegerValue(object? value);
 
-    [ESInline("BigInt(__arg1)")]
+    // CIL Int64 已经使用 BigInt。这里仅擦除静态类型，不能再引入 CLR 箱。
+    [ESInline("__arg1")]
     public static extern object AsTicks(long ticks);
 
-    [ESInline("(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/).test(__arg1)")]
-    public static extern bool IsGuid(string value);
     [ESInline("Number(__arg1).toFixed((__arg2) | 0)")]
     public static extern string ToFixed(double value, int digits);
 

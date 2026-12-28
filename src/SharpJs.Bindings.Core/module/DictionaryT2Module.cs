@@ -1,6 +1,5 @@
 using SharpJs.Bindings;
 using SharpJs.Runtime;
-using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
@@ -9,10 +8,6 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/DictionaryT2Module.js")]
 internal static class DictionaryT2Module
 {
-    // 泛型擦除后只能从引用槽的当前表示区分数字、BigInt 和布尔值。其他表示沿用 null。
-    [ESInline("(typeof __arg1 === \"bigint\" ? 0n : (typeof __arg1 === \"number\" ? 0 : (typeof __arg1 === \"boolean\" ? false : null)))")]
-    private static extern object? DefaultLike(object? current);
-
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor()</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor()",
@@ -42,59 +37,49 @@ internal static class DictionaryT2Module
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::set_Item(K, V)</summary>
     [Jazor(Op.Import,
-        "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)",
+        "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)", PassKeyType = "K",
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
-    public static void _4782117440ef72b9(object? map, object? key, object? value)
+    public static void _4782117440ef72b9(object? map, object? key, object? value, string tag)
     {
-        RuntimeModule.DictionarySetValue(map, key, value);
+        RuntimeModule.DictionarySetValue(map, key, value, tag);
     }
 
     /// <summary>instance V System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Item(K)</summary>
     [Jazor(Op.Import,
-        "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)",
+        "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)", PassKeyType = "K",
         Note = "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictMissing")]
-    public static object? _e34658edc6032aec(object? map, object? key)
+    public static object? _e34658edc6032aec(object? map, object? key, string tag)
     {
-        return RuntimeModule.DictionaryGetValue(map, key);
+        return RuntimeModule.DictionaryGetValue(map, key, tag);
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::ContainsKey(K)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)", PassKeyType = "K",
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
-    public static bool _9dc906f2fcaaecb3(object? map, object? key)
+    public static bool _9dc906f2fcaaecb3(object? map, object? key, string tag)
     {
-        return RuntimeModule.DictionaryContainsKey(map, key);
+        return RuntimeModule.DictionaryContainsKey(map, key, tag);
     }
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::TryGetValue(K, V&amp;)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)",
-        Note = "Writes through M2 byref cell; resets default on miss; applies optional comparer normalization.",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)", PassKeyType = "K", PassOutDefault = "V",
         DifferentialCase = "Collections.DictTryGet")]
-    public static bool _6835c9a31fdb7c74(object? map, object? key, ref object? outValue)
-    {
-        // 已存在的键也可以映射到 null，必须单独判断命中。两条路径各写回一次引用槽。
-        if (RuntimeModule.DictionaryContainsKey(map, key))
-        {
-            outValue = RuntimeModule.DictionaryGetValue(map, key);
-            return true;
-        }
-        outValue = DefaultLike(outValue);
-        return false;
-    }
+    public static bool _6835c9a31fdb7c74(object? map, object? key, out object? value, object? missing, string tag)
+        => RuntimeModule.DictionaryTryGetValue(map, key, out value, missing, tag);
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::Remove(K)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)", PassKeyType = "K",
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictExtras")]
-    public static bool _ae1fd75f376453a3(object? map, object? key)
+    public static bool _ae1fd75f376453a3(object? map, object? key, string tag)
     {
-        return RuntimeModule.DictionaryRemoveValue(map, key);
+        return RuntimeModule.DictionaryRemoveValue(map, key, tag);
     }
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::Clear()</summary>
@@ -107,8 +92,8 @@ internal static class DictionaryT2Module
         RuntimeModule.DictionaryClear(map);
     }
 
-    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::Add(K, V)",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::Add(K, V)", PassKeyType = "K",
         DifferentialCase = "language:m13-collections/M13DuplicateKey.cs")]
-    public static void Add(object? map, object? key, object? value)
-        => RuntimeModule.DictionaryAddValue(map, key, value);
+    public static void Add(object? map, object? key, object? value, string tag)
+        => RuntimeModule.DictionaryAddValue(map, key, value, tag);
 }

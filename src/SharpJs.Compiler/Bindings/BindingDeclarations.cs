@@ -7,14 +7,25 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>基础实现与显式限制。可选改写及其排除项只在优化索引中表示。</summary>
 public enum BindingKind { Import, Inline, Alias, Compile, Reject }
 
-/// <summary>生成器校验自举方法的附加形参，验证器按调用点的闭合结果类型提供实参。</summary>
-internal enum ImportArguments { None, SequenceType, ResultDefault }
+/// <summary>生成器校验自举方法的附加形参，验证器按调用点的闭合签名提供实参。</summary>
+internal enum ImportArguments { None, SequenceType, ResultDefault, Equality, Key }
+
+/// <summary>生成器从开放签名记录比较类型所在的形参和泛型实参。直接形参的类型实参索引为 -1。</summary>
+internal readonly record struct ComparisonArgument(int Parameter, int Argument, bool ReferenceArray = false)
+{
+    internal TypeInfo Resolve(System.Collections.Immutable.ImmutableArray<TypeInfo> parameters)
+    {
+        var type = parameters[Parameter];
+        return Argument < 0 ? type : type.Args[Argument];
+    }
+}
 
 /// <summary>生成器将声明按完整签名写入 WhiteList，扫描器再用对应模块的令牌定位实现。</summary>
 internal sealed record MemberDeclaration(string Signature, BindingKind Kind, int Token, string? InlineTemplate,
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation, bool CompilerGenerated = false,
     string? TargetAssembly = null, string? ModulePath = null, string? ExportName = null,
-    ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false);
+    ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false, ComparisonArgument? Comparison = null,
+    int? OutDefault = null);
 
 /// <summary>默认值工厂及所需的泛型实参索引。-1 表示无参工厂。</summary>
 internal readonly record struct RuntimeDefault(RuntimeOp Operation, int ArgumentIndex);

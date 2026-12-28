@@ -1,4 +1,5 @@
 using System.Reflection.Metadata;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -80,29 +81,14 @@ public static partial class IrBuilder
 
     private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool isVirtual)
     {
-        if (FrameworkTypeInfo.IsEqualityComparer(ctx.Set, ctx.OwnerAssembly, call.Parent))
+        if (MethodDispatch.Comparer(ctx.Set, ctx.OwnerAssembly, call.Parent, call.Name, call.Signature) is { } comparer)
         {
-            var element = call.Parent.Args.Length > 0 ? call.Parent.Args[0] : null;
-            var tag = LiteralArgument(ref ctx, element is null || element.IsGenericParameter
+            var (operation, element) = comparer;
+            if (!TryPopArgs(ref ctx, instruction, ArgumentCount(call.Signature), out var args)) return false;
+            var tag = LiteralArgument(ref ctx, element.IsGenericParameter
                 ? "System.Object" : TypeFacts.RuntimeTypeTag(element));
-            if (call.Name == "get_Default" && !call.Signature.Header.IsInstance && call.Signature.ParameterTypes.IsEmpty)
-            {
-                AddRuntime(ref ctx, RuntimeOp.EqualityComparerDefault, [tag], StackType.Object, call.Signature.ReturnType);
-                return true;
-            }
-            if (call.Name == "Equals" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 2)
-            {
-                if (!TryPopArgs(ref ctx, instruction, 3, out var args)) return false;
-                AddRuntime(ref ctx, RuntimeOp.EqualityComparerEquals, [.. args, tag],
-                    StackType.Int32, call.Signature.ReturnType);
-                return true;
-            }
-            if (call.Name == "GetHashCode" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1)
-            {
-                if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
-                AddRuntime(ref ctx, RuntimeOp.EqualityComparerHash, [.. args, tag], StackType.Int32, call.Signature.ReturnType);
-                return true;
-            }
+            AddRuntime(ref ctx, operation, [.. args, tag], StackTypeOf(call.Signature.ReturnType), call.Signature.ReturnType);
+            return true;
         }
 
         if (call.Name == "Equals" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1 &&
@@ -138,31 +124,25 @@ public static partial class IrBuilder
         {
             var tupleType = factory ? call.Signature.ReturnType : call.Parent;
             int count = call.Signature.ParameterTypes.Length;
-            if (count > 8 || !TryPopArgs(ref ctx, instruction, count, out var args)) return false;
+            if (count > TupleLayout.Width || !TryPopArgs(ref ctx, instruction, count, out var args)) return false;
             // Create<T1,...,T8> receives T8, whereas the eight-argument
             // constructor already receives a nested ValueTuple as Rest.
-            if (factory && count == 8)
+            if (factory && count == TupleLayout.Width)
             {
                 int restTag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType.Args[7]));
-                int mask = LiteralArgument(ref ctx, TypeFacts.TupleCopyMask(ctx.Set, tupleType.Args[7], ctx.Formatter));
+                int mask = LiteralArgument(ref ctx, TypeFacts.TupleLayoutMask(ctx.Set, tupleType.Args[7], ctx.Formatter));
                 int rest = ctx.TemporarySlot;
                 ctx.Ops.Add(new IrRuntimeCall(rest, StackType.ValueType, RuntimeOp.TupleCreate, [restTag, mask, args[7]]));
                 args[7] = rest;
             }
             AddRuntime(ref ctx, RuntimeOp.TupleCreate,
                 [LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType)),
-                 LiteralArgument(ref ctx, TypeFacts.TupleCopyMask(ctx.Set, tupleType, ctx.Formatter)), .. args],
+                 LiteralArgument(ref ctx, TypeFacts.TupleLayoutMask(ctx.Set, tupleType, ctx.Formatter)), .. args],
                 StackType.ValueType, tupleType);
             return factory || create || StoreConstructedValue(ref ctx, instruction, tupleType);
         }
         if (create || !call.Signature.Header.IsInstance) return null;
-        RuntimeOp? operation = (call.Name, call.Signature.ParameterTypes.Length) switch
-        {
-            ("Equals", 1) => RuntimeOp.ValueEquals,
-            ("GetHashCode", 0) => RuntimeOp.ValueHash,
-            ("ToString", 0) => RuntimeOp.ValueToString,
-            _ => null
-        };
+        var operation = MethodDispatch.TupleOperation(ctx.Set, ctx.OwnerAssembly, receiver, call.Name, call.Signature);
         if (operation is null) return null;
         int arity = ArgumentCount(call.Signature);
         var state = ctx.Stack.Count >= arity ? ctx.Stack[^arity] : default;
@@ -205,7 +185,7 @@ public static partial class IrBuilder
         {
             if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
             var indexSlot = LiteralArgument(ref ctx, index);
-            var stack = clone ? StackType.ValueType : StackTypeOf(fieldType);
+            var stack = StorageStack(ctx.Formatter, fieldType, clone);
             AddRuntime(ref ctx, RuntimeOp.TupleGet, [receiver, indexSlot], stack, fieldType, cloneReturn: clone);
             return true;
         }

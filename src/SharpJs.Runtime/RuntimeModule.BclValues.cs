@@ -10,7 +10,7 @@ public static partial class RuntimeModule
     public static string SerializeJson(object? value, object? options)
     {
         if (JsRuntime.IsNotNullish(options)) throw new NotSupportedException("Custom JSON options.");
-        return JsRuntime.JsonStringify(JsRuntime.Payload(value)) ?? "null";
+        return JsRuntime.JsonStringify(HostValue(value)) ?? "null";
     }
 
     public static void ThrowFormat(string message)
@@ -43,11 +43,17 @@ public static partial class RuntimeModule
         return JsRuntime.AsTicks(ticks);
     }
 
-    public static object? DateTimeTicks(object? date) => Deref(date) ?? JsRuntime.AsTicks(0);
+    /// <summary>用于具有唯一 JS 基元表示的值。实例接收者可能是托管地址，右操作数已按值传入。</summary>
+    public static bool ScalarEquals(object? receiver, object? value) => JsRuntime.StrictEquals(Deref(receiver), value);
 
-    public static bool DateEquals(object? a, object? b) => JsRuntime.StrictEquals(DateTimeTicks(a), DateTimeTicks(b));
+    /// <summary>同一字符串或 BigInt 也可以表示其他类型，object 重载须先核实真实的箱。</summary>
+    public static bool ScalarEqualsObject(object? receiver, object? other, string tag)
+    {
+        var value = Deref(receiver);
+        return IsBoxOf(other, tag) && JsRuntime.StrictEquals(value, ReadBox(other));
+    }
 
-    private static double Milliseconds(object? date) => JsRuntime.DateMilliseconds(DateTimeTicks(date));
+    private static double Milliseconds(object? date) => JsRuntime.DateMilliseconds(Deref(date));
 
     public static int DateYear(object? date) =>
         JsRuntime.UtcYear(Milliseconds(date));

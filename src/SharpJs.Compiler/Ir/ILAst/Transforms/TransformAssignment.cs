@@ -49,18 +49,21 @@ internal static partial class NullExpressionTransform
         }
         if (next is not Choice { Test.End: Predicate { ConditionType: StackType.Object } test } choice ||
             !ReferenceEquals(head.Exit.End, test) ||
-            head.Exit.Children is not [LdLoc { Variable: { Kind: VariableKind.StackSlot, IsSingleDefinition: true } tested }] ||
+            head.Exit.Children is not [var source] ||
             (test.BranchWhenTrue ? choice.Yes : choice.No) != null ||
             (test.BranchWhenTrue ? choice.No : choice.Yes) is not Operations { Block: { Exit.End: FallThrough, Statements: var arm } })
             return null;
 
-        // The assigned value may be discarded or returned through a stack
-        // join. Match every use of dup before committing either transformation.
+        // 单次判空可以内联字段读取。保留结果的形式还会把原值送入合流点，
+        // 必须证明 dup 的所有使用都属于这一次写回。
+        var tested = (source as LdLoc)?.Variable;
+        if (tested != null && tested is not { Kind: VariableKind.StackSlot, IsSingleDefinition: true }) return null;
         StLoc? seed = null;
         ILVariable? duplicate = null;
         Instruction write;
         ILInstruction value;
-        if (arm is [{ Variable: null, Value: Instruction { Children: [var rhs] } effect }] && tested.LoadCount == 1)
+        if (arm is [{ Variable: null, Value: Instruction { Children: [var rhs] } effect }] &&
+            tested is null or { LoadCount: 1 })
         {
             write = effect;
             value = rhs;
@@ -69,7 +72,7 @@ internal static partial class NullExpressionTransform
             { Variable: { Kind: VariableKind.StackSlot, IsSingleDefinition: true, LoadCount: 2 } created } factory,
             { Variable: null, Value: Instruction { Children: [LdLoc stored] } assignment },
             { Variable: { Kind: VariableKind.Merge, StoreCount: 2, StackType: StackType.Object } result, Value: LdLoc returned }] &&
-            stored.Variable == created && returned.Variable == created && tested.LoadCount == 2 &&
+            stored.Variable == created && returned.Variable == created && tested is { LoadCount: 2 } &&
             stores.LastOrDefault() is { Value: LdLoc read } initial && initial.Variable == result && read.Variable == tested &&
             !factory.Value.Reads(result))
         {
@@ -80,17 +83,25 @@ internal static partial class NullExpressionTransform
         }
         else return null;
 
-        var index = stores.Count - (seed == null ? 1 : 2);
-        if (index < 0 || stores[index].Variable != tested ||
-            stores[index].Value is not Instruction { Operation: BoundLoadStaticField { Type: StackType.Object,
+        var index = stores.Count;
+        if (tested != null)
+        {
+            index -= seed == null ? 1 : 2;
+            if (index < 0 || stores[index].Variable != tested) return null;
+            source = stores[index].Value;
+        }
+        if (source is not Instruction { Operation: BoundLoadStaticField { Type: StackType.Object,
                 NeedsClone: false, FromModulePath: null, IsCrossModule: false } field } target ||
             write.Operation is not BoundStoreStaticField { Type: StackType.Object, NeedsClone: false,
                 FromModulePath: null, IsCrossModule: false } store ||
             !SameCell(field, store) || value.ResultType != StackType.Object) return null;
 
-        stores.RemoveRange(index, stores.Count - index);
-        function.Temporaries.Remove(tested);
-        tested.LoadCount = tested.StoreCount = 0;
+        if (tested != null)
+        {
+            stores.RemoveRange(index, stores.Count - index);
+            function.Temporaries.Remove(tested);
+            tested.LoadCount = tested.StoreCount = 0;
+        }
         if (duplicate != null)
         {
             duplicate.LoadCount = duplicate.StoreCount = 0;
@@ -101,7 +112,7 @@ internal static partial class NullExpressionTransform
         return new AssignValue(new StLoc(seed?.Variable, replacement, write.Origin));
     }
 
-    // 两种缓存模式都已排除跨模块访问。内部类型不同，即使字段同名也不能合并读写。
+    // 所有缓存模式都已排除跨模块访问。内部类型不同，即使字段同名也不能合并读写。
     private static bool SameCell(BoundLoadStaticField read, BoundStoreStaticField write) =>
         read.Projection == null && read.JsName == write.JsName && read.InternalTypeJsName == write.InternalTypeJsName &&
         read.IsInternalTypeField == write.IsInternalTypeField;

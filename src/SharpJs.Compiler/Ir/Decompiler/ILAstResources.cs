@@ -145,7 +145,9 @@ internal sealed partial class ILAstTranslation
                     found = call;
                 }
             }
-            if (guard != null && found is not BoundRuntimeCall { DispatchSlot: not null }) return null;
+            // isinst 保护的是非泛型枚举器的条件释放。闭包没有用户实现时仍要保留
+            // 这次测试，不能因为直接调用了载体而拒绝恢复整个 using。
+            if (guard != null && found is not BoundRuntimeCall { Operation: RuntimeOp.CollectionDispose }) return null;
             return found;
         }
     }

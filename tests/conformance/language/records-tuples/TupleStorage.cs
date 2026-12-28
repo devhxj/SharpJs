@@ -24,7 +24,7 @@ public static class Entry
     {
         Count? optional = new Count(x);
         var pair = (Item: optional, N: 12);
-        // 写入可空字段后，两处仍能共享封装的只读载荷。整值赋值不能覆盖原载荷。
+        // 可空字段持有自己的值。通过 ref 覆写元组不能改变先前保存的载荷。
         pair.Item = optional;
         var original = pair.Item;
         Assign(ref pair, (new Count(20), 42));

@@ -8,9 +8,6 @@ internal static partial class JsRuntime
     [ESInline("!!__arg1.$equals(__arg2)")]
     internal static extern bool InvokeEquals(object? receiver, object? other);
 
-    [ESInline("__arg1 != null && Object.hasOwn(__arg1, 'value') && __arg1.$type != null && !__arg1.$types ? __arg1.value : __arg1")]
-    internal static extern object? Payload(object? value);
-
     [ESInline("Number(__arg1) >>> 0")]
     internal static extern object UnsignedNumber(object? value);
 
@@ -50,7 +47,7 @@ internal static partial class JsRuntime
     [ESInline("Math.fround(__arg1)")]
     internal static extern object RoundSingle(object? value);
 
-    [ESInline("__arg1.$items !== undefined")]
+    [ESInline("typeof __arg1.$layout === 'number' && Array.isArray(__arg1.$items)")]
     internal static extern bool IsTuple(object? value);
 }
 
@@ -58,15 +55,15 @@ public static partial class RuntimeModule
 {
     private static bool IsString(object? value) => JsRuntime.StrictEquals(JsRuntime.TypeOf(value), "string");
 
-    /// <summary>接管新建的字段数组。每个需要原位复制的闭合字段在 copyMask 中占一位。</summary>
-    /// <remarks>同一个结构体可以按 T、object 或 Nullable&lt;T&gt; 存储。只有第一种允许更新目标的原载荷。
-    /// 按 JS 对象外形推断会改变箱的身份，或误写仍被其他可空值共享的载荷。</remarks>
+    /// <summary>接管新建的字段数组和编译器按闭合类型生成的 <see cref="TupleLayout"/>。</summary>
+    /// <remarks>同一个结构体按 T 或 Nullable&lt;T&gt; 存储时需独立复制，按 object 存储时保留原箱。
+    /// 复制掩码来自闭合字段类型，不能根据 JS 对象外形推断。</remarks>
     [Jazor(Op.Import, RuntimeOp.TupleCreate)]
-    public static object TupleCreate(string tag, int copyMask, object? items)
+    public static object TupleCreate(string tag, int layout, object? items)
     {
         var tuple = JsRuntime.NewObject();
         JsRuntime.Set(tuple, "$type", tag);
-        JsRuntime.SetInt32(tuple, "$copyMask", copyMask);
+        JsRuntime.SetInt32(tuple, "$layout", layout);
         JsRuntime.Set(tuple, "$items", items);
         JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(new Func<object?, object?, object>(CopyTuple), tuple));
         return tuple;
@@ -75,7 +72,7 @@ public static partial class RuntimeModule
     private static object CopyTuple(object? tuple, object? storage)
     {
         var items = JsRuntime.Get(tuple, "$items");
-        int mask = JsRuntime.GetInt32(tuple, "$copyMask");
+        int mask = JsRuntime.GetInt32(tuple, "$layout");
         var copy = storage ?? TupleCreate(JsRuntime.GetText(tuple, "$type"), mask, JsRuntime.NewArray());
         var destination = JsRuntime.Get(copy, "$items");
         for (int i = 0; i < JsRuntime.Length(items); i++)
@@ -85,6 +82,29 @@ public static partial class RuntimeModule
             JsRuntime.SetIndex(destination, i, item);
         }
         return copy;
+    }
+
+    /// <summary>分量比较、散列和格式化都按闭合类型操作。Nullable 位由编译器核实，类型标记只负责提供载荷名称。</summary>
+    private static Array<string> TupleElementTypes(object? tuple)
+    {
+        var types = ClosedArguments(JsRuntime.GetText(tuple, "$type"));
+        int optional = JsRuntime.GetInt32(tuple, "$layout") >> TupleLayout.NullableOffset;
+        for (int i = 0; i < JsRuntime.Length(types); i++)
+        {
+            var tag = types[i];
+            if ((optional & (1 << i)) != 0) tag = ClosedArguments(tag)[0];
+            types[i] = CanonicalElement(tag);
+        }
+        return types;
+    }
+
+    /// <summary>Item?.成员调用对可空值使用局部副本。普通值字段的重写则接收原存储。</summary>
+    private static object? TupleReceiver(object? tuple, int index)
+    {
+        var field = JsRuntime.GetIndex(JsRuntime.Get(tuple, "$items"), index);
+        int layout = JsRuntime.GetInt32(tuple, "$layout");
+        int snapshots = layout & (layout >> TupleLayout.NullableOffset);
+        return (snapshots & (1 << index)) != 0 ? Clone(field) : field;
     }
 
     // WebIDL 的键值迭代器直接返回 JS 数组。读取、赋值与取址必须引用同一份元素存储。
@@ -106,46 +126,78 @@ public static partial class RuntimeModule
     public static void TupleSet(object? receiver, int index, object? value, bool clone) =>
         StoreElement(TupleItems(receiver), index - 1, clone, value);
 
+    /// <summary>未装箱的值与 object 比较。Nullable 无值时只等于 null，有值时使用底层类型的箱。</summary>
+    [Jazor(Op.Import, RuntimeOp.ValueEqualsObject)]
+    public static bool ValueEqualsObject(object? receiver, object? other, string tag)
+    {
+        var value = Deref(receiver);
+        if (JsRuntime.IsNullish(value)) return JsRuntime.IsNullish(other);
+        // Nullable<T>.Equals(object) 向 T 的重写传递原实参，包括 null 和其他类型。
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$objectEquals")))
+            return JsRuntime.Truthy(JsRuntime.InvokeMethod1(value, "$objectEquals", other));
+        return IsBoxOf(other, tag) && FieldEquals(value, ReadBox(other), tag);
+    }
+
     [Jazor(Op.Import, RuntimeOp.ValueEquals)]
     public static bool ValueEquals(object? left, object? right, string tag)
     {
         var a = Deref(left);
         var b = Deref(right);
-        if (JsRuntime.StrictEquals(a, b)) return true;
-        if (JsRuntime.IsNullish(a) || JsRuntime.IsNullish(b)) return false;
+        if (JsRuntime.IsNullish(a) || JsRuntime.IsNullish(b)) return JsRuntime.StrictEquals(a, b);
+        // 装箱后由引用声明选择对象槽。未装箱的可变字段则先复制，不能让比较器改写容器。
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$equals")) && !IsBox(a))
+            return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
+                JsRuntime.InvokeEquals(Clone(a), Clone(b));
+        if (JsRuntime.Equal(JsRuntime.TypeOf(a), "object") && JsRuntime.IsNullish(JsRuntime.Get(a, "$clone")))
+        {
+            var slot = JsRuntime.Concat2("$equals:", tag);
+            if (JsRuntime.IsNotNullish(JsRuntime.Get(a, slot)))
+                return JsRuntime.Truthy(JsRuntime.InvokeMethod1(a, slot, b));
+        }
+        return FieldEquals(a, b, tag);
+    }
+
+    /// <summary>ValueType.Equals 比较字段时使用对象重写。IEquatable&lt;T&gt; 只在强类型比较器中参与选择。</summary>
+    [Jazor(Op.Import, RuntimeOp.FieldEquals)]
+    public static bool FieldEquals(object? a, object? b, string tag)
+    {
+        if (JsRuntime.IsNullish(a)) return JsRuntime.IsNullish(b);
+        if (IsFunction(a)) return DelegateEqual(a, b);
+        // ValueType.Equals 逐个调用左字段的 Equals(object)，即使右字段是 null 或同一引用。
+        // EqualityComparer<T> 自身的双侧空值检查由 ValueEquals 在进入此处前完成。
+        if (JsRuntime.IsNullish(b) && JsRuntime.IsNullish(JsRuntime.Get(a, "$objectEquals"))) return false;
+        // CIL 栈上的 bool 可为 0/1，写入字段或经过 JS 边界后则是 boolean。
+        if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(a) == JsRuntime.Truthy(b);
         if (JsRuntime.Equal(tag, "System.Decimal")) return CompareDecimal(a, b) == 0;
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$equals")))
+        if (IsBox(a) && JsRuntime.IsNullish(JsRuntime.Get(a, "$clone")))
+        {
+            var type = JsRuntime.GetText(a, "$type");
+            return IsBoxOf(b, type) && FieldEquals(ReadBox(a), ReadBox(b), type);
+        }
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$objectEquals")))
+        {
+            // ValueType.Equals 通过字段的箱调用重写。只有已经装箱的字段可以保留接收者身份。
+            if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$clone")) && !IsBox(a))
+                a = Box(JsRuntime.GetText(a, "$type"), a, true);
+            var argument = JsRuntime.IsNotNullish(b) && JsRuntime.IsNotNullish(JsRuntime.Get(b, "$clone")) &&
+                !IsBox(b) ? Box(JsRuntime.GetText(b, "$type"), b, true) : b;
+            return JsRuntime.Truthy(JsRuntime.InvokeMethod1(a, "$objectEquals", argument));
+        }
+        // 同一箱的实例 Equals 仍可执行字段回调。只有静态 Object.Equals 才能先按身份短路。
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$fieldsEqual")))
             return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
-                JsRuntime.InvokeEquals(a, JsRuntime.IsNotNullish(JsRuntime.Get(b, "$clone")) ? Clone(b) : b);
-        var payload = JsRuntime.Payload(a);
-        if (!JsRuntime.StrictEquals(payload, a) && JsRuntime.IsNotNullish(JsRuntime.Get(a, "$type")))
-            return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
-                ValueEquals(payload, JsRuntime.Payload(b), JsRuntime.GetText(a, "$type"));
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$invList")) && JsRuntime.IsNotNullish(JsRuntime.Get(b, "$invList")))
-            return DelegateEqual(a, b);
+                JsRuntime.Truthy(JsRuntime.InvokeMethod1(a, "$fieldsEqual", b));
         if (JsRuntime.IsTuple(a) && JsRuntime.IsTuple(b))
         {
             if (!JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type"))) return false;
             var items = JsRuntime.Get(a, "$items");
             var other = JsRuntime.Get(b, "$items");
-            var types = ClosedArguments(JsRuntime.GetText(a, "$type"));
+            var types = TupleElementTypes(a);
             for (int i = 0; i < JsRuntime.Length(items); i++)
                 if (!ValueEquals(JsRuntime.GetIndex(items, i), JsRuntime.GetIndex(other, i), types[i])) return false;
             return true;
         }
-        return !JsRuntime.StrictEquals(a, a) && !JsRuntime.StrictEquals(b, b);
-    }
-
-    [Jazor(Op.Import, RuntimeOp.ValueHash)]
-    public static int ValueHash(object? value, string tag)
-    {
-        var item = Deref(value);
-        if (JsRuntime.IsNullish(item)) return 0;
-        if (JsRuntime.Equal(JsRuntime.TypeOf(item), "number")) return JsRuntime.ToInt32(JsRuntime.ToNumber(item));
-        var text = ValueToString(item, tag);
-        var hash = 0;
-        for (int i = 0; i < JsRuntime.StringLength(text); i++) hash = hash * 31 + JsRuntime.CharCodeAt(text, i);
-        return hash;
+        return JsRuntime.StrictEquals(a, b) || !JsRuntime.StrictEquals(a, a) && !JsRuntime.StrictEquals(b, b);
     }
 
     [Jazor(Op.Import, RuntimeOp.ValueToString)]
@@ -154,6 +206,10 @@ public static partial class RuntimeModule
         var item = Deref(value);
         if (JsRuntime.IsNullish(item)) return "";
         if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalToString(item);
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(item, "$objectString")))
+            return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(item, "$objectString"));
+        if (IsBox(item) && JsRuntime.IsNullish(JsRuntime.Get(item, "$clone")))
+            return ObjectString(item);
         if (!JsRuntime.IsTuple(item)) return PrimitiveText(item, tag);
         return JsRuntime.Concat2("(", JsRuntime.Concat2(TupleContents(item), ")"));
     }
@@ -161,12 +217,12 @@ public static partial class RuntimeModule
     private static string TupleContents(object? item)
     {
         var items = JsRuntime.Get(item, "$items");
-        var types = ClosedArguments(JsRuntime.GetText(item, "$type"));
+        var types = TupleElementTypes(item);
         var result = "";
         for (int i = 0; i < JsRuntime.Length(items); i++)
         {
             if (i != 0) result = JsRuntime.Concat2(result, ", ");
-            var part = JsRuntime.GetIndex(items, i);
+            var part = TupleReceiver(item, i);
             result = JsRuntime.Concat2(result, i == 7 && JsRuntime.IsTuple(part)
                 ? TupleContents(part) : ValueToString(part, types[i]));
         }
@@ -198,7 +254,7 @@ public static partial class RuntimeModule
 
     [Jazor(Op.Import, RuntimeOp.EnumHasFlag)]
     public static bool EnumHasFlag(object? receiver, object? flag) =>
-        JsRuntime.ContainsBits(JsRuntime.Payload(Deref(receiver)), JsRuntime.Payload(Deref(flag)));
+        JsRuntime.ContainsBits(Payload(Deref(receiver)), Payload(Deref(flag)));
 
     /// <summary>箱子只携带共享表的引用。格式化时读取当前值，保留 unbox 写回，不为每个箱子创建委托。</summary>
     [Jazor(Op.Import, RuntimeOp.BoxEnum)]

@@ -68,6 +68,13 @@ internal sealed partial class ILAstTranslation
             {
                 BoundMakeRef reference => Operation(reference, origin),
                 BoundLoadLocal or BoundLoadArg => new LdLoc(owner.Variable(address.Variable), origin) { IsAddress = true },
+                // 例如结构体属性自增，ILSpy 可将 dup 拆成 getter 和 setter 各自的 ldloca。
+                // 只复用本方法同一元数据局部已验证的取址规则，不能沿用其他生存期的值。
+                null when address.ILRangeIsEmpty && owner.recoveredInput == null &&
+                    address.Variable is { Kind: IL.VariableKind.Local, Index: int index } &&
+                    index != owner.projection.RemovedLocal && owner.projection.Addressed.TryGetValue(index, out var location) &&
+                    owner.Variable(address.Variable) == owner.target.Locals[index] =>
+                    Operation(location, origin ?? owner.Origin(address.Parent!)),
                 _ => throw new Rejected(address, "unverified storage address")
             };
         }
@@ -197,8 +204,10 @@ internal sealed partial class ILAstTranslation
                     c.Kind is IL.ComparisonKind.Equality or IL.ComparisonKind.Inequality or IL.ComparisonKind.GreaterThan)
                 {
                     var operand = Read(c.Left, prefix);
-                    if (operand is not (LdLoc or Instruction { Operation: BoundIsInst or BoundLoadConst }))
-                        operand = owner.Snapshot(operand, prefix, "null test");
+                    // ILSpy 会把 box T 和空值测试合并成 comp.vt。闭合后 0、false、0n 均有值。
+                    if (KnownPresence(operand, prefix) is { } present)
+                        return new Transfer(new Predicate(positive == (c.Kind != IL.ComparisonKind.Equality)),
+                            [Constant(present ? 1 : 0, StackType.Int32, origin)], origin);
                     return new Transfer(new Predicate(positive == (c.Kind != IL.ComparisonKind.Equality),
                         StackType.Object), [operand], origin ?? operand.Origin);
                 }
@@ -217,9 +226,24 @@ internal sealed partial class ILAstTranslation
                 return new Transfer(new Predicate(true), [new LogicalTest(left, right, and, true)], origin);
             }
             var value = Read(node, prefix);
-            if (value.ResultType == StackType.Object && value is not (LdLoc or Instruction { Operation: BoundIsInst or BoundLoadConst }))
-                value = owner.Snapshot(value, prefix, "null test");
             return new Transfer(new Predicate(positive, value.ResultType ?? StackType.Int32), [value], origin);
+        }
+
+        /// <summary>只读取前一条语句写入的确定值，保留初始化副作用，不能越过可能通过别名写回的调用。</summary>
+        private bool? KnownPresence(ILInstruction operand, List<StLoc> prefix)
+        {
+            if (operand is Instruction { Operation: BoundLoadConst literal }) return literal.Value != null;
+            if (operand is not LdLoc { Variable: { Kind: VariableKind.Local } local } || prefix.Count == 0 ||
+                prefix[^1] is not { Value: Instruction write } last) return null;
+            if (last.Variable == local && write.Operation is BoundLoadConst constant) return constant.Value != null;
+            if (last.Variable != null || write.Children is not [Instruction
+                { Operation: BoundMakeRef { Target: IrLocalReferenceTarget target } address }, ..] ||
+                owner.target.Locals[target.Index] != local) return null;
+            if (write.Operation is BoundInitObj { IsRefCell: true }) return true;
+            if (write.Operation is not BoundStoreIndirect) return null;
+            if (address.ValueStorage != null && !NullableTypeInfo.IsNullable(owner.Method.Locals[target.Index].Type))
+                return true;
+            return write.Children[1] is Instruction { Operation: BoundLoadConst { Value: null } } ? false : null;
         }
 
         internal Transfer LazyTest(IL.ILInstruction node)

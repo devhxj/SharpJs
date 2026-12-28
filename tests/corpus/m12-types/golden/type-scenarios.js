@@ -32,9 +32,6 @@ class $Example_Item_601__int32 {
 class $Example_Item_601__string {
   $type = "Item<string>";
   $types = ["Item<string>", "IFlag", "System.Object"];
-  ToString__() {
-    return "item";
-  }
   static $new__() {
     const $o = new $Example_Item_601__string;
     $o.$ctor__();
@@ -68,10 +65,10 @@ export function CovariantWrite(invalid) {
 export function EmptyString(present) {
   const value2 = present ? "" : null;
   const value3 = IsInstance(value2, "System.String") !== null ? 1 : 0;
-  return value3 + (value2 === null || value2 === undefined ? 10 : 0) | 0;
+  return value3 + ((value2 ?? null) === null ? 10 : 0) | 0;
 }
 function Encode(value) {
-  if (!(value != null)) {
+  if ((value ?? null) === null) {
     return 0;
   }
   return NullableValue(value) ? 2 : 1;
@@ -94,7 +91,7 @@ export function Identity(kind) {
     merged = null;
   }
   const value2 = merged;
-  return (Math.imul(IsInstance(value2, "IFlag") !== null ? 1 : 0, 100) + Math.imul(IsInstance(value2, "Item<int32>") !== null ? 1 : 0, 10) | 0) + (value2 !== null && value2 !== undefined ? 1 : 0) | 0;
+  return (Math.imul(IsInstance(value2, "IFlag") !== null ? 1 : 0, 100) + Math.imul(IsInstance(value2, "Item<int32>") !== null ? 1 : 0, 10) | 0) + ((value2 ?? null) !== null ? 1 : 0) | 0;
 }
 export function Locked(fail) {
   const value2 = CreateObject();
@@ -174,10 +171,9 @@ function Next(count) {
 export function OptionalArgument(present) {
   const result = present ? $Example_Item_601__int32.$new__() : null;
   let value2 = 0;
-  let value3 = result === null || result === undefined ? null : $Example_Item_601__int32.prototype.Read__int32.call(result, Next(CreateReference(() => value2, $v => {
+  return (((result ?? null) === null ? null : $Example_Item_601__int32.prototype.Read__int32.call(result, Next(CreateReference(() => value2, $v => {
     value2 = $v | 0;
-  })));
-  return (value3 ?? -1) + Math.imul(10, value2) | 0;
+  })))) ?? -1) + Math.imul(10, value2) | 0;
 }
 function Or(a, b) {
   return LiftedOr(a, b);

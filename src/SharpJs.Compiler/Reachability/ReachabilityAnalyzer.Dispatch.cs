@@ -12,8 +12,10 @@ internal static partial class ReachabilityAnalyzer
     private sealed partial class State
     {
         private readonly HashSet<string> _allocatedKeys = [];
-        private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
-        private readonly Dictionary<(string Slot, ReceiverLimit? Limit), VirtualSlot> _virtualSlots = [];
+        private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst,
+            ModuleRecord Module, TypeInfo? Tuple)> _allocatedTypes = [];
+        private readonly HashSet<(string Slot, string? Bridge, ReceiverLimit? Limit)> _virtualSlotKeys = [];
+        private readonly List<VirtualSlot> _virtualSlots = [];
         private readonly HashSet<DispatchBridge> _bridges = [];
         private readonly HashSet<(LoadedAssembly Assembly, TypeDefinitionHandle Handle)> _testedInterfaces = [];
 
@@ -31,7 +33,7 @@ internal static partial class ReachabilityAnalyzer
         private void ResolveRecordIdentities()
         {
             if (!_unknownIdentity && _testedInterfaces.Count == 0) return;
-            foreach (var (assembly, handle, _, _) in _allocatedTypes)
+            foreach (var (assembly, handle, _, _, _) in _allocatedTypes)
                 if (!WebProjection.IsPlatform(assembly) && session.Records.Resolve(assembly, handle, _formatter) is { } record &&
                     (_unknownIdentity || _testedInterfaces.Any(i => IsAssignableTo(assembly, handle, i.Assembly, i.Handle))))
                     record.Root.Managed = true;
@@ -46,7 +48,7 @@ internal static partial class ReachabilityAnalyzer
             if (opcode == ILOpCode.Newobj && item.Assembly == target.Assembly &&
                 item.DeclaringType == item.Module.TypeHandle &&
                 item.Assembly.Metadata.GetTypeDefinition(target.DeclaringType).GetDeclaringType() == item.DeclaringType &&
-                IsIteratorImplementation(item, target))
+                ProcessIterator(item, target))
             {
                 _iteratorImplementations.Add(target.Declaration.Owner.ClassName);
                 return;
@@ -110,29 +112,36 @@ internal static partial class ReachabilityAnalyzer
 
         /// <summary>新分配类型与已知槽配对。反向配对由 <see cref="RecordVirtualSlot"/> 完成。</summary>
         /// <remarks>两边都按发现顺序遍历，确保首次入队的来源模块和原因稳定。</remarks>
-        private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
+        private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst,
+            ModuleRecord fromModule, TypeInfo? boxedTuple = null)
         {
             if (WebProjection.IsHost(assembly, typeHandle)) return;
-            if (FrameworkAssembly.IsFramework(assembly) &&
-                !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
-            var fullName = assembly.TypeName(typeHandle);
-            if (bindings.IsRuntimeInterceptedType(fullName, FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
+            if (boxedTuple == null)
+            {
+                if (FrameworkAssembly.IsFramework(assembly) &&
+                    !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
+                if (bindings.IsRuntimeInterceptedType(assembly.TypeName(typeHandle), FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
+            }
             if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
-            RecordType(assembly, typeHandle, inst.TypeArgs);
-            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule));
-            // Even a base with no fields and no direct allocations owns the
-            // prototype for inherited calls and the base constructor.
-            var owner = new MethodDispatch.Owner(assembly, typeHandle, inst);
-            foreach (var parent in owner.Hierarchy(set, _formatter, includeSelf: false))
-                MarkOwner(parent, fromModule);
-            QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
-            foreach (var slot in _virtualSlots.Values)
-                EnqueueOverrideIfMatch(assembly, typeHandle, inst, slot, fromModule);
+            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule, boxedTuple));
+            if (boxedTuple == null)
+            {
+                RecordType(assembly, typeHandle, inst.TypeArgs);
+                // 即使基类没有字段或独立的 newobj，继承方法和基类构造器仍属于它的原型。
+                var owner = new MethodDispatch.Owner(assembly, typeHandle, inst);
+                foreach (var parent in owner.Hierarchy(set, _formatter, includeSelf: false))
+                    MarkOwner(parent, fromModule);
+                QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
+            }
+            // 发现字段的相等回调时可能追加其他虚槽。新增槽自行与所有已分配类型配对。
+            var count = _virtualSlots.Count;
+            for (int i = 0; i < count; i++)
+                EnqueueOverrideIfMatch(assembly, typeHandle, inst, _virtualSlots[i], fromModule, boxedTuple);
         }
 
         /// <summary>用原始声明登记虚槽。接口和已绑定的框架虚方法另需供发射器选择实现的桥接名。</summary>
         private void RecordVirtualSlot(MethodDispatch.Method declaration, string? boundClassSlot = null,
-            ReceiverLimit[]? sources = null)
+            ReceiverLimit[]? sources = null, Ir.RuntimeOp? operation = null)
         {
             var owner = declaration.Owner;
             var methodName = declaration.Name;
@@ -140,37 +149,52 @@ internal static partial class ReachabilityAnalyzer
             // 框架内部的虚调用不进入应用闭包。ToString 和资源协议仍会回调用户实现。
             // 接口声明不受此限：接收者可能是实现了该接口的用户类型，白名单只覆盖原生载体。
             if (boundClassSlot == null && FrameworkAssembly.IsFramework(owner.Assembly) &&
-                !TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type) &&
-                !(owner.Assembly.TypeName(owner.Type) == "System.Object" && methodName == nameof(object.ToString) &&
-                  sig.ParameterTypes.IsEmpty) &&
-                !MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))
-                return;
-            var bridge = TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type)
-                ? declaration.Slot(set, _formatter) : boundClassSlot;
+                !TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type))
+            {
+                // 原始栈适配保留 Object.ToString 的声明。其对象槽与比较器回调共用同一个元数据身份。
+                if (ObjectSlot(Ir.RuntimeOp.ObjectString) is { } text &&
+                    owner.Assembly == text.Owner.Assembly && declaration.Handle == text.Handle)
+                    operation = Ir.RuntimeOp.ObjectString;
+                else if (!MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig)) return;
+            }
+            var bridge = boundClassSlot ?? (TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type)
+                ? declaration.Slot(set, _formatter) : null);
             var key = InstanceKey(owner.Assembly, declaration.Handle, owner.Inst.Key);
             // 同一槽可以先从 A 调用，再从 B 或未知参数调用。按来源分别登记，不能让首个
             // 调用点限制后续实现。没有上界的槽已覆盖其后的所有来源。
-            if (_virtualSlots.ContainsKey((key, null))) return;
+            // 同一对象槽还可由默认比较器隐式调用，两种入口各自需要可调用的桥。
+            if (_virtualSlotKeys.Contains((key, bridge, null))) return;
             if (sources == null) AddSlot(null);
             else foreach (var source in sources) AddSlot(source);
 
             void AddSlot(ReceiverLimit? limit)
             {
-                var slot = new VirtualSlot(declaration, bridge, limit);
-                if (!_virtualSlots.TryAdd((key, limit), slot)) return;
-                foreach (var (asm, th, inst, mod) in _allocatedTypes)
-                    EnqueueOverrideIfMatch(asm, th, inst, slot, mod);
+                var slot = new VirtualSlot(declaration, bridge, limit, operation);
+                if (!_virtualSlotKeys.Add((key, bridge, limit))) return;
+                _virtualSlots.Add(slot);
+                foreach (var (asm, th, inst, mod, tuple) in _allocatedTypes)
+                    EnqueueOverrideIfMatch(asm, th, inst, slot, mod, tuple);
             }
         }
 
-        private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule)
+        private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType,
+            Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule, TypeInfo? boxedTuple = null)
         {
-            if (slot.Limit is { } limit && (limit.Exact
-                ? candidateAsm != limit.Assembly || candidateType != limit.Type
-                : !IsAssignableTo(candidateAsm, candidateType, limit.Assembly, limit.Type))) return;
+            if (slot.Limit is { } limit && !MatchesReceiver(candidateAsm, candidateType, candidateInst, limit)) return;
             var declaration = slot.Declaration;
             var contract = declaration.Owner;
             if (!IsAssignableTo(candidateAsm, candidateType, contract.Assembly, contract.Type)) return;
+            if (boxedTuple != null)
+            {
+                // 载体没有用户类原型。只在实际观察相应对象槽时沿分量的声明类型发现回调。
+                switch (slot.Operation)
+                {
+                    case Ir.RuntimeOp.ObjectEquals: DiscoverEquality(boxedTuple, fromModule); break;
+                    case Ir.RuntimeOp.ObjectHash: DiscoverHash(boxedTuple, fromModule); break;
+                    case Ir.RuntimeOp.ObjectString: DiscoverText(boxedTuple, fromModule); break;
+                }
+                return;
+            }
             var receiver = new MethodDispatch.Owner(candidateAsm, candidateType,
                 new(candidateInst.TypeArgs, contract.Inst.MethodArgs));
             if (MethodDispatch.Resolve(set, _formatter, receiver, declaration) is not { } impl) return;
@@ -178,7 +202,14 @@ internal static partial class ReachabilityAnalyzer
             if (slot.Bridge != null && session.Records.Resolve(candidateAsm, candidateType, _formatter) is { } record)
                 record.Root.Managed = true;
             // 未重写的框架成员继续由载体提供。把原始声明入队会拉入 CoreLib IL，且生成不存在的用户方法。
-            if (slot.Bridge != null && impl == declaration && !TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type)) return;
+            if (slot.Bridge != null && impl == declaration && !TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type))
+            {
+                // 只有实际继承默认实现的值类型才需要发现子字段回调。
+                if (slot.Operation is Ir.RuntimeOp.ObjectEquals or Ir.RuntimeOp.ObjectHash &&
+                    TypeFacts.IsValueTypeDefinition(set, candidateAsm, candidateType, _formatter))
+                    DiscoverStructComparison(receiver, slot.Operation.Value, fromModule);
+                return;
+            }
             EnqueueMethod(ResolvedMethod.From(impl), "virtual", fromModule);
             if (slot.Bridge != null || impl.Slot(set, _formatter) != declaration.Slot(set, _formatter))
             {
@@ -191,7 +222,16 @@ internal static partial class ReachabilityAnalyzer
             }
         }
 
-        /// <summary>按开放定义预筛接收类型，封闭接口实参留给分派器匹配。</summary>
+        /// <summary>隐式对象槽本身没有泛型实参。沿调用点的闭合上界检查派生类型，避免引入其他实例的重写。</summary>
+        private bool MatchesReceiver(LoadedAssembly assembly, TypeDefinitionHandle type, Instantiation inst, ReceiverLimit limit)
+        {
+            if (limit.Exact) return limit.Matches(set, assembly, type, inst.TypeArgs);
+            if (!limit.HasInvariantArguments) return IsAssignableTo(assembly, type, limit.Assembly, limit.Type);
+            return MethodDispatch.Implements(set, _formatter, new(assembly, type, inst),
+                new(limit.Assembly, limit.Type, new(limit.Arguments, [])));
+        }
+
+        /// <summary>按开放定义预筛接收类型，闭合接口实参留给分派器匹配。</summary>
         /// <remarks>
         /// 这里还要沿 InterfaceImpl 和框架基类寻找契约，不能在可发射的基类链末端停止。
         /// 同一开放定义的出边与调用点无关，按定义去重可同时处理菱形继承和循环元数据。

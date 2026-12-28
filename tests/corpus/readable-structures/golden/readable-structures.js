@@ -76,17 +76,6 @@ class $Example_ReadableStructures$Delegates {
   static $s_$cached$Replace$2 = null;
 }
 
-class $Example_ReadableStructures$Closure72_0 {
-  $type = "ReadableStructures/<>c__DisplayClass72_0";
-  $types = ["ReadableStructures/<>c__DisplayClass72_0", "System.ValueType", "System.Object"];
-  value = 0;
-  $clone($c) {
-    $c ??= new $Example_ReadableStructures$Closure72_0;
-    $c.value = this.value;
-    return $c;
-  }
-}
-
 class $Example_ReadableStructures$Closure76_0 {
   $type = "ReadableStructures/<>c__DisplayClass76_0";
   $types = ["ReadableStructures/<>c__DisplayClass76_0", "System.Object"];
@@ -205,9 +194,9 @@ export function CachedSnapshot(value) {
   calls = 0;
   current = null;
   let merged = current;
-  if (merged === null || merged === undefined) {
+  if ((merged ?? null) === null) {
     merged = $Example_ReadableStructures$Delegates.$s_$cached$Replace$2;
-    if (merged === null || merged === undefined) {
+    if ((merged ?? null) === null) {
       merged = CreateDelegate(null, Replace, "0:100663374:", "System.Action<int32>", 1, 1);
       $Example_ReadableStructures$Delegates.$s_$cached$Replace$2 = merged;
     }
@@ -392,7 +381,7 @@ export function GuardedVoid(value) {
 }
 export function HashBucket(value) {
   calls = 0;
-  if (value === null || value === undefined || (Record(_108a0cebdc4430d6(value) & 3) | 0) !== 3) {
+  if ((value ?? null) === null || (Record(_108a0cebdc4430d6(value) & 3) | 0) !== 3) {
     return -1;
   }
   switch (value) {
@@ -701,7 +690,7 @@ export function RangeSelection(key) {
   return Math.imul(value2 + result | 0, 100) + calls | 0;
 }
 function ReadLabel(receiver) {
-  return receiver === null || receiver === undefined ? ReadText("missing", 2) : receiver.Label;
+  return (receiver ?? null) === null ? ReadText("missing", 2) : receiver.Label;
 }
 function ReadText(text, mark) {
   Record(mark);

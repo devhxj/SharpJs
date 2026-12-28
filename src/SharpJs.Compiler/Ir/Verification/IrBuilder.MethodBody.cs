@@ -65,7 +65,7 @@ public static partial class IrBuilder
             var isByRef = TypeShapeInfo.HasByReferenceShape(pType);
             var isStruct = !isByRef && TypeFacts.NeedsValueCopy(set, pType, formatter);
             var isF32 = pType.Display == "float32";
-            var st = isStruct ? StackType.ValueType : StorageStack(formatter, pType);
+            var st = StorageStack(formatter, pType, isStruct);
             var marshal = ownerModule == null ? MarshallingTable.For(pType) : MarshallingTable.Boundary(pType, formatter);
             parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, marshal, isStruct, isByRef, isF32));
         }
@@ -89,7 +89,7 @@ public static partial class IrBuilder
                 (!FrameworkAssembly.IsFramework(sAsm) ||
                  scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
                 initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
-            var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
+            var st = StorageStack(formatter, lt, isStruct);
             locals.Add(new IrLocal(i, lt, st, MarshallingTable.Storage(lt, formatter), isStruct, isByRef, isF32, initType));
         }
         return locals.MoveToImmutable();

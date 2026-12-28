@@ -20,13 +20,13 @@ internal sealed class BoundMethod
 {
     // Shared empty projections are read-only after construction; every
     // populated projection is allocated on first use and owned by this method.
-    private static readonly HashSet<int> EmptyAddressed = [];
+    private static readonly Dictionary<int, BoundMakeRef> EmptyAddressed = [];
     private static readonly HashSet<BoundOperation> EmptyOmitted = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<BoundOperation, string> EmptyCaptures = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<BoundOperation, BoundCall> EmptyCalls = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<BoundOperation, int[]> EmptyArguments = new(ReferenceEqualityComparer.Instance);
 
-    private HashSet<int>? _addressed;
+    private Dictionary<int, BoundMakeRef>? _addressed;
     private HashSet<BoundOperation>? _omitted;
     private Dictionary<BoundOperation, string>? _captures;
     private Dictionary<BoundOperation, BoundCall>? _calls;
@@ -35,7 +35,8 @@ internal sealed class BoundMethod
     internal MethodSignature Signature { get; }
     internal int? RemovedLocal { get; }
     internal Dictionary<int, BoundOperation[]> Sites { get; } = [];
-    internal IReadOnlySet<int> Addressed => _addressed ?? EmptyAddressed;
+    /// <summary>按元数据局部索引保留取址契约。ILSpy 复制地址节点时可能不保留原 CIL 区间。</summary>
+    internal IReadOnlyDictionary<int, BoundMakeRef> Addressed => _addressed ?? EmptyAddressed;
     internal IReadOnlySet<BoundOperation> Omitted => _omitted ?? EmptyOmitted;
     internal IReadOnlyDictionary<BoundOperation, string> Captures => _captures ?? EmptyCaptures;
     internal IReadOnlyDictionary<BoundOperation, BoundCall> Calls => _calls ?? EmptyCalls;
@@ -43,12 +44,12 @@ internal sealed class BoundMethod
 
     internal BoundMethod(MethodSignature signature) => Signature = signature;
 
-    internal BoundMethod(IrMethod input, LocalFunctions.Projection? projection)
+    internal BoundMethod(IrMethod input, LocalFunctions.Projection? projection, IReadOnlySet<int>? includedSites = null)
     {
         Signature = new(input.DisplayName, input.IsInstance, input.ReturnType, input.ReturnMarshal,
             input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols);
         RemovedLocal = projection?.RemovedLocal;
-        Sites.EnsureCapacity(input.Blocks.Sum(block => block.Ops.Length));
+        Sites.EnsureCapacity(includedSites?.Count ?? input.Blocks.Sum(block => block.Ops.Length));
         foreach (var block in input.Blocks)
         {
             var offsets = block.InstructionOffsets!;
@@ -58,7 +59,7 @@ internal sealed class BoundMethod
                 while (end < block.Ops.Length && offsets[end] == offsets[start]) end++;
                 // A synthetic handler input has no CIL site. The handler's
                 // ILVariable is bound by VisitTryCatch, including nested filters.
-                if (offsets[start] < 0) continue;
+                if (offsets[start] < 0 || includedSites != null && !includedSites.Contains(offsets[start])) continue;
                 var ops = block.Ops.AsSpan(start, end - start);
                 var site = new BoundOperation[ops.Length];
                 int index = 0;
@@ -66,8 +67,8 @@ internal sealed class BoundMethod
                 {
                     var bound = BoundOperation.Bind(op);
                     site[index++] = bound;
-                    if (op is IrMakeRef { Target: IrLocalReferenceTarget cell })
-                        (_addressed ??= []).Add(cell.Index);
+                    if (bound is BoundMakeRef { Target: IrLocalReferenceTarget cell } address)
+                        (_addressed ??= []).TryAdd(cell.Index, address);
                     if (op is IrNewException exception)
                         (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(bound, ExceptionArguments(exception));
                     if (projection == null) continue;

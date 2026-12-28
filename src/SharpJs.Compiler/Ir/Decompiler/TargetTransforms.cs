@@ -10,6 +10,7 @@ internal static partial class MethodStructurer
     {
         var variables = new VariableAnalysis(function);
         variables.Recount();
+        if (CopyPropagation.CollapseLocalAddresses(function)) variables.Recount();
         bool changedStores = false;
         foreach (var block in function.Blocks)
         {

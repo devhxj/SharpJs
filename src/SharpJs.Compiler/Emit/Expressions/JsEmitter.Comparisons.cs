@@ -6,12 +6,11 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    private static Expression ObjectCondition(Predicate branch, Expression value)
+    /// <summary>引用分支、可空值和宿主可选键共享判空规则。document.all 在宽松相等下也等于 null。</summary>
+    private static Expression NullishTest(Expression value, bool present = false)
     {
-        // 宿主可能返回 undefined。只排除两种空引用，保留 JS 中其他假值的对象语义。
-        var comparison = branch.BranchWhenTrue ? Operator.StrictInequality : Operator.StrictEquality;
-        return Logical(branch.BranchWhenTrue ? Operator.LogicalAnd : Operator.LogicalOr,
-            Binary(comparison, value, Null()), Binary(comparison, value, new Identifier("undefined")));
+        var comparison = present ? Operator.StrictInequality : Operator.StrictEquality;
+        return Binary(comparison, Logical(Operator.NullishCoalescing, value, Null()), Null());
     }
 
     private static Expression BranchComparison(Comparison branch, Expression left, Expression right)

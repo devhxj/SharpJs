@@ -5,6 +5,10 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
+    // JS 函数也可以带同名属性。只有在此登记的托管委托可以按调用列表比较。
+    // 弱键允许单播列表引用自身，委托离开作用域后仍可回收。
+    private static WeakMap<object, Array<object?>>? _invocations;
+
     /// <summary>按方法指针和委托 Invoke 的原始签名捕获目标。实例方法的首参是接收者。</summary>
     /// <remarks>
     /// 静态扩展方法可绑定 null。JS 剩余参数又会改变函数的 length，因此只有两端的 CIL 参数数目
@@ -36,7 +40,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNotNullish(conversions))
             for (int i = 0; i < JsRuntime.Length(conversions); i++)
                 types.Push(JsRuntime.GetStringAt(conversions, i)!);
-        JsRuntime.Set(invoker, "$invList", list);
+        JsRuntime.SetIdentity(_invocations ??= new WeakMap<object, Array<object?>>(), invoker, list);
         JsRuntime.Set(invoker, "$type", typeTag);
         JsRuntime.Set(invoker, "$types", types);
         return invoker;
@@ -69,14 +73,34 @@ public static partial class RuntimeModule
     public static bool DelegateEqual(object? left, object? right)
     {
         if (JsRuntime.StrictEquals(left, right)) return true;
-        if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right) ||
+        var lists = _invocations;
+        if (lists == null) return false;
+        var a = JsRuntime.GetIdentity(lists, left);
+        var b = JsRuntime.GetIdentity(lists, right);
+        if (a == null || b == null ||
             !JsRuntime.StrictEquals(JsRuntime.Get(left, "$type"), JsRuntime.Get(right, "$type"))) return false;
-        var a = JsRuntime.GetArray(left, "$invList");
-        var b = JsRuntime.GetArray(right, "$invList");
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
             if (!SameInvocation(a[i], b[i])) return false;
         return true;
+    }
+
+    /// <summary>同一对象的同一方法可创建不同 JS 函数。按调用列表散列，忽略目标对象的用户重写。</summary>
+    private static int FunctionHash(object function)
+    {
+        var lists = _invocations;
+        var list = lists == null ? null : JsRuntime.GetIdentity(lists, function);
+        if (list == null) return IdentityHash(function);
+        int hash = TextHash(JsRuntime.GetText(function, "$type"));
+        for (var i = 0; i < list.Length; i++)
+        {
+            var entry = list[i];
+            var target = JsRuntime.Get(entry, "target");
+            hash = hash * 31 + TextHash(JsRuntime.GetText(entry, "key"));
+            // 绑定首参也可能是 null 或字符串。只有对象和函数采用 WeakMap 身份散列。
+            if (NeedsKeyHash(target)) hash = hash * 31 + IdentityHash(target!);
+        }
+        return hash;
     }
 
     [Jazor(Op.Import, "bool System.Delegate::op_Inequality(System.Delegate, System.Delegate)", DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
@@ -95,7 +119,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(left)) return JsRuntime.IsNullish(right) ? null : right;
         if (JsRuntime.IsNullish(right)) return left;
         CheckDelegateTypes(left, right);
-        var list = JsRuntime.ArrayConcat(JsRuntime.GetArray(left, "$invList"), JsRuntime.GetArray(right, "$invList"));
+        var list = JsRuntime.ArrayConcat(JsRuntime.GetIdentity(_invocations!, left)!, JsRuntime.GetIdentity(_invocations!, right)!);
         return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
     }
 
@@ -106,8 +130,8 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(source)) return null;
         if (JsRuntime.IsNullish(value)) return source;
         CheckDelegateTypes(source, value);
-        var entries = JsRuntime.GetArray(source, "$invList");
-        var remove = JsRuntime.GetArray(value, "$invList");
+        var entries = JsRuntime.GetIdentity(_invocations!, source)!;
+        var remove = JsRuntime.GetIdentity(_invocations!, value)!;
         if (remove.Length == 0) return source;
         // Delegate.Remove removes the last matching contiguous invocation list.
         for (var i = entries.Length - remove.Length; i >= 0; i--)

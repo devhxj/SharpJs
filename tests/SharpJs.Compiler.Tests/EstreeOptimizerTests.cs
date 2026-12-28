@@ -19,13 +19,33 @@ public sealed class EstreeOptimizerTests
     {
         var module = Optimize("""
             function f(value, fallback) {
-              return value != null ? value ?? 0 : fallback;
+              return (value ?? null) !== null ? value ?? 0 : fallback;
             }
             """);
         var ret = Assert.IsType<ReturnStatement>(Assert.Single(Function(module, "f").Body.Body));
         var coalesce = Assert.IsType<LogicalExpression>(ret.Argument);
         Assert.Equal(Operator.NullishCoalescing, coalesce.Operator);
         Assert.Equal("fallback", Assert.IsType<Identifier>(coalesce.Right).Name);
+    }
+
+    [Fact]
+    public void LocalValueIsReadOnceAndCallsOnTheMissingBranchStayLazy()
+    {
+        var module = Optimize("""
+            function f(read, missing) {
+              const value = read();
+              return (value ?? null) === null ? missing() : value ?? skip();
+            }
+            function g(read, missing) { return (read() ?? null) ?? missing(); }
+            """);
+        var f = Function(module, "f");
+        Assert.Equal(2, f.Body.Body.Count);
+        Assert.True(Assert.IsType<ReturnStatement>(f.Body.Body[1]).Argument is LogicalExpression {
+            Operator: Operator.NullishCoalescing, Left: Identifier { Name: "value" },
+            Right: CallExpression { Callee: Identifier { Name: "missing" } } });
+        Assert.True(Assert.IsType<ReturnStatement>(Assert.Single(Function(module, "g").Body.Body)).Argument is
+            LogicalExpression { Operator: Operator.NullishCoalescing, Left: CallExpression { Callee: Identifier { Name: "read" } },
+                Right: CallExpression { Callee: Identifier { Name: "missing" } } });
     }
 
     [Fact]
@@ -56,6 +76,43 @@ public sealed class EstreeOptimizerTests
         var ret = Assert.IsType<ReturnStatement>(function.Body.Body[0]);
         Assert.IsType<NonLogicalBinaryExpression>(ret.Argument);
         Assert.Equal(Operator.BitwiseAnd, ((BinaryExpression)ret.Argument!).Operator);
+    }
+
+    [Fact]
+    public void BooleanLiteralConversionsRespectNonzeroValues()
+    {
+        var module = Optimize("function f() { return [!!0, !!1, !!2, !true, !false]; }");
+        var values = Assert.IsType<ArrayExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument).Elements;
+        Assert.Equal([false, true, true, false, true], values.Select(v => Assert.IsType<BooleanLiteral>(v).Value));
+    }
+
+    [Fact]
+    public void BooleanRoundTripsKeepOneReadAndIntegerConsumersStillReceiveNumbers()
+    {
+        var module = Optimize("""
+            function f(read) {
+              return [
+                ((read() === 3) | 0) !== 0,
+                0 === ((read() !== 3) | 0),
+                ((read() === 3 ? 1 : 0) | 0) === 1,
+                !!(read() === 3 ? 1 : 0),
+                read() === 3 ? true : false,
+                ((read() === 3) | 0) !== 0 ? 1 : 0,
+                (read() === 3 ? 1 : 0) | 0,
+                !!(read() < 3)
+              ];
+            }
+            """);
+        var values = Assert.IsType<ArrayExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument).Elements;
+        Assert.Equal(8, values.Count);
+        Assert.All(values.Take(5), v => Assert.True(v is NonLogicalBinaryExpression { Operator: Operator.StrictEquality,
+            Left: CallExpression { Callee: Identifier { Name: "read" } }, Right: NumericLiteral { Value: 3 } }));
+        Assert.All(values.Skip(5).Take(2), v => Assert.True(v is ConditionalExpression
+            { Test: NonLogicalBinaryExpression { Operator: Operator.StrictEquality, Left: CallExpression },
+              Consequent: NumericLiteral { Value: 1 }, Alternate: NumericLiteral { Value: 0 } }));
+        Assert.True(values[7] is NonLogicalBinaryExpression { Operator: Operator.LessThan, Left: CallExpression });
     }
 
     [Fact]
@@ -91,21 +148,71 @@ public sealed class EstreeOptimizerTests
     [InlineData("undefined === null ? 1 : 2")]
     [InlineData("x ?? null")]
     [InlineData("x !== null ? x : 3")]
+    [InlineData("x != null ? x : 3")]
+    [InlineData("x == null ? 3 : x")]
+    [InlineData("(external ?? null) === null ? 3 : external")]
+    [InlineData("(x.value ?? null) !== null ? x.value : 3")]
     [InlineData("x.value != null ? x.value : 3")]
     [InlineData("(x & y) | 0")]
+    [InlineData("(x | 0) === 1")]
+    [InlineData("(x | 0) !== 0")]
+    [InlineData("((x < y) | 0) === 2")]
+    [InlineData("((x < y) | 0) === true")]
+    [InlineData("!(x < y)")]
+    [InlineData("(x && y) | 0")]
+    [InlineData("((x ? 1 : 2) | 0) !== 0")]
     [InlineData("false && x()")]
     [InlineData("!!x")]
     [InlineData("(0, x.method)()")]
+    [InlineData("x['1key']")]
+    [InlineData("x['__proto__-x']")]
+    [InlineData("x['#secret']")]
+    [InlineData("x[y()]")]
+    [InlineData("1['toString']()")]
+    [InlineData("(x ?? null) == 'test'")]
+    [InlineData("(x ?? null) === null")]
+    [InlineData("(x ?? null) === (y ?? null)")]
+    [InlineData("(x ?? y()) === 'test'")]
     public void PreservesObservableOperationsAndReusesUnchangedTrees(string expression)
     {
         var input = Parse($"function f(x,y) {{ return {expression}; }}");
         Assert.Same(input, EstreeOptimizer.Optimize(input));
     }
 
+    [Theory]
+    [InlineData("$slot")]
+    [InlineData("default")]
+    [InlineData("Array")]
+    public void LiteralKeysKeepOptionalCallsAndReceivers(string key)
+    {
+        var module = Optimize($"function f(get) {{ return get()?.['{key}'](); }}");
+        var chain = Assert.IsType<ChainExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument);
+        var member = Assert.IsType<MemberExpression>(Assert.IsType<CallExpression>(chain.Expression).Callee);
+        Assert.True(member.Optional);
+        Assert.False(member.Computed);
+        Assert.Equal(key, Assert.IsType<Identifier>(member.Property).Name);
+        Assert.Equal("get", Assert.IsType<Identifier>(Assert.IsType<CallExpression>(member.Object).Callee).Name);
+    }
+
+    [Fact]
+    public void StrictComparisonWithANonNullLiteralKeepsOneReadOnEitherSide()
+    {
+        var module = Optimize("""
+            function f(a, b) { return (a() ?? null) === ("ok" ?? null) && 3 !== (b() ?? null); }
+            """);
+        var and = Assert.IsType<LogicalExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument);
+        Assert.True(and.Left is NonLogicalBinaryExpression { Operator: Operator.StrictEquality,
+            Left: CallExpression { Callee: Identifier { Name: "a" } }, Right: StringLiteral { Value: "ok" } });
+        Assert.True(and.Right is NonLogicalBinaryExpression { Operator: Operator.StrictInequality,
+            Left: NumericLiteral { Value: 3 }, Right: CallExpression { Callee: Identifier { Name: "b" } } });
+    }
+
     [Fact]
     public void KeepsOuterFallbackAndOriginsWhenAnInnerDefaultIsUnreachable()
     {
-        var input = Parse("function f(x) { return (x != null ? x ?? skip() : y()) ?? z(); }");
+        var input = Parse("function f(x) { return ((x ?? null) === null ? y() : x ?? skip()) ?? z(); }");
         var marker = new object();
         Function(input, "f").Body.Body[0].UserData = marker;
         var result = EstreeOptimizer.Optimize(input);

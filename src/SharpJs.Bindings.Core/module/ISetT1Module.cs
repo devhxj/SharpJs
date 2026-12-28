@@ -11,15 +11,15 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/ISetT1Module.js")]
 internal static class ISetT1Module
 {
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Add(T)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Add(T)", PassKeyType = "T",
         DifferentialCase = "Interfaces.SetOverHashSet")]
-    public static bool Add(object? self, object? item) => RuntimeModule.CarrierSetAdd(self, item);
+    public static bool Add(object? self, object? item, string tag) => RuntimeModule.CarrierSetAdd(self, item, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Remove(T)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Remove(T)", PassKeyType = "T",
         DifferentialCase = "Interfaces.SetOverHashSet")]
-    public static bool Remove(object? self, object? item) => RuntimeModule.CarrierSetRemove(self, item);
+    public static bool Remove(object? self, object? item, string tag) => RuntimeModule.CarrierSetRemove(self, item, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Contains(T)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Contains(T)", PassKeyType = "T",
         DifferentialCase = "Interfaces.SetOverHashSet")]
-    public static bool Contains(object? self, object? item) => RuntimeModule.CarrierSetContains(self, item);
+    public static bool Contains(object? self, object? item, string tag) => RuntimeModule.CarrierSetContains(self, item, tag);
 }

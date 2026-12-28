@@ -20,7 +20,7 @@ public static partial class RuntimeModule
     public static void RegisterListCarrier(object? list, string type, string elements)
     {
         if (_listCarriers is null) _listCarriers = JsRuntime.NewWeakSet();
-        JsRuntime.WeakSetAdd(_listCarriers!, list);
+        JsRuntime.SetAdd(_listCarriers!, list);
         JsRuntime.Set(list, "$type", type);
         JsRuntime.Set(list, "$listTypes", JsRuntime.SplitTags(elements));
         JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
@@ -29,7 +29,7 @@ public static partial class RuntimeModule
     public static bool IsListCarrier(object? value)
     {
         var carriers = _listCarriers;
-        return carriers is not null && JsRuntime.WeakSetHas(carriers, value);
+        return carriers is not null && JsRuntime.HasKey(carriers, value);
     }
 
     /// <summary>T[] 的载体：JS Array 或 TypedArray，且不是已登记的列表。</summary>
@@ -143,24 +143,29 @@ public static partial class RuntimeModule
         MarkChanged(list);
     }
 
-    /// <summary>按 SameValueZero 查找，与 List&lt;T&gt;.Contains 使用的比较器对基元和引用的行为一致。</summary>
-    public static bool CarrierContains(object? sequence, object? item)
-    {
-        if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
-        return JsRuntime.ArrayIncludes(sequence, item);
-    }
+    /// <summary>按闭合元素类型比较。引用数组通过非泛型 Array.IndexOf 调用对象重写，列表使用默认比较器。</summary>
+    public static bool CarrierContains(object? sequence, object? item, string tag) =>
+        CarrierIndexOf(sequence, item, tag) >= 0;
 
-    public static int CarrierIndexOf(object? sequence, object? item)
+    public static int CarrierIndexOf(object? sequence, object? item, string tag)
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
-        return JsRuntime.IndexOf(sequence, item);
+        bool objects = JsRuntime.GetBoolean(sequence, "$isRefArray");
+        for (int i = 0; i < JsRuntime.Length(sequence); i++)
+        {
+            var value = JsRuntime.GetIndex(sequence, i);
+            // Array.IndexOf 对 null 直接找空槽，不会执行元素的 Equals(null)。
+            if (JsRuntime.IsNullish(item) ? JsRuntime.IsNullish(value) :
+                objects ? FieldEquals(value, item, tag) : ValueEquals(value, item, tag)) return i;
+        }
+        return -1;
     }
 
     /// <summary>只删除第一个匹配项，与 List&lt;T&gt;.Remove 一致。</summary>
-    public static bool CarrierRemove(object? list, object? item)
+    public static bool CarrierRemove(object? list, object? item, string tag)
     {
         RequireListCarrier(list);
-        var index = JsRuntime.IndexOf(list, item);
+        var index = CarrierIndexOf(list, item, tag);
         if (index < 0) return false;
         JsRuntime.SpliceRemove(list, index, 1);
         MarkChanged(list);
@@ -226,39 +231,41 @@ public static partial class RuntimeModule
         return false;
     }
 
-    // ---- HashSet<T> 的键规范化。可选比较器保存在 $norm，查找前统一规范化 ----
+    // 原生 Set 保留枚举时可观察的原键。只有需要规范化或按对象语义比较的键才建立索引。
+    private static bool NeedsSetIndex(object? set, object? item) =>
+        JsRuntime.IsNotNullish(JsRuntime.Get(set, JsRuntime.KeyNormalizer)) || NeedsKeyHash(item);
 
-    private static object? NormalizeSetKey(object? set, object? item)
-    {
-        var normalizer = JsRuntime.Get(set, JsRuntime.KeyNormalizer);
-        return JsRuntime.IsNotNullish(normalizer) ? JsRuntime.Invoke1(normalizer, item) : item;
-    }
-
-    public static bool CarrierSetContains(object? set, object? item)
+    public static bool CarrierSetContains(object? set, object? item, string tag)
     {
         if (JsRuntime.IsNullish(set)) throw new NullReferenceException();
-        return JsRuntime.SetHas(set, NormalizeSetKey(set, item));
+        return NeedsSetIndex(set, item) ? KeySlot(set, item, tag, false, false) >= 0 : JsRuntime.HasKey(set, item);
     }
 
-    public static bool CarrierSetAdd(object? set, object? item)
+    public static bool CarrierSetAdd(object? set, object? item, string tag)
     {
         RequireSetCarrier(set);
-        var key = NormalizeSetKey(set, item);
-        if (JsRuntime.SetHas(set, key)) return false;
-        JsRuntime.SetAdd(set, key);
+        if (NeedsSetIndex(set, item) ? KeySlot(set, item, tag, true, false) >= 0 : JsRuntime.HasKey(set, item)) return false;
+        JsRuntime.SetAdd(set, item);
         return true;
     }
 
-    public static bool CarrierSetRemove(object? set, object? item)
+    public static bool CarrierSetRemove(object? set, object? item, string tag)
     {
         RequireSetCarrier(set);
-        return JsRuntime.SetDelete(set, NormalizeSetKey(set, item));
+        if (!NeedsSetIndex(set, item)) return JsRuntime.SetDelete(set, item);
+        int index = KeySlot(set, item, tag, false, true);
+        if (index < 0) return false;
+        var keys = JsRuntime.Get(set, "$keys");
+        var original = JsRuntime.GetIndex(keys, index);
+        JsRuntime.SetIndex(keys, index, null);
+        return JsRuntime.SetDelete(set, original);
     }
 
     public static void CarrierSetClear(object? set)
     {
         RequireSetCarrier(set);
         JsRuntime.SetClear(set);
+        if (JsRuntime.KeyBuckets(set) != null) ResetKeyIndex(set);
     }
 
     /// <summary>要求接收者是 Set 载体。HashSet&lt;T&gt; 没有只读包装，其他载体一律是不受支持的集合。</summary>
@@ -274,19 +281,19 @@ public static partial class RuntimeModule
 
     public static bool InterfaceCollectionIsReadOnly(object? self) => CarrierIsReadOnly(self);
 
-    public static bool InterfaceCollectionContains(object? self, object? item)
+    public static bool InterfaceCollectionContains(object? self, object? item, string tag)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
-        if (IsSetCarrier(self)) return CarrierSetContains(self, item);
-        return CarrierContains(UnwrapView(self), item);
+        if (IsSetCarrier(self)) return CarrierSetContains(self, item, tag);
+        return CarrierContains(UnwrapView(self), item, tag);
     }
 
-    public static void InterfaceCollectionAdd(object? self, object? item)
+    public static void InterfaceCollectionAdd(object? self, object? item, string tag)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
         if (IsSetCarrier(self))
         {
-            CarrierSetAdd(self, item);
+            CarrierSetAdd(self, item, tag);
             return;
         }
         CarrierAdd(self, item);
@@ -303,11 +310,11 @@ public static partial class RuntimeModule
         CarrierClear(self);
     }
 
-    public static bool InterfaceCollectionRemove(object? self, object? item)
+    public static bool InterfaceCollectionRemove(object? self, object? item, string tag)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
-        if (IsSetCarrier(self)) return CarrierSetRemove(self, item);
-        return CarrierRemove(self, item);
+        if (IsSetCarrier(self)) return CarrierSetRemove(self, item, tag);
+        return CarrierRemove(self, item, tag);
     }
 
     public static void InterfaceCollectionCopyTo(object? self, object? array, int arrayIndex) =>
@@ -316,8 +323,8 @@ public static partial class RuntimeModule
     public static object? InterfaceListGetItem(object? self, int index) =>
         CarrierGetItem(UnwrapView(self), index);
 
-    public static int InterfaceListIndexOf(object? self, object? item) =>
-        CarrierIndexOf(UnwrapView(self), item);
+    public static int InterfaceListIndexOf(object? self, object? item, string tag) =>
+        CarrierIndexOf(UnwrapView(self), item, tag);
 
     public static void InterfaceListSetItem(object? self, int index, object? value)
     {

@@ -65,7 +65,7 @@ public static partial class JsEmitter
                         // 为 null 时展开空值，保留 false、0 和空字符串。
                         var input = new Identifier("$v");
                         var present = new ObjectExpression(NodeList.From<Node>(Property(input)));
-                        var body = Conditional(Binary(Operator.Equality, input, Null()), Null(), present);
+                        var body = Conditional(NullishTest(input), Null(), present);
                         members.Add(new SpreadElement(Invoke(
                             new ArrowFunctionExpression(NodeList.From<Node>(input), body, true, false), value)));
                     }
@@ -96,7 +96,7 @@ public static partial class JsEmitter
             if (args[^1] is StringLiteral or NumericLiteral or BooleanLiteral) return Assign(Slot(owner), args[^1]);
             var obj = new Identifier("$o");
             var item = new Identifier("$v");
-            var update = Conditional(Binary(Operator.Equality, item, Null()), Unary(Operator.Delete, Slot(obj)), Assign(Slot(obj), item));
+            var update = Conditional(NullishTest(item), Unary(Operator.Delete, Slot(obj)), Assign(Slot(obj), item));
             return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(obj, item), update, true, false), owner, args[^1]);
         }
         var member = target.IsComputed

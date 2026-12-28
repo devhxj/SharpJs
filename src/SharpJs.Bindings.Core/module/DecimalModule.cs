@@ -14,6 +14,9 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/DecimalModule.js")]
 internal static class DecimalModule
 {
+    [Jazor(Op.Import, "instance int32 System.Decimal::GetHashCode()", DifferentialCase = "language:bcl/ValueHashes.cs")]
+    public static int _77275d13f2505830(object? receiver) => RuntimeModule.DecimalHash(RuntimeModule.Deref(receiver));
+
     [Jazor(Op.Import, "ldsfld System.Decimal System.Decimal::Zero", DefaultValueFor = "System.Decimal", DifferentialCase = "DecimalOps.Zero")]
     public static object? _d98990037e09c84c() => CreateDecimal(BigInt.Zero, 0);
 

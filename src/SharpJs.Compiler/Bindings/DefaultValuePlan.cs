@@ -24,7 +24,7 @@ internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument>
         {
             var arguments = ImmutableArray.CreateBuilder<DefaultArgument>(2 + type.Args.Length);
             arguments.Add(new(Constant: TypeFacts.RuntimeTypeTag(type)));
-            arguments.Add(new(Constant: TypeFacts.TupleCopyMask(set, type, formatter)));
+            arguments.Add(new(Constant: TypeFacts.TupleLayoutMask(set, type, formatter)));
             foreach (var item in type.Args) arguments.Add(new(item));
             return new(arguments.MoveToImmutable(), Operation: RuntimeOp.TupleCreate);
         }

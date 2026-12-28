@@ -33,7 +33,7 @@ public sealed class ReachabilityResult
 {
     internal FrameworkBodies FrameworkBodies { get; init; } = new();
     internal IReadOnlyDictionary<string, List<JsonGetter>> JsonGetters { get; init; } = new Dictionary<string, List<JsonGetter>>();
-    internal IReadOnlySet<string> FieldEquality { get; init; } = new HashSet<string>();
+    internal IReadOnlyDictionary<string, StructComparison> StructComparisons { get; init; } = new Dictionary<string, StructComparison>();
     internal IReadOnlyDictionary<string, string[]> DelegateConversions { get; init; } = new Dictionary<string, string[]>();
     internal ILookup<(LoadedAssembly, MethodDefinitionHandle), string>? DynamicTargets { get; init; }
     internal IReadOnlySet<string>? DynamicTypes { get; init; }
@@ -71,7 +71,7 @@ public sealed class ReachabilityResult
 internal readonly record struct DispatchBridge(ReceiverLimit Receiver, string Class, string Slot, string Method, int Arity, string? DefaultOwner)
 {
     internal DispatchBridge(MethodDispatch.Owner owner, string slot, string method, int arity, string? defaultOwner)
-        : this(new(owner.Assembly, owner.Type, true), owner.ClassName, slot, method, arity, defaultOwner) { }
+        : this(new(owner.Assembly, owner.Type, true, owner.Inst.TypeArgs), owner.ClassName, slot, method, arity, defaultOwner) { }
 }
 
 /// <summary>从模块导出展开闭合方法实例，按已分配类型与虚槽补齐运行时可调用的实现。</summary>
@@ -101,7 +101,8 @@ internal static partial class ReachabilityAnalyzer
     private readonly record struct CallSite(ILOpCode OpCode, TypeInfo? Constraint, ReceiverLimit[]? Sources);
 
     /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
-    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge, ReceiverLimit? Limit);
+    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge, ReceiverLimit? Limit,
+        RuntimeOp? Operation);
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
     private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics,
@@ -177,7 +178,7 @@ internal static partial class ReachabilityAnalyzer
             DynamicTargets = _registrations.Count == 0 ? null : _registrations.ToLookup(r => (r.Assembly, r.Method), r => r.Type),
             DynamicTypes = _dynamicTypes.Count == 0 ? null : _dynamicTypes,
             JsonGetters = _jsonGetters,
-            FieldEquality = _fieldEquality,
+            StructComparisons = _structComparisons,
             DelegateConversions = DelegateConversions(),
             UncheckedReceivers = _uncheckedReceivers,
             IteratorImplementations = _iteratorImplementations.Count == 0 ? null : _iteratorImplementations,

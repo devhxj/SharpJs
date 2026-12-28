@@ -5,6 +5,20 @@ namespace SharpJs.Compiler.Metadata;
 /// <summary>依据签名原语、声明范围和转发后的定义识别核心类型。用户定义的同名类型不能接管框架操作。</summary>
 internal static class FrameworkTypeInfo
 {
+    /// <summary>从已解析的核心库取定义。签名中的 ELEMENT_TYPE 原语本身没有可供分派的 TypeRef。</summary>
+    internal static bool TryFindCoreType(AssemblySet set, string name, out LoadedAssembly image, out TypeDefinitionHandle type)
+    {
+        foreach (var assembly in set.Assemblies)
+            if (FrameworkAssembly.IsCoreDefinition(assembly) && assembly.TryFindType(name, out type))
+            {
+                image = assembly;
+                return true;
+            }
+        image = null!;
+        type = default;
+        return false;
+    }
+
     internal static bool IsCoreIdentity(AssemblySet set, LoadedAssembly owner, TypeInfo type, string fullName)
     {
         if (!type.IsNamed || type.DefinitionName != fullName) return false;

@@ -8,16 +8,15 @@ namespace SharpJs.Compiler.Ir;
 
 internal sealed partial class ILAstTranslation
 {
-    // Recovered offsets refer to MoveNext, never to the entry method. Bind
-    // the proven subset by ILSpy operand identity and closed type instead of
-    // looking up coincident offsets in the entry method's verification table.
+    // 调用的站点、参数展开和源码位置属于 ILSpy 移入的原方法，不能借用入口的同偏移绑定。
     private IrMethod? recoveredInput;
+    private IteratorBindings? iterator;
     private bool suspended;
 
     /// <summary>将 ILSpy 恢复的 MoveNext 正文翻译为可挂起的结构化方法。</summary>
     /// <remarks>返回类型只选择候选协议。属性、正文和挂起点均通过验证后才发布结果，
     /// 否则调用方继续使用原始状态机，不能复用本次尝试生成的局部变量。</remarks>
-    internal static StructuredMethodIr? Recover(IrMethod input, StructuredMethodPipeline pipeline,
+    internal static StructuredMethodIr? Recover(IrMethod input, StructuredMethodPipeline pipeline, IteratorBindings? bindings,
         out ILAstMethodResult? recovered)
     {
         recovered = null;
@@ -48,7 +47,8 @@ internal sealed partial class ILAstTranslation
         }
         var signature = new MethodSignature(input.DisplayName, false, returnType, returnMarshal,
             input.Parameters, [.. localSlots], [], points);
-        var visitor = new ILAstTranslation(result, new BoundMethod(signature), pipeline.Bindings, null) { recoveredInput = input };
+        var visitor = new ILAstTranslation(result, new BoundMethod(signature), pipeline.Bindings, null)
+            { recoveredInput = input, iterator = bindings };
         visitor.target.Suspension = kind;
         for (int i = 0; i < locals.Length; i++)
         {
@@ -104,6 +104,7 @@ internal sealed partial class ILAstTranslation
 
     private BoundOperation[] RecoveredSite(IL.ILInstruction node) => node switch
     {
+        _ when iterator?.Sites.TryGetValue(node, out var site) == true => site.Source.Sites[site.Offset],
         IL.BinaryNumericInstruction { CheckForOverflow: false, IsLifted: false, ResultType: IL.StackType.I4 } op =>
             [Arithmetic(op, op.Operator)],
         IL.LdObj { Target: IL.LdsFlda field } => [ReadField(Field(field), node.ResultType)],
@@ -135,16 +136,17 @@ internal sealed partial class ILAstTranslation
                     UnderlyingResultType: IL.StackType.I4, TargetKind: IL.CompoundTargetKind.Address } update:
                 var op = Arithmetic(update, update.Operator);
                 var right = expressions.Lazy(update.Value);
+                var updatePosition = Origin(update);
                 if (update.Target is IL.LdLoca local)
                 {
                     var variable = Variable(local.Variable);
-                    stores.Add(new StLoc(variable, Operation(op, Origin(update), new LdLoc(variable), right), Origin(update)));
+                    stores.Add(new StLoc(variable, Operation(op, updatePosition, new LdLoc(variable), right), updatePosition));
                 }
                 else if (update.Target is IL.LdsFlda field)
                 {
                     var name = Field(field);
-                    var result = Operation(op, null, Operation(ReadField(name, IL.StackType.I4), null), right);
-                    stores.Add(new StLoc(null, Operation(WriteField(name, IL.StackType.I4), null, result), null));
+                    var result = Operation(op, updatePosition, Operation(ReadField(name, IL.StackType.I4), updatePosition), right);
+                    stores.Add(new StLoc(null, Operation(WriteField(name, IL.StackType.I4), updatePosition, result), updatePosition));
                 }
                 else throw new Rejected(node, "unverified compound target");
                 return true;

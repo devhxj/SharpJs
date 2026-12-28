@@ -19,6 +19,8 @@ public sealed class SourceMapTests
     }
 
     [Theory]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = 1;", 20, 17)]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = Math.imul(Trace, 10) + 2", 26, 13)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield Math.imul(seed, 2)", 60, 9)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "await 0", 61, 9)]
     [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "async-cases.js", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 414, 13)]

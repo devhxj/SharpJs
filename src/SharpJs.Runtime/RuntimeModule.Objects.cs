@@ -8,6 +8,12 @@ public static partial class RuntimeModule
     // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
     private static object? _boxes;
 
+    /// <summary>只承认由 Box 登记的对象。动态运算、格式化和原生参数投影共享这一身份判断。</summary>
+    private static bool IsBox(object? value) => _boxes != null && JsRuntime.HasKey(_boxes, value);
+
+    /// <summary>托管运算取箱内存储，保留 char 的码元、枚举的底层值以及结构体本身。</summary>
+    private static object? Payload(object? value) => IsBox(value) ? ReadBox(value) : value;
+
     [Jazor(Op.Import, RuntimeOp.Box)]
     public static object? Box(string typeName, object? value, bool isValueType)
     {
@@ -26,7 +32,7 @@ public static partial class RuntimeModule
         }
         // 元组等自带复制操作的值也会装箱。经 object 调用比较和散列时仍要识别这些值。
         if (_boxes is null) _boxes = JsRuntime.NewWeakSet();
-        JsRuntime.WeakSetAdd(_boxes!, boxed);
+        JsRuntime.SetAdd(_boxes!, boxed);
         return boxed;
     }
 
@@ -34,8 +40,7 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.HostValue)]
     public static object? HostValue(object? value)
     {
-        var boxes = _boxes;
-        if (boxes is null || !JsRuntime.WeakSetHas(boxes, value)) return value;
+        if (!IsBox(value)) return value;
         if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return value;
         var payload = JsRuntime.Get(value, "value");
         var tag = JsRuntime.GetText(value, "$type");
@@ -56,12 +61,14 @@ public static partial class RuntimeModule
         return projected;
     }
 
+    /// <summary>目标必须是当前运行时创建的箱。先检查身份，以免读取原生对象上同名的 getter。</summary>
+    private static bool IsBoxOf(object? value, string typeName) =>
+        IsBox(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName);
+
     private static void CheckBox(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-        if (!JsRuntime.Equal(JsRuntime.TypeOf(value), "object") ||
-            !JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName))
-            throw new InvalidCastException();
+        if (!IsBoxOf(value, typeName)) throw new InvalidCastException();
     }
 
     [Jazor(Op.Import, RuntimeOp.UnboxReference)]
@@ -106,7 +113,7 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(value)) return null;
         if (JsRuntime.Equal(typeName, "System.Object")) return value;
-        if (JsRuntime.Equal(typeName, "System.Enum") && _boxes != null && JsRuntime.WeakSetHas(_boxes, value) &&
+        if (JsRuntime.Equal(typeName, "System.Enum") && IsBox(value) &&
             JsRuntime.IsNotNullish(JsRuntime.Get(value, "$enum"))) return value;
         if (JsRuntime.Equal(typeName, "System.Type") &&
             JsRuntime.Equal(JsRuntime.GetText(value, "$type"), "System.RuntimeType")) return value;

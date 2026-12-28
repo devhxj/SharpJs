@@ -29,20 +29,16 @@ internal sealed class ILAstSites(AssemblySet set)
         if (origins == null) return receiver;
 
         var sources = new List<ReceiverLimit>(receiver.Sources ?? []);
-        TypeInfo? closed = null;
-        bool same = true;
         foreach (int offset in origins)
         {
             var type = ConstructedType(body.ReferenceEndingAt(offset), members);
             if (type == null || type.IsGenericParameter || TypeFacts.IsOpenGeneric(type.Args) ||
                 !TypeFacts.TryResolve(set, members.Assembly, type, out var image, out var definition))
                 return new(receiver.Identity, null);
-            var source = new ReceiverLimit(image, definition, true);
-            if (!sources.Contains(source)) sources.Add(source);
-            if (closed == null) closed = type;
-            else same &= FrameworkTypeInfo.SameType(set, members.Assembly, closed, type);
+            if (!sources.Any(s => s.Exact && s.Matches(set, image, definition, type.Args)))
+                sources.Add(new(image, definition, true, type.Args));
         }
-        return new(receiver.Identity, [.. sources], same && sources is [{ Exact: true }] ? closed : null);
+        return new(receiver.Identity, [.. sources]);
     }
 
     private TypeInfo? ConstructedType(IlInstruction? site, MemberContext members)

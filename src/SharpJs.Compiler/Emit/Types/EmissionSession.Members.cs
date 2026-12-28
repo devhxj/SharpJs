@@ -70,19 +70,44 @@ public static partial class JsEmitter
             }
             cloneBody.Add(new ReturnStatement(new Identifier("$c")));
             members.Add(MethodOf("$clone", ["$c"], BodyOf(cloneBody.Items), isStatic: false));
-            if (!reachability.FieldEquality.Contains(jsClass)) return;
-            if (instanceFields.Count != 0) moduleImports.UseHelper(RuntimeOp.ValueEquals);
+            if (!reachability.StructComparisons.TryGetValue(jsClass, out var plan)) return;
+            if (plan.Compare) AddFieldEquality(members, plan, moduleImports);
+            if (plan.HashCount > 0) AddFieldHash(members, plan, moduleImports);
+        }
+
+        private static void AddFieldEquality(List<Node> members, StructComparison plan, ModuleScope moduleImports)
+        {
+            if (plan.Fields.Count != 0) moduleImports.UseHelper(RuntimeOp.FieldEquals);
             var checks = new StatementBuilder();
-            foreach (var field in instanceFields)
+            foreach (var field in plan.Fields)
             {
-                var comparison = moduleImports.RuntimeCall(RuntimeOp.ValueEquals,
-                    Member(new ThisExpression(), field.JsName), Member(new Identifier("$other"), field.JsName),
-                    Literal(TypeFacts.RuntimeTypeTag(field.Type)));
+                var name = TypePlan.MangledInstanceFieldName(field.Name);
+                var comparison = moduleImports.RuntimeCall(RuntimeOp.FieldEquals,
+                    Member(new ThisExpression(), name), Member(new Identifier("$other"), name),
+                    Literal(TypeFacts.ComparisonTag(field.Type)));
                 checks.Add(new IfStatement(Unary(Operator.LogicalNot, comparison),
                     new ReturnStatement(ExprBoolean(false)), null));
             }
             checks.Add(new ReturnStatement(ExprBoolean(true)));
-            members.Add(MethodOf("$equals", ["$other"], BodyOf(checks.Items), isStatic: false));
+            members.Add(MethodOf("$fieldsEqual", ["$other"], BodyOf(checks.Items), isStatic: false));
+        }
+
+        /// <summary>字段在 ValueType.GetHashCode 中以装箱副本调用。引用字段保留身份，首个非空引用结束查找。</summary>
+        private static void AddFieldHash(List<Node> members, StructComparison plan, ModuleScope moduleImports)
+        {
+            moduleImports.UseHelper(RuntimeOp.ValueHash);
+            var body = new StatementBuilder();
+            for (int i = 0; i < plan.HashCount; i++)
+            {
+                var field = plan.Fields[i];
+                var read = Member(new ThisExpression(), TypePlan.MangledInstanceFieldName(field.Name));
+                if (field.Copy) moduleImports.UseHelper(RuntimeOp.CopyValue);
+                Expression value = field.Copy ? moduleImports.RuntimeCall(RuntimeOp.CopyValue, read) : read;
+                var hash = new ReturnStatement(moduleImports.RuntimeCall(RuntimeOp.ValueHash, value,
+                    Literal(TypeFacts.ComparisonTag(field.Type))));
+                body.Add(i == plan.HashCount - 1 ? hash : new IfStatement(NullishTest(read, present: true), hash, null));
+            }
+            members.Add(MethodOf("$hashCode", [], BodyOf(body.Items), isStatic: false));
         }
 
         private void AddBridges(List<Node> members, string jsClass, IEnumerable<DispatchBridge> bridges)

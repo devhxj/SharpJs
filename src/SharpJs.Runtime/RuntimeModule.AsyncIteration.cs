@@ -13,7 +13,7 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
     public static object? TaskFromException(object? exception)
     {
-        if (JsRuntime.IsNullish(exception)) ThrowArgumentNull("exception");
+        if (JsRuntime.IsNullish(exception)) throw new ArgumentNullException("exception");
         return RejectedTask(exception, false);
     }
 
@@ -33,12 +33,14 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<System.Threading.Tasks.Task<TResult>> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task<TResult>, System.Threading.Tasks.Task<TResult>)", DifferentialCase = "language:m13-async/M13WinnerIdentity.cs")]
     public static object? WhenAnyPair(object? first, object? second)
     {
-        if (JsRuntime.IsNullish(first)) ThrowArgumentNull("task1");
-        if (JsRuntime.IsNullish(second)) ThrowArgumentNull("task2");
-        var tasks = JsRuntime.NewArray();
-        JsRuntime.SetIndex(tasks, 0, first);
-        JsRuntime.SetIndex(tasks, 1, second);
-        return WhenAny(tasks);
+        if (JsRuntime.IsNullish(first)) throw new ArgumentNullException("task1");
+        if (JsRuntime.IsNullish(second)) throw new ArgumentNullException("task2");
+        var result = CreateTask();
+        if (TaskIsCompleted(first)) return ResolveWinner(result, first);
+        if (TaskIsCompleted(second)) return ResolveWinner(result, second);
+        ObserveWinner(result, first);
+        ObserveWinner(result, second);
+        return result;
     }
 
     [Jazor(Op.Import, "System.Threading.Tasks.Task<System.Threading.Tasks.Task> System.Threading.Tasks.Task::WhenAny(System.Threading.Tasks.Task[])", DifferentialCase = "language:audit/async/WhenAnyArray.cs")]
@@ -49,26 +51,31 @@ public static partial class RuntimeModule
     {
         var tasks = MaterializeTasks(source);
         var count = JsRuntime.Length(tasks);
-        if (count == 0) throw new ArgumentException("The tasks argument contains no tasks.");
+        // 数组、List 及 Span 走连续存储的二元重载，参数名可观察。普通枚举器即使
+        // 恰好产生两项，空元素仍针对整个 tasks 报错，不能按物化后的长度一概分派。
+        if (count == 2 && JsRuntime.IsArray(source))
+            return WhenAnyPair(JsRuntime.GetIndex(tasks, 0), JsRuntime.GetIndex(tasks, 1));
+        if (count == 0) throw new ArgumentException("The tasks argument contains no tasks.", "tasks");
         object? first = null;
         for (var i = 0; i < count; i++)
         {
             var task = JsRuntime.GetIndex(tasks, i);
-            if (JsRuntime.IsNullish(task)) throw new ArgumentException("The tasks argument included a null value.");
+            if (JsRuntime.IsNullish(task)) throw new ArgumentException("The tasks argument included a null value.", "tasks");
             if (JsRuntime.IsNullish(first) && JsRuntime.GetBoolean(task, "$settled")) first = task;
         }
         var result = CreateTask();
         if (JsRuntime.IsNotNullish(first)) return ResolveWinner(result, first);
-        for (var i = 0; i < count; i++)
-        {
-            var task = JsRuntime.GetIndex(tasks, i);
-            var pair = JsRuntime.NewObject();
-            JsRuntime.Set(pair, "$outer", result);
-            JsRuntime.Set(pair, "$inner", task);
-            var complete = JsRuntime.BindReceiver(new Func<object?, object?, object?>(CompleteWinner), pair);
-            JsRuntime.PromiseThen(task, complete, complete);
-        }
+        for (var i = 0; i < count; i++) ObserveWinner(result, JsRuntime.GetIndex(tasks, i));
         return result;
+    }
+
+    private static void ObserveWinner(object? result, object? task)
+    {
+        var pair = JsRuntime.NewObject();
+        JsRuntime.Set(pair, "$outer", result);
+        JsRuntime.Set(pair, "$inner", task);
+        var complete = JsRuntime.BindReceiver(new Func<object?, object?, object?>(CompleteWinner), pair);
+        JsRuntime.PromiseThen(task, complete, complete);
     }
 
     private static object? CompleteWinner(object? pair, object? ignored)

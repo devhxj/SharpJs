@@ -171,8 +171,11 @@ public static partial class JsEmitter
             // 即使目标方法是纯叶函数，消去最后一次导入也会跳过模块初始化及其可能抛出的异常。
             if (implementations != null && !plan.HasInitializer)
                 foreach (var (ir, _) in loweredMethods)
+                {
+                    frontend.ObserveReferenceRead(ir);
                     foreach (var entry in implementations[ir.MethodHandle])
                         frontend.Bindings.Observe(entry, ir);
+                }
             return plan;
         }
 

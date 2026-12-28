@@ -102,13 +102,13 @@ public static partial class RuntimeModule
 
     /// <summary>用户的 Equals(object) 重写由虚槽调用。基类实现比较引用，装箱基元保留类型和值。</summary>
     /// <remarks>不能把任意 IEquatable&lt;T&gt; 当作 Equals(object) 重写，尤其是显式调用 base.Equals 时。</remarks>
-    [Jazor(Op.Import, "instance bool System.Object::Equals(object)", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    [Jazor(Op.Import, RuntimeOp.ObjectEquals, "instance bool System.Object::Equals(object)", DifferentialCase = "language:objects-members/RecordObject.cs")]
     public static bool ObjectEquals(object? receiver, object? other)
     {
         if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
-        var boxes = _boxes;
-        return boxes != null && JsRuntime.WeakSetHas(boxes, receiver)
-            ? JsRuntime.WeakSetHas(boxes, other) && ValueEquals(receiver, other, "")
+        if (IsFunction(receiver)) return DelegateEqual(receiver, other);
+        return IsBox(receiver)
+            ? IsBox(other) && FieldEquals(receiver, other, "")
             : JsRuntime.StrictEquals(receiver, other);
     }
 
@@ -117,19 +117,21 @@ public static partial class RuntimeModule
 
     /// <summary>虚槽优先选择用户重写。基类为引用分配稳定散列码，装箱基元按值散列。</summary>
     /// <remarks>WeakMap 不持有强引用，也不会给冻结的对象写入额外属性。散列值只在当前运行期间有效。</remarks>
-    [Jazor(Op.Import, "instance int32 System.Object::GetHashCode()", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    [Jazor(Op.Import, RuntimeOp.ObjectHash, "instance int32 System.Object::GetHashCode()", DifferentialCase = "language:objects-members/RecordObject.cs")]
     public static int ObjectHash(object? receiver)
     {
-        if (receiver is null) throw new NullReferenceException();
-        var boxes = _boxes;
-        if (boxes != null && JsRuntime.WeakSetHas(boxes, receiver))
-            return ValueHash(JsRuntime.Payload(receiver), TypeNameOf(receiver));
-        var kind = JsRuntime.TypeOf(receiver);
-        if (!JsRuntime.Equal(kind, "object") && !JsRuntime.Equal(kind, "function")) return ValueHash(receiver, "");
+        if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
+        if (IsBox(receiver))
+            return ValueHash(ReadBox(receiver), JsRuntime.GetText(receiver, "$type"));
+        return JsRuntime.Equal(JsRuntime.TypeOf(receiver), "object") ? IdentityHash(receiver!) : ValueHash(receiver, "");
+    }
+
+    private static int IdentityHash(object receiver)
+    {
         var hashes = _identityHashes ??= new WeakMap<object, int>();
-        if (hashes.Has(receiver)) return hashes.Get(receiver);
+        if (JsRuntime.HasKey(hashes, receiver)) return JsRuntime.GetIdentity(hashes, receiver);
         var hash = unchecked(++_lastHash);
-        hashes.Set(receiver, hash);
+        JsRuntime.SetIdentity(hashes, receiver, hash);
         return hash;
     }
 
@@ -142,9 +144,10 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
             return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
         // 普通对象可以有名为 value 的属性。只有装箱基元才按载荷和 CLR 类型格式化。
-        var boxes = _boxes;
-        if (boxes != null && JsRuntime.WeakSetHas(boxes, value) && JsRuntime.IsNullish(JsRuntime.Get(value, "$clone")))
+        if (IsBox(value))
         {
+            if (JsRuntime.IsTuple(value)) return ValueToString(value, JsRuntime.GetText(value, "$type"));
+            if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return TypeNameOf(value);
             var item = JsRuntime.Get(value, "value");
             var map = JsRuntime.Get(value, "$enum");
             return map is null ? PrimitiveText(item, TypeNameOf(value)) : JsRuntime.FormatEnum(map, item);

@@ -63,7 +63,7 @@ public static partial class RuntimeModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
-    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector)
+    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector, string tag)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(keySelector)) throw new ArgumentNullException("keySelector");
@@ -78,7 +78,7 @@ public static partial class RuntimeModule
                 if (JsRuntime.GetBoolean(step, "done")) return map;
                 var item = JsRuntime.Get(step, "value");
                 var key = JsRuntime.Invoke1(keySelector, item);
-                DictionaryAddValue(map, key, JsRuntime.Invoke1(elementSelector, item));
+                DictionaryAddValue(map, key, JsRuntime.Invoke1(elementSelector, item), tag);
             }
         }
         finally { JsRuntime.CloseIterator(cursor); }

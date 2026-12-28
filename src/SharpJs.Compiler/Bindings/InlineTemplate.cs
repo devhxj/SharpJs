@@ -13,6 +13,7 @@ internal sealed class InlineTemplate(Expression root)
     private readonly Dictionary<Identifier, int> _references = new();
     private bool _capture;
     private bool _conditional;
+    private bool _directInput;
     private readonly List<int> _argumentOrder = [];
 
     private static Identifier Placeholder(int position) =>
@@ -86,7 +87,29 @@ internal sealed class InlineTemplate(Expression root)
                 pending.Push((child, nested || current is ArrowFunctionExpression or FunctionExpression));
             }
         }
+        // 只有一个占位符且它处于无条件求值的最左位置时，条件分支不影响实参求值。
+        // 例如 (f() ?? null) === null 只读一次，guard && f() 则必须先保存 f()。
+        _directInput = count == 1 && _argumentOrder.Count == 1 && StartsWithInput(root);
         return null;
+    }
+
+    private static bool StartsWithInput(Expression expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case Identifier id: return id.Name == FirstArgument;
+                case BinaryExpression binary: expression = binary.Left; break;
+                case ConditionalExpression choice: expression = choice.Test; break;
+                case NonUpdateUnaryExpression { Operator: not Operator.Delete } unary: expression = unary.Argument; break;
+                case MemberExpression member: expression = member.Object; break;
+                case ChainExpression chain: expression = chain.Expression; break;
+                // 只允许接收者位置。直接用成员访问替换 fn() 中的 fn 会意外绑定 this。
+                case CallExpression { Callee: MemberExpression method }: expression = method.Object; break;
+                default: return false;
+            }
+        }
     }
 
     // Match the parsed operand tree, including null handling and order.
@@ -142,14 +165,11 @@ internal sealed class InlineTemplate(Expression root)
     // before coercion. A member lookup or call can run code between operands.
     internal bool NeedsSnapshot(int arity, int index)
     {
-        if (_capture) return false;
+        if (_capture || _directInput) return false;
         if (_conditional || _argumentOrder.Count != arity || _argumentOrder[index] != index) return true;
         return root switch
         {
-            Identifier or UnaryExpression { Argument: Identifier } when arity == 1 => false,
-            BinaryExpression { Left: Identifier, Right: Literal } when arity == 1 => false,
             BinaryExpression { Left: Identifier, Right: Identifier } when arity == 2 => false,
-            MemberExpression { Object: Identifier, Optional: false, Computed: false } when arity == 1 => false,
             MemberExpression { Object: Identifier, Property: Identifier, Optional: false, Computed: true } when arity == 2 => false,
             _ => true
         };
@@ -158,7 +178,7 @@ internal sealed class InlineTemplate(Expression root)
     public Expression Expand(Expression[] arguments)
     {
         // The IL stack has eagerly evaluated every argument, including unused placeholders.
-        var eager = !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
+        var eager = _directInput || !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
         // 仅包含常量和局部读取的模板没有隐式用户转换。带调用的插值仍须在进入模板前求值一次。
         var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression)
             && !(a is TemplateLiteral text && text.Expressions.All(static x => x is Literal or Identifier)));

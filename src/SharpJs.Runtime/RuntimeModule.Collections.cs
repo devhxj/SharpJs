@@ -140,7 +140,8 @@ public static partial class RuntimeModule
     public static void DisposeCollectionEnumerator(object? enumerator)
     {
         var e = Deref(enumerator);
-        if (JsRuntime.IsNullish(e)) return;
+        // using 自己判断是否有资源。显式 callvirt 仍须对空接收者抛错，已释放的游标则可重复释放。
+        if (JsRuntime.IsNullish(e)) throw new NullReferenceException();
         var cursor = JsRuntime.Get(e, "$cursor");
         JsRuntime.Set(e, "$cursor", null);
         if (JsRuntime.IsNotNullish(cursor)) JsRuntime.CloseIterator(cursor);
@@ -204,8 +205,7 @@ public static partial class RuntimeModule
 
     /// <summary>创建保留原键和插入槽位的字典，比较时使用规范化后的键。</summary>
     /// <remarks>
-    /// 三个并行数组按槽位对齐。空键标记空闲槽，此时 $norms 存储下一个空闲下标，
-    /// $free 为链头，-1 表示链尾。$count 只统计有效槽，枚举按槽位顺序跳过空键。
+    /// 共享索引维护键和冲突链。空键标记空闲槽，$count 只统计有效槽，枚举按槽位顺序跳过空键。
     /// </remarks>
     public static object? CreateDictionary(object? comparer)
     {
@@ -247,23 +247,15 @@ public static partial class RuntimeModule
         return CursorResult(true, JsRuntime.Undefined());
     }
 
-    private static object? NormalizeDictionaryKey(object? map, object? key)
-    {
-        var norm = JsRuntime.Get(map, JsRuntime.KeyNormalizer);
-        return JsRuntime.IsNotNullish(norm) ? JsRuntime.Invoke1(norm, key) : key;
-    }
+    private static int FindDictionaryKey(object? map, object? key, string tag)
+        => DictionarySlot(map, key, tag, false, false);
 
-    private static int FindKey(object? map, object? key)
+    private static int DictionarySlot(object? map, object? key, string tag, bool insert, bool remove)
     {
         // 所有按键操作都先检查接收者，再检查键，最后才允许调用比较器。
         if (JsRuntime.IsNullish(map)) throw new NullReferenceException();
         if (JsRuntime.IsNullish(key)) throw new ArgumentNullException("key");
-        var norms = JsRuntime.Get(map, "$norms");
-        var normalized = NormalizeDictionaryKey(map, key);
-        var keys = JsRuntime.Get(map, "$keys");
-        for (var i = 0; i < JsRuntime.Length(keys); i++)
-            if (JsRuntime.IsNotNullish(JsRuntime.GetIndex(keys, i)) && ValueEquals(JsRuntime.GetIndex(norms, i), normalized, "")) return i;
-        return -1;
+        return KeySlot(map, key, tag, insert, remove);
     }
 
     public static int GetDictionaryCount(object? map)
@@ -272,62 +264,55 @@ public static partial class RuntimeModule
         return JsRuntime.GetInt32(map, "$count");
     }
 
-    public static void DictionarySetValue(object? map, object? key, object? value)
+    public static void DictionarySetValue(object? map, object? key, object? value, string tag)
+        => StoreDictionaryEntry(map, key, value, tag, false);
+
+    public static void DictionaryAddValue(object? map, object? key, object? value, string tag)
+        => StoreDictionaryEntry(map, key, value, tag, true);
+
+    private static void StoreDictionaryEntry(object? map, object? key, object? value, string tag, bool addOnly)
     {
-        var index = FindKey(map, key);
-        var values = JsRuntime.Get(map, "$values");
-        if (index >= 0)
+        var index = DictionarySlot(map, key, tag, true, false);
+        if (index < 0)
         {
-            JsRuntime.SetIndex(values, index, value);
-            return;
+            index = ~index;
+            JsRuntime.SetInt32(map, "$count", JsRuntime.GetInt32(map, "$count") + 1);
+            JsRuntime.SetInt32(map, "$version", JsRuntime.GetInt32(map, "$version") + 1);
         }
-        InsertDictionaryEntry(map, key, value);
+        else if (addOnly) throw new ArgumentException("An item with the same key has already been added.", "key");
+        JsRuntime.SetIndex(JsRuntime.Get(map, "$values"), index, value);
     }
 
-    public static void DictionaryAddValue(object? map, object? key, object? value)
+    private static object? DictionaryValueAt(object? map, int index) => JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
+
+    /// <summary>按闭合类型提供的默认值写回未命中的输出槽。命中 null 仍返回 true。</summary>
+    /// <remarks>查找可以执行用户代码或抛错。先完成唯一一次查找，再写入槽，值复制由槽的类型决定。</remarks>
+    public static bool DictionaryTryGetValue(object? map, object? key, out object? value, object? missing, string tag)
     {
-        if (FindKey(map, key) >= 0)
-            throw new ArgumentException("An item with the same key has already been added.", "key");
-        InsertDictionaryEntry(map, key, value);
+        var index = FindDictionaryKey(map, key, tag);
+        value = index >= 0 ? DictionaryValueAt(map, index) : missing;
+        return index >= 0;
     }
 
-    private static void InsertDictionaryEntry(object? map, object? key, object? value)
+    public static object? DictionaryGetValue(object? map, object? key, string tag)
     {
-        var keys = JsRuntime.Get(map, "$keys");
-        var values = JsRuntime.Get(map, "$values");
-        var norms = JsRuntime.Get(map, "$norms");
-        var index = JsRuntime.GetInt32(map, "$free");
-        if (index < 0) index = JsRuntime.Length(keys);
-        else JsRuntime.SetInt32(map, "$free", JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.GetIndex(norms, index))));
-        JsRuntime.SetIndex(keys, index, key);
-        JsRuntime.SetIndex(values, index, value);
-        JsRuntime.SetIndex(norms, index, NormalizeDictionaryKey(map, key));
-        JsRuntime.SetInt32(map, "$count", JsRuntime.GetInt32(map, "$count") + 1);
-        JsRuntime.SetInt32(map, "$version", JsRuntime.GetInt32(map, "$version") + 1);
-    }
-
-    public static object? DictionaryGetValue(object? map, object? key)
-    {
-        var index = FindKey(map, key);
+        var index = FindDictionaryKey(map, key, tag);
         if (index < 0) throw new KeyNotFoundException("The given key was not present in the dictionary.");
-        return JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
+        return DictionaryValueAt(map, index);
     }
 
-    public static bool DictionaryContainsKey(object? map, object? key) => FindKey(map, key) >= 0;
+    public static bool DictionaryContainsKey(object? map, object? key, string tag) => FindDictionaryKey(map, key, tag) >= 0;
 
-    public static bool DictionaryRemoveValue(object? map, object? key)
+    public static bool DictionaryRemoveValue(object? map, object? key, string tag)
     {
-        var index = FindKey(map, key);
+        var index = DictionarySlot(map, key, tag, false, true);
         if (index < 0) return false;
         var keys = JsRuntime.Get(map, "$keys");
         var values = JsRuntime.Get(map, "$values");
-        var norms = JsRuntime.Get(map, "$norms");
         var count = JsRuntime.GetInt32(map, "$count");
         // Null keys are illegal. Reuse their vacant slots in LIFO order.
         JsRuntime.SetIndex(keys, index, null);
         JsRuntime.SetIndex(values, index, null);
-        JsRuntime.SetIndexInt32(norms, index, JsRuntime.GetInt32(map, "$free"));
-        JsRuntime.SetInt32(map, "$free", index);
         JsRuntime.SetInt32(map, "$count", count - 1);
         return true;
     }
@@ -341,11 +326,12 @@ public static partial class RuntimeModule
     // Clear 保留比较器和版本。存活的枚举器会在下次移动时从同一 map 重新读取槽位。
     private static void ResetDictionaryStorage(object? map)
     {
-        JsRuntime.Set(map, "$keys", JsRuntime.NewArray());
+        // 第一次插入前只有空键表，查询先校验 null 键，但不会调用用户 GetHashCode。
+        // 一旦分配过桶，Clear 之后的查询仍须调用它，不能仅用 Count 判断空表。
+        if (JsRuntime.KeyBuckets(map) == null) JsRuntime.Set(map, "$keys", JsRuntime.NewArray());
+        else ResetKeyIndex(map);
         JsRuntime.Set(map, "$values", JsRuntime.NewArray());
-        JsRuntime.Set(map, "$norms", JsRuntime.NewArray());
         JsRuntime.SetInt32(map, "$count", 0);
-        JsRuntime.SetInt32(map, "$free", -1);
     }
 
     public static object? CreateKeyValuePair(object? key, object? value)
@@ -370,7 +356,7 @@ public static partial class RuntimeModule
         return JsRuntime.Get(p, "$value");
     }
 
-    public static bool ContainsSpanValue(object? span, object? item)
+    public static bool ContainsSpanValue(object? span, object? item, string tag)
     {
         var s = Deref(span);
         var length = GetSpanLength(s);
@@ -380,14 +366,16 @@ public static partial class RuntimeModule
         for (var i = 0; i < length; i++)
         {
             var value = text ? JsRuntime.CharCodeAt(source, start + i) : JsRuntime.GetIndex(source, start + i);
-            if (ValueEquals(value, item, "")) return true;
+            if (ValueEquals(value, item, tag)) return true;
         }
         return false;
     }
 
-    public static bool ContainsEnumerableValue(object? source, object? item)
+    public static bool ContainsEnumerableValue(object? source, object? item, string tag)
     {
         RequireSequence(source);
+        if (IsSequenceCarrier(source) || IsCollectionView(source) || IsSetCarrier(source))
+            return InterfaceCollectionContains(source, item, tag);
         var cursor = GetIterator(source);
         try
         {
@@ -395,7 +383,7 @@ public static partial class RuntimeModule
             {
                 var step = JsRuntime.Next(cursor);
                 if (JsRuntime.GetBoolean(step, "done")) return false;
-                if (ValueEquals(JsRuntime.Get(step, "value"), item, "")) return true;
+                if (ValueEquals(JsRuntime.Get(step, "value"), item, tag)) return true;
             }
         }
         finally { JsRuntime.CloseIterator(cursor); }
@@ -443,8 +431,8 @@ public static partial class RuntimeModule
         return query;
     }
 
-    public static object? CreateDistinctQuery(object? source)
-        => CreateCollectionQuery(source, null, null, null, QueryDistinct, 0, false);
+    public static object? CreateDistinctQuery(object? source, string tag)
+        => CreateCollectionQuery(source, null, null, tag, QueryDistinct, 0, false);
 
     public static object? CreateTakeQuery(object? source, int count)
         => CreateCollectionQuery(source, null, null, null, QueryTake, count, false);
@@ -459,13 +447,13 @@ public static partial class RuntimeModule
         return CreateCollectionQuery(source, selector, null, comparer, QueryOrderBy, 0, descending);
     }
 
-    public static object? CreateGroupByQuery(object? source, object? keySelector, object? elementSelector, object? comparer)
+    public static object? CreateGroupByQuery(object? source, object? keySelector, object? elementSelector, string tag)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(keySelector)) throw new ArgumentNullException("keySelector");
         // 与 Any 相同，仅省略实参时用恒等投影。
         if (JsRuntime.StrictEquals(elementSelector, null)) throw new ArgumentNullException("elementSelector");
-        return CreateCollectionQuery(source, keySelector, elementSelector, comparer, QueryGroupBy, 0, false);
+        return CreateCollectionQuery(source, keySelector, elementSelector, tag, QueryGroupBy, 0, false);
     }
 
     private static object? OpenQueryCursor(object? query)
@@ -473,7 +461,6 @@ public static partial class RuntimeModule
         var cursor = JsRuntime.NewObject();
         JsRuntime.Set(cursor, "query", query);
         JsRuntime.Set(cursor, "inner", GetIterator(JsRuntime.Get(query, "$source")));
-        JsRuntime.Set(cursor, "seen", JsRuntime.NewArray());
         JsRuntime.SetInt32(cursor, "$remaining", JsRuntime.GetInt32(query, "$count"));
         JsRuntime.SetInt32(cursor, "$index", 0);
         JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(new Func<object?, object?>(AdvanceQueryCursor), cursor));
@@ -512,17 +499,14 @@ public static partial class RuntimeModule
         if (JsRuntime.StrictEquals(kind, QueryDistinct))
         {
             var inner = JsRuntime.Get(cursor, "inner");
-            var seen = JsRuntime.Get(cursor, "seen");
+            var tag = JsRuntime.GetText(query, "$comparer");
             while (JsRuntime.IsNotNullish(inner))
             {
                 var step = JsRuntime.Next(inner);
                 if (JsRuntime.GetBoolean(step, "done")) return CloseQueryCursor(cursor);
                 var value = JsRuntime.Get(step, "value");
-                if (!ContainsEnumerableValue(seen, value))
-                {
-                    JsRuntime.SetIndex(seen, JsRuntime.Length(seen), value);
+                if (KeySlot(cursor, value, tag, true, false) < 0)
                     return CursorResult(false, value);
-                }
             }
             return CursorResult(true, JsRuntime.Undefined());
         }
@@ -579,8 +563,8 @@ public static partial class RuntimeModule
     {
         var keySelector = JsRuntime.Get(query, "$selector");
         var elementSelector = JsRuntime.Get(query, "$elementSelector");
-        var comparer = JsRuntime.Get(query, "$comparer");
-        var keys = JsRuntime.NewArray();
+        var tag = JsRuntime.GetText(query, "$comparer");
+        var index = JsRuntime.NewObject();
         var groups = JsRuntime.NewArray();
         while (JsRuntime.IsNotNullish(inner))
         {
@@ -588,18 +572,10 @@ public static partial class RuntimeModule
             if (JsRuntime.GetBoolean(step, "done")) break;
             var value = JsRuntime.Get(step, "value");
             var key = JsRuntime.Invoke1(keySelector, value);
-            var at = -1;
-            for (var k = 0; k < JsRuntime.Length(keys); k++)
-            {
-                var same = JsRuntime.IsNullish(comparer)
-                    ? ValueEquals(JsRuntime.GetIndex(keys, k), key, "")
-                    : Compare(comparer, JsRuntime.GetIndex(keys, k), key) == 0;
-                if (same) { at = k; break; }
-            }
+            var at = KeySlot(index, key, tag, true, false);
             if (at < 0)
             {
-                at = JsRuntime.Length(keys);
-                JsRuntime.SetIndex(keys, at, key);
+                at = ~at;
                 var group = JsRuntime.NewObject();
                 JsRuntime.Set(group, "$key", key);
                 var items = JsRuntime.NewArray();

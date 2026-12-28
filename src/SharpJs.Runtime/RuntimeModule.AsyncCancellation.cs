@@ -5,67 +5,103 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    public static object? GetCancellationTokenNone() => CreateCancellationToken(null);
+    // 令牌的等价关系只取决于来源。每个 source 只创建一个不可变载体，
+    // 默认值和 bool 构造器也分别复用未取消与已取消的两个来源。
+    private static object? _noneToken;
+    private static object? _canceledToken;
+    private static object? _emptyRegistration;
 
-    public static bool IsCancellationRequested(object? token) => IsTokenCancelled(token);
+    public static object GetCancellationTokenNone() => _noneToken ??= CreateCancellationToken(null);
 
-    public static bool CanBeCanceled(object? token)
+    public static object NewCancellationToken(bool canceled)
     {
-        var t = Deref(token);
-        if (JsRuntime.IsNullish(t)) return false;
-        var source = JsRuntime.Get(t, "$source");
-        return JsRuntime.IsNotNullish(source);
+        if (!canceled) return GetCancellationTokenNone();
+        if (_canceledToken is not null) return _canceledToken;
+        var source = JsRuntime.NewObject();
+        JsRuntime.SetBoolean(source, "$cancelled", true);
+        return _canceledToken = CreateCancellationToken(source);
     }
+
+    public static object? CancellationErrorToken(object? error) =>
+        JsRuntime.Get(EnsureNotNull(error), "$cancellationToken") ?? GetCancellationTokenNone();
+
+    public static int TokenHash(object? token) => IdentityHash(Deref(token)!);
+
+    private static object? TokenSource(object? value) =>
+        JsRuntime.IsNullish(value) ? null : JsRuntime.Get(value, "$source");
+
+    private static bool Requested(object? source) =>
+        JsRuntime.IsNotNullish(source) && JsRuntime.GetBoolean(source, "$cancelled");
+
+    public static bool IsCancellationRequested(object? token) => Requested(TokenSource(Deref(token)));
+
+    public static bool CanBeCanceled(object? token) => JsRuntime.IsNotNullish(TokenSource(Deref(token)));
 
     public static object? ThrowIfCancellationRequested(object? token)
     {
-        if (IsTokenCancelled(token)) ThrowCanceled(false, "The operation was canceled.");
+        var value = Deref(token);
+        if (Requested(TokenSource(value)))
+            throw JsRuntime.AsException(CreateCancellationError(false, "The operation was canceled.", value));
         return JsRuntime.Undefined();
     }
 
-    public static object? RegisterTokenCallback(object? token, object? callback)
-        => RegisterTokenCallbackCore(token, callback, null);
-
-    public static object? RegisterTokenCallbackState(object? token, object? callback, object? state)
-        => RegisterTokenCallbackCore(token, callback, state);
-
-    private static object? RegisterTokenCallbackCore(object? token, object? callback, object? state)
+    /// <summary>令牌注册和延时任务共享同一条回调队列。已取消时在注册点同步执行，随后返回空注册。</summary>
+    public static object? RegisterTokenCallback(object? token, object? callback, object? state)
     {
         if (JsRuntime.IsNullish(callback)) throw new ArgumentNullException("callback");
-        var t = Deref(token);
-        if (JsRuntime.IsNullish(t)) return CreateTokenRegistration(null, null);
-        var source = JsRuntime.Get(t, "$source");
-        if (JsRuntime.IsNullish(source)) return CreateTokenRegistration(null, null);
-        if (JsRuntime.GetBoolean(source, "$disposed") && !JsRuntime.GetBoolean(source, "$cancelled"))
-            return CreateTokenRegistration(null, null);
-        var entry = JsRuntime.NewObject();
-        JsRuntime.SetBoolean(entry, "$active", true);
-        JsRuntime.Set(entry, "$kind", "callback");
-        JsRuntime.Set(entry, "$callback", callback);
-        JsRuntime.Set(entry, "$state", state);
+        var source = TokenSource(Deref(token));
+        if (JsRuntime.IsNullish(source)) return DefaultCancellationTokenRegistration();
+        // Dispose 不使先前取得的令牌失效。已取消再释放的源仍然会同步运行新注册的回调。
         if (JsRuntime.GetBoolean(source, "$cancelled"))
         {
-            JsRuntime.SetBoolean(entry, "$active", false);
-            if (JsRuntime.IsNotNullish(callback)) JsRuntime.Invoke1(callback, state);
-            return CreateTokenRegistration(null, null);
+            JsRuntime.Invoke1(callback, state);
+            return DefaultCancellationTokenRegistration();
         }
-        var callbacks = JsRuntime.Get(source, "$callbacks");
-        JsRuntime.SetIndex(callbacks, JsRuntime.Length(callbacks), entry);
-        return CreateTokenRegistration(source, entry);
+        if (JsRuntime.GetBoolean(source, "$disposed")) return DefaultCancellationTokenRegistration();
+        return AddTokenCallback(source, callback, state);
     }
 
-    public static object? DisposeTokenRegistration(object? registration)
+    private static object AddTokenCallback(object? source, object? callback, object? state)
+    {
+        var callbacks = JsRuntime.Get(source, "$callbacks");
+        if (JsRuntime.IsNullish(callbacks))
+        {
+            callbacks = new Set<object?>();
+            JsRuntime.Set(source, "$callbacks", callbacks);
+        }
+        var entry = JsRuntime.NewObject();
+        JsRuntime.Set(entry, "$source", source);
+        JsRuntime.Set(entry, "$callback", callback);
+        JsRuntime.Set(entry, "$state", state);
+        JsRuntime.SetAdd(callbacks, entry);
+        return entry;
+    }
+
+    /// <summary>注册值的所有副本共享注销状态。解除捕获的回调和参数后仍能取得原始令牌。</summary>
+    public static bool UnregisterTokenCallback(object? registration)
     {
         var r = Deref(registration);
-        if (JsRuntime.IsNullish(r)) return JsRuntime.Undefined();
-        var entry = JsRuntime.Get(r, "$entry");
-        if (JsRuntime.IsNotNullish(entry)) JsRuntime.SetBoolean(entry, "$active", false);
-        JsRuntime.Set(r, "$entry", null);
-        return JsRuntime.Undefined();
+        if (JsRuntime.IsNullish(r) || JsRuntime.IsNullish(JsRuntime.Get(r, "$callback"))) return false;
+        var callbacks = JsRuntime.Get(JsRuntime.Get(r, "$source"), "$callbacks");
+        if (JsRuntime.IsNotNullish(callbacks)) JsRuntime.SetDelete(callbacks, r);
+        ReleaseCallback(r);
+        return true;
     }
 
-    // default(CancellationTokenRegistration) 的映射声明在 SharpJs.Bindings.Core 的 CancellationTokenModule；这里只保留共享的载体实现。
-    public static object? DefaultCancellationTokenRegistration() => CreateTokenRegistration(null, null);
+    private static void ReleaseCallback(object? registration)
+    {
+        JsRuntime.Set(registration, "$callback", null);
+        JsRuntime.Set(registration, "$state", null);
+    }
+
+    public static object? RegistrationToken(object? registration)
+    {
+        var entry = Deref(registration);
+        var source = JsRuntime.IsNullish(entry) ? null : JsRuntime.Get(entry, "$source");
+        return JsRuntime.IsNullish(source) ? GetCancellationTokenNone() : JsRuntime.Get(source, "$token");
+    }
+
+    public static object DefaultCancellationTokenRegistration() => _emptyRegistration ??= JsRuntime.NewObject();
 
     public static object? CreateCancellationTokenSource()
     {
@@ -74,7 +110,7 @@ public static partial class RuntimeModule
         JsRuntime.SetBoolean(source, "$cancelled", false);
         JsRuntime.SetBoolean(source, "$disposed", false);
         JsRuntime.Set(source, "$timerId", null);
-        JsRuntime.Set(source, "$callbacks", JsRuntime.NewArray());
+        JsRuntime.Set(source, "$callbacks", null);
         JsRuntime.Set(source, "$token", CreateCancellationToken(source));
         return source;
     }
@@ -82,7 +118,9 @@ public static partial class RuntimeModule
     public static object? CreateCancellationTokenSourceWithDelay(int milliseconds)
     {
         var source = CreateCancellationTokenSource();
-        CancelAfterSource(source, milliseconds);
+        // 零延时构造立即取消，CancelAfter(0) 则保留计时器调度语义。
+        if (milliseconds == 0) JsRuntime.SetBoolean(source, "$cancelled", true);
+        else CancelAfterSource(source, milliseconds);
         return source;
     }
 
@@ -105,11 +143,9 @@ public static partial class RuntimeModule
     public static object? DisposeCancellationTokenSource(object? source)
     {
         var s = EnsureNotNull(Deref(source));
-        var timerId = JsRuntime.Get(s, "$timerId");
-        if (JsRuntime.IsNotNullish(timerId)) JsRuntime.ClearTimeout(timerId);
-        JsRuntime.Set(s, "$timerId", null);
+        ClearTimer(s);
         JsRuntime.SetBoolean(s, "$disposed", true);
-        JsRuntime.Set(s, "$callbacks", JsRuntime.NewArray());
+        JsRuntime.Set(s, "$callbacks", null);
         return JsRuntime.Undefined();
     }
 
@@ -122,29 +158,61 @@ public static partial class RuntimeModule
     public static object? CancelCancellationTokenSourceAsync(object? source)
     {
         var s = EnsureNotNull(Deref(source));
-        CancelSource(s, false);
-        var task = CreateCompletedTask();
-        // CancelAsync completes after cancellation callbacks have run. Callbacks are
-        // synchronous here, so the settled task already reflects that contract.
+        if (JsRuntime.GetBoolean(s, "$disposed")) return RejectedTask(CreateDisposedError(), false);
+        // 请求状态在返回前可见。只有第一次调用等待已登记的回调，异常由它的任务传递。
+        var callbacks = BeginCancellation(s);
+        if (JsRuntime.IsNullish(callbacks)) return CreateCompletedTask();
+        var task = CreateTask();
+        JsRuntime.Set(task, "$callbacks", callbacks);
+        JsRuntime.QueueMicrotask(JsRuntime.BindReceiver(new Action<object?>(CompleteCancellation), task));
         return task;
     }
 
-    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/TaskDelay.cs")]
+    private static void CompleteCancellation(object? task)
+    {
+        var callbacks = JsRuntime.Get(task, "$callbacks");
+        JsRuntime.Set(task, "$callbacks", null);
+        try
+        {
+            InvokeCancellationCallbacks(callbacks, false);
+            ResolveTask(task, JsRuntime.Undefined());
+        }
+        catch (Exception error) { RejectTask(task, error); }
+    }
+
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/TokenCallbacks.cs")]
     public static object? DelayTaskWithCancellation(int milliseconds, object? token)
     {
-        if (milliseconds < -1) ThrowArgument("millisecondsDelay");
-        if (IsTokenCancelled(token)) return RejectedTask(CreateCancellationError(true, "A task was canceled.", token), true);
+        ValidateDelay(milliseconds);
+        var value = Deref(token);
+        var source = TokenSource(value);
+        if (Requested(source)) return RejectedTask(CreateCancellationError(true, "A task was canceled.", value), true);
+        if (JsRuntime.IsNullish(source) || JsRuntime.GetBoolean(source, "$disposed")) return StartDelay(milliseconds);
         if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
-        if (milliseconds == -1)
-        {
-            RegisterTaskCancellation(token, task);
-            return task;
-        }
-        var timerId = JsRuntime.SetTimeoutId(JsRuntime.BindReceiver(new Func<object?, object?, object?>(ResolveTask), task), milliseconds);
-        JsRuntime.Set(task, "$timerId", timerId);
-        RegisterTaskCancellation(token, task);
+        var registration = AddTokenCallback(source, new Action<object?>(CancelDelay), task);
+        JsRuntime.Set(task, "$registration", registration);
+        if (milliseconds != -1)
+            JsRuntime.Set(task, "$timerId", JsRuntime.SetTimeoutId(
+                JsRuntime.BindReceiver(new Action<object?>(CompleteDelay), task), milliseconds));
         return task;
+    }
+
+    // 延时与取消只有一方完成。到期后源不能继续持有任务，取消后宿主计时器也不能保活任务。
+    private static void CompleteDelay(object? task)
+    {
+        UnregisterTokenCallback(JsRuntime.Get(task, "$registration"));
+        JsRuntime.Set(task, "$registration", null);
+        JsRuntime.Set(task, "$timerId", null);
+        ResolveTask(task, JsRuntime.Undefined());
+    }
+
+    private static void CancelDelay(object? task)
+    {
+        var token = RegistrationToken(JsRuntime.Get(task, "$registration"));
+        JsRuntime.Set(task, "$registration", null);
+        ClearTimer(task);
+        FailTask(task, CreateCancellationError(true, "A task was canceled.", token), true);
     }
 
     [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
@@ -178,7 +246,7 @@ public static partial class RuntimeModule
 
     private static object? MaterializeTasks(object? source)
     {
-        if (JsRuntime.IsNullish(source)) ThrowArgumentNull("tasks");
+        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("tasks");
         if (JsRuntime.IsArray(source)) return source;
         var iterator = JsRuntime.Iterator(source);
         var result = JsRuntime.NewArray();
@@ -207,55 +275,46 @@ public static partial class RuntimeModule
         return token;
     }
 
-    private static object CreateTokenRegistration(object? source, object? entry)
-    {
-        var registration = JsRuntime.NewObject();
-        JsRuntime.Set(registration, "$source", source);
-        JsRuntime.Set(registration, "$entry", entry);
-        return registration;
-    }
-
-    private static bool IsTokenCancelled(object? token)
-    {
-        var t = Deref(token);
-        if (JsRuntime.IsNullish(t)) return false;
-        var source = JsRuntime.Get(t, "$source");
-        return JsRuntime.IsNotNullish(source) && JsRuntime.GetBoolean(source, "$cancelled");
-    }
-
     private static object? CancelSource(object? source, bool throwOnFirstException)
     {
         var s = EnsureNotNull(Deref(source));
         if (JsRuntime.GetBoolean(s, "$disposed")) ThrowDisposed();
-        if (JsRuntime.GetBoolean(s, "$cancelled")) return JsRuntime.Undefined();
-        JsRuntime.SetBoolean(s, "$cancelled", true);
-        var timer = JsRuntime.Get(s, "$timerId");
+        var callbacks = BeginCancellation(s);
+        if (JsRuntime.IsNotNullish(callbacks)) InvokeCancellationCallbacks(callbacks, throwOnFirstException);
+        return JsRuntime.Undefined();
+    }
+
+    private static void ClearTimer(object? owner)
+    {
+        var timer = JsRuntime.Get(owner, "$timerId");
         if (JsRuntime.IsNotNullish(timer)) JsRuntime.ClearTimeout(timer);
-        JsRuntime.Set(s, "$timerId", null);
-        var callbacks = JsRuntime.Get(s, "$callbacks");
-        JsRuntime.Set(s, "$callbacks", JsRuntime.NewArray());
-        if (JsRuntime.IsNullish(callbacks)) return JsRuntime.Undefined();
-        var count = JsRuntime.Length(callbacks);
+        JsRuntime.Set(owner, "$timerId", null);
+    }
+
+    private static object? BeginCancellation(object? source)
+    {
+        if (JsRuntime.GetBoolean(source, "$cancelled")) return null;
+        JsRuntime.SetBoolean(source, "$cancelled", true);
+        ClearTimer(source);
+        var callbacks = JsRuntime.Get(source, "$callbacks");
+        JsRuntime.Set(source, "$callbacks", null);
+        return JsRuntime.IsNullish(callbacks) || JsRuntime.SetSize(callbacks) == 0 ? null : JsRuntime.SnapshotIterable(callbacks);
+    }
+
+    // Set 中按插入顺序保存注册。取消时倒序读取快照，每一步仍需核实该项没有被更早的回调注销。
+    private static void InvokeCancellationCallbacks(object? callbacks, bool throwOnFirstException)
+    {
         var errors = JsRuntime.NewArray();
-        for (var i = count - 1; i >= 0; i--)
+        for (var i = JsRuntime.Length(callbacks) - 1; i >= 0; i--)
         {
             var entry = JsRuntime.GetIndex(callbacks, i);
-            if (JsRuntime.IsNullish(entry) || !JsRuntime.GetBoolean(entry, "$active")) continue;
-            JsRuntime.SetBoolean(entry, "$active", false);
-            var kind = JsRuntime.Get(entry, "$kind");
-            if (JsRuntime.IsNotNullish(kind) && JsRuntime.Equal(JsRuntime.GetText(entry, "$kind"), "task"))
-            {
-                var pending = JsRuntime.Get(entry, "$task");
-                var timerId = JsRuntime.Get(pending, "$timerId");
-                if (JsRuntime.IsNotNullish(timerId)) JsRuntime.ClearTimeout(timerId);
-                FailTask(pending, CreateCancellationError(true, "A task was canceled.", JsRuntime.Get(entry, "$token")), true);
-                continue;
-            }
             var callback = JsRuntime.Get(entry, "$callback");
             if (JsRuntime.IsNullish(callback)) continue;
+            var state = JsRuntime.Get(entry, "$state");
+            ReleaseCallback(entry);
             try
             {
-                JsRuntime.Invoke1(callback, JsRuntime.Get(entry, "$state"));
+                JsRuntime.Invoke1(callback, state);
             }
             catch (Exception error)
             {
@@ -273,18 +332,15 @@ public static partial class RuntimeModule
             JsRuntime.Set(aggregate, "$innerExceptions", errors);
             throw JsRuntime.AsException(aggregate);
         }
-        return JsRuntime.Undefined();
     }
 
     private static object? CancelAfterSource(object? source, int milliseconds)
     {
         var s = EnsureNotNull(Deref(source));
+        ValidateDelay(milliseconds);
         if (JsRuntime.GetBoolean(s, "$disposed")) ThrowDisposed();
-        if (milliseconds < -1) ThrowArgument("millisecondsDelay");
         if (JsRuntime.GetBoolean(s, "$cancelled")) return JsRuntime.Undefined();
-        var previous = JsRuntime.Get(s, "$timerId");
-        if (JsRuntime.IsNotNullish(previous)) JsRuntime.ClearTimeout(previous);
-        JsRuntime.Set(s, "$timerId", null);
+        ClearTimer(s);
         if (milliseconds == -1) return JsRuntime.Undefined();
         var timer = new Action<object?>(CancelAfterTimer);
         JsRuntime.Set(s, "$timerId", JsRuntime.SetTimeoutId(JsRuntime.BindReceiver(timer, s), milliseconds));
@@ -298,26 +354,16 @@ public static partial class RuntimeModule
         CancelSource(s, false);
     }
 
-    private static void RegisterTaskCancellation(object? token, object? task)
+    /// <summary>四个 FromCanceled 工厂都要求令牌已经取消。异常保留原令牌，完成状态区别于 FromException。</summary>
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static object? TaskFromCanceled(object? token)
     {
-        var t = Deref(token);
-        if (JsRuntime.IsNullish(t)) return;
-        var source = JsRuntime.Get(t, "$source");
-        if (JsRuntime.IsNullish(source)) return;
-        if (JsRuntime.GetBoolean(source, "$disposed")) ThrowDisposed();
-        var entry = JsRuntime.NewObject();
-        JsRuntime.SetBoolean(entry, "$active", true);
-        JsRuntime.Set(entry, "$kind", "task");
-        JsRuntime.Set(entry, "$task", task);
-        JsRuntime.Set(entry, "$token", t);
-        if (JsRuntime.GetBoolean(source, "$cancelled"))
-        {
-            JsRuntime.SetBoolean(entry, "$active", false);
-            FailTask(task, CreateCancellationError(true, "A task was canceled.", t), true);
-            return;
-        }
-        var callbacks = JsRuntime.Get(source, "$callbacks");
-        JsRuntime.SetIndex(callbacks, JsRuntime.Length(callbacks), entry);
+        var value = Deref(token);
+        if (!Requested(TokenSource(value))) throw new ArgumentOutOfRangeException("cancellationToken");
+        return RejectedTask(CreateCancellationError(true, "A task was canceled.", value), true);
     }
 
     private static object? RejectedTask(object? error, bool canceled)
@@ -327,7 +373,7 @@ public static partial class RuntimeModule
         return task;
     }
 
-    private static object CreateCancellationError(bool taskCanceled, string message, object? token = null)
+    private static object CreateCancellationError(bool taskCanceled, string message, object? token)
     {
         var types = new SharpJs.Web.Array<string>();
         if (taskCanceled) types.Push("System.Threading.Tasks.TaskCanceledException");
@@ -336,12 +382,9 @@ public static partial class RuntimeModule
         types.Push("System.Exception");
         types.Push("System.Object");
         var error = CreateException(types, message, null, null);
-        if (token is not null) JsRuntime.Set(error, "$cancellationToken", token);
+        JsRuntime.Set(error, "$cancellationToken", token);
         return error;
     }
-
-    private static void ThrowCanceled(bool taskCanceled, string message) =>
-        throw JsRuntime.AsException(CreateCancellationError(taskCanceled, message));
 
     private static object CreateDisposedError()
     {
@@ -352,38 +395,6 @@ public static partial class RuntimeModule
         types.Push("System.Exception");
         types.Push("System.Object");
         return CreateException(types, "Cannot access a disposed object.", null, null);
-    }
-
-    private static void ThrowArgument(string parameter)
-    {
-        var types = new SharpJs.Web.Array<string>();
-        types.Push("System.ArgumentOutOfRangeException");
-        types.Push("System.ArgumentException");
-        types.Push("System.SystemException");
-        types.Push("System.Exception");
-        types.Push("System.Object");
-        throw JsRuntime.AsException(CreateException(types, "Value was invalid.", null, parameter));
-    }
-
-    private static void ThrowArgumentNull(string parameter)
-    {
-        var types = new SharpJs.Web.Array<string>();
-        types.Push("System.ArgumentNullException");
-        types.Push("System.ArgumentException");
-        types.Push("System.SystemException");
-        types.Push("System.Exception");
-        types.Push("System.Object");
-        throw JsRuntime.AsException(CreateException(types, "Value cannot be null.", null, parameter));
-    }
-
-    private static void ThrowArgumentValue(string message)
-    {
-        var types = new SharpJs.Web.Array<string>();
-        types.Push("System.ArgumentException");
-        types.Push("System.SystemException");
-        types.Push("System.Exception");
-        types.Push("System.Object");
-        throw JsRuntime.AsException(CreateException(types, message, null, null));
     }
 
     private static void ThrowDisposed() => throw JsRuntime.AsException(CreateDisposedError());

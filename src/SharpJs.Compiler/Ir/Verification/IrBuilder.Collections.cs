@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -22,9 +23,9 @@ public static partial class IrBuilder
         var type = call.Parent.DefinitionName;
         var signature = call.Signature;
         var parameters = signature.ParameterTypes;
-        // isinst 后接收者只剩 IDisposable。此时必须保留用户接口槽，只有无槽的原生游标才走运行时清理。
+        // isinst 后接收者只剩 IDisposable。载体协议取决于调用本身，是否另有用户实现由分派闭包判断。
         var receiver = ReceiverType(ref ctx, true, signature);
-        bool disposable = type == typeof(IDisposable).FullName && ctx.DispatchSlot != null && receiver != null &&
+        bool disposable = type == typeof(IDisposable).FullName && insn.OpCode == ILOpCode.Callvirt && receiver != null &&
             FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, receiver, type);
         bool cursor = signature.Header.IsInstance && signature.GenericParameterCount == 0 && parameters.IsEmpty &&
             (type is "System.IDisposable" or "System.Collections.IEnumerator"

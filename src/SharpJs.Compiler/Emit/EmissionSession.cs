@@ -76,10 +76,9 @@ public static partial class JsEmitter
                 documents.Add(BuildModule(plan, requiredExports));
             }
 
-            // 恢复状态机和改写调用可能消除最后一处引用，按实际归属核对最终 ESTree。
+            // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
-            RuntimeImports.PruneTypes(documents, catalog.TypeOwners, entries,
-                modulePlans.SelectMany(plan => plan.Imports.RecoveredMachines),
+            RuntimeImports.PruneTypes(documents, catalog.TypeOwners,
                 frontend.Optimizations?.RewrittenMethods ?? ImmutableHashSet<(string, string)>.Empty);
             foreach (var plan in modulePlans)
                 if (!plan.IsEntry && !plan.HasInitializer && plan.Classes.Count == 0)

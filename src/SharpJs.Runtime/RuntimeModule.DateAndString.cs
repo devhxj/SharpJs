@@ -17,6 +17,8 @@ public static partial class RuntimeModule
     private const int DaysToYear10000 = 3_652_059;
     private const long MaxDateTicks = DaysToYear10000 * TimeSpan.TicksPerDay - 1;
 
+    public static object MaxDateValue() => JsRuntime.AsTicks(MaxDateTicks);
+
     public static object AddDateDays(object? receiver, double value)
     {
         if (!JsRuntime.IsFinite(value) || value < -DaysToYear10000 || value > DaysToYear10000)
@@ -24,7 +26,7 @@ public static partial class RuntimeModule
         // Split days before scaling. Multiplying the full double loses ticks
         // for dates more than a few decades apart.
         double days = JsRuntime.Trunc(value);
-        long ticks = JsRuntime.ReadTicks(DateTimeTicks(receiver)) + (long)days * TimeSpan.TicksPerDay
+        long ticks = JsRuntime.ReadTicks(Deref(receiver)) + (long)days * TimeSpan.TicksPerDay
             + (long)((value - days) * TimeSpan.TicksPerDay);
         if (ticks < 0 || ticks > MaxDateTicks) throw new ArgumentOutOfRangeException("value");
         return JsRuntime.AsTicks(ticks);

@@ -20,7 +20,7 @@ public static partial class JsEmitter
         var referenced = plan.Imports.LocalReferences.Count == 0 ? requiredExports :
             new SortedSet<string>((requiredExports ?? []).Concat(plan.Imports.LocalReferences), StringComparer.Ordinal);
         var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, referenced,
-            name => plan.Imports.Reserved(name) || plan.Imports.ReferencedTypes.Contains(name), plan.Imports.Frontend.Inspect);
+            name => plan.Imports.Reserved(name) || plan.Imports.ReferencedTypes.Contains(name), plan.Imports.Frontend.Session.Inspect);
         plan.Imports.NestedFunctions = nested;
         foreach (var name in nested.Names.Values) plan.Imports.Reserve(name);
         var hasImports = plan.Imports.WriteImports(output);

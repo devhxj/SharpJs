@@ -153,7 +153,7 @@ public static partial class IrBuilder
         var type = sig.ReturnType;
         bool isStruct = TypeFacts.NeedsValueCopy(ctx.Set, element, ctx.Formatter);
         StackType? result = name == "Set" ? null : name == "Address" ? StackType.ManagedRef :
-            name == "Get" && isStruct ? StackType.ValueType : StackTypeOf(type);
+            StorageStack(ctx.Formatter, type, isStruct);
         ctx.Ops.Add(new IrRuntimeCall(result.HasValue ?
             ctx.Push(result.Value, TypeShapeInfo.IsPrimitive(type, PrimitiveTypeCode.Single),
                 name == "Get" && isStruct, exactType: type) : null, result, op, [.. slots],

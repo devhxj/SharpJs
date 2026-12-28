@@ -149,10 +149,13 @@ internal static partial class ReachabilityAnalyzer
 
             var metadata = item.Assembly.Metadata;
             MarkTypeInfo(type, metadata, item.Module);
-            // newarr 在引用类型数组中只填 null，不分配元素，也不触发元素类型的初始化器。
+            // box Nullable<T> 只有非空分支分配 T。装箱的元组没有框架类布局，仍能接收对象虚调用。
+            if (opcode == ILOpCode.Box && NullableTypeInfo.TryGetUnderlying(set, type, out var underlying)) type = underlying;
+            // newarr 与 initobj 对引用类型都只写 null，不分配实例或触发其静态初始化器。
             if (opcode is ILOpCode.Initobj or ILOpCode.Box or ILOpCode.Newarr && DefinitionOf(type, metadata) is { } definition &&
-                (opcode != ILOpCode.Newarr || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
-                AllocateType(definition.Assembly, definition.Handle, new Instantiation(type.Args, []), item.Module);
+                (opcode == ILOpCode.Box || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
+                AllocateType(definition.Assembly, definition.Handle, new Instantiation(type.Args, []), item.Module,
+                    opcode == ILOpCode.Box && FrameworkTypeInfo.IsValueTuple(type) ? type : null);
         }
     }
 }

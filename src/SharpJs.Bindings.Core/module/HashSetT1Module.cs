@@ -32,27 +32,27 @@ internal static class HashSetT1Module
 
     /// <summary>instance bool System.Collections.Generic.HashSet&lt;T&gt;::Add(T)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.HashSet<T>::Add(T)",
+        "instance bool System.Collections.Generic.HashSet<T>::Add(T)", PassKeyType = "T",
         Note = "Returns true if newly added, false if already present; applies optional comparer normalization.",
         DifferentialCase = "Collections.HashSetOps")]
-    public static bool _79caa12b50b2ba91(object? set, object? item)
-        => RuntimeModule.CarrierSetAdd(set, item);
+    public static bool _79caa12b50b2ba91(object? set, object? item, string tag)
+        => RuntimeModule.CarrierSetAdd(set, item, tag);
 
     /// <summary>instance bool System.Collections.Generic.HashSet&lt;T&gt;::Contains(T)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.HashSet<T>::Contains(T)",
+        "instance bool System.Collections.Generic.HashSet<T>::Contains(T)", PassKeyType = "T",
         Note = "Applies optional comparer normalization.",
         DifferentialCase = "Collections.HashSetOps")]
-    public static bool _e9fa7013265f575e(object? set, object? item)
-        => RuntimeModule.CarrierSetContains(set, item);
+    public static bool _e9fa7013265f575e(object? set, object? item, string tag)
+        => RuntimeModule.CarrierSetContains(set, item, tag);
 
     /// <summary>instance bool System.Collections.Generic.HashSet&lt;T&gt;::Remove(T)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.HashSet<T>::Remove(T)",
+        "instance bool System.Collections.Generic.HashSet<T>::Remove(T)", PassKeyType = "T",
         Note = "Returns true if element existed and was removed.",
         DifferentialCase = "Collections.HashSetOps")]
-    public static bool _60bf8eb5146bb24e(object? set, object? item)
-        => RuntimeModule.CarrierSetRemove(set, item);
+    public static bool _60bf8eb5146bb24e(object? set, object? item, string tag)
+        => RuntimeModule.CarrierSetRemove(set, item, tag);
 
     /// <summary>instance int32 System.Collections.Generic.HashSet&lt;T&gt;::get_Count()</summary>
     [Jazor(Op.Import,

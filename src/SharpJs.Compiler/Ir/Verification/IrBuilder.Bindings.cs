@@ -50,8 +50,7 @@ public static partial class IrBuilder
         }
         var hasValue = isConstructor || returnType.Display != "void";
         var clone = hasValue && TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
-        var result = clone ? StackType.ValueType :
-            StorageStack(ctx.Formatter, returnType);
+        var result = StorageStack(ctx.Formatter, returnType, clone);
         ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
             // 构造器工厂交付新值。保留值类型的栈标记供后续赋值使用，普通方法返回值仍需隔离别名。
             hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
@@ -89,13 +88,21 @@ public static partial class IrBuilder
 
         // 默认值工厂也会使用 CIL 栈。先在原实参上方构造，再一起弹出，避免覆盖接收者或回调。
         var count = parameters.Length + (hasReceiver ? 1 : 0);
-        if (binding.ExtraArguments == ImportArguments.ResultDefault)
+        if (binding.DefaultArgumentType(returnType, parameters) is { } defaultType)
         {
-            if (!PushDefault(ref ctx, insn, returnType)) return false;
+            if (!PushDefault(ref ctx, insn, defaultType)) return false;
             count++;
         }
         var receiver = hasReceiver && count <= ctx.Stack.Count ? ctx.Stack[^count] : default;
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
+        // T 闭合成引用类型时，constrained. 的接收者是装着对象引用的地址。
+        // 先完成实参求值，再读取一次该位置。虚槽和自举导入必须看到同一个对象。
+        if (hasReceiver && receiver.Type == StackType.ManagedRef && ctx.ConstrainedType is { } constraint &&
+            !TypeFacts.IsValueType(ctx.Set, constraint, ctx.Formatter))
+        {
+            args[0] = ReadReceiver(ref ctx, args[0], receiver, StackType.Object);
+            if (!slotOperands.IsDefaultOrEmpty) slotOperands = slotOperands.SetItem(0, args[0]);
+        }
 
         if (binding.Kind == BindingKind.Compile)
         {
@@ -170,6 +177,11 @@ public static partial class IrBuilder
             bool copy = TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
             args = [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)];
         }
+        else if (binding.Comparison is { } comparison)
+        {
+            var type = comparison.Resolve(parameters);
+            args = [.. args, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(type))];
+        }
         // 嵌套的静态默认值工厂不能继承外层调用的用户虚槽。
         return EmitManagedCall(ref ctx, target, args, returnType, isConstructor, hasReceiver ? ctx.DispatchSlot : null, slotOperands);
     }
@@ -187,7 +199,7 @@ public static partial class IrBuilder
             return true;
         }
         bool copyResult = !isConstructor && TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
-        var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Formatter, returnType);
+        var rt = isConstructor ? StackType.Object : StorageStack(ctx.Formatter, returnType, copyResult);
         ctx.Ops.Add(Call(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType), rt, copyResult));
         return true;
     }

@@ -63,8 +63,7 @@ public static partial class IrBuilder
             if (TypeShapeInfo.PrimitiveCode(element) == PrimitiveTypeCode.Boolean)
                 ctx.Ops.Add(new IrUnary(input, StackType.Int32, IrUnaryOp.ToBoolean, input));
             int result = ctx.Push(StackType.Object, exactType: type);
-            // A nullable owns its value. The only way to recover the payload
-            // by value also copies it, so copies of the wrapper may be shared.
+            // 构造先取得独立载荷。后续可空值本身的按值传递由统一的存储复制规则负责。
             if (clone) ctx.Ops.Add(new IrRuntimeCall(result, StackType.Object, RuntimeOp.CopyValue, [input]));
             else ctx.Ops.Add(new IrCopy(result, StackType.Object, input));
             return create || StoreConstructedValue(ref ctx, instruction, type);

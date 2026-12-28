@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,610 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C610-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="296 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-296-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,738 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C738-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="318 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-318-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="测试访问了全部 98 种有效 ILSpy 节点" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 

@@ -21,8 +21,9 @@ internal static class IListT1Module
         => RuntimeModule.InterfaceListSetItem(self, index, value);
 
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.IList<T>::IndexOf(T)",
+        PassEqualityType = "T", ReferenceArrayEquality = true,
         DifferentialCase = "Interfaces.ListOverArray")]
-    public static int IndexOf(object? self, object? item) => RuntimeModule.InterfaceListIndexOf(self, item);
+    public static int IndexOf(object? self, object? item, string tag) => RuntimeModule.InterfaceListIndexOf(self, item, tag);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.IList<T>::Insert(int32, T)",
         DifferentialCase = "Interfaces.ListSetOnArrayThrows")]

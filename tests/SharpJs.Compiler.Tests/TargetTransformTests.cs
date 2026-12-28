@@ -139,6 +139,23 @@ public sealed class TargetTransformTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void DirectCacheReadCannotWriteBackToAnotherField(bool positive)
+    {
+        var read = Read("cache");
+        var test = new Transfer(new Predicate(positive, StackType.Object), [read], null);
+        var head = Group(test);
+        var write = new Instruction(new BoundStoreStaticField("other", "other", null, false, false, null,
+            StackType.Object, Text, false), null, [Read("fresh")], null);
+        var arm = Group(null, Store(null, write));
+        var choice = positive ? new Choice(test, null, arm) : new Choice(test, arm, null);
+        var kept = Assert.IsType<Choice>(Run(new Sequence(head, choice)));
+        Assert.Same(read, Assert.Single(kept.Test.Children));
+        Assert.Same(write, Assert.Single(Assert.IsType<Operations>(positive ? kept.No : kept.Yes).Block.Statements).Value);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void LoopHeaderExitKeepsReturnAfterItsLastTest(bool exitOnTrue)
     {
         var test = Test(method.Parameters[0], true);

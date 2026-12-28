@@ -11,6 +11,8 @@ using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 using LoadedAssembly = SharpJs.Compiler.Metadata.LoadedAssembly;
 using Metrics = SharpJs.Compiler.Ir.ILAst.StructuredMethodIr;
+using StateMachineDeclaration = SharpJs.Compiler.Metadata.StateMachineDeclaration;
+using StateMachineKind = SharpJs.Compiler.Metadata.StateMachineKind;
 
 namespace SharpJs.Compiler.Ir;
 
@@ -27,6 +29,20 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
     internal RecoveredDependencies Dependencies { get; init; }
     internal IReadOnlyDictionary<int, IMember> OriginalMembers { get; init; } = new Dictionary<int, IMember>();
     internal Dictionary<ILInstruction, (int Start, int End)> OriginalRanges { get; init; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>校验 ILSpy 恢复的协议、映像和 MoveNext 所属类型，不能仅凭返回类型认领状态机。</summary>
+    internal bool TryMoveNext(LoadedAssembly assembly, StateMachineDeclaration machine, out MethodDefinitionHandle move)
+    {
+        move = default;
+        if (Function == null || Function.IsAsync != (machine.Kind != StateMachineKind.Iterator) ||
+            Function.IsIterator != (machine.Kind != StateMachineKind.Async) ||
+            Function.MoveNextMethod is not { MetadataToken: { Kind: HandleKind.MethodDefinition } token } method ||
+            !ILSpyImageResolver.Matches(method.ParentModule?.MetadataFile, assembly) ||
+            assembly.Metadata.GetMethodDefinition((MethodDefinitionHandle)token).GetDeclaringType() != machine.Type)
+            return false;
+        move = (MethodDefinitionHandle)token;
+        return true;
+    }
 
     internal static IMember? ReferencedMember(ILInstruction node) => node switch
     {

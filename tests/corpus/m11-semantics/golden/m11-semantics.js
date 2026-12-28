@@ -481,7 +481,7 @@ class $Example_Semantics$AsyncCombination$State38 {
                 const $frame = EnterHandler($caught => {
                   try {
                     if ((() => {
-                      const result3 = IsInstance($caught, "System.InvalidOperationException") !== null && (((this.value | 0) > 0 ? 1 : 0) | 0) !== 0 ? 1 : 0;
+                      const result3 = IsInstance($caught, "System.InvalidOperationException") !== null && (this.value | 0) > 0 ? 1 : 0;
                       return result3;
                     })()) {
                       return 0;
@@ -924,7 +924,7 @@ export function FilteredException(mode) {
                 try {
                   if ((() => {
                     const invalidOperationException = IsInstance($caught, "System.InvalidOperationException");
-                    const result = invalidOperationException !== null && invalidOperationException !== undefined && (Filter(invalidOperationException, mode) | 0) !== 0 ? 1 : 0;
+                    const result = (invalidOperationException ?? null) !== null && (Filter(invalidOperationException, mode) | 0) !== 0 ? 1 : 0;
                     return result;
                   })()) {
                     return 0;
@@ -1005,7 +1005,7 @@ export function ForeachAndDispose(limit, fail) {
             throw $caught;
           } finally {
             {
-              if (enumerator !== null && enumerator !== undefined) {
+              if ((enumerator ?? null) !== null) {
                 EnsureNotNull(enumerator).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose__();
               }
             }
@@ -1134,8 +1134,7 @@ export function NullableCombination(value, divisor) {
   value = value | 0;
   divisor = divisor | 0;
   let value2 = Maybe(value);
-  const result = divisor ? DivideInt32(12, divisor) : -1;
-  return Math.imul(NullableDefault(value2, result), 10) + ((value2 != null | 0) !== 0 ? 1 : 0) | 0;
+  return Math.imul(NullableDefault(value2, divisor ? DivideInt32(12, divisor) : -1), 10) + ((value2 ?? null) !== null ? 1 : 0) | 0;
 }
 export function OrderedCall(present, divisor) {
   divisor = divisor | 0;
@@ -1196,11 +1195,11 @@ export function PatternAndDeconstruction(kind, value) {
   }
   const value2 = merged;
   const counter2 = IsInstance(value2, "Counter");
-  if (counter2 !== null && counter2 !== undefined && (copy = Clone(UnboxValue(counter2, "Counter"), copy), 1)) {
+  if ((counter2 ?? null) !== null && (copy = Clone(UnboxValue(counter2, "Counter"), copy), 1)) {
     return Math.imul(copy.Value, 100) + copy.Sum__() | 0;
   }
   const int322 = IsInstance(value2, "System.Int32");
-  return int322 !== null && int322 !== undefined && (int32 = UnboxAny(int322, "System.Int32", true), 1) ? int32 + 1 | 0 : -1;
+  return (int322 ?? null) !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1) ? int32 + 1 | 0 : -1;
 }
 function Replace(first, second, replacement) {
   const value3 = first.get();
@@ -1267,7 +1266,7 @@ export function UsingAndFilteredThrow(fail, filterThrows) {
       try {
         if ((() => {
           const invalidOperationException = IsInstance($caught, "System.InvalidOperationException");
-          if (invalidOperationException === null || invalidOperationException === undefined) {
+          if ((invalidOperationException ?? null) === null) {
             merged = 0;
           } else {
             merged = (Filter(invalidOperationException, filterThrows ? 2 : 1) | 0) !== 0 ? 1 : 0;

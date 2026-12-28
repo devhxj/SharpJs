@@ -60,19 +60,27 @@ internal static partial class MethodStructurer
         if (write.Operation is BoundStoreIndirect { NeedsClone: true } && reference.NeedsClone &&
             write.Children[1].ResultType == StackType.ValueType)
             return new StLoc(variable, new CopyValue(write.Children[1], StackType.ValueType, write.Origin), store.Origin);
-        // Nullable 的构造和读取已隔离载荷。整值赋值替换引用单元所捕获的变量，
-        // 包括当前仍有其他地址的情况。此处不再复制载荷或执行底层数值转换。
-        if (write.Operation is BoundStoreIndirect { NeedsClone: false, Marshal.Kind: ValueKind.Object } &&
-            !reference.NeedsClone && Metadata.NullableTypeInfo.IsNullable(local.Type))
-            return new StLoc(variable, write.Children[1], store.Origin);
+        // 可空值允许有值与 null 互换，引用单元捕获的是变量。可变载荷仍按值复制。
+        if (write.Operation is BoundStoreIndirect { Marshal.Kind: ValueKind.Object } nullable &&
+            reference.NeedsClone == nullable.NeedsClone && Metadata.NullableTypeInfo.IsNullable(local.Type))
+        {
+            var value = write.Children[1];
+            if (nullable.NeedsClone && value is not Instruction { Operation: BoundLoadConst { Value: null } })
+                value = new CopyValue(value, StackType.Object, write.Origin);
+            return new StLoc(variable, value, store.Origin);
+        }
         if (variable.AddressCount != 1 || write.Operation is not BoundStoreIndirect { NeedsClone: false } indirect || reference.NeedsClone ||
             indirect.Marshal.Kind != reference.Marshal.Kind || write.Children[1].ResultType != variable.StackType)
             return null;
         var rhs = write.Children[1];
         // 移除引用单元也会移除其写入时的截断。显式保留 i4 位模式，防止 JS 数值越过 32 位边界。
         if (variable.StackType == StackType.Int32 && reference.Marshal.Kind is ValueKind.Int32 or ValueKind.UInt32)
+        {
+            if (rhs is Instruction { Operation: BoundLoadConst { Value: int } })
+                return new StLoc(variable, rhs, store.Origin);
             rhs = new Instruction(new BoundConv(StackType.Int32, IrConvKind.I4, StackType.Int32),
                 StackType.Int32, [rhs], rhs.Origin);
+        }
         else if (variable.StackType != StackType.Object) return null;
         return new StLoc(variable, rhs, store.Origin);
     }

@@ -9,10 +9,10 @@ internal static partial class JsRuntime
     internal const string ListVersion = "$listVersion";
     internal const string KeyNormalizer = "$norm";
 
-    [ESInline("(__arg1 !== null && __arg1 !== undefined && typeof __arg1[Symbol.iterator] === \"function\")")]
+    [ESInline("typeof __arg1?.[Symbol.iterator] === \"function\"")]
     public static extern bool HasSymbolIterator(object? source);
 
-    [ESInline("(__arg1 !== null && __arg1 !== undefined && typeof __arg1.next === \"function\")")]
+    [ESInline("typeof __arg1?.next === \"function\"")]
     public static extern bool HasNext(object? source);
 
     [ESInline("(__arg1 === __arg1)")]
@@ -29,14 +29,22 @@ internal static partial class JsRuntime
     [ESInline("(__arg1).size")]
     public static extern int SetSize(object? set);
 
+    [ESInline("Array.from(__arg1)")]
+    public static extern object SnapshotIterable(object? items);
+
     [ESInline("new WeakSet()")]
     public static extern object NewWeakSet();
 
-    [ESInline("(__arg1).add(__arg2)")]
-    public static extern void WeakSetAdd(object set, object? value);
-
+    // 内部索引使用真实托管身份。普通宿主调用会把 object 投影成 JS 基元，
+    // 例如捕获了装箱整数的委托必须以箱本身作为 WeakMap 的键。
     [ESInline("(__arg1).has(__arg2)")]
-    public static extern bool WeakSetHas(object set, object? value);
+    public static extern bool HasKey(object? collection, object? key);
+
+    [ESInline("(__arg1).get(__arg2)")]
+    public static extern T? GetIdentity<T>(WeakMap<object, T> map, object? key);
+
+    [ESInline("(__arg1).set(__arg2, __arg3)")]
+    public static extern void SetIdentity<T>(WeakMap<object, T> map, object key, T value);
 
     [ESInline("(__arg1).push(__arg2)")]
     public static extern void Push(object? array, object? value);
@@ -50,12 +58,6 @@ internal static partial class JsRuntime
     [ESInline("((__arg1).length = 0)")]
     public static extern void Truncate(object? array);
 
-    [ESInline("(__arg1).indexOf(__arg2)")]
-    public static extern int IndexOf(object? array, object? value);
-
-    [ESInline("(__arg1).has(__arg2)")]
-    public static extern bool SetHas(object? set, object? value);
-
     [ESInline("(__arg1).add(__arg2)")]
     public static extern object SetAdd(object? set, object? value);
 
@@ -64,8 +66,4 @@ internal static partial class JsRuntime
 
     [ESInline("(__arg1).clear()")]
     public static extern void SetClear(object? set);
-
-    // 泛型擦除后只能从引用槽的当前表示区分数字、BigInt 和布尔值。其他表示沿用 null。
-    [ESInline("(typeof __arg1 === \"bigint\" ? 0n : (typeof __arg1 === \"number\" ? 0 : (typeof __arg1 === \"boolean\" ? false : null)))")]
-    public static extern object? DefaultReferenceSlot(object? current);
 }

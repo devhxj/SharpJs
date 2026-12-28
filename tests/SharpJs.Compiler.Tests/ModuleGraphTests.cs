@@ -38,6 +38,117 @@ public sealed class ModuleGraphTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProducerClosureFollowsUsedExportsAndKeepsLiveRecursion(bool includeInitializer)
+    {
+        var parser = new Acornima.Parser();
+        var app = parser.ParseModule("""
+            import { run as execute, unused } from "./module.js";
+            export function start(x) { return execute(x); }
+            """);
+        var module = parser.ParseModule("""
+            import { log, trace } from "./runtime.mjs";
+            const limit = 2;
+            const note = "evidence";
+            function live(x) { return x ? run(x - 1) : helper(); }
+            function cycle() { return unused(); }
+            export function run(x) { return live(x); }
+            export function helper() { return log(limit); }
+            export function unused() { return trace(cycle(), note); }
+            """ + (includeInitializer ? "\nconst effect = trace();" : ""));
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", app, false, null, null), new("module.js", module, false, null, null)
+        };
+        RuntimeImports.PruneBindings(documents, "module.js", "runtime.mjs");
+        if (includeInitializer)
+        {
+            Assert.Same(module, documents[1].Program);
+            return;
+        }
+        var runtime = new SortedSet<string>(["log", "trace"], StringComparer.Ordinal);
+        RuntimeImports.Prune(documents, "runtime.mjs", runtime);
+        Assert.Equal("log", Assert.Single(runtime));
+        var body = documents[1].Program.Body;
+        var export = Assert.Single(body.OfType<Acornima.Ast.ExportNamedDeclaration>());
+        Assert.Equal("run", Assert.IsType<Acornima.Ast.FunctionDeclaration>(export.Declaration).Id!.Name);
+        Assert.Equal(["live", "helper"], body.OfType<Acornima.Ast.FunctionDeclaration>().Select(f => f.Id!.Name));
+        var constant = Assert.Single(body.OfType<Acornima.Ast.VariableDeclaration>());
+        Assert.Equal("limit", Assert.IsType<Acornima.Ast.Identifier>(constant.Declarations[0].Id).Name);
+    }
+
+    [Theory]
+    [InlineData("const dead = -1n;", false)]
+    [InlineData("const dead = +1n;", true)]
+    [InlineData("const dead = read();", true)]
+    public void DefaultParametersKeepTheirDependenciesAndThrowingInitializersAreObservable(string initializer, bool effect)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("import { run } from './impl.js'; run();"), false, null, null),
+            new("impl.js", parser.ParseModule(initializer + """
+                function read() { return 1; }
+                export function run(x = read()) { return x; }
+                """), false, null, null)
+        };
+        RuntimeImports.PruneBindings(documents, "impl.js", "runtime.mjs");
+        var body = documents[1].Program.Body;
+        Assert.Equal("read", Assert.Single(body.OfType<Acornima.Ast.FunctionDeclaration>()).Id!.Name);
+        Assert.Equal(effect, body.Any(n => n is Acornima.Ast.VariableDeclaration));
+    }
+
+    [Fact]
+    public void InternalTypeClosureFollowsAliasesAndStaticUsesWithoutRetainingUnusedCycles()
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("""
+                import { Target as Local, Left } from './shared.js';
+                export function run() { return Local.run(); }
+                """), false, null, null),
+            new("shared.js", parser.ParseModule("""
+                export class Target { static run() { return new Value(); } static unused() {} }
+                class Value { f = Target.run; }
+                export class Left { static a = null; static read() { return Right; } }
+                class Right { static b = -3n; ref = Left; }
+                """), false, null, null)
+        };
+        var owners = new[] { "Target", "Value", "Left", "Right" }.ToDictionary(n => n, _ => "shared.js");
+        RuntimeImports.PruneTypes(documents, owners, new HashSet<(string, string)> { ("Target", "run"), ("Target", "unused") });
+        var import = Assert.Single(documents[0].Program.Body.OfType<Acornima.Ast.ImportDeclaration>());
+        Assert.Equal("Local", Assert.Single(import.Specifiers).Local.Name);
+        var body = documents[1].Program.Body;
+        Assert.Equal(2, body.Count);
+        var export = Assert.IsType<Acornima.Ast.ExportNamedDeclaration>(body[0]);
+        var type = Assert.IsType<Acornima.Ast.ClassDeclaration>(export.Declaration);
+        var method = Assert.IsType<Acornima.Ast.MethodDefinition>(Assert.Single(type.Body.Body));
+        Assert.Equal("run", Assert.IsType<Acornima.Ast.Identifier>(method.Key).Name);
+        Assert.Equal("Value", Assert.IsType<Acornima.Ast.ClassDeclaration>(body[1]).Id!.Name);
+    }
+
+    [Theory]
+    [InlineData("class Keep { static { fire(); } }")]
+    [InlineData("class Keep { [key()]() {} }")]
+    [InlineData("class Keep { static x = +1n; }")]
+    [InlineData("class Keep extends base() {}")]
+    public void RemovingLastTypeImportKeepsClassEvaluation(string declaration)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("import { Dead } from './types.js';"), false, null, null),
+            new("types.js", parser.ParseModule("export class Dead { static field = null; }" + declaration), false, null, null)
+        };
+        var owners = new Dictionary<string, string> { ["Dead"] = "types.js", ["Keep"] = "types.js" };
+        RuntimeImports.PruneTypes(documents, owners, new HashSet<(string, string)>());
+        Assert.Empty(Assert.IsType<Acornima.Ast.ImportDeclaration>(Assert.Single(documents[0].Program.Body)).Specifiers);
+        Assert.Equal("Keep", Assert.IsType<Acornima.Ast.ClassDeclaration>(Assert.Single(documents[1].Program.Body)).Id!.Name);
+    }
+
+    [Theory]
     [InlineData("export * from './a.js';")]
     [InlineData("import * as ns from './a.js'; export { ns };")]
     public void NamespaceAccessKeepsTheCompleteExportSet(string source)

@@ -27,6 +27,34 @@ public static partial class IrBuilder
         Instantiation? instantiation = null)
     {
         var inst = instantiation ?? Instantiation.Empty;
+        if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics, scope,
+            frontend, inst) is not { } entry) return null;
+        IteratorBindings? projection = null;
+        if (entry.Method is { StateMachine: { Kind: StateMachineKind.Iterator } machine, GenericParameterCount: 0,
+                IsInstance: false } &&
+            frontend.Session.Iterator(ownerAssembly, handle, machine) is { } iterator)
+        {
+            // MoveNext 与清理方法按普通方法绑定，保留签名替换、实参转换和显式禁项。
+            // 只投影恢复正文所用的站点，不能把状态机字段读写或局部变量投影到入口。
+            projection = new(iterator, frontend.Symbols, ownerAssembly);
+            foreach (var region in iterator.Regions)
+            {
+                if (region.Sites.Count == 0) continue;
+                if (BindMethod(set, null, ownerAssembly, moduleByType, region.Method, formatter, bindings,
+                    diagnostics, scope, frontend, inst) is not { } part) return null;
+                projection.Include(region, part.Method);
+            }
+        }
+        frontend.Register(entry.Method, entry.Tree, projection);
+        return entry.Method;
+    }
+
+    private static (IrMethod Method, ILAstMethodResult Tree)? BindMethod(
+        AssemblySet set, ModuleRecord? ownerModule, LoadedAssembly ownerAssembly,
+        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
+        MethodDefinitionHandle handle, TypeNameFormatter formatter, BindingTable bindings,
+        List<Diagnostic> diagnostics, LoweringScope scope, StructuredMethodPipeline frontend, Instantiation inst)
+    {
         var metadata = ownerAssembly.Metadata;
         var method = metadata.GetMethodDefinition(handle);
         var methodName = metadata.GetString(method.Name);
@@ -137,8 +165,7 @@ public static partial class IrBuilder
             Blocks = irBlocks.MoveToImmutable(),
             ExceptionRegions = irRegions.DrainToImmutable(),
         };
-        frontend.Register(result, tree);
-        return result;
+        return (result, tree);
     }
 
     /// <summary>按本次闭合实例补充跨块值的精确类型和地址信息。多来源或尚未访问的回边沿用 ILSpy 的合并类型。</summary>

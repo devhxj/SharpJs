@@ -31,11 +31,13 @@ internal static class TypeFacts
 
     /// <summary>有独立字段布局的结构体。内联数组按元素存储，不生成同名 JS 类。</summary>
     internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
-        NeedsValueCopy(set, type, formatter) && !IsInlineArray(set, type, formatter);
+        !NullableTypeInfo.IsNullable(type) && NeedsValueCopy(set, type, formatter) && !IsInlineArray(set, type, formatter);
 
     /// <summary>按值传递时必须隔离可变存储的表示。内联数组与普通结构体共享复制和写回规则。</summary>
     internal static bool NeedsValueCopy(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
-        => !IsPrimitiveValueType(type) && !NullableTypeInfo.IsNullable(type) &&
+        // Nullable<T>.Equals 和 GetHashCode 可以修改原位置的 T。只在取 Value 时复制会让两个包装共享可变字段。
+        => NullableTypeInfo.TryGetUnderlying(type, out var payload) ? NeedsValueCopy(set, payload, formatter) :
+           !IsPrimitiveValueType(type) &&
            !BindingTable.IsRuntimeProjection(set, type) &&
            !IsDecimal(type) &&
            !TypeShapeInfo.HasByReferenceShape(type) &&
@@ -44,12 +46,20 @@ internal static class TypeFacts
            formatter.EnumStorage(type) == null &&
            !IsHostValue(set, type);
 
-    /// <summary>ValueTuple 每个闭合字段占一位。第八位描述 Rest，其内部字段由下一层元组决定。</summary>
-    internal static int TupleCopyMask(AssemblySet set, TypeInfo tuple, TypeNameFormatter formatter)
+    /// <summary>长元组只散列末尾八项。Rest 已经有八项时，本层七个普通字段都不会调用 GetHashCode。</summary>
+    internal static int TupleHashStart(TypeInfo tuple) =>
+        tuple.Args.Length == Ir.TupleLayout.Width && FrameworkTypeInfo.IsValueTuple(tuple.Args[^1])
+            ? Math.Max(0, tuple.Args[^1].Args.Length - 1) : 0;
+
+    /// <summary>每层元组分别描述复制、可空载荷和散列范围。第八项的 Rest 持有自己的布局。</summary>
+    internal static int TupleLayoutMask(AssemblySet set, TypeInfo tuple, TypeNameFormatter formatter)
     {
-        int mask = 0;
+        int mask = TupleHashStart(tuple) << Ir.TupleLayout.HashStartOffset;
         for (int i = 0; i < tuple.Args.Length; i++)
+        {
             if (NeedsValueCopy(set, tuple.Args[i], formatter)) mask |= 1 << i;
+            if (NullableTypeInfo.IsNullable(tuple.Args[i])) mask |= 1 << (Ir.TupleLayout.NullableOffset + i);
+        }
         return mask;
     }
 
@@ -118,6 +128,10 @@ internal static class TypeFacts
 
     internal static bool HasStaticInitializer(MetadataReader metadata, TypeDefinition definition) =>
         definition.GetMethods().Any(handle => metadata.StringComparer.Equals(metadata.GetMethodDefinition(handle).Name, ".cctor"));
+
+    /// <summary>空值由比较器先行处理。有值的 Nullable 使用其载荷的比较和散列规则。</summary>
+    internal static string ComparisonTag(TypeInfo type) =>
+        RuntimeTypeTag(NullableTypeInfo.TryGetUnderlying(type, out var payload) ? payload : type);
 
     /// <summary>Canonical runtime type tag stored in <c>$type</c> / <c>$types</c> for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>
     internal static string RuntimeTypeTag(TypeInfo type)

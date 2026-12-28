@@ -7,34 +7,68 @@ namespace SharpJs.Compiler.Emit;
 /// and native state machines can remove helper calls after dependency discovery.</summary>
 internal static class RuntimeImports
 {
-    /// <summary>按实际归属回收被原生挂起恢复取代的状态机和已内联的托管叶方法。</summary>
-    /// <remarks>类声明可能与调用者处于同一文件。无论本地引用还是导入的引用都须检查。
-    /// 删除候选前保留有初始化副作用的类，以及被委托或其他调用继续使用的成员。</remarks>
+    /// <summary>从最终的模块求值和入口沿引用保留内部类，回收已内联的托管叶方法。</summary>
+    /// <remarks>只有编译器分配了归属的类才是候选。内部类的 export 只用于模块间链接。
+    /// 以实际引用为根，避免自引用、互相引用以及未使用的导入保活整组声明。</remarks>
     internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlyDictionary<string, string> owners,
-        IReadOnlySet<string> entries, IEnumerable<string> machines, IReadOnlySet<(string Owner, string Method)> rewritten)
+        IReadOnlySet<(string Owner, string Method)> rewritten)
     {
-        var unusedTypes = machines.ToHashSet(StringComparer.Ordinal);
-        if (unusedTypes.Count == 0 && rewritten.Count == 0) return;
+        if (owners.Count == 0) return;
+        var unusedTypes = new Dictionary<string, ClassDeclaration>(StringComparer.Ordinal);
+        var aliases = new Dictionary<(string Path, string Local), string>();
         var unusedMethods = rewritten.ToHashSet();
-        var pending = new Stack<Node>();
+        var effects = new HashSet<string>(StringComparer.Ordinal);
+        var roots = new Stack<(string Path, Node Value)>();
         foreach (var document in documents)
         {
             foreach (var statement in document.Program.Body)
             {
-                if (statement is ImportDeclaration) continue;
-                var self = Class(statement)?.Id?.Name;
-                pending.Push(statement);
-                while (pending.TryPop(out var node))
+                if (statement is ImportDeclaration import)
                 {
-                    if (node is Identifier id && id.Name != self) unusedTypes.Remove(id.Name);
-                    if (node is MemberExpression { Object: Identifier type, Property: Identifier method, Computed: false })
-                        unusedMethods.Remove((type.Name, method.Name));
-                    PushUses(pending, node);
+                    // 命名空间和再导出允许外部按任意键访问，在没有完整使用方时保留原声明。
+                    if (import.Specifiers.Any(s => s is ImportNamespaceSpecifier)) return;
+                    if (import.Specifiers.Count == 0) effects.Add(document.Path);
+                    foreach (var spec in import.Specifiers.OfType<ImportSpecifier>())
+                    {
+                        var name = ModuleGraph.Name(spec.Imported);
+                        if (owners.TryGetValue(name, out var owner) && import.Source.Value == JsNaming.RelativeSpecifier(document.Path, owner))
+                            aliases.Add((document.Path, spec.Local.Name), name);
+                    }
+                    continue;
+                }
+                if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
+                if (Class(statement) is { Id: { } id } type && owners.GetValueOrDefault(id.Name) == document.Path &&
+                    CanElide(type)) unusedTypes.Add(id.Name, type);
+                else
+                {
+                    if (statement is not (FunctionDeclaration or ExportNamedDeclaration { Declaration: FunctionDeclaration }))
+                        effects.Add(document.Path);
+                    roots.Push((document.Path, statement));
                 }
             }
         }
 
-        var removed = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<Node>();
+        while (roots.TryPop(out var root))
+        {
+            string Resolve(string name) => aliases.GetValueOrDefault((root.Path, name), name);
+            pending.Push(root.Value);
+            while (pending.TryPop(out var node))
+            {
+                if (node is Identifier id && unusedTypes.Remove(Resolve(id.Name), out var type))
+                    roots.Push((owners[type.Id!.Name], type.Body));
+                if (unusedMethods.Count != 0 && node is MemberExpression { Object: Identifier target } member)
+                {
+                    var owner = Resolve(target.Name);
+                    if (member is { Property: Identifier method, Computed: false }) unusedMethods.Remove((owner, method.Name));
+                    else if (member.Property is StringLiteral key) unusedMethods.Remove((owner, key.Value));
+                    else unusedMethods.RemoveWhere(m => m.Owner == owner);
+                }
+                PushUses(pending, node);
+            }
+        }
+
+        if (unusedTypes.Count == 0 && rewritten.Count == 0) return;
         for (var i = 0; i < documents.Count; i++)
         {
             var doc = documents[i];
@@ -42,32 +76,34 @@ internal static class RuntimeImports
             {
                 if (Class(statement) is not { Id: { } id, SuperClass: null, Decorators.Count: 0 } type ||
                     owners.GetValueOrDefault(id.Name) != doc.Path) return statement;
-                if (unusedTypes.Contains(id.Name) && !type.Body.Body.Any(n => n is StaticBlock or PropertyDefinition { Static: true }))
-                {
-                    removed.Add(id.Name);
-                    return null;
-                }
+                if (unusedTypes.ContainsKey(id.Name)) return null;
                 if (unusedMethods.Count == 0) return statement;
                 var kept = type.Body.Body.Where(member => member is not MethodDefinition
                     { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((id.Name, method.Name))).ToArray();
                 if (kept.Length == type.Body.Body.Count) return statement;
-                if (kept.Length == 0)
-                {
-                    removed.Add(id.Name);
-                    return null;
-                }
                 var updated = new ClassDeclaration(id, null, new ClassBody(NodeList.From(kept)), type.Decorators);
                 return statement is ExportNamedDeclaration export
                     ? new ExportNamedDeclaration(updated, export.Specifiers, export.Source, export.Attributes) : updated;
             });
         }
-        foreach (var group in rewritten.Select(r => r.Owner).Concat(removed).Distinct().Where(owners.ContainsKey).GroupBy(n => owners[n]))
-            Prune(documents, group.Key, new SortedSet<string>(group, StringComparer.Ordinal));
-        documents.RemoveAll(doc => !entries.Contains(doc.Path) && doc.Program.Body.All(s => s is ImportDeclaration));
+        foreach (var group in rewritten.Select(r => r.Owner).Concat(unusedTypes.Keys).Distinct().Where(owners.ContainsKey).GroupBy(n => owners[n]))
+            Prune(documents, group.Key, new SortedSet<string>(group, StringComparer.Ordinal), effects.Contains(group.Key));
 
         static ClassDeclaration? Class(Statement statement) =>
             (statement is ExportNamedDeclaration export ? export.Declaration : statement) as ClassDeclaration;
     }
+
+    // 实例字段只在构造时读取，静态字段与计算键会在声明时求值。即使没有调用，
+    // extends、静态块和装饰器也能执行用户代码。只接受生成器能证明安全的常量形式。
+    private static bool CanElide(ClassDeclaration type) =>
+        type is { SuperClass: null, Decorators.Count: 0 } && type.Body.Body.All(member =>
+            member is MethodDefinition { Computed: false, Decorators.Count: 0 } ||
+            member is PropertyDefinition { Computed: false, Decorators.Count: 0 } field &&
+                (!field.Static || field.Value == null || Constant(field.Value)));
+
+    private static bool Constant(Expression value) => value is
+        NullLiteral or NumericLiteral or StringLiteral or BigIntLiteral or BooleanLiteral or
+        NonUpdateUnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral or BigIntLiteral };
 
     // 删除顶层声明后重新关联空行，保留未改动节点上的源位置。
     private static ModuleDocument Filter(ModuleDocument doc, Func<Statement, Statement?> transform)
@@ -94,40 +130,53 @@ internal static class RuntimeImports
         var module = documents[index];
         var body = module.Program.Body;
         var specifier = JsNaming.RelativeSpecifier(path, runtime);
-        var candidates = new HashSet<string>(StringComparer.Ordinal);
+        var required = new SortedSet<string>(StringComparer.Ordinal);
+        var definitions = new Dictionary<string, Node>(StringComparer.Ordinal);
         foreach (var statement in body)
         {
-            if (statement is ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } })
-                candidates.Add(id.Name);
-            else if (statement is ExportNamedDeclaration or ExportAllDeclaration ||
-                statement is ImportDeclaration import && import.Source.Value != specifier) return;
-        }
-        if (candidates.Count == 0) return;
-        var required = new SortedSet<string>(candidates, StringComparer.Ordinal);
-        Prune(documents, path, required);
-        if (required.Count == 0)
-        {
-            // 私有常量及函数间的相互引用不能使一个无人导入的纯模块存活。
-            documents.RemoveAt(index);
-            return;
-        }
-        if (required.Count == candidates.Count) return;
-        var pending = new Stack<Node>();
-        foreach (var statement in body)
-        {
-            // 函数定义的标识符不算引用。其异常分支仍可能调用同模块的其他实现。
-            pending.Push(statement is ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } function } &&
-                candidates.Contains(id.Name) ? function.Body : statement);
-            while (pending.TryPop(out var node))
+            switch (statement)
             {
-                if (node is Identifier identifier && candidates.Contains(identifier.Name)) required.Add(identifier.Name);
-                PushUses(pending, node);
+                case ImportDeclaration import when import.Source.Value == specifier:
+                    break;
+                case ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } export }:
+                    required.Add(id.Name);
+                    definitions.Add(id.Name, export);
+                    break;
+                case FunctionDeclaration { Id: { } id } local:
+                    definitions.Add(id.Name, local);
+                    break;
+                case VariableDeclaration { Kind: VariableDeclarationKind.Const,
+                    Declarations: [{ Id: Identifier id, Init: { } value }] }
+                    when Constant(value):
+                    definitions.Add(id.Name, value);
+                    break;
+                default:
+                    // 额外的导出形式、可执行初始化器或同级模块依赖都可能影响模块求值。
+                    return;
             }
         }
-        if (candidates.All(required.Contains)) return;
-        documents[index] = Filter(module, statement => statement is ExportNamedDeclaration
-            { Declaration: FunctionDeclaration { Id: { } id } } && candidates.Contains(id.Name) &&
-            !required.Contains(id.Name) ? null : statement);
+        if (required.Count == 0) return;
+        Prune(documents, path, required);
+        // 空模块的可达性由 ModuleGraph.Link 统一决定，显式副作用导入仍须能解析。
+        // 从使用方真正读取的导出开始，定义名本身不算引用。未使用的递归函数、
+        // 声明特性中的常量和只被它们调用的辅助方法都不会成为根。
+        var live = new HashSet<string>(required, StringComparer.Ordinal);
+        var pending = new Stack<Node>();
+        foreach (var name in required) pending.Push(definitions[name]);
+        while (pending.TryPop(out var node))
+        {
+            if (node is Identifier id && definitions.TryGetValue(id.Name, out var definition) && live.Add(id.Name))
+                pending.Push(definition);
+            PushUses(pending, node);
+        }
+        documents[index] = Filter(module, statement => statement switch
+        {
+            ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } export } when !required.Contains(id.Name) =>
+                live.Contains(id.Name) ? export : null,
+            FunctionDeclaration { Id: { } id } when !live.Contains(id.Name) => null,
+            VariableDeclaration { Declarations: [{ Id: Identifier id }] } when !live.Contains(id.Name) => null,
+            _ => statement
+        });
     }
 
     // 收集求值位置。obj.name、{ name: value } 和方法名都不会读取局部变量 name。
@@ -157,7 +206,7 @@ internal static class RuntimeImports
 
     /// <summary>按本地别名核对同一来源的全部导入，回传仍被引用的原始导出名。</summary>
     internal static void Prune(List<ModuleDocument> documents, string runtime,
-        SortedSet<string> helpers)
+        SortedSet<string> helpers, bool preserveEvaluation = false)
     {
         if (helpers.Count == 0) return;
         var required = new HashSet<string>(StringComparer.Ordinal);
@@ -203,7 +252,9 @@ internal static class RuntimeImports
                 if (statement is not ImportDeclaration import || import.Source.Value != specifier) return statement;
                 var kept = import.Specifiers.Where(s => !remaining.ContainsKey(s.Local.Name)).ToArray();
                 if (kept.Length == import.Specifiers.Count) return statement;
-                return kept.Length == 0 ? null : new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
+                // 同一文件还可能有提前执行的类初始化器。最后一个具名导入消失时仍需加载模块。
+                return kept.Length == 0 && !preserveEvaluation ? null :
+                    new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
             });
         }
         helpers.IntersectWith(required);

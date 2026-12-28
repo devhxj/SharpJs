@@ -63,7 +63,7 @@ public static partial class IrBuilder
                 srcState.Type, marshal, isStruct));
         else
         {
-            var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, fieldType);
+            var st = StorageStack(ctx.Formatter, fieldType, isStruct);
             var slot = ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType);
             ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeJs, isStruct,
                 marshal.TextEnum == null ? null : marshal));
@@ -138,7 +138,7 @@ public static partial class IrBuilder
                 { ValueStorage = ValueStorage(ref ctx, fieldType, clone) });
         else
         {
-            var stack = clone ? StackType.ValueType : StorageStack(ctx.Formatter, fieldType);
+            var stack = StorageStack(ctx.Formatter, fieldType, clone);
             var slot = ctx.Push(stack, fieldType.Display == "float32", clone, exactType: fieldType);
             ctx.Ops.Add(new IrLoadField(slot, stack, receiver, name, byRefCell, valueReceiver, clone));
         }

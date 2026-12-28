@@ -133,9 +133,10 @@ internal static class EnumerableModule
     }
 
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<T>, T)",
+        PassKeyType = "T", ReferenceArrayEquality = true,
         DifferentialCase = "language:linq/LINQContains.cs")]
-    public static bool Contains(object? source, object? value)
-        => RuntimeModule.ContainsEnumerableValue(source, value);
+    public static bool Contains(object? source, object? value, string tag)
+        => RuntimeModule.ContainsEnumerableValue(source, value, tag);
 
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<T>)",
         DifferentialCase = "language:linq/LINQAnyZero.cs")]
@@ -147,10 +148,10 @@ internal static class EnumerableModule
     public static bool AnyPredicate(object? source, object? predicate)
         => RuntimeModule.AnyEnumerable(source, predicate);
 
-    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>)",
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>)", PassKeyType = "T",
         DifferentialCase = "language:linq/LINQDistinct.cs")]
-    public static object? Distinct(object? source)
-        => RuntimeModule.CreateDistinctQuery(source);
+    public static object? Distinct(object? source, string tag)
+        => RuntimeModule.CreateDistinctQuery(source, tag);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Take(System.Collections.Generic.IEnumerable<T>, int32)",
         DifferentialCase = "language:linq/LINQTake.cs")]
@@ -174,15 +175,15 @@ internal static class EnumerableModule
     public static object? OrderByDescending(object? source, object? keySelector)
         => RuntimeModule.CreateOrderByQuery(source, keySelector, null, true);
 
-    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)",
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)", PassKeyType = "TKey",
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
-    public static object? GroupBy(object? source, object? keySelector)
-        => RuntimeModule.CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), null);
+    public static object? GroupBy(object? source, object? keySelector, string tag)
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag);
 
-    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)",
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
         DifferentialCase = "language:m15-collections/M15GroupProjection.cs")]
-    public static object? GroupByProjected(object? source, object? keySelector, object? elementSelector)
-        => RuntimeModule.CreateGroupByQuery(source, keySelector, elementSelector, null);
+    public static object? GroupByProjected(object? source, object? keySelector, object? elementSelector, string tag)
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, elementSelector, tag);
 
     [Jazor(Op.Import, "instance TKey System.Linq.IGrouping<TKey, TElement>::get_Key()",
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
@@ -204,10 +205,10 @@ internal static class EnumerableModule
     public static object? Last(object? source)
         => RuntimeModule.LastElement(source);
 
-    [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)",
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
         DifferentialCase = "language:audit/linq/ToDictionary.cs")]
-    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector)
-        => RuntimeModule.ToDictionary(source, keySelector, elementSelector);
+    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector, string tag)
+        => RuntimeModule.ToDictionary(source, keySelector, elementSelector, tag);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TResult>>)",
         DifferentialCase = "language:audit/linq/SelectMany.cs")]

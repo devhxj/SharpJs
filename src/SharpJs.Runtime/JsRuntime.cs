@@ -11,10 +11,11 @@ internal static partial class JsRuntime
     [ESInline("undefined")]
     public static extern object? Undefined();
 
-    [ESInline("(__arg1 === null || __arg1 === undefined)")]
+    // 单次求值，保持和托管引用分支相同的空值语义，包括 document.all。
+    [ESInline("(__arg1 ?? null) === null")]
     public static extern bool IsNullish(object? value);
 
-    [ESInline("(__arg1 !== null && __arg1 !== undefined)")]
+    [ESInline("(__arg1 ?? null) !== null")]
     public static extern bool IsNotNullish(object? value);
 
     [ESInline("!!__arg1")]

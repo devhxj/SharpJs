@@ -22,7 +22,6 @@ internal sealed partial class ILAstTranslation
     private Dictionary<int, BoundOperation[]> Sites => projection.Sites;
     private readonly Dictionary<IL.ILVariable, ILVariable> variables = [];
     private readonly HashSet<int> locals = [];
-    private IReadOnlySet<int> Addressed => projection.Addressed;
     private readonly Expressions expressions;
     private readonly Statements statements;
     private readonly HashSet<string> visited = new(StringComparer.Ordinal);
@@ -51,10 +50,18 @@ internal sealed partial class ILAstTranslation
         return target;
     }
 
-    private SourcePosition? Origin(IL.ILInstruction node) =>
-        source.OriginalRanges.TryGetValue(node, out var range)
-            ? Method.Symbols?.At(range.Start)
-            : node.ILRangeIsEmpty ? null : Method.Symbols?.At(node.StartILOffset);
+    private BoundMethod Projection(IL.ILInstruction node) =>
+        iterator?.Sites.TryGetValue(node, out var site) == true
+            ? site.Source : projection;
+
+    private SourcePosition? Origin(IL.ILInstruction node)
+    {
+        if (iterator?.Sites.TryGetValue(node, out var site) == true)
+            return site.Source.Signature.Symbols?.At(site.Offset);
+        var points = iterator == null ? Method.Symbols : iterator.Symbols(node, Method.Symbols);
+        return source.OriginalRanges.TryGetValue(node, out var range)
+            ? points?.At(range.Start) : node.ILRangeIsEmpty ? null : points?.At(node.StartILOffset);
+    }
 
     // Match the original member, range and operation kind. A constrained
     // prefix may start the range before the call instruction itself.
@@ -178,7 +185,7 @@ internal sealed partial class ILAstTranslation
             variable = target.Locals[index];
             // Reference cells close over the metadata storage, even when
             // ILSpy proves the reads belong to separate definition ranges.
-            if (!locals.Add(index) && !Addressed.Contains(index) && original.AddressCount == 0 && variable.AddressCount == 0)
+            if (!locals.Add(index) && !projection.Addressed.ContainsKey(index) && original.AddressCount == 0 && variable.AddressCount == 0)
             {
                 variable = new ILVariable(VariableKind.Local, variable.StackType, index);
                 target.Locals.Add(variable);

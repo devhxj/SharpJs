@@ -20,9 +20,17 @@ public static partial class IrBuilder
         {
             return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
         }
-        ctx.Stack.RemoveAt(targetSlot);
+        // 泛型 default(T) 在闭合成引用类型后仍然是 initobj。它把 null 写入地址，
+        // 不分配对象。特别是 Roslyn 会用 default(T) 判断约束调用是否要保存接收者。
+        if (FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
+            FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
+            TypeShapeInfo.TryGetArray(typeInfo, out _, out _))
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
         if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out var asm, out var def))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} initobj 未解析类型：{typeInfo.Display}。");
+        if (!TypeFacts.IsValueTypeDefinition(ctx.Set, asm, def, ctx.Formatter))
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
+        ctx.Stack.RemoveAt(targetSlot);
         ctx.Ops.Add(new IrInitObj(targetSlot, TypePlan.InternalTypeJsName(asm, def, typeInfo.Args), IsRefCell: true));
         return true;
     }

@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using SharpJs.Compiler.Tests.Infrastructure;
 using Xunit;
 
@@ -5,6 +6,75 @@ namespace SharpJs.Compiler.Tests.Translation;
 
 public sealed class InlineTests : TranslationTest
 {
+    [Fact]
+    public async Task FirstUnconditionalInputIsReadOnceWithoutDeferringOtherInputs()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [ESModule("read.js")]
+            public static class Entry
+            {
+                [ESInline("globalThis.sample")] private static extern object Read();
+                [ESInline("(__arg1 ?? null) === null")] private static extern bool Missing(object input);
+                [ESInline("globalThis.allow && __arg1")] private static extern object Guarded(object input);
+                [ESInline("__arg1?.value")] private static extern object Optional(object input);
+                [ESInline("__arg1()")] private static extern object Call(object input);
+                [ESInline("__arg1 ?? __arg2")] private static extern object Choose(object left, object right);
+                [ESInline("__arg1")] private static extern object First(object left, object right);
+                public static bool Test() => Missing(Read());
+                public static bool Condition() => Read() is null;
+                public static object When() => Guarded(Read());
+                public static object Member() => Optional(Read());
+                public static object Fallback() => Choose(Read(), Read());
+                public static object Skip() => First(Read(), Read());
+                public static object Invoke() => Call(Read());
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = Functions(Parse(result, "read.js"));
+        foreach (var name in new[] { "Test", "Condition", "Member" })
+        {
+            var statement = Assert.IsType<ReturnStatement>(Assert.Single(methods[name].Body.Body));
+            Assert.Empty(Nodes(statement).OfType<ArrowFunctionExpression>());
+            Assert.Single(Nodes(statement).OfType<MemberExpression>(), m => m.Property is Identifier { Name: "sample" });
+        }
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import * as p from "./read.js";
+                import assert from "node:assert/strict";
+                let reads = 0, next;
+                Object.defineProperty(globalThis, "sample", { get() { reads++; return next(); } });
+                for (const value of [0, "", false, null, undefined, { value: 0 }]) {
+                  next = () => value;
+                  reads = 0;
+                  assert.equal(p.Test(), value === null || value === undefined);
+                  assert.equal(p.Condition(), value === null || value === undefined);
+                  assert.equal(p.Member(), value?.value);
+                  assert.equal(reads, 3);
+                }
+                globalThis.allow = false;
+                reads = 0;
+                next = () => reads;
+                assert.equal(p.When(), false);
+                assert.equal(p.Fallback(), 2);
+                assert.equal(p.Skip(), 4);
+                assert.equal(reads, 5);
+                next = () => function () { return this; };
+                assert.equal(p.Invoke(), undefined);
+                const failure = new Error("getter");
+                next = () => { throw failure; };
+                for (const method of [p.Test, p.Condition, p.Member, p.When, p.Fallback, p.Skip, p.Invoke]) {
+                  reads = 0;
+                  assert.throws(method, error => error === failure);
+                  assert.equal(reads, 1);
+                }
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Fact]
     public void ConstructorReceivesExplicitArgumentsAndGetterReceivesTheCreatedObject()
     {

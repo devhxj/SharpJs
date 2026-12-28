@@ -64,7 +64,7 @@ public static partial class JsEmitter
             var item = new Identifier("$item");
             var convert = new ArrowFunctionExpression(NodeList.From<Node>(item), ProjectEnum(item, element, inbound), true, false);
             // TypedArray.map 会强制把文本转回数值，Array.from 保留目标值域。
-            return Once(new ConditionalExpression(Binary(Operator.StrictEquality, input, Null()), Null(),
+            return Once(new ConditionalExpression(NullishTest(input), Null(),
                 Invoke(Member(new Identifier("Array"), "from"), input, convert)));
         }
 
@@ -93,7 +93,7 @@ public static partial class JsEmitter
         var lookup = new MemberExpression(table, input, computed: true, optional: false);
         var expected = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, input), Literal("string"));
         return Once(inbound ? new ConditionalExpression(expected, lookup, input) :
-            new ConditionalExpression(Logical(Operator.LogicalOr, expected, Binary(Operator.Equality, input, Null())), input, lookup));
+            new ConditionalExpression(Logical(Operator.LogicalOr, expected, NullishTest(input)), input, lookup));
 
         Expression Once(Expression body) =>
             Invoke(new ArrowFunctionExpression(NodeList.From<Node>(input), body, true, false), value);

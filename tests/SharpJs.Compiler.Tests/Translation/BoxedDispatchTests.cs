@@ -313,14 +313,23 @@ public sealed class BoxedDispatchTests : TranslationTest
             var module = Parse(result, "probe.js");
             var run = Functions(module)["Run"];
             var window = Functions(module)["CheckWindow"];
-            Assert.Equal(2, Calls(window, "Shift").Count());
-            Assert.Equal(2, Calls(window, "GetSpanItemReference").Count());
-            Assert.All(Calls(window, "GetSpanItemReference"), call =>
+            var shifted = Nodes(window).OfType<VariableDeclarator>()
+                .Where(v => v.Init is CallExpression { Callee: Identifier { Name: "Shift" } }).ToArray();
+            var lookups = Calls(window, "GetSpanItemReference").ToArray();
+            Assert.Equal(2, shifted.Length);
+            Assert.Equal(2, lookups.Length);
+            Assert.Equal(2, Calls(window, "CreateReference").Count());
+            for (int i = 0; i < shifted.Length; i++)
             {
-                // Shift 会替换整个 Span，取元素必须使用实参求值后的窗口。
-                Assert.True(call.Arguments is [CallExpression { Callee: Identifier { Name: "CreateReference" } },
-                    CallExpression { Callee: Identifier { Name: "Shift" } }]);
-            });
+                // Shift 先用唯一的 ref 替换整个 Span。随后用更新过的窗口和保存的下标取元素。
+                var call = Assert.IsType<CallExpression>(shifted[i].Init);
+                var cell = Assert.Single(Calls(call, "CreateReference"));
+                var read = Assert.IsType<ArrowFunctionExpression>(cell.Arguments[0]);
+                var lookup = lookups[i];
+                Assert.True(call.End <= lookup.Start);
+                Assert.Equal(Assert.IsType<Identifier>(read.Body).Name, Assert.IsType<Identifier>(lookup.Arguments[0]).Name);
+                Assert.Equal(Assert.IsType<Identifier>(shifted[i].Id).Name, Assert.IsType<Identifier>(lookup.Arguments[1]).Name);
+            }
             Assert.True(Assert.Single(Calls(window, "GetSpanLength")).Arguments is [Identifier]);
             Assert.Contains(Calls(run, "GetSpanItemReference"), call => call.Arguments is [Identifier, NumericLiteral]);
             Assert.Contains(Calls(run, "GetInlineArrayFirstElementReference"), call => call.Arguments is [Identifier]);
@@ -419,7 +428,8 @@ public sealed class BoxedDispatchTests : TranslationTest
             var constructors = Calls(module, "TupleCreate").ToArray();
             Assert.All(constructors, call => Assert.True(call.Arguments is [StringLiteral, NumericLiteral, ArrayExpression]));
             var masks = constructors.Select(c => ((NumericLiteral)c.Arguments[1]).Value).Distinct().Order();
-            Assert.Equal(new double[] { 0, 1, 2, 128 }, masks);
+            // 低字节标记复制，高字节标记可空字段。混合元组中的 object 箱和数组保留身份。
+            Assert.Equal(new double[] { 1, 128, 0x0101, 0x080a }, masks);
             var nested = Assert.Single(Calls(Functions(module)["CheckRest"], "Clone"),
                 call => call.Arguments is [CallExpression { Callee: Identifier { Name: "TupleCreate" } }, Identifier]);
             Assert.Equal(2, Calls(nested, "TupleCreate").Count());
@@ -440,24 +450,4 @@ public sealed class BoxedDispatchTests : TranslationTest
         }
         finally { dir.Delete(true); }
     }
-
-    private static CompilationResult CompileCase(DirectoryInfo dir, string name, bool optimize, bool maps,
-        string category = "objects-members")
-    {
-        var path = Path.Combine(dir.FullName, name + ".dll");
-        var source = Path.Combine(AppContext.BaseDirectory, "../../../../conformance/language", category, name + ".cs");
-        EmitAssembly(path, true, File.ReadAllText(source));
-        using var set = AssemblySet.Open(path, [dir.FullName, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set, sourceMap: maps, whitelistOptimizations: optimize);
-        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Equal(maps, result.Files.Any(f => f.RelativePath == "probe.js.map"));
-        return result;
-    }
-
-    private static Module Parse(CompilationResult result, string path) =>
-        new Acornima.Parser().ParseModule(Assert.Single(result.Files, file => file.RelativePath == path).Content);
-
-    private static IEnumerable<CallExpression> MemberCalls(Node root, string name) =>
-        Nodes(root).OfType<CallExpression>().Where(c =>
-            c.Callee is MemberExpression { Property: Identifier id } && id.Name == name);
 }

@@ -28,27 +28,19 @@ internal static class ReadOnlyDictionaryT2Module
     public static int Count(object? self)
         => RuntimeModule.CarrierCount(RuntimeModule.UnwrapDictionaryView(self));
 
-    [Jazor(Op.Import, "instance V System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::get_Item(K)",
+    [Jazor(Op.Import, "instance V System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::get_Item(K)", PassKeyType = "K",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryMembers")]
-    public static object? GetItem(object? self, object? key)
-        => RuntimeModule.DictionaryGetValue(RuntimeModule.UnwrapDictionaryView(self), key);
+    public static object? GetItem(object? self, object? key, string tag)
+        => RuntimeModule.DictionaryGetValue(RuntimeModule.UnwrapDictionaryView(self), key, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::ContainsKey(K)",
+    [Jazor(Op.Import, "instance bool System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::ContainsKey(K)", PassKeyType = "K",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryMembers")]
-    public static bool ContainsKey(object? self, object? key)
-        => RuntimeModule.DictionaryContainsKey(RuntimeModule.UnwrapDictionaryView(self), key);
+    public static bool ContainsKey(object? self, object? key, string tag)
+        => RuntimeModule.DictionaryContainsKey(RuntimeModule.UnwrapDictionaryView(self), key, tag);
 
     [Jazor(Op.Import, "instance bool System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::TryGetValue(K, V&)",
+        PassKeyType = "K", PassOutDefault = "V",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryMembers")]
-    public static bool TryGetValue(object? self, object? key, ref object? value)
-    {
-        var map = RuntimeModule.UnwrapDictionaryView(self);
-        if (RuntimeModule.DictionaryContainsKey(map, key))
-        {
-            value = RuntimeModule.DictionaryGetValue(map, key);
-            return true;
-        }
-        value = JsRuntime.DefaultReferenceSlot(value);
-        return false;
-    }
+    public static bool TryGetValue(object? self, object? key, out object? value, object? missing, string tag)
+        => RuntimeModule.DictionaryTryGetValue(RuntimeModule.UnwrapDictionaryView(self), key, out value, missing, tag);
 }

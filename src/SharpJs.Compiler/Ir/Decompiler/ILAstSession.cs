@@ -20,6 +20,8 @@ internal sealed class ILAstSession : IDisposable
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), (IlMethodBody Body, ILAstSites Sites)> genericSites = [];
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
     private readonly List<MetadataReaderProvider> readers = [];
+    private ILAstSession? inspection;
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), RecoveredIterator?> iterators = [];
     private bool disposed;
 
     public ILAstSession(AssemblySet set, bool symbols = false, bool execution = false)
@@ -102,6 +104,17 @@ internal sealed class ILAstSession : IDisposable
         return view;
     }
 
+    internal ILAstSession Inspect() => inspection ??= CreateInspectionView();
+
+    /// <summary>依赖分析和翻译共用同一次迭代器恢复。入口与 MoveNext 属于两个独立的 IL 偏移空间。</summary>
+    internal RecoveredIterator? Iterator(LoadedAssembly assembly, MethodDefinitionHandle entry, StateMachineDeclaration machine)
+    {
+        var key = (assembly, entry);
+        if (!iterators.TryGetValue(key, out var iterator))
+            iterators[key] = iterator = RecoveredIterator.Read(this, assembly, entry, machine);
+        return iterator;
+    }
+
     /// <summary>读取并变换方法体。成功返回 ILSpy 树并不保证目标访问器能翻译所有节点。</summary>
     public ILAstMethodResult Read(LoadedAssembly assembly, MethodDefinitionHandle method, bool raw = false,
         CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null)
@@ -157,6 +170,8 @@ internal sealed class ILAstSession : IDisposable
     {
         if (disposed) return;
         disposed = true;
+        inspection?.Dispose();
+        iterators.Clear();
         pending.Clear();
         genericSites.Clear();
         contexts.Clear();

@@ -142,7 +142,7 @@ internal sealed partial class ILAstTranslation
             if (op is BoundNewException exception)
             {
                 // The runtime has a fixed message/inner/parameter order.
-                var order = owner.projection.Arguments[exception];
+                var order = owner.Projection(call).Arguments[exception];
                 if (order.Any(index => (uint)index >= values.Length))
                     throw new Rejected(call, "invalid exception argument");
                 return Operation(op, origin, order.Select(index => values[index]).ToArray());
@@ -151,6 +151,22 @@ internal sealed partial class ILAstTranslation
             {
                 if (op.OperandCount != values.Length)
                     throw new Rejected(call, "verified call arity mismatch");
+                // 闭合标量的本地地址只在自举入口读一次。先保存可能改写它的实参，再读取局部。
+                // 不提前读取字段、数组或外部 ref，它们的取址可能先抛异常或执行用户代码。
+                if (values is [Instruction { Operation: BoundMakeRef
+                    { ValueStorage: not null and not StackType.ValueType, NeedsClone: false, Marshal.TextEnum: null } local } cell, _, ..] &&
+                    owner.target.LocalStorage(local) is { } variable &&
+                    owner.target.Bindings?.ReferenceReads?.AcceptsValue(op) == true)
+                {
+                    int last = values.Length - 1;
+                    while (last > 0 && ILInlining.IsStableOperand(values[last])) last--;
+                    // 后一个调用也能修改前一个实参读到的局部变量，按原序冻结到最后一个有副作用的实参。
+                    for (int i = 1; i <= last; i++)
+                        if (values[i] is not Instruction { Operation: BoundLoadConst })
+                            values[i] = owner.Snapshot(values[i], prefix, "receiver read after arguments");
+                    values[0] = new LdLoc(variable, cell.Origin);
+                    owner.target.Rewrites++;
+                }
                 return Operation(op, origin, values);
             }
             return Expand(call, site, values, prefix);
@@ -186,14 +202,14 @@ internal sealed partial class ILAstTranslation
             if (site is [BoundLoadConst literal, BoundRuntimeCall { Operation: RuntimeOp.NullableDefault } fallback]
                 && values is [Instruction { Operation: BoundMakeRef } cell])
                 return Operation(fallback, origin, cell, Operation(literal, origin));
-            if (site is [BoundLoadConst { Value: null } empty, BoundStoreIndirect store]
+            if (site is [BoundLoadConst initial, BoundStoreIndirect store]
                 && values is [Instruction { Operation: BoundMakeRef } destination])
-                return Operation(store, origin, destination, Operation(empty, origin));
+                return Operation(store, origin, destination, Operation(initial, origin));
             // 局部与参数的地址没有求值副作用。把构造结果保留在写入点，避免先产生
             // 引用闭包再向它写一份副本。字段和数组元素仍须在构造前完成判空和边界检查。
             BoundOperation? writeBack = null;
             if (values is [Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget
-                    or IrParameterReferenceTarget or IrThisReferenceTarget } }, ..] && owner.projection.StoresFactoryResult(site))
+                    or IrParameterReferenceTarget or IrThisReferenceTarget } }, ..] && owner.Projection(node).StoresFactoryResult(site))
             {
                 writeBack = site[^1];
                 site = site[..^1];
@@ -209,7 +225,7 @@ internal sealed partial class ILAstTranslation
             for (int i = 0; i < site.Length; i++)
             {
                 var operation = site[i];
-                if (!owner.projection.Arguments.TryGetValue(operation, out var indices))
+                if (!owner.Projection(node).Arguments.TryGetValue(operation, out var indices))
                     throw new Rejected(node, "expansion signature mismatch");
                 var step = Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin)
                     ?? throw new Rejected(node, "invalid expansion argument");

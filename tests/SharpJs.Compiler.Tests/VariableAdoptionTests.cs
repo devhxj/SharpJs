@@ -278,9 +278,6 @@ public sealed class VariableAdoptionTests : TranslationTest
             Assert.Single(plain.Files, file => file.RelativePath == "variables.js").Content, StringComparison.Ordinal);
     }
 
-    private static Acornima.Ast.Module Parse(CompilationResult result, string path) =>
-        new Acornima.Parser().ParseModule(Assert.Single(result.Files, f => f.RelativePath == path).Content);
-
     private static FunctionDeclaration Function(Acornima.Ast.Module module, string name) =>
         module.Body.OfType<Ast.ExportNamedDeclaration>().Select(static e => e.Declaration)
             .OfType<FunctionDeclaration>().Single(f => f.Id?.Name == name);

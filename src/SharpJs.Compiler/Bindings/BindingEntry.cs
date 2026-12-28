@@ -49,6 +49,13 @@ public sealed record BindingEntry(
     public string? TargetAssembly { get; init; }
     /// <summary>自举方法在原操作数之后接收的附加信息。用户虚槽始终使用原签名。</summary>
     internal ImportArguments ExtraArguments { get; init; }
+    internal ComparisonArgument? Comparison { get; init; }
+    internal int? OutDefault { get; init; }
+
+    /// <summary>默认值的来源由声明指定。可达性与调用验证共享闭合后的返回类型或输出形参的元素类型。</summary>
+    internal TypeInfo? DefaultArgumentType(TypeInfo result, System.Collections.Immutable.ImmutableArray<TypeInfo> parameters) =>
+        ExtraArguments == ImportArguments.ResultDefault ? result :
+        OutDefault is { } index && TypeShapeInfo.IsByReference(parameters[index], out var element) ? element : null;
     /// <summary>以原始 CIL 栈表示传给运行时，选定接收者前不转换参数。</summary>
     internal bool RawStack { get; init; }
     internal string? DefaultValueFor { get; init; }

@@ -118,11 +118,7 @@ internal static class ILInlining
                 }
                 continue;
             }
-            // IsInst produces exactly null or the tested value. LowerCondition
-            // needs only a single null comparison for this immediate operand.
-            if (RequiresSnapshot(next, i) && !IsStable(value) &&
-                !(next is Transfer { End: Predicate { ConditionType: StackType.Object } } &&
-                    child is LdLoc && value is Instruction { Operation: BoundIsInst }))
+            if (RequiresSnapshot(next, i) && !IsStable(value))
             {
                 variable.SnapshotReason = next is Instruction { Operation: BoundCall { Target: IrInlineCallTarget } }
                     ? "template use" : "receiver or repeated operand";
@@ -148,7 +144,6 @@ internal static class ILInlining
 
     private static bool RequiresSnapshot(ILInstruction parent, int index) => parent switch
     {
-        Transfer { End: Predicate { ConditionType: StackType.Object } } => true,
         Transfer { End: Comparison { OperandType: StackType.Object, Kind: IrCmpKind.GtUn or IrCmpKind.LeUn } } => index > 0,
         Instruction operation => RequiresSnapshot(operation.Operation, index, operation.Children[0]),
         _ => false

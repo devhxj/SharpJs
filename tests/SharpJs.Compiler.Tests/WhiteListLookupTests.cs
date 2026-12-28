@@ -13,6 +13,33 @@ namespace SharpJs.Compiler.Tests;
 public sealed class WhiteListLookupTests
 {
     [Fact]
+    public void ConstrainedHashUsesTheActualOverrideAndHonorsBothRestrictions()
+    {
+        using var set = AssemblySet.Open(typeof(object).Assembly.Location);
+        var formatter = new TypeNameFormatter(set);
+        var core = set.Main;
+        var diagnostics = new List<Diagnostic>();
+        var table = BindingScanner.LoadBuiltIns(set, diagnostics);
+        Assert.Empty(diagnostics);
+        Assert.True(core.TryFindType("System.Object", out var root));
+        var hash = Assert.Single(core.Metadata.GetTypeDefinition(root).GetMethods(), h =>
+            core.Metadata.StringComparer.Equals(core.Metadata.GetMethodDefinition(h).Name, "GetHashCode"));
+        var signature = core.Metadata.GetMethodDefinition(hash).DecodeSignature(formatter, Instantiation.Empty);
+        var receiver = new TypeInfo("int32", TypeSource.Other);
+        BindingEntry? Resolve(BindingTable bindings, bool constrained) => WhiteListLookup.Resolve(set, formatter, bindings,
+            new(core.DefinitionType(root), "GetHashCode", signature, Instantiation.Empty), receiver, constrained).Entry;
+
+        Assert.Equal(RuntimeOp.ObjectHash, Resolve(table, false)?.RuntimeOperation);
+        var direct = Assert.IsType<BindingEntry>(Resolve(table, true));
+        Assert.Equal(BindingKind.Inline, direct.Kind);
+        Assert.Equal("instance int32 System.Int32::GetHashCode()", direct.FullSignature);
+        var original = new BindingEntry("instance int32 System.Object::GetHashCode()", "", "blocked", Kind: BindingKind.Reject);
+        var target = new BindingEntry(direct.FullSignature, "", "blocked", Kind: BindingKind.Reject);
+        Assert.Same(target, Resolve(table.Merge([target]), true));
+        Assert.Same(original, Resolve(table.Merge([original, target]), true));
+    }
+
+    [Fact]
     public void RawOperandsFollowTheCallingConventionOfTheDeclaredMethod()
     {
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);

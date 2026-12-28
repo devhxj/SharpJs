@@ -42,9 +42,9 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.UnwindResume);
                 }
             }
-            var (bound, helpers) = Frontend.Dependencies(ir);
+            var (sites, helpers) = Frontend.Dependencies(ir);
             foreach (var helper in helpers) UseHelper(helper);
-            foreach (var site in bound.Sites.Values)
+            foreach (var site in sites)
                 foreach (var op in site)
                     CollectOperation(op, cctorFieldReads);
         }

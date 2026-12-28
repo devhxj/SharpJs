@@ -68,6 +68,9 @@ internal sealed class WhiteListWriter
             var generated = row.CompilerGenerated ? ", CompilerGenerated: true" : "";
             if (row.TargetAssembly != null) generated += ", TargetAssembly: " + Quote(row.TargetAssembly);
             if (row.ExtraArguments != ImportArguments.None) generated += $", ExtraArguments: ImportArguments.{row.ExtraArguments}";
+            if (row.OutDefault is { } output) generated += $", OutDefault: {output}";
+            if (row.Comparison is { } comparison)
+                generated += $", Comparison: new ComparisonArgument({comparison.Parameter}, {comparison.Argument}, {(comparison.ReferenceArray ? "true" : "false")})";
             if (row.RawStack) generated += ", RawStack: true";
             if (row.ModulePath != null) generated += ", ModulePath: " + Quote(row.ModulePath);
             if (row.ExportName != null) generated += ", ExportName: " + Quote(row.ExportName);

@@ -17,8 +17,8 @@ public static partial class RuntimeModule
     }
 
     private static bool IsInt32Operand(object? value) =>
-        JsRuntime.IsNotNullish(value) && (JsRuntime.StrictEquals(JsRuntime.Get(value, "$type"), "System.Int32") ||
-            JsRuntime.Equal(JsRuntime.TypeOf(value), "number") && JsRuntime.IsInteger(JsRuntime.ToNumber(value)));
+        IsBoxOf(value, "System.Int32") ||
+            JsRuntime.Equal(JsRuntime.TypeOf(value), "number") && JsRuntime.IsInteger(JsRuntime.ToNumber(value));
 
     private static object? IntResult(object? value, int flags)
     {
@@ -30,8 +30,8 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.DynamicBinary)]
     public static object? DynamicBinary(object? left, object? right, string operation, int flags)
     {
-        var a = JsRuntime.Payload(left);
-        var b = JsRuntime.Payload(right);
+        var a = Payload(left);
+        var b = Payload(right);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Equal))) return JsRuntime.LiftBool(JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.NotEqual))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Add)) && (IsString(a) || IsString(b)))
@@ -84,7 +84,7 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.DynamicUnary)]
     public static object? DynamicUnary(object? operand, string operation, int flags)
     {
-        var value = JsRuntime.Payload(operand);
+        var value = Payload(operand);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Not))) return JsRuntime.LiftBool(DynamicIsFalse(value) != 0);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.UnaryPlus))) return value;
         if (JsRuntime.Equal(operation, nameof(ExpressionType.OnesComplement))) return JsRuntime.BitXor(value, JsRuntime.SignedNumber(-1));
@@ -98,7 +98,7 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.DynamicIsTrue)]
     public static int DynamicIsTrue(object? value)
     {
-        var payload = JsRuntime.Payload(value);
+        var payload = Payload(value);
         if (!JsRuntime.Equal(JsRuntime.TypeOf(payload), "boolean")) throw BinderError("Expected a Boolean.");
         return JsRuntime.Truthy(payload) ? 1 : 0;
     }
@@ -110,7 +110,7 @@ public static partial class RuntimeModule
     public static object? DynamicConvert(object? value, string tag, int flags)
     {
         if (JsRuntime.Equal(tag, "System.Object")) return value;
-        var item = JsRuntime.Payload(value);
+        var item = Payload(value);
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(DynamicIsTrue(item) != 0);
         if (JsRuntime.Equal(tag, "System.String") && (JsRuntime.IsNullish(item) || IsString(item))) return item;
         if (JsRuntime.Equal(JsRuntime.TypeOf(item), "number") || JsRuntime.Equal(JsRuntime.TypeOf(item), "bigint"))
@@ -159,13 +159,13 @@ public static partial class RuntimeModule
     public static object? DynamicSetMember(object? target, string name, string field, string staticField, object? value)
     {
         if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
-        if (JsRuntime.HasProperty(target, field)) JsRuntime.Set(target, field, JsRuntime.Payload(value));
-        else if (JsRuntime.HasProperty(target, staticField)) JsRuntime.Set(target, staticField, JsRuntime.Payload(value));
+        if (JsRuntime.HasProperty(target, field)) JsRuntime.Set(target, field, Payload(value));
+        else if (JsRuntime.HasProperty(target, staticField)) JsRuntime.Set(target, staticField, Payload(value));
         else
         {
             var setter = FindMember(target, JsRuntime.Concat2("set_", field), 1);
             if (JsRuntime.IsNullish(setter)) throw BinderError(JsRuntime.Concat2("Unknown dynamic member ", name));
-            JsRuntime.ApplyMember(setter, target, JsRuntime.ArrayFilled(1, JsRuntime.Payload(value)));
+            JsRuntime.ApplyMember(setter, target, JsRuntime.ArrayFilled(1, Payload(value)));
         }
         return value;
     }
@@ -176,7 +176,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
         if (JsRuntime.Length(indices) == 1)
         {
-            var key = JsRuntime.Payload(JsRuntime.GetIndex(indices, 0));
+            var key = Payload(JsRuntime.GetIndex(indices, 0));
             if (JsRuntime.IsArray(target) || JsRuntime.IsTypedArray(target)) return GetArrayElement(target, key, true);
             if (IsString(target)) return JsRuntime.ToI32Object(JsRuntime.CharCodeAt(target, JsRuntime.ToInt32(JsRuntime.ToNumber(key))));
             if (JsRuntime.HasProperty(target, JsRuntime.ObjectText(key))) return JsRuntime.IndexRead(target, key);
@@ -190,7 +190,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
         var count = JsRuntime.Length(indices);
         if (count == 1 && (JsRuntime.IsArray(target) || JsRuntime.IsTypedArray(target)))
-            SetArrayElement(target, JsRuntime.Payload(JsRuntime.GetIndex(indices, 0)), JsRuntime.Payload(value), true);
+            SetArrayElement(target, Payload(JsRuntime.GetIndex(indices, 0)), Payload(value), true);
         else
         {
             JsRuntime.SetIndex(indices, count, value);
@@ -207,7 +207,7 @@ public static partial class RuntimeModule
     {
         var values = JsRuntime.NewArray();
         for (int i = 0; i < JsRuntime.Length(args); i++)
-            JsRuntime.SetIndex(values, i, JsRuntime.Payload(JsRuntime.GetIndex(args, i)));
+            JsRuntime.SetIndex(values, i, Payload(JsRuntime.GetIndex(args, i)));
         return values;
     }
 

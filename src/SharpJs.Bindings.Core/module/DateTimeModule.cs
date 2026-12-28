@@ -9,6 +9,19 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/DateTimeModule.js")]
 internal static class DateTimeModule
 {
+    // 默认时间是零 ticks，不能用 null 占位，否则 DateTime? 无法区分无值和 MinValue。
+    [Jazor(Op.Import, "ldsfld System.DateTime System.DateTime::MinValue", DefaultValueFor = "System.DateTime",
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    [Jazor(Op.Import, "ldsflda System.DateTime System.DateTime::MinValue",
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    public static object MinValue() => JsRuntime.AsTicks(0);
+
+    [Jazor(Op.Import, "ldsfld System.DateTime System.DateTime::MaxValue",
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    [Jazor(Op.Import, "ldsflda System.DateTime System.DateTime::MaxValue",
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    public static object MaxValue() => RuntimeModule.MaxDateValue();
+
     [Jazor(Op.Import, "instance void System.DateTime::.ctor(int32, int32, int32)",
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
     public static object CreateDate3(int year, int month, int day)
@@ -32,16 +45,25 @@ internal static class DateTimeModule
     [Jazor(Op.Import, "instance int64 System.DateTime::get_Ticks()",
         DifferentialCase = "language:m13-text/M13DateFraction.cs")]
     public static object? GetTicks(object? date)
-        => RuntimeModule.DateTimeTicks(date);
+        => RuntimeModule.Deref(date);
+
+    [Jazor(Op.Import, "instance int32 System.DateTime::GetHashCode()", DifferentialCase = "language:bcl/ValueHashes.cs")]
+    public static int GetHash(object? receiver) => RuntimeModule.WideHash(receiver);
 
     [Jazor(Op.Import, "bool System.DateTime::op_Equality(System.DateTime, System.DateTime)",
-        DifferentialCase = "language:audit/text/DateAdd.cs")]
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
     [Jazor(Op.Import, "instance bool System.DateTime::Equals(System.DateTime)",
-        DifferentialCase = "language:audit/text/DateAdd.cs")]
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    public static bool DateEquals(object? a, object? b) => RuntimeModule.ScalarEquals(a, b);
+
+    [Jazor(Op.Import, "bool System.DateTime::op_Inequality(System.DateTime, System.DateTime)",
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    public static bool DateNotEquals(object? a, object? b) => !DateEquals(a, b);
+
     [Jazor(Op.Import, "instance bool System.DateTime::Equals(object)",
-        DifferentialCase = "language:audit/text/DateAdd.cs")]
-    public static bool DateEquals(object? a, object? b)
-        => RuntimeModule.DateEquals(a, b);
+        DifferentialCase = "language:bcl/DateTimeProbe.cs")]
+    public static bool DateEqualsObject(object? a, object? b) =>
+        RuntimeModule.ScalarEqualsObject(a, b, "System.DateTime");
 
     [Jazor(Op.Import, "instance int32 System.DateTime::get_Year()",
         DifferentialCase = "language:audit/text/DateAdd.cs")]

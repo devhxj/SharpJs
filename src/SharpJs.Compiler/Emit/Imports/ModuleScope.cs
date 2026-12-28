@@ -29,7 +29,6 @@ public static partial class JsEmitter
         public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
         internal HashSet<string>? RuntimeFields { get; init; }
         public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
-        public List<string> RecoveredMachines { get; } = [];
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
         public StructuredMethodPipeline Frontend => frontend;
         public GeneratedModules Outputs => catalog.Outputs;

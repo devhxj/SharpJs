@@ -86,7 +86,7 @@ public static partial class JsEmitter
                     return imports.RuntimeCall(RuntimeOp.MemoryArglist, new Identifier("arguments"), Lower(children[0]));
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableHasValue } when
                     children is [{ ResultType: not StackType.ManagedRef }]:
-                    return Binary(Operator.Inequality, Lower(children[0]), Null());
+                    return NullishTest(Lower(children[0]), present: true);
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableDefault, CloneReturn: false } when
                     children is [{ ResultType: not StackType.ManagedRef }, Instruction { Operation: BoundLoadConst }]:
                     // Only compiler-created primitive defaults may become lazy.
@@ -98,7 +98,7 @@ public static partial class JsEmitter
                         Invoke(Member(machine, callbackSlot)), expression: true, async: false);
                     // Start/Await 在注册时读取末尾的 ref TStateMachine，之后只持有实例。
                     // 该位置之后没有用户实参，立即借用局部或 this 与运行时解引用的时机相同。
-                    var builderArgs = Arguments(instruction, 0, DirectStructStorage(children[^1]));
+                    var builderArgs = Arguments(instruction, 0, DirectStorage(children[^1]));
                     return imports.RuntimeCall(builder.Operation, [.. builderArgs, resume]);
                 case BoundRuntimeCall { TaskType: { } taskType } task:
                     return imports.RuntimeCall(RuntimeOp.TagTask,
@@ -177,7 +177,7 @@ public static partial class JsEmitter
             // keep their get() operation at the call site.
             Expression receiver;
             if (target is { ReceiverIsByRef: true, ReceiverIsValueType: true } &&
-                DirectStructStorage(operand) is { } storage)
+                DirectStorage(operand) is { } storage)
                 receiver = storage;
             else
             {

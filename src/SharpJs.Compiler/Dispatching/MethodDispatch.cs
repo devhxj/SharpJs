@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Emit;
@@ -7,11 +8,44 @@ using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
 namespace SharpJs.Compiler.Dispatching;
 
 /// <summary>ILSpy 提供的接收者定义。构造和装箱可以确定具体类型，形参和字段只给出上界。</summary>
-/// <remarks>泛型实参由分派器核对。仅凭开放定义相同不能证明两个闭合实例必定有相同的实现。</remarks>
-internal readonly record struct ReceiverLimit(LoadedAssembly Assembly, TypeDefinitionHandle Type, bool Exact);
+/// <remarks>已知实参时保留闭合上界。缺少实参时仍按开放定义保守匹配。</remarks>
+internal readonly record struct ReceiverLimit(LoadedAssembly Assembly, TypeDefinitionHandle Type, bool Exact,
+    ImmutableArray<TypeInfo> Arguments = default)
+{
+    internal bool Matches(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle definition,
+        ImmutableArray<TypeInfo> arguments) =>
+        assembly == Assembly && definition == Type && (Arguments.IsDefaultOrEmpty ||
+            MethodDispatch.SameArguments(set, Assembly, Arguments.AsSpan(), arguments.AsSpan()));
 
-/// <summary>调用点的接收者范围。开放定义供桥和可达性匹配，闭合类型只供选择唯一实现。</summary>
-internal readonly record struct DispatchReceiver(bool Identity, ReceiverLimit[]? Sources, TypeInfo? ClosedType = null);
+    /// <summary>非精确的变体接口可能通过协变或逆变接收其他实例，不能用实参相等性排除这些实现。</summary>
+    internal bool HasInvariantArguments
+    {
+        get
+        {
+            if (Arguments.IsDefaultOrEmpty) return false;
+            if (Exact) return true;
+            var metadata = Assembly.Metadata;
+            return !metadata.GetTypeDefinition(Type).GetGenericParameters().Any(h =>
+                (metadata.GetGenericParameter(h).Attributes & GenericParameterAttributes.VarianceMask) != 0);
+        }
+    }
+
+    // 同一签名可能被多次解码。集合去重时不能依赖 ImmutableArray 的存储身份。
+    public bool Equals(ReceiverLimit other)
+    {
+        var left = Arguments.AsSpan();
+        var right = other.Arguments.AsSpan();
+        if (Assembly != other.Assembly || Type != other.Type || Exact != other.Exact || left.Length != right.Length) return false;
+        for (int i = 0; i < left.Length; i++)
+            if (!TypeShapeInfo.SameSignature(left[i], right[i])) return false;
+        return true;
+    }
+
+    public override int GetHashCode() => HashCode.Combine(Assembly, Type, Exact, Arguments.AsSpan().Length);
+}
+
+/// <summary>调用点的接收者范围。重写选择、闭包和分派桥共享同一组来源。</summary>
+internal readonly record struct DispatchReceiver(bool Identity, ReceiverLimit[]? Sources);
 
 /// <summary>
 /// The same slot identity is used by RTA, method declarations, ordinary calls and
@@ -110,8 +144,8 @@ internal static partial class MethodDispatch
         }
         else if (receiver.Sources is [{ } source])
         {
-            var (image, type, exact) = source;
-            var arguments = receiver.ClosedType?.Args ?? [];
+            var (image, type, exact, arguments) = source;
+            if (arguments.IsDefault) arguments = [];
             if (image.Metadata.GetTypeDefinition(type).GetGenericParameters().Count != arguments.Length) return null;
             if (WebProjection.IsHost(image, type))
             {
@@ -125,6 +159,13 @@ internal static partial class MethodDispatch
             candidate = new(image, type, new(arguments, call.MethodArgs));
         }
         else return null;
+        return ResolveClassOverride(set, from, call, candidate, formatter);
+    }
+
+    /// <summary>用原声明的虚槽核实具体重写。托管分派与框架适配不能把同名隐藏成员当成重写。</summary>
+    internal static Method? ResolveClassOverride(AssemblySet set, LoadedAssembly from, RawCall call,
+        Owner candidate, TypeNameFormatter formatter)
+    {
         if (!TypeFacts.TryResolve(set, from, call.Parent, out var owner, out var declaring) ||
             TypeFacts.IsInterfaceDefinition(owner, declaring) ||
             call.Resolve(owner, declaring, formatter) is not { } method) return null;
@@ -181,15 +222,15 @@ internal static partial class MethodDispatch
         foreach (var method in InterfaceBodies(set, formatter, receiver, declaration, name, text))
         {
             var owner = method.Owner;
-            if (defaults.Any(m => SameInterface(m.Owner, owner) || Declares(set, formatter, m.Owner, owner))) continue;
+            if (defaults.Any(m => SameOwner(set, m.Owner, owner) || Declares(set, formatter, m.Owner, owner))) continue;
             defaults.RemoveAll(m => Declares(set, formatter, owner, m.Owner));
             defaults.Add(method);
         }
     }
 
-    private static bool SameInterface(Owner left, Owner right) =>
+    private static bool SameOwner(AssemblySet set, Owner left, Owner right) =>
         left.Assembly == right.Assembly && left.Type == right.Type &&
-        SameArguments(left.Inst.TypeArgs.AsSpan(), right.Inst.TypeArgs.AsSpan());
+        SameArguments(set, left.Assembly, left.Inst.TypeArgs.AsSpan(), right.Inst.TypeArgs.AsSpan());
 
     private static Method? SelectDefault(Method declaration, List<Method> defaults)
     {
@@ -276,6 +317,15 @@ internal static partial class MethodDispatch
         return declaration;
     }
 
+    /// <summary>基类和 InterfaceImpl 的实参均由当前层替换。用于匹配已知不变的闭合接收上界。</summary>
+    internal static bool Implements(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Owner contract)
+    {
+        bool isInterface = TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type);
+        foreach (var owner in receiver.Hierarchy(set, formatter, includeFramework: true))
+            if (SameOwner(set, owner, contract) || isInterface && Declares(set, formatter, owner, contract)) return true;
+        return false;
+    }
+
     private static bool Declares(AssemblySet set, TypeNameFormatter formatter, Owner owner, Owner contract)
     {
         foreach (var entry in owner.Definition.GetInterfaceImplementations())
@@ -288,14 +338,16 @@ internal static partial class MethodDispatch
     {
         var info = TokenResolver.TypeOf(owner.Assembly, handle, formatter, owner.Inst);
         return TypeFacts.TryResolve(set, owner.Assembly, info, out var assembly, out var type) &&
-            assembly == contract.Assembly && type == contract.Type && SameArguments(info.Args.AsSpan(), contract.Inst.TypeArgs.AsSpan());
+            assembly == contract.Assembly && type == contract.Type &&
+            SameArguments(set, owner.Assembly, info.Args.AsSpan(), contract.Inst.TypeArgs.AsSpan());
     }
 
-    private static bool SameArguments(ReadOnlySpan<TypeInfo> left, ReadOnlySpan<TypeInfo> right)
+    internal static bool SameArguments(AssemblySet set, LoadedAssembly assembly,
+        ReadOnlySpan<TypeInfo> left, ReadOnlySpan<TypeInfo> right)
     {
         if (left.Length != right.Length) return false;
         for (int i = 0; i < left.Length; i++)
-            if (left[i].Display != right[i].Display) return false;
+            if (!FrameworkTypeInfo.SameType(set, assembly, left[i], right[i])) return false;
         return true;
     }
 }

@@ -51,7 +51,8 @@ public static partial class JsEmitter
         _ => Invoke(new Identifier("Boolean"), value)
     };
 
-    private static bool IsBooleanExpression(Expression value) => value switch
+    /// <summary>依据最终 JS 运算符判断结果是否必为 boolean，供边界转换与 ESTree 简化共用。</summary>
+    internal static bool IsBooleanExpression(Expression value) => value switch
     {
         BooleanLiteral or UnaryExpression { Operator: Operator.LogicalNot } => true,
         BinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality or

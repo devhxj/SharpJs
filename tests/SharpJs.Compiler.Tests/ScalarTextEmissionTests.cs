@@ -96,7 +96,10 @@ public sealed class ScalarTextEmissionTests : TranslationTest
             Assert.DoesNotContain("CreateDelegate", runtime);
             Assert.DoesNotContain("DecorateDelegate", runtime);
             Assert.DoesNotContain(".split(", runtime);
-            Assert.Contains("[\"$enum\"] = map;", runtime);
+            var box = Functions(Parse(result, "runtime.mjs"))["BoxEnum"];
+            Assert.Single(Nodes(box).OfType<AssignmentExpression>(), a =>
+                a.Left is MemberExpression { Computed: false, Property: Identifier { Name: "$enum" } } &&
+                a.Right is Identifier { Name: "map" });
             Assert.Equal(maps, result.Files.Any(f => f.RelativePath == "enum.mjs.map"));
 
             await Execute(dir, result, """

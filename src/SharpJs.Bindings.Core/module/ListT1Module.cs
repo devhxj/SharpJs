@@ -60,11 +60,11 @@ internal static class ListT1Module
 
     /// <summary>instance bool System.Collections.Generic.List&lt;T&gt;::Contains(T)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.List<T>::Contains(T)",
-        Note = "Uses SameValueZero equality via JS Array.includes.",
+        "instance bool System.Collections.Generic.List<T>::Contains(T)", PassEqualityType = "T",
+        Note = "Uses the declared element type for default equality.",
         DifferentialCase = "Collections.ListExtras")]
-    public static bool _66d3e786de915126(object? list, object? item)
-        => RuntimeModule.CarrierContains(list, item);
+    public static bool _66d3e786de915126(object? list, object? item, string tag)
+        => RuntimeModule.CarrierContains(list, item, tag);
 
     /// <summary>按当前列表顺序查找。未命中时返回闭合元素类型的默认值。</summary>
     /// <remarks>谓词接收结构体副本。它可能改写列表，命中后需重新读取该位置，不能直接返回回调参数。</remarks>

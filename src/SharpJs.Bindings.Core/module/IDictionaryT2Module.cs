@@ -10,51 +10,43 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/IDictionaryT2Module.js")]
 internal static class IDictionaryT2Module
 {
-    [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::Add(K, V)",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::Add(K, V)", PassKeyType = "K",
         DifferentialCase = "Interfaces.DictionaryOverDictionary")]
-    public static void Add(object? self, object? key, object? value)
+    public static void Add(object? self, object? key, object? value, string tag)
     {
         RuntimeModule.RequireWritableDictionaryView(self);
-        RuntimeModule.DictionaryAddValue(RuntimeModule.UnwrapDictionaryView(self), key, value);
+        RuntimeModule.DictionaryAddValue(RuntimeModule.UnwrapDictionaryView(self), key, value, tag);
     }
 
-    [Jazor(Op.Import, "instance V System.Collections.Generic.IDictionary<K, V>::get_Item(K)",
+    [Jazor(Op.Import, "instance V System.Collections.Generic.IDictionary<K, V>::get_Item(K)", PassKeyType = "K",
         DifferentialCase = "Interfaces.DictionaryOverDictionary")]
-    public static object? GetItem(object? self, object? key)
-        => RuntimeModule.DictionaryGetValue(RuntimeModule.UnwrapDictionaryView(self), key);
+    public static object? GetItem(object? self, object? key, string tag)
+        => RuntimeModule.DictionaryGetValue(RuntimeModule.UnwrapDictionaryView(self), key, tag);
 
-    [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::set_Item(K, V)",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::set_Item(K, V)", PassKeyType = "K",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryType")]
-    public static void SetItem(object? self, object? key, object? value)
+    public static void SetItem(object? self, object? key, object? value, string tag)
     {
         RuntimeModule.RequireWritableDictionaryView(self);
-        RuntimeModule.DictionarySetValue(RuntimeModule.UnwrapDictionaryView(self), key, value);
+        RuntimeModule.DictionarySetValue(RuntimeModule.UnwrapDictionaryView(self), key, value, tag);
     }
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.IDictionary<K, V>::ContainsKey(K)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.IDictionary<K, V>::ContainsKey(K)", PassKeyType = "K",
         DifferentialCase = "Interfaces.DictionaryOverDictionary")]
-    public static bool ContainsKey(object? self, object? key)
-        => RuntimeModule.DictionaryContainsKey(RuntimeModule.UnwrapDictionaryView(self), key);
+    public static bool ContainsKey(object? self, object? key, string tag)
+        => RuntimeModule.DictionaryContainsKey(RuntimeModule.UnwrapDictionaryView(self), key, tag);
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.IDictionary<K, V>::TryGetValue(K, V&)",
+        PassKeyType = "K", PassOutDefault = "V",
         DifferentialCase = "Interfaces.DictionaryOverDictionary")]
-    public static bool TryGetValue(object? self, object? key, ref object? value)
-    {
-        var map = RuntimeModule.UnwrapDictionaryView(self);
-        if (RuntimeModule.DictionaryContainsKey(map, key))
-        {
-            value = RuntimeModule.DictionaryGetValue(map, key);
-            return true;
-        }
-        value = JsRuntime.DefaultReferenceSlot(value);
-        return false;
-    }
+    public static bool TryGetValue(object? self, object? key, out object? value, object? missing, string tag)
+        => RuntimeModule.DictionaryTryGetValue(RuntimeModule.UnwrapDictionaryView(self), key, out value, missing, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.IDictionary<K, V>::Remove(K)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.IDictionary<K, V>::Remove(K)", PassKeyType = "K",
         DifferentialCase = "Interfaces.DictionaryOverDictionary")]
-    public static bool Remove(object? self, object? key)
+    public static bool Remove(object? self, object? key, string tag)
     {
         RuntimeModule.RequireWritableDictionaryView(self);
-        return RuntimeModule.DictionaryRemoveValue(RuntimeModule.UnwrapDictionaryView(self), key);
+        return RuntimeModule.DictionaryRemoveValue(RuntimeModule.UnwrapDictionaryView(self), key, tag);
     }
 }

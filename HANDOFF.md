@@ -1,5 +1,48 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 闭合比较与迭代器清理
+
+2026-12-28，基于 `c599f1d`。Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。执行[复验命令](ROADMAP.md#复现与验证命令)，本地结果在 `out/values/final/`，比较基线在 `out/boxed/final/`。JS 大小包含所有生成依赖，排除驱动、映射和声明。
+
+| 同一输入 | 基线字节 | 本轮字节 | 实际生成结构 |
+| --- | ---: | ---: | --- |
+| 27 组差分，开启优化 | 1,468,552 | 1,451,815 | 132 个模块。直接 `EnsureNotNull` 调用从 504 处降到 451 处，`Clone` 从 180 处增至 195 处 |
+| 27 组差分，关闭优化 | 1,470,482 | 1,453,745 | 同样减少 16,737 字节。两组均无状态分派循环和槽声明 |
+| [RecordObject](tests/conformance/language/objects-members/RecordObject.cs) | 33,154 | 37,485 | 入口从 7,022 降至 6,983 字节。通用散列依赖包含 Guid、decimal、浮点和委托，运行时从 22,263 增至 26,699 字节 |
+| 浏览器样本 | 30,003 | 32,227 | `host.mjs` 10,355 字节，`runtime.mjs` 21,872 字节。保留字面量和可变值复制边界 |
+
+**比较和存储。** [生成结构回归](tests/SharpJs.Compiler.Tests/Translation/ValueDispatchTests.cs)覆盖了闭合类型、装箱与对象虚槽。集合用原键保留枚举身份，按声明类型比较冲突链。字典查找只写一次输出槽，不读取该槽的旧值。后续实参经 `ref` 改写泛型接收者时，引用类型先保存原引用，值类型取更新后的存储。新增直接复制位置都在运行时模块，涉及比较器的值参数、可空元组分量、键散列及装箱。调用点数不能代表实际执行次数。
+
+**挂起和清理。** [同步迭代器](tests/conformance/language/async-iterators/IteratorCleanup.cs)在输入 −1、0、3 时两端均返回 42、43、46。嵌套清理的提前退出轨迹是 135，正常完成是 12345。下列片段来自生成的 `probe.js`。Node 的 `SourceMap.findEntry` 验证了两个清理块、同偏移的调用、异常和复合赋值。跨模块导入和显式禁项另见[状态机回归](tests/SharpJs.Compiler.Tests/StateMachineAdoptionTests.cs)。
+
+```js
+function Nested() {
+  return { [Symbol.iterator]: () => function*() {
+    try {
+      try {
+        yield Next(1);
+        yield Next(2);
+      } finally {
+        Next(3);
+      }
+      yield Next(4);
+    } finally {
+      Next(5);
+    }
+  }() };
+}
+```
+
+**接口与边界。** 内部 `JazorAttribute` 的 `PassEqualityType`、`PassKeyType`、`ReferenceArrayEquality` 和 `PassOutDefault` 由声明生成器验证。元组布局包含复制、可空和散列范围。编译器和自举模块需一起构建。未增加业务特性。同步迭代器的原生恢复仍限于可验证的静态非泛型入口和受支持的参数。清理调用无法关联到唯一原方法时仍有诊断。[任务回归](tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)覆盖普通任务包装、默认值和取消回调，尚未接入 `IValueTaskSource` 或阻塞式等待。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 0 警告、0 错误。编译器 4,713 项、分析器 25 项，共 4,738 项通过，0 跳过 |
+| 差分与生成质量 | 优化与 Source Map 四种组合各 27 组、3,339 步。模块图、声明、确定性、132 份映射配对和 JS 快照均通过。两份 ESTree 度量逐字节一致，3,583 个方法体，语料访问有效 ILSpy 节点 90/98，合并回归后 98/98 |
+| 独立对照 | 语言样本 318/318。大应用与 Fastenshtein 各三轮、独立 Node 通过。自检和 36 个 DLL、23,913 个方法、311,602 条指令、407 个异常区域对照无差异、无未核对项 |
+| Web 与契约 | 审计 386 个文件，0 违规。资源和 Jazor 同步检查通过。WebRef 采集器 2 项通过，350 个 WebIDL 文件再生无差异。404 个枚举、575 个必填字段，两种配置各执行 1,822 个导出及 472 个联合类型的 1,447 个隐式转换。复用浏览器输入 DLL 重新发射，Firefox 两种配置各 14 项通过，含 `document.all` 和假值 |
+| Linux 动态覆盖率 | 4,713 项编译器测试通过。行 95.51%（15,722/16,461），分支 89.34%（18,790/21,032）。分支低于 95%，门禁未通过。未在其他操作系统上测量 |
+
 ## 装箱分派与值存储
 
 2026-12-28，基于 `baab3c6`。Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。使用[复验命令](ROADMAP.md#复现与验证命令)，本地输出 `out/boxed/final/`，比较基线 `out/receiver/final/`。以下字节数含入口及所有生成的 JS 依赖，排除测试驱动、映射和声明。

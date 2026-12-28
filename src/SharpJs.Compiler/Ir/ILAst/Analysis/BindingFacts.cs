@@ -38,8 +38,6 @@ internal sealed class BindingFacts(RuntimeReferenceReads? referenceReads = null)
         if (entry.SelfHosted is not { } source || implementation.Assembly != source.Assembly ||
             implementation.MethodHandle != source.Handle) return;
         var method = VerifiedMethodSemantics.Read(implementation);
-        if (source.IsBuiltIn && method.ForwardedCall() is { } forwarding)
-            ReferenceReads?.Observe(source, forwarding);
         var facts = method.ReadBindingFacts();
         // 直接检查实现的参数表示和已验证的操作。绑定签名只负责找到实现，不能替代行为证明。
         var strings = implementation.Parameters is [{ Type.Display: "string" }, { Type.Display: "string" }];

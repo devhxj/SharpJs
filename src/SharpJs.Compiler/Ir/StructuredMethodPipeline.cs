@@ -18,14 +18,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     internal WhitelistOptimization? Optimizations { get; init; }
     internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; set; }
     private readonly ILAstSession session = new(set, execution: true);
-    private ILAstSession? inspection;
-    internal ILAstSession Inspect() => inspection ??= session.CreateInspectionView();
     internal HashSet<IrMethod> NativeIterators { get; } = new(ReferenceEqualityComparer.Instance);
-    public void Dispose()
-    {
-        inspection?.Dispose();
-        session.Dispose();
-    }
+    public void Dispose() => session.Dispose();
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> called = [];
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> pointers = [];
     internal void ObserveCall(IrModuleCallTarget call, bool addressTaken) =>
@@ -41,14 +35,18 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
             pointers.Contains((input.Assembly, input.MethodHandle)) ||
             input.Parameters.Any(p => p.IsByRef || p.Type.Display is not
                 ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
-        // 与局部函数共用独立的完整检查视图。执行树仍保留显式调用以供恢复失败时使用。
-        var result = Inspect().Read(input.Assembly, input.MethodHandle);
-        if (result.Function is not { } function || function.IsAsync != (kind != StateMachineKind.Iterator) ||
-            function.IsIterator != (kind != StateMachineKind.Async) ||
-            function.MoveNextMethod is not { MetadataToken: { Kind: HandleKind.MethodDefinition } move } moveNext ||
-            !ILSpyImageResolver.Matches(moveNext.ParentModule?.MetadataFile, input.Assembly) ||
-            input.Assembly.Metadata.GetMethodDefinition((MethodDefinitionHandle)move).GetDeclaringType() != declaration.Type)
-            return null;
+        ILAstMethodResult result;
+        if (kind == StateMachineKind.Iterator)
+        {
+            var iterator = session.Iterator(input.Assembly, input.MethodHandle, declaration);
+            if (iterator == null) return null;
+            result = iterator.Body;
+        }
+        else
+        {
+            result = session.Inspect().Read(input.Assembly, input.MethodHandle);
+            if (!result.TryMoveNext(input.Assembly, declaration, out _)) return null;
+        }
         return result with { CompletedStages = result.CompletedStages.Add("StateMachineRecovery") };
     }
 
@@ -57,19 +55,28 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     public List<MethodTranslation> Translations { get; } = [];
 
     // 依赖和翻译必须看到完全相同的树和绑定。捕获投影在局部函数归属确定后单独处理。
-    private readonly Dictionary<IrMethod, (ILAstMethodResult Tree, BoundMethod Bound)> pending =
+    private readonly Dictionary<IrMethod, (ILAstMethodResult Tree, BoundMethod Bound, IteratorBindings? Iterator)> pending =
         new(ReferenceEqualityComparer.Instance);
 
     internal ILAstSession Session => session;
 
-    internal void Register(IrMethod method, ILAstMethodResult tree) =>
-        pending.Add(method, (tree, new BoundMethod(method, null)));
+    internal void Register(IrMethod method, ILAstMethodResult tree, IteratorBindings? iterator = null) =>
+        pending.Add(method, (tree, new BoundMethod(method, null), iterator));
+
+    /// <summary>只在自举模块已通过验证且没有初始化副作用时，向调用方提供按值传递的证明。</summary>
+    internal void ObserveReferenceRead(IrMethod method)
+    {
+        if (method.Assembly is { } assembly && !method.IsInstance && !method.Parameters.IsEmpty)
+            Bindings.ReferenceReads?.Observe(assembly, method.MethodHandle, pending[method].Tree);
+    }
 
     /// <summary>导入规划读取已登记的绑定和 ILSpy 合成操作，不重读方法或再次遍历函数。</summary>
-    internal (BoundMethod Bound, IReadOnlyList<RuntimeOp> Helpers) Dependencies(IrMethod input)
+    internal (IEnumerable<BoundOperation[]> Sites, IReadOnlyList<RuntimeOp> Helpers) Dependencies(IrMethod input)
     {
         var method = pending[input];
-        return (method.Bound, method.Tree.Dependencies.Helpers);
+        var sites = method.Bound.Sites.Values;
+        return (method.Iterator == null ? sites : sites.Concat(method.Iterator.Operations),
+            method.Tree.Dependencies.Helpers);
     }
 
     internal sealed class TranslationFailure(string message) : Exception(message);
@@ -98,7 +105,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
                 string.Join(" | ", trace.Decisions));
 
         var iterator = input.StateMachine?.Kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
-        if ((isExport || iterator) && ILAstTranslation.Recover(input, this, out var recovered) is { } native)
+        if ((isExport || iterator) && ILAstTranslation.Recover(input, this, method.Iterator, out var recovered) is { } native)
         {
             tree = native;
             if (tree.Suspension != StateMachineKind.Async) NativeIterators.Add(input);

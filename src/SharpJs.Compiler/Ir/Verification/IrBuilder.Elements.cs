@@ -43,7 +43,7 @@ public static partial class IrBuilder
         if (!ctx.TryPop(insn, out var refSlot, out _)) return false;
         var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, typeInfo, ctx.Formatter);
         var storage = PrimitiveStorage.FromType(typeInfo);
-        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, typeInfo);
+        var st = StorageStack(ctx.Formatter, typeInfo, isStruct);
         var resultSlot = ctx.Push(st, storage.IsFloat32, isStruct, exactType: typeInfo);
         ctx.Ops.Add(new IrLoadIndirect(resultSlot, st, refSlot, isStruct));
         return true;
@@ -66,8 +66,7 @@ public static partial class IrBuilder
         var clone = type is not null && TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
         var element = type ?? MemoryAccess.ElementType(insn.OpCode);
         var storage = PrimitiveStorage.FromType(element);
-        var stack = type is null ? StackTypeOf(element) :
-            clone ? StackType.ValueType : StorageStack(ctx.Formatter, type);
+        var stack = type is null ? StackTypeOf(element) : StorageStack(ctx.Formatter, type, clone);
         var slot = ctx.Push(stack, storage.IsFloat32, clone, exactType: type);
         ctx.Ops.Add(new IrLoadElem(slot, stack, array, index, clone, storage.LoadCoercion));
         return true;

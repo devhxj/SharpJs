@@ -249,7 +249,8 @@ public sealed class SelfHostedBindingTests
         Assert.Empty(diagnostics);
         var scaffold = Assert.Single(files, f => f.RelativePath == "module/DecimalModule.cs").Content;
         var entries = bindings.Entries.Where(e => e.SelfHosted?.SourceName.Contains(".DecimalModule.", StringComparison.Ordinal) == true).ToArray();
-        Assert.Equal(29, entries.Length);
+        Assert.Equal(30, entries.Length);
+        Assert.Single(entries, e => e.FullSignature == "instance int32 System.Decimal::GetHashCode()");
         foreach (var entry in entries)
         {
             var name = JsNaming.HashName(entry.FullSignature);

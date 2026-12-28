@@ -25,6 +25,64 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// <remarks>按原序保留构造和元素写入。异常处理器能观察到赋值时机时不能提前发布局部变量。</remarks>
 internal static class CopyPropagation
 {
+    /// <summary>分支折叠后，原本需要合流的地址可能只在同一基本块内依次指向局部或参数。</summary>
+    /// <remarks>在原解引用点读值。所有定义和读取必须在块内依次配对，真实 ref 传递或嵌套写入均保留原地址。</remarks>
+    internal static bool CollapseLocalAddresses(StructuredMethodIr function)
+    {
+        var changed = false;
+        foreach (var cell in function.Merges)
+        {
+            if (cell is not { StackType: StackType.ManagedRef, AddressCount: 0, Definitions: [var first, ..] definitions } ||
+                first.Value is not Instruction { Operation: BoundMakeRef }) continue;
+            var block = function.Blocks.FirstOrDefault(b => b.Statements.Contains(first));
+            if (block == null) continue;
+            ILVariable? location = null;
+            bool canBorrow = false;
+            List<(ILInstruction Parent, int Index, LdLoc Read)> reads = [];
+            var count = 0;
+            foreach (var store in block.Statements)
+            {
+                if (store.Variable == cell)
+                {
+                    if (store.Value is not Instruction { Operation: BoundMakeRef
+                        { Marshal.TextEnum: null, NeedsClone: false } reference }) break;
+                    location = function.LocalStorage(reference);
+                    if (location == null) break;
+                    canBorrow = reference.AddressedValue == location.StackType;
+                    count++;
+                }
+                else if (location != null) Observe(store);
+            }
+            if (count != definitions.Count) continue;
+            if (location != null) Observe(block.Exit);
+            if (reads.Count != cell.LoadCount) continue;
+            foreach (var (parent, index, read) in reads) parent.Children[index] = read;
+            block.Statements.RemoveAll(s => s.Variable == cell);
+            function.Rewrites += count;
+            changed = true;
+
+            void Observe(ILInstruction parent)
+            {
+                for (int i = 0; i < parent.Children.Length; i++)
+                {
+                    var child = parent.Children[i];
+                    if (child is Instruction { Operation: BoundLoadIndirect { NeedsClone: false } load,
+                        Children: [LdLoc { IsAddress: false } operand] } && operand.Variable == cell &&
+                        location!.StackType == load.Type)
+                        reads.Add((parent, i, new LdLoc(location, child.Origin)));
+                    // 其余实参已在前缀求值时，局部读取可以直接替代自举入口的 Deref。
+                    // 重算使用次数后，内联器会阻止经 ref 写入该局部的调用越过这次读取。
+                    else if (i == 0 && canBorrow && child is LdLoc use && use.Variable == cell &&
+                        parent is Instruction call && function.Bindings?.ReferenceReads?.AcceptsValue(call.Operation) == true &&
+                        call.Children.Skip(1).All(ILInlining.IsStableOperand))
+                        reads.Add((parent, i, new LdLoc(location!, child.Origin)));
+                    else Observe(child);
+                }
+            }
+        }
+        return changed;
+    }
+
     // Like TransformArrayInitializers.HandleSimpleArrayInitializer, match the
     // contiguous writes to a fresh array. Keep each checked store in place.
     // No handler or escaping address may observe the earlier local assignment.

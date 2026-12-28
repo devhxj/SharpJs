@@ -33,30 +33,6 @@ class $Example_HighLevel$Closure10_0 {
   }
 }
 
-class $Example_HighLevel$Closure7_0 {
-  $type = "HighLevel/<>c__DisplayClass7_0";
-  $types = ["HighLevel/<>c__DisplayClass7_0", "System.ValueType", "System.Object"];
-  value = 0n;
-  $clone($c) {
-    $c ??= new $Example_HighLevel$Closure7_0;
-    $c.value = this.value;
-    return $c;
-  }
-}
-
-class $Example_HighLevel$Closure8_0 {
-  $type = "HighLevel/<>c__DisplayClass8_0";
-  $types = ["HighLevel/<>c__DisplayClass8_0", "System.ValueType", "System.Object"];
-  delta = 0;
-  factor = 0;
-  $clone($c) {
-    $c ??= new $Example_HighLevel$Closure8_0;
-    $c.delta = this.delta;
-    $c.factor = this.factor;
-    return $c;
-  }
-}
-
 class $Example_HighLevel$Closure9_0 {
   $type = "HighLevel/<>c__DisplayClass9_0";
   $types = ["HighLevel/<>c__DisplayClass9_0", "System.ValueType", "System.Object"];
@@ -146,7 +122,7 @@ export function Add(n, m) {
   let merged;
   let value2 = Maybe(n);
   let value3 = Maybe(m);
-  if (value2 != null & value3 != null) {
+  if ((value2 ?? null) !== null & (value3 ?? null) !== null) {
     merged = (value2 ?? 0) + (value3 ?? 0) | 0;
   } else {
     result = null;
@@ -163,8 +139,7 @@ function Both(left, divisor) {
 }
 export function Box(n) {
   n = n | 0;
-  let int32 = NullableUnbox(NullableBox("System.Int32", Maybe(n)), "System.Int32");
-  return int32 ?? 17;
+  return NullableUnbox(NullableBox("System.Int32", Maybe(n)), "System.Int32") ?? 17;
 }
 export function CaptureLong(value) {
   value = BigInt.asIntN(64, value);
@@ -242,12 +217,12 @@ export function Comparison(n, m) {
   m = m | 0;
   let result = Maybe(n);
   let result2 = Maybe(m);
-  if ((((result ?? 0) | 0) === ((result2 ?? 0) | 0) ? 1 : 0) & ((result != null | 0) === (result2 != null | 0) ? 1 : 0)) {
+  if ((((result ?? 0) | 0) === ((result2 ?? 0) | 0) ? 1 : 0) & (((result ?? null) !== null | 0) === ((result2 ?? null) !== null | 0) ? 1 : 0)) {
     return 1;
   }
   result2 = Maybe(n);
   result = Maybe(m);
-  return (((result2 ?? 0) | 0) > ((result ?? 0) | 0) ? 1 : 0) & (result2 != null & result != null) ? 2 : 3;
+  return (((result2 ?? 0) | 0) > ((result ?? 0) | 0) ? 1 : 0) & ((result2 ?? null) !== null & (result ?? null) !== null) ? 2 : 3;
 }
 function Divide(divisor) {
   return $Example_Score.$new__int32(DivideInt32(6, divisor));
@@ -256,7 +231,7 @@ function Either(left, divisor) {
   return $Example_Score.op_True__Score(left) ? left : $Example_Score.op_BitwiseOr__Score_Score(left, Divide(divisor));
 }
 function Encode(value) {
-  if (!(value != null)) {
+  if ((value ?? null) === null) {
     return 0;
   }
   return NullableValue(value) ? 2 : 1;
@@ -311,11 +286,11 @@ function Match(value) {
   let value2;
   let int32;
   const point = IsInstance(value, "Point");
-  if (point !== null && point !== undefined && (value2 = point, 1) && (EnsureNotNull(value2).X | 0) > 0) {
+  if ((point ?? null) !== null && (value2 = point, 1) && (EnsureNotNull(value2).X | 0) > 0) {
     return EnsureNotNull(value2).Sum__();
   }
   const int322 = IsInstance(value, "System.Int32");
-  return int322 !== null && int322 !== undefined && (int32 = UnboxAny(int322, "System.Int32", true), 1) ? int32 + 1 | 0 : -1;
+  return (int322 ?? null) !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1) ? int32 + 1 | 0 : -1;
 }
 function Maybe(n) {
   if ((n | 0) >= 0) {
@@ -340,7 +315,7 @@ export function Named(divisor) {
 export function NullableSwitch(n) {
   n = n | 0;
   let value2 = Maybe(n);
-  if (!(value2 != null)) {
+  if ((value2 ?? null) === null) {
     return 7;
   }
   switch ((value2 ?? 0) | 0) {
@@ -422,10 +397,10 @@ export function ThreeValues(a, b) {
   b = b | 0;
   let result = Flag(a);
   let result2 = Flag(b);
-  const value2 = Math.imul(Encode(!(result ?? false) && ((result2 ?? false) || result != null) ? result : result2), 10);
+  const value2 = Math.imul(Encode(!(result ?? false) && ((result2 ?? false) || (result ?? null) !== null) ? result : result2), 10);
   result2 = Flag(a);
   result = Flag(b);
-  return value2 + Encode(!(result2 ?? false) && ((result ?? false) || result2 != null) ? result : result2) | 0;
+  return value2 + Encode(!(result2 ?? false) && ((result ?? false) || (result2 ?? null) !== null) ? result : result2) | 0;
 }
 export function Unpack(x, y) {
   x = x | 0;

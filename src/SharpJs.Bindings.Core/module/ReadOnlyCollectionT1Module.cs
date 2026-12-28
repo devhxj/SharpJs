@@ -33,8 +33,9 @@ internal static class ReadOnlyCollectionT1Module
     public static object? GetItem(object? self, int index) => RuntimeModule.InterfaceListGetItem(self, index);
 
     [Jazor(Op.Import, "instance bool System.Collections.ObjectModel.ReadOnlyCollection<T>::Contains(T)",
+        PassEqualityType = "T", ReferenceArrayEquality = true,
         DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
-    public static bool Contains(object? self, object? item) => RuntimeModule.InterfaceCollectionContains(self, item);
+    public static bool Contains(object? self, object? item, string tag) => RuntimeModule.InterfaceCollectionContains(self, item, tag);
 
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyCollection<T>::CopyTo(T[], int32)",
         DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]

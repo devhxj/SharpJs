@@ -60,7 +60,7 @@ internal static partial class ReachabilityAnalyzer
             // 框架绑定会截断后续解析。先保留运行时仍会回调的用户成员。
             var framework = FrameworkAssembly.IsFramework(set, parentType);
             if (framework)
-                DiscoverImplicitCalls(parentType, name, signature, signatureContext, item.Module);
+                DiscoverImplicitCalls(parentType, name, signature, signatureContext, receiver, item.Module);
 
             var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver, receiver != null);
             if (lookup.Entry is { } parentBinding)
@@ -124,15 +124,31 @@ internal static partial class ReachabilityAnalyzer
             var signature = call.Signature;
             if (binding.RuntimeOperation == Ir.RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
                 DiscoverJson(root, item.Module);
-            // CIL 中没有显式的 initobj。声明需要默认值时也必须扫描它的工厂和依赖。
-            if (binding.ExtraArguments == ImportArguments.ResultDefault)
+            if (binding.Comparison is { } comparison)
             {
-                MarkTypeInfo(signature.ReturnType, item.Assembly.Metadata, item.Module);
-                RecordConstructedDefault(signature.ReturnType, item.Module);
+                var element = comparison.Resolve(signature.ParameterTypes);
+                DiscoverEquality(element, item.Module);
+                if (binding.ExtraArguments == ImportArguments.Key) DiscoverHash(element, item.Module);
+                if (comparison.ReferenceArray && !TypeFacts.IsValueType(set, element, _formatter))
+                    DiscoverEquality(element, item.Module, objectComparison: true);
+            }
+            // CIL 中没有显式的 initobj。声明需要默认值时也必须扫描它的工厂和依赖。
+            if (binding.DefaultArgumentType(signature.ReturnType, signature.ParameterTypes) is { } defaultType)
+            {
+                MarkTypeInfo(defaultType, item.Assembly.Metadata, item.Module);
+                RecordConstructedDefault(defaultType, item.Module);
             }
             if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.RuntimeOperation, signature) is { } callback)
                 EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
             if (site.OpCode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
+            if (binding.RuntimeOperation is Ir.RuntimeOp.ObjectEquals or Ir.RuntimeOp.ObjectHash && site.Constraint is { } constraint &&
+                TypeFacts.IsValueType(set, constraint, _formatter))
+            {
+                var payload = NullableTypeInfo.TryGetUnderlying(set, constraint, out var element) ? element : constraint;
+                if (binding.RuntimeOperation == Ir.RuntimeOp.ObjectEquals)
+                    DiscoverEquality(payload, item.Module, objectComparison: true);
+                else DiscoverHash(payload, item.Module);
+            }
             if (lookup.InheritedDeclaration is not { } declaration)
             {
                 if (DefinitionOf(call.Parent, item.Assembly.Metadata) is not { } definition) return;
@@ -146,7 +162,7 @@ internal static partial class ReachabilityAnalyzer
             // 使用该值的协议或基实现。登记全局虚槽会让无关记录也被迫生成重写和托管布局。
             else if ((site.Constraint == null || !TypeFacts.IsValueType(set, site.Constraint, _formatter)) &&
                 declaration.BoundClassSlot(set, _formatter) is { } slot)
-                RecordVirtualSlot(declaration, slot, site.Sources);
+                RecordVirtualSlot(declaration, slot, site.Sources, binding.RuntimeOperation);
         }
 
         private (LoadedAssembly Assembly, TypeDefinitionHandle Handle)? DefinitionOf(TypeInfo type, MetadataReader fallbackReader) =>

@@ -72,6 +72,18 @@ internal sealed class JazorAttribute : Attribute
     /// <remarks>参数依次为 object 和 int。标志为 1 时，将该类型的值传给回调前需要复制。</remarks>
     public bool PassResultDefault { get; set; }
 
+    /// <summary>请求一个输出类型变量的默认值。实现的对应参数为 out，在可选的比较类型标记前接收一个 object。</summary>
+    public string? PassOutDefault { get; set; }
+
+    /// <summary>以签名中的类型变量指定默认相等比较的声明类型。实现末尾接收闭合类型标记。</summary>
+    public string? PassEqualityType { get; set; }
+
+    /// <summary>以签名中的类型变量指定还需计算散列的键。与 <see cref="PassEqualityType"/> 互斥。</summary>
+    public string? PassKeyType { get; set; }
+
+    /// <summary>入口可能委托给引用数组的 ICollection&lt;T&gt; 查找，需保留元素的 Equals(object) 重写。</summary>
+    public bool ReferenceArrayEquality { get; set; }
+
     /// <summary>Differential case ID proving CoreCLR-vs-JS behavior (GOAL §8).</summary>
     public string? DifferentialCase { get; set; }
 

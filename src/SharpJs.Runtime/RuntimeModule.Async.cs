@@ -103,6 +103,36 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()", DifferentialCase = "AsyncExt.TaskStates")]
     public static bool TaskSucceeded(object? task) => JsRuntime.Equal(JsRuntime.GetText(EnsureNotNull(task), "$status"), "fulfilled");
 
+    // ValueTask 和 Task 共享完成状态。结构体实例调用传入的可能是托管地址，
+    // 只在这里读取一次，不能从 Promise 是否排入微任务队列推断完成状态。
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask::get_IsCompleted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsCompleted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static bool ValueTaskIsCompleted(object? task) => TaskIsCompleted(Deref(task));
+
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask::get_IsCanceled()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsCanceled()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static bool ValueTaskIsCanceled(object? task) => TaskIsCanceled(Deref(task));
+
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask::get_IsFaulted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsFaulted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static bool ValueTaskIsFaulted(object? task) => TaskIsFaulted(Deref(task));
+
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask::get_IsCompletedSuccessfully()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsCompletedSuccessfully()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static bool ValueTaskSucceeded(object? task) => TaskSucceeded(Deref(task));
+
+    /// <summary>Result 和 await 共用取结果逻辑。失败和取消时重抛原异常，调用点负责值类型副本。</summary>
+    [Jazor(Op.Import, "instance TResult System.Threading.Tasks.ValueTask<TResult>::get_Result()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static object? ValueTaskResult(object? task) => CompletedResult(Deref(task));
+
+    /// <summary>当前支持的直接结果和 Task 都有可重复读取的完成状态，包装已有任务时必须保留其身份。</summary>
+    /// <remarks>如果接入 IValueTaskSource，需在此将一次性消费转换为可复用任务，不能直接返回源。</remarks>
+    [Jazor(Op.Import, "instance System.Threading.Tasks.Task System.Threading.Tasks.ValueTask::AsTask()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.Task<TResult> System.Threading.Tasks.ValueTask<TResult>::AsTask()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::Preserve()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask<TResult>::Preserve()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    public static object? PreserveTask(object? task) => Deref(task);
+
     [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", DifferentialCase = "AsyncCases.VoidCompleted")]
     [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::get_CompletedTask()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
     [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.ValueTask", DefaultValueFor = "System.Threading.Tasks.ValueTask")]
@@ -124,10 +154,21 @@ public static partial class RuntimeModule
         return task;
     }
 
+    // -1 是无限等待。即使令牌已取消或源已释放，非法延时也要在观察这些状态前抛出。
+    private static void ValidateDelay(int milliseconds)
+    {
+        if (milliseconds < -1) throw new ArgumentOutOfRangeException("millisecondsDelay");
+    }
+
     [Jazor(Op.Import, RuntimeOp.TaskDelay, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)", DifferentialCase = "AsyncCases.DelayAndResume")]
     public static object? DelayTask(int milliseconds)
     {
-        if (milliseconds < -1) throw new ArgumentOutOfRangeException("millisecondsDelay");
+        ValidateDelay(milliseconds);
+        return StartDelay(milliseconds);
+    }
+
+    private static object? StartDelay(int milliseconds)
+    {
         if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
         if (milliseconds == -1) return task;
@@ -287,8 +328,12 @@ public static partial class RuntimeModule
     {
         var a = EnsureNotNull(Deref(awaiter));
         if (JsRuntime.Truthy(JsRuntime.Get(a, "$isYield"))) return JsRuntime.Undefined();
-        var task = EnsureNotNull(JsRuntime.Get(a, "$task"));
-        var status = JsRuntime.GetText(task, "$status");
+        return CompletedResult(JsRuntime.Get(a, "$task"));
+    }
+
+    private static object? CompletedResult(object? task)
+    {
+        var status = JsRuntime.GetText(EnsureNotNull(task), "$status");
         if (JsRuntime.Equal(status, "rejected") || JsRuntime.Equal(status, "canceled"))
             throw JsRuntime.AsException(JsRuntime.Get(task, "$error"));
         if (JsRuntime.Equal(status, "fulfilled"))

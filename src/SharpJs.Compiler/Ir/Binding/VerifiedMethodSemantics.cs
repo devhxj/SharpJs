@@ -45,21 +45,6 @@ internal readonly struct VerifiedMethodSemantics
 
     internal VerifiedBindingFacts ReadBindingFacts() => VerifiedBindingFacts.Read(_method);
 
-    /// <summary>识别仅按原顺序转发形参的静态模块方法。参数转换、其他调用或条件分支均保留原语义。</summary>
-    internal IrModuleCallTarget? ForwardedCall()
-    {
-        if (BlockCount != 1 || !ExceptionRegions.IsEmpty || _method.IsInstance ||
-            Blocks[0].Transfer.Kind != VerifiedTransferKind.Return) return null;
-        var operations = Blocks[0].Operations;
-        if (operations.Length < 2 || operations.Length != _method.Parameters.Length + 1 ||
-            operations[^1] is not BoundCall { Target: IrModuleCallTarget target, DispatchSlot: null, Arity: var arity }
-            || arity != _method.Parameters.Length) return null;
-        for (int i = 0; i < arity; i++)
-            if (operations[i] is not BoundLoadArg { Index: var index, NeedsClone: false } || index != i)
-                return null;
-        return target;
-    }
-
     private bool ReturnsDirectly => BlockCount == 1 && ExceptionRegions.IsEmpty &&
         Blocks[0].Transfer is { Kind: VerifiedTransferKind.Return, HasValue: false };
 

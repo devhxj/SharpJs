@@ -111,6 +111,8 @@ public static partial class BindingScanner
                     row.TargetAssembly != null ? BindingScope.Explicit : BindingScope.Framework,
                 TargetAssembly = row.TargetAssembly,
                 ExtraArguments = row.ExtraArguments,
+                Comparison = row.Comparison,
+                OutDefault = row.OutDefault,
                 RawStack = row.RawStack,
                 DefaultValueFor = row.DefaultValueFor,
                 RuntimeOperation = row.Operation,

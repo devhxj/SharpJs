@@ -108,13 +108,14 @@ public static partial class IrBuilder
         }
     }
 
-    private static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type)
-        => StackTypeOf(formatter.EnumStorage(type) ?? type);
+    /// <summary>需要按值复制与存储可原位借用是两项独立事实。可空载荷可被 null 替换，始终使用对象表示。</summary>
+    private static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type, bool copy = false)
+        => copy && !NullableTypeInfo.IsNullable(type) ? StackType.ValueType : StackTypeOf(formatter.EnumStorage(type) ?? type);
 
     /// <summary>保留取址时的闭合表示。Span 等值类型可以用 JS 对象表示，同时无需深复制。</summary>
     private static StackType? ValueStorage(ref LowerContext ctx, TypeInfo type, bool copy)
     {
-        if (copy) return StackType.ValueType;
+        if (copy) return StorageStack(ctx.Formatter, type, copy);
         if (TypeShapeInfo.HasByReferenceShape(type) || TypeShapeInfo.HasVectorShape(type) ||
             !TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter) || TypeFacts.IsHostValue(ctx.Set, type)) return null;
         return StorageStack(ctx.Formatter, type);

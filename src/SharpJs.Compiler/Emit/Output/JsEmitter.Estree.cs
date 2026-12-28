@@ -88,7 +88,7 @@ public static partial class JsEmitter
 
     private static Expression Integer(int value) => FloatingPoint(value);
 
-    private static BooleanLiteral ExprBoolean(bool value) => new(value, value ? "true" : "false");
+    internal static BooleanLiteral ExprBoolean(bool value) => new(value, value ? "true" : "false");
 
     private static NullLiteral Null() => new("null");
 
@@ -138,7 +138,8 @@ public static partial class JsEmitter
     private static MethodDefinition MethodOf(string name, IEnumerable<string> parameters, FunctionBody body, bool isStatic,
         PropertyKind kind = PropertyKind.Method) =>
         new(kind,
-            new Identifier(name),
+            // 闭合接口桥的键可以包含类型参数和命名空间，保留原始属性名供运行时按类型查找。
+            JsIdentifier.IsIdentifierName(name) ? new Identifier(name) : Literal(name),
             new FunctionExpression(null,
                 NodeList.From(parameters.Select(static p => (Node)new Identifier(p)).ToArray()),
                 body, generator: false, async: false),

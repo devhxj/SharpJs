@@ -24,10 +24,40 @@ public abstract class TranslationTest
         Nodes(root).Prepend(root).OfType<CallExpression>()
             .Where(c => c.Callee is Identifier id && id.Name == name);
 
+    protected static IEnumerable<CallExpression> MemberCalls(Node root, string name) =>
+        Nodes(root).Prepend(root).OfType<CallExpression>().Where(c =>
+            c.Callee is MemberExpression { Property: Identifier id } && id.Name == name);
+
+    protected static Module Parse(CompilationResult result, string path) =>
+        new Acornima.Parser().ParseModule(Assert.Single(result.Files, file => file.RelativePath == path).Content);
+
+    /// <summary>编译与 CoreCLR 对照相同的语言样本，保留 PDB 以检查两种 Source Map 配置的结构。</summary>
+    protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool optimize, bool maps,
+        string category = "objects-members")
+    {
+        var path = Path.Combine(dir.FullName, name + ".dll");
+        var source = Path.Combine(AppContext.BaseDirectory, "../../../../conformance/language", category, name + ".cs");
+        EmitAssembly(path, true, File.ReadAllText(source));
+        using var set = AssemblySet.Open(path, [dir.FullName, AssemblySet.FrameworkDirectory]);
+        var result = SharpJsCompiler.Compile(set, sourceMap: maps, whitelistOptimizations: optimize);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Equal(maps, result.Files.Any(f => f.RelativePath == "probe.js.map"));
+        return result;
+    }
+
     /// <summary>按声明名索引模块顶层的函数，排除局部函数和类方法。</summary>
     protected static Dictionary<string, FunctionDeclaration> Functions(Module module) =>
         module.Body.Select(n => n is ExportNamedDeclaration e ? e.Declaration : n)
             .OfType<FunctionDeclaration>().ToDictionary(f => f.Id!.Name);
+
+    /// <summary>检查语言样本约定的整数结果，并在同一模块实例中验证附加的 JS 行为。</summary>
+    protected static Task Expect(DirectoryInfo dir, CompilationResult result, int offset, string checks = "", int scale = 1) =>
+        Execute(dir, result, $$"""
+            import { Run } from "./probe.js";
+            import assert from "node:assert/strict";
+            for (const x of [-1, 0, 3]) assert.equal(await Run(x), x * {{scale}} + {{offset}});
+            {{checks}}
+            """);
 
     /// <summary>每次执行使用独立目录，防止 Node 的模块缓存让不同优化配置共享已加载的模块。</summary>
     protected static async Task Execute(DirectoryInfo dir, CompilationResult result, string code)

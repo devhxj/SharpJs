@@ -16,29 +16,30 @@ internal static class ICollectionT1Module
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static int Count(object? self) => RuntimeModule.InterfaceCollectionCount(self);
 
-    // T[] 的 ICollection<T>.IsReadOnly 为 false：索引赋值仍然合法，只有改变长度的操作失败。
+    // T[] 的 ICollection<T>.IsReadOnly 为 true，但经 IList<T> 的索引赋值仍然合法。
     [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::get_IsReadOnly()",
         DifferentialCase = "Interfaces.CollectionOverArray")]
     public static bool IsReadOnly(object? self) => RuntimeModule.InterfaceCollectionIsReadOnly(self);
 
-    [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::Add(T)",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::Add(T)", PassKeyType = "T",
         DifferentialCase = "Interfaces.CollectionOverList")]
-    public static void Add(object? self, object? item) => RuntimeModule.InterfaceCollectionAdd(self, item);
+    public static void Add(object? self, object? item, string tag) => RuntimeModule.InterfaceCollectionAdd(self, item, tag);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::Clear()",
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static void Clear(object? self) => RuntimeModule.InterfaceCollectionClear(self);
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Contains(T)",
+        PassKeyType = "T", ReferenceArrayEquality = true,
         DifferentialCase = "Interfaces.CollectionContainsOverArray")]
-    public static bool Contains(object? self, object? item) => RuntimeModule.InterfaceCollectionContains(self, item);
+    public static bool Contains(object? self, object? item, string tag) => RuntimeModule.InterfaceCollectionContains(self, item, tag);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::CopyTo(T[], int32)",
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static void CopyTo(object? self, object? array, int arrayIndex)
         => RuntimeModule.InterfaceCollectionCopyTo(self, array, arrayIndex);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Remove(T)",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Remove(T)", PassKeyType = "T",
         DifferentialCase = "Interfaces.CollectionOverList")]
-    public static bool Remove(object? self, object? item) => RuntimeModule.InterfaceCollectionRemove(self, item);
+    public static bool Remove(object? self, object? item, string tag) => RuntimeModule.InterfaceCollectionRemove(self, item, tag);
 }

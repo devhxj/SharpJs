@@ -48,14 +48,15 @@ internal static class WhiteListLookup
     {
         var owner = call.Parent;
         var selected = Lookup(owner, call.FullSignature);
-        if (selected is { RawOperation: null } direct) return direct;
+        if (selected is { RawOperation: null } direct)
+            return BoundOverride(direct);
         bool framework = FrameworkAssembly.IsFramework(set, owner);
         if (call.Signature.Header.IsInstance && call.Name != ".ctor")
         {
             if (framework && selected == null)
             {
                 selected = Inherited(set, formatter, table, call);
-                if (selected is { RawOperation: null } inherited) return inherited;
+                if (selected is { RawOperation: null } inherited) return BoundOverride(inherited);
             }
             // 原始栈操作需延后，例如 constrained. int32 的 ToString 可以有独立的绑定。
             if (receiver != null && receiver.Display != owner.Display)
@@ -79,6 +80,26 @@ internal static class WhiteListLookup
 
         Result? Lookup(TypeInfo target, string key) =>
             table.TryGet(set, target, key, out var entry) ? new(key, entry) : null;
+
+        // 值类型的 constrained. 接收者仍指向原存储。若真实重写有自己的导入，
+        // 把地址交给基类的 object 适配既选错方法，也会把引用单元当成待比较对象。
+        Result BoundOverride(Result declared)
+        {
+            if (!constrained || declared.Entry?.Status != BindingStatus.Bound ||
+                !call.Signature.Header.IsInstance || receiver == null) return declared;
+            var from = receiver.Owner ?? call.Parent.Owner ?? set.Main;
+            if (!TypeFacts.TryResolve(set, from, receiver, out var image, out var type) &&
+                !(TypeFacts.IsPrimitiveValueType(receiver) &&
+                  FrameworkTypeInfo.TryFindCoreType(set, TypeFacts.RuntimeTypeTag(receiver), out image, out type))) return declared;
+            if (!FrameworkAssembly.IsFramework(image) ||
+                !TypeFacts.IsValueTypeDefinition(set, image, type, formatter)) return declared;
+            var candidate = new MethodDispatch.Owner(image, type, new(receiver.Args, call.MethodArgs));
+            if (MethodDispatch.ResolveClassOverride(set, from, call, candidate, formatter) is not { } target ||
+                target.Owner != candidate) return declared;
+            var signature = target.Definition.DecodeSignature(formatter, candidate.Inst);
+            var key = Naming.MethodSignatureText(signature, Naming.TypeWithArgs(image.TypeName(type), receiver.Args) + "::" + target.Name);
+            return Lookup(receiver, key) is { RawOperation: null } implementation ? implementation : declared;
+        }
     }
 
     // 只有原声明层可以解释调用点的令牌与开放形参。换到基类或接收者时要按该层的实参匹配。

@@ -160,26 +160,71 @@ public sealed class StateMachineAdoptionTests : TranslationTest
     }
 
     [Fact]
-    public void UnsupportedIteratorCannotSilentlyLoseItsCleanup()
+    public async Task IteratorCleanupImportsItsOwnTargetAndPreservesErrors()
     {
         var result = Compile("""
             using System.Collections.Generic;
             using SharpJs.Web;
-            [ESModule("unsupported.mjs")]
-            public static class Cleanup
+            [ESModule("effects.mjs")]
+            public static class Effects
             {
-                static int trace;
-                static void Dispose() { trace++; }
+                public static int Trace;
+                public static void Finish(int value)
+                {
+                    Trace += value;
+                    if (value < 0) throw new System.InvalidOperationException("cleanup");
+                }
+            }
+            [ESModule("sequence.mjs")]
+            public static class Sequence
+            {
                 public static IEnumerator<int> Values(int value)
                 {
                     try { yield return value; }
-                    finally { Dispose(); }
+                    finally { Effects.Finish(value); }
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains(result.ModuleDependencies, d => d.FromModule == "sequence.mjs" && d.ToModule == "effects.mjs");
+        var program = Parse(result, "sequence.mjs");
+        Assert.Empty(Nodes(program).OfType<Acornima.Ast.ClassDeclaration>());
+        var cleanup = Assert.Single(Nodes(program).OfType<Acornima.Ast.TryStatement>()).Finalizer!;
+        Assert.Single(Calls(cleanup, "Finish"));
+        await Check(result, """
+            import { Values } from "./sequence.mjs";
+            import { Trace } from "./effects.mjs";
+            const skipped = Values(10);
+            skipped.return();
+            const it = Values(7);
+            const log = [Trace, it.next().value, Trace, it.return().done, Trace, it.return().done, Trace];
+            const bad = Values(-1);
+            bad.next();
+            try { bad.return(); } catch (e) { log.push(e.message); }
+            log.push(Trace);
+            process.stdout.write(JSON.stringify(log));
+            """, "[0,7,0,true,7,true,7,\"cleanup\",6]");
+    }
+
+    [Fact]
+    public void RecoveredIteratorCleanupKeepsExplicitProhibitions()
+    {
+        var result = Compile("""
+            using System.Collections.Generic;
+            using SharpJs.Web;
+            [ESModule("blocked.js")]
+            public static class Entry
+            {
+                public static IEnumerator<int> Values(int x)
+                {
+                    try { yield return x; }
+                    finally { _ = string.IsInterned("forbidden"); }
                 }
             }
             """);
         Assert.False(result.Success);
         Assert.Empty(result.Files);
-        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0010" && d.Message.Contains("disposal protocol"));
+        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("IsInterned"));
     }
 
     [Fact]

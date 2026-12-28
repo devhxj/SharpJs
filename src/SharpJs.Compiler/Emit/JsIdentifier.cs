@@ -49,11 +49,14 @@ internal static class JsIdentifier
         return true;
     }
 
+    // 属性访问只需要 IdentifierName。关键字和已占用的全局名也能用作属性，不需要做变量转义。
+    internal static bool IsIdentifierName(string name) =>
+        name.Length > 0 && name[0] is not (>= '0' and <= '9') &&
+        name.All(static c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '$');
+
     // Generated setters are legal imports even though user declarations cannot use their prefix.
     internal static bool CanBindImport(string name) =>
-        name.Length > 0 && name[0] is not (>= '0' and <= '9') &&
-        name.All(static c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '$') &&
-        !ReservedWords.Contains(name) && !IsEmitterName(name);
+        IsIdentifierName(name) && !ReservedWords.Contains(name) && !IsEmitterName(name);
 
     internal static string EncodeCharacters(string value)
     {

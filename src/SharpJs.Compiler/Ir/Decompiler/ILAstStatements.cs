@@ -112,17 +112,26 @@ internal sealed partial class ILAstTranslation
                     {
                         owner.visited.Add(nameof(IL.IfInstruction));
                         var test = expressions.Test(conditional.Condition, stores);
-                        var head = Group(stores, test);
-                        stores = [];
                         if (test is { End: Predicate check, Children: [Instruction { Operation: BoundLoadConst { Value: int constant } }] })
                         {
                             function.Revisited++;
                             function.Rewrites++;
-                            parts.Add(head);
                             var selected = (constant != 0) == check.BranchWhenTrue ? conditional.TrueInst : conditional.FalseInst;
-                            if (selected is not IL.Nop) parts.Add(Visit(selected));
+                            if (selected is IL.Nop) continue;
+                            // 只剩顺序赋值时仍属于当前基本块，后续存储分析可消除被覆盖的临时值。
+                            if (selected is IL.Block { FinalInstruction: IL.Nop } arm && arm.Instructions.All(s => s is IL.StLoc))
+                            {
+                                owner.visited.Add(nameof(IL.Block));
+                                foreach (var store in arm.Instructions) Effect(store, stores);
+                                continue;
+                            }
+                            parts.Add(Group(stores));
+                            stores = [];
+                            parts.Add(Visit(selected));
                             continue;
                         }
+                        var head = Group(stores, test);
+                        stores = [];
                         var yes = conditional.TrueInst is IL.Nop ? null : Visit(conditional.TrueInst);
                         var no = conditional.FalseInst is IL.Nop ? null : Visit(conditional.FalseInst);
                         // ILSpy places the fall-through return immediately after
@@ -203,6 +212,13 @@ internal sealed partial class ILAstTranslation
         private Operations Return(IL.Leave leave, List<StLoc> stores)
         {
             var value = leave.Value is IL.Nop ? null : expressions.Read(leave.Value, stores);
+            // ILSpy 会把分支内的 flag ? 1 : 0 简化成 flag。bool 和整数共用 i4，
+            // JS 端的布尔调用却可能返回 true。按返回位置转换，保留非规范 i4 的实际位值。
+            if (value is { ResultType: StackType.Int32 } &&
+                function.Method.ReturnMarshal.Kind is Emit.ValueKind.Int32 or Emit.ValueKind.UInt32 or Emit.ValueKind.Char &&
+                !BooleanFacts.IsNormalized(value) && owner.source.Function?.Method is { } method &&
+                leave.Value.InferType(method.Compilation).IsKnownType(KnownTypeCode.Boolean))
+                value = Operation(new BoundConv(StackType.Int32, IrConvKind.I4, StackType.Int32), value.Origin, value);
             return Group(stores, new Transfer(new MethodReturn(value != null),
                 // InlineReturn can give several catch arms the same epilogue.
                 value == null ? [] : [value], value?.Origin ?? owner.Origin(leave)));

@@ -69,6 +69,23 @@ public sealed class VerifiedSemanticsTests
     }
 
     [Fact]
+    public void OnlyTheUnconditionalInputOfAConditionalTemplateMayMoveInsideIt()
+    {
+        var call = new Acornima.Parser().ParseExpression("read()");
+        foreach (var source in new[] { "(__arg1 ?? null) !== null", "__arg1 ? 1 : 2", "typeof __arg1?.next === 'function'", "!!__arg1" })
+        {
+            Assert.True(InlineTemplate.TryParse(source, 1, out var template, out var error), error);
+            Assert.False(template.NeedsSnapshot(1, 0));
+            Assert.IsNotType<Acornima.Ast.CallExpression>(template.Expand([call]));
+        }
+        foreach (var source in new[] { "guard && __arg1", "guard ? __arg1 : null", "__arg1 ?? __arg1", "guard?.[__arg1]" })
+        {
+            Assert.True(InlineTemplate.TryParse(source, 1, out var template, out var error), error);
+            Assert.True(template.NeedsSnapshot(1, 0));
+        }
+    }
+
+    [Fact]
     public void InlineWritesToMembersKeepValuesAndWritesToParametersKeepPrivateBindings()
     {
         Assert.True(InlineTemplate.TryParse("__arg1[__arg2] = __arg3", 3, out var set, out var error), error);

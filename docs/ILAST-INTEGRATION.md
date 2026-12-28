@@ -2,6 +2,12 @@
 
 本文记录 2026-12-24 前后的接入实验。§1–4 的输入来自自行恢复方法树的迁移前版本，§5 记录改编来源，§6–7 对照 M8 的生产迁移，[§8](#8-m9-集中验证) 保存 M9 验收。后续变换见 [M10](M10-ILAST.md)，当前管线和复验分别见[核心指导](CIL-FIRST.md)与[路线图](../ROADMAP.md#复现与验证命令)。
 
+## 现行管线中的状态机
+
+同步迭代器先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredIterator](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredIterator.cs) 记录恢复树中的调用和抛错。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
+
+可达性、绑定和翻译复用上述投影。清理方法内的赋值也按该方法的 PDB 定位。无法确定来源的符号不借用同偏移的 `MoveNext` 序列点。最终模块按实际引用和声明求值副作用保留内部类，恢复成功的状态机和动态缓存适用相同规则。见[同步迭代器样本](../tests/conformance/language/async-iterators/IteratorCleanup.cs)、[生成结构和源码位置](../tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)与[模块图回归](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs)。
+
 ## 1. 实测范围
 
 Linux x64，.NET SDK 11.0.100，运行时 11.0.0，Release，net11.0。SharpJs.NodeHost 使用 Microsoft.JavaScript.LibNode.linux-x64 26.3.28。输入和编译器均来自 `b2c91057e1bf46cbfaa6343c30a5eb097248c465` 加当时未提交的 M8 工作区改动。单独签出该提交无法重现这批结果。两种模式使用同一批输入。
@@ -106,13 +112,14 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 | ILSpy 参考入口 | SharpJs 实现 | 语义约束 |
 |---|---|---|
 | `ExpressionBuilder.Translate` 的后置条件与 `TranslatedExpression` | `StructuredExpressionLowerer.TranslatedExpression` | 转换结果携带自研树的指令及结果栈类型，区分普通值、条件使用与 JS boolean 表示，继承源位置 |
-| `TranslateCondition`、`ConvertToBoolean` | `LowerCondition(Transfer, bool)`、`LowerBoolean` | 条件直接使用逻辑表达式，boolean 导出转换为 JS boolean，比较结果用于 CIL 值时显式恢复整数 0/1 |
+| `TranslateCondition`、`ConvertToBoolean` | `LowerCondition(Transfer, bool)`、`LowerBoolean`、`Statements.Return` | 条件直接使用逻辑表达式，boolean 导出转换为 JS boolean。ILSpy 简化分支后留在整数返回位置的布尔值按 i4 消费，比较结果用于 CIL 值时恢复整数 0/1 |
+| 引用条件 | `NullishTest`、`JsRuntime.IsNullish` | 用 `(value ?? null) === null` 一次读取宿主值，恰好排除 null 和 undefined。保留 false、0、空串和浏览器的 document.all。宿主可选键也按此规则省略。外部内联模板中显式的宽松相等保留原义 |
 | `VisitIfInstruction` | `TranslateConditional`、`TranslateShortCircuit` | 仅在对应上下文允许时使用短路运算，未执行的分支保持惰性，右臂可能包含非规范 i4 时保留原值 |
 | `ConvertVariable`、`VisitLdLoc`、`VisitLdLoca` | `Variable`、`ResolveReference` 与显式 `IrMakeRef` | 实例接收者构造 `ThisExpression`，普通读取不增加复制，引用目标按局部身份解析 |
 | `VisitComp`、`LogicNot` | `TryBooleanComparison`、`Negate` | 规范 0/1 生产者与 0/1 比较可简化，普通布尔签名变量不视作已规范化，浮点关系取反保留 NaN 无序行为 |
 | `StatementBuilder` 调用表达式构建器 | `MethodWriter` 调用 `StructuredExpressionLowerer` | 方法语句、异常范围和变量声明与表达式转换分离，模块绑定和调用语义仍由 SharpJs 的运行时约定决定 |
 | `CallBuilder.BuildArgumentList`、`ExpressionBuilder.TranslateTarget` | `TranslateCall`、`TranslateTarget` | 先区分接收者与形参。构造器、委托和实例调用各自处理目标，保留 byref 解引用、约束装箱、空值检查与非虚派发 |
-| `VisitStLoc`、`VisitLdLoca` | `PlaceDeclarations`、`CopyValue`、`DirectStructStorage` | 直接使用的结构体局部地址可以访问原存储，已共享的地址保留引用单元 |
+| `VisitStLoc`、`VisitLdLoca` | `PlaceDeclarations`、`CopyValue`、`DirectStorage` | 同块内未逃逸的局部地址可以访问原存储。引用已共享或后续实参可能改写它时，保留引用单元或在原求值位置快照 |
 
 ### 结构变换和 JS 后处理
 

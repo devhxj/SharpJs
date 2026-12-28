@@ -119,7 +119,7 @@ public static partial class RuntimeModule
     private static string BclValueText(object? value, string? format)
     {
         if (value is null) return "";
-        value = JsRuntime.Payload(value);
+        value = Payload(value);
         var type = JsRuntime.TypeOf(value);
         if (JsRuntime.Equal(type, "string")) return JsRuntime.ObjectText(value);
         if (JsRuntime.Equal(type, "boolean")) return JsRuntime.Truthy(value) ? "True" : "False";

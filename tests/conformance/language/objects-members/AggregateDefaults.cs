@@ -66,7 +66,8 @@ public static class Entry
         var ranges = new System.Range[1, 2];
         var indexes = new Index[1];
         var tasks = new ValueTask<int>[2];
-        return ids[0] == Guid.Empty && amounts[0, 1] == 0m &&
+        return ids[0] == Guid.Empty && !(ids[1] != Guid.Empty) && amounts[0, 1] == 0m &&
+            tasks[0].IsCompletedSuccessfully && tasks[0].Result == 0 &&
             ranges[0, 0].Start.Value == 0 && indexes[0].Value == 0 && tasks[1].GetAwaiter().IsCompleted;
     }
 

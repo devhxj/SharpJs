@@ -54,6 +54,14 @@ internal sealed class StructuredMethodIr(MethodSignature method, CancellationTok
     public List<ILVariable> Merges { get; } = [];
     public List<ILBlock> Blocks { get; } = [];
     public List<ILVariable> Temporaries { get; } = [];
+
+    /// <summary>ldloca 和 ldarga 只选中存储，取址本身不会判空或访问外部对象。</summary>
+    internal ILVariable? LocalStorage(BoundMakeRef reference) => reference.Target switch
+    {
+        IrLocalReferenceTarget local => Locals[local.Index],
+        IrParameterReferenceTarget parameter => Parameters[parameter.Index],
+        _ => null
+    };
     public int? CapturedLocal;
     public MethodStructurer.Flow? Body;
     public string? Fallback;

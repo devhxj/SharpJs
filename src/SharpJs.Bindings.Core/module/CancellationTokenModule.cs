@@ -10,10 +10,34 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/CancellationTokenModule.js")]
 internal static class CancellationTokenModule
 {
+    private const string IdentityCase = "language:async-iterators/TokenIdentity.cs";
+    private const string CallbackCase = "language:async-iterators/TokenCallbacks.cs";
+
+    [Jazor(Op.Import, "instance void System.Threading.CancellationToken::.ctor(bool)", DifferentialCase = IdentityCase)]
+    public static object CreateToken(bool canceled) => RuntimeModule.NewCancellationToken(canceled);
+
     [Jazor(Op.Import, "System.Threading.CancellationToken System.Threading.CancellationToken::get_None()",
         DefaultValueFor = "System.Threading.CancellationToken",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
     public static object? GetNone() => RuntimeModule.GetCancellationTokenNone();
+
+    // 同一来源的所有令牌复用不可变载体。object 重载还需核实装箱类型。
+    [Jazor(Op.Import, "bool System.Threading.CancellationToken::op_Equality(System.Threading.CancellationToken, System.Threading.CancellationToken)", DifferentialCase = IdentityCase)]
+    [Jazor(Op.Import, "instance bool System.Threading.CancellationToken::Equals(System.Threading.CancellationToken)", DifferentialCase = IdentityCase)]
+    public static bool TokenEquals(object? token, object? other) => RuntimeModule.ScalarEquals(token, other);
+
+    [Jazor(Op.Import, "bool System.Threading.CancellationToken::op_Inequality(System.Threading.CancellationToken, System.Threading.CancellationToken)", DifferentialCase = IdentityCase)]
+    public static bool TokenNotEquals(object? token, object? other) => !TokenEquals(token, other);
+
+    [Jazor(Op.Import, "instance bool System.Threading.CancellationToken::Equals(object)", DifferentialCase = IdentityCase)]
+    public static bool TokenEqualsObject(object? token, object? other) =>
+        RuntimeModule.ScalarEqualsObject(token, other, "System.Threading.CancellationToken");
+
+    [Jazor(Op.Import, "instance int32 System.Threading.CancellationToken::GetHashCode()", DifferentialCase = IdentityCase)]
+    public static int TokenHash(object? token) => RuntimeModule.TokenHash(token);
+
+    [Jazor(Op.Import, "instance System.Threading.CancellationToken System.OperationCanceledException::get_CancellationToken()", DifferentialCase = IdentityCase)]
+    public static object? ExceptionToken(object? error) => RuntimeModule.CancellationErrorToken(error);
 
     [Jazor(Op.Import, "instance bool System.Threading.CancellationToken::get_IsCancellationRequested()",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
@@ -29,16 +53,22 @@ internal static class CancellationTokenModule
 
     [Jazor(Op.Import, "instance System.Threading.CancellationTokenRegistration System.Threading.CancellationToken::Register(System.Action)",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
-    public static object? Register(object? token, object? callback) => RuntimeModule.RegisterTokenCallback(token, callback);
+    public static object? Register(object? token, object? callback) => RuntimeModule.RegisterTokenCallback(token, callback, null);
 
     [Jazor(Op.Import, "instance System.Threading.CancellationTokenRegistration System.Threading.CancellationToken::Register(System.Action<object>, object)",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
     public static object? RegisterState(object? token, object? callback, object? state)
-        => RuntimeModule.RegisterTokenCallbackState(token, callback, state);
+        => RuntimeModule.RegisterTokenCallback(token, callback, state);
 
     [Jazor(Op.Import, "instance void System.Threading.CancellationTokenRegistration::Dispose()",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
-    public static void DisposeRegistration(object? registration) => RuntimeModule.DisposeTokenRegistration(registration);
+    public static void DisposeRegistration(object? registration) => RuntimeModule.UnregisterTokenCallback(registration);
+
+    [Jazor(Op.Import, "instance bool System.Threading.CancellationTokenRegistration::Unregister()", DifferentialCase = CallbackCase)]
+    public static bool Unregister(object? registration) => RuntimeModule.UnregisterTokenCallback(registration);
+
+    [Jazor(Op.Import, "instance System.Threading.CancellationToken System.Threading.CancellationTokenRegistration::get_Token()", DifferentialCase = CallbackCase)]
+    public static object? RegisteredToken(object? registration) => RuntimeModule.RegistrationToken(registration);
 
     // default(CancellationTokenRegistration) 与 new CancellationTokenRegistration() 都编译为 initobj：值类型的隐式
     // 无参构造没有 MethodDef。用它的规范签名声明一条普通成员映射并登记为默认值工厂。空注册是一个合法的
@@ -84,6 +114,6 @@ internal static class CancellationTokenModule
         => RuntimeModule.IsCancellationTokenSourceCancellationRequested(source);
 
     [Jazor(Op.Import, "instance System.Threading.Tasks.Task System.Threading.CancellationTokenSource::CancelAsync()",
-        DifferentialCase = "language:async-iterators/Cancellation.cs")]
+        DifferentialCase = CallbackCase)]
     public static object? CancelAsync(object? source) => RuntimeModule.CancelCancellationTokenSourceAsync(source);
 }

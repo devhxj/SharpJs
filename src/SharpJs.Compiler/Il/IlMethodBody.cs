@@ -41,14 +41,17 @@ public sealed class IlMethodBody
     /// <summary>依赖发现使用原指令中的引用子集，保留顺序和重复站点。</summary>
     internal ImmutableArray<IlInstruction> ReferenceSites { get; }
 
-    /// <summary>ILSpy 按结束偏移标识原始生产者。只在已解码的有序引用站点中定位，不重新读取方法体。</summary>
-    internal IlInstruction? ReferenceEndingAt(int end)
+    /// <summary>ILSpy 按结束偏移标识原始生产者。仅在同一方法已解码的有序站点中定位。</summary>
+    internal IlInstruction? ReferenceEndingAt(int end) => EndingAt(ReferenceSites, end);
+    internal IlInstruction? InstructionEndingAt(int end) => EndingAt(Instructions, end);
+
+    private static IlInstruction? EndingAt(ImmutableArray<IlInstruction> sites, int end)
     {
-        int low = 0, high = ReferenceSites.Length - 1;
+        int low = 0, high = sites.Length - 1;
         while (low <= high)
         {
             int mid = low + (high - low) / 2;
-            var site = ReferenceSites[mid];
+            var site = sites[mid];
             if (site.NextOffset == end) return site;
             if (site.NextOffset < end) low = mid + 1;
             else high = mid - 1;

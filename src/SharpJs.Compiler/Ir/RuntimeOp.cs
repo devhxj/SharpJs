@@ -4,6 +4,15 @@ namespace SharpJs.Runtime;
 namespace SharpJs.Compiler.Ir;
 #endif
 
+/// <summary>前两字节逐项标记复制和 Nullable。其后记录长元组参与散列的首个本层下标。</summary>
+/// <remarks>编译器从闭合元数据生成布局。运行时只解读位标志，不从 JS 对象的形状推断值语义。</remarks>
+internal static class TupleLayout
+{
+    internal const int Width = 8;
+    internal const int NullableOffset = Width;
+    internal const int HashStartOffset = 2 * Width;
+}
+
 /// <summary>Stable metadata IDs for operations required by CIL lowering. Never reuse an ID.</summary>
 #if SHARPJS_RUNTIME
 internal
@@ -151,6 +160,10 @@ enum RuntimeOp
     GenericMathIdentity = 1316,
     GenericMathCompare = 1317,
     BoxEnum = 1318,
+    ObjectEquals = 1319,
+    ObjectHash = 1320,
+    ValueEqualsObject = 1321,
+    FieldEquals = 1322,
 
     MemoryLocAlloc = 1600,
     MemoryLocAllocSpan = 1601,

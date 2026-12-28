@@ -86,8 +86,9 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     /// <summary>只有从局部、参数或 this 开始的结构体字段链可安全地重复取址。</summary>
     internal bool HasDirectStructStorage => Operation switch
     {
-        BoundMakeRef { NeedsClone: true, Target: IrLocalReferenceTarget or IrParameterReferenceTarget or IrThisReferenceTarget } => true,
-        BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: true } =>
+        BoundMakeRef { NeedsClone: true, Target: IrThisReferenceTarget } => true,
+        BoundMakeRef { ValueStorage: StackType.ValueType, Target: IrLocalReferenceTarget or IrParameterReferenceTarget } => true,
+        BoundMakeFieldRef { ReceiverIsByRef: true, ValueStorage: StackType.ValueType } =>
             Children is [Instruction { HasDirectStructStorage: true }],
         _ => false
     };

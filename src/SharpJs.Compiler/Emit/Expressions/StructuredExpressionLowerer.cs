@@ -159,7 +159,8 @@ public static partial class JsEmitter
                 return new(new ArrayExpression(NodeList.From<Expression?>(Arguments(instruction, 0))), instruction);
             if (instruction.Operation is BoundCall or BoundRuntimeCall or BoundNewObj or BoundInvokeDelegate)
                 return new(TranslateCall(instruction), instruction);
-            if (instruction.Children is [var address, ..] && DirectStructStorage(address) is { } storage)
+            if (instruction.Children is [var address, ..] &&
+                DirectStorage(address, instruction.Operation is BoundLoadIndirect or BoundStoreIndirect) is { } storage)
             {
                 // Adapt the immediate ref-unwrapping in TranslateTarget to
                 // member access and initialization. A shared/escaped address
@@ -216,8 +217,13 @@ public static partial class JsEmitter
             _ => false
         };
 
-        private Expression? DirectStructStorage(ILInstruction operand)
+        private Expression? DirectStorage(ILInstruction operand, bool indirect = false)
         {
+            // 直接解引用局部或参数时，读取或赋值本身就在这里发生，无需构造闭包。
+            // 不能把此规则扩大到方法接收者，后续实参可能替换该位置中的引用或标量。
+            if (indirect && operand is Instruction { Operation: BoundMakeRef
+                { Target: IrLocalReferenceTarget or IrParameterReferenceTarget } local })
+                return ResolveReference(local.Target);
             // 整个字段链都基于稳定的结构体位置时，闭包每次重新读取这条链，仍能跟随外层写回。
             return operand is Instruction { HasDirectStructStorage: true } address ? Resolve(address) : null;
 
@@ -339,7 +345,7 @@ public static partial class JsEmitter
                 bool present = reference.BranchWhenTrue == positive;
                 expression = operands[0] is Instruction { Operation: BoundIsInst }
                     ? Binary(present ? Operator.StrictInequality : Operator.StrictEquality, Lower(operands[0]), new NullLiteral("null"))
-                    : ObjectCondition(reference with { BranchWhenTrue = present }, Lower(operands[0]));
+                    : NullishTest(Lower(operands[0]), present);
             }
             else
             {

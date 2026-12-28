@@ -89,22 +89,37 @@ public static partial class IrBuilder
     /// </remarks>
     private static string? DispatchSlot(ref LowerContext ctx, ResolvedMethod? resolved, WhiteListLookup.Result lookup)
     {
-        if (ctx.ConstrainedType is not null) return null;
+        // 闭合为引用类型时 constrained. 仍然是一次虚调用，地址中可以存放派生类。
+        if (ctx.ConstrainedType is { } constraint && TypeFacts.IsValueType(ctx.Set, constraint, ctx.Formatter)) return null;
         if (resolved is { } method && TypeFacts.IsInterfaceDefinition(method.Assembly, method.DeclaringType))
         {
             if (!method.Signature.Header.IsInstance || method.Name == ".ctor") return null;
             if (ReceiverType(ref ctx, true, method.Signature) is { } receiver && IsNativeReceiver(ref ctx, receiver)) return null;
-            return MethodDispatch.SlotName(ctx.Set, method.Assembly, method.Handle, method.Name, method.Signature, method.Inst, ctx.Formatter);
+            var name = MethodDispatch.SlotName(ctx.Set, method.Assembly, method.Handle, method.Name, method.Signature, method.Inst, ctx.Formatter);
+            // 外部适配不一定实现了内置载体的判空协议。单独验证一个方法也没有完整的分派闭包。
+            if (lookup.Entry is not null and not { SelfHosted.IsBuiltIn: true } || ctx.Scope.DispatchBridges == null)
+                return name;
+            return ReachableSlot(ref ctx, name);
         }
-        if (lookup.Entry is not { Status: BindingStatus.Bound } || ctx.Scope.DispatchBridges is not { Count: > 0 } bridges)
+        if (lookup.Entry is not { Status: BindingStatus.Bound } || ctx.Scope.DispatchBridges is not { Count: > 0 })
             return null;
         var declaration = lookup.InheritedDeclaration ?? resolved?.Declaration;
-        if (declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is not { } slot || !bridges.Contains(slot)) return null;
+        return declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is { } slot ? ReachableSlot(ref ctx, slot) : null;
+    }
+
+    /// <summary>已绑定类槽和接口槽共享闭合实现集合。没有可调用的桥时，由载体在实参求值后检查接收者。</summary>
+    private static string? ReachableSlot(ref LowerContext ctx, string slot)
+    {
+        if (ctx.Scope.DispatchBridges is not { } bridges || !bridges.Contains(slot)) return null;
         // 闭包中别的调用点可能需要同名桥。只有每个来源都精确且均不拥有该桥时，
-        // 才能直接使用载体实现。泛型按开放定义匹配，任一实例有桥就保留分派。
+        // 才能直接使用载体实现。实参已知时排除其他闭合实例的桥。
         if (ctx.Receiver.Sources is not { } sources) return slot;
         foreach (var source in sources)
-            if (!source.Exact || bridges[slot].Contains(source)) return slot;
+        {
+            if (!source.Exact) return slot;
+            foreach (var bridge in bridges[slot])
+                if (source.Matches(ctx.Set, bridge.Assembly, bridge.Type, bridge.Arguments)) return slot;
+        }
         return null;
     }
 
@@ -173,6 +188,21 @@ public static partial class IrBuilder
         // 自托管绑定的实现体必须继续解析，避免调用自身。未解析的外部引用没有定义句柄。
         if (!definition.IsNil && binding.SelfHosted is { } self &&
             ReferenceEquals(self.Assembly, owner.Owner) && self.Handle == definition) return null;
+        // C# 对具体值可直接 call 重写，对泛型则发 constrained. callvirt。
+        // 两者的绑定都可以来自基类，直接调用的实际类型取自最近的重写声明。
+        var valueReceiver = ctx.ConstrainedType ?? (lookup.InheritedDeclaration != null ? owner : null);
+        if (valueReceiver is { } type && binding.RuntimeOperation is RuntimeOp.ObjectEquals or RuntimeOp.ObjectHash &&
+            TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter))
+        {
+            // 实际重写的导入已经优先匹配。其余值接收者没有 object 身份，使用闭合的值语义。
+            // Nullable<T> 的装箱身份是 T，空值由同一实现按 null 处理。
+            if (!TryPopArgs(ref ctx, insn, ArgumentCount(signature), out var args)) return false;
+            var payload = NullableTypeInfo.TryGetUnderlying(ctx.Set, type, out var element) ? element : type;
+            var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(payload));
+            var op = binding.RuntimeOperation == RuntimeOp.ObjectEquals ? RuntimeOp.ValueEqualsObject : RuntimeOp.ValueHash;
+            AddRuntime(ref ctx, op, [.. args, tag], StackType.Int32, signature.ReturnType);
+            return true;
+        }
         if (name == ".ctor" && signature.Header.IsInstance)
         {
             int receiverIndex = ctx.Stack.Count - ArgumentCount(signature);

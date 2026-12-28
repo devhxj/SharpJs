@@ -89,12 +89,7 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             if (type != StackType.ValueType)
                 for (int i = 1; i < access.Children.Length; i++)
                     if (!ILInlining.IsStableOperand(access.Children[i])) return false;
-            var variable = address.Operation switch
-            {
-                BoundMakeRef { Target: IrLocalReferenceTarget local } => function.Locals[local.Index],
-                BoundMakeRef { Target: IrParameterReferenceTarget parameter } => function.Parameters[parameter.Index],
-                _ => null
-            };
+            var variable = address.Operation is BoundMakeRef local ? function.LocalStorage(local) : null;
             if (variable != null)
             {
                 // 原地址可能派生出仍在使用的元素引用或 Span。整值覆盖仍须复用这块存储。

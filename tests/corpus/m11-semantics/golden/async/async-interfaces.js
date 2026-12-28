@@ -47,8 +47,8 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
             }
             const value2 = $Example_AsyncInterfaces_2FSource.$new__int32(this.limit);
             const value3 = GetNone();
-            const value11 = value2.$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerable_601__int32$GetAsyncEnumerator__System_2EThreading_2ECancellationToken(value3);
-            this._3C_3E7__wrap1 = value11;
+            const value10 = value2.$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerable_601__int32$GetAsyncEnumerator__System_2EThreading_2ECancellationToken(value3);
+            this._3C_3E7__wrap1 = value10;
             this._3C_3E7__wrap2 = null;
             this._3C_3E7__wrap3 = 0;
           }
@@ -99,8 +99,7 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
             } else
               throw $caught;
           }
-          const value10 = this._3C_3E7__wrap1;
-          if (value10 !== null && value10 !== undefined) {
+          if ((this._3C_3E7__wrap1 ?? null) !== null) {
             value6 = EnsureNotNull(this._3C_3E7__wrap1).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
             result2 = GetAwaiter(value6);
             if (!IsAwaiterCompleted(result2)) {
@@ -120,7 +119,7 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
         GetAwaiterResult(result2);
       }
       const value8 = this._3C_3E7__wrap2;
-      if (value8 !== null && value8 !== undefined) {
+      if ((value8 ?? null) !== null) {
         ExceptionDispatchThrow(ExceptionCapture(IsInstance(value8, "System.Exception") ?? (value9 = EnsureNotNull(value8), (() => {
           throw value9;
         })())));
@@ -249,8 +248,7 @@ class $Example_AsyncInterfaces$Use$State4 {
               } else
                 throw $caught;
             }
-            const resource = this.$local$resource$3;
-            if (resource !== null && resource !== undefined) {
+            if ((this.$local$resource$3 ?? null) !== null) {
               result2 = EnsureNotNull(this.$local$resource$3).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
               result = GetAwaiter(result2);
               if (!IsAwaiterCompleted(result)) {
@@ -270,7 +268,7 @@ class $Example_AsyncInterfaces$Use$State4 {
           GetAwaiterResult(result);
         }
         const value3 = this._3C_3E7__wrap3;
-        if (value3 !== null && value3 !== undefined) {
+        if ((value3 ?? null) !== null) {
           ExceptionDispatchThrow(ExceptionCapture(IsInstance(value3, "System.Exception") ?? (value4 = EnsureNotNull(value3), (() => {
             throw value4;
           })())));

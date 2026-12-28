@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using MethodAttributes = System.Reflection.MethodAttributes;
@@ -9,30 +10,47 @@ namespace SharpJs.Compiler.Reachability;
 /// <summary>JSON 发射所需的属性名和 getter 槽。Boolean 指示发射器按布尔值写出该结果。</summary>
 internal sealed record JsonGetter(string Name, string Method, bool Boolean);
 
+/// <summary>按元数据声明顺序保存闭合字段。相等遍历全部字段，默认散列只尝试到第一个值类型字段。</summary>
+/// <remarks>可达性和发射使用同一范围，JS 字段的排序不能改变用户重写被调用的顺序。</remarks>
+internal sealed class StructComparison
+{
+    internal readonly record struct Field(string Name, TypeInfo Type, bool Copy);
+    internal List<Field> Fields { get; } = [];
+    internal bool Compare { get; set; }
+    internal int HashCount { get; set; } = -1;
+}
+
 internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {
         private readonly Dictionary<string, List<JsonGetter>> _jsonGetters = new(StringComparer.Ordinal);
-        private readonly HashSet<string> _equalityTypes = new(StringComparer.Ordinal);
-        private readonly HashSet<string> _fieldEquality = new(StringComparer.Ordinal);
+        private readonly HashSet<(string Class, bool ObjectComparison)> _equalityTypes = [];
+        private readonly Dictionary<string, StructComparison> _structComparisons = new(StringComparer.Ordinal);
 
         /// <summary>从框架调用的封闭签名发现用户代码中没有直接调用点的回调。</summary>
-        /// <remarks>调用方先检查引用程序集。字典只用键参与相等比较，LINQ 和元组还需检查方法实参。</remarks>
+        /// <remarks>自举导入所需的比较器由声明提供。此处只处理有独立调用点语义的语言协议。</remarks>
         private void DiscoverImplicitCalls(TypeInfo parent, string name, MethodSignature<TypeInfo> signature,
-            Instantiation site, ModuleRecord module)
+            Instantiation site, TypeInfo? receiver, ModuleRecord module)
         {
             if (MethodDispatch.ConfiguredOperation(parent, name, signature) != null)
                 RecordVirtualSlot(MethodDispatch.AsyncDeclaration(set, parent.Args[0], name));
 
-            var definition = parent.DefinitionName;
-            if (definition is "System.Collections.Generic.EqualityComparer`1" or
-                "System.Collections.Generic.Dictionary`2" or "System.Collections.Generic.HashSet`1" &&
-                site.TypeArgs is [var key, ..])
-                DiscoverEquality(key, module);
-            else if (NullableTypeInfo.IsStaticHelper(parent) || definition == typeof(Enumerable).FullName ||
-                FrameworkTypeInfo.IsValueTuple(parent))
-                foreach (var argument in site.MethodArgs.Concat(site.TypeArgs)) DiscoverEquality(argument, module);
+            if (MethodDispatch.Comparer(set, parent.Owner ?? module.Assembly, parent, name, signature) is { } comparer)
+            {
+                if (comparer.Operation == RuntimeOp.EqualityComparerHash) DiscoverHash(comparer.Element, module);
+                if (comparer.Operation == RuntimeOp.EqualityComparerEquals) DiscoverEquality(comparer.Element, module);
+                return;
+            }
+            if (NullableTypeInfo.IsStaticHelper(parent) && name == nameof(object.Equals) && site.MethodArgs is [var element])
+                DiscoverEquality(element, module);
+            var tuple = receiver != null && FrameworkTypeInfo.IsObject(set, module.Assembly, parent) ? receiver : parent;
+            switch (MethodDispatch.TupleOperation(set, module.Assembly, tuple, name, signature))
+            {
+                case RuntimeOp.ValueEquals or RuntimeOp.ValueEqualsObject: DiscoverEquality(tuple, module); break;
+                case RuntimeOp.ValueHash: DiscoverHash(tuple, module); break;
+                case RuntimeOp.ValueToString: DiscoverText(tuple, module); break;
+            }
         }
 
         private MethodDispatch.Owner? UserType(TypeInfo type)
@@ -42,42 +60,123 @@ internal static partial class ReachabilityAnalyzer
             return new MethodDispatch.Owner(assembly, handle, new(type.Args, []));
         }
 
-        /// <summary>为运行时 $equals 桥选择 IEquatable&lt;T&gt; 的实现或 Equals(object) 重写，结构体可回退到逐字段比较。</summary>
-        private void DiscoverEquality(TypeInfo type, ModuleRecord module)
+        /// <summary>按声明的 T 选择强类型接口或对象虚槽，不能让派生类碰巧实现的其他接口接管调用。</summary>
+        private void DiscoverEquality(TypeInfo type, ModuleRecord module, bool objectComparison = false)
         {
+            if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
             if (FrameworkTypeInfo.IsValueTuple(type))
+            {
                 foreach (var argument in type.Args) DiscoverEquality(argument, module);
-            if (UserType(type) is not { } owner || !_equalityTypes.Add(owner.ClassName)) return;
-            var implementation = MethodDispatch.ImplicitCallback(set, _formatter, owner, typeof(IEquatable<>),
-                nameof(object.Equals), type);
-            if (implementation == null)
-            {
-                foreach (var method in owner.Definition.GetMethods())
-                {
-                    var candidate = new MethodDispatch.Method(owner, method);
-                    if (!candidate.Overrides || candidate.Name != nameof(object.Equals)) continue;
-                    var signature = candidate.Definition.DecodeSignature(_formatter, owner.Inst);
-                    if (signature is not { Header.IsInstance: true, GenericParameterCount: 0, ReturnType.Display: "bool",
-                        ParameterTypes: [{ Display: "object" }] }) continue;
-                    implementation = candidate;
-                    break;
-                }
-            }
-            if (implementation is { } callback)
-            {
-                EnqueueMethod(ResolvedMethod.From(callback), "equality", module);
-                _bridges.Add(new DispatchBridge(owner, "$equals", callback.Slot(set, _formatter), 1, null));
                 return;
             }
-            // ValueType.Equals compares the instance fields when a struct
-            // supplies neither IEquatable<T> nor its own Equals(object).
-            if (!TypeFacts.IsStructType(set, type, _formatter)) return;
-            _fieldEquality.Add(owner.ClassName);
-            foreach (var fieldHandle in owner.Definition.GetFields())
+            var user = UserType(type);
+            if (user is { } owner)
             {
-                var field = owner.Assembly.Metadata.GetFieldDefinition(fieldHandle);
-                if ((field.Attributes & System.Reflection.FieldAttributes.Static) == 0)
-                    DiscoverEquality(field.DecodeSignature(_formatter, owner.Inst), module);
+                if (!_equalityTypes.Add((owner.ClassName, objectComparison))) return;
+                if (!objectComparison && MethodDispatch.ImplicitCallback(set, _formatter, owner, typeof(IEquatable<>),
+                    nameof(object.Equals), type, virtualDispatch: true) is { } contract)
+                {
+                    // 在同一继承链上可以分别实现 IEquatable<Base> 和 IEquatable<Derived>。
+                    // 值类型没有派生类，只需一个无歧义的入口。
+                    if (TypeFacts.IsValueType(set, type, _formatter))
+                        EnqueueOverrideIfMatch(owner.Assembly, owner.Type, owner.Inst,
+                            new(contract, "$equals", null, null), module);
+                    else RecordVirtualSlot(contract, "$equals:" + TypeFacts.RuntimeTypeTag(type),
+                        [new(owner.Assembly, owner.Type, false, type.Args)]);
+                    return;
+                }
+            }
+            RecordObjectCallback(type, RuntimeOp.ObjectEquals, module);
+        }
+
+        /// <summary>元组的每个分量和可空值的载荷都可能有自己的散列实现。</summary>
+        private void DiscoverHash(TypeInfo type, ModuleRecord module)
+        {
+            if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
+            if (FrameworkTypeInfo.IsValueTuple(type))
+            {
+                foreach (var argument in type.Args.AsSpan(TypeFacts.TupleHashStart(type)..)) DiscoverHash(argument, module);
+                return;
+            }
+            RecordObjectCallback(type, RuntimeOp.ObjectHash, module);
+        }
+
+        private void DiscoverText(TypeInfo type, ModuleRecord module)
+        {
+            if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
+            if (FrameworkTypeInfo.IsValueTuple(type))
+            {
+                foreach (var argument in type.Args) DiscoverText(argument, module);
+                return;
+            }
+            RecordObjectCallback(type, RuntimeOp.ObjectString, module);
+        }
+
+        private readonly Dictionary<RuntimeOp, MethodDispatch.Method?> _objectSlots = [];
+
+        private MethodDispatch.Method? ObjectSlot(RuntimeOp operation)
+        {
+            if (!_objectSlots.TryGetValue(operation, out var declaration))
+                _objectSlots.Add(operation, declaration = MethodDispatch.ObjectSlot(set, _formatter, operation));
+            return declaration;
+        }
+
+        /// <summary>比较器和字段可能通过基类、接口或 object 观察任意派生实现。复用常规的虚槽配对。</summary>
+        private void RecordObjectCallback(TypeInfo type, RuntimeOp operation, ModuleRecord module)
+        {
+            if (ObjectSlot(operation) is not { } slot) return;
+            var bridge = operation switch
+            {
+                RuntimeOp.ObjectEquals => "$objectEquals",
+                RuntimeOp.ObjectHash => "$hashCode",
+                RuntimeOp.ObjectString => "$objectString",
+                _ => throw new ArgumentOutOfRangeException(nameof(operation))
+            };
+            ReceiverLimit[]? sources = null;
+            if (!FrameworkTypeInfo.IsObject(set, module.Assembly, type))
+            {
+                if (DefinitionOf(type, module.Assembly.Metadata) is not { } definition) return;
+                var (assembly, handle) = definition;
+                if (FrameworkAssembly.IsFramework(assembly) && !TypeFacts.IsInterfaceDefinition(assembly, handle) &&
+                    (assembly.Metadata.GetTypeDefinition(handle).Attributes & System.Reflection.TypeAttributes.Sealed) != 0) return;
+                // 值类型还可以来自字段默认值或在已有地址上调用 .ctor，没有独立的 newobj。
+                if (TypeFacts.IsValueTypeDefinition(set, assembly, handle, _formatter))
+                {
+                    EnqueueOverrideIfMatch(assembly, handle, new(type.Args, []), new(slot, bridge, null, operation), module);
+                    return;
+                }
+                sources = [new(assembly, handle, false, type.Args)];
+            }
+            RecordVirtualSlot(slot, bridge, sources, operation);
+        }
+
+        /// <summary>字段相等遵循对象槽。默认散列跳过空引用，但 Nullable 本身是值字段，即使无值也会结束查找。</summary>
+        private void DiscoverStructComparison(MethodDispatch.Owner owner, RuntimeOp operation, ModuleRecord module)
+        {
+            if (!_structComparisons.TryGetValue(owner.ClassName, out var plan))
+            {
+                plan = new();
+                _structComparisons.Add(owner.ClassName, plan);
+                var metadata = owner.Assembly.Metadata;
+                foreach (var handle in owner.Definition.GetFields())
+                {
+                    var field = metadata.GetFieldDefinition(handle);
+                    if ((field.Attributes & System.Reflection.FieldAttributes.Static) != 0) continue;
+                    var type = field.DecodeSignature(_formatter, owner.Inst);
+                    plan.Fields.Add(new(metadata.GetString(field.Name), type, TypeFacts.NeedsValueCopy(set, type, _formatter)));
+                }
+            }
+            // 在递归登记前写入状态，字段引用的类可能再次引出本类型的对象槽。
+            if (operation == RuntimeOp.ObjectEquals && !plan.Compare)
+            {
+                plan.Compare = true;
+                foreach (var field in plan.Fields) DiscoverEquality(field.Type, module, objectComparison: true);
+            }
+            if (operation == RuntimeOp.ObjectHash && plan.HashCount < 0)
+            {
+                var firstValue = plan.Fields.FindIndex(f => TypeFacts.IsValueType(set, f.Type, _formatter));
+                plan.HashCount = firstValue < 0 ? plan.Fields.Count : firstValue + 1;
+                for (int i = 0; i < plan.HashCount; i++) DiscoverHash(plan.Fields[i].Type, module);
             }
         }
 
@@ -131,15 +230,29 @@ internal static partial class ReachabilityAnalyzer
             EnqueueMethod(ResolvedMethod.From(target), "async-sm", module);
         }
 
-        private bool IsIteratorImplementation(MethodItem item, ResolvedMethod target)
+        private bool ProcessIterator(MethodItem item, ResolvedMethod target)
         {
             var metadata = item.Assembly.Metadata;
             var method = metadata.GetMethodDefinition(item.Handle);
             if (method.GetGenericParameters().Count != 0) return false;
             var kind = SuspensionShape.Classify(method.DecodeSignature(_formatter, item.Inst).ReturnType).Kind;
-            return kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator &&
-                StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is { } machine &&
-                machine.Kind == kind && machine.Type == target.DeclaringType;
+            if (kind is not (StateMachineKind.Iterator or StateMachineKind.AsyncIterator) ||
+                StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is not { } machine ||
+                machine.Kind != kind || machine.Type != target.DeclaringType) return false;
+            // 只沿恢复正文中的调用展开。状态机本身的构造、字段与合成跳转不会进入模块图。
+            if (kind == StateMachineKind.Iterator &&
+                session.Iterator(item.Assembly, item.Handle, machine) is { Regions.Count: > 0 } iterator)
+            {
+                var members = session.Members(item.Assembly, machine.Type, target.Inst, _formatter);
+                foreach (var region in iterator.Regions)
+                {
+                    var part = new MethodItem(item.Assembly, region.Method, machine.Type, target.Inst, item.Module);
+                    var input = session.BorrowInput(part.Assembly, part.Handle);
+                    foreach (var site in region.Sites.Values.Where(s => s.HasToken).DistinctBy(site => site.Offset))
+                        FollowReference(part, members, input, site);
+                }
+            }
+            return true;
         }
     }
 }
