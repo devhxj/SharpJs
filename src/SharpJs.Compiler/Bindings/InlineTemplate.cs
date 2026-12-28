@@ -69,8 +69,11 @@ internal sealed class InlineTemplate(Expression root)
 
             // IL has evaluated each argument once. A closure must retain its value even after
             // the caller reuses the slot. Shorthand keys and writable bindings also need locals.
+            // 对象属性写入不会改写占位符本身。仍由 NeedsSnapshot 在属性访问前保存有副作用的实参。
+            // 给占位符赋值或对其自增则必须创建独立绑定，否则会改写调用方的局部。
             if (current is ArrowFunctionExpression or FunctionExpression or ClassExpression
-                or AssignmentExpression or UpdateExpression or Property { Shorthand: true })
+                or AssignmentExpression and not { Left: MemberExpression, Operator: Operator.Assignment }
+                or UpdateExpression or Property { Shorthand: true })
                 _capture = true;
             if (current is ConditionalExpression or LogicalExpression) _conditional = true;
 

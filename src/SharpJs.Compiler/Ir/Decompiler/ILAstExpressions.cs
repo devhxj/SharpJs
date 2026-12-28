@@ -259,13 +259,15 @@ internal sealed partial class ILAstTranslation
 
         private ILInstruction Unary(IL.UnaryInstruction inst, List<StLoc> prefix)
         {
-            var op = owner.Site(inst).LastOrDefault();
+            var site = owner.Site(inst);
+            var op = site.LastOrDefault();
             if (inst is IL.BitNot { IsLifted: true } && op is BoundUnary)
                 return Lift(inst, [inst.Argument], prefix, args => Operation(op, owner.Origin(inst), args));
             var value = Read(inst.Argument, prefix);
             return op switch
             {
                 BoundBox { ReferenceIdentity: true } or BoundCopy => value,
+                BoundRuntimeCall => Expand(inst, site, [value], prefix),
                 BoundUnary or BoundBox or BoundUnboxAny or BoundIsInst or BoundCastClass or BoundLoadFunction =>
                     Operation(op, owner.Origin(inst), value),
                 _ => throw new Rejected(inst, "unverified unary operation")

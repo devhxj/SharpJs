@@ -66,7 +66,7 @@ internal static partial class ReachabilityAnalyzer
             if (implementation is { } callback)
             {
                 EnqueueMethod(ResolvedMethod.From(callback), "equality", module);
-                _bridges.Add(new DispatchBridge(owner.ClassName, "$equals", callback.Slot(set, _formatter), 1, null));
+                _bridges.Add(new DispatchBridge(owner, "$equals", callback.Slot(set, _formatter), 1, null));
                 return;
             }
             // ValueType.Equals compares the instance fields when a struct

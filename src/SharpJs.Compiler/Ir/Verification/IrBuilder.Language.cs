@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -30,35 +29,30 @@ public static partial class IrBuilder
             !FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, call.Signature.ReturnType))
             return null;
 
-        TypeInfo? enumType = null;
-        if (ctx.ConstrainedType is { IsGenericParameter: false } constrained && IsEnumType(ref ctx, constrained))
-            enumType = constrained;
-        if (enumType is null && ctx.Stack.Count >= 1)
-        {
-            var receiver = ctx.Stack[^1].ExactType;
-            if (receiver is not null && IsEnumType(ref ctx, receiver)) enumType = receiver;
-        }
-        if (enumType is null) return null;
-        if (!TryPopArgs(ref ctx, instruction, 1, out var enumArgs)) return false;
-        var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(enumType));
-        var map = LiteralArgument(ref ctx, EnumMetadata(ref ctx, enumType));
-        AddRuntime(ref ctx, RuntimeOp.EnumToString, [enumArgs[0], tag, map], StackType.Object, call.Signature.ReturnType);
+        // 装箱值走 Object 的正常虚分派。只有尚未装箱的具体枚举需要在此补入常量表。
+        var enumType = ctx.ConstrainedType ?? (ctx.Stack is [.., { Type: not StackType.Object } receiver]
+            ? receiver.ExactType : null);
+        if (enumType == null || ctx.Formatter.EnumDefinition(enumType) is not { } definition) return null;
+        if (!ctx.TryPop(instruction, out var slot, out var state)) return false;
+        var value = ScalarReceiver(ref ctx, slot, state, definition.Storage);
+        var map = LiteralArgument(ref ctx, ctx.Scope.EnumTable(ctx.Formatter, definition, enumType));
+        AddRuntime(ref ctx, RuntimeOp.EnumToString, [value, map], StackType.Object, call.Signature.ReturnType);
         return true;
     }
 
-    private static bool IsEnumType(ref LowerContext ctx, TypeInfo type) =>
-        FrameworkTypeInfo.IsEnum(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter);
+    /// <summary>按底层无符号位模式排序。发射时为每个闭合枚举建立模块内共享的只读表。</summary>
+    internal sealed record EnumDescriptor(LoadedAssembly Assembly, TypeDefinitionHandle Definition, string Tag,
+        int Width, bool Unsigned, bool Flags, (ulong Bits, string Name)[] Entries);
 
-    private static string EnumMetadata(ref LowerContext ctx, TypeInfo type)
+    private static EnumDescriptor EnumMetadata(TypeNameFormatter formatter,
+        (LoadedAssembly Assembly, TypeDefinitionHandle Definition, TypeInfo Storage) type, string tag)
     {
-        if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var assembly, out var definition))
-            return "flags=0|32|s";
+        var (assembly, definition, storage) = type;
         var metadata = assembly.Metadata;
         var definitionRow = metadata.GetTypeDefinition(definition);
-        var flags = AttributeDecoder.Decode(assembly, definitionRow.GetCustomAttributes(), ctx.Formatter,
+        var flags = AttributeDecoder.Decode(assembly, definitionRow.GetCustomAttributes(), formatter,
             "System.FlagsAttribute").Any(static a => a.ArgumentsComplete);
-        var storage = ctx.Formatter.EnumStorage(type);
-        var code = storage == null ? PrimitiveTypeCode.Int32 : TypeShapeInfo.PrimitiveCode(storage);
+        var code = TypeShapeInfo.PrimitiveCode(storage);
         int width = PrimitiveStorage.FromCode(code).BitWidth;
         if (width == 0) width = sizeof(int) * 8;
         var entries = new List<(ulong Bits, string Name)>();
@@ -80,10 +74,8 @@ public static partial class IrBuilder
             };
             entries.Add((bits, metadata.GetString(field.Name)));
         }
-        var header = (flags ? "flags=1|" : "flags=0|") + width.ToString(CultureInfo.InvariantCulture)
-            + (NumericConversion.IsUnsigned(code) ? "|u" : "|s");
-        return header + string.Concat(entries.OrderBy(e => e.Bits)
-            .Select(e => "|" + e.Name + "=" + e.Bits.ToString(CultureInfo.InvariantCulture)));
+        return new(assembly, definition, tag, width, NumericConversion.IsUnsigned(code), flags,
+            [.. entries.OrderBy(e => e.Bits)]);
     }
 
     private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool isVirtual)
@@ -131,7 +123,7 @@ public static partial class IrBuilder
         if (type.IsGenericParameter) return false;
         if (TypeFacts.IsPrimitiveValueType(type) || FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, type) ||
             FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, type, "System.Decimal")) return true;
-        return IsValueTuple(type) || IsEnumType(ref ctx, type);
+        return IsValueTuple(type) || ctx.Formatter.EnumStorage(type) != null;
     }
 
     private static bool? TryLowerValueTupleCall(ref LowerContext ctx, IlInstruction instruction, RawCall call,

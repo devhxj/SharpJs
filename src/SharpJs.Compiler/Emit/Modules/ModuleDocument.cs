@@ -73,6 +73,18 @@ internal sealed record ModuleDocument(
             _body.Add(statement);
         }
 
+        /// <summary>方法降级后才知道用到了哪些常量。放在导入之后、所有静态初始化之前，并移动原语句的空行。</summary>
+        public void InsertConstants(IEnumerable<VariableDeclaration> declarations)
+        {
+            int index = 0;
+            while (index < _body.Count && _body[index] is ImportDeclaration) index++;
+            var constants = declarations.ToArray();
+            _body.InsertRange(index, constants);
+            _trivia = _trivia?.ToDictionary(p => p.Key < index ? p.Key : p.Key + constants.Length, p => p.Value) ?? [];
+            if (index != 0) _trivia[index] = "\n";
+            _trivia[index + constants.Length] = "\n";
+        }
+
         // 顶层等待影响整个静态依赖环。嵌套函数在模块求值时尚未执行。
         private static bool ContainsTopLevelAwait(Node root)
         {

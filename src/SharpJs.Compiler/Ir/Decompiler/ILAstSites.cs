@@ -1,4 +1,5 @@
 using System.Reflection.Metadata;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 using IL = ICSharpCode.Decompiler.IL;
@@ -8,7 +9,7 @@ namespace SharpJs.Compiler.Ir;
 /// <summary>在 ILSpy 变换前提取原始块、跨块操作数和数值运算，供同一次方法绑定使用。</summary>
 /// <remarks>ILReader 已完成栈合并、类型调整和不可达块删除。内联和结构化会移动或消除这些
 /// 节点，因此只记录当时的范围与类型，变换后不再读取节点。结束偏移可跨过指令前缀。</remarks>
-internal sealed class ILAstSites
+internal sealed class ILAstSites(AssemblySet set)
 {
     internal readonly List<(int Start, int End)> Blocks = [];
     internal readonly Dictionary<int, BoundBinary> Arithmetic = [];
@@ -16,37 +17,67 @@ internal sealed class ILAstSites
     internal readonly record struct Input(int Consumer, int Producer, IL.StackType Type);
     internal readonly List<Input> Inputs = [];
     private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
-    private Dictionary<int, TypeDefinitionHandle>? hostReceivers;
-    /// <summary>Object.GetType 的静态接收类型。没有唯一类型定义时由闭包保守保留可能的业务记录。</summary>
-    internal List<ITypeDefinition?>? IdentityReceivers { get; private set; }
+    private Dictionary<int, Receiver>? receivers;
 
-    /// <summary>虚调用的令牌可能只指向基类。保留 ILSpy 确认的封闭宿主接收者，供闭包和调用绑定共用。</summary>
-    /// <remarks>原始栈槽只保存栈类别。沿唯一写入取实际类型，合流处不假定某个分支的具体类型。</remarks>
+    /// <summary>同一站点的各来源取并集。未知来源不能用其他分支的已知类型代替。</summary>
+    internal readonly record struct Receiver(bool Identity, ReceiverLimit[]? Sources);
+
+    internal Receiver ReceiverAt(int end) => receivers?.GetValueOrDefault(end) ?? default;
+
+    /// <summary>虚调用、虚方法取址和 Object.GetType 在 ILSpy 改写变量前共享同一组接收者来源。</summary>
     private void ObserveReceiver(int end, IL.ILInstruction value, IMethod slot)
     {
-        // Object.GetType 不走虚槽，但也会观察到接收者的具体类型。与虚调用共用
-        // ILSpy 的来源和类型推断，避免把同名业务方法或相邻的记录都当作目标。
         var identity = !slot.IsStatic && slot.DeclaringType.IsKnownType(KnownTypeCode.Object) &&
             slot.Name == nameof(object.GetType) && slot.Parameters.Count == 0 && slot.ReturnType.IsKnownType(KnownTypeCode.Type);
-        if (!identity && (!slot.IsVirtual || slot.DeclaringType.Kind == TypeKind.Interface)) return;
-        if (value is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot, StoreCount: 1 } variable } &&
-            variable.StoreInstructions.FirstOrDefault() is IL.StLoc source) value = source.Value;
-        var type = value.InferType(slot.Compilation);
-        if (type is ByReferenceType address) type = address.ElementType;
-        if (identity)
-        {
-            if (type.Kind is TypeKind.Class or TypeKind.Interface or TypeKind.TypeParameter or TypeKind.Unknown)
-                (IdentityReceivers ??= []).Add(type.GetDefinition());
-            return;
-        }
-        if (type.GetDefinition() is not
-            { TypeParameterCount: 0, MetadataToken: { Kind: HandleKind.TypeDefinition } token,
-              ParentModule: { AssemblyName: var name, MetadataFile.Metadata: var metadata } } ||
-            !WebProjection.IsPlatform(name, metadata)) return;
-        (hostReceivers ??= [])[end] = (TypeDefinitionHandle)token;
+        if (!identity && !slot.IsVirtual && !slot.IsOverride && !slot.IsAbstract &&
+            slot.DeclaringType.Kind != TypeKind.Interface) return;
+        var sources = ReceiverSources(value, slot.Compilation);
+        if (identity || sources != null) (receivers ??= [])[end] = new(identity, sources);
     }
 
-    internal TypeDefinitionHandle HostReceiver(int end) => hostReceivers?.GetValueOrDefault(end) ?? default;
+    private ReceiverLimit[]? ReceiverSources(IL.ILInstruction value, ICompilation compilation)
+    {
+        // 只沿 ILSpy 已建立的定义链取上界。局部的隐式初值为 null，不引入分派目标。
+        // 形参有外部初值，取过地址的变量还可能经别名改写，两者都必须保留声明类型。
+        // 常见的单一定义直接指向构造或形参。只有多来源和较长的定义链才需要工作栈。
+        if (value is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot, AddressCount: 0,
+            StoreInstructions: [IL.StLoc writeSlot] } }) value = writeSlot.Value;
+        Stack<IL.ILInstruction>? pending = null;
+        HashSet<IL.ILVariable>? visited = null;
+        List<ReceiverLimit>? sources = null;
+        var node = value;
+        do
+        {
+            if (node is IL.LdNull) continue;
+            if (node is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot or IL.VariableKind.Local,
+                    AddressCount: 0, StoreInstructions.Count: > 0 } variable })
+            {
+                if (!(visited ??= []).Add(variable)) continue;
+                foreach (var store in variable.StoreInstructions)
+                {
+                    if (store is not IL.StLoc write) return null;
+                    (pending ??= new()).Push(write.Value);
+                }
+                continue;
+            }
+            var type = node is IL.Box box ? NullableType.GetUnderlyingType(box.Type) : node.InferType(compilation);
+            if (type is ByReferenceType address) type = address.ElementType;
+            bool exact = node is IL.NewObj || node is IL.Box && type.IsReferenceType == false;
+            // ILSpy 可能借用了闭包尚未登记的映像。只在模块版本相同时复用其 TypeDef，
+            // 将同一份解析结果交给可达性和调用绑定，避免两个阶段各按当时的已加载集合推断。
+            if (type.GetDefinition() is not { ParentModule: { } module,
+                    MetadataToken: { Kind: HandleKind.TypeDefinition } token } definition ||
+                !exact && definition.KnownTypeCode == KnownTypeCode.Object ||
+                set.ResolveImage(module.AssemblyName, null) is not { } image ||
+                !ILSpyImageResolver.Matches(module.MetadataFile, image))
+                return null;
+            var source = new ReceiverLimit(image, (TypeDefinitionHandle)token, exact);
+            if (sources == null && pending is not { Count: > 0 }) return [source];
+            sources ??= [];
+            if (!sources.Contains(source)) sources.Add(source);
+        } while (pending != null && pending.TryPop(out node));
+        return sources == null ? null : [.. sources];
+    }
 
     /// <summary>异常区域按树嵌套遍历，绑定按 IL 顺序进行。变换前排好块并释放临时的变量身份。</summary>
     internal void Complete()

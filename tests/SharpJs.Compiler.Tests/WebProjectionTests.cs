@@ -5,6 +5,7 @@ using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
 using Xunit;
+using Ast = Acornima.Ast;
 
 namespace SharpJs.Compiler.Tests;
 
@@ -357,6 +358,135 @@ public sealed class WebProjectionTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task RecordDispatchFollowsAllKnownReceiversAndLeavesUnrelatedDataLiteral(bool optimize)
+    {
+        var result = Translate("""
+            using System;
+            using SharpJs.Web;
+            public interface IRow { int X { get; } }
+            public record Data(int X) : IRow;
+            public record A(int X) : IRow;
+            public record B(int X) : IRow;
+            [ESModule("host.mjs")]
+            public static class Host
+            {
+                public static Data Literal() => new(7);
+                public static bool Check(bool left)
+                {
+                    object first = new A(1);
+                    if (!first.Equals(new A(1)) || first.Equals(new B(1))) return false;
+                    object item = left ? new A(1) : new B(2);
+                    if (item.GetType() != (left ? typeof(A) : typeof(B))) return false;
+                    object same = left ? new A(1) : new B(2);
+                    return item.Equals(same) && item.GetHashCode() == same.GetHashCode();
+                }
+                public static int Read(bool left)
+                {
+                    IRow row = left ? new A(1) : new B(2);
+                    return row.X;
+                }
+                public static string Text()
+                {
+                    object item = new B(2);
+                    Func<string> text = item.ToString;
+                    return text();
+                }
+                public static bool Boxed(int n)
+                {
+                    object item = n;
+                    return item.GetType() == typeof(int) && item.Equals(n) &&
+                        item.GetHashCode() == n && item.ToString() == n.ToString();
+                }
+                public static bool Direct(bool present)
+                {
+                    object item = present ? new A(1) : null;
+                    return item.Equals(new A(1));
+                }
+                public static bool Mixed(bool record)
+                {
+                    object item = record ? new A(1) : 1;
+                    return item.Equals(new A(1));
+                }
+                public static int ViaDelegate(int n)
+                {
+                    object item = n;
+                    Func<int> hash = item.GetHashCode;
+                    return hash();
+                }
+            }
+            """, optimize);
+        var js = Assert.Single(result.Files, f => f.RelativePath == "host.mjs").Content;
+        Assert.Contains("return { X: 7 };", js);
+        Assert.DoesNotContain("$Example_Data", js);
+        Assert.Contains("class $Example_A ", js);
+        Assert.Contains("class $Example_B ", js);
+        Assert.Contains("String(n)", js);
+        // 同一模块有记录重写，并不表示每个 object 调用都要在桥和载体之间选择。
+        var functions = new Acornima.Parser().ParseModule(js).Body.OfType<Ast.ExportNamedDeclaration>()
+            .Select(e => e.Declaration).OfType<Ast.FunctionDeclaration>()
+            .ToDictionary(f => f.Id!.Name, f => js[f.Body.Start..f.Body.End]);
+        Assert.Contains(".Equals__object(", functions["Direct"]);
+        Assert.DoesNotContain("$v$", functions["Direct"]);
+        Assert.Contains("ObjectEquals(", functions["Boxed"]);
+        Assert.Contains("ObjectHash(", functions["Boxed"]);
+        Assert.DoesNotContain("$v$", functions["Boxed"]);
+        Assert.DoesNotContain("$v$", functions["ViaDelegate"]);
+        Assert.Contains("$v$", functions["Mixed"]);
+        Assert.Contains("ObjectEquals(", functions["Mixed"]);
+        await Check(result, """
+            assert.deepEqual(p.Literal(), { X: 7 });
+            assert.equal(p.Check(true), true);
+            assert.equal(p.Check(false), true);
+            assert.equal(p.Read(true), 1);
+            assert.equal(p.Read(false), 2);
+            assert.equal(p.Text(), "B { X = 2 }");
+            assert.equal(p.Boxed(-2147483648), true);
+            assert.equal(p.Direct(true), true);
+            assert.throws(() => p.Direct(false), x => x.$type === "System.NullReferenceException");
+            assert.equal(p.Mixed(true), true);
+            assert.equal(p.Mixed(false), false);
+            assert.equal(p.ViaDelegate(-17), -17);
+            """);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UnknownAndAliasedReceiversKeepAllPossibleRecordOverrides(bool optimize)
+    {
+        var result = Translate("""
+            using SharpJs.Web;
+            public record A(int X);
+            public record B(int X);
+            [ESModule("host.mjs")]
+            public static class Host
+            {
+                public static string Known() => new A(1).ToString();
+                public static B Create() => new B(2);
+                public static string Text(object item) => item.ToString();
+                private static void Replace(ref object value) => value = Create();
+                public static bool Aliased()
+                {
+                    object item = new A(1);
+                    Replace(ref item);
+                    return item.GetType() == typeof(B) && item.Equals(new B(2));
+                }
+            }
+            """, optimize);
+        var js = Assert.Single(result.Files, f => f.RelativePath == "host.mjs").Content;
+        Assert.Contains("class $Example_A ", js);
+        Assert.Contains("class $Example_B ", js);
+        Assert.Contains("return $Example_B.$new__int32(2);", js);
+        await Check(result, """
+            assert.equal(p.Known(), "A { X = 1 }");
+            assert.equal(p.Text(p.Create()), "B { X = 2 }");
+            assert.equal(p.Aliased(), true);
+            """);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task RecordDefaultsCopiesAndTypeTestsKeepClrSemantics(bool optimize)
     {
         var result = Translate("""

@@ -101,6 +101,8 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(value)) return null;
         if (JsRuntime.Equal(typeName, "System.Object")) return value;
+        if (JsRuntime.Equal(typeName, "System.Enum") && _boxes != null && JsRuntime.WeakSetHas(_boxes, value) &&
+            JsRuntime.IsNotNullish(JsRuntime.Get(value, "$enum"))) return value;
         if (JsRuntime.Equal(typeName, "System.Type") &&
             JsRuntime.Equal(JsRuntime.GetText(value, "$type"), "System.RuntimeType")) return value;
         if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string"))

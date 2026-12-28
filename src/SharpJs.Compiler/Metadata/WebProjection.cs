@@ -18,10 +18,9 @@ internal static class WebProjection
 
     private static readonly ConditionalWeakTable<LoadedAssembly, Cache> Images = new();
 
-    internal static bool IsPlatform(LoadedAssembly assembly) => IsPlatform(assembly.Name, assembly.Metadata);
-
-    internal static bool IsPlatform(string name, MetadataReader metadata) =>
-        name == ContractNames.WebAssembly && metadata.GetGuid(metadata.GetModuleDefinition().Mvid) == WebPlatform.ModuleId;
+    internal static bool IsPlatform(LoadedAssembly assembly) =>
+        assembly.Name == ContractNames.WebAssembly &&
+        assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid) == WebPlatform.ModuleId;
 
     internal static HostDeclaration? Host(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
         IsPlatform(assembly) ? Images.GetOrCreateValue(assembly).Hosts.GetOrAdd(handle,
@@ -32,16 +31,6 @@ internal static class WebProjection
     /// <summary>宿主身份只确定值的表示。普通托管方法仍然要进入同一条 ILSpy 管线。</summary>
     internal static bool IsNativeMember(LoadedAssembly image, TypeDefinitionHandle type, MethodDefinitionHandle method) =>
         IsHost(image, type) && HostDeclaration.IsNative(image.Metadata.GetMethodDefinition(method));
-
-    /// <summary>把 ILSpy 从唯一来源取得的宿主接收者与当前编译的平台映像关联。</summary>
-    internal static LoadedAssembly? ReceiverImage(AssemblySet set, TypeDefinitionHandle receiver)
-    {
-        if (receiver.IsNil || set.ResolveImage(ContractNames.WebAssembly, null) is not { } image || !IsHost(image, receiver))
-            return null;
-        // 入口参数可以是整个模块对平台的唯一引用。此时 ILSpy 已借用映像，闭包尚未登记它。
-        if (set.Find(image.Name) == null) set.LoadFile(image.Path);
-        return image;
-    }
 
     /// <summary>只解释已核实的宿主成员。调用者先处理显式的 extern 表达式模板。</summary>
     internal static HostMember? Resolve(LoadedAssembly assembly, MethodDefinitionHandle handle, TypeNameFormatter formatter,

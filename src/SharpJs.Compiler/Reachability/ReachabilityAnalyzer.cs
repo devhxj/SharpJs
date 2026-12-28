@@ -68,7 +68,11 @@ public sealed class ReachabilityResult
 }
 
 /// <summary>指示发射器将接收类上的调用槽转发到实现槽。默认接口体由 DefaultOwner 提供，调用仍使用原接收者。</summary>
-internal readonly record struct DispatchBridge(string Class, string Slot, string Method, int Arity, string? DefaultOwner);
+internal readonly record struct DispatchBridge(ReceiverLimit Receiver, string Class, string Slot, string Method, int Arity, string? DefaultOwner)
+{
+    internal DispatchBridge(MethodDispatch.Owner owner, string slot, string method, int arity, string? defaultOwner)
+        : this(new(owner.Assembly, owner.Type, true), owner.ClassName, slot, method, arity, defaultOwner) { }
+}
 
 /// <summary>从模块导出展开闭合方法实例，按已分配类型与虚槽补齐运行时可调用的实现。</summary>
 internal static partial class ReachabilityAnalyzer
@@ -93,8 +97,11 @@ internal static partial class ReachabilityAnalyzer
     /// <summary>待展开的方法实例及其依赖归属模块。普通辅助类继承调用方的归属。</summary>
     private readonly record struct MethodItem(LoadedAssembly Assembly, MethodDefinitionHandle Handle, TypeDefinitionHandle DeclaringType, Instantiation Inst, ModuleRecord Module);
 
+    /// <summary>调用指令和本次闭合实例的约束。普通调用和白名单接管的调用共用接收者来源。</summary>
+    private readonly record struct CallSite(ILOpCode OpCode, TypeInfo? Constraint, ReceiverLimit[]? Sources);
+
     /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
-    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge);
+    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge, ReceiverLimit? Limit);
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
     private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics,

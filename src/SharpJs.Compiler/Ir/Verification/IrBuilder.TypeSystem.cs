@@ -89,6 +89,15 @@ public static partial class IrBuilder
         var isVt = nullable || TypeFacts.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
         if (m == ILOpCode.Box)
         {
+            // 一旦写入 object 局部或传入 Enum 形参，调用点就无法再还原具体枚举。
+            // 在仍有类型令牌的装箱站点携带同一份格式化元数据，空 Nullable 仍装为 null。
+            var concrete = nullable ? payload : typeInfo;
+            if (ctx.Formatter.EnumDefinition(concrete) is { } definition)
+            {
+                var map = ctx.Scope.EnumTable(ctx.Formatter, definition, concrete);
+                AddRuntime(ref ctx, RuntimeOp.BoxEnum, [src, LiteralArgument(ref ctx, map)], StackType.Object, typeInfo);
+                return true;
+            }
             ctx.Ops.Add(new IrBox(ctx.Push(StackType.Object, exactType: typeInfo), src, tag, isVt)
             {
                 Nullable = nullable,

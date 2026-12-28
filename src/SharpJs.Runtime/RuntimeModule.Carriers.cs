@@ -22,7 +22,7 @@ public static partial class RuntimeModule
         if (_listCarriers is null) _listCarriers = JsRuntime.NewWeakSet();
         JsRuntime.WeakSetAdd(_listCarriers!, list);
         JsRuntime.Set(list, "$type", type);
-        JsRuntime.Set(list, "$listTypes", JsRuntime.EnumEntries(elements));
+        JsRuntime.Set(list, "$listTypes", JsRuntime.SplitTags(elements));
         JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
     }
 

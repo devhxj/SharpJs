@@ -15,7 +15,8 @@ public static partial class IrBuilder
     private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn, ILAstSites sites)
     {
         bool isVirtual = insn.OpCode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn;
-        if (!ResolveCallSite(ref ctx, insn, sites, isVirtual, out var raw, out var resolved, out var lookup)) return false;
+        ctx.ReceiverSources = isVirtual ? sites.ReceiverAt(insn.NextOffset).Sources : null;
+        if (!ResolveCallSite(ref ctx, insn, isVirtual, out var raw, out var resolved, out var lookup)) return false;
         if (insn.OpCode is ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
             return LowerLoadFunction(ref ctx, insn, raw, resolved, lookup, isVirtual);
         return LowerResolvedInvocation(ref ctx, insn, raw, resolved, lookup, isVirtual, out _);
@@ -48,14 +49,14 @@ public static partial class IrBuilder
 
     /// <summary>直接调用和取方法指针共享闭合签名、声明范围、禁项和继承解析。</summary>
     /// <remarks>ldvirtftn 的栈顶只有接收者。其余实参要等到委托调用时才存在。</remarks>
-    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, ILAstSites sites, bool isVirtual, out RawCall? raw,
+    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, bool isVirtual, out RawCall? raw,
         out ResolvedMethod? resolved, out WhiteListLookup.Result lookup)
     {
         var call = ctx.Members.Method(insn.Entity);
         raw = call.Definition.IsNil ? call : null;
         var signature = call.Signature;
         var known = isVirtual ? MethodDispatch.ResolveKnownOverride(ctx.Set, ctx.OwnerAssembly, call,
-            sites.HostReceiver(insn.NextOffset), ctx.ConstrainedType, ctx.Formatter) : null;
+            ctx.ReceiverSources, insn.OpCode, ctx.ConstrainedType, ctx.Formatter) : null;
         if (known is { } implementation)
         {
             var owner = implementation.Owner;
@@ -98,7 +99,13 @@ public static partial class IrBuilder
         if (lookup.Entry is not { Status: BindingStatus.Bound } || ctx.Scope.DispatchBridges is not { Count: > 0 } bridges)
             return null;
         var declaration = lookup.InheritedDeclaration ?? resolved?.Declaration;
-        return declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is { } slot && bridges.Contains(slot) ? slot : null;
+        if (declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is not { } slot || !bridges.Contains(slot)) return null;
+        // 闭包中别的调用点可能需要同名桥。只有每个来源都精确且均不拥有该桥时，
+        // 才能直接使用载体实现。泛型按开放定义匹配，任一实例有桥就保留分派。
+        if (ctx.ReceiverSources is not { } sources) return slot;
+        foreach (var source in sources)
+            if (!source.Exact || bridges[slot].Contains(source)) return slot;
+        return null;
     }
 
     private static bool IsNativeReceiver(ref LowerContext ctx, TypeInfo receiver)

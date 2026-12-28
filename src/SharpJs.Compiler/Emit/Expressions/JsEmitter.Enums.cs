@@ -1,10 +1,54 @@
 using Acornima;
 using Acornima.Ast;
+using SharpJs.Compiler.Ir;
 
 namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
+    private sealed partial class ModuleScope
+    {
+        private Dictionary<(Metadata.LoadedAssembly, System.Reflection.Metadata.TypeDefinitionHandle, string),
+            (string Name, IrBuilder.EnumDescriptor Table)>? _enumTables;
+
+        /// <summary>按最终使用方分配常量。模块方法与内部类可能来自不同的绑定作用域。</summary>
+        public Identifier EnumTable(IrBuilder.EnumDescriptor table)
+        {
+            _enumTables ??= [];
+            var key = (table.Assembly, table.Definition, table.Tag);
+            if (_enumTables.TryGetValue(key, out var existing)) return new Identifier(existing.Name);
+            var stem = "$enum$" + JsNaming.EscapeIdentifier(table.Tag);
+            var name = stem;
+            for (int suffix = 1; Reserved(name) || ReferencedTypes.Contains(name); suffix++)
+                name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Reserve(name);
+            _enumTables.Add(key, (name, table));
+            return new Identifier(name);
+        }
+
+        // 名字和掩码在同一索引。直接发射 BigInt，避免每次格式化都拆分文本或经过 Number。
+        public void WriteEnumTables(ModuleDocument.Builder output)
+        {
+            if (_enumTables == null) return;
+            var format = ModuleMember(Outputs.Runtime, Resolve(RuntimeOp.EnumToString));
+            output.InsertConstants(_enumTables.Values.Select(pair =>
+            {
+                var table = pair.Table;
+                var data = new ObjectExpression(NodeList.From<Node>(
+                    Property("type", Literal(table.Tag)), Property("width", Integer(table.Width)),
+                    Property("unsigned", ExprBoolean(table.Unsigned)), Property("flags", ExprBoolean(table.Flags)),
+                    Property("names", new ArrayExpression(NodeList.From<Expression?>(table.Entries.Select(e => Literal(e.Name))))),
+                    Property("values", new ArrayExpression(NodeList.From<Expression?>(table.Entries.Select(e => BigIntegerValue(e.Bits))))),
+                    Property("format", new Identifier(format))));
+                return new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
+                    new VariableDeclarator(new Identifier(pair.Name), data)));
+            }));
+
+            static ObjectProperty Property(string name, Expression value) =>
+                new(PropertyKind.Init, new Identifier(name), value, computed: false, shorthand: false, method: false);
+        }
+    }
+
     /// <summary>常量直接发射字面量。动态值只读取一次，保留 null 和已在托管域中的参数。</summary>
     private static Expression ProjectEnum(Expression value, MarshalSpec spec, bool inbound)
     {

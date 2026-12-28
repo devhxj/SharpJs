@@ -107,6 +107,7 @@ public static partial class JsEmitter
             }
         }
 
+        plan.Imports.WriteEnumTables(output);
         return output.Build(plan.ModulePath, plan.CctorFieldReads, plan.HasTopLevelAwait);
     }
 }

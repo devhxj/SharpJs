@@ -128,15 +128,45 @@ public static partial class RuntimeModule
         if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string")) return JsRuntime.ObjectText(value);
         if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
             return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
-        var payload = JsRuntime.Get(value, "value");
-        if (JsRuntime.IsNotNullish(payload) && JsRuntime.IsNullish(JsRuntime.Get(value, "$types")))
+        // 普通对象可以有名为 value 的属性。只有装箱基元才按载荷和 CLR 类型格式化。
+        var boxes = _boxes;
+        if (boxes != null && JsRuntime.WeakSetHas(boxes, value) && JsRuntime.IsNullish(JsRuntime.Get(value, "$clone")))
         {
-            if (JsRuntime.Equal(TypeNameOf(value), "System.Boolean")) return JsRuntime.Truthy(payload) ? "True" : "False";
-            if (JsRuntime.Equal(TypeNameOf(value), "System.Char")) return CharacterString(payload);
-            return JsRuntime.ObjectText(payload);
+            var item = JsRuntime.Get(value, "value");
+            var map = JsRuntime.Get(value, "$enum");
+            return map is null ? PrimitiveText(item, TypeNameOf(value)) : JsRuntime.FormatEnum(map, item);
         }
         return TypeNameOf(value);
     }
+
+    [Jazor(Op.Import, RuntimeOp.PrimitiveString)]
+    public static string PrimitiveString(object? value, string type) => PrimitiveText(value, type);
+
+    /// <summary>装箱、受约束调用和元组元素共用同一套符号解释。传入的值已经解引用。</summary>
+    private static string PrimitiveText(object? item, string tag)
+    {
+        if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
+        if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
+        if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
+        if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "native uint") || IsUnsignedWide(tag)) return JsRuntime.ObjectText(UnsignedWide(item));
+        return JsRuntime.ObjectText(item);
+    }
+
+    // 基元模板接收按值读取的整数。窄整数在存储时已截断，Int64 和 IntPtr 的 BigInt 不经 Number。
+    // uint 和 ulong 的栈值可能是同一位模式的负数，输出前要按原位宽恢复无符号值。
+    private const string IntegerTextCase = "language:bcl/IntegerText.cs";
+
+    [Jazor(Op.Inline, "instance string System.SByte::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Byte::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int32::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int64::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.IntPtr::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt32::ToString()", "String(__arg1 >>> 0)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UIntPtr::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
+    private static void IntegerString() { }
 
     [Jazor(Op.Import, "instance string System.Char::ToString()", DifferentialCase = "language:audit/types/BoxedChar.cs")]
     public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));

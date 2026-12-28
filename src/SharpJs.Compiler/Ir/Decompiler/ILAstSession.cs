@@ -80,7 +80,7 @@ internal sealed class ILAstSession : IDisposable
 
     private MethodInput ReadInput(LoadedAssembly assembly, MethodDefinitionHandle method)
     {
-        var sites = new ILAstSites();
+        var sites = new ILAstSites(set);
         var tree = Read(assembly, method, sites: sites);
         // 读取失败时没有可靠的部分范围。原始解码仍可提供精确的坏令牌或截断位置。
         var body = new IlMethodBody(assembly, method, tree.CompletedStages.IsEmpty ? null : sites.Blocks);

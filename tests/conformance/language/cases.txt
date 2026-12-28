@@ -129,6 +129,7 @@ audit/values/TupleText.cs
 bcl/DateTimeProbe.cs
 bcl/GuidProbe.cs
 bcl/IntParse.cs
+bcl/IntegerText.cs
 bcl/Json.cs
 collections/DictEnum.cs
 collections/DictGet.cs
@@ -138,6 +139,7 @@ collections/DictionaryTryGet.cs
 collections/ListForeach.cs
 collections/ListSimple.cs
 collections/ListSort.cs
+enums/BoxedEnumText.cs
 enums/EnumFlags.cs
 enums/EnumString.cs
 enums/SwitchEnum.cs

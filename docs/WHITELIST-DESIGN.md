@@ -58,7 +58,9 @@
 
 三种参数异常还各有 `(string, string)`，其中 `ArgumentException` 另有 `(string, string, Exception)`。余下两种是 `NotSupportedException(string)` 和 `PlatformNotSupportedException()`。相同形参类型对应的参数角色可能不同，由[生成器](../src/SharpJs.Bindings.Generator/ExceptionConstructors.cs)根据真实声明核对。
 
-运行时共有 287 条 `Import`。其中 130 条为纯操作，3 条只提供默认值工厂，154 条映射成员。成员中有 72 条同时提供协议标识。例如 `JsonSerializer.Serialize<T>` 的可达性分析需发现闭合类型的公开 getter，调用仍按原签名导入。另有 6 条类型与句柄比较用 `Inline` 直接生成严格相等或不相等表达式。生成表的 229 个运行时成员包括 154 个导入、6 个内联、64 个编译入口及 5 个显式禁项。
+运行时的 `Import` 可以提供纯操作、默认值工厂或成员适配。成员还能同时提供协议标识。例如 `JsonSerializer.Serialize<T>` 的可达性分析需发现闭合类型的公开 getter，调用仍按原签名导入。类型与句柄比较用 `Inline` 直接生成严格相等或不相等表达式。
+
+基元实例的 `Inline` 模板读取接收者的值。直接调用和 `constrained.` 调用按同一核心类型身份匹配，装箱虚调用保留对象分派。以整数无参格式化为例，局部变量应生成 `String(n)`，真实的引用仍要在调用时读取。验证时同时检查表达式、导入和运行结果，避免为一次只读访问生成读写闭包。枚举的底层位宽、标志位和名称表从具体类型提取，在使用它的 JS 模块内共享。
 
 [实现检查](../tests/SharpJs.Compiler.Tests/RuntimeModuleTests.cs)核对需要介入的调用形态、模块归属和方法令牌。[证据检查](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)从实际程序集逐条对照操作、签名与差分用例。新增重载时先检查已有规则能否处理，再考虑新增编译逻辑。
 

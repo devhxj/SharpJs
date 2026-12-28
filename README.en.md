@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,486 regression tests passing" src="https://img.shields.io/badge/tests-4%2C486-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="287 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-287-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,573 regression tests passing" src="https://img.shields.io/badge/tests-4%2C573-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="290 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-290-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="All 98 valid ILSpy node kinds visited in tests" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 

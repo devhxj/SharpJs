@@ -15,6 +15,7 @@ public static partial class JsEmitter
                 : isStruct ? Child(0) : imports.RuntimeCall(RuntimeOp.NullCheck, Child(0));
             switch (operation)
             {
+                case BoundLoadConst { Value: IrBuilder.EnumDescriptor descriptor }: return imports.EnumTable(descriptor);
                 case BoundLoadConst c: return Constant(c.Value);
                 case BoundLoadException: return new Identifier(CaughtException);
                 case BoundLoadStaticField f:

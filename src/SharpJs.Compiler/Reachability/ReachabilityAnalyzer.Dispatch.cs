@@ -13,7 +13,7 @@ internal static partial class ReachabilityAnalyzer
     {
         private readonly HashSet<string> _allocatedKeys = [];
         private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
-        private readonly Dictionary<string, VirtualSlot> _virtualSlots = [];
+        private readonly Dictionary<(string Slot, ReceiverLimit? Limit), VirtualSlot> _virtualSlots = [];
         private readonly HashSet<DispatchBridge> _bridges = [];
         private readonly HashSet<(LoadedAssembly Assembly, TypeDefinitionHandle Handle)> _testedInterfaces = [];
 
@@ -38,8 +38,9 @@ internal static partial class ReachabilityAnalyzer
         }
 
         /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
-        private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, ILOpCode opcode, TypeInfo? constrainedType)
+        private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, CallSite site)
         {
+            var (opcode, constrainedType, _) = site;
             // 导出迭代器由恢复阶段生成 generator，恢复失败时由该阶段报告错误。
             // 只有特性指向本次 newobj 的嵌套类时，才可略过编译器生成的私有构造器。
             if (opcode == ILOpCode.Newobj && item.Assembly == target.Assembly &&
@@ -65,7 +66,7 @@ internal static partial class ReachabilityAnalyzer
             if (opcode == ILOpCode.Newobj)
                 AllocateType(target.Assembly, target.DeclaringType, new(target.Inst.TypeArgs, []), item.Module);
             else if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn && attributes.HasFlag(MethodAttributes.Virtual))
-                ProcessVirtualCall(item, target, constrainedType);
+                ProcessVirtualCall(item, target, site);
         }
 
         private void EnqueueStaticImplementation(MethodDispatch.Method declaration, TypeInfo constraint, ModuleRecord module)
@@ -89,9 +90,9 @@ internal static partial class ReachabilityAnalyzer
             }
         }
 
-        private void ProcessVirtualCall(MethodItem item, ResolvedMethod target, TypeInfo? constraint)
+        private void ProcessVirtualCall(MethodItem item, ResolvedMethod target, CallSite site)
         {
-            if (constraint is not null && DefinitionOf(constraint, item.Assembly.Metadata) is { } type)
+            if (site.Constraint is { } constraint && DefinitionOf(constraint, item.Assembly.Metadata) is { } type)
             {
                 AllocateType(type.Assembly, type.Handle, new(constraint.Args, []), item.Module);
                 // 值类型接收者已经确定。即使没有匹配的直接实现，也不能向其他分配类型广播该槽。
@@ -104,7 +105,7 @@ internal static partial class ReachabilityAnalyzer
                     return;
                 }
             }
-            RecordVirtualSlot(target.Declaration);
+            RecordVirtualSlot(target.Declaration, sources: site.Sources);
         }
 
         /// <summary>新分配类型与已知槽配对。反向配对由 <see cref="RecordVirtualSlot"/> 完成。</summary>
@@ -130,7 +131,8 @@ internal static partial class ReachabilityAnalyzer
         }
 
         /// <summary>用原始声明登记虚槽。接口和已绑定的框架虚方法另需供发射器选择实现的桥接名。</summary>
-        private void RecordVirtualSlot(MethodDispatch.Method declaration, string? boundClassSlot = null)
+        private void RecordVirtualSlot(MethodDispatch.Method declaration, string? boundClassSlot = null,
+            ReceiverLimit[]? sources = null)
         {
             var owner = declaration.Owner;
             var methodName = declaration.Name;
@@ -143,16 +145,29 @@ internal static partial class ReachabilityAnalyzer
                   sig.ParameterTypes.IsEmpty) &&
                 !MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))
                 return;
-            var slot = new VirtualSlot(declaration, TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type)
-                ? declaration.Slot(set, _formatter) : boundClassSlot);
+            var bridge = TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type)
+                ? declaration.Slot(set, _formatter) : boundClassSlot;
             var key = InstanceKey(owner.Assembly, declaration.Handle, owner.Inst.Key);
-            if (!_virtualSlots.TryAdd(key, slot)) return;
-            foreach (var (asm, th, inst, mod) in _allocatedTypes)
-                EnqueueOverrideIfMatch(asm, th, inst, slot, mod);
+            // 同一槽可以先从 A 调用，再从 B 或未知参数调用。按来源分别登记，不能让首个
+            // 调用点限制后续实现。没有上界的槽已覆盖其后的所有来源。
+            if (_virtualSlots.ContainsKey((key, null))) return;
+            if (sources == null) AddSlot(null);
+            else foreach (var source in sources) AddSlot(source);
+
+            void AddSlot(ReceiverLimit? limit)
+            {
+                var slot = new VirtualSlot(declaration, bridge, limit);
+                if (!_virtualSlots.TryAdd((key, limit), slot)) return;
+                foreach (var (asm, th, inst, mod) in _allocatedTypes)
+                    EnqueueOverrideIfMatch(asm, th, inst, slot, mod);
+            }
         }
 
         private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType, Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule)
         {
+            if (slot.Limit is { } limit && (limit.Exact
+                ? candidateAsm != limit.Assembly || candidateType != limit.Type
+                : !IsAssignableTo(candidateAsm, candidateType, limit.Assembly, limit.Type))) return;
             var declaration = slot.Declaration;
             var contract = declaration.Owner;
             if (!IsAssignableTo(candidateAsm, candidateType, contract.Assembly, contract.Type)) return;
@@ -171,7 +186,7 @@ internal static partial class ReachabilityAnalyzer
                 var defaultBody = TypeFacts.IsInterfaceDefinition(impl.Owner.Assembly, impl.Owner.Type);
                 if (defaultBody)
                     MarkOwner(impl.Owner, fromModule);
-                _bridges.Add(new DispatchBridge(receiver.ClassName, slot.Bridge ?? declaration.Slot(set, _formatter),
+                _bridges.Add(new DispatchBridge(receiver, slot.Bridge ?? declaration.Slot(set, _formatter),
                     impl.Slot(set, _formatter), arity, defaultBody ? impl.Owner.ClassName : null));
             }
         }

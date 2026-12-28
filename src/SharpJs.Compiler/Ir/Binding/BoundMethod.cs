@@ -94,6 +94,16 @@ internal sealed class BoundMethod
         site is [.., BoundRuntimeCall or BoundCall, BoundStoreIndirect { NeedsClone: false } store] &&
         Arguments.TryGetValue(store, out var operands) && operands is [0, var value] && value == ~(site.Length - 2);
 
+    /// <summary>只读接收者按原序使用一次，后续附加项都必须是编译器提供的常量。</summary>
+    internal bool ReadsReceiverWithConstants(BoundOperation[] site)
+    {
+        if (site.Length < 2 || Arguments[site[0]] is not [0] ||
+            !Arguments.TryGetValue(site[^1], out var inputs) || inputs.Length != site.Length - 1) return false;
+        for (int i = 0; i < inputs.Length; i++)
+            if (inputs[i] != ~i || i > 0 && site[i] is not BoundLoadConst) return false;
+        return true;
+    }
+
     // An intrinsic may lower to several primitive operations. Non-negative
     // references index source arguments, negative ones identify earlier steps.
     private void BindExpansion(ReadOnlySpan<IrOp> operations, BoundOperation[] site)

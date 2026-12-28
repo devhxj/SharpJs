@@ -33,14 +33,20 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
             : type;
 
     /// <summary>按已解析枚举的唯一实例字段确定存储类型。特性参数、验证栈和内存布局共用此结果。</summary>
-    internal TypeInfo? EnumStorage(TypeInfo type)
+    internal TypeInfo? EnumStorage(TypeInfo type) => EnumDefinition(type)?.Storage;
+
+    /// <summary>枚举成员、底层存储和装箱类型必须来自同一具体定义。System.Enum 本身没有枚举存储。</summary>
+    internal (LoadedAssembly Assembly, TypeDefinitionHandle Definition, TypeInfo Storage)? EnumDefinition(TypeInfo type)
     {
         if (ResolveDefinition(type) is not { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } handle })
             return null;
         var definition = (TypeDefinitionHandle)handle;
         var parent = owner.Metadata.GetTypeDefinition(definition).BaseType;
-        return !parent.IsNil && TokenResolver.TypeOf(owner, parent, this, Instantiation.Empty).Display == "System.Enum"
-            ? TypeShape.SingleInstanceField(owner, definition, this, Instantiation.Empty) : null;
+        if (parent.IsNil) return null;
+        var baseType = TokenResolver.TypeOf(owner, parent, this, Instantiation.Empty);
+        return baseType.DefinitionName == typeof(Enum).FullName && FrameworkAssembly.IsCore(ResolveDefinition(baseType).DeclaredAssemblyName)
+            && TypeShape.SingleInstanceField(owner, definition, this, Instantiation.Empty) is { } storage
+            ? (owner, definition, storage) : null;
     }
 
     /// <summary>TypeSpec 依赖调用点的泛型上下文，不能仅按元数据行缓存。</summary>

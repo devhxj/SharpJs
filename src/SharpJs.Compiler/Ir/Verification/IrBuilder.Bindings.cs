@@ -94,6 +94,7 @@ public static partial class IrBuilder
             if (!PushDefault(ref ctx, insn, returnType)) return false;
             count++;
         }
+        var receiver = hasReceiver && count <= ctx.Stack.Count ? ctx.Stack[^count] : default;
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
 
         if (binding.Kind == BindingKind.Compile)
@@ -121,6 +122,9 @@ public static partial class IrBuilder
             if (!slotOperands.IsDefaultOrEmpty)
                 return ctx.Error(DiagnosticIds.InvalidContractArgument,
                     $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {fullSig} 时需要分派到用户实现，不能使用内联模板。");
+            if (hasReceiver && binding.Kind == BindingKind.Inline && (ctx.ConstrainedType ?? declaringType) is { } type &&
+                TypeFacts.IsPrimitiveValueType(type))
+                args[0] = ScalarReceiver(ref ctx, args[0], receiver, type);
             var source = binding.InlineTemplate ?? string.Empty;
             return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
         }

@@ -19,7 +19,8 @@ public static partial class IrBuilder
             {
                 // 闭合接收者绑定已优先处理。原语按实际类型格式化，用户值类型继续解析自己的重写。
                 if (!TypeFacts.IsPrimitiveValueType(receiver)) return null;
-                if (!ctx.TryPop(instruction, out var value, out _)) return false;
+                if (!ctx.TryPop(instruction, out var value, out var state)) return false;
+                value = ScalarReceiver(ref ctx, value, state, receiver);
                 AddRuntime(ref ctx, RuntimeOp.PrimitiveString, [value, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiver))],
                     StackType.Object, method.ReturnType);
                 return true;

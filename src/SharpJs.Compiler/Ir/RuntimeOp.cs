@@ -146,6 +146,7 @@ enum RuntimeOp
     GenericMathUnary = 1315,
     GenericMathIdentity = 1316,
     GenericMathCompare = 1317,
+    BoxEnum = 1318,
 
     MemoryLocAlloc = 1600,
     MemoryLocAllocSpan = 1601,

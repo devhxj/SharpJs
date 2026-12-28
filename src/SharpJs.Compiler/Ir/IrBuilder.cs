@@ -1,6 +1,7 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 
@@ -53,11 +54,23 @@ public static partial class IrBuilder
         public SourceSymbols? Symbols { get; } = symbols;
         public IReadOnlySet<string>? ModuleNames { get; } = moduleNames;
         /// <summary>
-        /// 闭包中由用户类型实现的桥名。为 null 表示没有闭包信息，接口调用只按声明位置决定是否分派。
+        /// 每个槽实际生成转发桥的类型。为 null 表示没有闭包信息，接口调用只按声明位置决定是否分派。
         /// </summary>
-        public IReadOnlySet<string>? DispatchBridges { get; init; }
+        public ILookup<string, ReceiverLimit>? DispatchBridges { get; init; }
         internal Reachability.FrameworkBodies? FrameworkBodies { get; init; }
         private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;
+        private Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), EnumDescriptor>? _enums;
+
+        internal EnumDescriptor EnumTable(TypeNameFormatter formatter,
+            (LoadedAssembly Assembly, TypeDefinitionHandle Definition, TypeInfo Storage) definition, TypeInfo type)
+        {
+            var tag = TypeFacts.RuntimeTypeTag(type);
+            var key = (definition.Assembly, definition.Definition, tag);
+            _enums ??= [];
+            if (!_enums.TryGetValue(key, out var table))
+                _enums.Add(key, table = EnumMetadata(formatter, definition, tag));
+            return table;
+        }
 
         public bool TryGetTemplate(string source, int arity, bool alias, out InlineTemplate template, out string error)
         {

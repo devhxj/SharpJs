@@ -59,15 +59,6 @@ internal static partial class ReachabilityAnalyzer
                         $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} {kind} IL_{instruction.Offset:X4} 解码失败：{exception.Message}"));
                 }
             }
-            if (sites.IdentityReceivers != null)
-                foreach (var receiver in sites.IdentityReceivers)
-                {
-                    if (receiver is not { ParentModule: { } module, MetadataToken.Kind: HandleKind.TypeDefinition } ||
-                        receiver.KnownTypeCode == ICSharpCode.Decompiler.TypeSystem.KnownTypeCode.Object ||
-                        set.Find(module.AssemblyName) is not { } image || !ILSpyImageResolver.Matches(module.MetadataFile, image))
-                        _unknownIdentity = true;
-                    else ObserveIdentity(image, (TypeDefinitionHandle)receiver.MetadataToken);
-                }
         }
 
         private void FollowReference(MethodItem item, MemberContext members, ILAstSites sites, IlInstruction instruction)
@@ -98,9 +89,15 @@ internal static partial class ReachabilityAnalyzer
                 case HandleKind.MethodSpecification:
                     var constrainedType = members.Constraint(instruction.Constraint);
                     var call = members.Method(handle);
+                    var receiver = sites.ReceiverAt(instruction.NextOffset);
+                    if (receiver.Identity)
+                    {
+                        if (receiver.Sources == null) _unknownIdentity = true;
+                        else foreach (var source in receiver.Sources) ObserveIdentity(source.Assembly, source.Type);
+                    }
                     if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn &&
-                        MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, sites.HostReceiver(instruction.NextOffset),
-                            constrainedType, _formatter) is { } implementation)
+                        MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, receiver.Sources,
+                            opcode, constrainedType, _formatter) is { } implementation)
                     {
                         if (bindings.Restriction(set, call) is { } denied)
                             RecordBindingHit(call.FullSignature, denied, item.Module);
@@ -108,8 +105,9 @@ internal static partial class ReachabilityAnalyzer
                             EnqueueMethod(ResolvedMethod.From(implementation), "override", item.Module);
                         break;
                     }
-                    if (ResolveMethod(item, call, constrainedType, opcode) is { } target)
-                        ProcessMethodTarget(item, target, opcode, constrainedType);
+                    var site = new CallSite(opcode, constrainedType, receiver.Sources);
+                    if (ResolveMethod(item, call, site) is { } target)
+                        ProcessMethodTarget(item, target, site);
                     break;
 
                 case HandleKind.TypeDefinition:

@@ -82,6 +82,10 @@ public static partial class JsEmitter
 
             switch (op)
             {
+                case BoundLoadConst { Value: IrBuilder.EnumDescriptor }:
+                    // 格式化函数是表中的共享引用。没有枚举表的 Object.ToString 不引入枚举算法。
+                    UseHelper(RuntimeOp.EnumToString);
+                    break;
                 case BoundMakeRef r:
                     UseHelper(RuntimeOp.ManagedReference);
                     if (r.TypeJsName is { } rtj) ReferencedTypes.Add(rtj);
@@ -219,8 +223,10 @@ public static partial class JsEmitter
                 case BoundStoreElem:
                     UseHelper(RuntimeOp.StElem);
                     break;
-                case BoundArrayElemRef:
+                case BoundArrayElemRef address:
                     UseHelper(RuntimeOp.LdElemA);
+                    // 一次性只读地址可以恢复为受检的元素读取。最终只保留实际出现在 ESTree 中的入口。
+                    if (!address.CloneStruct && address.ExpectedElementType == null) UseHelper(RuntimeOp.LdElem);
                     break;
             }
         }

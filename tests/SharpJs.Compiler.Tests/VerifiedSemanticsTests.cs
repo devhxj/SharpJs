@@ -69,6 +69,22 @@ public sealed class VerifiedSemanticsTests
     }
 
     [Fact]
+    public void InlineWritesToMembersKeepValuesAndWritesToParametersKeepPrivateBindings()
+    {
+        Assert.True(InlineTemplate.TryParse("__arg1[__arg2] = __arg3", 3, out var set, out var error), error);
+        Assert.True(set.NeedsSnapshot(3, 2));
+        var target = new Acornima.Ast.Identifier("target");
+        var value = new Acornima.Ast.Identifier("value");
+        var write = Assert.IsType<Acornima.Ast.AssignmentExpression>(set.Expand([target, JsEmitter.Literal("x"), value]));
+        Assert.Same(target, Assert.IsType<Acornima.Ast.MemberExpression>(write.Left).Object);
+        Assert.Same(value, write.Right);
+
+        Assert.True(InlineTemplate.TryParse("__arg1 = __arg2", 2, out var assign, out error), error);
+        var call = Assert.IsType<Acornima.Ast.CallExpression>(assign.Expand([target, value]));
+        Assert.IsType<Acornima.Ast.ArrowFunctionExpression>(call.Callee);
+    }
+
+    [Fact]
     public void BindingProofsRemainSlotSensitiveAtTheVerificationBoundary()
     {
         Assert.True(InlineTemplate.TryParse("(__arg1).length | 0", 1, out var template, out var error), error);

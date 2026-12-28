@@ -87,7 +87,10 @@ internal static class TypeFacts
         var baseHandle = assembly.Metadata.GetTypeDefinition(handle).BaseType;
         if (baseHandle.IsNil) return false;
         var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, Instantiation.Empty);
-        if (baseInfo.Display is "System.ValueType" or "System.Enum") return true;
+        // Enum 继承 ValueType，但它本身是所有装箱枚举共用的抽象引用类型。
+        if (FrameworkTypeInfo.IsCoreIdentity(set, assembly, baseInfo, typeof(ValueType).FullName!))
+            return !FrameworkTypeInfo.IsCoreIdentity(set, assembly, assembly.DefinitionType(handle), typeof(Enum).FullName!);
+        if (FrameworkTypeInfo.IsCoreIdentity(set, assembly, baseInfo, typeof(Enum).FullName!)) return true;
         if (baseInfo.Source == TypeSource.Definition && baseInfo.Owner is not null && baseInfo.Handle is { Kind: HandleKind.TypeDefinition } bh)
             return IsValueTypeDefinition(set, baseInfo.Owner, (TypeDefinitionHandle)bh, formatter);
         return false;

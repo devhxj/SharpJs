@@ -98,9 +98,6 @@ public static partial class RuntimeModule
         return JsRuntime.Concat2(JsRuntime.SliceText(text, 0, last), JsRuntime.FromCharCode(digit - 1));
     }
 
-    [Jazor(Op.Import, RuntimeOp.PrimitiveString)]
-    public static string PrimitiveString(object? value, string type) => ValueToString(value, type);
-
     // The JS host has no managed stack reservation API. Recursive entry
     // into the generated method is subject to the host's stack limit.
     [Jazor(Op.Import, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()", DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]

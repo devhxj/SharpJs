@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -62,6 +63,8 @@ public static partial class IrBuilder
         public Dictionary<int, int> BlockIdByOffset = blockIdByOffset;
         public int MaxStackSlots = maxStackSlots;
         public TypeInfo? ConstrainedType;
+        /// <summary>当前虚调用的来源。取址验证复制上下文时也保留原接收者，不能从委托的形参栈重新猜测。</summary>
+        public ReceiverLimit[]? ReceiverSources;
         /// <summary>
         /// 当前 callvirt 的用户实现槽名，只在本指令降级时有效。缺少槽时才执行白名单载体实现。
         /// </summary>
@@ -132,6 +135,15 @@ public static partial class IrBuilder
             ? ctx.Push(resultType.Value, exactType?.Display == "float32", resultType == StackType.ValueType, exactType: exactType)
             : null;
         ctx.Ops.Add(new IrRuntimeCall(result, resultType, operation, [.. arguments], CloneReturn: cloneReturn));
+    }
+
+    /// <summary>只读的基元和枚举适配按值接收。真实 byref 在调用时读取，已是值的操作数直接传递。</summary>
+    private static int ScalarReceiver(ref LowerContext ctx, int slot, SlotState state, TypeInfo storage)
+    {
+        if (state.Type != StackType.ManagedRef || state.IsDirectRef) return slot;
+        var result = ctx.TemporarySlot;
+        ctx.Ops.Add(new IrLoadIndirect(result, StackTypeOf(storage), slot, NeedsClone: false));
+        return result;
     }
 
     // A non-CIL operand lives only inside this site's binding expansion.

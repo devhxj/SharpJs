@@ -115,6 +115,19 @@ internal sealed partial class ILAstTranslation
                 throw new Rejected(call, "invalid verified call target");
             if (site is [BoundCall { Target.Web: { Arguments.IsDefault: false } host } invocation])
                 return HostInvocation(call, invocation, host, nodes, prefix);
+            // 仅有一次立即读取且其余操作数全是常量时，地址不会逃逸，也没有后续实参能改写它。
+            // 在创建实参快照之前恢复读取，否则临时变量会把原本相邻的取址和解引用分开。
+            if (nodes is [var address] && site is [BoundLoadIndirect { NeedsClone: false } read, ..] &&
+                owner.projection.ReadsReceiverWithConstants(site))
+            {
+                var input = ReadStorage(address, read, prefix);
+                if (ILInlining.RequiresSnapshot(op, 0) && !ILInlining.IsStable(input))
+                    input = owner.Snapshot(input, prefix, "receiver value");
+                var operands = new ILInstruction[site.Length - 1];
+                operands[0] = input;
+                for (int i = 1; i < operands.Length; i++) operands[i] = Operation(site[i], origin);
+                return Operation(op, origin, operands);
+            }
             var values = Arguments(nodes, prefix, op);
             // A direct RVA initializer needs only the bytes. Do not embed the
             // input MVID and field identity in a literal array initializer.
@@ -137,6 +150,32 @@ internal sealed partial class ILAstTranslation
                 return Operation(op, origin, values);
             }
             return Expand(call, site, values, prefix);
+        }
+
+        /// <summary>把一次性地址还原为原存储的读取。保留字段判空和数组边界检查，真实引用仍调用 getter。</summary>
+        private ILInstruction ReadStorage(IL.ILInstruction address, BoundLoadIndirect read, List<StLoc> prefix)
+        {
+            var value = Read(address, prefix);
+            // ILSpy 为可能是引用类型的泛型约束插入包装。此时绑定已经证明闭合接收者按值读取。
+            if (address is IL.LdObjIfRef guarded) address = guarded.Target;
+            var origin = owner.Origin(address);
+            return value switch
+            {
+                Instruction { Operation: BoundMakeRef { NeedsClone: false, Marshal.TextEnum: null } }
+                    when address is IL.LdLoca local => new LdLoc(owner.Variable(local.Variable), origin),
+                Instruction { Operation: BoundMakeRef { NeedsClone: false, Marshal.TextEnum: null,
+                    Target: IrNamedReferenceTarget field } } when address is IL.LdsFlda =>
+                    Operation(new BoundLoadStaticField(read.Type, field.Name, null, false, false, null, false), origin),
+                Instruction { Operation: BoundMakeModuleFieldRef field } =>
+                    Operation(new BoundLoadStaticField(read.Type, field.JsName, field.FromModulePath, true, false,
+                        null, false, field.Projection), origin),
+                Instruction { Operation: BoundMakeFieldRef { FieldIsStruct: false } field, Children: var children } =>
+                    Operation(new BoundLoadField(read.Type, field.FieldJsName, field.ReceiverIsByRef,
+                        field.ReceiverIsValueType, false), origin, children),
+                Instruction { Operation: BoundArrayElemRef { CloneStruct: false, ExpectedElementType: null }, Children: var children } =>
+                    Operation(new BoundLoadElem(read.Type, false, ""), origin, children),
+                _ => Operation(read, origin, value)
+            };
         }
 
         private ILInstruction Expand(IL.ILInstruction node, BoundOperation[] site, ILInstruction[] values, List<StLoc> prefix)

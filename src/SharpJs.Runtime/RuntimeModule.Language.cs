@@ -18,13 +18,16 @@ internal static partial class JsRuntime
     internal static extern bool ContainsBits(object? value, object? flag);
 
     [ESInline("__arg1.split('|')")]
-    internal static extern Array<string> EnumEntries(string map);
+    internal static extern Array<string> SplitTags(string map);
 
-    [ESInline("__arg1.indexOf('=')")]
-    internal static extern int EntrySeparator(string entry);
+    [ESInline("__arg1.names")]
+    internal static extern Array<string> EnumNames(object map);
 
-    [ESInline("BigInt(__arg1)")]
-    internal static extern BigInt EnumBits(object? value);
+    [ESInline("__arg1.values")]
+    internal static extern Array<BigInt> EnumValues(object map);
+
+    [ESInline("__arg1.format(__arg2, __arg1)")]
+    internal static extern string FormatEnum(object map, object? value);
 
     [ESInline("__arg1 === 0 || __arg1 === 0n")]
     internal static extern bool IsZero(object? value);
@@ -156,12 +159,8 @@ public static partial class RuntimeModule
     {
         var item = Deref(value);
         if (JsRuntime.IsNullish(item)) return "";
-        if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
-        if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
-        if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
-        if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "System.UInt64")) return JsRuntime.ObjectText(UnsignedWide(item));
         if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalToString(item);
-        if (!JsRuntime.IsTuple(item)) return JsRuntime.ObjectText(item);
+        if (!JsRuntime.IsTuple(item)) return PrimitiveText(item, tag);
         return JsRuntime.Concat2("(", JsRuntime.Concat2(TupleContents(item), ")"));
     }
 
@@ -207,30 +206,39 @@ public static partial class RuntimeModule
     public static bool EnumHasFlag(object? receiver, object? flag) =>
         JsRuntime.ContainsBits(JsRuntime.Payload(Deref(receiver)), JsRuntime.Payload(Deref(flag)));
 
-    [Jazor(Op.Import, RuntimeOp.EnumToString)]
-    public static string EnumToString(object? value, string tag, string map)
+    /// <summary>箱子只携带共享表的引用。格式化时读取当前值，保留 unbox 写回，不为每个箱子创建委托。</summary>
+    [Jazor(Op.Import, RuntimeOp.BoxEnum)]
+    public static object? BoxEnum(object? value, object map)
     {
-        var number = JsRuntime.Payload(Deref(value));
-        var entries = JsRuntime.EnumEntries(map);
-        int width = JsRuntime.IntegerValue(entries[1]);
-        var original = BigInt.AsUintN(width, JsRuntime.EnumBits(number));
+        if (value is null) return null;
+        var box = Box(JsRuntime.GetText(map, "type"), value, true);
+        JsRuntime.Set(box, "$enum", map);
+        return box;
+    }
+
+    /// <summary>名称和掩码由编译器按无符号位模式排序。精确名称优先，其次尝试分解 Flags，最后按原符号输出。</summary>
+    [Jazor(Op.Import, RuntimeOp.EnumToString)]
+    public static string EnumToString(object? value, object map)
+    {
+        int width = JsRuntime.GetInt32(map, "width");
+        var names = JsRuntime.EnumNames(map);
+        var values = JsRuntime.EnumValues(map);
+        var original = BigInt.AsUintN(width, JsRuntime.ToBigInt(value));
         var bits = original;
         var result = "";
-        for (int i = entries.Length - 1; i >= 3; i--)
+        for (int i = values.Length - 1; i >= 0; i--)
         {
-            var entry = entries[i];
-            int separator = JsRuntime.EntrySeparator(entry);
-            var name = JsRuntime.SliceText(entry, 0, separator);
-            var mask = JsRuntime.EnumBits(JsRuntime.SliceText(entry, separator + 1, JsRuntime.StringLength(entry) - separator - 1));
-            if (BigInt.Equal(mask, original)) return name;
-            if (JsRuntime.Equal(entries[0], "flags=1") && !JsRuntime.IsZero(mask) && JsRuntime.ContainsBits(bits, mask))
+            var mask = values[i];
+            if (JsRuntime.StrictEquals(mask, original)) return names[i];
+            if (JsRuntime.GetBoolean(map, "flags") && !JsRuntime.IsZero(mask) && JsRuntime.ContainsBits(bits, mask))
             {
                 bits -= mask;
+                var name = names[i];
                 result = JsRuntime.StringLength(result) == 0 ? name : JsRuntime.Concat2(name, JsRuntime.Concat2(", ", result));
             }
         }
         if (JsRuntime.StringLength(result) != 0 && JsRuntime.IsZero(bits)) return result;
-        return JsRuntime.ObjectText(JsRuntime.Equal(entries[2], "u") ? original : BigInt.AsIntN(width, original));
+        return JsRuntime.ObjectText(JsRuntime.GetBoolean(map, "unsigned") ? original : BigInt.AsIntN(width, original));
     }
 
     private static bool IsUnsignedWide(string tag) => JsRuntime.Equal(tag, "System.UInt64") || JsRuntime.Equal(tag, "System.UIntPtr");

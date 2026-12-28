@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
@@ -30,8 +31,8 @@ public static partial class JsEmitter
         private readonly Dictionary<string, SortedSet<string>> internalExportsByModule = new(StringComparer.Ordinal);
         private readonly RuntimeRequirements requirements = new();
         // 所有降级作用域共用闭包中实际发射的接口和框架重写桥。
-        private readonly IReadOnlySet<string> dispatchBridges =
-            reachability.DispatchBridges.Select(static bridge => bridge.Slot).ToHashSet(StringComparer.Ordinal);
+        private readonly ILookup<string, ReceiverLimit> dispatchBridges =
+            reachability.DispatchBridges.ToLookup(static bridge => bridge.Slot, static bridge => bridge.Receiver, StringComparer.Ordinal);
 
         private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null) =>
             new(moduleNames, symbols)

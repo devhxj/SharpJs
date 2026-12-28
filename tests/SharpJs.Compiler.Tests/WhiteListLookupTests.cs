@@ -43,6 +43,34 @@ public sealed class WhiteListLookupTests
     }
 
     [Theory]
+    [InlineData("System.SByte")]
+    [InlineData("System.Byte")]
+    [InlineData("System.Int16")]
+    [InlineData("System.UInt16")]
+    [InlineData("System.Int32")]
+    [InlineData("System.UInt32")]
+    [InlineData("System.Int64")]
+    [InlineData("System.UInt64")]
+    [InlineData("System.IntPtr")]
+    [InlineData("System.UIntPtr")]
+    public void IntegerTextInlinesOnlyTheParameterlessSignature(string name)
+    {
+        using var set = AssemblySet.Open(typeof(object).Assembly.Location);
+        var formatter = new TypeNameFormatter(set);
+        var bindings = BindingScanner.LoadBuiltIns(set, []);
+        Assert.True(set.Main.TryFindType(name, out var type));
+        var members = new MemberContext(set.Main, type, Instantiation.Empty, formatter);
+        var methods = set.Main.Metadata.GetTypeDefinition(type).GetMethods().Select(h => members.Method(h))
+            .Where(m => m.Name == nameof(object.ToString) && m.Signature.Header.IsInstance).ToArray();
+        var direct = Assert.Single(methods, m => m.Signature.ParameterTypes.IsEmpty);
+        var binding = WhiteListLookup.Resolve(set, formatter, bindings, direct, null);
+        Assert.Equal(BindingKind.Inline, binding.Entry?.Kind);
+        Assert.Equal("language:bcl/IntegerText.cs", binding.Entry?.DifferentialCase);
+        var formatted = Assert.Single(methods, m => m.Signature.ParameterTypes is [{ Display: "string" }]);
+        Assert.NotSame(binding.Entry, WhiteListLookup.Resolve(set, formatter, bindings, formatted, null).Entry);
+    }
+
+    [Theory]
     [InlineData("Library", true)]
     [InlineData("Other", false)]
     public void RawStackUsesTheMemberScopeAndCannotBypassARefusal(string name, bool applies)

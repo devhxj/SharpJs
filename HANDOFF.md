@@ -1,5 +1,60 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 记录分派与数值文本
+
+2026-12-28，基于 `b587bf9`。按 [GOAL §10](GOAL.md#10-验证体系) 同时检查最终 JS、模块依赖与执行结果。下列输出位于本地 `out/receiver/final/`。对照组保留在 `out/record-work/` 和 `out/receiver/`，均未纳入源码。
+
+**实际输出。** [记录回归](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)按导出函数检查分派。已知接收者可以直接调用记录的重写，装箱整数不探测无关记录的虚槽，未知来源、混合来源和经 `ref` 改写的值仍可调用正确实现。[整数和枚举回归](tests/SharpJs.Compiler.Tests/ScalarTextEmissionTests.cs)在四种配置下解析模块，检查导入、共享表、64 位掩码和初始化顺序，并执行数组越界、空引用及别名写回用例。
+
+以下函数依次取自 `receivers/equal/host.mjs`、`language/IntegerText/probe.js` 和 `language/BoxedEnumText/probe.js`。
+
+```js
+export function Literal() {
+  return { X: 3 };
+}
+export function Test(n) {
+  n = n | 0;
+  const a2 = $Test_A.$new__int32(n);
+  const a = $Test_A.$new__int32(n);
+  return Boolean(a2.Equals__object(a));
+}
+
+function Constrained__G_uint32(value) {
+  return String(value >>> 0);
+}
+function Constrained__G_uint64(value) {
+  return String(BigInt.asUintN(64, value));
+}
+
+function ViaGeneric__G_System_2EDayOfWeek(value) {
+  return EnumToString(value, $enum$System_2EDayOfWeek);
+}
+```
+
+**成本。** 按字节计入各样本入口和所有生成的 JS 依赖，排除测试驱动、声明与映射。新样本在上轮不支持，比较起点为本轮首次可执行实现。
+
+| 输入 | 对照输出 | 对照字节 | 本轮字节 | JS 检查 |
+| --- | --- | ---: | ---: | --- |
+| 差分语料，开启优化 | `record-work/plain` | 1,599,018 | 1,543,043 | 132 个模块。简单属性赋值去掉多余的箭头函数封装，保留有副作用实参的快照 |
+| 差分语料，关闭优化 | `record-work/baseline` | 1,600,948 | 1,544,973 | 132 个模块。两种设置均减少 55,975 字节 |
+| [RecordObject](tests/conformance/language/objects-members/RecordObject.cs) | `record-work/language` | 40,489 | 35,719 | 入口从 12,043 降至 8,745 字节。虚槽探测从 17 处降到 3 处，剩余为一个未知参数和两个装箱结构体调用 |
+| [IntegerText](tests/conformance/language/bcl/IntegerText.cs) | `receiver/newcases` | 19,817 | 16,983 | 10 种整数的无参调用按位宽和符号输出。一次性的局部取址不生成读写闭包 |
+| [BoxedEnumText](tests/conformance/language/enums/BoxedEnumText.cs) | `receiver/enums` | 22,735 | 18,620 | 三个具体枚举各有一份表。装箱不创建委托，格式化不再拆分字符串 |
+
+独立 Node 还执行了 11 个小型探针。仅一次枚举格式化时，共享表使入口从 419 增至 683 字节，运行时从 10,206 降至 7,126 字节，含字符串模块共从 11,006 降至 8,190 字节。对照目录为 `out/receiver/round3/enum/`。同轮整数探针从 1,248 降至 587 字节，已无运行时模块。
+
+**复验环境。** Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。执行[路线图命令](ROADMAP.md#复现与验证命令)，Jazor 手写声明按下节命令核对 `10dc49ac`。浏览器用 CLI 重新编译上轮的 `browser-on/Probe.dll`，分别开启和关闭优化，由临时回环 HTTP 服务提供模块。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 0 警告、0 错误。定向 54 项通过。全量编译器 4,548 项、分析器 25 项，共 4,573 项通过，0 跳过 |
+| 差分与生成质量 | 优化与 Source Map 四种组合各 27 组、3,339 步通过。模块图、声明和确定性通过。两次 ESTree 度量的 3,422 个方法体逐字节一致。语料访问 90/98 种有效 ILSpy 节点，合并回归后 98/98 |
+| 独立对照 | 语言样本 290/290。大应用与 Fastenshtein 各三轮及独立 Node 复验通过。IL 自检与 36 个 DLL、23,832 个方法、310,227 条指令、406 个异常区域对照通过，0 差异、0 未核对 |
+| 声明与 Web | 契约审计 381 个文件、0 违规。框架资源与 34 个手写文件同步。采集器自测 2 项通过，350 个 WebIDL 输入离线再生无差异。核对 404 个枚举与 575 个必填字段。两种配置各执行 1,822 个枚举导出和 472 个联合类型的 1,447 个隐式转换。无头 Firefox 各通过 12 项，包括 Intl 选项、DOM 事件、值复制与空引用 |
+| 串行动态插桩 | 编译器 4,548 项全部通过。行 14,766 / 15,522（95.13%），分支 17,275 / 19,464（88.75%）。**分支未达到 95%，覆盖率门禁失败**。本地报告为 `TestResults/receiver-final.cobertura.xml` |
+
+**范围。** `int.ToString("X")` 仍报 `SJS0009`。无参格式化的结果不能推及所有插值、格式与区域参数，也未验证 64 位枚举的公开 JS 数值边界。本轮未重跑全量 BCL 探测，未在 Windows、macOS 或 ARM 上复验。
+
 ## 记录投影复验
 
 2026-12-28，基于 `c06f5d3`。当前规则见[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影)。[回归样例](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)在开启和关闭可选优化时检查 JS 自有键、异常顺序、引用身份和值复制。[语言对照](tests/conformance/language/objects-members/RecordObject.cs)覆盖经 `object` 调用的相等比较、散列和格式化，以及结构体直接调用与装箱后的重写。
@@ -13,7 +68,7 @@
 | 读取展开前的原对象、把 `object` 属性拆箱、判断运行时类型 | 读取失败、拆箱失败或类型不匹配 | 对需要原始存储、分派和类型身份的业务记录保留托管布局 |
 | 只设置 `Intl.NumberFormatOptions.LocaleMatcher` | 另有 16 个值为 `undefined` 的自有键，`Options()` 函数为 2,504 字节 | 只有 `localeMatcher`。两种配置的函数均为 70 字节，按函数声明至右花括号含换行计 |
 
-**实现范围。** WebIDL 的 233 个分组工厂共用主构造器的记录投影，删除对应的内联模板。构造时省略可选空值，`with` 重置时删除副本的键。非空默认参数在编译为 CIL 时已补齐。需要保持固定键集合的业务导出还应注意，接收者退化为 `object` 或虚调用存在多种可能实现时，同一闭包中其他业务记录也可能保留托管表示。已验证受约束的元组散列不会扩大该范围。
+**实现范围。** WebIDL 的 233 个分组工厂共用主构造器的记录投影，删除对应的内联模板。构造时省略可选空值，`with` 重置时删除副本的键。非空默认参数在编译为 CIL 时已补齐。该版本能排除受约束的元组散列对其他记录的影响，多来源虚调用的后续改进见[记录分派与数值文本](#记录分派与数值文本)。
 
 **复验环境。** Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。执行[路线图命令](ROADMAP.md#复现与验证命令)，输出根目录为本地 `out/record-work/`，手写声明用 `dotnet run --file scripts/csharp/sync-ecmascript.cs -c Release -- --check ../Jazor/src/ECMAScript/internal` 核对 Jazor `10dc49ac`。
 
@@ -28,7 +83,7 @@
 
 **产物成本。** 开关优化各 132 个模块，JS 分别为 1,599,018 和 1,600,948 字节。相对上轮 `out/host-scope/` 各增加 2,689 字节。装箱身份处理分布在 25 个语料的 `runtime.mjs` 中，`m12-types` 删除两个多余的虚调用桥。现有差分语料不包含上述 `Options()` 探针。
 
-**独立缺口。** `static string IntText(int value) => value.ToString();` 在 `IL_0002` 报 `SJS0009`，目标为 `System.Int32::ToString()`。记录的 `PrintMembers` 和插值使用不同调用路径。这里的格式化对照不覆盖全部数字重载。
+**当时的缺口。** `System.Int32::ToString()` 在 `IL_0002` 报 `SJS0009`。无参重载已在[后续复验](#记录分派与数值文本)中通过。
 
 ## 宿主作用域
 
@@ -73,7 +128,7 @@
 | 独立对照 | 语言样本 287/287。大应用和 Fastenshtein 各三轮通过，独立 Node 复验一致。IL 语料自检通过，36 个 DLL、23,829 个方法、310,126 条指令、406 个异常区域，0 差异、0 未核对 |
 | 串行动态插桩 | 4,518 项编译器测试通过。行 14,487 / 15,231（95.12%），分支 16,789 / 18,962（88.54%）。**分支未达 95%**，分母不变时还需覆盖 1,225 个分支。报告为 `TestResults/web-projections.cobertura.xml` |
 
-**已知边界。** 声明检查不能证明每个重载均在浏览器中可执行。没有跨浏览器、跨 JS 全局环境或 Windows、macOS、ARM 的本地复验。JS 形状相同的联合分支无法无损区分。结构化记录数组缺少名义构造器，只按对象形态检查。公开可变枚举数组字段保留引用身份，不复制为文本数组。装箱枚举和 `System.Enum` 的格式化另见[当前推进](ROADMAP.md#当前推进)。
+**已知边界。** 声明检查不能证明每个重载均在浏览器中可执行。没有跨浏览器、跨 JS 全局环境或 Windows、macOS、ARM 的本地复验。JS 形状相同的联合分支无法无损区分。结构化记录数组缺少名义构造器，只按对象形态检查。公开可变枚举数组字段保留引用身份，不复制为文本数组。装箱枚举和 `System.Enum` 的格式化另见[后续复验](#记录分派与数值文本)。
 
 ## 工程输入与调用点映射
 
@@ -207,7 +262,7 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 - **统计范围**。176 个参考程序集共 4,302 个公开可见类型和 52,070 个公开方法定义，含构造器和访问器。7,222 个公开字段未做调用测试。计入平台和硬件专用成员以及 §2 非目标。27 个差分项目与 287 个语言样本共直接引用其中 635 个方法定义。静态引用量和编译器自身的代码覆盖率都不能衡量 BCL 行为覆盖率。
 - **编译探测**。每个方法分别尝试一种默认初始化的调用形态，泛型尝试用 `int` 闭合，关闭可选优化。46,009 个受阻，4,750 个生成 JS，1 个触发编译器异常，1,310 个未能构造探针。生成结果中 175 个包含直接自调用的可疑实现。合成入口未执行。首条错误集中在实例成员、构造、闭合签名与局部量表示，需沿实际依赖确认原因。
 - **定向差分**。同一程序集分别开关优化。117 个场景中 60 个受阻，1 个编译器异常，1 个只编译，48 个在所测输入上一致，7 个结果有差异。两种配置下均复现四个位运算场景栈溢出、`ToUpperInvariant` 对 ß 的处理差异、JSON 转义差异以及装箱枚举的格式化差异。优先排查 VM 递归占位和静默错译。
-- **枚举**。`DayOfWeek.Tuesday` 直接导出 `2`，直接格式化得到 `"Tuesday"`。经 `object` 形参调用得到 `"2"`，经 `System.Enum` 形参调用触发编译器 `BadImageFormatException`。Web 投影未计入 BCL 分母，文本枚举和 `Intl.RelativeTimeFormat` 的新结果见[Web 专项复验](#web-原生映射与结构化记录)。
+- **枚举**。当时 `DayOfWeek.Tuesday` 直接导出 `2`，直接格式化得到 `"Tuesday"`。经 `object` 形参调用得到 `"2"`，经 `System.Enum` 形参调用触发编译器 `BadImageFormatException`。两种形参均已在[后续复验](#记录分派与数值文本)中通过。Web 投影未计入 BCL 分母，文本枚举和 `Intl.RelativeTimeFormat` 的结果见[Web 专项复验](#web-原生映射与结构化记录)。
 
 ## D6 与 D8 内部自举重构（2026-12-27 至 2026-12-28）
 

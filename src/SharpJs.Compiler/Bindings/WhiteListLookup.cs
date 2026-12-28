@@ -60,7 +60,9 @@ internal static class WhiteListLookup
             // 原始栈操作需延后，例如 constrained. int32 的 ToString 可以有独立的绑定。
             if (receiver != null && receiver.Display != owner.Display)
             {
-                var key = Naming.MethodSignatureText(call.Signature, receiver.Display + "::" + call.Name);
+                // 泛型实参来自签名，可能使用 int32 等 IL 别名。成员的声明者始终使用核心库类型名。
+                var name = TypeFacts.IsPrimitiveValueType(receiver) ? TypeFacts.RuntimeTypeTag(receiver) : receiver.Display;
+                var key = Naming.MethodSignatureText(call.Signature, name + "::" + call.Name);
                 // 重试可以选中普通适配或禁项。原始操作数的表示由调用声明决定，不能借用接收者的
                 // RawStack 约定，例如 Object.ToString 收到的是装箱对象，Char.ToString 收到的是字符地址。
                 if (Lookup(receiver, key) is { Entry: { } entry } implementation &&

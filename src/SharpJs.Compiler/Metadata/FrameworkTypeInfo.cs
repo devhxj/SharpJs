@@ -19,9 +19,6 @@ internal static class FrameworkTypeInfo
     internal static bool IsString(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
         type is { Source: TypeSource.Other, Display: "string" } || IsCoreIdentity(set, owner, type, typeof(string).FullName!);
 
-    internal static bool IsEnum(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter) =>
-        IsCoreIdentity(set, owner, type, typeof(Enum).FullName!) || formatter.EnumStorage(type) != null;
-
     internal static bool IsEqualityComparer(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
         IsCoreIdentity(set, owner, type, typeof(EqualityComparer<>).FullName!);
 

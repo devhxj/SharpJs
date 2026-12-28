@@ -10,8 +10,9 @@ internal static partial class ReachabilityAnalyzer
     private sealed partial class State
     {
         /// <summary>直接定义保留自举递归入口。MemberRef 先按原始声明查表，再处理转发和继承。</summary>
-        private ResolvedMethod? ResolveMethod(MethodItem item, RawCall call, TypeInfo? constrainedType, ILOpCode opcode)
+        private ResolvedMethod? ResolveMethod(MethodItem item, RawCall call, CallSite site)
         {
+            var (opcode, constrainedType, _) = site;
             var from = item.Assembly;
             var metadata = from.Metadata;
             var parentType = call.Parent;
@@ -40,7 +41,7 @@ internal static partial class ReachabilityAnalyzer
                     (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != method))
                 {
                     RecordBindingHit(direct.Signature, binding, item.Module);
-                    RecordBoundCall(item, call, opcode, constrainedType, direct);
+                    RecordBoundCall(item, call, site, direct);
                     return null;
                 }
                 if (direct.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
@@ -59,7 +60,7 @@ internal static partial class ReachabilityAnalyzer
             if (lookup.Entry is { } parentBinding)
             {
                 RecordBindingHit(lookup.Signature, parentBinding, item.Module);
-                RecordBoundCall(item, call, opcode, constrainedType, lookup);
+                RecordBoundCall(item, call, site, lookup);
                 return null;
             }
 
@@ -111,8 +112,7 @@ internal static partial class ReachabilityAnalyzer
 
         /// <summary>白名单只描述载体。接口实现和框架虚方法的用户重写仍需与分配类型配对后进入发射。</summary>
         /// <remarks>值类型接收者沿用 <see cref="ProcessVirtualCall"/> 的 constrained. 规则，只登记直接实现，不向其他分配类型广播。</remarks>
-        private void RecordBoundCall(MethodItem item, RawCall call, ILOpCode opcode,
-            TypeInfo? constrainedType, WhiteListLookup.Result lookup)
+        private void RecordBoundCall(MethodItem item, RawCall call, CallSite site, WhiteListLookup.Result lookup)
         {
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
             var signature = call.Signature;
@@ -126,7 +126,7 @@ internal static partial class ReachabilityAnalyzer
             }
             if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.RuntimeOperation, signature) is { } callback)
                 EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
-            if (opcode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
+            if (site.OpCode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
             if (lookup.InheritedDeclaration is not { } declaration)
             {
                 if (DefinitionOf(call.Parent, item.Assembly.Metadata) is not { } definition) return;
@@ -135,12 +135,12 @@ internal static partial class ReachabilityAnalyzer
                 declaration = new(new(assembly, type, call.Context), method);
             }
             if (TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
-                ProcessVirtualCall(item, ResolvedMethod.From(declaration), constrainedType);
+                ProcessVirtualCall(item, ResolvedMethod.From(declaration), site);
             // 值类型的直接重写已经由 ResolveKnownOverride 解析。其余 constrained. 调用只可能
             // 使用该值的协议或基实现。登记全局虚槽会让无关记录也被迫生成重写和托管布局。
-            else if ((constrainedType == null || !TypeFacts.IsValueType(set, constrainedType, _formatter)) &&
+            else if ((site.Constraint == null || !TypeFacts.IsValueType(set, site.Constraint, _formatter)) &&
                 declaration.BoundClassSlot(set, _formatter) is { } slot)
-                RecordVirtualSlot(declaration, slot);
+                RecordVirtualSlot(declaration, slot, site.Sources);
         }
 
         private (LoadedAssembly Assembly, TypeDefinitionHandle Handle)? DefinitionOf(TypeInfo type, MetadataReader fallbackReader) =>
