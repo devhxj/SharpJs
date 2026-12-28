@@ -96,17 +96,16 @@ internal sealed partial class LocalFunctions
             group.Any(c => !proofs.TryGetValue(c.Method.MethodHandle, out var proof) ||
                 !proof.TreeVerified || proof.DelegateUsed || group.Any(other =>
                     c.Method.Parameters.Any(p => p.Name == other.Name)))) return false;
-        var names = group.Select(c => c.Method.JsName).ToHashSet(StringComparer.Ordinal);
         var handles = group.Select(c => c.Method.MethodHandle).ToHashSet();
-        if (initializer != null && HasUnsafeReference(initializer, assembly, handles, names)) return false;
+        if (initializer != null && HasReference(initializer, assembly, handles)) return false;
         foreach (var (method, _) in methods)
         {
             if (method != owner && !group.Any(c => c.Method == method))
             {
-                if (HasUnsafeReference(method, assembly, handles, names)) return false;
+                if (HasReference(method, assembly, handles)) return false;
                 continue;
             }
-            if (HasPointer(method, names) || method.Blocks.Any(block => block.Ops.Any(op =>
+            if (HasReference(method, assembly, handles, pointersOnly: true) || method.Blocks.Any(block => block.Ops.Any(op =>
                 op is IrCall { Target: IrInlineCallTarget } ||
                 op is IrCall { Target: IrModuleCallTarget { IsCrossModule: true } target } &&
                 target.Assembly == assembly && handles.Contains(target.Handle)))) return false;
@@ -124,7 +123,6 @@ internal sealed partial class LocalFunctions
         var members = candidates.Select(static candidate => candidate.Method).ToHashSet<IrMethod>(ReferenceEqualityComparer.Instance);
         var membersByHandle = candidates.ToDictionary(static candidate => candidate.Method.MethodHandle,
             static candidate => candidate.Method);
-        var memberNames = candidates.Select(static candidate => candidate.Method.JsName).ToHashSet(StringComparer.Ordinal);
 
         if (proofs is not null)
         {
@@ -138,10 +136,10 @@ internal sealed partial class LocalFunctions
         foreach (var (caller, _) in methods)
         {
             if (caller == owner || members.Contains(caller)) continue;
-            if (HasUnsafeReference(caller, assembly, membersByHandle.Keys, memberNames)) return null;
+            if (HasReference(caller, assembly, membersByHandle.Keys)) return null;
         }
-        if (initializer is not null && HasUnsafeReference(initializer, assembly, membersByHandle.Keys, memberNames)) return null;
-        if (HasPointer(owner, memberNames)) return null;
+        if (initializer is not null && HasReference(initializer, assembly, membersByHandle.Keys)) return null;
+        if (HasReference(owner, assembly, membersByHandle.Keys, pointersOnly: true)) return null;
 
         var hiddenParameters = new Dictionary<IrMethod, int>(ReferenceEqualityComparer.Instance);
         int? frame = null;
@@ -328,25 +326,18 @@ internal sealed partial class LocalFunctions
         return true;
     }
 
-    private static bool HasUnsafeReference(IrMethod caller, LoadedAssembly assembly,
-        IEnumerable<MethodDefinitionHandle> handles, HashSet<string> names)
+    // 作用域内允许直接调用，但任何地方取址都要求保留原来的方法入口。
+    private static bool HasReference(IrMethod caller, LoadedAssembly assembly,
+        ICollection<MethodDefinitionHandle> handles, bool pointersOnly = false)
     {
-        var set = handles.ToHashSet();
         foreach (var block in caller.Blocks)
         foreach (var op in block.Ops)
         {
-            if (op is IrLoadFunction pointer && names.Contains(pointer.MethodJsName)) return true;
-            if (op is IrCall { Target: IrModuleCallTarget call } &&
-                call.Assembly == assembly && set.Contains(call.Handle)) return true;
+            if (op is IrLoadFunction { ModuleMethod: { } pointer } &&
+                pointer.Assembly == assembly && handles.Contains(pointer.Handle)) return true;
+            if (!pointersOnly && op is IrCall { Target: IrModuleCallTarget call } &&
+                call.Assembly == assembly && handles.Contains(call.Handle)) return true;
         }
-        return false;
-    }
-
-    private static bool HasPointer(IrMethod caller, HashSet<string> names)
-    {
-        foreach (var block in caller.Blocks)
-        foreach (var op in block.Ops)
-            if (op is IrLoadFunction pointer && names.Contains(pointer.MethodJsName)) return true;
         return false;
     }
 
@@ -378,7 +369,8 @@ internal sealed partial class LocalFunctions
                 foreach (var block in caller.Blocks)
                 foreach (var op in block.Ops)
                 {
-                    if (op is IrLoadFunction pointer && pointer.MethodJsName == proxy.JsName) return false;
+                    if (op is IrLoadFunction { ModuleMethod: { } pointer } &&
+                        pointer.Assembly == proxy.Assembly && pointer.Handle == proxy.MethodHandle) return false;
                     if (op is IrCall { Target: IrModuleCallTarget m } call && m.Assembly == proxy.Assembly &&
                         m.Handle == proxy.MethodHandle)
                     {

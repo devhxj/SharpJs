@@ -129,6 +129,18 @@ call Sin(1.5707963267948966d)
 call ScaleB(1.5d, 2)
 # @scenario float64.scaleb.negative | scaleB shifts the binary exponent downward
 call ScaleB(1.5d, -2)
+# @scenario float64.scaleb.overflow-boundary | 0.5 at exponent 1024 is the largest normal boundary
+call ScaleBNearOverflowRatio(0.5d, 1024)
+# @scenario float64.scaleb.overflow | one more exponent step overflows to infinity
+call ScaleB(0.5d, 1025)
+# @scenario float64.scaleb.underflow-min-subnormal | 2^-1074 is the minimum positive subnormal
+call ScaleBSubnormalUnits(2d, -1075)
+# @scenario float64.scaleb.underflow-zero | 2^-1075 rounds to zero
+call ScaleB(1d, -1075)
+# @scenario float64.scaleb.zero-sign-positive | reciprocal exposes the positive zero sign
+call ScaleBReciprocal(0d, 1024)
+# @scenario float64.scaleb.zero-sign-negative | reciprocal exposes the negative zero sign
+call ScaleBReciprocal(-0d, 1024)
 # @scenario float64.hypot.three-four-five | hypot of 3 and 4 yields 5
 call Hypot(3d, 4d)
 # @scenario float64.hypot.overflow | hypot squares operands and overflows to infinity

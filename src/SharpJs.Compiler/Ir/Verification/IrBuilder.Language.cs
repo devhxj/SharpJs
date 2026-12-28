@@ -8,9 +8,9 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     // 仅在未识别时继续匹配。已识别的指令即使弹栈失败也不能再交给另一种协议。
-    private static bool? LanguageCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create) =>
+    private static bool? LanguageCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create, bool isVirtual) =>
         TryLowerEnum(ref ctx, instruction, call)
-        ?? TryLowerEquality(ref ctx, instruction, call)
+        ?? TryLowerEquality(ref ctx, instruction, call, isVirtual)
         ?? TryLowerGenericMath(ref ctx, instruction, call)
         ?? TryLowerValueTupleCall(ref ctx, instruction, call, create);
 
@@ -86,7 +86,7 @@ public static partial class IrBuilder
             .Select(e => "|" + e.Name + "=" + e.Bits.ToString(CultureInfo.InvariantCulture)));
     }
 
-    private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call)
+    private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool isVirtual)
     {
         if (FrameworkTypeInfo.IsEqualityComparer(ctx.Set, ctx.OwnerAssembly, call.Parent))
         {
@@ -116,7 +116,7 @@ public static partial class IrBuilder
         if (call.Name == "Equals" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1 &&
             FrameworkTypeInfo.IsIEquatable(ctx.Set, ctx.OwnerAssembly, call.Parent))
         {
-            var receiverType = ReceiverType(ref ctx, instruction.OpCode.Mnemonic == "callvirt", call.Signature);
+            var receiverType = ReceiverType(ref ctx, isVirtual, call.Signature);
             if (receiverType is null || !IsLanguageEqualityType(ref ctx, receiverType)) return null;
             if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
             var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiverType));
@@ -192,8 +192,10 @@ public static partial class IrBuilder
             return null;
         var member = metadata.GetMemberReference((MemberReferenceHandle)handle);
         var parent = TokenResolver.TypeOf(ctx.OwnerAssembly, member.Parent, ctx.Formatter, ctx.Inst);
-        if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, parent, out var arity)) return null;
         var name = metadata.GetString(member.Name);
+        if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, parent, out var arity))
+            return DynamicTarget(ref ctx, instruction, parent, name,
+                member.DecodeFieldSignature(ctx.Formatter, new Instantiation(parent.Args, [])));
         // 此协议用 1 到 7 表示 ItemN，8 专用于嵌套的 Rest。解析一次供类型与槽索引共用。
         int index = 8;
         if (name is ['I', 't', 'e', 'm', >= '1' and <= '7']) index = name[^1] - '0';

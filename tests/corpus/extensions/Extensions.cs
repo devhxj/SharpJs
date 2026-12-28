@@ -253,6 +253,65 @@ public static class TaskProbes
         public void MoveNext() => Completion.SetResult(42);
         public void SetStateMachine(IAsyncStateMachine stateMachine) { }
     }
+
+    public static int StartExplicit()
+    {
+        var machine = new Counter<int>();
+        var builder = AsyncTaskMethodBuilder.Create();
+        builder.Start(ref machine);
+        machine.MoveNext();
+        return machine.Count;
+    }
+
+    private struct Counter<T> : IAsyncStateMachine
+    {
+        public int Count;
+        void IAsyncStateMachine.MoveNext() => Count = Count * 10 + 4;
+        public void MoveNext() => Count = Count * 10 + 2;
+        public void SetStateMachine(IAsyncStateMachine stateMachine) { }
+    }
+
+    public static Task<int> ResumeExplicit()
+    {
+        var machine = new ExplicitProbe();
+        var completion = machine.Completion.Task;
+        machine.MoveNext();
+        var awaiter = Task.Yield().GetAwaiter();
+        var builder = AsyncTaskMethodBuilder.Create();
+        builder.AwaitUnsafeOnCompleted(ref awaiter, ref machine);
+        return completion;
+    }
+
+    private sealed class ExplicitProbe : IAsyncStateMachine
+    {
+        public AsyncTaskMethodBuilder<int> Completion = AsyncTaskMethodBuilder<int>.Create();
+        private int _count;
+        public void MoveNext() => _count += 40;
+        void IAsyncStateMachine.MoveNext() => Completion.SetResult(_count + 2);
+        public void SetStateMachine(IAsyncStateMachine stateMachine) { }
+    }
+
+    public static int StartPolymorphic()
+    {
+        MachineBase machine = new DerivedMachine();
+        var builder = AsyncTaskMethodBuilder.Create();
+        builder.Start(ref machine);
+        IAsyncStateMachine contract = machine;
+        builder.Start(ref contract);
+        return machine.Count;
+    }
+
+    private class MachineBase : IAsyncStateMachine
+    {
+        public int Count;
+        public void MoveNext() => Count++;
+        public void SetStateMachine(IAsyncStateMachine stateMachine) { }
+    }
+
+    private sealed class DerivedMachine : MachineBase, IAsyncStateMachine
+    {
+        void IAsyncStateMachine.MoveNext() => Count += 21;
+    }
 }
 
 internal struct RangePoint

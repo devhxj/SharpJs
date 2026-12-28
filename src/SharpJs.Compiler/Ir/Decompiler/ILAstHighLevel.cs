@@ -27,7 +27,7 @@ internal sealed partial class ILAstTranslation
                 }
             }
             if (pointer == null || creation == null) throw new Rejected(inst, "unverified virtual delegate");
-            return new DelegateValue(pointer, creation.TypeTag, Read(inst.Argument, prefix), owner.Origin(inst));
+            return new DelegateValue(pointer, creation, Read(inst.Argument, prefix), owner.Origin(inst));
         }
 
         protected override ILInstruction VisitUserDefinedLogicOperator(IL.UserDefinedLogicOperator inst, List<StLoc> prefix)

@@ -9,7 +9,6 @@ namespace SharpJs.Runtime;
 /// <remarks>
 /// List&lt;T&gt; 与 T[] 都以 JS Array 为载体（基元元素为 TypedArray），外形无法区分。只有 List 的构造点与 ToList
 /// 会登记，数组从不按外形推断为列表。只读包装是带 <c>$view</c> 属性的对象，<c>$items</c> 保存被包装的载体。
-/// 绑定模块只能转发到本模块（RuntimeModule），不能互相调用：Bindings.Core 内的方法间调用会被当成尚未发射的内部类型。
 /// </remarks>
 public static partial class RuntimeModule
 {
@@ -17,11 +16,15 @@ public static partial class RuntimeModule
     private const string DictionaryView = "System.Collections.ObjectModel.ReadOnlyDictionary";
     private static object? _listCarriers;
 
-    /// <summary>登记 List&lt;T&gt; 的新实例。构造器与 ToList 都必须经过这里，否则实例会被当作定长数组。</summary>
-    public static void RegisterListCarrier(object? list)
+    /// <summary>一次登记列表身份、闭合类型、元素的可赋值类型和初始版本。</summary>
+    /// <remarks>空列表也需要完整的元素类型。不能通过检查首项推断，尤其是非泛型枚举需要按原类型装箱。</remarks>
+    public static void RegisterListCarrier(object? list, string type, string elements)
     {
         if (_listCarriers is null) _listCarriers = JsRuntime.NewWeakSet();
         JsRuntime.WeakSetAdd(_listCarriers!, list);
+        JsRuntime.Set(list, "$type", type);
+        JsRuntime.Set(list, "$listTypes", JsRuntime.EnumEntries(elements));
+        JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
     }
 
     public static bool IsListCarrier(object? value)

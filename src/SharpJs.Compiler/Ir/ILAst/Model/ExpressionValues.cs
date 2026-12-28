@@ -39,11 +39,12 @@ internal sealed class ExpressionFactoryValue(string[] parameters, ILInstruction 
     public override InstructionFlags DirectFlags => InstructionFlags.SideEffect;
 }
 
-internal sealed class DelegateValue(BoundLoadFunction method, string typeTag, ILInstruction target, SourcePosition? origin)
+/// <summary>取址与构造可合并时省去中间指针对象。仍保留两端的完整调用约定。</summary>
+internal sealed class DelegateValue(BoundLoadFunction method, BoundNewDelegate creation, ILInstruction target, SourcePosition? origin)
     : ILInstruction(StackType.Object, origin)
 {
     public BoundLoadFunction Method { get; } = method;
-    public string TypeTag { get; } = typeTag;
+    public BoundNewDelegate Creation { get; } = creation;
     public override ILInstruction[] Children { get; } = [target];
     public override InstructionFlags DirectFlags => InstructionFlags.SideEffect | InstructionFlags.MayThrow;
 }

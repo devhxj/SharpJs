@@ -87,6 +87,23 @@ internal sealed class InlineTemplate(Expression root)
     }
 
     // Match the parsed operand tree, including null handling and order.
+    internal bool MatchesIntegerSelection(bool greater) => root is ConditionalExpression
+    {
+        Test: BinaryExpression { Left: Identifier { Name: FirstArgument }, Right: Identifier { Name: SecondArgument } } test,
+        Consequent: Identifier { Name: FirstArgument },
+        Alternate: Identifier { Name: SecondArgument }
+    } && test.Operator == (greater ? Operator.GreaterThanOrEqual : Operator.LessThanOrEqual);
+
+    internal bool IsNumberNaN => root is CallExpression { Optional: false,
+        Callee: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "Number" },
+            Property: Identifier { Name: "isNaN" } }, Arguments.Count: 1 } call &&
+        call.Arguments[0] is Identifier { Name: FirstArgument };
+
+    internal bool MatchesInfinity(bool negative) => root is BinaryExpression
+        { Operator: Operator.StrictEquality, Left: Identifier { Name: FirstArgument } } comparison &&
+        (negative ? comparison.Right is UnaryExpression { Operator: Operator.UnaryNegation, Argument: Identifier { Name: "Infinity" } }
+                  : comparison.Right is Identifier { Name: "Infinity" });
+
     internal bool IsStringLength => root is BinaryExpression
     {
         Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },

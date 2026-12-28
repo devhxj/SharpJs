@@ -1,10 +1,12 @@
 using SharpJs.Bindings;
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Queue&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
 [Jazor(Op.Alias, "System.Collections.Generic.Queue<T>", "Array")]
+[SharpJs.Web.ESModule("clr/QueueT1Module.js")]
 internal static class QueueT1Module
 {
     /// <summary>instance void System.Collections.Generic.Queue&lt;T&gt;::.ctor()</summary>
@@ -45,7 +47,7 @@ internal static class QueueT1Module
     public static object? _fdeb0a99b27a5568(SharpJs.Web.Array<object?> queue)
     {
         if (queue is null) throw new NullReferenceException();
-        if (queue.Length == 0) throw new InvalidOperationException("Queue empty.");
+        if (queue.Length == 0) throw new InvalidOperationException(FrameworkResources.InvalidOperation_EmptyQueue);
         return queue.Shift();
     }
 
@@ -57,7 +59,7 @@ internal static class QueueT1Module
     public static object? _2f160ffbcf84425a(SharpJs.Web.Array<object?> queue)
     {
         if (queue is null) throw new NullReferenceException();
-        if (queue.Length == 0) throw new InvalidOperationException("Queue empty.");
+        if (queue.Length == 0) throw new InvalidOperationException(FrameworkResources.InvalidOperation_EmptyQueue);
         return queue[0];
     }
 }

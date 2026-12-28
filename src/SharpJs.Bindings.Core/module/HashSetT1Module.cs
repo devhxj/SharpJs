@@ -7,6 +7,7 @@ namespace SharpJs.Bindings.Core;
 /// <summary>System.Collections.Generic.HashSet&lt;T&gt; bindings built over <see cref="SharpJs.Web.Set{T}"/>.</summary>
 /// <remarks>键规范化与比较由 <see cref="RuntimeModule"/> 的载体方法维护，接口模块对同一个载体走同一份实现。</remarks>
 [Jazor(Op.Alias, "System.Collections.Generic.HashSet<T>", "Set")]
+[SharpJs.Web.ESModule("clr/HashSetT1Module.js")]
 internal static class HashSetT1Module
 {
     /// <summary>instance void System.Collections.Generic.HashSet&lt;T&gt;::.ctor()</summary>

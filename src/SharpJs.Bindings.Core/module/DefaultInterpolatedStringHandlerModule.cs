@@ -5,6 +5,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Runtime.CompilerServices.DefaultInterpolatedStringHandler 绑定。</summary>
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler")]
+[SharpJs.Web.ESModule("clr/DefaultInterpolatedStringHandlerModule.js")]
 internal static class DefaultInterpolatedStringHandlerModule
 {
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32)",

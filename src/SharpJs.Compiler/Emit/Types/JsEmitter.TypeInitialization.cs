@@ -60,7 +60,7 @@ public static partial class JsEmitter
             Literal("System.Exception"), Literal("System.Object")));
         var wrapped = imports.RuntimeCall(RuntimeOp.NewException, tags,
             Literal($"The type initializer for '{displayTag.Replace('/', '+')}' threw an exception."), cause, Null());
-        // Struct defaults may require a class declared later in types.mjs.
+        // Struct defaults may require a class declared later in the same module.
         // Allocate them on first access, before the first user instruction.
         var defaults = fields.Where(field => field.IsStruct).Select(field =>
             new NonSpecialExpressionStatement(Assign(Member(owner, "$storage" + field.JsName), field.InitExpression)));

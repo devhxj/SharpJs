@@ -8,25 +8,37 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(ref LowerContext ctx, TypeInfo element)
+    /// <summary>首项供不变接口和非泛型枚举使用，只有引用元素可以额外匹配协变接口。</summary>
+    private static string SequenceElementTags(ref LowerContext ctx, TypeInfo element)
+    {
+        var tag = TypeFacts.RuntimeTypeTag(element);
+        if (TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) || NullableTypeInfo.IsNullable(element)) return tag;
+        return string.Join("|", CovariantElementTags(ref ctx, element).Prepend("System.Object").Prepend(tag)
+            .Distinct(StringComparer.Ordinal));
+    }
+
+    private static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(ref LowerContext ctx, TypeInfo element) =>
+        [.. CovariantElementTags(ref ctx, element).Select(static tag => tag + "[]")];
+
+    private static List<string> CovariantElementTags(ref LowerContext ctx, TypeInfo element)
     {
         var tags = new List<string>();
         if (TypeShapeInfo.IsSZArray(element, out var nested))
         {
-            tags.Add("System.Array[]");
+            tags.Add("System.Array");
             if (StackTypeOf(nested) == StackType.Object && !TypeFacts.IsStructType(ctx.Set, nested, ctx.Formatter))
             {
-                tags.Add("System.Object[][]");
-                foreach (var tag in CovariantArrayTags(ref ctx, nested)) tags.Add(tag + "[]");
+                tags.Add("System.Object[]");
+                tags.AddRange(CovariantArrayTags(ref ctx, nested));
             }
         }
         else if (element.IsNamed && TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, element, out var assembly, out var type) &&
-            !FrameworkAssembly.IsFramework(assembly.Name) && !TypeFacts.IsValueTypeDefinition(ctx.Set, assembly, type, ctx.Formatter))
+            !FrameworkAssembly.IsFramework(assembly) && !TypeFacts.IsValueTypeDefinition(ctx.Set, assembly, type, ctx.Formatter))
         {
             foreach (var tag in TypeFacts.CollectAssignableTypeTags(ctx.Set, assembly, type, ctx.Formatter, element.Args).Skip(1))
-                if (tag != "System.Object") tags.Add(tag + "[]");
+                if (tag != "System.Object") tags.Add(tag);
         }
-        return [.. tags];
+        return tags;
     }
 
     private static bool LoadToken(ref LowerContext ctx, IlInstruction instruction)

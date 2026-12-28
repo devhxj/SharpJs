@@ -15,17 +15,19 @@ internal static class TypeFacts
 {
     internal static bool IsValueType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
-        // ELEMENT_TYPE_* already denotes a value. Named references still require
-        // a definition, except for native integers and the decimal runtime contract.
-        if (type.Display is "System.IntPtr" or "System.UIntPtr" or "System.Decimal" ||
-            PrimitiveSignature.IsValueKeyword(type.Display))
-            return true;
+        // 签名中的原语与 box、ldftn 使用的核心库 TypeRef 表示同一个值类型。
+        // 缺少实现映像时也要核实声明范围，不能把同名业务类当作原语。
+        if (IsPrimitiveValueType(type) || IsDecimal(type)) return true;
         return type.Owner is { } owner && TryResolve(set, owner, type, out var assembly, out var definition) &&
             IsValueTypeDefinition(set, assembly, definition, formatter);
     }
 
     internal static bool IsPrimitiveValueType(TypeInfo type) =>
         PrimitiveSignature.IsValue(TypeShapeInfo.PrimitiveCode(type));
+
+    private static bool IsDecimal(TypeInfo type) =>
+        type.Source == TypeSource.Other ? type.Display is "System.Decimal" or "decimal"
+            : type.Display == "System.Decimal" && FrameworkAssembly.IsCoreScope(type);
 
     internal static TypeInfo? EnumStorage(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
@@ -45,38 +47,57 @@ internal static class TypeFacts
 
     internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
         => !IsPrimitiveValueType(type) && !NullableTypeInfo.IsNullable(type) &&
-           !BindingTable.IsRuntimeProjection(type.Display) &&
-           type.Display is not ("System.Decimal" or "decimal") &&
+           !BindingTable.IsRuntimeProjection(set, type) &&
+           !IsDecimal(type) &&
            !TypeShapeInfo.HasByReferenceShape(type) &&
            !TypeShapeInfo.HasVectorShape(type) &&
            !IsInlineArray(set, type, formatter) &&
            IsValueType(set, type, formatter) &&
            EnumStorage(set, type, formatter) == null &&
-           !IsHostValue(set, type, formatter);
+           !IsHostValue(set, type);
 
-    private static bool IsHostValue(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
+    // 宿主值的复制规则由生成器核实过的映像和令牌决定。应用中的同名特性不能改变值类型语义。
+    private static bool IsHostValue(AssemblySet set, TypeInfo type) =>
         type.Owner is { } owner && TryResolve(set, owner, type, out var assembly, out var handle) &&
-        AttributeDecoder.Decode(assembly,
-            assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes(), formatter, BindingDeclarations.HostAttribute).Any();
+        WhiteList.Find(assembly) is { } source &&
+        source.HostTypes.Contains(System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(handle));
 
     internal static bool IsDelegateType(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
     {
         if (TryResolve(set, owner, type, out var asm, out var def))
             return IsDelegateDefinition(set, asm, def, formatter);
-        return type.ReferenceAssemblyName is { } scope && FrameworkAssembly.IsFramework(scope) &&
-               WhiteList.FrameworkDelegates.Contains(type.DefinitionName);
+        return WhiteList.FrameworkDelegates.ContainsKey(type.DefinitionName) && FrameworkAssembly.IsCoreScope(type);
+    }
+
+    /// <summary>优先读取实际委托定义。缺少框架映像时使用同一元数据规则生成的 Invoke 参数数。</summary>
+    internal static int? DelegateParameterCount(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (TryResolve(set, owner, type, out var assembly, out var handle))
+            return IsDelegateDefinition(set, assembly, handle, formatter)
+                ? TypeShape.DelegateParameterCount(assembly, handle, formatter) : null;
+        return WhiteList.FrameworkDelegates.TryGetValue(type.DefinitionName, out var count) &&
+            FrameworkAssembly.IsCoreScope(type) ? count : null;
     }
 
     internal static bool IsDelegateDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
-        => TypeShape.IsDelegate(assembly, handle, formatter);
+        => TypeShape.DelegateBase(assembly, handle, formatter) is { } parent &&
+            FrameworkTypeInfo.IsCoreIdentity(set, assembly, parent, parent.DefinitionName);
 
-    internal static bool IsInlineArray(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
+    internal static bool IsInlineArray(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
+        InlineArrayLayout(set, type, formatter) != null;
+
+    /// <summary>内联数组以实际定义为准。只有未解析的框架引用才使用构建时记录的布局。</summary>
+    /// <remarks>能识别布局但缺少元素信息时，仍按值复制；构造默认值必须报告诊断。</remarks>
+    internal static (int Length, TypeInfo? Element)? InlineArrayLayout(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
     {
-        if (type.Owner is not { } owner) return false;
+        if (type.Owner is not { } owner) return null;
         if (TryResolve(set, owner, type, out var asm, out var def))
-            return TypeShape.IsInlineArray(asm, def, formatter);
-        return type.ReferenceAssemblyName is { } scope && FrameworkAssembly.IsFramework(scope) &&
-               WhiteList.FrameworkInlineArrays.ContainsKey(type.DefinitionName);
+            return TypeShape.TryGetInlineArrayLength(asm, def, formatter, out var length)
+                ? (length, TypeShape.InlineArrayElement(asm, def, formatter, new(type.Args, []))) : null;
+        if (!FrameworkAssembly.IsFrameworkScope(type) ||
+            !WhiteList.FrameworkInlineArrays.TryGetValue(type.DefinitionName, out var layout)) return null;
+        int index = layout.ElementParameter;
+        return (layout.Length, (uint)index < (uint)type.Args.Length ? type.Args[index] : null);
     }
 
     internal static bool IsOpenGeneric(ImmutableArray<TypeInfo> typeArgs)
@@ -168,7 +189,7 @@ internal static class TypeFacts
         return false;
     }
 
-    internal static bool HasDirectBaseInSameSet(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, out LoadedAssembly baseAsm, out TypeDefinitionHandle baseDef, out ImmutableArray<TypeInfo> baseTypeArgs, ImmutableArray<TypeInfo> typeArgs = default)
+    internal static bool HasDirectBaseInSameSet(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, out LoadedAssembly baseAsm, out TypeDefinitionHandle baseDef, out ImmutableArray<TypeInfo> baseTypeArgs, ImmutableArray<TypeInfo> typeArgs = default, bool includeFramework = false)
     {
         baseAsm = null!;
         baseDef = default;
@@ -177,9 +198,9 @@ internal static class TypeFacts
         if (baseHandle.IsNil) return false;
         var inst = typeArgs.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(typeArgs, ImmutableArray<TypeInfo>.Empty);
         var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, inst);
-        if (baseInfo.Display is "System.Object" or "System.ValueType" or "System.Enum") return false;
+        if (!includeFramework && baseInfo.Display is "System.Object" or "System.ValueType" or "System.Enum") return false;
         if (!TryResolve(set, assembly, baseInfo, out var resolvedAsm, out var resolvedDef)) return false;
-        if (FrameworkAssembly.IsFramework(resolvedAsm.Name)) return false;
+        if (!includeFramework && FrameworkAssembly.IsFramework(resolvedAsm)) return false;
         baseAsm = resolvedAsm;
         baseDef = resolvedDef;
         baseTypeArgs = baseInfo.Args;

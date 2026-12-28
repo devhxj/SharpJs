@@ -69,9 +69,8 @@ public sealed class M12ControlTests : TranslationTest
         Assert.Contains(result.MethodTranslations, m => m.VisitedNodes.Contains("LdVirtFtn") && m.Structured);
         var module = Assert.Single(result.Files, f => f.RelativePath == "control.js").Content;
         Assert.DoesNotContain("$pc", module);
-        // The generated adapter takes the receiver as its first parameter.
-        // bind(null, receiver) supplies that parameter while leaving `this`
-        // unbound; verify the exact helper contract in the emitted runtime.
+        // calli supplies the receiver in the argument list. Only the pointer
+        // itself goes through the resolver.
         var runtime = Assert.Single(result.Files, f => f.RelativePath == "runtime.mjs").Content;
         Assert.Contains("function ResolveFunctionPointer", runtime);
 
@@ -136,6 +135,127 @@ public sealed class M12ControlTests : TranslationTest
         Assert.True(run.ExitCode == 0, run.Stderr);
         using var json = JsonDocument.Parse(run.Stdout);
         Assert.Equal(15, json.RootElement[0].GetInt32());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SharedPointerBindsOnlyAtTheDelegateConstructor(bool framework)
+    {
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("SharedPointer", WriteSharedPointer);
+        var method = Assembly.Load(File.ReadAllBytes(path)).GetType("Pointers", true)!.GetMethod("Run")!;
+        var run = method.CreateDelegate<Func<int, string?, int>>();
+        int[] expected = [run(0, null), run(0, "x"), run(1, null), run(1, "x")];
+        Assert.Equal([224, 124, 668, 568], expected);
+
+        foreach (var enabled in new[] { false, true })
+        {
+            using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
+            var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            var output = Path.Combine(Path.GetDirectoryName(path)!, enabled ? "optimized" : "baseline");
+            result.WriteTo(output);
+            var runner = Path.Combine(output, "run.mjs");
+            await File.WriteAllTextAsync(runner, """
+                import { Run } from "./pointers.js";
+                process.stdout.write(JSON.stringify([Run(0, null), Run(0, "x"), Run(1, null), Run(1, "x")]));
+                """, TestContext.Current.CancellationToken);
+            var actual = await NodeHostClient.RunFileAsync(runner, cancellationToken: TestContext.Current.CancellationToken);
+            Assert.True(actual.ExitCode == 0, actual.Stderr);
+            Assert.Equal(expected, JsonSerializer.Deserialize<int[]>(actual.Stdout));
+        }
+    }
+
+    /// <summary>控制流汇合后，同一局部变量依次用于绑定首参、普通静态委托和 calli。</summary>
+    private static void WriteSharedPointer(AssemblyBuilder b)
+    {
+        var unary = b.AddTypeRef(b.CoreLib, "System", "Func`2");
+        var binary = b.AddTypeRef(b.CoreLib, "System", "Func`3");
+        var closed = b.AddTypeSpec(t =>
+        {
+            var args = t.GenericInstantiation(unary, 2, false);
+            args.AddArgument().Int32();
+            args.AddArgument().Int32();
+        });
+        var open = b.AddTypeSpec(t =>
+        {
+            var args = t.GenericInstantiation(binary, 3, false);
+            args.AddArgument().Object();
+            args.AddArgument().Int32();
+            args.AddArgument().Int32();
+        });
+        var ctor = b.VoidMethodSig(true, 0, p => p.Object(), p => p.IntPtr());
+        var closedCtor = b.AddMemberRef(closed, ".ctor", ctor);
+        var openCtor = b.AddMemberRef(open, ".ctor", ctor);
+        var unaryInvoke = b.AddMemberRef(closed, "Invoke", b.MethodSig(true, 0,
+            r => r.Type().GenericTypeParameter(1), p => p.GenericTypeParameter(0)));
+        var binaryInvoke = b.AddMemberRef(open, "Invoke", b.MethodSig(true, 0,
+            r => r.Type().GenericTypeParameter(2), p => p.GenericTypeParameter(0), p => p.GenericTypeParameter(1)));
+        var score = b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Object(), p => p.Int32());
+        var calli = b.Metadata.AddStandaloneSignature(score);
+        var locals = b.AddStandaloneSignature([0x07, 0x01, 0x18]); // native int
+        AssemblyBuilder.MethodSpec Score(string name, int bonus) => new(name, score, Body: il =>
+        {
+            il.LoadArgument(0);
+            il.OpCode(ILOpCode.Ldnull);
+            il.OpCode(ILOpCode.Ceq);
+            il.LoadArgument(1);
+            il.OpCode(ILOpCode.Add);
+            il.LoadConstantI4(bonus);
+            il.OpCode(ILOpCode.Add);
+            il.OpCode(ILOpCode.Ret);
+        });
+        b.AddStaticClass("", "Pointers",
+        [
+            Score("First", 0),
+            Score("Second", 4),
+            new("Run", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32(), p => p.String()), Body: il =>
+            {
+                var second = il.DefineLabel();
+                var join = il.DefineLabel();
+                il.LoadArgument(0);
+                il.Branch(ILOpCode.Brtrue, second);
+                il.OpCode(ILOpCode.Ldftn);
+                il.Token(MetadataTokens.MethodDefinitionHandle(1));
+                il.StoreLocal(0);
+                il.Branch(ILOpCode.Br, join);
+                il.MarkLabel(second);
+                il.OpCode(ILOpCode.Ldftn);
+                il.Token(MetadataTokens.MethodDefinitionHandle(2));
+                il.StoreLocal(0);
+                il.MarkLabel(join);
+
+                // 百位为闭合委托的结果，十位直接传入非空首参，个位通过 calli 传入 null。
+                il.LoadArgument(1);
+                il.LoadLocal(0);
+                il.OpCode(ILOpCode.Newobj);
+                il.Token(closedCtor);
+                il.LoadConstantI4(1);
+                il.OpCode(ILOpCode.Callvirt);
+                il.Token(unaryInvoke);
+                il.LoadConstantI4(100);
+                il.OpCode(ILOpCode.Mul);
+                il.OpCode(ILOpCode.Ldnull);
+                il.LoadLocal(0);
+                il.OpCode(ILOpCode.Newobj);
+                il.Token(openCtor);
+                il.LoadString(b.Metadata.GetOrAddUserString("x"));
+                il.LoadConstantI4(2);
+                il.OpCode(ILOpCode.Callvirt);
+                il.Token(binaryInvoke);
+                il.LoadConstantI4(10);
+                il.OpCode(ILOpCode.Mul);
+                il.OpCode(ILOpCode.Add);
+                il.OpCode(ILOpCode.Ldnull);
+                il.LoadConstantI4(3);
+                il.LoadLocal(0);
+                il.OpCode(ILOpCode.Calli);
+                il.Token(calli);
+                il.OpCode(ILOpCode.Add);
+                il.OpCode(ILOpCode.Ret);
+            }, LocalSignature: locals)
+        ], modulePath: "pointers.js");
     }
 
     private static byte[] CalliSignature(AssemblyBuilder b) => CalliSignature(b, instance: true);

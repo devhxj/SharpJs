@@ -24,7 +24,8 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var module = Assert.Single(result.Files, f => f.RelativePath == "pause.mjs").Content;
         Assert.Contains("await 0", module);
         Assert.DoesNotContain("import ", module);
-        Assert.DoesNotContain(result.Files, f => f.RelativePath is "types.mjs" or "runtime.mjs");
+        Assert.Empty(result.GeneratedModules.Paths);
+        Assert.DoesNotContain("class ", module);
     }
 
     [Fact]
@@ -77,9 +78,9 @@ public sealed class StateMachineAdoptionTests : TranslationTest
             }
             """);
         using var set = AssemblySet.Open(dll, [directory, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set, new BindingTable([
+        var result = ProducerFixture.Compile(set, new BindingTable([
             new BindingEntry("System.Runtime.CompilerServices.YieldAwaitable System.Threading.Tasks.Task::Yield()",
-                "", "", "Observable custom suspension", Kind: BindingKind.Inline, InlineTemplate: "globalThis.customYield()")]));
+                "", "Observable custom suspension", Kind: BindingKind.Inline, InlineTemplate: "globalThis.customYield()")]));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.DoesNotContain(result.MethodTranslations, t => t.CompletedStages.Contains("NativeAsync"));
         Assert.Contains(result.Files, f => f.Content.Contains("globalThis.customYield()", StringComparison.Ordinal));

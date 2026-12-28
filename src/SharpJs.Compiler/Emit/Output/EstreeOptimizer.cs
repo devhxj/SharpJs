@@ -7,12 +7,10 @@ namespace SharpJs.Compiler.Emit;
 /// scopes intact so that lexical bindings, source maps and trivia stay aligned.</summary>
 internal sealed class EstreeOptimizer : AstRewriter
 {
-    internal sealed class ExternalAssetMarker;
     public static Module Optimize(Module program) => (Module)new EstreeOptimizer().Visit(program);
 
     public override object Visit(Node node)
     {
-        if (node.UserData is ExternalAssetMarker) return node;
         var updated = (Node)base.Visit(node)!;
         Node result = updated switch
         {

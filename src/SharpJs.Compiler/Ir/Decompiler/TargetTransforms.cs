@@ -15,14 +15,14 @@ internal static partial class MethodStructurer
             for (var i = 0; i < block.Statements.Count; i++)
             {
                 var store = block.Statements[i];
-                if (function.Bindings?.Concatenation != null) FoldStrings(function, store);
+                if (function.Bindings?.HasConcatenation == true) FoldStrings(function, store);
                 if (DirectStore(function, store) is not { } direct) continue;
                 block.Statements[i] = direct;
                 changedStores = true;
                 function.Revisited++;
                 function.Rewrites++;
             }
-            if (function.Bindings?.Concatenation != null) FoldStrings(function, block.Exit);
+            if (function.Bindings?.HasConcatenation == true) FoldStrings(function, block.Exit);
             ChainAssignments(function, block);
         }
         // Chained assignments keep both stores and update their consumed

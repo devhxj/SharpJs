@@ -15,15 +15,18 @@ internal static class Program
         new("il", InspectionCommands.Il, "<dll>", [Option.Type, Option.OutputFile],
             "Dump every method body decoded by the IL reader."),
         new("scan", InspectionCommands.Scan, "<dll>",
-            [Option.Reference, Option.Binding, Option.Framework, Option.Verbose, Option.OutputFile],
+            [Option.Reference, Option.Framework, Option.Verbose, Option.OutputFile],
             "Find [ESModule] classes and compute the reachability closure.\n" +
             "      --framework resolves references into the shared framework's IL; without it they are external."),
-        new("emit", EmitCommand.Run, "<dll>", [Option.Verbose, Option.Output, Option.Reference, Option.Binding,
-            Option.Assets, Option.Framework, Option.Incremental, Option.SourceMap],
-            "Compile [ESModule] classes to ES2022 .js modules, .d.ts declarations, bindings.mjs, and runtime.mjs.", true),
+        new("emit", EmitCommand.Run, "<dll>", [Option.Verbose, Option.Output, Option.Reference,
+            Option.Assets, Option.Framework, Option.Incremental, Option.SourceMap, Option.NoWhitelistOptimizations],
+            "Compile [ESModule] classes to ES2022 modules, .d.ts declarations and their dependencies.\n" +
+            "      Use a separate --out directory per application. Each emit replaces the previous listed outputs.\n" +
+            "      --no-whitelist-optimizations skips optional ILAst rewrites and keeps required adapters.", true),
         new("manifest", ManifestCommand.Run, "<typeName>...",
-            [Option.Output, Option.Dll, Option.Reference, Option.Binding, Option.Framework],
-            "Generate signature manifests (doc/<Module>.md), scaffolds (module/<Module>.cs) and internal JazorContract.cs for a binding project.", true)
+            [Option.Output, Option.Dll, Option.Reference, Option.Framework, Option.IncludeInherited],
+            "Maintain SharpJs.Bindings.Core by generating internal signature manifests and module scaffolds.\n" +
+            "      --include-inherited also lists public and protected members from resolved base classes.", true)
     ];
 
     public static int Main(string[] args)

@@ -4,10 +4,15 @@
     <MetadataSource>../SharpJs.Compiler/Metadata</MetadataSource>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../SharpJs.Runtime/SharpJs.Runtime.csproj" />
     <ProjectReference Include="../SharpJs.Bindings.Core/SharpJs.Bindings.Core.csproj" />
+    <Compile Include="../SharpJs.Compiler/Diagnostics/DiagnosticIds.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/ContractNames.cs" Link="ContractNames.cs" />
+    <Compile Include="../SharpJs.Compiler/Bindings/FieldBindings.Syntax.cs" Link="FieldBindings.Syntax.cs" />
+    <Compile Include="../SharpJs.Compiler/Bindings/OptimizationDeclarations.cs" Link="OptimizationDeclarations.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/SignatureTemplate*.cs" LinkBase="Bindings" />
     <Compile Include="$(MetadataSource)/TypeShape.cs" Link="Metadata/TypeShape.cs" />
+    <Compile Include="$(MetadataSource)/SignatureSyntax.cs" Link="Metadata/SignatureSyntax.cs" />
     <Compile Include="$(MetadataSource)/AssemblySet.cs;$(MetadataSource)/AttributeDecoder.cs;$(MetadataSource)/LoadedAssembly.cs;$(MetadataSource)/Naming.cs;$(MetadataSource)/TokenResolver.cs;$(MetadataSource)/TypeInfo.cs;$(MetadataSource)/TypeNameFormatter.cs" LinkBase="Metadata" />
     <Compile Include="../SharpJs.Compiler/Modules/ModuleOutputPath.cs;../SharpJs.Compiler/Bindings/BindingDeclarations.cs;../SharpJs.Compiler/Bindings/HostBindings.cs;../SharpJs.Compiler/Bindings/HostMember.cs;../SharpJs.Compiler/Ir/RuntimeOp.cs" />
   </ItemGroup>

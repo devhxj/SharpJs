@@ -6,19 +6,38 @@ using SharpJs.Compiler.Bindings;
 namespace SharpJs.Compiler.Metadata;
 
 /// <summary>
-/// Input-hash stamp file manager for incremental <c>sharpjs emit --incremental</c> builds (GOAL §9).
+/// CLI 发布清单。首行在增量模式下记录输入和产物摘要，其余各行逐个记录本次发布的相对路径。
 /// </summary>
 public static class IncrementalCache
 {
     public const string StampFileName = ModuleOutputPath.CacheStamp;
 
-    public static string ComputeInputHash(AssemblySet set, string? assetsFilePath = null, IEnumerable<string>? bindingAssemblyPaths = null, bool sourceMap = false)
+    /// <summary>只在编译成功后发布。全量发射也更新归属清单，空首行保证下次增量构建重新核对输入。</summary>
+    internal static void Publish(string outputDirectory, CompilationResult result, string? inputHash)
+    {
+        var paths = result.Files.Select(static file => file.RelativePath).ToArray();
+        // 先使上次摘要失效。旧文件与新目录可能同名，须先回收再写入。
+        InvalidateStamp(outputDirectory);
+        CleanStaleOutputs(outputDirectory, paths);
+        result.WriteTo(outputDirectory);
+        WriteStamp(outputDirectory, inputHash ?? string.Empty, paths);
+    }
+
+    private static string[] ReadStamp(string outputDirectory)
+    {
+        var path = Path.Combine(outputDirectory, StampFileName);
+        return File.Exists(path) && !OutputDirectory.IsLink(path) ? File.ReadAllLines(path, Encoding.UTF8) : [];
+    }
+
+    public static string ComputeInputHash(AssemblySet set, string? assetsFilePath = null,
+        bool sourceMap = false, bool whitelistOptimizations = true)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         if (sourceMap) sha.AppendData("source-map-v3\0"u8);
+        if (!whitelistOptimizations) sha.AppendData("no-whitelist-optimizations\0"u8);
         var digests = new Dictionary<string, byte[]>(ModuleOutputPath.Comparer);
 
-        void Feed(string label, string filePath)
+        void Feed(string label, string? filePath)
         {
             sha.AppendData(Encoding.UTF8.GetBytes(label));
             sha.AppendData([0]);
@@ -46,19 +65,11 @@ public static class IncrementalCache
         foreach (var loaded in set.Assemblies.Skip(1))
             inputs.LoadFile(loaded.Path);
 
-        if (BindingScanner.FindCoreWebPath() is { } coreWeb)
-            inputs.LoadFile(coreWeb);
-        if (BindingScanner.FindCoreBindingsPath() is { } coreBindings)
-            inputs.LoadFile(coreBindings);
-        if (BindingScanner.FindCoreRuntimePath() is { } coreRuntime)
-            inputs.LoadFile(coreRuntime);
-        // BindingTable.Merge gives the last override precedence, so order is significant.
-        foreach (var binding in bindingAssemblyPaths ?? [])
+        foreach (var (name, path) in BindingScanner.ProducerPaths())
         {
-            Feed("binding:" + Path.GetFileName(binding), binding);
-            if (File.Exists(binding)) inputs.LoadFile(binding);
+            Feed("producer:" + name, path);
+            if (path != null) inputs.LoadFile(path);
         }
-
         // ResolveAssembly follows the same first-match search order as the compiler
         // and appends each newly discovered assembly once, including transitive --ref inputs.
         for (var i = 0; i < inputs.Assemblies.Count; i++)
@@ -92,11 +103,7 @@ public static class IncrementalCache
 
     public static bool IsUpToDate(string outputDirectory, string inputHash)
     {
-        var stampPath = Path.Combine(outputDirectory, StampFileName);
-        if (!File.Exists(stampPath)) return false;
-
-        var lines = File.ReadAllLines(stampPath, Encoding.UTF8);
-        // Old input-only stamps are misses, but their path lists still support stale cleanup.
+        var lines = ReadStamp(outputDirectory);
         if (lines.Length < 2 || inputHash.Length == 0 || !lines[0].StartsWith(inputHash + " ", StringComparison.Ordinal))
             return false;
         var digest = OutputDigest(outputDirectory, lines.Skip(1));
@@ -106,12 +113,10 @@ public static class IncrementalCache
     private static string? OutputDigest(string directory, IEnumerable<string> outputs)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var output = new OutputDirectory(directory);
         foreach (var rel in outputs)
         {
-            if (string.IsNullOrWhiteSpace(rel) || Path.IsPathRooted(rel) || rel.Contains('\\') || rel.Split('/').Contains(".."))
-                return null;
-            var full = Path.Combine(directory, rel);
-            if (!File.Exists(full)) return null;
+            if (!output.TryResolve(rel, out var full) || !File.Exists(full)) return null;
             using var stream = File.OpenRead(full);
             hash.AppendData(Encoding.UTF8.GetBytes(rel + "\0"));
             hash.AppendData(SHA256.HashData(stream));
@@ -122,9 +127,7 @@ public static class IncrementalCache
     /// <summary>Invalidate the previous hash before mutating files, preserving the manifest for stale output cleanup.</summary>
     public static void InvalidateStamp(string outputDirectory)
     {
-        var path = Path.Combine(outputDirectory, StampFileName);
-        if (!File.Exists(path)) return;
-        var lines = File.ReadAllLines(path, Encoding.UTF8);
+        var lines = ReadStamp(outputDirectory);
         if (lines.Length > 0 && lines[0].Length > 0)
             WriteStamp(outputDirectory, string.Empty, lines.Skip(1));
     }
@@ -132,17 +135,14 @@ public static class IncrementalCache
     /// <summary>Deletes files recorded in the previous stamp that are no longer emitted, preventing stale orphan outputs.</summary>
     public static int CleanStaleOutputs(string outputDirectory, IEnumerable<string> currentRelativeOutputs)
     {
-        var stampPath = Path.Combine(outputDirectory, StampFileName);
-        if (!File.Exists(stampPath)) return 0;
-
+        var lines = ReadStamp(outputDirectory);
         var current = new HashSet<string>(currentRelativeOutputs, ModuleOutputPath.Comparer);
         var output = new OutputDirectory(outputDirectory);
-        var lines = File.ReadAllLines(stampPath, Encoding.UTF8);
         var removed = 0;
 
         for (var i = 1; i < lines.Length; i++)
         {
-            var rel = lines[i].Trim();
+            var rel = lines[i];
             if (rel.Length == 0 || current.Contains(rel)) continue;
             if (!output.TryResolve(rel, out var full) || !File.Exists(full)) continue;
             File.Delete(full);

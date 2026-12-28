@@ -3,6 +3,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -10,7 +11,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 if (args is not ["--check" or "--write", var directory])
     throw new ArgumentException("Expected --check|--write <Jazor/src/Jazor.CLR/module>");
 var inputs = JsonSerializer.Deserialize<Selection[]>(File.ReadAllText("scripts/csharp/bcl-mappings.json"),
-    new JsonSerializerOptions { AllowDuplicateProperties = false }) ?? throw new InvalidDataException();
+    new JsonSerializerOptions { AllowDuplicateProperties = false, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow })
+    ?? throw new InvalidDataException();
 var compilation = CSharpCompilation.Create("Bindings", references:
     [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
 // Jazor.Common.Format.NameFormat for the public static methods selected here.
@@ -31,8 +33,13 @@ var result = new StringBuilder("""
     namespace SharpJs.Bindings.Core;
 
     """);
-foreach (var (module, type, digest, tests, refused) in inputs)
+foreach (var (module, type, digest, tests, refused, exclusions, fallbacks, optimizations) in inputs)
 {
+    var adapters = new HashSet<string>(fallbacks ?? [], StringComparer.Ordinal);
+    var optimized = new HashSet<string>(optimizations ?? [], StringComparer.Ordinal);
+    if (!adapters.IsSubsetOf(tests.Keys) || !optimized.IsSubsetOf(tests.Keys))
+        throw new InvalidDataException($"Fallback or optimization without evidence in {module}.");
+    var discarded = exclusions ?? [];
     var source = Path.Combine(directory, module + "Module.cs");
     if (Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(source))) != digest)
         throw new InvalidDataException($"Review {source} before updating the source pin.");
@@ -50,24 +57,34 @@ foreach (var (module, type, digest, tests, refused) in inputs)
                  .OrderBy(m => m.ToDisplayString(format), StringComparer.Ordinal))
     {
         var key = method.ToDisplayString(format);
-        if (!tests.Remove(key, out var test) && !refused.ContainsKey(key)) continue;
-        refused.Remove(key, out var reason);
+        var implemented = tests.Remove(key, out var test);
+        var reject = refused.Remove(key, out var rejection);
+        var discard = discarded.Remove(key, out var exclusion);
+        if (!implemented && !reject && !discard) continue;
+        var reason = rejection ?? exclusion;
         var mapping = upstream[key].Single();
-        if (string.IsNullOrWhiteSpace(reason) && string.IsNullOrWhiteSpace(test) ||
-            reason != null && test != null || reason == null && mapping[0] == "Discard")
+        if (reject && discard || implemented && (reject || discard) ||
+            (implemented ? string.IsNullOrWhiteSpace(test) || mapping[0] == "Discard" : string.IsNullOrWhiteSpace(reason)))
             throw new InvalidDataException($"Invalid review decision for {key}.");
         var signature = $"{Cil(method.ReturnType)} {type}::{method.MetadataName}({string.Join(", ", method.Parameters.Select(p => Cil(p.Type)))})";
         var name = "_" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(signature)).AsSpan(0, 8));
         var parameters = string.Join(", ", method.Parameters.Select((p, i) => $"{p.Type.ToDisplayString(format)} arg{i}"));
-        var op = reason != null ? "Discard" : mapping[0];
-        var target = op != "Discard" && mapping.Length == 3 ? ", " + SymbolDisplay.FormatLiteral(mapping[2], true) : "";
+        var op = reject ? "Reject" : discard ? "Discard" : mapping[0];
+        var target = implemented && mapping.Length == 3 ? ", " + SymbolDisplay.FormatLiteral(mapping[2], true) : "";
         var evidence = reason != null ? ", Note = " + SymbolDisplay.FormatLiteral(reason, true)
             : ", DifferentialCase = " + SymbolDisplay.FormatLiteral(test!, true);
-        result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{evidence})]")
+        // 基础实现的选择与 ILAst 改写的授权分别审核。别名也可以只在缺少实现时启用。
+        var fallback = adapters.Contains(key) ? ", Fallback = true" : "";
+        var optimize = optimized.Contains(key)
+            ? mapping is ["Inline", _, var expression]
+                ? ", Optimize = " + SymbolDisplay.FormatLiteral(expression, true)
+                : throw new InvalidDataException($"Missing inline expression for {key}.")
+            : "";
+        result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{fallback}{optimize}{evidence})]")
             .AppendLine($"    public static extern {method.ReturnType.ToDisplayString(format)} {name}({parameters});");
     }
-    if (tests.Count != 0 || refused.Count != 0)
-        throw new InvalidDataException("Unmatched framework methods: " + string.Join(", ", tests.Keys.Concat(refused.Keys)));
+    if (tests.Count != 0 || refused.Count != 0 || discarded.Count != 0)
+        throw new InvalidDataException("Unmatched framework methods: " + string.Join(", ", tests.Keys.Concat(refused.Keys).Concat(discarded.Keys)));
     result.AppendLine("}");
 }
 const string path = "src/SharpJs.Bindings.Core/module/BclMappings.g.cs";
@@ -97,4 +114,6 @@ static string Cil(ITypeSymbol type) => type.SpecialType switch
     _ => throw new InvalidDataException(type.ToDisplayString()),
 };
 
-record Selection(string Module, string Type, string Digest, Dictionary<string, string> Tests, Dictionary<string, string> Refused);
+record Selection(string Module, string Type, string Digest, Dictionary<string, string> Tests,
+    Dictionary<string, string> Refused, Dictionary<string, string>? Discarded = null,
+    string[]? Fallbacks = null, string[]? Optimizations = null);

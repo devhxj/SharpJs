@@ -20,13 +20,11 @@ public sealed class StructuredMethodTests : TranslationTest
         Assert.Contains("TryCatch", resume.VisitedNodes);
         Assert.Contains(resume.Protocols, p => p.Kind == "await.suspend");
         Assert.True(resume.Structured, resume.FallbackReason);
-        foreach (var name in new[] { "async-order.js", "types.mjs" })
-        {
-            var actual = Assert.Single(result.Files, f => f.RelativePath == name).Content;
-            Assert.DoesNotContain("$pc", actual);
-            Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
-            AssertScriptEqual(File.ReadAllText(Path.Combine(directory, "golden", name)), actual);
-        }
+        const string name = "async-order.js";
+        var actual = Assert.Single(result.Files, f => f.RelativePath == name).Content;
+        Assert.DoesNotContain("$pc", actual);
+        Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
+        AssertScriptEqual(File.ReadAllText(Path.Combine(directory, "golden", name)), actual);
     }
 
     [Fact]
@@ -48,14 +46,12 @@ public sealed class StructuredMethodTests : TranslationTest
             Assert.DoesNotContain("RecoverFlow", m.CompletedStages);
         });
         Assert.All(result.Files, file => Assert.DoesNotContain("ICSharpCode.Decompiler", file.Content));
-        foreach (var path in new[] { "readable-structures.js", "types.mjs" })
-        {
-            var actual = Assert.Single(result.Files, f => f.RelativePath == path).Content;
-            Assert.DoesNotContain("$pc", actual, StringComparison.Ordinal);
-            Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
-            var expectedPath = Path.Combine(directory, "golden", path);
-            AssertScriptEqual(File.ReadAllText(expectedPath), actual);
-        }
+        const string path = "readable-structures.js";
+        var actual = Assert.Single(result.Files, f => f.RelativePath == path).Content;
+        Assert.DoesNotContain("$pc", actual, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
+        var expectedPath = Path.Combine(directory, "golden", path);
+        AssertScriptEqual(File.ReadAllText(expectedPath), actual);
     }
 
     [Fact]
@@ -158,7 +154,19 @@ public sealed class StructuredMethodTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { $Example_Holder } from "./types.mjs";
+            class $Example_Holder {
+              $type = "Holder";
+              $types = ["Holder", "System.Object"];
+              Value = 0;
+              static $new__int32(value) {
+                const $o = new $Example_Holder;
+                $o.$ctor__int32(value);
+                return $o;
+              }
+              $ctor__int32(value) {
+                this.Value = value | 0;
+              }
+            }
 
             export function Create(value) {
               value = value | 0;

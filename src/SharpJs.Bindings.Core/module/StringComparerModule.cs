@@ -5,6 +5,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.StringComparer bindings (Ordinal and OrdinalIgnoreCase).</summary>
 [Jazor(Op.Allowed, "System.StringComparer")]
+[SharpJs.Web.ESModule("clr/StringComparerModule.js")]
 internal static class StringComparerModule
 {
     /// <summary>System.StringComparer System.StringComparer::get_Ordinal()</summary>

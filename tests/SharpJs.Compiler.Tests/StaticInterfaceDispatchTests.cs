@@ -26,11 +26,44 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
         Assert.Contains(result.Reachability.Methods, static m =>
             m.DisplayName.Contains("Entry/N::", StringComparison.Ordinal) &&
             m.DisplayName.Contains("F", StringComparison.Ordinal));
-        var types = Assert.Single(result.Files, static f => f.RelativePath == "types.mjs").Content;
+        var types = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
         Assert.Contains("static F__int32", types, StringComparison.Ordinal);
-        var probe = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
-        Assert.DoesNotContain("Entry_2FI", probe, StringComparison.Ordinal);
+        Assert.DoesNotContain("Entry_2FI", types, StringComparison.Ordinal);
         await Check(result, "4");
+    }
+
+    [Fact]
+    public async Task StaticMethodPointersKeepOnlyTheSelectedClosedImplementations()
+    {
+        var result = Compile("""
+            using System;
+            using SharpJs.Web;
+            [ESModule("probe.js")]
+            public static class Entry
+            {
+                interface I { static abstract int F(int x); }
+                struct A : I { public static int F(int x) => x + 1; }
+                struct B : I
+                {
+                    static int I.F(int x) => x - 1;
+                    public static int F(int x) => x + 100;
+                }
+                static Func<int, int> Bind<T>() where T : I => new Func<int, int>(T.F);
+                public static int Run(int x)
+                {
+                    var a = Bind<A>();
+                    var b = Bind<B>();
+                    if (a == b || a != A.F) return -1;
+                    return a(x) * 10 + b(x);
+                }
+            }
+            """);
+
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var method = Assert.Single(result.Reachability.Methods,
+            m => m.DisplayName.Contains("Entry/B::", StringComparison.Ordinal));
+        Assert.Contains("I.F", method.DisplayName, StringComparison.Ordinal);
+        await Check(result, "42");
     }
 
     [Fact]
@@ -70,7 +103,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
             """);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var types = Assert.Single(result.Files, static f => f.RelativePath == "types.mjs").Content;
+        var types = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
         Assert.Contains("static F__int32", types, StringComparison.Ordinal);
         await Check(result, "20");
     }
@@ -92,7 +125,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var probe = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
-        Assert.DoesNotContain("types.mjs", probe, StringComparison.Ordinal);
+        Assert.Empty(result.GeneratedModules.Paths);
         Assert.Contains(" + ", probe, StringComparison.Ordinal);
         await Check(result, "6");
     }

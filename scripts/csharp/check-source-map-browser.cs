@@ -21,13 +21,16 @@ await using var browser = await playwright.Chromium.LaunchAsync(new()
     Headless = true
 });
 var page = await browser.NewPageAsync();
+var assets = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+    .Where(path => Path.GetExtension(path) is ".js" or ".mjs" or ".map")
+    .ToDictionary(path => site + Path.GetRelativePath(root, path).Replace('\\', '/'), StringComparer.Ordinal);
 await page.RouteAsync("**/*", route => route.Request.Url switch
 {
     site => route.FulfillAsync(new() { ContentType = "text/html", Body = "<!doctype html><title>SharpJs</title>" }),
-    site + module or site + "bindings.mjs" or site + module + ".map" => route.FulfillAsync(new()
+    var url when assets.TryGetValue(url, out var path) => route.FulfillAsync(new()
     {
         ContentType = route.Request.Url.EndsWith(".map", StringComparison.Ordinal) ? "application/json" : "text/javascript",
-        Body = File.ReadAllText(Path.Combine(root, route.Request.Url[site.Length..]))
+        Body = File.ReadAllText(path)
     }),
     _ => route.AbortAsync()
 });

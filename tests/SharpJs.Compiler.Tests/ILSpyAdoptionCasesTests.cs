@@ -143,7 +143,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     [Fact]
     public void InitializersIndexersAndDeconstructionKeepSetterAndWriteOrder()
     {
-        var members = Nodes(Module("types.mjs")).OfType<MethodDefinition>();
+        var members = Nodes(Module("ilspy-adoption.js")).OfType<MethodDefinition>();
         IEnumerable<string> Operations(string method) =>
             Nodes(Assert.Single(members, m => m.Key is Identifier key && key.Name == method))
                 .OfType<CallExpression>().Where(c => c.Callee is MemberExpression { Property: Identifier })

@@ -4,6 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="SharpJs.Web.String"/>.</summary>
+[SharpJs.Web.ESModule("clr/StringBuilderModule.js")]
 internal static class StringBuilderModule
 {
     [ESInline("({ $type: \"System.Text.StringBuilder\", $parts: [], $len: 0 })")]

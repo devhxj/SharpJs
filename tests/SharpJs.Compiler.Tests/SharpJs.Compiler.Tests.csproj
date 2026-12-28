@@ -11,6 +11,8 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Infrastructure/LookalikeMetadata.cs" Link="Infrastructure/LookalikeMetadata.cs" />
+    <Compile Include="../Infrastructure/ApplicationReferences.cs" Link="Infrastructure/ApplicationReferences.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" PrivateAssets="all" />
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
@@ -24,6 +26,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../src/SharpJs.Bindings.Generator/BindingDeclarationReader.cs" Link="Infrastructure/BindingDeclarationReader.cs" />
     <ProjectReference Include="../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
     <ProjectReference Include="../differential/Differential/Differential.csproj" />

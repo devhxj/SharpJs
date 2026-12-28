@@ -9,11 +9,72 @@ using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using Xunit;
+using MethodAttributes = System.Reflection.MethodAttributes;
 
 namespace SharpJs.Compiler.Tests;
 
 public sealed class RuntimeBoundaryTests
 {
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void BuilderUsesMethodImplAndRejectsAnUnrelatedMoveNext(bool framework, bool implements)
+    {
+        // C# 会给显式实现加接口名前缀。合法的 MethodImpl 可以指向任意名称，且同名公开方法仍然独立。
+        using var fixture = new MetadataFixture();
+        TypeDefinitionHandle machine = default;
+        MethodDefinitionHandle advance = default;
+        var path = fixture.WriteAssembly("Machines", b =>
+        {
+            const string ns = "System.Runtime.CompilerServices";
+            var builder = b.AddTypeRef(b.CoreLib, ns, "AsyncTaskMethodBuilder");
+            var contract = b.AddTypeRef(b.CoreLib, ns, "IAsyncStateMachine");
+            var signature = b.VoidMethodSig(true, 0);
+            const MethodAttributes slot = MethodAttributes.Final | MethodAttributes.Virtual | MethodAttributes.NewSlot;
+            machine = b.AddClass(System.Reflection.TypeAttributes.Sealed, "", "Machine", [
+                new("MoveNext", signature, MethodAttributes.Public, AssemblyBuilder.RetBody),
+                new("SetStateMachine", b.VoidMethodSig(true, 0, p => p.Type(contract, false)),
+                    MethodAttributes.Public | slot, AssemblyBuilder.RetBody),
+                new("Advance", signature, MethodAttributes.Private | slot, AssemblyBuilder.RetBody)
+            ], addModuleAttr: false);
+            advance = b.LastMethodHandle();
+            if (implements)
+            {
+                b.Metadata.AddInterfaceImplementation(machine, contract);
+                b.Metadata.AddMethodImplementation(machine, advance, b.AddMemberRef(contract, "MoveNext", signature));
+            }
+
+            var blob = new BlobBuilder();
+            new BlobEncoder(blob).MethodSignature(SignatureCallingConvention.Default, 1, true)
+                .Parameters(1, r => r.Void(), p => p.AddParameter().Type(isByRef: true).GenericMethodTypeParameter(0));
+            var start = b.AddMemberRef(builder, "Start", b.Metadata.GetOrAddBlob(blob));
+            var invoke = b.AddMethodSpec(start, p => p.Type(machine, false));
+            b.AddStaticClass("", "Api", [new("Run", b.VoidMethodSig(false, 0,
+                p => p.Type(builder, true), p => p.Type(machine, false)), Body: enc =>
+            {
+                enc.LoadArgumentAddress(0);
+                enc.LoadArgumentAddress(1);
+                enc.Call(invoke);
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "api.js");
+        });
+
+        using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
+        var result = SharpJsCompiler.Compile(set);
+        if (!implements)
+        {
+            Assert.Empty(result.Files);
+            Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains("IAsyncStateMachine.MoveNext"));
+            return;
+        }
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var reached = Assert.Single(result.Reachability.Methods, m => m.Assembly == set.Main &&
+            set.Main.Metadata.GetMethodDefinition(m.Handle).GetDeclaringType() == machine);
+        Assert.Equal(advance, reached.Handle);
+        Assert.Contains(".Advance__()", Assert.Single(result.Files, f => f.RelativePath == "api.js").Content);
+    }
+
     [Theory]
     [InlineData(true, "InlineArray5`1", true)]
     [InlineData(false, "InlineArray5`1", false)]
@@ -130,7 +191,7 @@ public sealed class RuntimeBoundaryTests
         });
         var diagnostics = new List<Diagnostic>();
         var formatter = new TypeNameFormatter(set);
-        var bindings = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
+        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
         var method = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
             MetadataTokens.MethodDefinitionHandle(1), formatter, bindings, diagnostics);
         if (parametersText is not null)
@@ -163,33 +224,52 @@ public sealed class RuntimeBoundaryTests
         Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
     }
 
-    [Fact]
-    public void AssemblyBindingTypes_DiscardIncompleteOrEmptyRows()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InternalDeclarationsRejectIncompleteMetadata(bool member)
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("Registration", b =>
         {
-            var attr = b.AddTypeRef(b.CoreLib, "SharpJs.Bindings", "JazorAttribute");
-            var owner = MetadataTokens.EntityHandle(0x20000001);
-            void Register(BlobHandle signature, Action<BlobBuilder> write)
-            {
-                var ctor = b.AddMemberRef(attr, ".ctor", signature);
-                var blob = new BlobBuilder();
-                blob.WriteUInt16(1);
-                write(blob);
-                b.Metadata.AddCustomAttribute(owner, ctor, b.Metadata.GetOrAddBlob(blob));
-            }
-            var opAndText = b.VoidMethodSig(true, 0, p => p.Int32(), p => p.String());
-            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString("Demo.Money"); });
-            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString(""); });
-            Register(opAndText, blob => { blob.WriteInt32(1); blob.WriteSerializedString(null); });
-            Register(opAndText, blob => { blob.WriteInt32(1); });
-            Register(opAndText, blob => { blob.WriteInt32(0); blob.WriteSerializedString("Demo.Refused"); });
-            Register(b.VoidMethodSig(true, 0), _ => { });
-            Register(b.VoidMethodSig(true, 0, p => p.Int32()), blob => blob.WriteInt32(1));
+            // 手写损坏的元数据，模拟缺少固定参数的构造签名。正常生产者只通过 ProducerFixture.Emit 生成。
+            var reference = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString(ContractNames.RuntimeAssembly),
+                typeof(SharpJs.Bindings.Op).Assembly.GetName().Version!, default, default, 0, default);
+            var attr = b.AddTypeRef(reference, "SharpJs.Bindings", "JazorAttribute");
+            var op = b.AddTypeRef(reference, "SharpJs.Bindings", "Op");
+            var ctor = b.AddMemberRef(attr, ".ctor", b.VoidMethodSig(true, 0, p => p.Type(op, true), p => p.String()));
+            b.AddStaticClass("", "Module", [new("Run", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], addModuleAttr: false);
+            var blob = new BlobBuilder();
+            blob.WriteUInt16(1);
+            blob.WriteInt32((int)SharpJs.Bindings.Op.Allowed);
+            blob.WriteSerializedString(member ? "void Demo::Run()" : "Demo");
+            blob.WriteUInt16(0);
+            var owner = member ? MetadataTokens.MethodDefinitionHandle(1) : MetadataTokens.EntityHandle(0x20000001);
+            b.Metadata.AddCustomAttribute(owner, ctor, b.Metadata.GetOrAddBlob(blob));
         });
-        var (_, types) = BindingScanner.ScanAssembly(set.Main, new TypeNameFormatter(set));
-        Assert.Equal(["Demo.Money"], types);
+        var error = Assert.Throws<InvalidDataException>(() => ProducerFixture.Read(set, set.Main));
+        Assert.Contains("Invalid Jazor constructor in Registration", error.Message);
+    }
+
+    [Fact]
+    public void GeneratorRejectsACompleteCopyOfTheInternalContract()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Imitation.dll");
+            Infrastructure.TranslationTest.EmitAssembly(path, SharpJs.Tests.LookalikeMetadata.Definitions + """
+                internal static class Rules
+                {
+                    [Jazor(Op.Inline, "int32 System.Math::Abs(int32)", "0")]
+                    public static extern int Test(int value);
+                }
+                """);
+            using var set = AssemblySet.Open(path);
+            var error = Assert.Throws<InvalidDataException>(() => ProducerFixture.Read(set, set.Main));
+            Assert.Contains("Invalid Jazor constructor in Imitation", error.Message);
+        }
+        finally { dir.Delete(true); }
     }
 
     [Fact]
@@ -198,7 +278,7 @@ public sealed class RuntimeBoundaryTests
         using var set = AssemblySet.Open(typeof(Task).Assembly.Location);
         var diagnostics = new List<Diagnostic>();
         var formatter = new TypeNameFormatter(set);
-        var table = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
+        var table = BindingScanner.LoadBuiltIns(set, diagnostics);
         var files = BindingManifestGenerator.Generate(set,
             ["System.Runtime.CompilerServices.ConfiguredTaskAwaitable/ConfiguredTaskAwaiter",
              "System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1/ConfiguredTaskAwaiter"],
@@ -214,20 +294,19 @@ public sealed class RuntimeBoundaryTests
     }
 
     [Fact]
-    public void ExplicitRefusalWinsOverTheRuntimeCatalogWithoutEnablingCoreBindings()
+    public void ExplicitRefusalWinsOverTheRuntimeCatalog()
     {
         const string signature = "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32)";
-        var refusal = new BindingEntry(signature, "", "", "disabled", Status: BindingStatus.Refused, Kind: BindingKind.Discard);
+        var refusal = new BindingEntry(signature, "", "disabled", Kind: BindingKind.Reject);
         using var set = AssemblySet.Open(typeof(Task).Assembly.Location);
         var diagnostics = new List<Diagnostic>();
-        var table = BindingScanner.LoadAndScan(set, new BindingTable([refusal]), new TypeNameFormatter(set),
-            diagnostics, includeCoreBindings: false);
+        var table = BindingScanner.LoadBuiltIns(set, diagnostics).Merge([refusal]);
         Assert.Empty(diagnostics);
         Assert.True(table.TryGet(signature, out var match));
         Assert.Same(refusal, match);
         Assert.True(table.TryGet("System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", out var completed));
         Assert.Equal(BindingKind.Compile, completed.Kind);
-        Assert.False(table.TryGet("string System.String::Concat(string, string)", out _));
+        Assert.True(table.TryGet("string System.String::Concat(string, string)", out _));
     }
 
     [Fact]
@@ -248,8 +327,8 @@ public sealed class RuntimeBoundaryTests
         var diagnostics = new List<Diagnostic>();
         var files = BindingManifestGenerator.Generate(set, ["B.Api", "C.Missing", "A.Api"], new TypeNameFormatter(set),
             BindingTable.Default, diagnostics);
-        Assert.Equal(3, files.Length);
-        Assert.Contains(files, file => file.RelativePath == "JazorContract.cs");
+        Assert.Equal(2, files.Length);
+        Assert.DoesNotContain(files, file => file.RelativePath == "JazorContract.cs");
         var source = Assert.Single(files, f => f.RelativePath == "module/ApiModule.cs").Content;
         Assert.Contains("A.Api::Read", source);
         Assert.Contains("extern object ", source);

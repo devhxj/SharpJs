@@ -7,6 +7,12 @@ internal struct Triple<T>
     private T _element0;
 }
 
+[InlineArray(5)]
+internal struct TaggedBuffer<TTag, TElement>
+{
+    private TElement _element0;
+}
+
 [InlineArray(4)]
 internal struct FourNumbers
 {
@@ -78,5 +84,40 @@ public static class InlineBuffers
         values[0] = 40;
         values[2] = 2;
         return Read(in values);
+    }
+
+    public static bool GenericDefaults()
+    {
+        TaggedBuffer<string, long> numbers = default;
+        TaggedBuffer<long, string?> words = default;
+        return numbers[^1] == 0L && words[0] is null;
+    }
+
+    public static int CollectionExpressions(int start, string word)
+    {
+        Span<int> values = [start, start + 1, start + 2];
+        ReadOnlySpan<string> words = [word, "end"];
+        values[1] += words[0].Length;
+        return values[0] * 100 + values[1] * 10 + values[2];
+    }
+
+    public static int RepeatedCopy()
+    {
+        PointBuffer source = default;
+        source[0].X = 4;
+        var first = source;
+        first[0].X = 2;
+        var second = first;
+        second[0].X = 9;
+        return source[0].X * 100 + first[0].X * 10 + second[0].X;
+    }
+
+    public static int NestedCopy()
+    {
+        Triple<PointBuffer> rows = default;
+        rows[0][1].X = 4;
+        var copy = rows;
+        copy[0][1].X = 2;
+        return rows[0][1].X * 100 + copy[0][1].X * 10 + rows[1][1].X;
     }
 }

@@ -2,6 +2,12 @@ using SharpJs.Web;
 
 internal delegate int BinaryOp(int a, int b);
 
+internal struct Counter
+{
+    public int Value;
+    public int Add(int amount) => Value += amount;
+}
+
 internal sealed class Multiplier
 {
     private readonly int _factor;
@@ -52,6 +58,102 @@ public static class Delegates
     {
         BinaryOp op = Add;
         return op(a, b);
+    }
+
+    private interface ITransform
+    {
+        static abstract int Apply(int x);
+        static virtual int Default(int x) => x * 2;
+    }
+
+    private struct Increment : ITransform
+    {
+        public static int Apply(int x) => x + 1;
+    }
+
+    private struct Decrement : ITransform
+    {
+        static int ITransform.Apply(int x) => x - 1;
+    }
+
+    private static Func<int, int> Bind<T>() where T : ITransform => new Func<int, int>(T.Apply);
+    private static Func<int, int> BindDefault<T>() where T : ITransform => new Func<int, int>(T.Default);
+
+    public static int StaticInterfaceTarget(int x) => Bind<Decrement>()(x);
+    public static bool DifferentImplementations() => Bind<Increment>() == Bind<Decrement>();
+    public static bool SameImplementation() => Bind<Increment>() == Increment.Apply;
+    public static int DefaultInterfaceTarget(int x) => BindDefault<Increment>()(x);
+    public static bool SharedDefault() => BindDefault<Increment>() == BindDefault<Decrement>();
+
+    public static double AliasDelegate(double value)
+    {
+        Func<double, double> root = System.Math.Sqrt;
+        return root(value);
+    }
+
+    public static double MulticastArguments(double x, double y)
+    {
+        double observed = 0;
+        Func<double, double, double> operation = (a, b) => observed = a * 10 + b;
+        operation += System.Math.Pow;
+        return operation(x, y) + observed;
+    }
+
+    private static int _trace;
+
+    private static int Record(int value) => _trace = _trace * 10 + value;
+
+    private static int Adjust(this string? text, int value) => Record(value + (text is null ? 1 : 2));
+
+    public static int MixedCapture(string? target)
+    {
+        _trace = 0;
+        Func<int, int> plain = Record;
+        Func<int, int> bound = target.Adjust;
+        var combined = plain + bound;
+        combined(1);
+        var first = combined - bound;
+        var last = combined - plain;
+        if ((object?)first != (object)plain || (object?)last != (object)bound) return -1;
+        first!(2);
+        last!(3);
+        return _trace;
+    }
+
+    public static int BoxedCounter(int start)
+    {
+        var counter = new Counter { Value = start };
+        Func<int, int> add = counter.Add;
+        counter.Value = 7;
+        return add(1) * 100 + add(2) * 10 + counter.Value;
+    }
+
+    public static int ArrayDimension(int dimension)
+    {
+        var matrix = new int[2, 5];
+        Func<int, int> length = matrix.GetLength;
+        try { return length(dimension); }
+        catch (IndexOutOfRangeException) { return -1; }
+    }
+
+    public static string BoxedCharacter(int code)
+    {
+        char c = (char)code;
+        Func<string> format = c.ToString;
+        return format();
+    }
+
+    public static int NullableCompare(bool left, bool right)
+    {
+        Func<int?, int?, int> compare = Nullable.Compare<int>;
+        return compare(left ? 4 : null, right ? 4 : null);
+    }
+
+    public static int InvokeMethod(int a, int b)
+    {
+        BinaryOp op = Sub;
+        Func<int, int, int> invoke = op.Invoke;
+        return invoke(a, b);
     }
 
     public static int InstanceDelegate(int factor, int x)
@@ -185,6 +287,14 @@ public static class AsyncCases
     {
         var v = await Task.FromResult(x);
         return v + 10;
+    }
+
+    public static async Task<int> CompletedByDelegate(bool value)
+    {
+        Func<bool, Task<bool>> complete = Task.FromResult;
+        var task = complete(value);
+        object result = await task;
+        return result is bool flag && flag ? 1 : 0;
     }
 
     public static async Task<int> YieldAndResume(int x)

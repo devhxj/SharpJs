@@ -46,21 +46,11 @@ internal static class CallTargetFacts
         return count == 0 ? name : null;
     }
 
-    internal static string? BoundEvent(IrBoundCallTarget bound, bool cleanup)
-    {
-        if (bound.Binding.Status != BindingStatus.Bound ||
-            !SignatureTemplate.TryParse(bound.Binding.FullSignature, false, out var method)) return null;
-        if (method.DeclaringType.Base == typeof(IDisposable).FullName && cleanup && method.IsInstance &&
-            method.MethodName == nameof(IDisposable.Dispose) && method.Parameters.IsEmpty && method.ReturnType.Base == "void")
-            return "resource.dispose";
-        if (method.DeclaringType.Base != typeof(Monitor).FullName || method.IsInstance) return null;
-        return WhiteList.Runtime.RawCalls.GetValueOrDefault(bound.Binding.FullSignature) switch
-        {
-            RuntimeOp.MonitorEnter or RuntimeOp.MonitorAcquire => "monitor.enter",
-            RuntimeOp.MonitorExit when cleanup => "monitor.exit",
-            _ => null
-        };
-    }
+    internal static bool IsDisposeBinding(IrBoundCallTarget bound) =>
+        bound.Binding.Status == BindingStatus.Bound &&
+        SignatureTemplate.TryParse(bound.Binding.FullSignature, false, out var method) &&
+        method.DeclaringType.Base == typeof(IDisposable).FullName && method.IsInstance &&
+        method.MethodName == nameof(IDisposable.Dispose) && method.Parameters.IsEmpty && method.ReturnType.Base == "void";
 
     /// <summary>值类型和 byref 调用必须保留寻址和复制。</summary>
     internal static bool IsDisposeCall(BoundOperation operation, out BoundCall call)

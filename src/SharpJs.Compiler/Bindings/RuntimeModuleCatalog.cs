@@ -37,7 +37,8 @@ internal sealed class RuntimeModuleCatalog
 
     public string? Resolve(RuntimeOp operation) => index.Operations.GetValueOrDefault(operation);
 
-    public static bool IsRuntimeAssembly(LoadedAssembly assembly) => assembly.Name == AssemblyName;
+    public static bool IsRuntimeAssembly(LoadedAssembly assembly) =>
+        assembly.Name == AssemblyName && WhiteList.Find(assembly) == WhiteList.Runtime;
 
     public bool TryGetMethod(string name, out MethodDefinitionHandle handle) => index.Methods.TryGetValue(name, out handle);
     public bool IsExport(string name) => index.Exports.Contains(name);
@@ -45,9 +46,8 @@ internal sealed class RuntimeModuleCatalog
     public static RuntimeModuleCatalog? TryLoad(AssemblySet set, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
     {
         var assembly = set.Find(AssemblyName);
-        if (assembly is null) return null;
-        bool generated = WhiteList.Find(assembly.Name, BindingDeclarations.ModuleVersionId(assembly)) != null;
-        if (generated && Volatile.Read(ref builtIn) is { } shared)
+        if (assembly is null || !IsRuntimeAssembly(assembly)) return null;
+        if (Volatile.Read(ref builtIn) is { } shared)
             return new RuntimeModuleCatalog(shared.Attach(assembly), shared);
         int initialDiagnostics = diagnostics.Count;
         var metadata = assembly.Metadata;
@@ -91,7 +91,7 @@ internal sealed class RuntimeModuleCatalog
             if (exported)
                 index.Exports.Add(name);
         }
-        if (generated && diagnostics.Count == initialDiagnostics)
+        if (diagnostics.Count == initialDiagnostics)
             Interlocked.CompareExchange(ref builtIn, index, null);
         return new RuntimeModuleCatalog(module, index);
     }

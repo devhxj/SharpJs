@@ -1,8 +1,8 @@
+using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Dispatching;
-using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -10,56 +10,63 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static bool LowerLoadFunction(ref LowerContext ctx, IlInstruction insn, bool isVirtual)
+    /// <summary>在独立的形参栈上验证取址目标。外层栈仅消耗 ldvirtftn 的接收者并得到一个方法指针。</summary>
+    /// <remarks>捕获目标是对象。值类型实例调用取得同一个箱的托管地址，写入对后续调用可见。</remarks>
+    private static bool LowerLoadFunction(ref LowerContext ctx, IlInstruction insn, RawCall? raw,
+        ResolvedMethod? resolved, WhiteListLookup.Result lookup, bool isVirtual)
     {
-        int? virtRecvSlot = null;
-        if (isVirtual)
+        var signature = raw?.Signature ?? resolved!.Value.Signature;
+        var owner = raw?.Parent ?? resolved!.Value.OwnerType(closed: true);
+        bool instance = signature.Header.IsInstance;
+        if (isVirtual && !instance || (raw?.Name ?? resolved?.Name) is ".ctor" or ".cctor")
+            return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法对 {lookup.Signature} 使用 {insn.OpCode.Mnemonic}。");
+
+        var call = ctx;
+        call.Stack = new(ArgumentCount(signature));
+        call.Ops = ImmutableArray.CreateBuilder<IrOp>();
+        call.NextInstruction = null;
+        call.IsConstructor = false;
+        int? virtualSlot = null;
+        if (instance)
         {
-            if (!ctx.TryPop(insn, out var recvSlot, out _)) return false;
-            virtRecvSlot = recvSlot;
+            TypeInfo? receiver = null;
+            if (isVirtual)
+            {
+                if (!ctx.TryPop(insn, out var slot, out var state)) return false;
+                virtualSlot = slot;
+                receiver = state.ExactType;
+            }
+            call.Push(StackType.Object, exactType: receiver ?? owner);
+        }
+        foreach (var parameter in signature.ParameterTypes)
+            call.Push(StorageStack(ctx.Set, ctx.Formatter, parameter), exactType: parameter);
+        var parameters = call.Stack.Select(s => s.Type).ToImmutableArray();
+
+        if (instance && TypeFacts.IsValueType(ctx.Set, owner, ctx.Formatter))
+        {
+            call.Ops.Add(new IrUnboxAny(0, StackType.ManagedRef, 0, TypeFacts.RuntimeTypeTag(owner), true));
+            call.Stack[0] = new(StackType.ManagedRef, ExactType: owner);
         }
 
-        var handle = ReadMethodHandle(ref ctx, insn, out var methodArgs);
-        if (ResolveMethod(ref ctx, insn, handle, methodArgs) is not { } method)
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了未解析的方法指针（0x{insn.Operand.Token:X8}）。");
+        int prefix = call.Ops.Count;
+        if (!LowerResolvedInvocation(ref call, insn, raw, resolved, lookup, isVirtual, out var implementation)) return false;
+        // 表达式树和动态站点等协议只验证栈效果，由外围 IL 恢复。没有独立调用体时必须在此拒绝，
+        // 否则会把拆箱当成返回值，或直到发射时才发现委托缺少实际操作。
+        if (call.Ops.Count == prefix || call.Stack.Count != (signature.ReturnType == TypeInfo.Void ? 0 : 1))
+            return ctx.Error(DiagnosticIds.UnmappedApi,
+                $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法为 {lookup.Signature} 生成独立的间接调用。");
 
-        var (targetAsm, targetHandle, methodName, sig, declaringType, targetInst, fullSig) = method;
-        if (FrameworkAssembly.IsFramework(targetAsm.Name) &&
-            !(isVirtual && MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig)))
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 不支持对框架方法取委托指针：{fullSig}。");
+        // 同一个 MemberRef 在不同调用程序集中的令牌不同，共享导出又可能代表多个重载。
+        // 优先使用定义身份，缺少映像时使用原声明范围、签名和闭合实参。
+        string key;
+        if ((implementation ?? resolved?.Declaration ?? lookup.InheritedDeclaration) is { } definition)
+            key = $"{ctx.Set.IndexOf(definition.Owner.Assembly)}:{MetadataTokens.GetToken(definition.Handle)}:{definition.Owner.Inst.Key}";
+        else if (raw is { } reference)
+            key = $"{WhiteListLookup.AssemblyName(ctx.Set, owner)}:{reference.FullSignature}:{new Instantiation(owner.Args, reference.MethodArgs).Key}";
+        else return false;
 
-        var methodKey = $"{ctx.Set.IndexOf(targetAsm)}:{MetadataTokens.GetToken(targetHandle)}:{targetInst.Key}";
-        if (!sig.Header.IsInstance && ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
-        {
-            var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-            var jsName = TypePlan.ModuleMethodName(targetModule, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
-            ctx.Ops.Add(new IrLoadFunction(
-                ctx.Push(StackType.NativeInt),
-                IsInstance: false,
-                methodKey,
-                IsVirtual: false,
-                VirtualReceiverSlot: null,
-                isCross ? targetModule.OutputPath : null,
-                isCross,
-                jsName,
-                InternalTypeJsName: null,
-                NeedsTypesImport: false));
-            return true;
-        }
-
-        var typeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
-        var mangled = MethodDispatch.SlotName(ctx.Set, targetAsm, targetHandle, methodName, sig, targetInst, ctx.Formatter);
-        ctx.Ops.Add(new IrLoadFunction(
-            ctx.Push(StackType.NativeInt),
-            sig.Header.IsInstance,
-            methodKey,
-            isVirtual,
-            virtRecvSlot,
-            FromModulePath: null,
-            IsCrossModule: false,
-            mangled,
-            typeJs,
-            NeedsTypesImport: ctx.Scope.NeedsTypeImports && (!isVirtual || !sig.Header.IsInstance)));
+        ctx.Ops.Add(new IrLoadFunction(ctx.Push(StackType.NativeInt), instance, key, virtualSlot,
+            new(parameters, call.Ops.ToImmutable())));
         return true;
     }
 

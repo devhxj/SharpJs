@@ -35,6 +35,7 @@ enum RuntimeOp
     ExceptionInner = 202,
     NullCheck = 203,
     ExceptionParameterName = 204,
+    InitializeException = 205,
 
 
     DelegateCreate = 400,
@@ -220,9 +221,7 @@ enum RuntimeOp
     DelegateNotEqual = 1801,
     RuntimeTypeName = 1802,
     CharacterString = 1803,
-    ListFind = 1808,
     TupleArray = 1809,
-    TagList = 1810,
     EnsureExecutionStack = 1818,
     PrimitiveString = 1819,
     TaskFromException = 1820,

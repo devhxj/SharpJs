@@ -2,19 +2,29 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　[M16](../../docs/M16-CONTRACTS.md)（与 [M15](../../docs/M15-COMPILER.md) 同口径）在普通和 Source Map 模式分别验证 26 组语料、3158 步。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
+**状态**　2026-12-28 的 [D6 与 D8 验证](../../HANDOFF.md) 覆盖优化和 Source Map 开关的四种组合，每组 27 个项目、3,315 步全部通过。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
 异步入口在 CoreCLR 的独占任务调度器中执行，等待发生在调度器外。这样 `Task.Yield()` 恢复点和调用方当前的同步代码按顺序运行，对照 JS 的单线程执行模型。使用 `ConfigureAwait(false)` 的代码仍可脱离该调度器。此验证不覆盖多线程竞争。
 
 布尔字段、同步及异步返回值在格式化前检查 `typeof value === "boolean"`。数字、字符串和 null 均会触发带步骤名称的运行器错误。只有被测调用及其等待过程抛出的异常进入异常差分。
 
-模块图分两层核对。第一层检查 CIL 可达性中的业务模块边与实际业务模块导入。第二层从打印后的 ESM 重新解析静态导入和再导出，与编译器的 `ModuleDependencies` 比较，包含 `types.mjs`、`bindings.mjs` 和 `runtime.mjs`。还会检查保留文件是否缺失，以及两次编译返回的依赖顺序是否一致。
+未捕获异常按类型比较。需要核对完整消息时，由[被测代码](../corpus/bcl-bindings/BclBindings.cs)捕获指定类型并返回 `Message`，运行器逐字比较。整数 `Abs` 和 `Clamp` 用例覆盖最小负数、颠倒的上下界和超出 JS 安全整数范围的 64 位值。`ClampMessage` 依次记录三个实参的求值，紧接着的 `ArgumentOrder` 在正常返回和抛出异常时都应读到 `123`。
 
-传入 `--source-map` 会在两次编译中都启用源码映射，确定性检查包含 `.map` 文件。可用单独目录保留两种构建的对照。
+当前[框架资源](../../docs/CIL-FIRST.md#整数异常与框架资源)只支持中性文本及固定数字格式。[CoreCLR 参考执行](Differential/CoreClrLeg.cs)在当前执行上下文内将数字和 UI 文化都设为 `InvariantCulture`，退出时恢复。这样在瑞典语环境运行时，负数的符号也遵循同一基线。运行器不替换消息中的任何字符。此验证不覆盖本地化消息。
+
+浮点返回值必须是 JS `number`。运行器单独保留 `-0`，其余数值使用可往返的十进制文本传递。两端共用同一个格式化函数，避免指数大小写和科学计数法阈值影响结果。比较时不设容差，也不将 JS 结果重新舍入为 `float32`。NaN 按类别比较，需要核对位模式时由语料返回整数。
+
+模块图分两层核对。第一层检查 CIL 可达性中的业务模块边与实际业务模块导入。第二层从打印后的 ESM 重新解析静态导入和再导出，与编译器的 `ModuleDependencies` 比较，覆盖所有实际产出的本地依赖。还会检查保留文件是否缺失，以及两次编译返回的依赖顺序是否一致。
+
+传入 `--source-map` 会在两次编译中都启用源码映射，确定性检查包含 `.map` 文件。传入 `--no-whitelist-optimizations` 会在两次编译中都关闭可选的 ILAst 白名单改写，保留基础实现、必要适配和显式禁用。两种开关可以组合。将输出写入不同目录，便于逐项对照。
 
 ```sh
 dotnet run --project tests/differential/Differential -c Release --no-build -- \
+  run --no-build --no-whitelist-optimizations --out tests/differential/out/baseline/coreclr
+dotnet run --project tests/differential/Differential -c Release --no-build -- \
   run --no-build --source-map --out tests/differential/out/mapped/coreclr
+dotnet run --project tests/differential/Differential -c Release --no-build -- \
+  run --no-build --source-map --no-whitelist-optimizations --out tests/differential/out/baseline-maps/coreclr
 ```
 
 ## 用例清单 `case.txt` 格式

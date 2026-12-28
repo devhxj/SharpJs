@@ -25,7 +25,7 @@ public sealed class RuntimeTests : TranslationTest
                 }
             }
             """);
-        Assert.Contains("InlineArrayRecord", files["types.mjs"]);
+        Assert.Contains("InlineArrayRecord", files["app.js"]);
         Assert.DoesNotContain("CreateInlineArray", files["app.js"]);
     }
 
@@ -91,7 +91,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         var files = CompileAndEmitAll(code);
-        Assert.DoesNotContain("types.mjs", files.Keys);
+        Assert.DoesNotContain("class ", files["async.js"]);
         AssertScriptEqual("""
             import { TagTask, TaskFromResult } from "./runtime.mjs";
 

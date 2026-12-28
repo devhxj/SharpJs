@@ -144,3 +144,15 @@ call CursorLifetime(4)
 call DispatchIdentity(false)
 # @scenario exceptions.dispatch.null | Capturing a null exception fails at capture time.
 call DispatchIdentity(true)
+# @scenario exceptions.type | Exception.GetType returns the derived runtime type.
+call ExceptionType
+# @scenario exceptions.derived.identity | A base constructor preserves the derived object, fields, message and cause.
+call DerivedExceptionIdentity
+# @scenario exceptions.derived.default | The default message names the user exception even through a base catch.
+call DerivedExceptionDefault
+# @scenario exceptions.derived.escape | The original user exception type escapes the module.
+call ThrowDerivedException
+# @scenario exceptions.derived.virtual | Overrides run through the Exception slot, a new property leaves that slot alone.
+call VirtualMessages
+# @scenario exceptions.derived.argument | A derived argument error retains its parameter and explicit message.
+call DerivedArgument

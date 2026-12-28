@@ -2,6 +2,7 @@ using SharpJs.Bindings;
 
 namespace SharpJs.Bindings.Core;
 
+[SharpJs.Web.ESModule("clr/ExceptionModule.js")]
 internal static class ExceptionModule
 {
     // Adapted from Jazor.CLR/module/ExceptionModule.cs. See docs/Jazor-LICENSE.txt.

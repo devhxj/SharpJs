@@ -21,7 +21,7 @@
 `RealLibraryCompare/` 是独立可执行比较器：
 
 - 通过反射在 CoreCLR 上执行 `RealLibrary.RealLibraryModule.Run()`；
-- 用 `SharpJsCompiler` 编译同一程序集，按程序集、声明类型和方法名检查可达性，按元数据令牌确认生成的方法体，验证两个包的关键类型已写入 `types.mjs`。
+- 用 `SharpJsCompiler` 编译同一程序集，按程序集、声明类型和方法名检查可达性，按元数据令牌确认生成的方法体，验证两个包的关键类型已写入 对应的 JS 模块。
 - 检查第三方方法体的结构化标记、ILSpy 配置和 `ILFunction` 访问记录。固定 CoreCLR 结果为 `-5584335993553533312`。
 - 检查两次编译的全部输出文件路径与 UTF-8 字节完全一致；
 - 用 Acornima 解析全部 ES2022 输出并确认 `real-library.js` 导出 `Run`；

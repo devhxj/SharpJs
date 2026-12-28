@@ -184,14 +184,14 @@ public static partial class RuntimeModule
         return JsRuntime.Get(typedReference, "$ref");
     }
 
+    /// <summary>解出完整的托管调用体。calli 自行传入所有参数，不捕获接收者或首参。</summary>
     [RuntimeIntrinsic(RuntimeOp.MemoryCallIndirect)]
-    public static object? ResolveFunctionPointer(object? pointer, object? receiver = null)
+    public static object ResolveFunctionPointer(object? pointer)
     {
         if (JsRuntime.IsNullish(pointer)) throw new NullReferenceException();
-        if (Text.Equal(JsRuntime.TypeOf(pointer), "function")) return pointer;
         var fn = JsRuntime.Get(pointer, "fn");
         if (JsRuntime.IsNullish(fn)) throw new InvalidOperationException("Invalid function pointer.");
-        return receiver is null ? fn : JsRuntime.BindReceiver(fn!, receiver);
+        return fn!;
     }
 
     [RuntimeIntrinsic(RuntimeOp.MemoryArglist)]

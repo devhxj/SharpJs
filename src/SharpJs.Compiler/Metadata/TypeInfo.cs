@@ -52,7 +52,10 @@ public sealed record TypeInfo(
         _ => null
     };
 
-    internal string? ReferenceAssemblyName
+    internal string? ReferenceAssemblyName => ReferenceAssembly is { } reference
+        ? Owner!.Metadata.GetString(reference.Name) : null;
+
+    internal AssemblyReference? ReferenceAssembly
     {
         get
         {
@@ -64,7 +67,7 @@ public sealed record TypeInfo(
             for (int remaining = reader.TypeReferences.Count; scope.Kind == HandleKind.TypeReference && remaining > 0; --remaining)
                 scope = reader.GetTypeReference((TypeReferenceHandle)scope).ResolutionScope;
             return scope.Kind == HandleKind.AssemblyReference
-                ? reader.GetString(reader.GetAssemblyReference((AssemblyReferenceHandle)scope).Name)
+                ? reader.GetAssemblyReference((AssemblyReferenceHandle)scope)
                 : null;
         }
     }

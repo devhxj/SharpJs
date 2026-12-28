@@ -19,11 +19,10 @@ public sealed class M12TypeSystemTests : TranslationTest
         return result;
     });
 
-    [Theory]
-    [InlineData("type-scenarios.js")]
-    [InlineData("types.mjs")]
-    public void CompleteTypeModuleMatchesGolden(string path)
+    [Fact]
+    public void CompleteTypeModuleMatchesGolden()
     {
+        const string path = "type-scenarios.js";
         var file = Assert.Single(Compiled.Value.Files, f => f.RelativePath == path);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), file.Content);
     }

@@ -1,14 +1,14 @@
 # SharpJs M9 · ILSpy ILAst 到 ESTree
 
-本报告保留 M9 的上游机制清单。现行变换选择、节点使用范围、性能和验证结果以 [M10 报告](M10-ILAST.md) 为准。
+本报告保留 M9 的上游机制清单和接入实验。后续变换见 [M10](M10-ILAST.md)，当前管线见[核心指导](CIL-FIRST.md)。机制编号与[节点矩阵](M9-NODES.md)共同参与回归检查。
 
-**目标架构**由 [GOAL §5.3](../GOAL.md#53-反编译质量目标m8) 定义。SharpJs.Compiler 直接使用 `ICSharpCode.Decompiler` 的 CIL 读取与 IL 变换，以库返回的 `ILFunction` 为结构化方法 IR。SharpJs 参考 ILSpy 从 ILAst 构造 C# AST 的分工，直接构造 Acornima ESTree。CLI 通过 Compiler 使用引擎，输出的 ES2022 模块无需 ILSpy。
+**目标架构**由 [GOAL §5.3](../GOAL.md#53-反编译质量目标m8) 定义。SharpJs.Compiler 直接使用 `ICSharpCode.Decompiler` 的 CIL 读取与 IL 变换，将库返回的 `ILFunction` 与验证结果关联，构建 `StructuredMethodIr`。SharpJs 参考 ILSpy 从 ILAst 构造 C# AST 的分工，直接构造 Acornima ESTree。CLI 通过 Compiler 使用引擎，输出的 ES2022 模块无需 ILSpy。
 
 **2026-12-24 已接入生产。** [生产管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 从真实 ILAst 生成 JS 词法计划，再构造 Acornima 节点。下文区分生产配置、上游参考机制与可扩展的反例，完整上游清单不等于生产启用列表。[生产实测与限制](ILAST-INTEGRATION.md#8-m9-集中验证) 记录覆盖、性能和验证证据。
 
 | 阅读目的 | 对应章节 |
 |---|---|
-| 接入实际引擎，替换旧管线 | [生产接入](#1-生产接入) · [目标访问器](#2-目标访问器) · [变换与失败处理](#3-变换与失败处理) |
+| 复查引擎接入与转换 | [生产接入](#1-生产接入) · [目标访问器](#2-目标访问器) · [变换与失败处理](#3-变换与失败处理) |
 | 核对转换语义 | [局部与异常](#4-数据流真实局部与异常) · [控制流](#5-控制流与语句构造) · [表达式和调用](#6-表达式和调用) · [作用域与来源](#7-语句词法作用域和来源) · [高层结构](#8-高层结构跨方法分析和协议) |
 | 查上游实现和验收条件 | [注册表](#9-上游变换注册表) · [反例矩阵](#10-反例与验证矩阵) · [迁移验收](#11-迁移与验收) |
 
@@ -16,7 +16,7 @@
 
 ### 1.1 输入与职责
 
-两次读取使用同一实现程序集、方法和闭合实例。SharpJs 先完成扫描、可达性、泛型、绑定及 CIL/CFG 验证。验证成功后让 ILSpy 读取原方法体并恢复结构。后端结合两者的语义信息，直接访问库的树。
+M9 的两次读取针对同一实现映像及方法。闭合实参由 SharpJs 绑定。当前分工与反例见[IL 读取与验证](CIL-FIRST.md#il-读取与验证)。SharpJs 先完成扫描、可达性、泛型、绑定及 CIL/CFG 验证。验证成功后让 ILSpy 读取原方法体并恢复结构。后端结合两者的语义信息，直接访问库的树。
 
 ```text
 程序集 + 方法句柄 + 闭合实例
@@ -133,7 +133,7 @@
 - 保持 `UseRefLocalsForAccurateOrderOfEvaluation`。对 `AsyncAwait`、`YieldReturn`、`AnonymousMethods`、`LocalFunctions`、`UsingStatement`、`LockStatement`、`LiftNullables`、`SwitchStatementOnString`、`NullPropagation` 等逐类核对输入和输出。在对应访问器和语义证明就绪前关闭可能抹去协议的高层改写，仍复用其余管线。设置名称本身不能保证所有嵌套变换都已关闭。
 - `ILTransformContext` 和 `BlockILTransform` 持有执行状态。一个会话串行复用 reader 和各配置的变换实例，每次读取新建树和上下文，分离警告及序列点。设置、符号模式和程序集解析路径必须可重现。取消向上传递，失败后使用新树重新开始。
 - 语义关联至少使用程序集映像身份、方法 token、闭合实例、原始指令范围及操作种类。上游的 `IMethod` 可能指向泛型定义或经变换的合成目标。遇到歧义，回到可解释的原始操作。不得按一个 offset 选第一条绑定。
-- 成本分开测量验证读取、引擎读取、变换、适配和打印。双读期间不要再无条件运行第三套自研恢复。缓存只复用可安全共享的内容，不把可变 `ILFunction` 跨实例重写。保持 CLI 与库的输出一致。
+- 成本分开测量验证读取、引擎读取、变换、适配和打印。缓存只复用可安全共享的内容，不把可变 `ILFunction` 跨实例重写。保持 CLI 与库的输出一致。
 
 ### 3.2 引擎提供的机制与后端检查
 
@@ -487,7 +487,7 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 
 ### 10.1 生产可读性样本
 
-[完整 C#](../tests/corpus/readable-structures/ReadableStructures.cs)、[用户模块](../tests/corpus/readable-structures/golden/readable-structures.js)、[类型模块](../tests/corpus/readable-structures/golden/types.mjs) 和 [差分场景](../tests/corpus/readable-structures/case.txt) 共用同一批输入。以下观察对应集中验证后的 golden。
+[完整 C#](../tests/corpus/readable-structures/ReadableStructures.cs)、[用户模块](../tests/corpus/readable-structures/golden/readable-structures.js) 和 [差分场景](../tests/corpus/readable-structures/case.txt) 共用同一批输入。以下观察对应集中验证后的 golden。
 
 | 证据 | 观察和判断 |
 |---|---|
@@ -511,18 +511,13 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 
 ### 11.1 已交付的范围
 
-1. Compiler 和 CLI 直接使用 ILSpy 读取与分阶段变换。每个已验证方法实例有独立的目标计划。引擎不会写入 JS 产物。
+1. Compiler 使用 ILSpy 读取与分阶段变换，CLI 通过 Compiler 使用引擎。每个已验证方法实例有独立的目标计划。引擎不会写入 JS 产物。
 2. 统一使用上游树。保守重读后仍不能证明安全时报告错误，只有不可归约容器使用局部分派。
 3. 复杂异常搜索与 async 恢复以同一组访问器生成词法计划。例外处理、原生导出条件和拒绝范围见[节点登记](M9-NODES.md)。
 4. 以 [完整模块测试](../tests/SharpJs.Compiler.Tests/Translation/StructuredMethodTests.cs)、[逐方法报告](../scripts/csharp/measure-estree.cs) 和双模式差分共同约束质量。§9 的参考注册表和 §10 的扩展反例不代表对任意 C# 特性的支持承诺。
 
 ### 11.2 集中验证清单
 
-- Release 构建全解并验证 CLI 发布目录、编译器包和 MSBuild 使用场景的引擎依赖可解析。编译后的 JS 在既有宿主内执行，产物不加载 .NET 引擎。
-- 定向检查实际 ILAst 接入、结构、表达式、绑定、异常、源映射、取消和缓存，再运行全量测试。
-- 执行全语料普通和 source map 两种 CoreCLR/JS 差分。核对模块图同构、声明、每项绑定、TLA 环诊断、同输入独立编译的逐文件字节一致性。检查两种模式中除映射附注外的代码差异。
-- 执行 IL reader 对照。新引擎与测试读取共享上游库的部分应明确标出，独立的行为依据仍来自 CoreCLR 和 JS。
-- 逐方法列出上游结构树使用数、保守配置重读数、自研回退数、分派数、栈槽声明、合成标签数及最大嵌套、快照原因、必要复制和未解释的来源缺口。普通样例要求无栈槽声明、无分派、无自研结构回退。§5.2 另要求无合成标签。负例保留必要的标签和快照。
-- 固定同一 DLL 与 PDB、SDK、包版本、机器、预热和重复次数，对照当前生产基线与直接复用方案。分别记录冷启动、热编译中位数、线程分配、峰值内存、反编译各阶段耗时、JS 字节数和差分结果。大图测长链、嵌套环、共享出口及异常范围。只对同一输入比较增减。
+M9 以同一组 DLL、PDB 和工具版本核对生产依赖、实际使用的结构树、分派和栈槽、行为差分、模块与声明、源码映射、确定性及编译成本。普通样例与需要标签或快照的反例分开统计。现行检查及适用范围见 [GOAL §10](../GOAL.md#10-验证体系)。
 
 **本轮验证通过。** [实测、版本、命令与限制](ILAST-INTEGRATION.md#8-m9-集中验证) 记录结构、行为、同输入性能和跨平台结果。

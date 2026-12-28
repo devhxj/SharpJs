@@ -41,17 +41,59 @@ public static class Interfaces
     }
 
     // Non-generic IEnumerable: GetEnumerator returns IEnumerator and Current is object.
-    // Drive the cursor explicitly: a non-generic foreach compiles to an isinst IDisposable cleanup
-    // shape that the structured pipeline currently rejects for the conservative path.
     public static int EnumerableNonGenericFirst()
     {
         IEnumerable source = new List<int> { 42, 1 };
-        var iterator = source.GetEnumerator();
-        if (iterator.MoveNext()) return (int)iterator.Current!;
-        return -1;
+        return (int)FirstObject(source)!;
+    }
+
+    public static object? FirstObject(IEnumerable source)
+    {
+        foreach (object? item in source) return item;
+        return null;
+    }
+
+    public static int NonGenericLoop(int mode)
+    {
+        var cursor = new ClosingCursor();
+        IEnumerable source = mode switch
+        {
+            0 => new List<int> { 3, 4 },
+            1 => new PlainCursor(),
+            _ => cursor
+        };
+        var sum = 0;
+        try
+        {
+            foreach (object item in source)
+            {
+                sum += (int)item;
+                if (mode == 3) break;
+                if (mode == 4) throw new InvalidOperationException();
+            }
+        }
+        catch (InvalidOperationException) { sum += 10; }
+        return sum + 100 * cursor.Closes;
     }
 
     // ---- ICollection<T> ----
+
+    public static int CaptureAdd(int kind)
+    {
+        ICollection<int> source = kind switch
+        {
+            0 => new List<int>(),
+            1 => new UserBag(),
+            2 => new ExplicitBag(),
+            _ => null!
+        };
+        Action<int> add;
+        try { add = source.Add; }
+        catch (NullReferenceException) { return -1; }
+        add(3);
+        add(4);
+        return source.Count;
+    }
 
     public static int CollectionOverList()
     {
@@ -275,6 +317,21 @@ public static class Interfaces
         CountOf(new List<int> { 1, 2 }) * 100 + CountOf(new[] { 1, 2, 3 }) * 10 + CountOf(new UserBag());
 
     private static int CountOf<T>(ICollection<T> c) => c.Count;
+}
+
+internal class PlainCursor : IEnumerable, IEnumerator
+{
+    private int _index;
+    public IEnumerator GetEnumerator() => this;
+    public object Current => _index;
+    public bool MoveNext() => ++_index <= 2;
+    public void Reset() => _index = 0;
+}
+
+internal sealed class ClosingCursor : PlainCursor, IDisposable
+{
+    public int Closes;
+    void IDisposable.Dispose() => Closes++;
 }
 
 internal sealed class UserCursor(int count) : IEnumerator<int>

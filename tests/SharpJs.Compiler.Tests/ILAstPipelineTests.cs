@@ -364,11 +364,16 @@ public sealed class ILAstPipelineTests : TranslationTest
         Assert.IsType<Ast.MemberExpression>(cache.Left);
         var creation = Assert.IsType<Ast.CallExpression>(cache.Right);
         Assert.Equal("CreateDelegate", Assert.IsType<Ast.Identifier>(creation.Callee).Name);
-        Assert.Equal(4, creation.Arguments.Count);
+        Assert.Equal(6, creation.Arguments.Count);
+        Assert.IsType<Ast.NullLiteral>(creation.Arguments[0]);
+        Assert.Equal("Record", Assert.IsType<Ast.Identifier>(creation.Arguments[1]).Name);
         var token = System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(Find(set, "Record"));
         Assert.Equal($"{set.IndexOf(set.Main)}:{token}:{Instantiation.Empty.Key}",
             Assert.IsType<Ast.StringLiteral>(creation.Arguments[2]).Value);
-        Assert.Single(Descendants(creation).OfType<Ast.CallExpression>(), call => call.Callee is Ast.Identifier { Name: "Record" });
+        Assert.Equal("System.Func<int32, int32>", Assert.IsType<Ast.StringLiteral>(creation.Arguments[3]).Value);
+        Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[4]).Value);
+        Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[5]).Value);
+        Assert.Empty(Descendants(creation).OfType<Ast.CallExpression>());
     }
 
     private static IEnumerable<Ast.Node> Descendants(Ast.Node node)

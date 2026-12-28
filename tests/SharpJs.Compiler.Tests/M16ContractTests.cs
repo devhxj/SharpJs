@@ -42,6 +42,82 @@ public sealed class M16ContractTests
     }
 
     [Fact]
+    public void NamedValueTypesAndDelegatesRequireTheDeclaredFrameworkIdentity()
+    {
+        using var fixture = new MetadataFixture();
+        TypeReferenceHandle character = default, fakeCharacter = default, fakeCallback = default;
+        using var set = fixture.OpenSingle("Business", builder =>
+        {
+            character = builder.AddTypeRef(builder.CoreLib, "System", "Char");
+            var metadata = builder.Metadata;
+            var other = metadata.AddAssemblyReference(metadata.GetOrAddString("System.Runtime"), new Version(11, 0),
+                default, metadata.GetOrAddBlob(new byte[8]), 0, default);
+            fakeCharacter = builder.AddTypeRef(other, "System", "Char");
+            fakeCallback = builder.AddTypeRef(other, "System", "Action");
+        });
+        var formatter = new TypeNameFormatter(set);
+        Assert.True(TypeFacts.IsValueType(set, set.Main.ReferenceType(character), formatter));
+        Assert.False(TypeFacts.IsValueType(set, set.Main.ReferenceType(fakeCharacter), formatter));
+        var callback = set.Main.ReferenceType(fakeCallback);
+        Assert.False(TypeFacts.IsDelegateType(set, set.Main, callback, formatter));
+        Assert.Null(TypeFacts.DelegateParameterCount(set, set.Main, callback, formatter));
+    }
+
+    [Theory]
+    [InlineData("MulticastDelegate")]
+    [InlineData("Delegate")]
+    public void DelegateBasesAndInvokeSignaturesRequireTheirActualDefinitions(string baseName)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Callbacks", b =>
+        {
+            const System.Reflection.TypeAttributes type = System.Reflection.TypeAttributes.Public;
+            var local = b.AddClass(type, "System", baseName, [], addModuleAttr: false);
+            var framework = b.AddTypeRef(b.CoreLib, "System", baseName);
+            var invoke = new AssemblyBuilder.MethodSpec("Invoke", b.VoidMethodSig(true, 0, p => p.Int32()),
+                System.Reflection.MethodAttributes.Public);
+            var other = new AssemblyBuilder.MethodSpec("Invoke", b.VoidMethodSig(false, 0));
+            b.AddClass(type, "", "Business", [invoke], addModuleAttr: false, baseType: local);
+            b.AddClass(type, "", "Callback", [other, invoke], addModuleAttr: false, baseType: framework);
+            b.AddClass(type, "", "Ambiguous", [invoke, invoke with { Signature = b.VoidMethodSig(true, 0) }],
+                addModuleAttr: false, baseType: framework);
+        });
+        var formatter = new TypeNameFormatter(set);
+        void Check(string name, bool recognized, int? parameters)
+        {
+            Assert.True(set.Main.TryFindType(name, out var handle));
+            var type = set.Main.DefinitionType(handle);
+            Assert.Equal(recognized, TypeFacts.IsDelegateType(set, set.Main, type, formatter));
+            Assert.Equal(parameters, TypeFacts.DelegateParameterCount(set, set.Main, type, formatter));
+        }
+        Check("Business", false, null);
+        Check("Callback", true, 1);
+        Check("Ambiguous", true, null);
+    }
+
+    [Theory]
+    [InlineData("Business")]
+    [InlineData("System.Private.CoreLib")]
+    public void AClassWithTheSameNameAsAValueTypeKeepsItsReferenceRepresentation(string assemblyName)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle(assemblyName, b =>
+        {
+            b.AddClass(System.Reflection.TypeAttributes.Public, "System", "Char", [], addModuleAttr: false);
+            b.AddClass(System.Reflection.TypeAttributes.Public, "System", "Decimal", [], addModuleAttr: false);
+        });
+        var formatter = new TypeNameFormatter(set);
+        foreach (var name in new[] { "System.Char", "System.Decimal" })
+        {
+            Assert.True(set.Main.TryFindType(name, out var handle));
+            var type = set.Main.DefinitionType(handle);
+            Assert.False(TypeFacts.IsValueType(set, type, formatter));
+            Assert.False(FrameworkTypeInfo.IsCoreIdentity(set, set.Main, type, name));
+            Assert.Equal(StackType.Object, IrBuilder.StackTypeOf(type));
+        }
+    }
+
+    [Fact]
     public void FieldsFactoriesAndArrayShapesKeepDistinctContracts()
     {
         var coreMembers = WhiteList.CoreBindings.Members.ToDictionary(m => m.Signature, StringComparer.Ordinal);

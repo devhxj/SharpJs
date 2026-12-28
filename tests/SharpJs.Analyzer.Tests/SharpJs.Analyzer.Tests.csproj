@@ -19,7 +19,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SharpJs.Analyzer/SharpJs.Analyzer.csproj" />
-    <ProjectReference Include="../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
+    <Compile Include="../Infrastructure/LookalikeMetadata.cs" Link="Infrastructure/LookalikeMetadata.cs" />
+    <Compile Include="../Infrastructure/ApplicationReferences.cs" Link="Infrastructure/ApplicationReferences.cs" />
     <ProjectReference Include="../../src/SharpJs.Web/SharpJs.Web.csproj" />
   </ItemGroup>
 </Project>

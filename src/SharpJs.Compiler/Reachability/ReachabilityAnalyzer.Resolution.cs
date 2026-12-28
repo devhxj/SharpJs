@@ -42,18 +42,20 @@ public static partial class ReachabilityAnalyzer
                     if (bindings is not null)
                     {
                         var signature = mDef.DecodeSignature(_formatter, targetContext);
-                        var fullSignature = Naming.MethodSignatureText(
-                            signature,
-                            Naming.TypeWithArgs(from.TypeName(declaringType), enclosingArgs) + "::" + mName);
+                        var owner = new TypeInfo(Naming.TypeWithArgs(from.TypeName(declaringType), enclosingArgs),
+                            TypeSource.Definition, declaringType, from, enclosingArgs);
+                        var fullSignature = Naming.MethodSignatureText(signature, owner.Display + "::" + mName);
+                        var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, owner, mName, signature,
+                            fullSignature, targetContext.MethodArgs, opcode == "callvirt" ? constrainedType : null);
                         // 自托管实现必须能进入自己的方法体，不能被同一条绑定再次截断。
-                        if (bindings.TryGetCall(fullSignature, signature, mName, constrainedType, out var matchedSignature, out var binding) &&
+                        if (lookup.Entry is { } binding &&
                             (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != methodHandle))
                         {
-                            RecordBindingHit(matchedSignature, binding, item.Module);
-                            RecordInterfaceCall(item, new TypeInfo(Naming.TypeWithArgs(from.TypeName(declaringType), enclosingArgs),
-                                TypeSource.Definition, declaringType, from), mName, signature, targetContext, opcode, constrainedType);
+                            RecordBindingHit(lookup.Signature, binding, item.Module);
+                            RecordBoundCall(item, owner, mName, signature, targetContext, opcode, constrainedType, lookup);
                             return null;
                         }
+                        if (lookup.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
                     }
                     return new ResolvedMethod(from, methodHandle, targetContext, declaringType);
                 }
@@ -89,40 +91,42 @@ public static partial class ReachabilityAnalyzer
             var signatureText = Naming.MethodSignatureText(signature, name);
             var parentFullSignature = Naming.MethodSignatureText(signature, parentType.Display + "::" + name);
             // 框架绑定会截断后续解析。先保留运行时仍会回调的用户成员。
-            var declaration = FrameworkAssembly.IsFramework(parentType.ReferenceAssemblyName)
-                ? FrameworkCall.Declaration(reference, _formatter, parentType, name, parentFullSignature,
-                    !methodArguments.IsDefaultOrEmpty) : null;
-            if (enableRta && declaration != null)
+            var framework = FrameworkAssembly.IsFramework(set, parentType);
+            if (enableRta && framework)
                 DiscoverImplicitCalls(parentType, name, signature, signatureContext, item.Module);
 
-            if (bindings is not null && bindings.TryGetCall(parentFullSignature, signature, name, constrainedType,
-                out var matchedSignature, out var parentBinding))
+            var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, parentType, name, signature,
+                parentFullSignature, methodArguments, opcode == "callvirt" ? constrainedType : null, reference);
+            if (lookup.Entry is { } parentBinding)
             {
-                RecordBindingHit(matchedSignature, parentBinding, item.Module);
-                RecordInterfaceCall(item, parentType, name, signature, signatureContext, opcode, constrainedType);
-                if (parentBinding.CompileOperation is Ir.RuntimeOp.AsyncBuilderStart or Ir.RuntimeOp.AsyncBuilderAwait &&
-                    signatureContext.MethodArgs is [.., var stateMachine])
-                    EnqueueAsyncStateMachine(stateMachine, metadata, item.Module);
+                RecordBindingHit(lookup.Signature, parentBinding, item.Module);
+                RecordBoundCall(item, parentType, name, signature, signatureContext, opcode, constrainedType, lookup);
                 if (enableRta && parentBinding.CompileOperation == Ir.RuntimeOp.JsonSerialize &&
                     signatureContext.MethodArgs is [var root])
                     DiscoverJson(root, item.Module);
                 return null;
             }
 
+            // VM 原语没有需要扫描的框架实现。ObjectString 仍要登记 ToString 槽，保留用户重写。
+            if (bindings != null && lookup.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
             if (PrimitiveMath.Resolve(parentType, name, signature, constrainedType) != null) return null;
-            if (declaration != null && FrameworkCall.Classify(parentType, declaration) is var factory &&
-                factory != FrameworkCall.Factory.None)
+            if (lookup.Protocol != WhiteListLookup.Factory.None)
             {
-                if (enableRta && factory == FrameworkCall.Factory.Dynamic) _dynamicSites.Add(item);
+                if (enableRta && lookup.Protocol == WhiteListLookup.Factory.Dynamic) _dynamicSites.Add(item);
                 return null;
             }
             if (NullableTypeInfo.IsStaticHelper(parentType) && name is "Compare" or "Equals") return null;
             if (NullableTypeInfo.TryGetUnderlying(set, parentType, out var underlying))
             {
                 MarkTypeInfo(underlying, metadata, item.Module);
+                if (NullableTypeInfo.NeedsDefault(set, from, underlying, name, signature))
+                    RecordConstructedDefault(underlying, item.Module);
                 return null;
             }
-            if (bindings is not null && bindings.IsRuntimeInterceptedType(parentType.Display))
+            // 原生载体保护实例布局。无接收者的静态调用可以独立核实真实方法体。
+            var directStatic = framework && !signature.Header.IsInstance && opcode is "call" or "ldftn";
+            if (!directStatic && bindings is not null && bindings.IsRuntimeInterceptedType(parentType.Display, framework,
+                WhiteListLookup.AssemblyName(set, parentType)))
                 return null;
 
             if (DefinitionOf(parentType, metadata) is not { } definition)
@@ -133,17 +137,14 @@ public static partial class ReachabilityAnalyzer
             var (assembly, typeHandle) = definition;
             var typeName = assembly.TypeName(typeHandle);
             var resolvedFullSignature = Naming.MethodSignatureText(signature, Naming.TypeWithArgs(typeName, site.TypeArgs) + "::" + name);
-            if (bindings is not null && bindings.IsRuntimeInterceptedType(typeName))
+            if (!directStatic && bindings is not null && bindings.IsRuntimeInterceptedType(typeName, framework, assembly.Name))
                 return null;
-            if (bindings is not null && TypeShape.IsDelegate(assembly, typeHandle, _formatter))
+            if (bindings is not null && TypeFacts.IsDelegateDefinition(set, assembly, typeHandle, _formatter))
                 return null;
-            if (bindings is not null && bindings.TryGet(resolvedFullSignature, out var resolvedBinding))
-            {
-                RecordBindingHit(resolvedFullSignature, resolvedBinding, item.Module);
-                return null;
-            }
             if (assembly.FindMethod(typeHandle, name, signatureText, signatureContext, _formatter) is not { } match)
             {
+                // MemberRef 可指向继承方法的派生类。Fallback 已让位时沿用解析出的最近声明。
+                if (lookup is { UsesManagedBody: true, InheritedDeclaration: { } inherited }) return ResolvedMethod.From(inherited);
                 External(assembly.Name, "method", resolvedFullSignature);
                 return null;
             }
@@ -155,19 +156,33 @@ public static partial class ReachabilityAnalyzer
             return new ResolvedMethod(assembly, match, new Instantiation(site.TypeArgs, ImmutableArray<TypeInfo>.Empty), typeHandle);
         }
 
-        /// <summary>命中白名单的接口虚调用仍按槽登记。白名单只描述原生载体，闭包内的用户实现要靠槽与分配类型配对后才进入发射。</summary>
+        /// <summary>白名单只描述载体。接口实现和框架虚方法的用户重写仍需与分配类型配对后进入发射。</summary>
         /// <remarks>值类型接收者沿用 <see cref="ProcessVirtualCall"/> 的 constrained. 规则，只登记直接实现，不向其他分配类型广播。</remarks>
-        private void RecordInterfaceCall(MethodItem item, TypeInfo parent, string name, MethodSignature<TypeInfo> signature,
-            Instantiation context, string opcode, TypeInfo? constrainedType)
+        private void RecordBoundCall(MethodItem item, TypeInfo parent, string name, MethodSignature<TypeInfo> signature,
+            Instantiation context, string opcode, TypeInfo? constrainedType, WhiteListLookup.Result lookup)
         {
-            if (!enableRta || opcode != "callvirt" || !signature.Header.IsInstance ||
-                DefinitionOf(parent, item.Assembly.Metadata) is not { } definition) return;
-            var (assembly, type) = definition;
-            if (!TypeFacts.IsInterfaceDefinition(assembly, type) ||
-                assembly.FindMethod(type, name, Naming.MethodSignatureText(signature, name),
-                    new(context.TypeArgs, context.MethodArgs), _formatter) is not { } method) return;
-            ProcessVirtualCall(item, new ResolvedMethod(assembly, method, new(context.TypeArgs, ImmutableArray<TypeInfo>.Empty), type),
-                constrainedType);
+            if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
+            // CIL 中没有显式的 initobj。声明需要默认值时也必须扫描它的工厂和依赖。
+            if (binding.ExtraArguments == ImportArguments.ResultDefault)
+            {
+                MarkTypeInfo(signature.ReturnType, item.Assembly.Metadata, item.Module);
+                RecordConstructedDefault(signature.ReturnType, item.Module);
+            }
+            if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.CompileOperation, signature, enableRta) is { } callback)
+                EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
+            if (!enableRta || opcode is not ("callvirt" or "ldvirtftn") || !signature.Header.IsInstance) return;
+            if (lookup.InheritedDeclaration is not { } declaration)
+            {
+                if (DefinitionOf(parent, item.Assembly.Metadata) is not { } definition) return;
+                var (assembly, type) = definition;
+                if (assembly.FindMethod(type, name, Naming.MethodSignatureText(signature, name), context, _formatter)
+                    is not { } method) return;
+                declaration = new(new(assembly, type, context), method);
+            }
+            if (TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
+                ProcessVirtualCall(item, ResolvedMethod.From(declaration), constrainedType);
+            else if (declaration.BoundClassSlot(set, _formatter) is { } slot)
+                RecordVirtualSlot(declaration, slot);
         }
 
         private (TypeInfo Type, Instantiation Declaring) ParentType(LoadedAssembly from, TypeDefinitionHandle caller, EntityHandle parent, Instantiation context)

@@ -492,7 +492,7 @@ public sealed class ILAstNodeMatrixTests
         Add("C02", "C", "Translate", calls, "TranslateTarget", "PrototypeCall");
         Add("C03", "C", "Translate", calls, "BoundNewObj", "FactoryName");
         Add("C04", "C", "Translate", calls, "TranslateCall", "BoundCall");
-        Add("C05", "C", "Translate", calls, "TranslateDelegate", "DelegateAdapter");
+        Add("C05", "C", "Translate", calls, "TranslateDelegate", "InvocationAdapter");
         Add("C06", "C", "Boundary", "Ir/ILAst/Analysis/BindingFacts.cs", "Observe");
         Add("C07", "C", "Boundary", "Bindings/InlineTemplate.cs", "Analyze");
 

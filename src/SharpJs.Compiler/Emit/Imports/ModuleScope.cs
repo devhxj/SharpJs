@@ -11,20 +11,21 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    /// <summary>按导出名合并各模块请求的外部资产、自托管绑定及运行时入口。</summary>
+    /// <summary>按实现身份收集自举方法及运行时入口。</summary>
     private sealed class RuntimeRequirements
     {
-        public SortedDictionary<string, BindingEntry> Bindings { get; } = new(StringComparer.Ordinal);
-        public SortedDictionary<string, BindingEntry> SelfHosted { get; } = new(StringComparer.Ordinal);
+        public HashSet<(LoadedAssembly, MethodDefinitionHandle)> SelfHosted { get; } = [];
+        // 多条声明可以共享同一个方法。保留真正降到 ESTree 的行，避免被内联的调用冒用其他重载的证据。
+        public HashSet<BindingEntry> EmittedBindings { get; } = new(ReferenceEqualityComparer.Instance);
         public SortedSet<string> Helpers { get; } = new(StringComparer.Ordinal);
     }
 
     /// <summary>一个输出模块的符号、依赖及方法级发射决策。</summary>
     /// <remarks>收集阶段使用输出路径和原始导出名，渲染时才解析为编码后的 specifier 和局部别名。</remarks>
-    private sealed partial class ModuleScope(string fromModulePath, ModuleCatalog catalog, BindingTable bindings,
+    private sealed partial class ModuleScope(string fromModulePath, ModuleCatalog catalog, AssemblySet set, BindingTable bindings,
         bool hasFilters, StructuredMethodPipeline frontend, RuntimeRequirements requirements)
     {
-        public HashSet<string> TypeImports { get; } = new(StringComparer.Ordinal);
+        public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
         internal readonly HashSet<IrMethod> MemoryScopes = new(ReferenceEqualityComparer.Instance);
         public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
         public List<string> RecoveredMachines { get; } = [];
@@ -33,6 +34,7 @@ public static partial class JsEmitter
         public GeneratedModules Outputs => catalog.Outputs;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
+        public HashSet<string> LocalReferences => _imports.LocalReferences;
         public bool HasImports => _imports.HasImports;
         public bool Reserved(string name) => _imports.Reserved(name);
         public void Reserve(string name) => _imports.Reserve(name);
@@ -41,31 +43,50 @@ public static partial class JsEmitter
 
         private void UseSelfHosted(BindingEntry entry)
         {
-            if (fromModulePath != Outputs.Bindings)
-                _imports.AddNamed(JsNaming.RelativeSpecifier(fromModulePath, Outputs.Bindings), entry.RuntimeExport);
-            requirements.SelfHosted.TryAdd(entry.RuntimeExport, entry);
+            var source = entry.SelfHosted!;
+            _imports.AddPeer(source.ModulePath, source.ExportName);
+            requirements.SelfHosted.Add((source.Assembly, source.Handle));
+        }
+
+        public string BindingMember(BindingEntry entry)
+        {
+            requirements.EmittedBindings.Add(entry);
+            return ModuleMember(entry.SelfHosted!.ModulePath, entry.SelfHosted.ExportName);
+        }
+
+        public void Include(ModuleScope type)
+        {
+            _imports.Include(type._imports);
+            ReferencedTypes.UnionWith(type.ReferencedTypes);
+            MemoryScopes.UnionWith(type.MemoryScopes);
+            foreach (var pair in type.ExceptionPlans) ExceptionPlans.Add(pair.Key, pair.Value);
         }
 
         public void CollectDefault(TypeInfo type)
         {
-            if (bindings.TryGetDefaultValue(type.Display, out var factory))
+            if (bindings.TryGetDefaultValue(set, type, out var factory))
                 UseSelfHosted(factory);
         }
 
         public Expression Initializer(TypeInfo type, MarshalSpec spec) =>
-            bindings.TryGetDefaultValue(type.Display, out var factory)
-                ? Helper(ModuleMember(Outputs.Bindings, factory.RuntimeExport))
+            bindings.TryGetDefaultValue(set, type, out var factory)
+                ? Helper(BindingMember(factory))
                 : DefaultValue(spec);
 
-        // 类型声明位于同一模块时，内部引用无需自导入。其他模块的类型导入固定排在别名导入之前。
-        public bool WriteImports(ModuleDocument.Builder output, bool includeTypes = true)
+        // 内部类名在编译单元内唯一，跨文件时按最终归属合并导入。
+        public bool WriteImports(ModuleDocument.Builder output)
         {
-            var importTypes = includeTypes && TypeImports.Count > 0;
-            if (importTypes)
-                WriteImport(output, JsNaming.RelativeSpecifier(fromModulePath, Outputs.Types), TypeImports.Order(StringComparer.Ordinal));
+            var any = false;
+            foreach (var group in ReferencedTypes.Where(catalog.TypeOwners.ContainsKey)
+                .GroupBy(name => catalog.TypeOwners[name]).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                if (group.Key == fromModulePath) continue;
+                WriteImport(output, JsNaming.RelativeSpecifier(fromModulePath, group.Key), group.Order(StringComparer.Ordinal));
+                any = true;
+            }
             foreach (var (specifier, names) in _imports.Declarations())
                 WriteImport(output, specifier, names);
-            return importTypes || HasImports;
+            return any || HasImports;
         }
 
         public void UseHelper(RuntimeOp operation)

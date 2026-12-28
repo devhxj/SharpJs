@@ -75,7 +75,8 @@ public static partial class IrBuilder
     }
 
     private static ImmutableArray<IrLocal> ReadLocals(AssemblySet set, LoadedAssembly ownerAssembly,
-        IlMethodBody body, Instantiation inst, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics)
+        IlMethodBody body, Instantiation inst, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics,
+        LoweringScope scope)
     {
         var metadata = ownerAssembly.Metadata;
         var locals = ImmutableArray.CreateBuilder<IrLocal>();
@@ -93,7 +94,8 @@ public static partial class IrBuilder
                     string? initType = null;
                     var scalarClone = false;
                     if (isStruct && TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
-                        !FrameworkAssembly.IsFramework(sAsm.Name))
+                        (!FrameworkAssembly.IsFramework(sAsm) ||
+                         scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
                     {
                         initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
                         var definition = sAsm.Metadata.GetTypeDefinition(sDef);

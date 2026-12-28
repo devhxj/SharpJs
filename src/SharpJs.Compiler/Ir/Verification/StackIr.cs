@@ -18,35 +18,6 @@ public enum StackType
     ValueType,
 }
 
-/// <summary>二元运算的 CIL 语义。除法、移位、比较和溢出检查必须保留有符号性。</summary>
-public enum IrBinaryOp
-{
-    Add,
-    Sub,
-    Mul,
-    Div,
-    DivUn,
-    Rem,
-    RemUn,
-    AddOvf,
-    AddOvfUn,
-    SubOvf,
-    SubOvfUn,
-    MulOvf,
-    MulOvfUn,
-    And,
-    Or,
-    Xor,
-    Shl,
-    Shr,
-    ShrUn,
-    Ceq,
-    Cgt,
-    CgtUn,
-    Clt,
-    CltUn,
-}
-
 /// <summary>一元算术、按位取反和逻辑归一化。</summary>
 public enum IrUnaryOp
 {
@@ -81,11 +52,21 @@ public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, Mars
 /// <summary>已解析的调用目标。绑定、模块调用和实例分派在这里固定，发射时无需再次搜索重载。</summary>
 public abstract record IrCallTarget;
 
-public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget;
+public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
+{
+    /// <summary>开放声明可命中多个闭合调用，ILAst 上的精确排除只约束实际调用的实例。</summary>
+    internal string Signature { get; init; } = Binding.FullSignature;
+    internal SignatureScope DeclaringScope { get; init; }
+}
 
 public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget;
 
-public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeJsName, string MethodJsName, bool NeedsTypesImport) : IrCallTarget;
+public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeJsName, string MethodJsName) : IrCallTarget
+{
+    /// <summary>由验证器解析的闭合签名，供结构化变换查找候选。发射器只读取 JS 名。</summary>
+    internal string? Signature { get; init; }
+    internal SignatureScope DeclaringScope { get; init; }
+}
 
 internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
@@ -102,7 +83,7 @@ public sealed record IrInstanceCallTarget(
     bool ConstrainedNeedsBox,
     string? ConstrainedTypeTag,
     bool IsConstructorCall,
-    bool NeedsTypesImport) : IrCallTarget
+    bool HasManagedOwner) : IrCallTarget
 {
     // callvirt on a nonvirtual member checks the receiver. Hidden methods
     // have distinct property keys, so that check does not change the slot.
@@ -135,7 +116,7 @@ public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberN
     internal bool InitializeOnAddress { get; init; }
 }
 
-public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, bool NeedsTypesImport = false, string? TypeJsName = null) : IrOp
+public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName = null) : IrOp
 {
     public bool NeedsClone { get; init; }
 }
@@ -186,16 +167,16 @@ public sealed record IrConv(int Slot, StackType TargetType, IrConvKind Kind, int
 public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
 
 /// <summary>
-/// 目标已解析的调用。<see cref="InterfaceSlot"/> 非空时是接口分派：先调用接收者的接口槽，
+/// 目标已解析的调用。<see cref="DispatchSlot"/> 非空时先调用接收者的接口实现或框架重写，
 /// 槽不存在才执行 <see cref="Target"/> 描述的载体调用。
 /// </summary>
 public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget Target, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
-    /// <summary>声明位于接口的实例虚调用所用的槽名，与 types.mjs 中的桥接和 RTA 登记的槽同一来源。</summary>
-    internal string? InterfaceSlot { get; init; }
+    /// <summary>虚调用所用的槽名，与 类型桥接和 RTA 登记的槽同一来源。</summary>
+    internal string? DispatchSlot { get; init; }
 
     /// <summary>
-    /// 接口槽调用的操作数，接收者在首位。<see cref="ArgSlots"/> 已完成载体边界编整（布尔、值类型复制），
+    /// 槽调用的操作数，接收者在首位。<see cref="ArgSlots"/> 已完成载体边界编整（布尔、值类型复制），
     /// 用户方法需要原始值。为空表示两组操作数相同。
     /// </summary>
     internal ImmutableArray<int> SlotArgSlots { get; init; }
@@ -203,8 +184,11 @@ public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget
 
 public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
-    /// <inheritdoc cref="IrCall.InterfaceSlot"/>
-    internal string? InterfaceSlot { get; init; }
+    /// <summary>由验证器解析的无参实例回调槽。发射器在原操作数后追加接收实例的函数，不改变 CIL 栈形状。</summary>
+    internal string? CallbackSlot { get; init; }
+
+    /// <inheritdoc cref="IrCall.DispatchSlot"/>
+    internal string? DispatchSlot { get; init; }
 
     /// <inheritdoc cref="IrCall.SlotArgSlots"/>
     internal ImmutableArray<int> SlotArgSlots { get; init; }
@@ -213,19 +197,25 @@ public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, Runti
     public string? StructFactory { get; init; }
 }
 
-public sealed record IrLoadFunction(
-    int Slot,
-    bool IsInstance,
-    string MethodKey,
-    bool IsVirtual,
-    int? VirtualReceiverSlot,
-    string? FromModulePath,
-    bool IsCrossModule,
-    string MethodJsName,
-    string? InternalTypeJsName,
-    bool NeedsTypesImport) : IrOp;
+/// <summary>取址仅记录捕获方式、闭合方法身份及每次间接调用时执行的操作。</summary>
+/// <remarks>静态接口按约束分派后的实现标识。适配保留原方法身份。虚方法在取址时消耗接收者并判空。
+/// 取址不绑定首参。每个使用者独立决定如何传入完整的调用参数。</remarks>
+public sealed record IrLoadFunction(int Slot, bool IsInstance, string MethodKey, int? VirtualReceiverSlot,
+    IrInvocation Invocation) : IrOp
+{
+    public bool IsVirtual => VirtualReceiverSlot.HasValue;
 
-public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string TypeTag) : IrOp;
+    /// <summary>从实际调用取得模块身份。局部函数与状态机恢复不能借用其他模块的同名导出。</summary>
+    internal IrModuleCallTarget? ModuleMethod =>
+        Invocation.Operations[^1] is IrCall { Target: IrModuleCallTarget module } ? module : null;
+}
+
+/// <summary>在独立求值栈上验证的非空调用体。参数按 CIL 顺序排列，实例接收者在最前。</summary>
+/// <remarks>最后一步产生调用结果或执行无返回值的操作。中间操作按原顺序执行，不能泄漏到外层栈。</remarks>
+public sealed record IrInvocation(ImmutableArray<StackType> Parameters, ImmutableArray<IrOp> Operations);
+
+/// <summary>用捕获目标和方法指针构造委托。InvokeArity 是委托 Invoke 的显式参数数目，不含 this。</summary>
+public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string TypeTag, int InvokeArity) : IrOp;
 
 public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 

@@ -2,6 +2,7 @@
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:project ../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj
 #:include ../../tests/SharpJs.Compiler.Tests/Infrastructure/LanguageCorpus.cs
+#:include ../../tests/Infrastructure/ApplicationReferences.cs
 #:include ToolingContract.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:property PublishAot=false
@@ -29,11 +30,7 @@ if (args is ["--prefix", var prefix, ..])
     if (sources.Length == 0) throw new ArgumentException($"No language cases under {prefix}.");
     args = args[2..];
 }
-var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-    .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-    .Where(p => Path.GetDirectoryName(p) == Path.TrimEndingDirectorySeparator(AssemblySet.FrameworkDirectory))
-    .Append(typeof(SharpJs.Web.ESModuleAttribute).Assembly.Location)
-    .Distinct(StringComparer.Ordinal).Select(p => MetadataReference.CreateFromFile(p)).ToArray();
+var references = SharpJs.Tests.ApplicationReferences.Default;
 var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
     optimizationLevel: OptimizationLevel.Release, deterministic: true, allowUnsafe: true);
 var language = new CSharpParseOptions(LanguageVersion.CSharp15);

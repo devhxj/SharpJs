@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices.JavaScript;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -8,38 +7,22 @@ using Xunit;
 
 namespace SharpJs.Analyzer.Tests;
 
-public sealed class AnalyzerTests
+public sealed partial class AnalyzerTests
 {
-    private static readonly Lazy<ImmutableArray<MetadataReference>> BaseReferences = new(() =>
-    {
-        var trusted = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty;
-        var refs = trusted
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(static path => (MetadataReference)MetadataReference.CreateFromFile(path))
-            .ToList();
+    private static ImmutableArray<MetadataReference> BaseReferences => SharpJs.Tests.ApplicationReferences.Default;
 
-        // Reference the public SharpJs.Web contract and the BCL's JS interop attributes.
-        foreach (var path in new[]
-        {
-            typeof(ESModuleAttribute).Assembly.Location,
-            typeof(JSImportAttribute).Assembly.Location,
-        })
-        {
-            if (refs.All(r => !string.Equals((r as PortableExecutableReference)?.FilePath, path, StringComparison.OrdinalIgnoreCase)))
-                refs.Add(MetadataReference.CreateFromFile(path));
-        }
+    private static Task<ImmutableArray<Diagnostic>> RunAsync(string source, params DiagnosticAnalyzer[] analyzers) =>
+        AnalyzeAsync("SharpJsAnalyzerTest", source, BaseReferences, analyzers);
 
-        return [.. refs];
-    });
-
-    private static async Task<ImmutableArray<Diagnostic>> RunAsync(string source, params DiagnosticAnalyzer[] analyzers)
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string assemblyName, string source,
+        ImmutableArray<MetadataReference> references, params DiagnosticAnalyzer[] analyzers)
     {
         var parseOptions = new CSharpParseOptions(LanguageVersion.Latest);
         var tree = CSharpSyntaxTree.ParseText(source, parseOptions);
         var compilation = CSharpCompilation.Create(
-            "SharpJsAnalyzerTest",
+            assemblyName,
             [tree],
-            BaseReferences.Value,
+            references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         var cscErrors = compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
@@ -203,7 +186,7 @@ public sealed class AnalyzerTests
     }
 
     [Fact]
-    public async Task ModuleContract_GeneratedDiscardRowsApplyOnlyToMatchingModuleCalls()
+    public async Task ModuleContract_ExplicitRejectAlsoAppliesOutsideModulesWithItsReason()
     {
         var diagnostics = await RunAsync("""
             using SharpJs.Web;
@@ -211,20 +194,24 @@ public sealed class AnalyzerTests
             public static class Numbers
             {
                 public static double Allowed(double x) => System.Math.Acos(x);
-                public static double First() => System.Math.Acosh(2.0);
-                public static double Second() => System.Math.Atanh(0.5);
+                public static double PrecisionDiscard(double x) => System.Math.Acosh(x);
+                public static double PrecisionDiscard2(double x) => System.Math.Atanh(x);
                 public static string Check(string text) => string.IsInterned(text);
             }
             public static class Other
             {
-                public static double Native() => System.Math.Acosh(2.0);
+                public static double PrecisionDiscard() => System.Math.Acosh(2.0);
+                public static double PrecisionDiscard2() => System.Math.Atanh(0.5);
+                public static string Reject() => string.IsInterned("sample");
+                public static void Unmapped() => System.Console.WriteLine("native only");
             }
             """, new ModuleContractAnalyzer());
         var blocked = diagnostics.Where(d => d.Id == "SJS0009").ToArray();
-        Assert.Equal(3, blocked.Length);
-        Assert.Contains(blocked, d => d.GetMessage().Contains("Acosh"));
-        Assert.Contains(blocked, d => d.GetMessage().Contains("Atanh"));
-        Assert.Contains(blocked, d => d.GetMessage().Contains("IsInterned"));
+        Assert.Equal(2, blocked.Length);
+        Assert.All(blocked, d => Assert.Contains("intern pool", d.GetMessage()));
+        Assert.DoesNotContain(blocked, d => d.GetMessage().Contains("Acosh"));
+        Assert.DoesNotContain(blocked, d => d.GetMessage().Contains("Atanh"));
+        Assert.DoesNotContain(blocked, d => d.GetMessage().Contains("WriteLine"));
     }
 
     [Fact]
@@ -302,8 +289,10 @@ public sealed class AnalyzerTests
         Assert.Equal(6, diagnostics.Count(static d => d.Id == "SJS0014"));
     }
 
-    [Fact]
-    public async Task ModuleContract_UsesMappedNamesForOverloadsAndCollisions()
+    [Theory]
+    [InlineData("Business")]
+    [InlineData("SharpJs.Runtime")]
+    public async Task ModuleContract_UsesMappedNamesForOverloadsAndCollisions(string assemblyName)
     {
         const string source = """
             using SharpJs.Web;
@@ -317,7 +306,7 @@ public sealed class AnalyzerTests
                 [ESInline("__arg1")] private static int Shadow(int a) => 0;
             }
             """;
-        var diagnostics = await RunAsync(source, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
+        var diagnostics = await AnalyzeAsync(assemblyName, source, BaseReferences, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
         Assert.Contains("readText", Assert.Single(diagnostics, d => d.Id == "SJS0008").GetMessage());
         Assert.Single(diagnostics, d => d.Id == "SJS0014");
         Assert.Single(diagnostics, d => d.Id == "SJS0015");
@@ -336,35 +325,16 @@ public sealed class AnalyzerTests
     }
 
     [Fact]
-    public async Task ContractAttribute_EmptyJazorMemberOrInlineValue_ReportsSJS0014()
+    public async Task ContractAttribute_IgnoresBusinessAttributesNamedJazor()
     {
-        const string source = """
-            namespace SharpJs.Bindings
+        var diagnostics = await RunAsync(SharpJs.Tests.LookalikeMetadata.Definitions + """
+            internal static class Lookalike
             {
-                internal enum Op { Discard = 0, Allowed = 1, Alias = 2, Import = 3, Inline = 4, Compile = 5 }
-                internal sealed class JazorAttribute : System.Attribute
-                {
-                    public JazorAttribute(string value) { }
-                    public JazorAttribute(Op op, string member, string? value = null, string? modulePath = null) { }
-                }
+                [Jazor(Op.Import, "   ")]
+                public static void EmptyMember() { }
             }
-
-            namespace Demo
-            {
-                using SharpJs.Bindings;
-                internal static class BadBindings
-                {
-                    [Jazor(Op.Import, "   ")]
-                    public static void EmptyMember() { }
-
-                    [Jazor("  ")]
-                    public static extern void EmptyShorthand();
-                }
-            }
-            """;
-
-        var diagnostics = await RunAsync(source, new ContractAttributeAnalyzer());
-        Assert.Equal(2, diagnostics.Count(static d => d.Id == "SJS0014"));
+            """, new ContractAttributeAnalyzer());
+        Assert.Empty(diagnostics);
     }
 
     [Fact]

@@ -2,6 +2,8 @@ assembly: BclBindings.dll
 module: Strings
 # @scenario bcl-bindings.strings.empty | Reading string.Empty returns the empty string.
 call Empty()
+# @scenario bcl-bindings.strings.replace-empty | An empty oldValue reports the neutral message and parameter name.
+call ReplaceEmpty()
 # @scenario bcl-bindings.strings.concat3.a-null-c | Strings.Concat3 with arguments "a", null, "c" matches CoreCLR.
 call Concat3("a", null, "c")
 # @scenario bcl-bindings.strings.concat4.a-b-null-d | Strings.Concat4 with arguments "a", "b", null, "d" matches CoreCLR.
@@ -73,6 +75,18 @@ call AbsI32(-42)
 call AbsI32(17)
 # @scenario bcl-bindings.mathops.absi32.n2147483648 | MathOps.AbsI32 with arguments -2147483648 matches CoreCLR.
 call AbsI32(-2147483648)
+# @scenario bcl-bindings.mathops.abs-message | The most negative int reports the negation-specific CoreLib message.
+call AbsMessage(-2147483648)
+# @scenario bcl-bindings.mathops.abs-neighbor | The neighboring int can still be negated.
+call AbsMessage(-2147483647)
+# @scenario bcl-bindings.mathops.abs-sbyte | Negation narrows back to sbyte before checking overflow.
+call AbsSByte(-128)
+# @scenario bcl-bindings.mathops.abs-short | Negation narrows back to short before checking overflow.
+call AbsShort(-32768)
+# @scenario bcl-bindings.mathops.abs-short-neighbor | A representable short negates without overflow.
+call AbsShort(-32767)
+# @scenario bcl-bindings.mathops.abs-native | The native minimum uses the shared negation exception.
+call AbsNative(-9223372036854775808L)
 # @scenario bcl-bindings.mathops.minmax.3-9 | MathOps.MinMax with arguments 3, 9 matches CoreCLR.
 call MinMax(3, 9)
 # @scenario bcl-bindings.mathops.clamp.n5-0-10 | MathOps.Clamp with arguments -5, 0, 10 matches CoreCLR.
@@ -83,6 +97,40 @@ call Clamp(7, 0, 10)
 call Clamp(42, 0, 10)
 # @scenario bcl-bindings.mathops.clamp.5-10-0 | MathOps.Clamp with arguments 5, 10, 0 matches CoreCLR.
 call Clamp(5, 10, 0)
+# @scenario bcl-bindings.mathops.clamp-equal | Equal limits select that value without throwing.
+call Clamp(-8, 4, 4)
+# @scenario bcl-bindings.mathops.clamp-message | The full message preserves the signed limits in argument order.
+call ClampMessage(1, 2147483647, -2147483648)
+# @scenario bcl-bindings.mathops.clamp-order-error | Each argument is evaluated once before failure.
+call ArgumentOrder()
+# @scenario bcl-bindings.mathops.clamp-valid | A valid interval must not format a failure.
+call ClampMessage(1, -5, 5)
+# @scenario bcl-bindings.mathops.clamp-order-ok | Each argument is evaluated once on success.
+call ArgumentOrder()
+# @scenario bcl-bindings.mathops.clamp-sbyte | The error keeps the signed byte limits.
+call ClampSByte()
+# @scenario bcl-bindings.mathops.clamp-byte | The error zero-extends the byte limits.
+call ClampByte()
+# @scenario bcl-bindings.mathops.clamp-short | The error keeps the signed short limits.
+call ClampShort()
+# @scenario bcl-bindings.mathops.clamp-ushort | The error zero-extends the unsigned short limits.
+call ClampUShort()
+# @scenario bcl-bindings.mathops.clamp-uint | Both unsigned limits exceed int.MaxValue.
+call ClampUInt()
+# @scenario bcl-bindings.mathops.clamp-long | The error keeps every digit of the two signed long limits.
+call ClampLong()
+# @scenario bcl-bindings.mathops.clamp-ulong | Both unsigned limits exceed long.MaxValue and require exact BigInt text.
+call ClampULong()
+# @scenario bcl-bindings.mathops.clamp-native | The native signed limits follow the 64-bit baseline.
+call ClampNative()
+# @scenario bcl-bindings.mathops.clamp-unative | The unsigned native upper limit formats without a sign bit.
+call ClampUNative()
+# @scenario bcl-bindings.mathops.clamp-unsigned-inside | Retain low bits of an unsigned value in range.
+call ClampUnsignedValue(9223372036854775809UL, 1UL, 18446744073709551615UL)
+# @scenario bcl-bindings.mathops.clamp-unsigned-low | Select a minimum greater than long.MaxValue.
+call ClampUnsignedValue(0UL, 9223372036854775809UL, 18446744073709551615UL)
+# @scenario bcl-bindings.mathops.clamp-unsigned-high | Clamp a value whose signed interpretation would be negative.
+call ClampUnsignedValue(18446744073709551615UL, 0UL, 4UL)
 # @scenario bcl-bindings.mathops.sign.n9 | MathOps.Sign with arguments -9 matches CoreCLR.
 call Sign(-9)
 # @scenario bcl-bindings.mathops.sign.0 | MathOps.Sign with arguments 0 matches CoreCLR.
@@ -137,11 +185,93 @@ call DoubleFlags(0.0)
 call SingleFlags(1.0f)
 # @scenario bcl-bindings.mathops.singleflags.nonfinite | Classify float infinities and NaN.
 call SingleFlags(0.0f)
+# @scenario bcl-bindings.bits.single-sign | The sign bit of negative zero survives an int32 read.
+call SingleBits(-0.0f)
+# @scenario bcl-bindings.bits.single-unsigned | A negative Single fills the high bit of a uint32.
+call SingleUnsignedBits(-1.5f)
+# @scenario bcl-bindings.bits.single-min | The lowest positive binary32 subnormal is not rounded down.
+call SingleFromBits(1)
+# @scenario bcl-bindings.bits.single-negative-infinity | A uint32 pattern with all exponent bits set produces negative infinity.
+call SingleFromUnsignedBits(4286578688U)
+# @scenario bcl-bindings.bits.double-sign | The sign bit of negative zero survives an int64 read.
+call DoubleBits(-0.0)
+# @scenario bcl-bindings.bits.double-unsigned | Preserve the low bit and the high bit without converting the integer through Number.
+call DoubleUnsignedBits(-1.0000000000000002)
+# @scenario bcl-bindings.bits.double-min | The lowest positive binary64 subnormal is not rounded down.
+call DoubleFromBits(1L)
+# @scenario bcl-bindings.bits.double-negative | A uint64 pattern with nonzero low bits must retain its precision.
+call DoubleFromUnsignedBits(13830554455654793217UL)
+# @scenario bcl-bindings.bits.single-classify-zero | A negative zero is finite and neither normal nor subnormal.
+call ClassifySingle(-2147483648)
+# @scenario bcl-bindings.bits.single-classify-below | The last binary32 subnormal immediately precedes the first normal value.
+call ClassifySingle(8388607)
+# @scenario bcl-bindings.bits.single-classify-above | The first binary32 normal value has the smallest nonzero exponent.
+call ClassifySingle(8388608)
+# @scenario bcl-bindings.bits.single-classify-infinity | Distinguish infinity from a quiet NaN.
+call ClassifySingle(2139095040)
+# @scenario bcl-bindings.bits.single-classify-nan | The mantissa distinguishes a quiet NaN from infinity.
+call ClassifySingle(2143289344)
+# @scenario bcl-bindings.bits.double-classify-zero | A negative zero is finite and neither normal nor subnormal.
+call ClassifyDouble(-9223372036854775808L)
+# @scenario bcl-bindings.bits.double-classify-below | The largest binary64 subnormal still has a zero exponent.
+call ClassifyDouble(4503599627370495L)
+# @scenario bcl-bindings.bits.double-classify-above | The smallest binary64 normal value passes the unsigned range test.
+call ClassifyDouble(4503599627370496L)
+# @scenario bcl-bindings.bits.double-classify-infinity | Negative infinity retains the sign and has no fraction.
+call ClassifyDouble(-4503599627370496L)
+# @scenario bcl-bindings.bits.double-classify-nan | Quiet NaN is neither finite nor infinite.
+call ClassifyDouble(9221120237041090560L)
+# @scenario bcl-bindings.mathops.max-negative-zero | Selecting a maximum prefers positive zero.
+call Max(-0.0, 0.0)
+# @scenario bcl-bindings.mathops.min-negative-zero | Selecting a minimum prefers negative zero.
+call Min(0.0, -0.0)
+# @scenario bcl-bindings.mathops.max-left-nan | An unordered first operand propagates.
+call Max(NaN, 1.0)
+# @scenario bcl-bindings.mathops.min-right-nan | An unordered second operand propagates.
+call Min(1.0, NaN)
 module: Collections
 # @scenario bcl-bindings.collections.listops | Collections.ListOps() matches CoreCLR for the recorded call.
 call ListOps
 # @scenario bcl-bindings.collections.listoutofrange.5 | Collections.ListOutOfRange with arguments 5 matches CoreCLR.
 call ListOutOfRange(5)
+# @scenario bcl-bindings.collections.find-hit | A match reads the updated slot and stops after the second predicate call.
+call FindValue(2L)
+# @scenario bcl-bindings.collections.find-miss | The fallback is an Int64 zero and every predicate has run once.
+call FindValue(9L)
+# @scenario bcl-bindings.collections.find-struct-hit | Neither the predicate nor the returned struct aliases list storage.
+call FindStruct(true)
+# @scenario bcl-bindings.collections.find-struct-miss | A mutable struct gets a fresh zero value on a miss.
+call FindStruct(false)
+# @scenario bcl-bindings.collections.find-reference-hit | A predicate receives the original array reference.
+call FindReference(true)
+# @scenario bcl-bindings.collections.find-reference-miss | A reference defaults to null and the predicate mutation survives.
+call FindReference(false)
+# @scenario bcl-bindings.collections.find-empty | The mapped Index default factory runs without invoking the predicate.
+call FindEmpty
+# @scenario bcl-bindings.collections.find-null | An empty list still rejects a null predicate.
+call FindNull
+# @scenario bcl-bindings.collections.find-throws | Exceptions raised in the predicate propagate unchanged.
+call FindThrows
+# @scenario bcl-bindings.delegates.static | An erased implementation receives both closed sequence tags on each invocation.
+call MaterializeByDelegate(8)
+# @scenario bcl-bindings.delegates.closed | The bound first parameter keeps the original sequence.
+call CaptureSequence(false)
+# @scenario bcl-bindings.delegates.closed-null | A null extension receiver stays bound and fails only at invocation.
+call CaptureSequence(true)
+# @scenario bcl-bindings.delegates.find-hit | Delegate identity uses the captured list and the original method.
+call CaptureFind(5L)
+# @scenario bcl-bindings.delegates.find-miss | The instance receiver is evaluated once and an Int64 miss returns zero.
+call CaptureFind(6L)
+# @scenario bcl-bindings.delegates.struct-hit | Neither the input nor the return value aliases the item stored by Add.
+call FindByDelegate(true)
+# @scenario bcl-bindings.delegates.struct-miss | A second lookup constructs an independent struct default.
+call FindByDelegate(false)
+# @scenario bcl-bindings.delegates.false | The erased argument receives a Boolean false.
+call AddBooleanByDelegate(false)
+# @scenario bcl-bindings.delegates.true | The erased argument receives a Boolean true.
+call AddBooleanByDelegate(true)
+# @scenario bcl-bindings.delegates.boxed | A value-type receiver uses its captured box after the source local changes.
+call BoxedIndex(9)
 # @scenario bcl-bindings.collections.dictops | Collections.DictOps() matches CoreCLR for the recorded call.
 call DictOps
 # @scenario bcl-bindings.collections.dictmissing.nope | Collections.DictMissing with arguments "nope" matches CoreCLR.
@@ -174,6 +304,20 @@ call LinqFirstEmpty(false)
 call LinqFirstEmpty(true)
 # @scenario bcl-bindings.collections.linqtolist | Collections.LinqToList() matches CoreCLR for the recorded call.
 call LinqToList
+# @scenario bcl-bindings.collections.empty-array | An empty reference array has the CLR vector interface conversions.
+call SequenceIdentity(0)
+# @scenario bcl-bindings.collections.empty-list | A constructed list preserves its exact type and read-only covariance.
+call SequenceIdentity(1)
+# @scenario bcl-bindings.collections.materialized-strings | ToList preserves the same identity even without elements.
+call SequenceIdentity(2)
+# @scenario bcl-bindings.collections.materialized-ints | Value type elements cannot gain reference covariance through boxing.
+call SequenceIdentity(3)
+# @scenario bcl-bindings.collections.materialized-current | Non-generic Current boxes the exact element type after ToList.
+call MaterializedFirst(-42)
+# @scenario bcl-bindings.collections.sort-empty | Sorting an empty list invalidates an existing enumerator.
+call SortInvalidatesEnumerator(false)
+# @scenario bcl-bindings.collections.sort-materialized | A materialized empty list follows the same version rule.
+call SortInvalidatesEnumerator(true)
 # @scenario bcl-bindings.collections.hashsetops | Collections.HashSetOps() matches CoreCLR for the recorded call.
 call HashSetOps
 # @scenario bcl-bindings.collections.hashsetignorecase.hello | Collections.HashSetIgnoreCase with arguments "hello" matches CoreCLR.

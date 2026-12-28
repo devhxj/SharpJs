@@ -8,11 +8,12 @@ internal sealed record Option(string Name, string? Placeholder = null, bool Repe
     public static readonly Option Output = new("out", "dir");
     public static readonly Option OutputFile = Output with { Placeholder = "file" };
     public static readonly Option Reference = new("ref", "dir", true);
-    public static readonly Option Binding = new("binding", "dll", true);
     public static readonly Option Framework = new("framework");
+    public static readonly Option IncludeInherited = new("include-inherited");
     public static readonly Option Verbose = new("verbose");
     public static readonly Option Incremental = new("incremental");
     public static readonly Option SourceMap = new("source-map");
+    public static readonly Option NoWhitelistOptimizations = new("no-whitelist-optimizations");
     public static readonly Option Assets = new("assets", "project.assets.json");
 
     public string Usage(bool required = false)
@@ -23,7 +24,7 @@ internal sealed record Option(string Name, string? Placeholder = null, bool Repe
 }
 
 /// <summary>按出现顺序保留位置参数和重复选项，单值读取取首次提供的值。</summary>
-/// <remarks>只有命令声明的标志才不消费下一项。未知选项也遵循取值规则，避免改变后续位置参数。</remarks>
+/// <remarks>未知选项在执行命令前失败，避免误把未生效的选项当作有效输入。</remarks>
 internal sealed class CommandOptions
 {
     private readonly string _command;
@@ -40,8 +41,10 @@ internal sealed class CommandOptions
                 continue;
             }
             var name = args[i][2..];
+            var option = options.FirstOrDefault(o => StringComparer.OrdinalIgnoreCase.Equals(o.Name, name))
+                ?? throw new InvalidOperationException($"{command}: unknown option --{name}.");
             // 无值选项会重置同名选项的旧值，保留重复传参时的命令行行为。
-            if (options.Any(o => o.Placeholder == null && StringComparer.OrdinalIgnoreCase.Equals(o.Name, name))
+            if (option.Placeholder == null
                 || i + 1 == args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
             {
                 _values[name] = [];

@@ -6,11 +6,13 @@
 
 ## 结论
 
-保留 SharpJs 直接消费实现 DLL 的架构。Jazor 通过自举模块声明支持范围，生成类型表与成员表，让诊断和转译共享同一份规则。SharpJs 还需要把分散在编译器中的 BCL 成员决策迁回声明端。CIL 可以直接表达装箱、取地址、异常表和虚调用，代价是需要自己维护栈、控制流和调试位置。
+保留 SharpJs 直接消费实现 DLL 的架构。Jazor 通过自举模块声明支持范围，生成类型表与成员表，让诊断和转译共享同一份规则。当时发现 BCL 成员决策分散。后续的[内部声明](WHITELIST-DESIGN.md)与[通用翻译](CIL-FIRST.md)分别处理必要适配和可编译的方法体。CIL 可以直接表达装箱、取地址、异常表和虚调用，代价是需要自己维护栈、控制流和调试位置。
 
 本次把几项经过验证的做法用到了 SharpJs，包括按作用域处理重名、复用已解析模板，以及校验增量构建产物。续审时已将模块声明和导入收拢到整棵 ESTree，依赖分析和打印读取同一棵树。已沿 IL 偏移保存 Portable PDB 序列点，降级诊断和 Source Map 共享位置。
 
 ## 白名单如何支撑 BCL
+
+本节前半记录 Jazor `10dc49ac` 的操作语义与数量。SharpJs 的 `Discard` 只排除优化，明确禁用使用 `Reject`，见 [GOAL §8.2](../GOAL.md#82-声明与证据)。
 
 1. **生成候选项**。`Jazor.CLR.Generator/Program.cs` 枚举 BCL 原始定义，生成模块骨架、签名及 XML 文档。重载、泛型参数、访问器和非常量字段各有身份。此时只知道有哪些成员可供实现。
 2. **逐项声明**。`Jazor.CLR/module/*.cs` 将模块路径、类型别名、成员策略和需要执行的 C# 方法体放在一起。按 `ECMAScript.Contract/Op.cs`，能直接使用默认语义的选 `Allowed`，只需改名的选 `Alias`，单表达式选 `Inline`，涉及多步逻辑、校验或异常的选 `Import`。依赖调用点类型或其他编译上下文时才选 `Compile`。未支持项保留 `Discard`。
@@ -36,7 +38,7 @@
 
 [BindingManifestGenerator](../src/SharpJs.Compiler/Bindings/BindingManifestGenerator.cs) 从元数据生成候选方法和非常量字段读取签名。[StringModule](../src/SharpJs.Bindings.Core/module/StringModule.cs) 声明 `ldsfld string System.String::Empty` 的内联表达式。[FieldBindings](../src/SharpJs.Compiler/Bindings/FieldBindings.cs) 让可达性分析与 IR 构建按同一键查询，读、写、取地址分别匹配。[源码参照](../tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 和 `Strings.Empty` 差分覆盖该读取。
 
-审查时重点关注编译器和分析器的规则一致性。后续两者已共享构建期生成的白名单。可按签名描述的库行为归入模块，依赖 CIL 上下文的语义由编译器处理。新增支持应同时核对生成清单、调用点输出与行为差分。
+审查时重点关注编译器和分析器的规则一致性。后续编译器与分析器从同源声明生成各自所需的索引。
 
 ## 公开契约和可读转译测试
 
@@ -77,7 +79,7 @@ flowchart TD
 - [SharpJsCompiler.Compile](../src/SharpJs.Compiler/Compiler.cs) 组织绑定、模块扫描、可达性和发射。出现错误时返回空文件集。调用方持有 `AssemblySet` 的生命周期，读取结果中的元数据时仍需保持它打开。
 - [可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs) 先把导出和静态构造器作为根，再读取方法体、登记字段与类型、截断绑定和扩展虚调用。闭包去重用程序集索引、方法令牌和实例化键。调用边保留调用方信息，多个调用方可以共享一个方法体。
 - [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs) 读取 IL、划分基本块、验证分支目标和合流栈，生成 [StackIr](../src/SharpJs.Compiler/Ir/Verification/StackIr.cs)。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
-- [JsEmitter](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 收集模块、类型、绑定和运行时依赖，检查循环，按需输出用户 ESM、`types.mjs`、`bindings.mjs` 和 `runtime.mjs`。[ESTree](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs) 构建语句、表达式和声明，由 Acornima 打印。每个模块一次打印。JSDoc、空行由格式化器附加，TypeScript 声明与测试启动脚本各自生成。外部 JS 片段和内联模板要先经解析。
+- [JsEmitter](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 收集模块、类型、绑定和运行时依赖，检查循环，按声明与最终引用输出 ESM。[ESTree](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs) 构建语句、表达式和声明，由 Acornima 打印。每个模块一次打印。JSDoc、空行由格式化器附加，TypeScript 声明与测试启动脚本各自生成。内联模板先解析为表达式。
 - [差分运行器](../tests/differential/Differential/SharpJsLeg.cs) 重编译检查确定性，解析 ESM 检查模块间导入和导出，再把 Node 观察值与 CoreCLR 比较。声明检查覆盖变量名、函数名和参数数量，尚未用 TypeScript 类型检查器验证完整签名。
 
 ## 逐层比对
@@ -113,8 +115,7 @@ flowchart TD
 | 私有重载可能得到同名函数，字段和方法编码后也可能同名 | 私有重载按签名与实例化键生成短哈希，直接调用、委托和定义走同一规则。剩余声明冲突走 SJS0008 | `ViaOverloads`、[M1CompilerTests](../tests/SharpJs.Compiler.Tests/M1CompilerTests.cs)、[AnalyzerTests](../tests/SharpJs.Analyzer.Tests/AnalyzerTests.cs) 中 λ 和 _3BB 的碰撞 |
 | 导出先入队导致其他调用来源丢失，两个调用方的成员边实测为空 | 先登记调用来源，再判断是否需要访问方法体 | [ReachabilityAnalyzerTests](../tests/SharpJs.Compiler.Tests/ReachabilityAnalyzerTests.cs) 断言 B、C 各有一条指向 A.Run 的边且方法体只有一个 |
 | 类型转发超过八层即查找失败，Linux 上仅大小写不同的路径被合并，打开无效镜像后可能遗留文件占用 | 转发按已访问镜像判环，成功解析才缓存，路径比较与平台规则对齐，失败构造立即释放资源 | [AssemblySetTests](../tests/SharpJs.Compiler.Tests/AssemblySetTests.cs) 的十跳链、循环、后加载、同名路径和独占重开，以及资产路径测试 |
-| 显式绑定程序集带模块时 scan 与 emit 根集合不同 | 两个入口均在绑定装载后扫描模块 | [M5BindingAndMsBuildTests](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 用 CLI 分别检查模块列表与落盘文件 |
-| 修改已有输出后，输入摘要仍能命中 | `.sharpjs.hash` 首行包含输入与输出摘要，后续行保留清理清单。旧格式首次重建，等长、同时间戳的改写也会重发射 | 同上，检查重发射后与原文件字节一致、无改动跳过、过期清理和布局变化 |
+| 修改已有输出后，输入摘要仍能命中 | `.sharpjs.hash` 首行包含输入与输出摘要，后续行保留清理清单。旧格式首次重建，等长、同时间戳的改写也会重发射 | [增量测试](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 检查重发射、无改动跳过、过期清理和布局变化 |
 | 离线重建生成强制 CRLF，与仓库的 LF 版本有差异 | [WebIDL 生成器](../src/SharpJs.WebIDL.Generator/PreviewBindingEmitter.cs) 和清单写入统一 LF | 临时目录重新生成，22 个生成文件逐字节相同 |
 
 **兼容性**　手写 JS 若直接引用名为 `Math` 或 `s0` 的用户导出，须以新生成的类型声明为准，例如 `$Math`、`$s0`。普通模块导入优先沿用导出名。输出摘要校验增加了缓存命中时读取输出的成本。未度量大目录和网络文件系统上的增量耗时。
@@ -126,7 +127,7 @@ flowchart TD
 - `CompilationResult.ModuleDependencies` 是按源路径、目标路径排序的本地静态边，去掉同一对模块间的重复边。它描述物理产物，原有 `Reachability.Edges` 仍描述 CIL 模块成员引用。差分运行器从打印后的 ESM 重新解析完整图，保留业务模块图的独立核对。
 - 内部类型只有静态方法被调用时也要进入闭包，并扫描静态构造函数。自举绑定没有业务模块所有者，但可能需要从内部类型模块导入方法。两处遗漏都已通过 [Node 行为测试](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs) 复验。缺失的编译器保留依赖报告 SJS0009。
 - 初始化检查使用非递归的强连通分量算法。包含顶层 await 的节点进入循环或自环时报告 SJS0013，文件集为空。只从上游引用这个循环的模块仍可使用顶层 await。同步静态构造函数直接读取同一循环内另一模块的字段时报告 SJS0012，保留输出。
-- 用户模块的异步初始化标记由编译 API 传入。外部运行时绑定的静态导入、再导出、顶层 await 和 for-await 由 AST 识别，跳过嵌套函数体，见 [RuntimeModuleTests](../tests/SharpJs.Compiler.Tests/RuntimeModuleTests.cs)。裸包名和动态 import() 不进入本地产物图。查询串和片段按同一产物合并，未对不同 URL 的独立求值进行建模。
+- 用户模块的异步初始化标记由编译 API 传入。模块的静态导入、再导出、顶层 await 和 for-await 由最终 ESTree 识别，跳过嵌套函数体，见 [RuntimeModuleTests](../tests/SharpJs.Compiler.Tests/RuntimeModuleTests.cs)。裸包名和动态 import() 不进入本地产物图。查询串和片段按同一产物合并，未对不同 URL 的独立求值进行建模。
 
 ## 源码调试和控制流
 
@@ -144,7 +145,7 @@ flowchart TD
 
 **实测。** [SourceMapTests](../tests/SharpJs.Compiler.Tests/SourceMapTests.cs) 用内嵌 Node 的 SourceMap 独立反查到 Greetings.cs(7,49)、Exceptions.cs(32,28) 及捕获分支 (424,13)、ScenarioInt32.cs 的加法返回表达式 (7,44) 和最大公约数循环 (80,13)。另测符号缺失、错配、损坏、异步状态机、绑定与运行时来源、MSBuild 嵌入式符号及 CLI 增量切换。[StructuredFlowTests](../tests/SharpJs.Compiler.Tests/StructuredFlowTests.cs) 在 Node 验证嵌套分支、共享标签、二入口环、窄化运算和深表达式回退等行为。
 
-两种模式各 2,280 个场景均通过。59 个 JS 模块剔除映射注释后内容一致，57 份映射均可解析。两个无映射文件分别是 extensions 的异步入口包装和 two-modules 的合成委托缓存。异步业务代码的映射位于状态机所在的 `types.mjs.map`。
+两种模式各 2,280 个场景均通过。59 个 JS 模块剔除映射注释后内容一致，57 份映射均可解析。两个无映射文件分别是 extensions 的异步入口包装和 two-modules 的合成委托缓存。异步业务代码的映射位于状态机所在的 源映射。
 
 **浏览器断点。** 可选脚本使用 Microsoft.Playwright 1.65.1，通过本地拦截加载语料，不需要启动网站。在无头 Chrome 158.0.8127.88 中，脚本从浏览器报告的映射 URL 读取文件，解码 Greetings.cs(7,49) 对应的 greetings.js(4,3)，通过 CDP 在该位置设断点。实际暂停在 `Create`，形参 `name` 为 `SharpJs`，恢复后返回 `Hello, SharpJs`。此检查没有操作 DevTools 图形界面。
 
@@ -165,7 +166,7 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -- /path/to/chrome
 
 **分派边界。** 原有四个过滤器方法均通过原生结构验证。新增 `TwoLoopsAndCatch` 在同一保护区内含两个循环，仍走两遍分派。首次混合测试中，本地已捕获的异常错误触发调用方的过滤器，轨迹多出一个 W。现在分派器在本地检查完毕前阻止搜索越过当前方法，退出时恢复调用方状态，轨迹与 CoreCLR 同为 `AABBTFITWFC`。穿过回退方法、未插桩的宿主或独立运行时实例时，尚不能保证外层筛选先于所有内层清理。`fault`、复杂过滤器和超过 128 块的异常方法也保留回退。
 
-**异步恢复。** `LoopAwaitSum` 的前测循环额外有一个由状态判断控制的恢复入口。只允许该判断在初始化和恢复点之间选择，恢复标记声明在两者共享的作用域，首次恢复跳到等待后的代码并清除标记。后续回边执行正常前测。输入 0、1、5 分别得到 0、1、15，生成的 `types.mjs` 不再包含 `switch ($pc)`。
+**异步恢复。** `LoopAwaitSum` 的前测循环额外有一个由状态判断控制的恢复入口。只允许该判断在初始化和恢复点之间选择，恢复标记声明在两者共享的作用域，首次恢复跳到等待后的代码并清除标记。后续回边执行正常前测。输入 0、1、5 分别得到 0、1、15，生成的 对应的 JS 模块 不再包含 `switch ($pc)`。
 
 **缺陷复现。** 调整异常发射前新增三个差分场景。旧版在两个空异常场景中报告 `ex:Error`，CoreCLR 分别返回 `null-reference` 和 `WFC`。现在 CIL throw 在需要时先通过自举空引用检查，保留非空异常对象的身份。过滤器、finally、catch 依次记录 W、F、C。fault 测试同时验证清理结果和异常类型。
 
@@ -305,7 +306,4 @@ diff -qr src/SharpJs.Web/webidl/generate "$out/generate"
 
 ### 审查时未覆盖的范围
 
-1. **继续检查跨模块语义。** 后续可追踪经过方法调用的间接静态字段读写，补充共享引用和多层接口转发样例。当前覆盖率无法证明所有可达路径语义等价。
-2. **加强声明和调试体验。** 加入 TypeScript 消费项目检查可空性、重载与只读字段。补充 DevTools 图形界面、远程源路径和跨主机路径映射验证。
-3. **管理复杂度与性能。** 数值发射已独立拆分。后续可继续拆分调用解析和模块计划，沿用现有测试锁定行为。另测大型程序的闭包膨胀、增量命中 I/O、产物体积和 Node 吞吐量。
-4. **限定本轮结论。** 未运行 Windows、远端 CI、在线全量 WebRef 刷新、浏览器应用或 Jazor 的测试套件。未逐条审计自动生成的 Web API，也未证明所有第三方 DLL 均可编译。两套框架的架构比较不提供跨项目速度排名。
+该批证据未覆盖所有间接静态字段读写、TypeScript 消费项目的完整签名校验、大目录增量 I/O 或 Node 吞吐量。未运行 Windows、远端 CI、在线全量 WebRef 刷新、浏览器应用或 Jazor 的完整测试套件。未逐项核实所有 Web API 和第三方 DLL。架构比较不提供跨项目速度排名。

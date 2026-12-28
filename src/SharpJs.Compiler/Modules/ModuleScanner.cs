@@ -70,20 +70,22 @@ public static class ModuleScanner
     /// <summary>按程序集和类型名返回用户模块，并报告无效声明、输出路径冲突和保留名。</summary>
     /// <remarks>错误模块仍参与冲突检测。调用方必须在发射前检查诊断。</remarks>
     public static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
-        => Scan(set, formatter, diagnostics, ModuleCatalog.Discover(set, formatter, diagnostics).Outputs);
+        => Scan(set, formatter, diagnostics, ModuleCatalog.Discover(set, formatter, diagnostics));
+
+    /// <summary>应用根只来自业务程序集。已核实的内部映像由实际引用请求。</summary>
+    public static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter,
+        List<Diagnostic> diagnostics, BindingTable bindings) =>
+        Scan(set, formatter, diagnostics, ModuleCatalog.Discover(set, formatter, diagnostics, bindings));
 
     internal static List<ModuleRecord> Scan(AssemblySet set, TypeNameFormatter formatter,
-        List<Diagnostic> diagnostics, GeneratedModules generated)
+        List<Diagnostic> diagnostics, ModuleCatalog catalog)
     {
-        var reserved = generated.Paths;
+        var reserved = catalog.Outputs.Paths;
         var modules = new List<ModuleRecord>();
         foreach (var assembly in set.Assemblies)
         {
-            // The runtime assembly is a compiler support source. Its helpers are lowered on demand
-            // into the canonical runtime.mjs module by JsEmitter.EmitRuntime.
-            if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly)) continue;
-            // 只对生成期已经检查过的同一映像跳过空扫描。用户替换绑定程序集后仍要检查全部模块。
-            if (WhiteList.Find(assembly.Name, BindingDeclarations.ModuleVersionId(assembly)) is { HasModules: false }) continue;
+            // 按本次加载的映像排除整份声明，空表和只含排除项的生产者也不产生入口。
+            if (catalog.Sources.Contains(assembly)) continue;
             foreach (var handle in assembly.Metadata.TypeDefinitions)
             {
                 var definition = assembly.Metadata.GetTypeDefinition(handle);

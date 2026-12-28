@@ -41,7 +41,7 @@ public static class Canonical
 
     private static string FormatInteger(object value) => System.Convert.ToString(value, CultureInfo.InvariantCulture)!;
 
-    private static string FormatFloat(double value)
+    internal static string FormatFloat(double value)
     {
         if (double.IsNaN(value)) return "NaN";
         if (double.IsPositiveInfinity(value)) return "Infinity";
@@ -76,7 +76,29 @@ public static class Canonical
 /// </summary>
 internal static class CoreClrLeg
 {
-    public static (IReadOnlyList<string> Lines, IReadOnlyList<StepBinding> Bindings) Run(CaseFile file)
+    /// <summary>按自举模块所支持的中性资源和数字格式执行参考代码，保留返回文本的每个字符。</summary>
+    /// <remarks>异常消息在调用期间就可能格式化负数。只在输出时指定文化会让负号取决于运行机器。
+    /// 两个设置都随执行上下文流向异步调用，不改变其他并行测试的默认值。</remarks>
+    internal static T ObserveInvariant<T>(Func<T> observe)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+            return observe();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = uiCulture;
+        }
+    }
+
+    public static (IReadOnlyList<string> Lines, IReadOnlyList<StepBinding> Bindings) Run(CaseFile file) =>
+        ObserveInvariant(() => Execute(file));
+
+    private static (IReadOnlyList<string> Lines, IReadOnlyList<StepBinding> Bindings) Execute(CaseFile file)
     {
         var path = LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var context = new AssemblyLoadContext(file.Name, isCollectible: true);
@@ -195,7 +217,7 @@ internal static class CoreClrLeg
     public static string? LocateAssembly(CaseFile file)
         => ToolingContract.Corpus.LocateAssembly(file.Directory, file.Assembly);
 
-    private static string Line(int sequence, Step step, string value) => $"{sequence}\t{step.Display} => {value}";
+    private static string Line(int sequence, Step step, string value) => step.Prefix(sequence) + value;
 
     private static Type FindType(Assembly assembly, string name, CaseFile file)
         => assembly.GetTypes().SingleOrDefault(type => type.Name == name)

@@ -51,6 +51,7 @@ public static partial class IrBuilder
         public Instantiation Inst = inst;
         public string Display = display;
         public bool IsInstance = isInstance;
+        public bool IsConstructor;
         public ImmutableArray<IrParameter> Parameters = parameters;
         public ImmutableArray<IrLocal> Locals = locals;
         public List<SlotState> Stack = stack;
@@ -59,10 +60,9 @@ public static partial class IrBuilder
         public int MaxStackSlots = maxStackSlots;
         public TypeInfo? ConstrainedType;
         /// <summary>
-        /// 当前 callvirt 声明在接口上时接收者的接口槽名。实例调用先分派到该槽，命中白名单的调用只在槽缺失时
-        /// 回退到原生载体实现。只在整个调用指令的降级期间有效。
+        /// 当前 callvirt 的用户实现槽名，只在本指令降级时有效。缺少槽时才执行白名单载体实现。
         /// </summary>
-        public string? InterfaceSlot;
+        public string? DispatchSlot;
         public IlInstruction? NextInstruction;
         public List<Diagnostic> Diagnostics = diagnostics;
 

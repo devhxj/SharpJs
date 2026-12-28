@@ -12,13 +12,16 @@ internal sealed class ModuleImports(string fromModulePath)
     private readonly Dictionary<(string Specifier, string Export), string> _locals = new();
     private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
 
+    // 类在归属确定前仍通过模块契约引用字段和私有函数。合并后保留本地依赖，
+    // 特别是 stsfld 和 ldsflda 共享的 setter，但不暴露这些名字给其他模块。
+    internal HashSet<string> LocalReferences { get; } = new(StringComparer.Ordinal);
     public bool HasImports => _imports.Count > 0;
 
     public bool Reserved(string name) => _usedNames.Contains(name) || _imports.Values.Any(set => set.Contains(name));
 
     public void Reserve(string name) => _usedNames.Add(name);
 
-    public void AddNamed(string specifier, string symbol)
+    private void AddNamed(string specifier, string symbol)
     {
         if (!_imports.TryGetValue(specifier, out var symbols))
             _imports[specifier] = symbols = new SortedSet<string>(StringComparer.Ordinal);
@@ -48,6 +51,16 @@ internal sealed class ModuleImports(string fromModulePath)
         if (!_peerExports.TryGetValue(target, out var exports))
             _peerExports[target] = exports = new SortedSet<string>(StringComparer.Ordinal);
         exports.Add(symbol);
+    }
+
+    // 类型尚未分配到文件时只记录目标路径。合并后再计算相对地址和本地别名。
+    public void Include(ModuleImports source)
+    {
+        _usedNames.UnionWith(source._usedNames);
+        foreach (var (path, names) in source._peerExports)
+            foreach (var name in names)
+                if (path == fromModulePath) LocalReferences.Add(name);
+                else AddPeer(path, name);
     }
 
     public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required)

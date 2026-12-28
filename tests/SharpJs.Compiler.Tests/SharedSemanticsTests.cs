@@ -16,8 +16,9 @@ public sealed class SharedSemanticsTests : TranslationTest
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);
         var assemblies = new[] { set.Main };
         var formatter = new TypeNameFormatter(set);
-        Assert.All(WhiteList.Runtime.RawCalls.Keys, key =>
+        Assert.All(WhiteList.Runtime.Members.Where(row => row.RawStack), row =>
         {
+            var key = row.Signature;
             Assert.True(SignatureTemplate.TryParse(key, false, out var parsed), key);
             var owner = parsed.DeclaringType.Base;
             var assembly = Assert.Single(assemblies, a => a.TryFindType(owner, out _));
@@ -62,8 +63,8 @@ public sealed class SharedSemanticsTests : TranslationTest
                 }
                 """);
             using var set = AssemblySet.Open(dll, [directory.FullName, AssemblySet.FrameworkDirectory]);
-            var table = new BindingTable([new BindingEntry(signature, "", "", "RefusalProbe", Status: BindingStatus.Refused)]);
-            var result = SharpJsCompiler.Compile(set, table);
+            var table = new BindingTable([new BindingEntry(signature, "", "RefusalProbe", Kind: BindingKind.Reject)]);
+            var result = ProducerFixture.Compile(set, table);
             Assert.False(result.Success);
             Assert.Empty(result.Files);
             Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi &&
@@ -76,10 +77,10 @@ public sealed class SharedSemanticsTests : TranslationTest
     public void GeneratedCallsMatchRuntimeDeclarationsAndKeepOverloadsSeparate()
     {
         using var set = AssemblySet.Open(typeof(Runtime.RuntimeModule).Assembly.Location);
-        var runtime = BindingDeclarations.Read(set.Main, new TypeNameFormatter(set));
-        var calls = WhiteList.Runtime.RawCalls;
-        Assert.Equal(runtime.RawCalls.OrderBy(pair => pair.Key, StringComparer.Ordinal),
-            calls.OrderBy(pair => pair.Key, StringComparer.Ordinal));
+        var (runtime, _) = BindingDeclarationReader.Read(set.Main, new TypeNameFormatter(set));
+        var rows = WhiteList.Runtime.Members.Where(r => r.RawStack).ToArray();
+        Assert.Equal(runtime.Members.Where(r => r.RawStack).OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
+        var calls = rows.ToDictionary(r => r.Signature, r => r.Operation);
         Assert.All(calls.Keys, signature => Assert.True(SignatureTemplate.TryParse(signature, false, out _), signature));
 
         Assert.Equal(RuntimeOp.MonitorEnter, calls["void System.Threading.Monitor::Enter(object, bool&)"]);
@@ -142,10 +143,10 @@ public sealed class SharedSemanticsTests : TranslationTest
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("YieldProbe", b => b.AddStaticClass("", "Ops", [], modulePath: "m.js"));
         var diagnostics = new List<Diagnostic>();
-        var table = BindingScanner.LoadAndScan(set, BindingTable.Empty, new TypeNameFormatter(set), diagnostics);
+        var table = BindingScanner.LoadBuiltIns(set, diagnostics);
         Assert.Empty(diagnostics);
         Assert.True(YieldProtocol.IsIntact(table));
-        Assert.False(YieldProtocol.IsIntact(BindingTable.Empty));
+        Assert.False(YieldProtocol.IsIntact(BindingTable.Default));
 
         const string awaitable = "System.Runtime.CompilerServices.YieldAwaitable";
         const string awaiter = awaitable + "/YieldAwaiter";
@@ -157,7 +158,7 @@ public sealed class SharedSemanticsTests : TranslationTest
         ];
         foreach (var signature in signatures)
         {
-            var custom = new BindingEntry(signature, "", "", "User override", Kind: BindingKind.Inline,
+            var custom = new BindingEntry(signature, "", "User override", Kind: BindingKind.Inline,
                 InlineTemplate: "globalThis.observe()");
             Assert.False(YieldProtocol.IsIntact(table.Merge([custom])), signature);
         }

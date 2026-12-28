@@ -183,32 +183,26 @@ public static class AttributeDecoder
             case "float32": return (reader.ReadSingle(), true);
             case "float64": return (reader.ReadDouble(), true);
             default:
-                if (TryReadEnumInt32(formatter, ref reader, type, out var enumVal))
-                    return (enumVal, true);
-                // Other enums, System.Type, object and arrays are not decoded yet.
-                return (null, false);
+                return ReadEnum(formatter, ref reader, type);
         }
     }
 
-    private static bool TryReadEnumInt32(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type, out int value)
+    private static (object? Value, bool Decoded) ReadEnum(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type)
     {
-        value = 0;
-        if (type.Source == TypeSource.Definition && type.Owner is not null && type.Handle is { Kind: HandleKind.TypeDefinition } dh)
+        // ECMA-335 II.23.3 按枚举的实际存储类型写入固定参数。猜测宽度会错读后续字符串和命名参数。
+        if (formatter.ResolveDefinition(type) is not { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } handle })
+            return (null, false);
+        var definition = owner.Metadata.GetTypeDefinition((TypeDefinitionHandle)handle);
+        if (definition.BaseType.IsNil || TokenResolver.TypeOf(owner, definition.BaseType, formatter, Instantiation.Empty).Display != "System.Enum")
+            return (null, false);
+        foreach (var fieldHandle in definition.GetFields())
         {
-            var td = type.Owner.Metadata.GetTypeDefinition((TypeDefinitionHandle)dh);
-            if (!td.BaseType.IsNil && TokenResolver.TypeOf(type.Owner, td.BaseType, formatter, Instantiation.Empty).Display == "System.Enum")
-            {
-                value = reader.ReadInt32();
-                return true;
-            }
+            var field = owner.Metadata.GetFieldDefinition(fieldHandle);
+            if ((field.Attributes & System.Reflection.FieldAttributes.Static) != 0) continue;
+            var code = PrimitiveSignature.Code(field.DecodeSignature(formatter, null).Display);
+            return code is >= PrimitiveTypeCode.SByte and <= PrimitiveTypeCode.UInt64
+                ? ReadNamedValue(ref reader, (byte)code) : (null, false);
         }
-        // During bootstrap the producer can reference the contract without
-        // its defining assembly in this set. SharpJs.Bindings.Op has an Int32 wire format.
-        if (type.Display == Bindings.ContractNames.JazorOp)
-        {
-            value = reader.ReadInt32();
-            return true;
-        }
-        return false;
+        return (null, false);
     }
 }

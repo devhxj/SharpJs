@@ -1,10 +1,8 @@
-using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Cli;
 
-/// <summary>将命令行引用与绑定选项映射为编译器输入，程序集的生命周期由命令持有。</summary>
+/// <summary>将命令行引用选项映射为编译器输入，程序集的生命周期由命令持有。</summary>
 internal static class CompilerInputs
 {
     // 同名程序集按搜索顺序解析。只有 emit 传入 assets，框架目录始终放在最后。
@@ -36,9 +34,4 @@ internal static class CompilerInputs
         if (includeFramework || options.Flag(Option.Framework))
             directories.Add(AssemblySet.FrameworkDirectory);
     }
-
-    public static BindingTable LoadBindings(AssemblySet set, CommandOptions options,
-        TypeNameFormatter formatter, List<Diagnostic> diagnostics)
-        => BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics,
-            options.Values(Option.Binding), includeCoreBindings: true);
 }

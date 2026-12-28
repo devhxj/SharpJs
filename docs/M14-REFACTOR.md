@@ -19,11 +19,9 @@
 
 ## 框架调用如何选取实现
 
-[RuntimeIntrinsicAttribute](../src/SharpJs.Runtime/RuntimeIntrinsicAttribute.cs) 在实现附近声明调用签名。[BindingDeclarations](../src/SharpJs.Compiler/Bindings/BindingDeclarations.cs) 读取元数据，[WhiteListWriter](../src/SharpJs.Bindings.Generator/WhiteListWriter.cs) 生成索引。新增直接映射时检查以下三种情况。
+先按[框架 IL 的当前边界](CIL-FIRST.md#框架-il-的当前边界)核实可达托管实现。必要适配在所属内部模块用 [Jazor 契约](../src/SharpJs.Runtime/JazorContract.cs) 声明。`RuntimeIntrinsic` 只登记 VM 操作号。需要原始地址或句柄的 `Compile` 操作由同一条成员声明指定 `RawStack`。可选优化不参与可达性。
 
-1. 需要在可达性分析时截断的公开绑定使用 `Binds`，按既有规则提供逐 API 差分证据。`BindingTable.Default` 仍为空。
-2. 已有框架 CIL 调用的直接操作使用 `CilCall`。共 115 条，其中 24 条 `RawStack` 操作在分派后处理句柄、地址等原始栈表示。其余调用通过绑定调用路径处理实参、值复制与返回值。闭合签名上的显式绑定和拒绝优先。该索引不新增可达性截断项。
-3. 涉及上下文的操作在 [调用验证](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Calls.cs) 及相应协议文件中处理。例如 `call .ctor` 写回地址，基类构造器不能替换对象引用。`IDisposable.Dispose` 只有在接收者提供证据时才补查框架操作。游标、受约束调用和排序默认参数仍需额外判断。
+依赖上下文的操作由[调用验证](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Calls.cs)及相应协议处理。例如 `call .ctor` 写回地址，基类构造器不能替换对象引用。接口调用要保留用户实现和原生接收者各自的分派语义。
 
 开放签名保留声明类型元数、类型参数 `!0` 和方法参数 `!!0`。例如字典的键和值即使都闭合为 int，也能按原始签名区分。声明与 CLR 元数据逐条比对可发现拼写和重载错误。该检查只证明成员身份，运行结果另由差分验证。
 
@@ -42,37 +40,7 @@
 
 ## 复现
 
-在仓库根目录运行。覆盖率单独执行，避免两个进程同时使用同一测试项目。IL 双对照使用 [CI 工作流](../.github/workflows/ci.yml) 中从 SyntaxCases 自检到 IlReaderConformance 的整段输入清单，`ILDASM` 指向本机的可执行文件。
-
-```sh
-set -euo pipefail
-W="$PWD/out/refactor"
-mkdir -p "$W"
-dotnet build SharpJs.slnx -c Release --no-incremental -p:NuGetAudit=false
-dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build --filter-class SharpJs.Compiler.Tests.SharedSemanticsTests --filter-class SharpJs.Compiler.Tests.VerifiedSemanticsTests --filter-class SharpJs.Compiler.Tests.MethodDispatchTests --filter-class SharpJs.Compiler.Tests.ILAstNodeMatrixTests
-SHARPJS_VISITS="$W"/test-visits.json dotnet test --solution SharpJs.slnx -c Release --no-build
-DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build --parallel none --coverage --coverage-settings tests/SharpJs.Compiler.Tests/coverage.settings.xml --coverage-output-format cobertura --coverage-output "$W"/coverage.cobertura.xml
-dotnet run --file scripts/csharp/check-coverage.cs -p:NuGetAudit=false -- "$W"/coverage.cobertura.xml
-dotnet run --file scripts/csharp/check-language.cs -c Release -p:NuGetAudit=false -- --out "$W"/language
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out "$W"/plain/coreclr
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out "$W"/maps/coreclr
-dotnet run --file scripts/csharp/inspect-emission.cs -c Release -p:NuGetAudit=false -- "$W"/plain/sharpjs "$W"/maps/sharpjs
-dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false  > "$W"/first.jsonl
-dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false  > "$W"/second.jsonl
-cmp "$W"/first.jsonl "$W"/second.jsonl
-dotnet run --file scripts/csharp/check-ilast.cs -c Release -p:NuGetAudit=false -- "$W"/first.jsonl --tests "$W"/test-visits.json
-dotnet run --file scripts/csharp/preview-readable.cs -c Release -p:NuGetAudit=false -- "$W"/golden
-dotnet run --project src/SharpJs.WebIDL.Generator -c Release --no-build -- --from-inventory src/SharpJs.Web/webidl/webidl.inventory.json --out "$W"/webidl
-diff -qr src/SharpJs.Web/webidl/generate "$W"/webidl/generate
-dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out "$W"/app
-dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out "$W"/library
-```
-
-外部引擎复用上述两个项目的输出。设置 `E` 为本机引擎所在的 usr 目录，Node 从 PATH 获取。
-
-```sh
-LD_LIBRARY_PATH="$E/lib/x86_64-linux-gnu" dotnet run --file scripts/csharp/check-engines.cs -c Release -p:NuGetAudit=false -- "$W"/app "$W"/library node=node jsc=$E/bin/jsc js=$E/lib/x86_64-linux-gnu/mozjs-140/js140
-```
+M14 使用当时的普通和 Source Map 差分，专项包含 `SharedSemanticsTests`、`VerifiedSemanticsTests`、`MethodDispatchTests` 和 `ILAstNodeMatrixTests`。历史输出目录为 `out/refactor`。当前[复验命令](../ROADMAP.md#复现与验证命令)还独立切换白名单优化。额外 JS 引擎可按本机安装路径传给 [check-engines.cs](../scripts/csharp/check-engines.cs)。
 
 ## 边界与差异
 

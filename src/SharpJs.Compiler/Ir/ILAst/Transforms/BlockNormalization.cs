@@ -38,7 +38,7 @@ internal static partial class MethodStructurer
             if (value is not Instruction { Operation: BoundCall { Target: IrBoundCallTarget bound },
                 Children: [Instruction { Operation: BoundLoadConst { Value: string or null } a },
                            Instruction { Operation: BoundLoadConst { Value: string or null } b }] } ||
-                !ReferenceEquals(bound.Binding, function.Bindings!.Concatenation)) continue;
+                !function.Bindings!.For(bound.Binding).Concatenation) continue;
             consumer.Children[i] = new Instruction(new BoundLoadConst(StackType.Object,
                 string.Concat((string?)a.Value, (string?)b.Value)), StackType.Object, [], value.Origin);
             function.Rewrites++;

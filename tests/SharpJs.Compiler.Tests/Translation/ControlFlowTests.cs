@@ -86,7 +86,7 @@ public sealed class ControlFlowTests : TranslationTest
         var files = CompileAndEmitAll(code);
         Assert.DoesNotContain("runtime.mjs", files.Keys);
         AssertScriptEqual("""
-            import { _ed4005d0c4e10889 } from "../bindings.mjs";
+            import { _ed4005d0c4e10889 } from "../clr/StringModule.js";
 
             export function Create(name) {
               return _ed4005d0c4e10889("Hello, ", name);

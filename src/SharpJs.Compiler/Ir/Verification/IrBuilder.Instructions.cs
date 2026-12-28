@@ -138,7 +138,7 @@ public static partial class IrBuilder
             case "stfld":
             case "ldflda":
                 return LowerFieldAccess(ref ctx, insn);
-            case "newobj" or "call" or "callvirt":
+            case "newobj" or "call" or "callvirt" or "ldftn" or "ldvirtftn":
                 return LowerInvocation(ref ctx, insn);
             case "initobj":
                 return LowerInitObj(ref ctx, insn);
@@ -161,11 +161,6 @@ public static partial class IrBuilder
                 return LowerArrayAddress(ref ctx, insn);
             case "box" or "unbox" or "unbox.any" or "isinst" or "castclass":
                 return LowerTypeOperation(ref ctx, insn);
-            case "ldftn":
-                return LowerLoadFunction(ref ctx, insn, isVirtual: false);
-            case "ldvirtftn":
-                return LowerLoadFunction(ref ctx, insn, isVirtual: true);
-
             default:
                 return LowerTerminator(ref ctx, insn, out terminator);
         }

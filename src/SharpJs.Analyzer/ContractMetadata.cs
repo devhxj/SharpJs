@@ -14,9 +14,6 @@ internal static class ContractMetadata
 {
     public const string ESInlineLabel = "ESInline";
     public const string ESInlineParameter = "template";
-    public const string JazorLabel = "Jazor";
-    public const string JazorMemberParameter = "member";
-    public const string JazorValueParameter = "value";
     public const string ESNameLabel = "ESName";
     public const string ESNameParameter = "name";
 
@@ -34,7 +31,7 @@ internal static class ContractMetadata
         return null;
     }
 
-    /// <summary>按契约参数名定位实参，缺少该参数时回退到旧版按构造器位置判定。</summary>
+    /// <summary>按契约参数名定位实参，单参数特性也可按位置指定。</summary>
     public static int FindParameterIndex(IMethodSymbol constructor, string parameterName, int fallbackIndex = 0)
     {
         for (var i = 0; i < constructor.Parameters.Length; i++)

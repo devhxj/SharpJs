@@ -17,8 +17,9 @@ internal static class ManifestCommand
         using var set = CompilerInputs.OpenManifestAssembly(options);
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
-        var bindings = CompilerInputs.LoadBindings(set, options, formatter, diagnostics);
-        var files = BindingManifestGenerator.Generate(set, typeNames, formatter, bindings, diagnostics);
+        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
+        var files = BindingManifestGenerator.Generate(set, typeNames, formatter, bindings, diagnostics,
+            includeInherited: options.Flag(Option.IncludeInherited));
         CommandOutput.WriteDiagnostics(Console.Error, diagnostics);
         if (diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
             return 1;

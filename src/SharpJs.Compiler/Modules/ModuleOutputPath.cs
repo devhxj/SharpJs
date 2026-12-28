@@ -9,11 +9,6 @@ internal static class ModuleOutputPath
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
 
-    // The standalone analyzer and metadata-only scans may run without the support assemblies.
-    internal enum Role { Runtime, Bindings, Types }
-    internal static string DefaultName(Role role) => role.ToString().ToLowerInvariant() + ".mjs";
-    private static readonly string[] Defaults = Enum.GetValues(typeof(Role)).Cast<Role>().Select(DefaultName).ToArray();
-
     internal static string DeclarationPath(string path)
     {
         if (path.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase)) return path.Substring(0, path.Length - 4) + ".d.mts";
@@ -60,7 +55,7 @@ internal static class ModuleOutputPath
             return false;
         }
         if (segments[0].Equals(CacheStamp, StringComparison.OrdinalIgnoreCase) ||
-            (generated ?? Defaults).Any(path => Conflicts(candidate, path)))
+            (generated ?? []).Any(path => Overlaps(candidate, path) || Overlaps(DeclarationPath(candidate), path)))
         {
             reason = $"输出路径 '{candidate}' 与编译器保留产物文件名冲突";
             return false;
@@ -71,19 +66,13 @@ internal static class ModuleOutputPath
         return true;
     }
 
-    internal static bool Conflicts(string left, string right)
-    {
-        var leftDeclaration = DeclarationPath(left);
-        var rightDeclaration = DeclarationPath(right);
-        return Overlaps(left, right) || Overlaps(leftDeclaration, right) ||
-            Overlaps(left, rightDeclaration) || Overlaps(leftDeclaration, rightDeclaration);
+    private static bool Overlaps(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase) ||
+        a.StartsWith(b + "/", StringComparison.OrdinalIgnoreCase) ||
+        b.StartsWith(a + "/", StringComparison.OrdinalIgnoreCase);
 
-        static bool Overlaps(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase) ||
-            a.StartsWith(b + "/", StringComparison.OrdinalIgnoreCase) ||
-            b.StartsWith(a + "/", StringComparison.OrdinalIgnoreCase);
-    }
-
-    internal static IEnumerable<(string Path, List<T> Owners)> FindConflicts<T>(IEnumerable<T> modules, Func<T, string> pathOf)
+    /// <summary>扫描入口时补上声明文件。发射完成后按实际文件集检查，包含按需生成的映射。</summary>
+    internal static IEnumerable<(string Path, List<T> Owners)> FindConflicts<T>(IEnumerable<T> modules, Func<T, string> pathOf,
+        bool includeDeclarations = true)
     {
         var files = new Dictionary<string, List<T>>(Comparer);
         var directories = new Dictionary<string, List<T>>(Comparer);
@@ -92,7 +81,7 @@ internal static class ModuleOutputPath
             var path = pathOf(module);
             if (path.Length == 0) continue;
             Add(files, path, module);
-            Add(files, DeclarationPath(path), module);
+            if (includeDeclarations) Add(files, DeclarationPath(path), module);
             for (var slash = path.IndexOf('/'); slash >= 0; slash = path.IndexOf('/', slash + 1))
                 Add(directories, path.Substring(0, slash), module);
         }

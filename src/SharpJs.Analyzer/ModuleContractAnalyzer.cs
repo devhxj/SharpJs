@@ -9,7 +9,7 @@ namespace SharpJs.Analyzer;
 /// <summary>
 /// Editor-time Roslyn pre-diagnostic analyzer mirroring SharpJs.Compiler's deterministic
 /// contract checks (<c>SJS0001</c>–<c>SJS0003</c>, <c>SJS0007</c>–<c>SJS0009</c>).
-/// IL-level, unmapped-API, TDZ, and TLA-cycle checks remain authoritative in SharpJs.Compiler.
+/// The CIL compiler remains authoritative for reachability, dispatch, TDZ and TLA cycles.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
@@ -40,6 +40,13 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                 if (type.TypeKind != TypeKind.Class)
                     return;
 
+                if (type.BaseType is { SpecialType: not SpecialType.System_Object } parent &&
+                    FrameworkWhiteList.IsFramework(symbolContext.Compilation, parent) &&
+                    WhiteList.NativeAliases.Contains(CilSignature.Definition(parent)))
+                    symbolContext.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.BlockedApiInModule,
+                        type.Locations.FirstOrDefault(), parent.ToDisplayString(),
+                        "native JS projections cannot serve as a managed base class"));
+
                 var moduleAttr = ContractMetadata.FindAttribute(type, ContractNames.ESModuleAttribute);
                 if (moduleAttr is null)
                     return;
@@ -57,7 +64,7 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
 
                 if (TryGetModulePath(moduleAttr, out var path))
                 {
-                    if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason))
+                    if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason, [WhiteList.RuntimePath]))
                     {
                         symbolContext.ReportDiagnostic(Diagnostic.Create(
                             DiagnosticDescriptors.ModuleWithoutPath,
@@ -74,7 +81,11 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                 AnalyzeExportedMembers(symbolContext, type, displayName);
             }, SymbolKind.NamedType);
 
-            compilationContext.RegisterOperationAction(AnalyzeBlockedApi, OperationKind.Invocation, OperationKind.PropertyReference);
+            compilationContext.RegisterOperationAction(AnalyzeBlockedApi,
+                OperationKind.Invocation, OperationKind.ObjectCreation, OperationKind.MethodReference,
+                OperationKind.PropertyReference, OperationKind.FieldReference, OperationKind.EventAssignment,
+                OperationKind.Binary, OperationKind.Unary, OperationKind.Increment, OperationKind.Decrement,
+                OperationKind.CompoundAssignment, OperationKind.Conversion);
 
             compilationContext.RegisterCompilationEndAction(endContext =>
             {

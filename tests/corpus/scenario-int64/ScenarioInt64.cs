@@ -35,6 +35,11 @@ public static class Int64Scenarios
     public static int NotEqual(long a, long b) => a != b ? 1 : 0;
     public static long Min(long a, long b) => Math.Min(a, b);
     public static long Max(long a, long b) => Math.Max(a, b);
+    public static long MaxViaDelegate(long a, long b)
+    {
+        var select = new System.Func<long, long, long>(Math.Max);
+        return select(a, b);
+    }
     public static long Abs(long a) => Math.Abs(a);
 
     public static long Fib(int n)

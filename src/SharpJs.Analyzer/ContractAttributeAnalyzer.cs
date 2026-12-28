@@ -8,8 +8,7 @@ using SharpJs.Compiler.Bindings;
 namespace SharpJs.Analyzer;
 
 /// <summary>
-/// Validates non-empty literal arguments on SharpJs contract attributes even in binding
-/// or host libraries that declare no <c>[ESModule]</c> entry point.
+/// Validates non-empty literal arguments on SharpJs contract attributes even in host libraries that declare no <c>[ESModule]</c> entry point.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
@@ -41,21 +40,6 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
                 CheckStringArgument(context, list, index, ContractMetadata.ESInlineLabel,
                     ContractMetadata.ESInlineParameter, allowEmpty: false) is { } inline)
                 CheckInline(context, list, inline.Argument, inline.Value);
-        }
-        else if (ContractMetadata.Is(type, ContractNames.JazorAttribute))
-        {
-            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.JazorMemberParameter,
-                ctor.Parameters.Length >= 2 ? 1 : -1);
-            if (index >= 0)
-                CheckStringArgument(context, list, index, ContractMetadata.JazorLabel,
-                    ContractMetadata.JazorMemberParameter, allowEmpty: false);
-            else if (ctor.Parameters.Length == 1)
-            {
-                var valueIndex = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.JazorValueParameter, 0);
-                if (valueIndex >= 0)
-                    CheckStringArgument(context, list, valueIndex, ContractMetadata.JazorLabel,
-                        ContractMetadata.JazorValueParameter, allowEmpty: false);
-            }
         }
         else if (ContractMetadata.Is(type, ContractNames.ESNameAttribute))
         {
@@ -90,7 +74,7 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        if (argument is null && index < list.Arguments.Count)
+        if (argument is null && index >= 0 && index < list.Arguments.Count)
         {
             var positional = list.Arguments[index];
             if (positional.NameEquals is null && positional.NameColon is null)
@@ -98,7 +82,11 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
         }
 
         if (argument is null)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EmptyContractArgument,
+                list.GetLocation(), attributeLabel, parameterName));
             return null;
+        }
 
         var constant = context.SemanticModel.GetConstantValue(argument.Expression, context.CancellationToken);
         if (!constant.HasValue || constant.Value is not (null or string))
@@ -132,7 +120,15 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
                 argument.GetLocation(), ContractMetadata.ESInlineLabel + " requires an extern member"));
             return;
         }
-        var count = method.Parameters.Length + (method.IsStatic || method.MethodKind == MethodKind.Constructor ? 0 : 1);
+        ValidateExpression(context, argument, value, ParameterCount(method));
+    }
+
+    private static int ParameterCount(IMethodSymbol method) =>
+        method.Parameters.Length + (method.IsStatic || method.MethodKind == MethodKind.Constructor ? 0 : 1);
+
+    private static void ValidateExpression(SyntaxNodeAnalysisContext context, AttributeArgumentSyntax argument,
+        string value, int count)
+    {
         if (!InlineTemplate.TryParse(value, count, out _, out var error))
             context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidInlineTemplate, argument.GetLocation(), error));
     }

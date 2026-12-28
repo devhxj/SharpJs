@@ -63,10 +63,12 @@ public static partial class JsEmitter
                     return imports.RuntimeCall(RuntimeOp.NewException, types, msg, e.HasInner ? Child(index++) : Null(),
                         e.HasParameter ? Child(index) : Null());
                 case BoundLoadFunction f:
-                    var pointer = FunctionPointer(f, imports);
+                    var pointer = FunctionPointer(f);
                     return f.IsVirtual ? new SequenceExpression(NodeList.From<Expression>(imports.RuntimeCall(RuntimeOp.NullCheck, Child(0)), pointer)) : pointer;
                 case BoundNewDelegate d:
-                    return CreateDelegate(Child(0), Member(Child(1), "fn"), Member(Child(1), "key"), d.TypeTag);
+                    // RequiresSnapshot 保证指针读取稳定，即使来源是有副作用的表达式也只执行一次。
+                    var saved = Child(1);
+                    return CreateDelegate(d, Child(0), Member(saved, "fn"), Member(saved, "key"), Member(saved, "arity"));
                 case BoundNewArray a:
                     Expression ctor = a.TypedArrayCtor is { } ctorName ? new Identifier(ctorName) : Null();
                     Expression factory = a.NullableElements ? new ArrowFunctionExpression(NodeList.Empty<Node>(), Null(), true, false) :

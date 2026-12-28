@@ -6,6 +6,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Linq.Enumerable bindings composed over the ES2022 iterator protocol.</summary>
 [Jazor(Op.Allowed, "System.Linq.Enumerable")]
+[SharpJs.Web.ESModule("clr/EnumerableModule.js")]
 internal static class EnumerableModule
 {
     /// <summary>generic&lt;1&gt; System.Collections.Generic.IEnumerable&lt;T&gt; System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, bool&gt;)</summary>
@@ -92,7 +93,7 @@ internal static class EnumerableModule
         try
         {
             var step = JsRuntime.Next(iterator);
-            if (JsRuntime.GetBoolean(step, "done")) throw new InvalidOperationException("Sequence contains no elements");
+            if (JsRuntime.GetBoolean(step, "done")) throw new InvalidOperationException(FrameworkResources.NoElements);
             return JsRuntime.Get(step, "value");
         }
         finally
@@ -104,9 +105,10 @@ internal static class EnumerableModule
     /// <summary>generic&lt;1&gt; System.Collections.Generic.List&lt;T&gt; System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable&lt;T&gt;)</summary>
     [Jazor(Op.Import,
         "generic<1> System.Collections.Generic.List<T> System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable<T>)",
+        PassSequenceType = true,
         Note = "Materializes iterable into a new JS Array.",
         DifferentialCase = "Collections.LinqToList")]
-    public static SharpJs.Web.Array<object?> _f536c7d7b3e1ce40(object source)
+    public static SharpJs.Web.Array<object?> _f536c7d7b3e1ce40(object source, string type, string elements)
     {
         if (source is null) throw new ArgumentNullException("source");
         var result = new SharpJs.Web.Array<object?>();
@@ -118,7 +120,7 @@ internal static class EnumerableModule
                 var step = JsRuntime.Next(iterator);
                 if (JsRuntime.GetBoolean(step, "done"))
                 {
-                    RuntimeModule.RegisterListCarrier(result);
+                    RuntimeModule.RegisterListCarrier(result, type, elements);
                     return result;
                 }
                 result.Push(JsRuntime.Get(step, "value"));

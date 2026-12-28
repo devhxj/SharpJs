@@ -33,7 +33,7 @@ public sealed partial class ModuleContractAnalyzer
                 Alias(property) is { } propertyName)
                 alias = (accessor.MethodKind == MethodKind.PropertyGet ? "get_" : "set_") + propertyName;
             var jsName = JsIdentifier.ModuleMember(alias ?? member.Name);
-            if (!string.IsNullOrWhiteSpace(alias) && alias != jsName && type.ContainingAssembly.Name != ContractNames.RuntimeAssembly)
+            if (!string.IsNullOrWhiteSpace(alias) && alias != jsName)
                 context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EmptyContractArgument,
                     location, ContractMetadata.ESNameLabel, ContractMetadata.ESNameParameter));
             if (!seenExportNames.Add(jsName))

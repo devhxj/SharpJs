@@ -97,4 +97,22 @@ public static class Int32Scenarios
         }
         return result;
     }
+
+    private static int order;
+
+    private static int Record(int digit)
+    {
+        order = order * 10 + digit;
+        return digit;
+    }
+
+    public static int OrderedMax(int a, int b)
+    {
+        order = 0;
+        var max = Math.Max(Record(a), Record(b));
+        return order * 10 + max;
+    }
+
+    // 该重载没有自举绑定或候选模板，需要直接编译共享框架实现。
+    public static int ManagedMax(int a, int b) => Math.Max((short)a, (short)b);
 }

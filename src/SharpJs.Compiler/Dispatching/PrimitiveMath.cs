@@ -71,7 +71,7 @@ internal readonly record struct PrimitiveMath(PrimitiveMath.Kind Form, IrBinaryO
 
     internal static PrimitiveMath? Resolve(TypeInfo owner, string name, MethodSignature<TypeInfo> signature, TypeInfo? constraint)
     {
-        if (constraint == null || signature.Header.IsInstance || !FrameworkAssembly.IsCore(owner.ReferenceAssemblyName) ||
+        if (constraint == null || signature.Header.IsInstance || !FrameworkAssembly.IsCoreScope(owner) ||
             owner.Args is not [var self, ..] || !Contracts.TryGetValue((owner.DefinitionName, name), out var op)) return null;
         var code = Code(constraint);
         if (!PrimitiveSignature.IsValue(code) || code == PrimitiveTypeCode.Boolean || Code(self) != code) return null;

@@ -16,9 +16,14 @@ foreach (var argument in args.Skip(2))
         var temp = Directory.CreateTempSubdirectory("sharpjs-engine-");
         try
         {
-            foreach (var asset in Directory.EnumerateFiles(folder))
-                if (Path.GetExtension(asset) is ".js" or ".mjs")
-                    File.Copy(asset, Path.Combine(temp.FullName, Path.GetFileName(asset)));
+            // Relative imports resolve against the declaring module, including nested adapters.
+            foreach (var asset in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            {
+                if (Path.GetExtension(asset) is not (".js" or ".mjs")) continue;
+                var destination = Path.Combine(temp.FullName, Path.GetRelativePath(folder, asset));
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                File.Copy(asset, destination);
+            }
             File.WriteAllText(Path.Combine(temp.FullName, "package.json"), """{"type":"module"}""");
             var script = Path.Combine(temp.FullName, "check.mjs");
             var print = parts[0] == "node" ? "console.log" : "print";

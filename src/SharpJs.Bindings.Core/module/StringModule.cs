@@ -8,6 +8,7 @@ namespace SharpJs.Bindings.Core;
 /// System.String bindings built directly over <c>SharpJs.Web</c>'s <see cref="SharpJs.Web.String"/> host projection.
 /// Bound entry points use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
 /// </summary>
+[SharpJs.Web.ESModule("clr/StringModule.js")]
 internal static partial class StringModule
 {
     [Jazor(Op.Inline, "ldsfld string System.String::Empty", "\"\"",
@@ -51,7 +52,7 @@ internal static partial class StringModule
     {
         if (s is null) throw new NullReferenceException();
         if (index < 0 || index >= SharpJs.Web.String.Length(s))
-            throw new IndexOutOfRangeException("Index was outside the bounds of the array.");
+            throw new IndexOutOfRangeException();
         return (char)SharpJs.Web.String.CharCodeAt(s, index);
     }
 
@@ -184,7 +185,7 @@ internal static partial class StringModule
     {
         if (s is null) throw new NullReferenceException();
         if (oldValue is null) throw new ArgumentNullException("oldValue");
-        if (SharpJs.Web.String.Length(oldValue) == 0) throw new ArgumentException("String cannot be of zero length.", "oldValue");
+        if (SharpJs.Web.String.Length(oldValue) == 0) throw new ArgumentException(FrameworkResources.Argument_EmptyString, "oldValue");
         return ReplaceLiteral(s, oldValue, newValue);
     }
 

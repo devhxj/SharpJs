@@ -1,8 +1,6 @@
 # SharpJs · ILSpy 生产接入与实测
 
-当前结果见 [M10 生产配置与验证](M10-ILAST.md)。[§8](#8-m9-集中验证) 保存 M9 当时的验收记录。§1–4 记录迁移前状态，§5 保留改编来源，§6–7 仅记录 M8 的生产迁移和当时的同输入对照。历史数据不代表 M9 的执行配置。
-
-**2026-12-24 的历史快照。** 生产编译器从验证后的 CFG 自行恢复方法树，测试工程使用 `ICSharpCode.Decompiler` 11.3.0.10298 做结构对照。下列数据仅适用于该路径。直接复用 ILSpy 的生产方案、访问器清单与迁移验收见 [ILAst 到 ESTree](ILSPY-ALGORITHM-REVIEW.md)。
+本文记录 2026-12-24 前后的接入实验。§1–4 的输入来自自行恢复方法树的迁移前版本，§5 记录改编来源，§6–7 对照 M8 的生产迁移，[§8](#8-m9-集中验证) 保存 M9 验收。后续变换见 [M10](M10-ILAST.md)，当前管线和复验分别见[核心指导](CIL-FIRST.md)与[路线图](../ROADMAP.md#复现与验证命令)。
 
 ## 1. 实测范围
 
@@ -75,7 +73,7 @@ Linux x64，.NET SDK 11.0.100，运行时 11.0.0，Release，net11.0。SharpJs.N
 | 来源 | [SourceMapTests](../tests/SharpJs.Compiler.Tests/SourceMapTests.cs) 的 `InlinedCallMapsToTheThrowingExpression`、`NodeReadsOriginalStatementPosition`、`UnusableSymbolsNeverIntroduceInventedLocations`。内联异常映射至第 660 行，异步恢复后的 Mark 调用映射至第 304 行第 13 列 |
 
 - 不可归约 IL 的分派反例继续由手写测试独立验证。普通语料零分派不能外推到任意 IL。异常复杂跳转、fault 和含嵌套保护区的 filter 仍可使用两遍分派。跨回退方法、宿主 JS 或不同运行时实例的外层搜索次序限制见 GOAL §6.5。
-- 未绑定的 Nullable 分派、Value、可空布尔只验证拒绝，不计入双端成功场景。未知散列、可替换绑定、跨层可选链、复杂闭包和非标量副本保留原控制流、调用或存储。插值处理器和格式化没有通用模板字符串替换。
+- 迁移前这组 Nullable 输入只验证诊断。后续可空值语义见 [M10](M10-ILAST.md)。未知散列、可替换绑定、跨层可选链、复杂闭包和非标量副本保留原控制流、调用或存储。插值处理器和格式化没有通用模板字符串替换。
 - 资源和游标调用名提供观察线索，不能单独授权消去调用。没有将任意 yield 状态机改成 JS generator，也没有执行原生 async 替换、多线程互斥或 runtime-async IL 实验。未独立运行跨平台性能、内存峰值或逐条规则变异测试。
 - 每个映射点保留一个可见起点。缺失或损坏的符号不推测源码名或位置。未使用 C# 打印结果做 JS 黄金文件，也没有将全量 ILAst 对照误作任意目标语义的证明。
 
@@ -178,7 +176,7 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 | 检查对象 | 自动化证据 |
 |---|---|
 | 生产树与完整 JS | [EmitsReadableStructuresAsACompleteModuleGolden](../tests/SharpJs.Compiler.Tests/Translation/StructuredMethodTests.cs) 比较完整用户及类型模块，逐方法检查 ILFunction 与访问器阶段。[EveryCorpusMethodCompletesBothRawReadingAndTheFullPipeline](../tests/SharpJs.Compiler.Tests/ILAstPipelineTests.cs) 同时检查实际编译路径与原始、标准读树 |
-| 控制流 | `ProductionVisitorPreservesSwitchAndLoopTransferTargets` 检查 while、for、switch 和继续目标。[SwitchInLoop](../tests/corpus/readable-structures/golden/readable-structures.js#L825) 去除原五层标签，共享尾部只出现一次。SwitchWithStep 输入 3 和 9 的调用轨迹分别为 1 和 13 |
+| 控制流 | `ProductionVisitorPreservesSwitchAndLoopTransferTargets` 检查 while、for、switch 和继续目标。[SwitchInLoop](../tests/corpus/readable-structures/golden/readable-structures.js) 去除原五层标签，共享尾部只出现一次。SwitchWithStep 输入 3 和 9 的调用轨迹分别为 1 和 13 |
 | 顺序、地址与副本 | [ShortCircuitReceiver](../tests/corpus/readable-structures/ReadableStructures.cs) 跳过右侧时轨迹为 0，执行时为 2。空接收者配 0 先抛除零，配 1 抛空引用。SharedCounterAliases 和 SharedReferenceAliases 验证同址写回。另见 `ScalarCopiesCoalesceButTheRefArgumentRemainsIsolated`、`TemplatesSnapshotDroppedThrowingAndReversedOperands` |
 | 异步与异常 | `AsyncEntryAndResumptionMatchCompleteModuleGoldens` 比较 [入口和类型模块](../tests/corpus/async-delegates-generics/golden/)。[Compute](../tests/corpus/async-delegates-generics/AsyncOrder.cs) 正常轨迹 1234，除零轨迹 124。两者均执行一次 finally。`NodeReadsOriginalStatementPosition` 检查合并返回后的 catch 源位置 |
 | 绑定与模块 | `BindingTable_EveryBoundEntry_HasDifferentialEvidence`、`Compile_TlaModuleInCycle_ReportsSJS0013AndEmitsNoArtifacts`、`MsBuildTargets_AfterBuildEmitsAndSkipsIncrementally` 与双模块差分 |
@@ -251,7 +249,7 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 | MTP | 定向 220 项通过。全解 3349 项通过，含编译器 3335 项和分析器 14 项，失败及跳过均为 0。定向项已计入全解 |
 | 编译器覆盖率 | 独立采集 3335 项通过。行 13977/14222（98.28%），分支 12230/12689（96.38%），通过原有双 95% 门槛 |
 | 两种发射模式 | 普通和 Source Map 各 20 组、2809 场景，包括 [123 个移植场景](../tests/corpus/ilspy-adoption/case.txt)。两端结果、模块图、声明、逐文件确定性全部通过 |
-| ES2022 检查 | 排除运行器入口后 74 个模块、690364 JS 字节。72 份地图配对，开启映射只增加对应尾注。另两个模块是 `two-modules/types.mjs` 的缓存类与 `extensions/async-ext.js` 的状态机包装，后者的方法来源落在类型模块的 MoveNext |
+| ES2022 检查 | 排除运行器入口后 74 个模块、690364 JS 字节。72 份地图配对，开启映射只增加对应尾注。另两个模块是 two-modules 的缓存类与 `extensions/async-ext.js` 的状态机包装，后者的方法来源落在类型模块的 MoveNext |
 | IL 读取 | SyntaxCases 自检通过。20 个语料程序集加 LargeApp 共 21 个 DLL，1109 个方法、18819 条指令、146 个异常区域。ildasm 11.0.1 与 ILSpy 对照均为零差异，零未核对。ILSpy 与生产共享上游实现，独立依据还包括 ildasm 与 CoreCLR |
 | 大图 | §7 的四种固定压力输入额外通过 16 个双端场景、同构、声明与确定性，未计入 2809 |
 | 大程序集 | [ILAstExecutionTests](../tests/SharpJs.Compiler.Tests/ILAstExecutionTests.cs) 对 SharpJs.Compiler.dll 中每个有体方法执行生产读取与变换，核对方法身份及阶段。未将编译器自身全部发射为 JS |

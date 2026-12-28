@@ -54,7 +54,7 @@ internal abstract record BoundOperation
         IrStoreArg op => new BoundStoreArg(op.Index, op.ArgName, op.Type, op.NeedsClone),
         IrLoadLocal op => new BoundLoadLocal(op.Type, op.Index, op.NeedsClone),
         IrStoreLocal op => new BoundStoreLocal(op.Index, op.Type, op.NeedsClone),
-        IrMakeRef op => new BoundMakeRef(op.Target, op.Marshal, op.NeedsTypesImport, op.TypeJsName, op.NeedsClone),
+        IrMakeRef op => new BoundMakeRef(op.Target, op.Marshal, op.TypeJsName, op.NeedsClone),
         IrMakeModuleFieldRef op => new BoundMakeModuleFieldRef(op.FromModulePath, op.JsName, op.SetterName),
         IrMakeFieldRef op => new BoundMakeFieldRef(op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.FieldIsStruct, op.Marshal),
         IrLoadIndirect op => new BoundLoadIndirect(op.Type, op.NeedsClone),
@@ -74,14 +74,16 @@ internal abstract record BoundOperation
         IrConv op => new BoundConv(op.TargetType, op.Kind, op.SourceType),
         IrCopy op => new BoundCopy(op.Type),
         IrCall op => new BoundCall(op.ResultType, op.Target, op.ArgSlots.Length, op.CloneReturn)
-            { InterfaceSlot = op.InterfaceSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length },
+            { DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length },
         IrRuntimeCall op => new BoundRuntimeCall(op.ResultType, op.Operation, op.ArgSlots.Length, op.CloneReturn)
         {
             TaskType = op.TaskType, ElementTag = op.ElementTag, StructFactory = op.StructFactory,
-            InterfaceSlot = op.InterfaceSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
+            CallbackSlot = op.CallbackSlot,
+            DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
         },
-        IrLoadFunction op => new BoundLoadFunction(op.IsInstance, op.MethodKey, op.IsVirtual, op.FromModulePath, op.IsCrossModule, op.MethodJsName, op.InternalTypeJsName, op.NeedsTypesImport),
-        IrNewDelegate op => new BoundNewDelegate(op.TypeTag),
+        IrLoadFunction op => new BoundLoadFunction(op.MethodKey, op.IsVirtual, op.Invocation.Parameters.Length,
+            BoundInvocation.Bind(op.Invocation, op.IsInstance)),
+        IrNewDelegate op => new BoundNewDelegate(op.TypeTag, op.InvokeArity),
         IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn),
         IrNewArray op => new BoundNewArray(op.TypedArrayCtor, op.ElemTypeTag, op.StructTypeJs, op.NullableElements, op.CovariantTags),
         IrArrayLength => new BoundArrayLength(),
@@ -103,7 +105,7 @@ internal sealed record BoundLoadArg(StackType Type, int Index, string ArgName, b
 internal sealed record BoundStoreArg(int Index, string ArgName, StackType Type, bool NeedsClone) : BoundOperation;
 internal sealed record BoundLoadLocal(StackType Type, int Index, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreLocal(int Index, StackType Type, bool NeedsClone) : BoundOperation;
-internal sealed record BoundMakeRef(IrReferenceTarget Target, MarshalSpec Marshal, bool NeedsTypesImport, string? TypeJsName, bool NeedsClone) : BoundOperation;
+internal sealed record BoundMakeRef(IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName, bool NeedsClone) : BoundOperation;
 internal sealed record BoundMakeModuleFieldRef(string FromModulePath, string JsName, string? SetterName) : BoundOperation;
 internal sealed record BoundMakeFieldRef(string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : BoundOperation;
 internal sealed record BoundLoadIndirect(StackType Type, bool NeedsClone) : BoundOperation;
@@ -161,25 +163,30 @@ internal sealed record BoundConv(StackType TargetType, IrConvKind Kind, StackTyp
 internal sealed record BoundCopy(StackType Type) : BoundOperation;
 internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn) : BoundOperation
 {
+    /// <summary>方法指针原样转发托管调用时，最后一个操作数是待展开的实参数组。</summary>
+    internal bool SpreadLast { get; init; }
+
     /// <summary>
-    /// 非空时先调用接收者上同名的接口槽，子项的前 <see cref="SlotArity"/> 个是槽调用的原始操作数；
+    /// 非空时先调用接收者上同名的用户实现槽，子项的前 <see cref="SlotArity"/> 个是槽调用的原始操作数；
     /// 其余子项是 <see cref="Target"/> 的操作数。槽不存在才执行载体调用。
     /// </summary>
-    internal string? InterfaceSlot { get; init; }
+    internal string? DispatchSlot { get; init; }
     internal int SlotArity { get; init; }
 }
 internal sealed record BoundArguments(int Arity) : BoundOperation;
 internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operation, int Arity, bool CloneReturn) : BoundOperation
 {
+    /// <inheritdoc cref="IrRuntimeCall.CallbackSlot"/>
+    internal string? CallbackSlot { get; init; }
     internal string? TaskType { get; init; }
     internal string? ElementTag { get; init; }
     internal string? StructFactory { get; init; }
-    /// <inheritdoc cref="BoundCall.InterfaceSlot"/>
-    internal string? InterfaceSlot { get; init; }
+    /// <inheritdoc cref="BoundCall.DispatchSlot"/>
+    internal string? DispatchSlot { get; init; }
     internal int SlotArity { get; init; }
 }
-internal sealed record BoundLoadFunction(bool IsInstance, string MethodKey, bool IsVirtual, string? FromModulePath, bool IsCrossModule, string MethodJsName, string? InternalTypeJsName, bool NeedsTypesImport) : BoundOperation;
-internal sealed record BoundNewDelegate(string TypeTag) : BoundOperation;
+internal sealed record BoundLoadFunction(string MethodKey, bool IsVirtual, int Arity, BoundInvocation Invocation) : BoundOperation;
+internal sealed record BoundNewDelegate(string TypeTag, int InvokeArity) : BoundOperation;
 internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation;
 internal sealed record BoundNewArray(string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs,
     bool NullableElements = false, ImmutableArray<string> CovariantTags = default) : BoundOperation;

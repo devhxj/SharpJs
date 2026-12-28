@@ -6,111 +6,77 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
-/// <summary>
-/// Metadata-driven scanner for declarative <c>[Jazor(Op.*)]</c> (<c>Discard</c>/<c>Allowed</c>/<c>Alias</c>/<c>Import</c>/<c>Inline</c>/<c>Compile</c>)
-/// and host contracts from framework or explicitly supplied binding assemblies.
-/// Never loads or executes binding assemblies (GOAL D3, D8, §8).
-/// </summary>
+/// <summary>将构建期生成的白名单连接到本次编译打开的内部映像。应用程序集不提供规则。</summary>
 public static partial class BindingScanner
 {
-    // 声明对象对应唯一 MVID。跨编译只保留导出名前缀和与读取器无关的条目。
-    private readonly record struct PreparedMember(BindingEntry Entry, int Token, string SourceName);
+    // 声明对象对应唯一 MVID。跨编译只保留声明身份和与读取器无关的条目。
+    private readonly record struct PreparedMember(BindingEntry Entry, int Token, string SourceName, string? Path);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
-    public const string BindingAttributeFullName = BindingDeclarations.JazorAttribute;
-    public const string BindingTypeAttributeFullName = BindingDeclarations.JazorAttribute;
     public const string InlineAttributeFullName = ContractNames.ESInlineAttribute;
-    public const string HostAttributeFullName = BindingDeclarations.HostAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
     public const string CoreBindingsAssemblyFileName = ContractNames.CoreBindingsAssembly + ".dll";
     public const string CoreRuntimeAssemblyFileName = RuntimeModuleCatalog.AssemblyName + ".dll";
 
-    /// <summary>依次合并运行时、宿主、可选的核心绑定与调用方指定的程序集，收集无效声明的诊断。</summary>
-    public static BindingTable LoadAndScan(
-        AssemblySet set,
-        BindingTable baseTable,
-        TypeNameFormatter formatter,
-        List<Diagnostic> diagnostics,
-        IEnumerable<string>? extraBindingAssemblyPaths = null,
-        bool includeCoreBindings = true)
+    /// <summary>只读取与生成表的程序集名和 MVID 一致的映像。拒绝把应用中的同名类型作为实现。</summary>
+    public static BindingTable LoadBuiltIns(AssemblySet set, List<Diagnostic> diagnostics)
     {
-        var loaded = LoadAssemblies(set, diagnostics, extraBindingAssemblyPaths, includeCoreBindings);
-        var discoveredEntries = new List<BindingEntry>();
-        var discoveredTypes = new List<string>();
-        var usedExportNames = new HashSet<string>(StringComparer.Ordinal);
-        var hosts = new HostBindings(baseTable.Hosts);
-        foreach (var asm in loaded)
+        var entries = new List<BindingEntry>();
+        var hosts = new HostBindings();
+        var sources = new HashSet<LoadedAssembly>();
+        foreach (var (assembly, source) in LoadAssemblies(set, diagnostics))
         {
+            sources.Add(assembly);
             try
             {
-                var (entries, types) = ScanAssembly(asm, formatter, usedExportNames, hosts);
-                // Built-in runtime and core mappings are defaults. A caller may explicitly
-                // refuse or replace them. Explicit extra producers still win last.
-                if (RuntimeModuleCatalog.IsRuntimeAssembly(asm) || asm.Name == ContractNames.CoreBindingsAssembly)
-                    discoveredEntries.AddRange(entries.Where(row => !baseTable.TryGet(row.FullSignature, out _)));
-                else
-                    discoveredEntries.AddRange(entries);
-                discoveredTypes.AddRange(types);
+                if (source.HostTypes.Count != 0) hosts.Add(assembly, source);
+                entries.AddRange(Attach(assembly, source));
             }
             catch (InvalidDataException ex)
             {
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, ex.Message));
             }
         }
-        var table = baseTable.Merge(discoveredEntries, discoveredTypes, hosts);
-        // 同一签名可能已经被后加载的程序集覆盖。只有合并后仍可见的工厂才参与判重。
-        ValidateDefaultFactories(table, formatter, diagnostics);
-        return table;
+        return new BindingTable(entries) { Hosts = hosts, Sources = sources };
     }
 
-    private static void ValidateDefaultFactories(BindingTable table, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
+    internal static void ValidateDefaultFactories(BindingTable table, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
     {
-        var defaults = new HashSet<string>(StringComparer.Ordinal);
+        var defaults = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in table.Entries)
         {
             if (entry.DefaultValueFor is not { } type || entry.SelfHosted is not { } implementation) continue;
+            // 简单程序集名忽略大小写，类型名保持元数据中的大小写。
+            var scope = entry.TargetAssembly ?? string.Empty;
+            if (!defaults.TryGetValue(scope, out var types)) defaults[scope] = types = new(StringComparer.Ordinal);
             var method = implementation.Assembly.Metadata.GetMethodDefinition(implementation.Handle);
             var signature = method.DecodeSignature(formatter, Instantiation.Empty);
             if (!BindingDeclarations.IsDefaultFactory(type, signature))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                     $"DefaultValueFor 需要有效类型名和无参、非泛型、有返回值的静态方法：{implementation.SourceName}。"));
-            else if (!defaults.Add(type))
+            else if (!types.Add(type))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                     $"DefaultValueFor 重复声明类型 {type} 的默认值工厂。"));
         }
     }
 
-    /// <summary>解析单个生产程序集。跨程序集共享 usedExportNames 时，按扫描顺序分配冲突后缀。</summary>
-    public static (List<BindingEntry> Entries, List<string> RuntimeTypes) ScanAssembly(
-        LoadedAssembly assembly,
-        TypeNameFormatter formatter,
-        HashSet<string>? usedExportNames = null)
-        => ScanAssembly(assembly, formatter, usedExportNames, null);
-
-    private static (List<BindingEntry> Entries, List<string> RuntimeTypes) ScanAssembly(
-        LoadedAssembly assembly, TypeNameFormatter formatter, HashSet<string>? usedExportNames, HostBindings? hosts)
+    /// <summary>将声明令牌连接到当前读取器。同名导出在使用方分配局部别名。</summary>
+    internal static List<BindingEntry> Attach(LoadedAssembly assembly, BindingDeclarations source)
     {
-        var source = WhiteList.Find(assembly.Name, BindingDeclarations.ModuleVersionId(assembly))
-            ?? BindingDeclarations.Read(assembly, formatter);
-        if (source.HostTypes.Count > 0) hosts?.Add(assembly, source);
-        usedExportNames ??= new HashSet<string>(StringComparer.Ordinal);
         var members = Prepared.GetOrAdd(source, Prepare, assembly);
         var entries = new List<BindingEntry>(members.Length);
-        foreach (var (entry, token, name) in members)
+        foreach (var (entry, token, name, path) in members)
         {
             if (entry.Kind != BindingKind.Import)
             {
                 entries.Add(entry);
                 continue;
             }
-            // 导出名冲突取决于扫描顺序，方法令牌也必须重新绑定到当前映像。
-            var export = AllocateExport(entry.RuntimeExport, usedExportNames);
             entries.Add(entry with
             {
-                RuntimeExport = export,
-                SelfHosted = new(assembly, (MethodDefinitionHandle)MetadataTokens.EntityHandle(token), token, export, name)
+                SelfHosted = new(assembly, (MethodDefinitionHandle)MetadataTokens.EntityHandle(token), token, entry.RuntimeExport, path!, name)
             });
         }
-        return (entries, [.. source.Types.Keys]);
+        return entries;
     }
 
     private static PreparedMember[] Prepare(BindingDeclarations source, LoadedAssembly assembly)
@@ -123,24 +89,38 @@ public static partial class BindingScanner
             var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(row.Token);
             var method = metadata.GetMethodDefinition(handle);
             var sourceName = $"{assembly.Name}::{assembly.TypeName(method.GetDeclaringType())}.{metadata.GetString(method.Name)}";
-            var export = row.Kind == BindingKind.Import ? JsNaming.HashName(row.Signature) : string.Empty;
-            var target = row.Target;
+            var export = row.ExportName ?? string.Empty;
+            string? path = null;
+            if (row.Kind == BindingKind.Import)
+            {
+                if (!JsIdentifier.CanBindImport(export))
+                    throw new InvalidDataException($"Invalid Import export '{export}' for {sourceName}.");
+                if (!ModuleOutputPath.TryNormalize(row.ModulePath,
+                    out path, out var reason, [WhiteList.RuntimePath]))
+                    throw new InvalidDataException($"{sourceName}: {reason}");
+            }
+            var target = row.InlineTemplate;
             // 短别名只从当前声明程序集补足宿主对象，已限定的目标保持原样。
             if (row.Kind == BindingKind.Alias && target != null && !target.Contains('.') &&
                 SignatureTemplate.TryParse(row.Signature, true, out var signature) && !signature.IsInstance &&
                 FindTypeAlias(source.Types, signature.DeclaringTypeBase) is { } owner)
                 target = owner + "." + target;
-            var entry = new BindingEntry(row.Signature, export, string.Empty,
-                row.Note ?? $"Self-hosted binding ({sourceName}).", row.DifferentialCase ?? string.Empty,
-                row.Kind == BindingKind.Discard ? BindingStatus.Refused : BindingStatus.Bound,
+            var entry = new BindingEntry(row.Signature, export,
+                row.Note ?? string.Empty, row.DifferentialCase ?? string.Empty,
                 Kind: row.Kind, InlineTemplate: target)
             {
+                Scope = row.CompilerGenerated ? BindingScope.CompilerGenerated :
+                    row.TargetAssembly != null ? BindingScope.Explicit : BindingScope.Framework,
+                TargetAssembly = row.TargetAssembly,
+                Fallback = row.Fallback,
+                ExtraArguments = row.ExtraArguments,
+                RawStack = row.RawStack,
                 DefaultValueFor = row.DefaultValueFor,
                 CompileOperation = row.Operation,
                 ExceptionConstructor = row.Operation == Ir.RuntimeOp.NewException
                     ? WhiteList.Exceptions.GetValueOrDefault(row.Signature) : null
             };
-            members[index++] = new(entry, row.Token, sourceName);
+            members[index++] = new(entry, row.Token, sourceName, path);
         }
         return members;
     }
@@ -154,14 +134,6 @@ public static partial class BindingScanner
             if (BindingTable.NormalizeTypeBase(key) == declaringTypeBase) return alias;
         }
         return null;
-    }
-
-    private static string AllocateExport(string stem, HashSet<string> usedExportNames)
-    {
-        var export = stem;
-        for (var suffix = 2; !usedExportNames.Add(export); suffix++)
-            export = stem + "_" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return export;
     }
 
     /// <summary>读取方法首个内联声明的模板文本。调用方在知道实参数量后再解析占位符。</summary>

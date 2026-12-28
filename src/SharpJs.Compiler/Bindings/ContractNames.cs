@@ -1,17 +1,19 @@
 namespace SharpJs.Compiler.Bindings;
 
 /// <summary>绑定生产程序集的简单名，以及元数据解码器和 Roslyn 共同识别的特性全名。</summary>
-/// <remarks>三个项目链接同一份源码。用户程序集可以自行声明同名特性，不能要求引用某个特性程序集。</remarks>
+/// <remarks>业务源码只声明公开的 Web 契约。内部映射由白名单生成器从固定的编译器项目读取。</remarks>
 internal static class ContractNames
 {
     public const string WebAssembly = "SharpJs.Web";
     public const string CoreBindingsAssembly = "SharpJs.Bindings.Core";
     public const string RuntimeAssembly = "SharpJs.Runtime";
 
+#if NET11_0_OR_GREATER
+    /// <summary>生成器预加载、编译器按映像验证和增量输入共用的有序列表。IDE 只消费生成的诊断数据。</summary>
+    internal static IReadOnlyList<string> Producers { get; } = [WebAssembly, CoreBindingsAssembly, RuntimeAssembly];
+#endif
+
     private const string WebNamespace = "SharpJs.Web.";
-    private const string BindingsNamespace = "SharpJs.Bindings.";
-    public const string JazorOp = BindingsNamespace + "Op";
-    public const string JazorAttribute = BindingsNamespace + nameof(JazorAttribute);
     public const string ESModuleAttribute = WebNamespace + nameof(ESModuleAttribute);
     public const string ESNameAttribute = WebNamespace + nameof(ESNameAttribute);
     public const string ESInlineAttribute = WebNamespace + nameof(ESInlineAttribute);

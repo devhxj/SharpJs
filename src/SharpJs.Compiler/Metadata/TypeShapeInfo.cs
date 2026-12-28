@@ -17,9 +17,12 @@ internal static class TypeShapeInfo
         return true;
     }
 
-    internal static PrimitiveTypeCode PrimitiveCode(TypeInfo type) =>
-        type.Source == TypeSource.Other || FrameworkAssembly.IsCore(type.DeclaredAssemblyName)
-            ? PrimitiveSignature.Code(type.Display) : default;
+    internal static PrimitiveTypeCode PrimitiveCode(TypeInfo type)
+    {
+        if (type.Source == TypeSource.Other) return PrimitiveSignature.Code(type.Display);
+        var code = PrimitiveSignature.TagCode(type.Display);
+        return code != default && FrameworkAssembly.IsCoreScope(type) ? code : default;
+    }
 
     internal static bool IsPrimitive(TypeInfo type, PrimitiveTypeCode code) => PrimitiveCode(type) == code;
 

@@ -9,8 +9,8 @@ internal static class FrameworkTypeInfo
     {
         if (!type.IsNamed || type.DefinitionName != fullName) return false;
         return TypeFacts.TryResolve(set, owner, type, out var assembly, out var definition)
-            ? FrameworkAssembly.IsCore(assembly.Name) && assembly.TypeName(definition) == fullName
-            : FrameworkAssembly.IsCore(type.DeclaredAssemblyName);
+            ? FrameworkAssembly.IsCoreDefinition(assembly) && assembly.TypeName(definition) == fullName
+            : FrameworkAssembly.IsCoreScope(type);
     }
 
     internal static bool IsObject(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
@@ -35,7 +35,7 @@ internal static class FrameworkTypeInfo
 
     internal static bool IsValueTuple(TypeInfo type) =>
         type.Args.Length < Tuples.Length && type.DefinitionName == Tuples[type.Args.Length].FullName &&
-        FrameworkAssembly.IsCore(type.DeclaredAssemblyName);
+        FrameworkAssembly.IsCoreScope(type);
 
     internal static bool IsValueTuple(AssemblySet set, LoadedAssembly owner, TypeInfo type, out int arity)
     {

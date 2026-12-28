@@ -235,6 +235,14 @@ call MinMax(-5, -11)
 call MinMax(7, 7)
 # @scenario int32.minmax.overflow-combination | combining max and min wraps the composite result
 call MinMax(-2147483648, 2147483647)
+# @scenario int32.max.left-effects | both operands run once left to right when the first wins
+call OrderedMax(8, 3)
+# @scenario int32.max.right-effects | both operands run once left to right when the second wins
+call OrderedMax(3, 8)
+# @scenario int32.max.managed-negative | an unbound signed short comparison uses the managed framework body
+call ManagedMax(-17, -5)
+# @scenario int32.max.managed-narrow | arguments are narrowed before entering the framework method
+call ManagedMax(65535, -32768)
 # @scenario int32.clamp.below | clamp raises a below-range value to the low bound
 call Clamp(-5, 0, 10)
 # @scenario int32.clamp.inside | clamp leaves an in-range value unchanged

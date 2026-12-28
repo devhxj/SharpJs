@@ -59,8 +59,8 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor BlockedApiInModule = new(
         DiagnosticIds.UnmappedApi,
-        "Unsupported API in ESModule",
-        "'{0}' is not supported inside an [ESModule] method body: {1}",
+        "Unsupported SharpJs API",
+        "'{0}' is not supported by SharpJs: {1}",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);

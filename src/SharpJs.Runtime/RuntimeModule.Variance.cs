@@ -5,15 +5,6 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
-    [RuntimeIntrinsic(RuntimeOp.TagList)]
-    public static object? TagList(object? list, string type, string assignable)
-    {
-        JsRuntime.Set(list, "$type", type);
-        JsRuntime.Set(list, "$listTypes", JsRuntime.EnumEntries(assignable));
-        JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
-        return list;
-    }
-
     private static string CanonicalElement(string type)
     {
         if (Text.Equal(type, "bool")) return "System.Boolean";

@@ -53,14 +53,7 @@ public static class Naming
     }
 
     /// <summary>Removes the metadata arity suffix: <c>List`1</c> → <c>List</c>.</summary>
-    public static string StripArity(string displayName)
-    {
-        var index = displayName.LastIndexOf('`');
-        if (index <= 0 || index == displayName.Length - 1) return displayName;
-        for (int i = index + 1; i < displayName.Length; i++)
-            if (!char.IsAsciiDigit(displayName[i])) return displayName;
-        return displayName[..index];
-    }
+    public static string StripArity(string displayName) => SignatureSyntax.StripArity(displayName);
 
     /// <summary>Appends comma-separated type argument display names without LINQ or intermediate strings.</summary>
     internal static void AppendTypeArguments(StringBuilder builder, ImmutableArray<TypeInfo> typeArgs, string separator = ", ")

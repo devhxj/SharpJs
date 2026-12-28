@@ -106,11 +106,10 @@ public sealed class NativeExceptionTests
     public void AsyncLoopResumesWithoutDispatcherOrFilterRuntime()
     {
         var result = Compile("async-delegates-generics", "AsyncDelegatesGenerics");
-        var types = result.Files.Single(f => f.RelativePath == "types.mjs").Content;
         var script = result.Files.Single(f => f.RelativePath == "async-cases.js").Content;
         Assert.Contains("export async function LoopAwaitSum(n)", script);
         Assert.Contains("await 0", script);
-        Assert.DoesNotContain("LoopAwaitSum", types);
+        Assert.DoesNotContain("$LoopAwaitSum$State", script);
         Assert.Contains(result.MethodTranslations, t => t.Method.Contains(" LoopAwaitSum(") &&
             t.CompletedStages.Contains("NativeAsync") && t.VisitedNodes.Contains("Await"));
         var loop = Assert.Single(result.MethodTranslations, t => t.Method.Contains("LoopAwaitSum", StringComparison.Ordinal) &&
@@ -119,7 +118,7 @@ public sealed class NativeExceptionTests
         Assert.Contains("ILFunction", loop.VisitedNodes);
         Assert.Contains("BlockContainer", loop.VisitedNodes);
         Assert.Contains(loop.Protocols, p => p.Kind == "await.resume");
-        Assert.DoesNotContain("switch ($pc)", types);
+        Assert.DoesNotContain("switch ($pc)", script);
         var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs").Content;
         Assert.DoesNotContain("_activeHandler", runtime);
         Assert.DoesNotContain("EnterHandler", runtime);
@@ -140,6 +139,8 @@ public sealed class NativeExceptionTests
             import * as runtime from "./runtime.mjs";
             const error = Object.freeze(new Error("frozen"));
             assert.equal("_activeHandler" in runtime, false);
+            assert.throws(cases.ThrowDerivedException, e => e instanceof Error &&
+              e.message === "failed" && e.cause instanceof Error && e.cause.message === "cause");
             for (let i = 0; i < 3; i++) {
               assert.throws(cases.CrossFrameDecline, e => e.$type === "System.ArgumentException");
               assert.equal(runtime.BeforeUnwind(error), null);
@@ -168,6 +169,36 @@ public sealed class NativeExceptionTests
     }
 
     [Fact]
+    public async Task NonGenericForeachClosesNativeIteratorOnReturnAndPropagatesCleanupFailure()
+    {
+        var result = Compile("bcl-interfaces", "BclInterfaces");
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        result.WriteTo(dir);
+        var file = Path.Combine(dir, "non-generic.mjs");
+        var cancellation = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(file, """
+            import assert from "node:assert/strict";
+            import { FirstObject } from "./interfaces.js";
+            const failure = new Error("cleanup");
+            let opened = 0, closed = 0;
+            const source = {
+              *[Symbol.iterator]() {
+                opened++;
+                try { yield "first"; yield "second"; }
+                finally { if (++closed === 2) throw failure; }
+              }
+            };
+            assert.equal(FirstObject(source), "first");
+            assert.equal(closed, 1);
+            assert.throws(() => FirstObject(source), error => error === failure);
+            assert.deepEqual([opened, closed], [2, 2]);
+            """, cancellation);
+        var node = await NodeHostClient.RunFileAsync(file, cancellationToken: cancellation);
+        Assert.True(node.ExitCode == 0, node.Stderr);
+    }
+
+    [Fact]
     public async Task LinqDisposesEachIteratorExactlyOnceAndPreservesThrownObjects()
     {
         var result = Compile("bcl-bindings", "BclBindings");
@@ -179,8 +210,16 @@ public sealed class NativeExceptionTests
         await File.WriteAllTextAsync(file, """
             import assert from "node:assert/strict";
             import { _8a74d26540912628 as count, _ab4af6687b953815 as sum,
-                     _b1166f8aa648e20c as first, _f536c7d7b3e1ce40 as list,
-                     _628092e4f4b1d083 as where, _decac836516a89d1 as select } from "./bindings.mjs";
+                     _b1166f8aa648e20c as first, _f536c7d7b3e1ce40 as materialize,
+                     _628092e4f4b1d083 as where, _decac836516a89d1 as select } from "./clr/EnumerableModule.js";
+            function list(source) {
+              const type = "System.Collections.Generic.List<int32>";
+              const result = materialize(source, type, "System.Int32");
+              assert.equal(result.$type, type);
+              assert.deepEqual(result.$listTypes, ["System.Int32"]);
+              assert.equal(result.$listVersion, 0);
+              return Array.from(result);
+            }
             const readError = new Error("read"), closeError = new Error("close");
             function observe(action, mode, expected, error = null) {
               let closeCount = 0, reads = 0;

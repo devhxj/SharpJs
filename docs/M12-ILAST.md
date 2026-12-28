@@ -1,6 +1,6 @@
 # M12 语言覆盖与 ILAst 节点验收
 
-2026-12-25 在 Linux x64 完成 [GOAL §10.12](../GOAL.md#1012-m12-语言覆盖与-ilast-节点) 本地验收。基线为 .NET SDK 11.0.100、CoreCLR 11.0.0、C# 15、ICSharpCode.Decompiler 11.3.0.10298、Acornima 1.9.5、LibNode 26.3.28。输入来自当前工作区的 Release 程序集。上轮数据见 [M11](M11-ILAST.md)。
+2026-12-25 在 Linux x64 完成 [GOAL §10.12](../GOAL.md#1012-m12-语言覆盖与-ilast-节点) 本地验收。基线为 .NET SDK 11.0.100、CoreCLR 11.0.0、C# 15、ICSharpCode.Decompiler 11.3.0.10298、Acornima 1.9.5、LibNode 26.3.28。输入来自 M12 当时工作区的 Release 程序集。上轮数据见 [M11](M11-ILAST.md)。
 
 **111 个独立 C# 输入全部通过，合并语料和专项测试后，98 种有效节点都有实际生成的 ESTree 方法体。** [逐节点见证](M12-NODE-WITNESSES.tsv) 保存每种节点的一条方法记录，策略与生产入口见 [节点矩阵](M9-NODES.md)。这里统计的是节点种类。一个节点可能有多种操作数、绑定、泛型实例和控制流上下文，测试覆盖范围以具体输入为准。
 
@@ -52,23 +52,7 @@
 
 ## 复现
 
-在仓库根目录运行，完整 IL 输入列表与覆盖率参数见 [工作流](../.github/workflows/ci.yml)。本地 ildasm 来自 `runtime.linux-x64.Microsoft.NETCore.ILDAsm` 11.0.1。本地命令使用 `-p:NuGetAudit=false`，本轮未作依赖漏洞审计。
-
-```sh
-set -eu
-mkdir -p artifacts
-dotnet build SharpJs.slnx -c Release -p:NuGetAudit=false
-SHARPJS_VISITS="$PWD/artifacts/test-visits.json" dotnet test --solution SharpJs.slnx -c Release --no-build
-dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out artifacts/maps/coreclr
-dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/plain/sharpjs artifacts/maps/sharpjs
-dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/first.jsonl
-dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/second.jsonl
-cmp artifacts/first.jsonl artifacts/second.jsonl
-dotnet run --file scripts/csharp/check-ilast.cs -c Release -- artifacts/first.jsonl --tests artifacts/test-visits.json
-dotnet run --file scripts/csharp/preview-readable.cs -c Release -- artifacts/golden-preview
-```
+M12 使用当时的普通与 Source Map 差分。用 `SHARPJS_VISITS` 记录测试访问，再由 [check-ilast.cs](../scripts/csharp/check-ilast.cs) 合并语料和测试结果。复查上表需使用当时的 111 个独立样本和配套语料。该次构建使用 `-p:NuGetAudit=false`，未执行 NuGet 漏洞审计。IL 对照使用 Linux x64 的 Microsoft ildasm 11.0.1。当前四组差分、节点检查和 IL 对照见[复验命令](../ROADMAP.md#复现与验证命令)。
 
 ## 适用边界
 

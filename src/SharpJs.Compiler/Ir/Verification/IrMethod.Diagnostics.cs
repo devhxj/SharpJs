@@ -48,9 +48,9 @@ public sealed partial class IrMethod
         IrConv c => $"s{c.Slot}:{c.TargetType} = conv.{c.Kind} s{c.SourceSlot}",
         IrCopy c => $"s{c.Slot}:{c.Type} = copy s{c.SourceSlot}",
         IrCall c => FormatCall(c),
-        IrRuntimeCall rc => FormatDispatch(rc.InterfaceSlot) + (rc.ResultSlot is { } rcs ? $"s{rcs} = runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})" : $"runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})"),
+        IrRuntimeCall rc => FormatDispatch(rc.DispatchSlot) + (rc.ResultSlot is { } rcs ? $"s{rcs} = runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})" : $"runtime {rc.Operation}({string.Join(", ", rc.ArgSlots.Select(static s => "s" + s))})"),
         IrLoadFunction lf => $"s{lf.Slot}:NativeInt = {(lf.IsVirtual ? "ldvirtftn" : "ldftn")} {lf.MethodKey}",
-        IrNewDelegate nd => $"s{nd.Slot}:Object = newdel (s{nd.TargetSlot}, s{nd.FnSlot})",
+        IrNewDelegate nd => $"s{nd.Slot}:Object = newdel (s{nd.TargetSlot}, s{nd.FnSlot}) {nd.TypeTag} Invoke/{nd.InvokeArity}",
         IrInvokeDelegate id => id.ResultSlot is { } ids ? $"s{ids} = invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})" : $"invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})",
         IrNewArray na => $"s{na.Slot}:Object = newarr {na.ElemTypeTag}[s{na.LengthSlot}]",
         IrArrayLength al => $"s{al.Slot}:NativeInt = ldlen s{al.ArraySlot}",
@@ -79,11 +79,11 @@ public sealed partial class IrMethod
             _ => "?",
         };
         return call.ResultSlot is { } r
-            ? $"s{r}:{call.ResultType} = {FormatDispatch(call.InterfaceSlot)}call {target}({args})"
-            : $"{FormatDispatch(call.InterfaceSlot)}call {target}({args})";
+            ? $"s{r}:{call.ResultType} = {FormatDispatch(call.DispatchSlot)}call {target}({args})"
+            : $"{FormatDispatch(call.DispatchSlot)}call {target}({args})";
     }
 
-    private static string FormatDispatch(string? slot) => slot is null ? "" : $"interface {slot} | ";
+    private static string FormatDispatch(string? slot) => slot is null ? "" : $"dispatch {slot} | ";
 
     private static string FormatTerminator(IrTerminator terminator) => terminator switch
     {

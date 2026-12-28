@@ -64,20 +64,18 @@ public static partial class IrBuilder
         List<Diagnostic> diagnostics,
         Instantiation? instantiation = null)
         => BuildInScope(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics,
-            new LoweringScope(emittingInternalTypes: ownerModule is null), instantiation);
+            new LoweringScope(), instantiation);
 
     /// <summary>在同一次发射中共享名称、源位置和已解析的内联模板。参数槽替换只属于当前调用。</summary>
-    internal sealed class LoweringScope(IReadOnlySet<string>? moduleNames = null, bool emittingInternalTypes = false,
-        SourceSymbols? symbols = null)
+    internal sealed class LoweringScope(IReadOnlySet<string>? moduleNames = null, SourceSymbols? symbols = null)
     {
         public SourceSymbols? Symbols { get; } = symbols;
         public IReadOnlySet<string>? ModuleNames { get; } = moduleNames;
         /// <summary>
-        /// 可达性闭包内有用户类型实现的接口槽名。为 null 表示没有闭世界事实，接口调用只按声明位置决定是否分派。
+        /// 闭包中由用户类型实现的桥名。为 null 表示没有闭包信息，接口调用只按声明位置决定是否分派。
         /// </summary>
-        public IReadOnlySet<string>? InterfaceBridges { get; init; }
-        // A self-hosted binding has no user module owner, but still needs imports from types.mjs.
-        public bool NeedsTypeImports { get; } = !emittingInternalTypes;
+        public IReadOnlySet<string>? DispatchBridges { get; init; }
+        internal Reachability.FrameworkBodies? FrameworkBodies { get; init; }
         private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;
 
         public bool TryGetTemplate(string source, int arity, bool alias, out InlineTemplate template, out string error)

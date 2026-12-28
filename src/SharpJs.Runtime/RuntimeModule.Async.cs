@@ -184,6 +184,7 @@ public static partial class RuntimeModule
         return builder;
     }
 
+    /// <summary>在原状态机上同步执行编译器提供的接口回调，使首次挂起前的写入对调用方可见。</summary>
     [RuntimeIntrinsic(RuntimeOp.AsyncBuilderStart)]
     [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Start(TStateMachine&)",
         nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncCases.VoidCompleted")]
@@ -193,10 +194,10 @@ public static partial class RuntimeModule
         nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncExt.ValueTaskVoid")]
     [Jazor(Op.Compile, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::Start(TStateMachine&)",
         nameof(RuntimeOp.AsyncBuilderStart), DifferentialCase = "AsyncExt.ValueTaskYield")]
-    public static object? StartAsyncBuilder(object? builder, object? stateMachine)
+    public static object? StartAsyncBuilder(object? builder, object? stateMachine, Action<object?> moveNext)
     {
         var sm = EnsureNotNull(Deref(stateMachine));
-        JsRuntime.InvokeMethod0(sm, "MoveNext__");
+        moveNext(sm);
         return JsRuntime.Undefined();
     }
 
@@ -262,6 +263,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(stateMachine)) throw new ArgumentNullException("stateMachine");
     }
 
+    /// <summary>用注册时的状态机实例和编译器提供的接口回调恢复执行。任务成功和失败都由同一入口处理。</summary>
     [RuntimeIntrinsic(RuntimeOp.AsyncBuilderAwait)]
     [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)",
         nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "TaskProbes.ManualResume")]
@@ -279,11 +281,13 @@ public static partial class RuntimeModule
         nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncExt.ValueTaskVoid")]
     [Jazor(Op.Compile, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)",
         nameof(RuntimeOp.AsyncBuilderAwait), DifferentialCase = "AsyncExt.ValueTaskYield")]
-    public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine)
+    public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine, Action<object?> moveNext)
     {
         var aw = EnsureNotNull(Deref(awaiter));
         var sm = EnsureNotNull(Deref(stateMachine));
-        var resume = JsRuntime.BindReceiver(new Action<object?>(ResumeStateMachine), sm);
+        // 注册时固定实例，不能等微任务执行时再读可能已改写的 ref。编译器传入的回调只消费第一个参数，
+        // 因而 Promise 传入的完成值或异常不会替代状态机，也不会变成 MoveNext 的参数。
+        var resume = JsRuntime.BindReceiver(moveNext, sm);
         if (JsRuntime.Truthy(JsRuntime.Get(aw, "$isYield")))
         {
             JsRuntime.QueueMicrotask(resume);
@@ -293,8 +297,6 @@ public static partial class RuntimeModule
         JsRuntime.PromiseThen(JsRuntime.PromiseResolve(JsRuntime.Get(aw, "$task")), resume, resume);
         return JsRuntime.Undefined();
     }
-
-    private static void ResumeStateMachine(object? sm) => JsRuntime.InvokeMethod0(sm, "MoveNext__");
 
     [RuntimeIntrinsic(RuntimeOp.TaskGetAwaiter)]
     [Jazor(Op.Compile, "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()",

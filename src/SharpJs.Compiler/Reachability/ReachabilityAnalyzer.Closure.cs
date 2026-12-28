@@ -32,11 +32,41 @@ public static partial class ReachabilityAnalyzer
             if (binding.SelfHosted is { } sh)
             {
                 var declaring = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).GetDeclaringType();
-                EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule, isBinding: true);
+                EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule);
             }
         }
 
-        private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule, bool isBinding = false)
+        // 字段、局部量与 initobj 共用声明的默认值工厂。必须先展开它的 CIL，
+        // 否则到发射阶段才发现的工厂会缺少私有调用、静态初始化器和传递依赖。
+        private void RecordDefaultFactory(TypeInfo type, ModuleRecord fromModule)
+        {
+            if (bindings != null && bindings.TryGetDefaultValue(set, type, out var factory))
+                RecordDefaultFactory(factory, fromModule);
+        }
+
+        // 只有确实需要构造值的操作才展开嵌套工厂。返回值表示最外层是否已由工厂接管。
+        private bool RecordConstructedDefault(TypeInfo type, ModuleRecord fromModule)
+        {
+            if (bindings == null) return false;
+            var plan = DefaultValuePlan.Resolve(set, _formatter, bindings, type);
+            if (plan.Factory is { } factory) RecordDefaultFactory(factory, fromModule);
+            foreach (var input in plan.Inputs) RecordConstructedDefault(input, fromModule);
+            return plan.Factory != null;
+        }
+
+        private void RecordDefaultFactory(BindingEntry factory, ModuleRecord fromModule)
+        {
+            // 字段初始化没有独立的调用指令，不能只依靠 LowerBindingCall 报告被拒绝的工厂。
+            if (factory.Status == BindingStatus.Refused)
+            {
+                diagnostics.Add(new(Diagnostics.DiagnosticIds.UnmappedApi, Diagnostics.DiagnosticSeverity.Error,
+                    $"{fromModule.TypeName} 的默认值工厂被明确拒绝：{factory.FullSignature}（{factory.FidelityNote}）。"));
+                return;
+            }
+            RecordBindingHit(factory.FullSignature, factory, fromModule);
+        }
+
+        private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule)
         {
             var assemblyIndex = set.IndexOf(target.Assembly);
             var token = MetadataTokens.GetToken(target.Handle);
@@ -48,6 +78,23 @@ public static partial class ReachabilityAnalyzer
             _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
 
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
+            if (enableRta && FrameworkAssembly.IsFramework(target.Assembly))
+            {
+                // 虚槽声明不一定有实现。只有实际进入闭包的定义才申请方法体和初始化依赖。
+                if (!_frameworkBodies.Register(set, bindings, target.Assembly, target.Handle, target.Inst, _formatter))
+                {
+                    if (reason == ".cctor")
+                        diagnostics.Add(new(Diagnostics.DiagnosticIds.UnmappedApi, Diagnostics.DiagnosticSeverity.Error,
+                            $"{display} 初始化失败：{_frameworkBodies.Limitation(target.Assembly, target.Handle, target.Inst)}。"));
+                }
+                else
+                {
+                    var typeInst = RecordType(target.Assembly, target.DeclaringType, target.Inst.TypeArgs);
+                    var owner = target.Assembly.Metadata.GetTypeDefinition(target.DeclaringType);
+                    if (TypeFacts.HasPreciseInitializer(target.Assembly.Metadata, owner))
+                        QueueStaticConstructor(target.Assembly, target.DeclaringType, typeInst, fromModule);
+                }
+            }
             if (method.RelativeVirtualAddress == 0)
             {
                 var attributes = string.Join(", ", AttributeDecoder.Decode(target.Assembly, method.GetCustomAttributes(), _formatter).Select(attribute => attribute.FullTypeName));
@@ -57,8 +104,8 @@ public static partial class ReachabilityAnalyzer
 
             // A static call may be the only reference to its owning type. No newobj or
             // field token will register that type or pull in its static initializer.
-            if (module is null && !isBinding && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static)
-                && !FrameworkAssembly.IsFramework(target.Assembly.Name))
+            if (module is null && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static)
+                && !FrameworkAssembly.IsFramework(target.Assembly))
                 MarkOwner(target.Declaration.Owner, fromModule);
             _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, module ?? fromModule));
         }
@@ -79,6 +126,10 @@ public static partial class ReachabilityAnalyzer
             var display = assembly.FieldDisplayName(handle, _formatter, inst);
             RecordDependency(fromModule, assembly, declaring, display);
             if (!_fields.TryAdd(InstanceKey(assembly, handle, inst.Key), new ReachedField(assembly, handle, token, display, inst))) return;
+            if (enableRta && FrameworkAssembly.IsFramework(assembly) &&
+                _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter) &&
+                field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
+                QueueStaticConstructor(assembly, declaring, inst, fromModule);
             // 字段已经登记模块边。仅补类型行，避免额外产生类型边或触发静态构造器。
             MarkOwner(owner, null);
         }
@@ -115,7 +166,7 @@ public static partial class ReachabilityAnalyzer
             var (assembly, typeHandle) = definition;
             if (fromModule is not null) RecordDependency(fromModule, assembly, typeHandle, type.Display);
             var inst = RecordType(assembly, typeHandle, type.Args);
-            if (enableRta && fromModule is not null && !FrameworkAssembly.IsFramework(assembly.Name))
+            if (enableRta && fromModule is not null && !FrameworkAssembly.IsFramework(assembly))
                 QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
         }
 
@@ -124,6 +175,13 @@ public static partial class ReachabilityAnalyzer
             var key = InstanceKey(assembly, typeHandle, inst.Key);
             if (!_cctorsQueued.Add(key)) return;
             var def = assembly.Metadata.GetTypeDefinition(typeHandle);
+            if (bindings != null && !FrameworkAssembly.IsFramework(assembly))
+                foreach (var field in def.GetFields())
+                {
+                    var member = assembly.Metadata.GetFieldDefinition(field);
+                    if (!member.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
+                        RecordDefaultFactory(member.DecodeSignature(_formatter, inst), fromModule);
+                }
             foreach (var mh in def.GetMethods())
             {
                 if (assembly.Metadata.GetString(assembly.Metadata.GetMethodDefinition(mh).Name) == ".cctor")

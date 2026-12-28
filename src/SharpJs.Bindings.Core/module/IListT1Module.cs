@@ -8,6 +8,7 @@ namespace SharpJs.Bindings.Core;
 /// 只读包装上的读取落到被包装的载体；索引赋值、插入和删除按载体拒绝：包装只读，数组定长。
 /// 用户类型的实现由接收者的接口槽提供，不经过这里。
 /// </remarks>
+[SharpJs.Web.ESModule("clr/IListT1Module.js")]
 internal static class IListT1Module
 {
     [Jazor(Op.Import, "instance T System.Collections.Generic.IList<T>::get_Item(int32)",

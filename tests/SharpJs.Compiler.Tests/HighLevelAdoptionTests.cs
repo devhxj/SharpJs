@@ -65,11 +65,10 @@ public sealed class HighLevelAdoptionTests : TranslationTest
         else if (method is "Bind" or "Operator") Assert.DoesNotContain("RemoveDeadVariableInit", actual.CompletedStages);
     }
 
-    [Theory]
-    [InlineData("high-level.js")]
-    [InlineData("types.mjs")]
-    public void HighLevelSourceMatchesCompleteReadableModules(string path)
+    [Fact]
+    public void HighLevelSourceMatchesCompleteReadableModules()
     {
+        const string path = "high-level.js";
         var actual = Assert.Single(Example.Value.Files, file => file.RelativePath == path).Content;
         Assert.DoesNotMatch(@"\bs\d+\b|\$pc\b", actual);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), actual);

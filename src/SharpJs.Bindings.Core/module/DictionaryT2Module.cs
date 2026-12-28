@@ -6,6 +6,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
 [Jazor(Op.Alias, "System.Collections.Generic.Dictionary<K, V>", "Map")]
+[SharpJs.Web.ESModule("clr/DictionaryT2Module.js")]
 internal static class DictionaryT2Module
 {
     // 泛型擦除后只能从引用槽的当前表示区分数字、BigInt 和布尔值。其他表示沿用 null。

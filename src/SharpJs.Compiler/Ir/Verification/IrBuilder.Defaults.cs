@@ -1,6 +1,4 @@
-using FieldAttributes = System.Reflection.FieldAttributes;
 using System.Collections.Immutable;
-using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
@@ -17,13 +15,12 @@ public static partial class IrBuilder
         if (ctx.Stack.Count == 0) return ctx.TryPop(insn, out _, out _);
         var targetSlot = ctx.Stack.Count - 1;
         var targetState = ctx.Stack[targetSlot];
-        if (ctx.Bindings.TryGetDefaultValue(typeInfo.Display, out var factory))
-            return LowerBoundInitialization(ref ctx, insn, factory, [], typeInfo);
-        if (NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) || BindingTable.IsRuntimeProjection(typeInfo.Display) ||
-            TypeFacts.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) != null || IsValueTuple(typeInfo) ||
-            TypeFacts.IsInlineArray(ctx.Set, typeInfo, ctx.Formatter))
+        var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, typeInfo);
+        if (plan.Factory != null || plan.Runtime != null || plan.IsTuple || plan.InlineArrayLength != null ||
+            NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) ||
+            BindingTable.IsRuntimeProjection(ctx.Set, typeInfo) || TypeFacts.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) != null)
         {
-            return PushDefault(ref ctx, insn, typeInfo) && StoreConstructedValue(ref ctx, insn, typeInfo);
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
         }
         ctx.Stack.RemoveAt(targetSlot);
         if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out var asm, out var def))
@@ -32,26 +29,29 @@ public static partial class IrBuilder
         return true;
     }
 
-    private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type)
+    private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type) =>
+        PushDefault(ref ctx, insn, type, DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, type));
+
+    private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type, DefaultValuePlan plan)
     {
-        if (ctx.Bindings.TryGetDefaultValue(type.Display, out var factory))
+        if (plan.Factory is { } factory)
             return LowerBindingCall(ref ctx, insn, factory, factory.FullSignature, [], type, isConstructor: true);
-        if (IsValueTuple(type))
+        if (plan.IsTuple)
         {
             var operands = new int[10];
             operands[0] = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type));
-            operands[1] = LiteralArgument(ref ctx, type.Args.Length);
+            operands[1] = LiteralArgument(ref ctx, plan.Inputs.Length);
             int pad = LiteralArgument(ref ctx, null);
             for (int i = 0; i < 8; i++)
             {
-                if (i >= type.Args.Length) operands[i + 2] = pad;
-                else if (!PushDefault(ref ctx, insn, type.Args[i]) ||
+                if (i >= plan.Inputs.Length) operands[i + 2] = pad;
+                else if (!PushDefault(ref ctx, insn, plan.Inputs[i]) ||
                     !ctx.TryPop(insn, out operands[i + 2], out _)) return false;
-                else if (i + 1 < type.Args.Length)
+                else if (i + 1 < plan.Inputs.Length)
                 {
                     // Preserve this value while the next default reuses its stack slot.
                     int temp = ctx.TemporarySlot;
-                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Set, ctx.Formatter, type.Args[i]), operands[i + 2]));
+                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Set, ctx.Formatter, plan.Inputs[i]), operands[i + 2]));
                     operands[i + 2] = temp;
                 }
             }
@@ -60,24 +60,21 @@ public static partial class IrBuilder
         }
         if (TypeFacts.EnumStorage(ctx.Set, type, ctx.Formatter) is { } underlying)
             return PushDefault(ref ctx, insn, underlying);
-        if (WhiteList.Runtime.Defaults.TryGetValue(type.DefinitionName, out var runtime))
+        if (plan.Runtime is { } runtime)
         {
             ImmutableArray<int> arguments = [];
             if (runtime.ArgumentIndex >= 0)
             {
-                if (runtime.ArgumentIndex >= type.Args.Length)
+                if (plan.Inputs is not [var input])
                     return ctx.Error(DiagnosticIds.UnmappedApi, $"默认值工厂缺少类型参数：{type.Display}。");
-                if (!PushDefault(ref ctx, insn, type.Args[runtime.ArgumentIndex]) ||
+                if (!PushDefault(ref ctx, insn, input) ||
                     !ctx.TryPop(insn, out var argument, out _)) return false;
                 arguments = [argument];
             }
             ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, runtime.Operation, arguments));
         }
-        else if (TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var inlineAssembly, out var inlineDefinition) &&
-                 TypeShape.TryGetInlineArrayLength(inlineAssembly, inlineDefinition, ctx.Formatter, out var inlineLength))
-            return PushInlineArrayDefault(ref ctx, insn, type, inlineLength, inlineAssembly, inlineDefinition);
-        else if (WhiteList.FrameworkInlineArrays.TryGetValue(type.DefinitionName, out var frameworkInlineLength))
-            return PushInlineArrayDefault(ref ctx, insn, type, frameworkInlineLength, null, default);
+        else if (plan.InlineArrayLength is { } length)
+            return PushInlineArrayDefault(ref ctx, insn, type, length, plan.Inputs.FirstOrDefault());
         else if (TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter) &&
                  TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var asm, out var def))
             ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeJsName(asm, def, type.Args), false));
@@ -96,16 +93,12 @@ public static partial class IrBuilder
         return true;
     }
 
-    // 元数据和框架清单只决定长度来源。两者都要在递归构造元素期间保留长度和复制标记，
-    // 否则嵌套数组的默认值会覆盖外层操作数。
+    // 递归构造元素期间需保留外层布局的长度和复制标记，否则嵌套数组的默认值会覆盖外层操作数。
     private static bool PushInlineArrayDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type,
-        int length, LoadedAssembly? assembly, TypeDefinitionHandle definition)
+        int length, TypeInfo? elementType)
     {
         var lengthSlot = ctx.Push(StackType.Int32);
         ctx.Ops.Add(new IrLoadConst(lengthSlot, StackType.Int32, length));
-        var elementType = !type.Args.IsDefaultOrEmpty ? type.Args[0] :
-            assembly is null ? FrameworkInlineArrayElementType(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter) :
-            InlineArrayElementType(assembly, definition, type, ctx.Formatter);
         if (elementType is null)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"无法读取内联数组元素类型：{type.Display}。");
         var cloneElements = TypeFacts.IsStructType(ctx.Set, elementType, ctx.Formatter) ||
@@ -120,28 +113,5 @@ public static partial class IrBuilder
         ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object,
             RuntimeOp.InlineArrayCreate, [lengthSlot, defaultValue, cloneSlot]));
         return true;
-    }
-
-    private static TypeInfo? InlineArrayElementType(LoadedAssembly assembly, TypeDefinitionHandle definition,
-        TypeInfo type, TypeNameFormatter formatter)
-    {
-        var reader = assembly.Metadata;
-        var instantiation = type.Args.IsDefaultOrEmpty
-            ? Instantiation.Empty
-            : new Instantiation(type.Args, ImmutableArray<TypeInfo>.Empty);
-        foreach (var fieldHandle in reader.GetTypeDefinition(definition).GetFields())
-        {
-            var field = reader.GetFieldDefinition(fieldHandle);
-            if (field.Attributes.HasFlag(FieldAttributes.Static)) continue;
-            return field.DecodeSignature(formatter, instantiation);
-        }
-        return null;
-    }
-
-    private static TypeInfo? FrameworkInlineArrayElementType(AssemblySet set, LoadedAssembly owner,
-        TypeInfo type, TypeNameFormatter formatter)
-    {
-        if (!TypeFacts.TryResolve(set, owner, type, out var assembly, out var definition)) return null;
-        return InlineArrayElementType(assembly, definition, type, formatter);
     }
 }

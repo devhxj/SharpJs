@@ -90,13 +90,13 @@ public sealed class M1CompilerTests
         var concatExport = JsNaming.HashName("string System.String::Concat(string, string)");
         Assert.Contains(result.Reachability.BoundReferences, r => r.Binding.RuntimeExport == concatExport);
         Assert.Contains(result.Files, f =>
-            f.RelativePath == "bindings.mjs" &&
+            f.RelativePath == "clr/StringModule.js" &&
             f.Content.Contains($"export function {concatExport}(", StringComparison.Ordinal) &&
             f.Content.Contains(" * string System.String::Concat(string, string)\n", StringComparison.Ordinal) &&
             f.Content.Contains("return (a ?? \"\") + (b ?? \"\");", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Files, static f => f.RelativePath == "runtime.mjs");
         var moduleJs = Assert.Single(result.Files, static f => f.RelativePath == "features/greetings.js").Content;
-        Assert.Contains("from \"../bindings.mjs\"", moduleJs, StringComparison.Ordinal);
+        Assert.Contains("from \"../clr/StringModule.js\"", moduleJs, StringComparison.Ordinal);
         Assert.Contains($"import {{ {concatExport} }}", moduleJs, StringComparison.Ordinal);
         Assert.Contains($"return {concatExport}(\"Hello, \", arg0);", moduleJs, StringComparison.Ordinal);
     }

@@ -1,10 +1,10 @@
 # M10 · 生产 ILAst 变换与验收
 
-SharpJs 的生产依赖是 ICSharpCode.Decompiler 11.3.0.10298。对照源码为 ILSpy `fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f`。入口 [ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 从上游工厂创建变换，处理真实的 ILFunction。SharpJs 直接把语句、表达式和调用翻译成带词法作用域的目标计划，再生成 Acornima ESTree。没有解析 C# 文本的阶段。
+M10 验收时的生产依赖为 ICSharpCode.Decompiler 11.3.0.10298。对照源码为 ILSpy `fd0a28d0fd441f7b0cf4e586c81ec9579238ca4f`。入口 [ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 从上游工厂创建变换，处理真实的 ILFunction。SharpJs 直接把语句、表达式和调用翻译成带词法作用域的目标计划，再生成 Acornima ESTree。没有解析 C# 文本的阶段。
 
 ## 生产选择
 
-[节点与机制矩阵](M9-NODES.md) 以反射检查 100 种指令、145 个机制编号和变换工厂。表中 Nested 表示上游块组，NotInRawPipeline 表示工厂顶层和公开块组不能直接枚举该子变换。实际启用条件见下表。检查模式运行完整变换供诊断、状态机和局部函数分析使用。执行模式 `ilspy-estree-v3` 保留验证过的操作。在常规模式不能证明等价时，从 CIL 单独重读一次保守树，记录拒绝节点和位置。两次均失败会给出诊断并禁止发布产物。
+[节点与机制矩阵](M9-NODES.md) 以反射检查 100 种指令、145 个机制编号和变换工厂。表中 Nested 表示上游块组，NotInRawPipeline 表示工厂顶层和公开块组不能直接枚举该子变换。下表记录 M10 当时的启用条件。检查模式运行完整变换供诊断、状态机和局部函数分析使用。执行模式 `ilspy-estree-v3` 保留验证过的操作。在常规模式不能证明等价时，从 CIL 单独重读一次保守树，记录拒绝节点和位置。两次均失败会给出诊断并禁止发布产物。
 
 | 工厂变换 | 执行条件与保护对象 |
 |---|---|
@@ -55,7 +55,7 @@ SharpJs 的生产依赖是 ICSharpCode.Decompiler 11.3.0.10298。对照源码为
 |---|---|
 | Release 与 MTP | 非增量重建 0 警告、0 错误。定向 246/246，全解 3459/3459，其中编译器 3445，分析器 14，零跳过 |
 | 覆盖率 | 编译器 3445 项再次通过。行 98.00%，分支 95.66%，两项均超过 95% 门槛 |
-| 完整源码 golden | [普通结构](../tests/corpus/readable-structures/golden/)、[异步](../tests/corpus/async-delegates-generics/golden/)、[高层语义](../tests/corpus/high-level/golden/) 各两份完整模块，核对业务模块与 types.mjs |
+| 完整源码 golden | [普通结构](../tests/corpus/readable-structures/golden/)、[异步](../tests/corpus/async-delegates-generics/golden/)、[高层语义](../tests/corpus/high-level/golden/) 的完整模块，核对业务函数与内部类 |
 | 两种差分 | 每种 21 组 2893 个场景，返回值、异常、模块图、声明、重编译字节一致。另测本地压力大图 16 个场景，未计入常规语料 |
 | 生成质量 | 77 个 ES2022 模块 749745 字节，75 份地图配对，移除映射尾注后 JS 字节一致。0 栈槽声明、0 分派，直接 Clone 194 处，EnsureNotNull 207 处 |
 | 方法报告 | 1673 个方法体均为 ilspy-estree-v3，56 种节点，0 引擎警告、0 保守重读、0 结构回退。1051 个求值快照，26 个标签，最大深度 3。相同输入的两次 JSONL 完全一致。不同语料中重复编译的支持方法分别计数 |
@@ -70,9 +70,9 @@ SharpJs 的生产依赖是 ICSharpCode.Decompiler 11.3.0.10298。对照源码为
 |---|---:|---:|---:|---:|---:|---:|
 | M9 固定输入 | 2870.320 | 609.406 | 593.040–676.355 | 482842112 | 132825088 | 690364 |
 | M10 固定输入 | 2981.534 | 629.994 | 608.329–672.894 | 469394720 | 135495680 | 689684 |
-| M10 当前语料 | 1896.593 | 681.359 | 651.253–712.313 | 496927216 | 136290304 | 749745 |
+| M10 扩充后语料 | 1896.593 | 681.359 | 651.253–712.313 | 496927216 | 136290304 | 749745 |
 
-固定输入 JS 减少 680 字节，线程分配减少 13447392 字节（2.79%）。热中位耗时增加 20.588 ms（3.38%），范围重叠。峰值工作集增加 2670592 字节。当前语料在同一进程中先测 greetings，首轮耗时含已预热的组件。此轮未证实整体提速。
+固定输入 JS 减少 680 字节，线程分配减少 13447392 字节（2.79%）。热中位耗时增加 20.588 ms（3.38%），范围重叠。峰值工作集增加 2670592 字节。扩充后语料在同一进程中先测 greetings，首轮耗时含已预热的组件。此轮未证实整体提速。
 
 ### 大应用、真实库与跨平台
 
@@ -89,40 +89,16 @@ LibNode 仅在本机 x64 glibc 上执行。未测其他系统、ARM 实机或远
 
 ## 复现
 
-在已还原的仓库根目录用 Bash 执行。历史编译器、固定输入、临时大图及跨平台运行时不随仓库分发。
+M10 对当时的语料运行普通和 Source Map 差分。当前构建、四组差分及 IL 输入见[复验命令](../ROADMAP.md#复现与验证命令)。以下片段仅复查 M10 的性能与跨平台结果，依赖该阶段的 Release 构建。历史编译器、固定输入、临时大图及跨平台运行时不随仓库分发。
 
 ```sh
 D=$(mktemp -d)
-dotnet build SharpJs.slnx -c Release --no-restore --no-incremental
-dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build \
-  --filter-class '*Structured*' --filter-class '*Adoption*' --filter-class '*NativeExceptionTests' \
-  --filter-class '*SourceMapTests' --filter-class '*ILAst*' --filter-class '*SessionReuseTests' \
-  --filter-class '*TargetTransformTests' --filter-class '*VerifiedSemanticsTests'
-dotnet test --solution SharpJs.slnx -c Release --no-build
-DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj \
-  -c Release --no-build --parallel none --coverage --coverage-settings tests/SharpJs.Compiler.Tests/coverage.settings.xml \
-  --coverage-output-format cobertura --coverage-output "$D/coverage.cobertura.xml"
-dotnet run --file scripts/csharp/check-coverage.cs -p:NuGetAudit=false -- "$D/coverage.cobertura.xml"
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out "$D/diff/coreclr"
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out "$D/maps/coreclr"
-dotnet run --file scripts/csharp/inspect-emission.cs -c Release -p:NuGetAudit=false -- "$D/diff/sharpjs" "$D/maps/sharpjs"
-dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false > "$D/estree.jsonl"
-dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
-ILDASM=${ILDASM:-$HOME/.nuget/packages/runtime.linux-x64.microsoft.netcore.ildasm/11.0.1/runtimes/linux-x64/native/ildasm}
-inputs=()
-for f in tests/corpus/*/case.txt; do
-  dir=$(dirname "$f")
-  name=$(grep -m1 '^assembly:' "$f" | cut -d' ' -f2)
-  inputs+=("$dir/bin/Release/net11.0/${name:-$(basename "$dir").dll}")
-done
 app="$PWD/tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll"
 real="$PWD/tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll"
-dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
-  --ildasm="$ILDASM" "${inputs[@]}" "$app" "$real"
 dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out "$D/app"
 dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out "$D/real"
 dotnet publish scripts/csharp/measure-compiler.cs -c Release -p:PublishAot=false --no-self-contained \
-  -p:UseAppHost=false -p:NuGetAudit=false -o "$D/perf"
+  -p:UseAppHost=false -o "$D/perf"
 DOTNET_TieredCompilation=0 dotnet "$D/perf/measure-compiler.dll" 11
 ```
 

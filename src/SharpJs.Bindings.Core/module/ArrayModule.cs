@@ -4,6 +4,7 @@ using SharpJs.Runtime;
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Array 常用静态操作绑定。</summary>
+[SharpJs.Web.ESModule("clr/ArrayModule.js")]
 internal static class ArrayModule
 {
     [Jazor(Op.Import, "void System.Array::Copy(System.Array, System.Array, int32)",

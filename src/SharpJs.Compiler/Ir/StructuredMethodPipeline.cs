@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
@@ -13,6 +14,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     SourceSymbols? symbols = null) : IDisposable
 {
     internal SourceSymbols? Symbols => symbols;
+    internal Action<StructuredMethodIr>? ObserveBaseline { get; init; }
+    internal WhitelistOptimization? Optimizations { get; init; }
     internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; init; }
     private readonly ILAstSession session = new(set, execution: true);
     private StateMachineRecovery? recovery;
@@ -25,19 +28,18 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
         recovery?.Dispose();
         session.Dispose();
     }
-    private readonly HashSet<(LoadedAssembly, System.Reflection.Metadata.MethodDefinitionHandle)> called = [];
-    private readonly HashSet<string> pointers = new(StringComparer.Ordinal);
-    internal void ObserveCall(IrModuleCallTarget call) => called.Add((call.Assembly, call.Handle));
+    private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> called = [];
+    private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> pointers = [];
+    internal void ObserveCall(IrModuleCallTarget call, bool addressTaken) =>
+        (addressTaken ? pointers : called).Add((call.Assembly, call.Handle));
     internal bool HasManagedCaller(IrMethod method) => method.Assembly != null && called.Contains((method.Assembly, method.MethodHandle));
-    internal void ObservePointer(BoundLoadFunction pointer) => pointers.Add(pointer.MethodJsName);
     internal ILAstMethodResult? RecoverExport(IrMethod input, StateMachineKind kind)
     {
-        // Native await elides these calls. A user binding on any of them
-        // must still run, even when the recovered IL looks like Task.Yield.
+        // 原生 await 会省去等待器调用。若内部声明改变了协议，必须保留调用及其副作用。
         if (kind != StateMachineKind.Iterator && !YieldProtocol.IsIntact(bindings)) return null;
         if (input.Assembly == null || input.IsInstance || input.GenericParameterCount != 0 ||
             kind == StateMachineKind.Async && HasManagedCaller(input) ||
-            pointers.Contains(input.JsName) ||
+            pointers.Contains((input.Assembly, input.MethodHandle)) ||
             input.Parameters.Any(p => p.IsByRef || p.Type.Display is not
                 ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
         return (recovery ??= new StateMachineRecovery(set, session)).TryRecover(input.Assembly, input.MethodHandle, kind);
@@ -102,6 +104,9 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
         }
         else if (iterator)
             throw new TranslationFailure($"{input.DisplayName} — iterator export requires an equivalent yield and disposal protocol.");
+        // 状态机恢复也可能换掉整棵树。只在最终选中的词法树上执行可选改写。
+        ObserveBaseline?.Invoke(tree);
+        Optimizations?.Run(tree, isExport);
         Translations.Add(trace.Complete(input, tree));
         return tree;
     }

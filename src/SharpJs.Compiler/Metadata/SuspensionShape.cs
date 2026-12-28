@@ -13,7 +13,7 @@ internal readonly record struct SuspensionShape(StateMachineKind? Kind, bool Reu
     internal static SuspensionShape Classify(TypeInfo type)
     {
         var scope = type.DeclaredAssemblyName;
-        if (type.IsNamed && !FrameworkAssembly.IsCore(scope) &&
+        if (type.IsNamed && !FrameworkAssembly.IsCoreScope(type) &&
             scope is not ("System.Threading.Tasks" or "System.Threading.Tasks.Extensions" or "Microsoft.Bcl.AsyncInterfaces"))
             return default;
         var definition = type.DefinitionName;

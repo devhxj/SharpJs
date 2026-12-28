@@ -13,19 +13,23 @@ public static partial class IrBuilder
 {
     private static bool LowerFieldAccess(ref LowerContext ctx, IlInstruction insn)
     {
-        if (LanguageFieldAccess(ref ctx, insn) is bool languageField) return languageField;
         var op = insn.OpCode.Mnemonic;
-        if (ctx.Bindings.TryResolve(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token),
-            ctx.Inst, ctx.Formatter, op, out var binding, out var type))
+        if (ctx.Bindings.TryResolve(ctx.Set, ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token),
+            ctx.Inst, ctx.Formatter, op, out var binding, out var type, out var access))
         {
-            var store = op is "stsfld" or "stfld";
-            var result = store ? TypeInfo.Void : op is "ldsflda" or "ldflda" ? ctx.Formatter.GetByReferenceType(type) : type;
-            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, store ? [type] : [], result,
-                hasReceiver: op is "ldfld" or "stfld" or "ldflda");
+            var result = access.Write ? TypeInfo.Void : access.Address ? ctx.Formatter.GetByReferenceType(type) : type;
+            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, access.Write ? [type] : [], result,
+                hasReceiver: !access.IsStatic);
         }
+        if (LanguageFieldAccess(ref ctx, insn) is bool languageField) return languageField;
         if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle,
             out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
             return false;
+        if (FrameworkAssembly.IsFramework(fieldAsm) &&
+            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, new Instantiation(declaringTypeArgs, []).Key) != true &&
+            !(op == "ldsflda" && fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress() != 0))
+            return ctx.Error(DiagnosticIds.UnmappedApi,
+                $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
         if (op is "ldfld" or "stfld" or "ldflda")
             return LowerInstanceField(ref ctx, insn, fieldName, fieldType);
         if (op == "ldsflda")
@@ -89,7 +93,7 @@ public static partial class IrBuilder
             {
                 InitializeOnAddress = TypeFacts.HasPreciseInitializer(fieldAsm.Metadata, fieldAsm.Metadata.GetTypeDefinition(declaringType))
             },
-            fieldMarshal, NeedsTypesImport: ctx.Scope.NeedsTypeImports, TypeJsName: typeJs) { NeedsClone = isStruct });
+            fieldMarshal, TypeJsName: typeJs) { NeedsClone = isStruct });
         return true;
     }
 

@@ -28,11 +28,14 @@ public static partial class JsEmitter
 
     private static Expression FloatingPoint(double value)
     {
-        if (double.IsNaN(value)) return new Identifier("NaN");
+        // CIL 常量的符号能通过浮点位重解释观察到。NaN 和零都要保留负号。
         var magnitude = Math.Abs(value);
-        Expression result = double.IsInfinity(magnitude)
-            ? new Identifier("Infinity")
-            : new NumericLiteral(magnitude, magnitude.ToString("R", CultureInfo.InvariantCulture));
+        Expression result = magnitude switch
+        {
+            double.NaN => new Identifier("NaN"),
+            double.PositiveInfinity => new Identifier("Infinity"),
+            _ => new NumericLiteral(magnitude, magnitude.ToString("R", CultureInfo.InvariantCulture))
+        };
         return double.IsNegative(value) ? Unary(Operator.UnaryNegation, result) : result;
     }
 

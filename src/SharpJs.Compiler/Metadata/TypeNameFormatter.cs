@@ -25,6 +25,13 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
     public TypeInfo GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind)
         => set[reader].ReferenceType(handle);
 
+    /// <summary>在签名所属的程序集集合中解析类型定义。无法解析的引用保留原状。</summary>
+    internal TypeInfo ResolveDefinition(TypeInfo type) =>
+        type is { Source: TypeSource.Reference, Owner: { } owner, Handle: { Kind: HandleKind.TypeReference } handle } &&
+        set.TryResolveType(owner.Metadata, (TypeReferenceHandle)handle, out var target, out var definition)
+            ? target.DefinitionType(definition)
+            : type;
+
     /// <summary>TypeSpec 依赖调用点的泛型上下文，不能仅按元数据行缓存。</summary>
     public TypeInfo GetTypeFromSpecification(MetadataReader reader, Instantiation? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
         => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
@@ -125,8 +132,6 @@ internal static class PrimitiveSignature
         Keywords.TryGetValue(display, out var code) ? code : TagCode(display);
 
     internal static bool IsKeyword(string name) => Keywords.ContainsKey(name);
-
-    internal static bool IsValueKeyword(string name) => Keywords.TryGetValue(name, out var code) && IsValue(code);
 
     internal static bool IsValue(PrimitiveTypeCode code) =>
         code is not (0 or PrimitiveTypeCode.Void or PrimitiveTypeCode.TypedReference or

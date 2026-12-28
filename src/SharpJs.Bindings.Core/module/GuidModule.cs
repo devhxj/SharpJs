@@ -6,6 +6,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Guid 绑定：使用规范化的小写 36 字符 UUID 文本表示。</summary>
 [Jazor(Op.Allowed, "System.Guid")]
+[SharpJs.Web.ESModule("clr/GuidModule.js")]
 internal static class GuidModule
 {
     private const string ZeroGuid = "00000000-0000-0000-0000-000000000000";

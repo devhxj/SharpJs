@@ -30,11 +30,13 @@ public sealed record ModuleEdge(string FromModule, string ToModule, string Membe
 /// <remarks>成员按实例去重，模块边保留各自的来源。发射器还需要隐式调用和分派桥，单独遍历 IL 无法重建这些依赖。</remarks>
 public sealed class ReachabilityResult
 {
+    internal FrameworkBodies FrameworkBodies { get; init; } = new();
     internal IReadOnlyDictionary<string, List<JsonGetter>> JsonGetters { get; init; } = new Dictionary<string, List<JsonGetter>>();
     internal IReadOnlySet<string> FieldEquality { get; init; } = new HashSet<string>();
     internal IReadOnlyDictionary<string, string[]> DelegateConversions { get; init; } = new Dictionary<string, string[]>();
+    internal ILookup<(LoadedAssembly, MethodDefinitionHandle), string>? DynamicTargets { get; init; }
     internal IReadOnlySet<string>? DynamicTypes { get; init; }
-    internal ImmutableArray<InterfaceBridge> InterfaceBridges { get; init; } = [];
+    internal ImmutableArray<DispatchBridge> DispatchBridges { get; init; } = [];
     internal IReadOnlySet<string>? StaticInterfaceTypes { get; init; }
     internal IReadOnlySet<string>? IteratorImplementations { get; init; }
     internal IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
@@ -65,7 +67,7 @@ public sealed class ReachabilityResult
 }
 
 /// <summary>指示发射器将接收类上的调用槽转发到实现槽。默认接口体由 DefaultOwner 提供，调用仍使用原接收者。</summary>
-internal readonly record struct InterfaceBridge(string Class, string Slot, string Method, int Arity, string? DefaultOwner);
+internal readonly record struct DispatchBridge(string Class, string Slot, string Method, int Arity, string? DefaultOwner);
 
 /// <summary>
 /// Pipeline stage [3] (GOAL §5.3, D7): closed-world reachability from the modules' export surfaces.
@@ -95,13 +97,14 @@ public static partial class ReachabilityAnalyzer
     /// <summary>待扫描的方法实例及其依赖归属模块。普通辅助类继承调用方的归属。</summary>
     private readonly record struct MethodItem(LoadedAssembly Assembly, MethodDefinitionHandle Handle, TypeDefinitionHandle DeclaringType, Instantiation Inst, ModuleRecord Module);
 
-    /// <summary>按声明实例登记的虚槽。接口槽即使同名也需要生成转发桥。</summary>
-    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, bool Interface);
+    /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
+    private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge);
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
     private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics, BindingTable? bindings, bool enableRta)
     {
         private readonly TypeNameFormatter _formatter = new(set);
+        private readonly FrameworkBodies _frameworkBodies = new();
         private readonly Dictionary<(int Assembly, int Type), ModuleRecord> _moduleByType = [];
         private readonly Queue<MethodItem> _queue = new();
         private readonly Dictionary<(int Assembly, int Token, string Inst), ReachedMethod> _methods = [];
@@ -143,7 +146,11 @@ public static partial class ReachabilityAnalyzer
                 foreach (var handle in definition.GetFields())
                 {
                     var field = metadata.GetFieldDefinition(handle);
-                    if (field.Attributes.HasFlag(System.Reflection.FieldAttributes.Public) && field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static)) MarkField(module.Assembly, handle, Instantiation.Empty, module);
+                    if (!field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static)) continue;
+                    if (!field.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
+                        RecordDefaultFactory(field.DecodeSignature(_formatter, Instantiation.Empty), module);
+                    if (field.Attributes.HasFlag(System.Reflection.FieldAttributes.Public))
+                        MarkField(module.Assembly, handle, Instantiation.Empty, module);
                 }
             }
 
@@ -158,8 +165,10 @@ public static partial class ReachabilityAnalyzer
 
         public ReachabilityResult BuildResult() => new()
         {
-            InterfaceBridges = [.. _bridges.OrderBy(b => b.Class, StringComparer.Ordinal).ThenBy(b => b.Slot, StringComparer.Ordinal)],
+            FrameworkBodies = _frameworkBodies,
+            DispatchBridges = [.. _bridges.OrderBy(b => b.Class, StringComparer.Ordinal).ThenBy(b => b.Slot, StringComparer.Ordinal)],
             StaticInterfaceTypes = _staticInterfaceTypes.Count == 0 ? null : _staticInterfaceTypes,
+            DynamicTargets = _registrations.Count == 0 ? null : _registrations.ToLookup(r => (r.Assembly, r.Method), r => r.Type),
             DynamicTypes = _dynamicTypes.Count == 0 ? null : _dynamicTypes,
             JsonGetters = _jsonGetters,
             FieldEquality = _fieldEquality,

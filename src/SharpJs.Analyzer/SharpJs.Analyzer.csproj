@@ -17,10 +17,15 @@
     <Compile Include="..\SharpJs.Compiler\Modules\ModuleOutputPath.cs" Link="ModuleOutputPath.cs" />
     <Compile Include="..\SharpJs.Compiler\Emit\JsIdentifier.cs" Link="JsIdentifier.cs" />
     <Compile Include="..\SharpJs.Compiler\Bindings\InlineTemplate.cs" Link="InlineTemplate.cs" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\FieldBindings.Syntax.cs" Link="FieldBindings.Syntax.cs" />
     <Compile Include="..\SharpJs.Compiler\Bindings\ContractNames.cs" Link="ContractNames.cs" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\SignatureTemplate*.cs" LinkBase="Bindings" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\SignatureIndex.cs" Link="SignatureIndex.cs" />
+    <Compile Include="..\SharpJs.Compiler\Metadata\SignatureSyntax.cs" Link="SignatureSyntax.cs" />
     <PackageReference Include="Acornima" Version="$(AcornimaVersion)" PrivateAssets="all" GeneratePathProperty="true" />
     <None Include="$(PkgAcornima)/lib/netstandard2.0/Acornima.dll" Link="Acornima.dll" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" PrivateAssets="all" />
+    <!-- SDK 11.0.100 的 csc 使用 Roslyn 5.12，引用更高版本会触发 CS9057，整个分析器都无法加载。 -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

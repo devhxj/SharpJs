@@ -8,7 +8,7 @@ public static partial class RuntimeModule
 {
     [RuntimeIntrinsic(RuntimeOp.InitializeArray)]
     [Jazor(Op.Compile, "void System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray(System.Array, System.RuntimeFieldHandle)",
-        nameof(RuntimeOp.InitializeArray), DifferentialCase = "language:m13-types/M13RvaArrays.cs")]
+        nameof(RuntimeOp.InitializeArray), RawStack = true, DifferentialCase = "language:m13-types/M13RvaArrays.cs")]
     public static void InitializeArray(object? array, string field)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
@@ -36,22 +36,6 @@ public static partial class RuntimeModule
         JsRuntime.SetBoolean(array, "$elemIsStruct", true);
         for (int i = 0; i < length; ++i) JsRuntime.SetIndex(array, i, Clone(initial));
         return array;
-    }
-
-    [RuntimeIntrinsic(RuntimeOp.ListFind)]
-    [Jazor(Op.Compile, "instance T System.Collections.Generic.List<T>::Find(System.Predicate<T>)",
-        nameof(RuntimeOp.ListFind), DifferentialCase = "language:audit/collections/ListFind.cs")]
-    public static object? FindInList(object? list, object? predicate, object? fallback, int copy)
-    {
-        if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
-        if (JsRuntime.IsNullish(predicate)) throw new ArgumentNullException("match");
-        for (int i = 0; i < JsRuntime.Length(list); ++i)
-        {
-            var value = JsRuntime.GetIndex(list, i);
-            if (JsRuntime.Truthy(JsRuntime.Invoke1(predicate, copy == 0 ? value : Clone(value))))
-                return JsRuntime.GetIndex(list, i);
-        }
-        return fallback;
     }
 
     public static void CopyArrayRange(object? source, int sourceIndex, object? destination, int destinationIndex, int length)

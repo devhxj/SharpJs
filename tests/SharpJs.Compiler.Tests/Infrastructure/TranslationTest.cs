@@ -8,17 +8,6 @@ namespace SharpJs.Compiler.Tests.Infrastructure;
 /// <summary>Roslyn supplies a Release implementation assembly. Only the tests depend on it.</summary>
 public abstract class TranslationTest
 {
-    private static readonly Lazy<MetadataReference[]> References = new(() =>
-    {
-        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Where(p => Path.GetDirectoryName(p) == Path.TrimEndingDirectorySeparator(AssemblySet.FrameworkDirectory))
-            .Append(typeof(Web.ESModuleAttribute).Assembly.Location)
-            .Append(typeof(Runtime.RuntimeModule).Assembly.Location)
-            .Distinct(StringComparer.Ordinal);
-        return paths.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p)).ToArray();
-    });
-
     protected static string CompileAndEmit(string code, string modulePath) =>
         CompileAndEmitAll(code)[modulePath];
 
@@ -29,7 +18,10 @@ public abstract class TranslationTest
         return result.Files.ToDictionary(f => f.RelativePath, f => f.Content, StringComparer.Ordinal);
     }
 
-    protected static CompilationResult Compile(string code, string? bindingPath = null)
+    protected static CompilationResult Compile(string code) =>
+        CompileApplication(code, set => SharpJsCompiler.Compile(set));
+
+    internal static CompilationResult CompileApplication(string code, Func<AssemblySet, CompilationResult> compile)
     {
         var directory = Directory.CreateTempSubdirectory("sharpjs-translation-");
         try
@@ -37,7 +29,7 @@ public abstract class TranslationTest
             var path = Path.Combine(directory.FullName, "Example.dll");
             EmitAssembly(path, code);
             using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
-            return SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: bindingPath is null ? null : [bindingPath]);
+            return compile(set);
         }
         finally
         {
@@ -45,15 +37,24 @@ public abstract class TranslationTest
         }
     }
 
-    protected static void EmitAssembly(string path, params string[] sources) => EmitAssembly(path, false, sources);
+    protected internal static void EmitAssembly(string path, params string[] sources) => EmitAssembly(path, false, sources);
 
-    protected static void EmitAssembly(string path, bool symbols, params string[] sources)
+    protected static void EmitAssembly(string path, bool symbols, params string[] sources) =>
+        EmitAssembly(path, symbols, [], sources);
+
+    /// <summary>额外引用允许用 extern alias 区分同名类型，保留真实的跨程序集 MemberRef。</summary>
+    protected internal static CSharpCompilation CreateCompilation(string name, MetadataReference[] references, params string[] sources)
     {
         var trees = sources.Select((source, index) => CSharpSyntaxTree.ParseText(source,
             new CSharpParseOptions(LanguageVersion.CSharp15), path: $"Example{index}.cs", encoding: System.Text.Encoding.UTF8));
-        var compilation = CSharpCompilation.Create(Path.GetFileNameWithoutExtension(path), trees,
-            References.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
+        return CSharpCompilation.Create(name, trees,
+            SharpJs.Tests.ApplicationReferences.Default.Concat(references), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
                 optimizationLevel: OptimizationLevel.Release, deterministic: true, allowUnsafe: true));
+    }
+
+    protected static void EmitAssembly(string path, bool symbols, MetadataReference[] references, params string[] sources)
+    {
+        var compilation = CreateCompilation(Path.GetFileNameWithoutExtension(path), references, sources);
         using var output = File.Create(path);
         using var pdb = symbols ? File.Create(Path.ChangeExtension(path, ".pdb")) : null;
         var result = compilation.Emit(output, pdb, options: symbols ? new Microsoft.CodeAnalysis.Emit.EmitOptions(

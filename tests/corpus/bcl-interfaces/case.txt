@@ -14,6 +14,24 @@ call EnumerableOverHashSet
 call EnumerableExplicitEnumerator
 # @scenario bcl-interfaces.interfaces.enumerablenongenericfirst | The non-generic IEnumerable yields boxed items.
 call EnumerableNonGenericFirst
+# @scenario bcl-interfaces.nongeneric.native | A non-generic foreach reads boxed list items.
+call NonGenericLoop(0)
+# @scenario bcl-interfaces.nongeneric.plain | An enumerator without IDisposable needs no cleanup.
+call NonGenericLoop(1)
+# @scenario bcl-interfaces.nongeneric.complete | Explicit Dispose runs once on exhaustion.
+call NonGenericLoop(2)
+# @scenario bcl-interfaces.nongeneric.break | An early break still calls explicit Dispose.
+call NonGenericLoop(3)
+# @scenario bcl-interfaces.nongeneric.throw | An exception in the loop body still calls explicit Dispose.
+call NonGenericLoop(4)
+# @scenario bcl-interfaces.delegates.carrier | A delegate to ICollection.Add uses the native list when there is no user slot.
+call CaptureAdd(0)
+# @scenario bcl-interfaces.delegates.user | The public user implementation takes precedence over the carrier.
+call CaptureAdd(1)
+# @scenario bcl-interfaces.delegates.explicit | An explicit MethodImpl remains reachable through a delegate.
+call CaptureAdd(2)
+# @scenario bcl-interfaces.delegates.null | ldvirtftn checks the receiver before any invocation.
+call CaptureAdd(3)
 # @scenario bcl-interfaces.interfaces.collectionoverlist | ICollection<T> mutates a List<T>, copies to an array and clears.
 call CollectionOverList
 # @scenario bcl-interfaces.interfaces.collectionoverarray | Add on ICollection<T> over T[] throws NotSupportedException; reads still work.

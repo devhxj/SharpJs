@@ -5,17 +5,24 @@ namespace SharpJs.Runtime;
 
 public static partial class RuntimeModule
 {
+    /// <summary>按方法指针和委托 Invoke 的原始签名捕获目标。实例方法的首参是接收者。</summary>
+    /// <remarks>
+    /// 静态扩展方法可绑定 null。JS 剩余参数又会改变函数的 length，因此只有两端的 CIL 参数数目
+    /// 能区分绑定与直接转发。每次构造都要有独立的函数对象，避免共享指针上的委托类型和调用列表相互覆盖。
+    /// </remarks>
     [RuntimeIntrinsic(RuntimeOp.DelegateCreate)]
-    public static object CreateDelegate(object? target, object fn, string key, string typeTag, Array<string>? conversions = null)
+    public static object CreateDelegate(object? target, object fn, string key, string typeTag,
+        int methodArity, int invokeArity, Array<string>? conversions = null)
     {
-        var entry = JsRuntime.NewObject();
-        JsRuntime.Set(entry, "target", target);
-        JsRuntime.Set(entry, "fn", fn);
-        JsRuntime.Set(entry, "key", key);
-        JsRuntime.Set(entry, "$conversions", conversions);
+        int captured = methodArity - invokeArity;
+        if (captured is not (0 or 1)) throw new ArgumentException();
+        var invoker = captured == 0 ? JsRuntime.BindFunction(fn) : JsRuntime.BindReceiver(fn, target);
+        JsRuntime.Set(invoker, "target", target);
+        JsRuntime.Set(invoker, "key", key);
+        JsRuntime.Set(invoker, "$conversions", conversions);
         var list = new Array<object?>();
-        list.Push(entry);
-        return DecorateDelegate(JsRuntime.BindReceiver(fn, target), list, typeTag);
+        list.Push(invoker);
+        return DecorateDelegate(invoker, list, typeTag);
     }
 
     private static object DecorateDelegate(object invoker, Array<object?> list, string typeTag)
@@ -39,20 +46,18 @@ public static partial class RuntimeModule
     {
         var args = JsRuntime.ArgumentsAfterFirst();
         var result = JsRuntime.Undefined();
+        // 每项在构造时已独立绑定，混合多播时不能再统一插入一个目标参数。
         for (var i = 0; i < list.Length; i++)
-        {
-            var entry = list[i];
-            result = JsRuntime.InvokeSpread(JsRuntime.Get(entry, "fn"), JsRuntime.Get(entry, "target"), args);
-        }
+            result = JsRuntime.ApplyMember(list[i], null, args);
         return result;
     }
 
     private static object? BuildDelegate(Array<object?> list, string typeTag)
     {
         if (list.Length == 0) return null;
-        var invoker = list.Length == 1
-            ? JsRuntime.BindReceiver(JsRuntime.Get(list[0], "fn")!, JsRuntime.Get(list[0], "target"))
-            : JsRuntime.BindReceiver(new Func<Array<object?>, object?>(InvokeMulticast), list);
+        // Delegate.Remove 只剩一项时返回原委托。重新 bind 即使调用等价，也会改变引用相等性。
+        if (list.Length == 1) return list[0];
+        var invoker = JsRuntime.BindReceiver(new Func<Array<object?>, object?>(InvokeMulticast), list);
         return DecorateDelegate(invoker, list, typeTag);
     }
 
@@ -62,7 +67,7 @@ public static partial class RuntimeModule
 
     [RuntimeIntrinsic(RuntimeOp.DelegateEqual)]
     [Jazor(Op.Compile, "bool System.Delegate::op_Equality(System.Delegate, System.Delegate)",
-        nameof(RuntimeOp.DelegateEqual), DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
+        nameof(RuntimeOp.DelegateEqual), RawStack = true, DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
     public static bool DelegateEqual(object? left, object? right)
     {
         if (JsRuntime.StrictEquals(left, right)) return true;
@@ -78,7 +83,7 @@ public static partial class RuntimeModule
 
     [RuntimeIntrinsic(RuntimeOp.DelegateNotEqual)]
     [Jazor(Op.Compile, "bool System.Delegate::op_Inequality(System.Delegate, System.Delegate)",
-        nameof(RuntimeOp.DelegateNotEqual), DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
+        nameof(RuntimeOp.DelegateNotEqual), RawStack = true, DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
     public static bool DelegateNotEqual(object? left, object? right) => !DelegateEqual(left, right);
 
     private static void CheckDelegateTypes(object? left, object? right)

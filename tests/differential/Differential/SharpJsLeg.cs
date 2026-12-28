@@ -17,7 +17,8 @@ namespace Differential;
 /// </summary>
 internal static partial class SharpJsLeg
 {
-    public static IReadOnlyList<string> Run(CaseFile file, IReadOnlyList<StepBinding> bindings, string outputDirectory, bool sourceMap = false)
+    public static IReadOnlyList<string> Run(CaseFile file, IReadOnlyList<StepBinding> bindings, string outputDirectory,
+        bool sourceMap = false, bool whitelistOptimizations = true)
     {
         var path = CoreClrLeg.LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
         var searchDirs = ToolingContract.Corpus.SearchDirectories(path, AssemblySet.FrameworkDirectory);
@@ -27,13 +28,13 @@ internal static partial class SharpJsLeg
         string plan;
         using (var set1 = AssemblySet.Open(path, searchDirs))
         {
-            first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap);
+            first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap, whitelistOptimizations: whitelistOptimizations);
             if (!first.Success)
                 throw new InvalidOperationException($"{file.Name}: SharpJs compilation failed:\n{string.Join("\n", first.Diagnostics)}");
             plan = BuildPlan(file, bindings, first);
         }
         using (var set2 = AssemblySet.Open(path, searchDirs))
-            second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap);
+            second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap, whitelistOptimizations: whitelistOptimizations);
 
         AssertDeterministic(file.Name, first, second);
         var modules = ParseModules(file.Name, first);
@@ -49,7 +50,7 @@ internal static partial class SharpJsLeg
         File.Copy(Path.Combine(AppContext.BaseDirectory, "runner.mjs"), runnerPath);
         File.WriteAllText(Path.Combine(outputDirectory, "__steps.json"), plan);
 
-        return ExecuteNode(runnerPath);
+        return ExecuteNode(runnerPath, file, bindings);
     }
 
     private static void AssertDeterministic(string caseName, CompilationResult first, CompilationResult second)
@@ -219,7 +220,7 @@ internal static partial class SharpJsLeg
             {
                 module = step.Module,
                 member = binding.Export,
-                prefix = $"{sequence}\t{step.Display} => ",
+                prefix = step.Prefix(sequence),
                 tag = binding.ReturnTag,
                 isAsync = binding.IsAsync,
                 take = step.Take,
@@ -230,12 +231,26 @@ internal static partial class SharpJsLeg
         return System.Text.Json.JsonSerializer.Serialize(new { modules, steps });
     }
 
-    private static IReadOnlyList<string> ExecuteNode(string runnerPath)
+    private static IReadOnlyList<string> ExecuteNode(string runnerPath, CaseFile file, IReadOnlyList<StepBinding> bindings)
     {
         var result = NodeHostClient.RunFile(runnerPath);
         if (result.ExitCode != 0)
             throw new InvalidOperationException($"embedded LibNode failed (exit {result.ExitCode}):\n{result.Stderr}");
-        return result.Stdout.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var lines = result.Stdout.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length != bindings.Count)
+            throw new InvalidOperationException($"{file.Name}: expected {bindings.Count} observations, got {lines.Length}.");
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var tag = bindings[i].ReturnTag;
+            if (tag is not ("float32" or "float64")) continue;
+            var prefix = file.Steps[i].Prefix(i) + tag + ":";
+            // 异常和类型错误保留原始记录。JS Number 的最短十进制表示可以精确往返到 double。
+            // 即使声明为 Single 也不能再舍入，否则会掩盖漏掉的 fround。
+            if (lines[i].StartsWith(prefix, StringComparison.Ordinal))
+                lines[i] = prefix + Canonical.FormatFloat(double.Parse(lines[i].AsSpan(prefix.Length),
+                    NumberStyles.Float, CultureInfo.InvariantCulture));
+        }
+        return lines;
     }
 
     private static string SimpleTypeName(string fullName)

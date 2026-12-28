@@ -87,13 +87,13 @@ internal static class MemoryCallMatcher
         var parameters = signature.ParameterTypes;
         if (name == ".ctor" && IsVoid(signature.ReturnType) && parameters.Length == 1 &&
             parameters[0].DefinitionName == typeof(RuntimeArgumentHandle).FullName &&
-            FrameworkAssembly.IsCore(parameters[0].DeclaredAssemblyName))
+            FrameworkAssembly.IsCoreScope(parameters[0]))
             return new(MemoryProtocol.ArgIteratorCreate);
         // typedref 既能直接编码为 ELEMENT_TYPE_TYPEDBYREF，也可通过核心库 TypeRef 引用。
         if (name == nameof(ArgIterator.GetNextArg) && parameters.IsEmpty &&
             (TypeShapeInfo.IsPrimitive(signature.ReturnType, PrimitiveTypeCode.TypedReference) ||
              signature.ReturnType.DefinitionName == typeof(TypedReference).FullName &&
-             FrameworkAssembly.IsCore(signature.ReturnType.DeclaredAssemblyName)))
+             FrameworkAssembly.IsCoreScope(signature.ReturnType)))
             return new(MemoryProtocol.ArgIteratorNext);
         if (name == nameof(ArgIterator.GetRemainingCount) && parameters.IsEmpty && IsInt32(signature.ReturnType))
             return new(MemoryProtocol.ArgIteratorRemainingCount);
@@ -101,7 +101,7 @@ internal static class MemoryCallMatcher
     }
 
     private static bool IsFrameworkMemoryType(TypeInfo type) =>
-        FrameworkAssembly.IsCore(type.DeclaredAssemblyName) || type.DeclaredAssemblyName == "System.Memory";
+        FrameworkAssembly.IsCoreScope(type) || type.DeclaredAssemblyName == "System.Memory";
 
     private static bool IsSpan(string definition) =>
         definition == typeof(Span<>).FullName || definition == typeof(ReadOnlySpan<>).FullName;

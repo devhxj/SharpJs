@@ -5,10 +5,9 @@
     <!-- These method bodies are compiler inputs. Keep local names available
          when NuGet copies the assembly without a sidecar Portable PDB. -->
     <DebugType>embedded</DebugType>
-    <Description>Self-hosted C# BCL bindings compiled directly by SharpJs into bindings.mjs.</Description>
+    <Description>Declarative BCL adapters compiled on demand from C# module bodies.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyMetadata Include="SharpJs.BindingsModule" Value="bindings.mjs" />
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
     <ProjectReference Include="..\SharpJs.Runtime\SharpJs.Runtime.csproj" />
   </ItemGroup>

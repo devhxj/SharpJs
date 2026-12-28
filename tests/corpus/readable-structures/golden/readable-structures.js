@@ -1,6 +1,161 @@
-import { $Example_Accumulator, $Example_Counter, $Example_CounterPair, $Example_DoubleAccumulator, $Example_ReadableStructures$Closure72_0, $Example_ReadableStructures$Closure76_0, $Example_ReadableStructures$Closure77_0, $Example_ReadableStructures$Closure87_0, $Example_ReadableStructures$Delegates, $Example_ReadableStructures_2FAssignments } from "./types.mjs";
-import { _108a0cebdc4430d6, _9b73fcd16f4f84ce, _c1eba4adc0194ef4, _ed4005d0c4e10889 } from "./bindings.mjs";
+import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./clr/StringModule.js";
 import { CastClass, Clone, CombineDelegates, CreateArray, CreateDelegate, CreateReference, DivideInt32, EnsureNotNull, GetArrayElement, GetArrayLength, IsInstance, SetArrayElement, SubtractCheckedInt32 } from "./runtime.mjs";
+
+class $Example_Accumulator {
+  $type = "Accumulator";
+  $types = ["Accumulator", "System.Object"];
+  Initial = 0;
+  Label = null;
+  value = 0;
+  static $new__int32(initial) {
+    const $o = new $Example_Accumulator;
+    $o.$ctor__int32(initial);
+    return $o;
+  }
+  $ctor__int32(initial) {
+    EnsureNotNull(this).value = initial | 0;
+    EnsureNotNull(this).Initial = initial | 0;
+  }
+  Add__int32(amount) {
+    const value2 = EnsureNotNull(this).value;
+    EnsureNotNull(this).value = value2 + amount | 0;
+    return EnsureNotNull(this).value;
+  }
+  Adjust__int32(amount) {
+    return $Example_Accumulator.prototype.Add__int32.call(this, amount);
+  }
+}
+
+class $Example_Counter {
+  $type = "Counter";
+  $types = ["Counter", "System.ValueType", "System.Object"];
+  Value = 0;
+  $clone() {
+    const $c = new $Example_Counter;
+    $c.Value = this.Value;
+    return $c;
+  }
+  Increase__int32(amount) {
+    this.Value = this.Value + amount | 0;
+  }
+}
+
+class $Example_CounterPair {
+  $type = "CounterPair";
+  $types = ["CounterPair", "System.ValueType", "System.Object"];
+  First = new $Example_Counter;
+  $clone() {
+    const $c = new $Example_CounterPair;
+    $c.First = this.First.$clone();
+    return $c;
+  }
+}
+
+class $Example_DoubleAccumulator extends $Example_Accumulator {
+  $type = "DoubleAccumulator";
+  $types = ["DoubleAccumulator", "Accumulator", "System.Object"];
+  static $new__int32(initial) {
+    const $o = new $Example_DoubleAccumulator;
+    $o.$ctor__int32(initial);
+    return $o;
+  }
+  $ctor__int32(initial) {
+    $Example_Accumulator.prototype.$ctor__int32.call(this, initial);
+  }
+  Adjust__int32(amount) {
+    return $Example_Accumulator.prototype.Add__int32.call(this, Math.imul(amount, 2));
+  }
+}
+
+class $Example_ReadableStructures$Delegates {
+  $type = "ReadableStructures/<>O";
+  $types = ["ReadableStructures/<>O", "System.Object"];
+  static $s_$cached$BoundRelay$3 = null;
+  static $s_$cached$Observe$1 = null;
+  static $s_$cached$Record$0 = null;
+  static $s_$cached$Replace$2 = null;
+}
+
+class $Example_ReadableStructures$Closure72_0 {
+  $type = "ReadableStructures/<>c__DisplayClass72_0";
+  $types = ["ReadableStructures/<>c__DisplayClass72_0", "System.ValueType", "System.Object"];
+  value = 0;
+  $clone() {
+    const $c = new $Example_ReadableStructures$Closure72_0;
+    $c.value = this.value;
+    return $c;
+  }
+}
+
+class $Example_ReadableStructures$Closure76_0 {
+  $type = "ReadableStructures/<>c__DisplayClass76_0";
+  $types = ["ReadableStructures/<>c__DisplayClass76_0", "System.Object"];
+  item = 0;
+  static $new__() {
+    const $o = new $Example_ReadableStructures$Closure76_0;
+    $o.$ctor__();
+    return $o;
+  }
+  $ctor__() { }
+  $lambda$IterationCaptures$0__() {
+    Record(EnsureNotNull(this).item);
+  }
+}
+
+class $Example_ReadableStructures$Closure77_0 {
+  $type = "ReadableStructures/<>c__DisplayClass77_0";
+  $types = ["ReadableStructures/<>c__DisplayClass77_0", "System.Object"];
+  value = 0;
+  static $new__() {
+    const $o = new $Example_ReadableStructures$Closure77_0;
+    $o.$ctor__();
+    return $o;
+  }
+  $ctor__() { }
+  $lambda$SharedCapture$0__() {
+    const value2 = EnsureNotNull(this).value + 1 | 0;
+    EnsureNotNull(this).value = value2 | 0;
+    return value2;
+  }
+  $lambda$SharedCapture$1__() {
+    return EnsureNotNull(this).value;
+  }
+}
+
+class $Example_ReadableStructures$Closure87_0 {
+  $type = "ReadableStructures/<>c__DisplayClass87_0";
+  $types = ["ReadableStructures/<>c__DisplayClass87_0", "System.ValueType", "System.Object"];
+  value = 0;
+  $clone() {
+    const $c = new $Example_ReadableStructures$Closure87_0;
+    $c.value = this.value;
+    return $c;
+  }
+}
+
+class $Example_ReadableStructures_2FAssignments {
+  $type = "ReadableStructures/Assignments";
+  $types = ["ReadableStructures/Assignments", "System.Object"];
+  result = 0;
+  set_First__int32(value) {
+    Record(2);
+    this.result = value | 0;
+  }
+  set_Second__int32(value) {
+    Record(3);
+    const value2 = Math.imul(this.result, 10) + value | 0;
+    this.result = value2 | 0;
+  }
+  Read__() {
+    return this.result;
+  }
+  static $new__() {
+    const $o = new $Example_ReadableStructures_2FAssignments;
+    $o.$ctor__();
+    return $o;
+  }
+  $ctor__() { }
+}
 
 let calls = 0;
 let current = null;
@@ -39,7 +194,7 @@ export function CacheText(text, clear) {
 export function CachedMethod(value) {
   value = value | 0;
   calls = 0;
-  const callback2 = $Example_ReadableStructures$Delegates.$s_$cached$Record$0 ??= CreateDelegate(null, ($t, ...$a) => Record(...$a), "0:100663325:", "System.Func<int32, int32>");
+  const callback2 = $Example_ReadableStructures$Delegates.$s_$cached$Record$0 ??= CreateDelegate(null, Record, "0:100663325:", "System.Func<int32, int32>", 1, 1);
   callback2(value);
   const value2 = value + 1 | 0;
   callback2(value2);
@@ -53,7 +208,7 @@ export function CachedSnapshot(value) {
   if (merged === null || merged === undefined) {
     merged = $Example_ReadableStructures$Delegates.$s_$cached$Replace$2;
     if (merged === null || merged === undefined) {
-      merged = CreateDelegate(null, ($t, ...$a) => Replace(...$a), "0:100663374:", "System.Action<int32>");
+      merged = CreateDelegate(null, Replace, "0:100663374:", "System.Action<int32>", 1, 1);
       $Example_ReadableStructures$Delegates.$s_$cached$Replace$2 = merged;
     }
     current = merged;
@@ -207,7 +362,7 @@ export function ForLoop(limit) {
 }
 export function ForwardIdentity(value) {
   value = value | 0;
-  return ($Example_ReadableStructures$Delegates.$s_$cached$BoundRelay$3 ??= CreateDelegate(null, ($t, ...$a) => BoundRelay(...$a), "0:100663390:", "System.Func<int32, int32>"))(value) + BoundRelay(value) | 0;
+  return ($Example_ReadableStructures$Delegates.$s_$cached$BoundRelay$3 ??= CreateDelegate(null, BoundRelay, "0:100663390:", "System.Func<int32, int32>", 1, 1))(value) + BoundRelay(value) | 0;
 }
 export function ForwardValue(value) {
   value = value | 0;
@@ -287,7 +442,7 @@ export function IterationCaptures(count) {
     const value2 = $Example_ReadableStructures$Closure76_0.$new__();
     const value3 = i + 1 | 0;
     value2.item = value3 | 0;
-    total = CastClass(CombineDelegates(total, CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0__.call($t, ...$a), "0:100663418:", "System.Action")), "System.Action");
+    total = CastClass(CombineDelegates(total, CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0__.call($t, ...$a), "0:100663418:", "System.Action", 1, 0)), "System.Action");
   }
   total?.();
   return calls;
@@ -420,7 +575,7 @@ export function OptionalCall(present, amount) {
 export function OptionalDelegate(present, divisor) {
   divisor = divisor | 0;
   calls = 0;
-  Notify(present ? CreateDelegate(null, ($t, ...$a) => Observe(...$a), "0:100663341:", "System.Action<int32>") : null, divisor);
+  Notify(present ? CreateDelegate(null, Observe, "0:100663341:", "System.Action<int32>", 1, 1) : null, divisor);
   return calls;
 }
 export function OptionalField(present, initial) {
@@ -568,7 +723,7 @@ function Record(value) {
 }
 function Replace(value) {
   Record(value);
-  current = $Example_ReadableStructures$Delegates.$s_$cached$Observe$1 ??= CreateDelegate(null, ($t, ...$a) => Observe(...$a), "0:100663341:", "System.Action<int32>");
+  current = $Example_ReadableStructures$Delegates.$s_$cached$Observe$1 ??= CreateDelegate(null, Observe, "0:100663341:", "System.Action<int32>", 1, 1);
 }
 function ReplaceSharedAccumulator(first, second, added, replacement) {
   const value2 = EnsureNotNull(first.get()).Add__int32(added);
@@ -640,8 +795,8 @@ export function SharedCapture(value) {
   value = value | 0;
   const value2 = $Example_ReadableStructures$Closure77_0.$new__();
   value2.value = value | 0;
-  const callback2 = CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$0__.call($t, ...$a), "0:100663420:", "System.Func<int32>");
-  const callback3 = CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$1__.call($t, ...$a), "0:100663421:", "System.Func<int32>");
+  const callback2 = CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$0__.call($t, ...$a), "0:100663420:", "System.Func<int32>", 1, 0);
+  const callback3 = CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$1__.call($t, ...$a), "0:100663421:", "System.Func<int32>", 1, 0);
   return (Math.imul(callback2(), 100) + Math.imul(callback3(), 10) | 0) + callback2() | 0;
 }
 export function SharedCounterAliases(initial, left, right) {
@@ -964,7 +1119,7 @@ export function UseText(text) {
 export function VirtualDelegate(present, amount) {
   amount = amount | 0;
   calls = 0;
-  const callback2 = CreateDelegate(EnsureNotNull(present ? $Example_DoubleAccumulator.$new__int32(3) : null), ($t, ...$a) => EnsureNotNull($t).Adjust__int32(...$a), "0:100663299:", "System.Func<int32, int32>");
+  const callback2 = CreateDelegate(EnsureNotNull(present ? $Example_DoubleAccumulator.$new__int32(3) : null), ($t, ...$a) => EnsureNotNull($t).Adjust__int32(...$a), "0:100663299:", "System.Func<int32, int32>", 2, 1);
   const value2 = Record(amount);
   return callback2(value2);
 }
@@ -1012,5 +1167,3 @@ export function WrapCounter(limit) {
   }
   return i;
 }
-
-export { Record };

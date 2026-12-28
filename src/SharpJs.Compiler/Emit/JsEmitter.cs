@@ -13,8 +13,7 @@ public sealed record EmittedFile(string RelativePath, string Content);
 
 /// <summary>
 /// Pipeline stage [7] (GOAL §4.2–§4.4, §5.2–§5.4, §6.1–§6.4, §7.4): emits deterministic ES2022 modules,
-/// companion <c>.d.ts</c> declarations, shared internal ES2022 classes/structs (<c>types.mjs</c>),
-/// and on-demand <c>runtime.mjs</c>.
+/// companion <c>.d.ts</c> declarations and their transitive dependencies.
 /// </summary>
 public static partial class JsEmitter
 {
@@ -28,20 +27,24 @@ public static partial class JsEmitter
         List<Diagnostic> diagnostics,
         IReadOnlySet<string>? topLevelAwaitModules = null)
         => EmitCore(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out _,
-            ModuleCatalog.Discover(set, formatter, diagnostics));
+            ModuleCatalog.Discover(set, formatter, diagnostics, bindings), new());
 
     /// <summary>为编译驱动提供最终模块依赖、可选源码映射及成功发射的方法翻译记录。</summary>
     internal static ImmutableArray<EmittedFile> EmitCore(
         AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
-        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, bool sourceMap = false, List<MethodTranslation>? translations = null)
+        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, Ir.ILAst.WhitelistOptimization? optimizations,
+        bool sourceMap = false, List<MethodTranslation>? translations = null,
+        Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null)
     {
         try
         {
             using var symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
             using var frontend = new StructuredMethodPipeline(set, bindings, sourceMap ? symbols : null)
             {
-                DelegateConversions = reachability.DelegateConversions
+                DelegateConversions = reachability.DelegateConversions,
+                ObserveBaseline = observeBaseline,
+                Optimizations = optimizations
             };
             var session = new EmissionSession(set, reachability, formatter, bindings, diagnostics, catalog, symbols, frontend);
             return session.EmitModules(topLevelAwaitModules, sourceMap, translations, out dependencies);

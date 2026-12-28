@@ -13,7 +13,7 @@ public static partial class ReachabilityAnalyzer
         private readonly HashSet<string> _allocatedKeys = [];
         private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
         private readonly Dictionary<string, VirtualSlot> _virtualSlots = [];
-        private readonly HashSet<InterfaceBridge> _bridges = [];
+        private readonly HashSet<DispatchBridge> _bridges = [];
 
         /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
         private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, string opcode, TypeInfo? constrainedType)
@@ -31,7 +31,8 @@ public static partial class ReachabilityAnalyzer
 
             var declaration = target.Declaration;
             var attributes = declaration.Definition.Attributes;
-            if (opcode is "call" or "callvirt" && constrainedType is { } constraint &&
+            // constrained. ldftn 也要保留闭合实现。只有接口声明可达时，委托能构造却无法调用。
+            if (opcode is "call" or "callvirt" or "ldftn" && constrainedType is { } constraint &&
                 MethodDispatch.IsStaticInterfaceMember(declaration))
                 EnqueueStaticImplementation(declaration, constraint, item.Module);
             else
@@ -88,9 +89,10 @@ public static partial class ReachabilityAnalyzer
         /// <remarks>两边都按发现顺序遍历，确保首次入队的来源模块和原因稳定。</remarks>
         private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst, ModuleRecord fromModule)
         {
-            if (FrameworkAssembly.IsFramework(assembly.Name)) return;
+            if (FrameworkAssembly.IsFramework(assembly) &&
+                !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
             var fullName = assembly.TypeName(typeHandle);
-            if (bindings is not null && bindings.IsRuntimeInterceptedType(fullName)) return;
+            if (bindings is not null && bindings.IsRuntimeInterceptedType(fullName, FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
             if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
             RecordType(assembly, typeHandle, inst.TypeArgs);
             _allocatedTypes.Add((assembly, typeHandle, inst, fromModule));
@@ -104,21 +106,22 @@ public static partial class ReachabilityAnalyzer
                 EnqueueOverrideIfMatch(assembly, typeHandle, inst, slot, fromModule);
         }
 
-        /// <summary>显式虚调用与异步包装器都以接口原始声明登记槽，以便与发射器使用相同的槽名。</summary>
-        private void RecordVirtualSlot(MethodDispatch.Method declaration)
+        /// <summary>用原始声明登记虚槽。接口和已绑定的框架虚方法另需供发射器选择实现的桥接名。</summary>
+        private void RecordVirtualSlot(MethodDispatch.Method declaration, string? boundClassSlot = null)
         {
             var owner = declaration.Owner;
             var methodName = declaration.Name;
             var sig = declaration.Definition.DecodeSignature(_formatter, owner.Inst);
             // 框架内部的虚调用不进入应用闭包。ToString 和资源协议仍会回调用户实现。
             // 接口声明不受此限：接收者可能是实现了该接口的用户类型，白名单只覆盖原生载体。
-            if (FrameworkAssembly.IsFramework(owner.Assembly.Name) &&
+            if (boundClassSlot == null && FrameworkAssembly.IsFramework(owner.Assembly) &&
                 !TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type) &&
                 !(owner.Assembly.TypeName(owner.Type) == "System.Object" && methodName == nameof(object.ToString) &&
                   sig.ParameterTypes.IsEmpty) &&
                 !MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))
                 return;
-            var slot = new VirtualSlot(declaration, TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type));
+            var slot = new VirtualSlot(declaration, TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type)
+                ? declaration.Slot(set, _formatter) : boundClassSlot);
             var key = InstanceKey(owner.Assembly, declaration.Handle, owner.Inst.Key);
             if (!_virtualSlots.TryAdd(key, slot)) return;
             foreach (var (asm, th, inst, mod) in _allocatedTypes)
@@ -133,14 +136,16 @@ public static partial class ReachabilityAnalyzer
             var receiver = new MethodDispatch.Owner(candidateAsm, candidateType,
                 new(candidateInst.TypeArgs, contract.Inst.MethodArgs));
             if (MethodDispatch.Resolve(set, _formatter, receiver, declaration) is not { } impl) return;
+            // 未重写的框架成员继续由载体提供。把原始声明入队会拉入 CoreLib IL，且生成不存在的用户方法。
+            if (slot.Bridge != null && impl == declaration && !TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type)) return;
             EnqueueMethod(ResolvedMethod.From(impl), "virtual", fromModule);
-            if (slot.Interface || impl.Slot(set, _formatter) != declaration.Slot(set, _formatter))
+            if (slot.Bridge != null || impl.Slot(set, _formatter) != declaration.Slot(set, _formatter))
             {
                 var arity = declaration.Definition.DecodeSignature(_formatter, contract.Inst).ParameterTypes.Length;
                 var defaultBody = TypeFacts.IsInterfaceDefinition(impl.Owner.Assembly, impl.Owner.Type);
                 if (defaultBody)
                     MarkOwner(impl.Owner, fromModule);
-                _bridges.Add(new InterfaceBridge(receiver.ClassName, declaration.Slot(set, _formatter),
+                _bridges.Add(new DispatchBridge(receiver.ClassName, slot.Bridge ?? declaration.Slot(set, _formatter),
                     impl.Slot(set, _formatter), arity, defaultBody ? impl.Owner.ClassName : null));
             }
         }

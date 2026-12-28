@@ -14,9 +14,9 @@ public static partial class ReachabilityAnalyzer
         /// <summary>按 IL 顺序扫描一个已入队的方法实例。无法读取方法体时只跳过该实例。</summary>
         private void Process(MethodItem item)
         {
-            // Framework members are resolved by bindings and typed intrinsics.
-            // Keep their declarations for dispatch, never compile their BCL dependencies.
-            if (enableRta && FrameworkAssembly.IsFramework(item.Assembly.Name)) return;
+            // 虚槽只需要声明。直接调用通过表示检查后才扫描实际依赖。
+            if (enableRta && FrameworkAssembly.IsFramework(item.Assembly) &&
+                !_frameworkBodies.Contains(item.Assembly, item.Handle, item.Inst)) return;
             var metadata = item.Assembly.Metadata;
             IlMethodBody body;
             try
@@ -38,7 +38,11 @@ public static partial class ReachabilityAnalyzer
                 try
                 {
                     var locals = metadata.GetStandaloneSignature((StandaloneSignatureHandle)MetadataTokens.EntityHandle(body.LocalSignatureToken)).DecodeLocalSignature(_formatter, item.Inst);
-                    foreach (var local in locals) MarkTypeInfo(local, metadata, item.Module);
+                    foreach (var local in locals)
+                    {
+                        RecordDefaultFactory(local, item.Module);
+                        MarkTypeInfo(local, metadata, item.Module);
+                    }
                 }
                 catch (BadImageFormatException exception)
                 {
@@ -75,8 +79,8 @@ public static partial class ReachabilityAnalyzer
 
             var handle = MetadataTokens.EntityHandle(token);
             var opcode = instruction.OpCode.Mnemonic;
-            if (bindings is not null && bindings.TryResolve(item.Assembly, handle, item.Inst, _formatter,
-                opcode, out var binding, out _))
+            if (bindings is not null && bindings.TryResolve(set, item.Assembly, handle, item.Inst, _formatter,
+                opcode, out var binding, out _, out _))
             {
                 RecordBindingHit(binding.FullSignature, binding, item.Module);
                 return;
@@ -138,15 +142,15 @@ public static partial class ReachabilityAnalyzer
             var type = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
             if (enableRta && opcode is "isinst" or "castclass" && !type.Args.IsEmpty)
                 _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
-            if (opcode == "initobj" && bindings is not null && bindings.TryGetDefaultValue(type.Display, out var factory))
-            {
-                RecordBindingHit(factory.FullSignature, factory, item.Module);
-                return;
-            }
+            if (opcode == "initobj" && RecordConstructedDefault(type, item.Module)) return;
+            if (opcode == "newarr" && FrameworkTypeInfo.IsValueTuple(type))
+                RecordConstructedDefault(type, item.Module);
 
             var metadata = item.Assembly.Metadata;
             MarkTypeInfo(type, metadata, item.Module);
-            if (enableRta && opcode is "initobj" or "box" or "newarr" && DefinitionOf(type, metadata) is { } definition)
+            // newarr 在引用类型数组中只填 null，不分配元素，也不触发元素类型的初始化器。
+            if (enableRta && opcode is "initobj" or "box" or "newarr" && DefinitionOf(type, metadata) is { } definition &&
+                (opcode != "newarr" || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
                 AllocateType(definition.Assembly, definition.Handle, new Instantiation(type.Args, []), item.Module);
         }
     }

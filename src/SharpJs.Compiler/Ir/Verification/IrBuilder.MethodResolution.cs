@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -21,11 +21,7 @@ public static partial class IrBuilder
         MemberReference Member,
         bool IsSpecification)
     {
-        public bool IsFramework => FrameworkAssembly.IsFramework(Parent.ReferenceAssemblyName);
-
-        /// <summary>用 MemberRef 原始形参匹配运行时声明。闭合后两个不同重载可能具有相同的实参类型。</summary>
-        public string DeclarationSignature(TypeNameFormatter formatter) =>
-            FrameworkCall.Declaration(Member, formatter, Parent, Name, FullSignature, IsSpecification);
+        public bool IsFramework => FrameworkAssembly.IsFrameworkScope(Parent);
     }
 
     /// <summary>定义所在程序集和闭合实例决定分派槽，不能仅凭原始引用的类型名选择实现。</summary>
@@ -33,6 +29,8 @@ public static partial class IrBuilder
         LoadedAssembly Assembly, MethodDefinitionHandle Handle, string Name, MethodSignature<TypeInfo> Signature,
         TypeDefinitionHandle DeclaringType, Instantiation Inst, string FullSignature)
     {
+        public MethodDispatch.Method Declaration => new(new(Assembly, DeclaringType, Inst), Handle);
+
         // 委托与构造器绑定需要闭合名称。普通宿主和内部类型沿用定义名，类型实参单独传递。
         public TypeInfo OwnerType(bool closed = false)
         {

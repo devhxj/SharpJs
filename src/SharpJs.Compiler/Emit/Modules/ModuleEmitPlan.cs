@@ -23,5 +23,9 @@ public static partial class JsEmitter
         IrMethod? Cctor,
         ModuleScope Imports,
         HashSet<string> CctorFieldReads,
-        bool HasTopLevelAwait);
+        bool HasTopLevelAwait,
+        bool IsEntry = false)
+    {
+        public List<Statement> Classes { get; } = [];
+    }
 }

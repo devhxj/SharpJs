@@ -126,8 +126,8 @@ public sealed class AdoptionTests : TranslationTest
                 }
                 """);
             using var set = AssemblySet.Open(dll, [directory.FullName, AssemblySet.FrameworkDirectory]);
-            var result = SharpJsCompiler.Compile(set, new BindingTable([
-                new BindingEntry("bool System.String::op_Equality(string, string)", "", "", "ordinal",
+            var result = ProducerFixture.Compile(set, new BindingTable([
+                new BindingEntry("bool System.String::op_Equality(string, string)", "", "ordinal",
                     Kind: BindingKind.Inline, InlineTemplate: "__arg1.toLowerCase() === __arg2")]));
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             var module = new Parser().ParseModule(result.Files.Single(f => f.RelativePath == "custom.js").Content);
@@ -169,8 +169,9 @@ public sealed class AdoptionTests : TranslationTest
         Assert.Single(Calls(increment, "Record"));
         Assert.Empty(Calls(forward, "Relay"));
         var identity = Function("ForwardIdentity");
-        Assert.Single(Calls(identity, "CreateDelegate"));
-        Assert.Equal(2, Calls(identity, "BoundRelay").Count());
+        var capture = Assert.Single(Calls(identity, "CreateDelegate"));
+        Assert.Equal("BoundRelay", Assert.IsType<Identifier>(capture.Arguments[1]).Name);
+        Assert.Single(Calls(identity, "BoundRelay"));
     }
 
     [Fact]

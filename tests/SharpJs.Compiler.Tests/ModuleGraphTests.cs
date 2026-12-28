@@ -16,6 +16,40 @@ public sealed class ModuleGraphTests
     private const MethodAttributes Cctor = MethodAttributes.Private | MethodAttributes.Static |
         MethodAttributes.SpecialName | MethodAttributes.RTSpecialName;
 
+    [Fact]
+    public void PruningTracksAllImportsAndDistinguishesValuesFromPropertyKeys()
+    {
+        var program = new Acornima.Parser().ParseModule("""
+            import { old } from "./a.js";
+            import { dead as select, live as key, unused as name } from "./a.js";
+            import { pick, other } from "./a.js";
+            import "./a.js";
+            export { other as name };
+            export { forward as old } from "./a.js";
+            export class Box { select() { return { name: this.select, pick, [key]: this[key] }; } }
+            """);
+        var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
+        var helpers = new SortedSet<string>(["old", "dead", "live", "unused", "pick", "other", "forward"], StringComparer.Ordinal);
+        RuntimeImports.Prune(documents, "a.js", helpers);
+        Assert.Equal(["forward", "live", "other", "pick"], helpers.ToArray());
+        var imports = Assert.Single(documents).Program.Body.OfType<Acornima.Ast.ImportDeclaration>().ToArray();
+        Assert.Equal(["key", "pick", "other"], imports.SelectMany(i => i.Specifiers).Select(s => s.Local.Name));
+        Assert.Single(imports, i => i.Specifiers.Count == 0);
+    }
+
+    [Theory]
+    [InlineData("export * from './a.js';")]
+    [InlineData("import * as ns from './a.js'; export { ns };")]
+    public void NamespaceAccessKeepsTheCompleteExportSet(string source)
+    {
+        var program = new Acornima.Parser().ParseModule(source);
+        var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
+        var helpers = new SortedSet<string>(["first", "second"], StringComparer.Ordinal);
+        RuntimeImports.Prune(documents, "a.js", helpers);
+        Assert.Equal(["first", "second"], helpers.ToArray());
+        Assert.Same(program, Assert.Single(documents).Program);
+    }
+
     [Theory]
     [InlineData(Entry)]
     [InlineData("target.js")]
@@ -27,10 +61,9 @@ public sealed class ModuleGraphTests
 
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
-        Assert.Contains("types.mjs", error.Message, StringComparison.Ordinal);
+        Assert.Contains("target.js", error.Message, StringComparison.Ordinal);
         Assert.Contains(awaited, error.Message, StringComparison.Ordinal);
-        Assert.Contains(new ModuleDependency(Entry, "types.mjs"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("types.mjs", "target.js"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency(Entry, "target.js"), result.ModuleDependencies);
         Assert.Contains(new ModuleDependency("target.js", Entry), result.ModuleDependencies);
         Assert.Empty(result.Files);
     }
@@ -43,8 +76,8 @@ public sealed class ModuleGraphTests
         var result = SharpJsCompiler.Compile(set, topLevelAwaitModules: new HashSet<string> { "upstream.js" });
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains("await Promise.resolve()", result.Files.Single(f => f.RelativePath == "upstream.js").Content, StringComparison.Ordinal);
-        Assert.Contains("../types.mjs", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
-        Assert.Contains("./target.js", result.Files.Single(f => f.RelativePath == "types.mjs").Content, StringComparison.Ordinal);
+        Assert.Contains("../target.js", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
+        Assert.Contains("_Bridge {", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
         Assert.Contains("./sub/entry%231%25.js", result.Files.Single(f => f.RelativePath == "target.js").Content, StringComparison.Ordinal);
     }
 
@@ -75,13 +108,13 @@ public sealed class ModuleGraphTests
         var method = MetadataTokens.MethodDefinitionHandle(4);
         const string signature = "int32 Api::Read()";
         var name = JsNaming.HashName(signature);
-        var table = new BindingTable([new BindingEntry(signature, name, "", "static bridge",
-            SelfHosted: new SelfHostedBinding(set.Main, method, MetadataTokens.GetToken(method), name))]);
-        var result = SharpJsCompiler.Compile(set, table);
+        var table = new BindingTable([new BindingEntry(signature, name, "static bridge",
+            SelfHosted: new SelfHostedBinding(set.Main, method, MetadataTokens.GetToken(method), name, "bridge/polyfill.js"))]);
+        var result = ProducerFixture.Compile(set, table);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains(new ModuleDependency("entry.mjs", "bindings.mjs"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("bindings.mjs", "types.mjs"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("types.mjs", "entry.mjs"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("entry.mjs", "bridge/polyfill.js"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("bridge/polyfill.js", "entry.mjs"), result.ModuleDependencies);
+        Assert.Contains("class $BindingBridge_Helper", result.Files.Single(f => f.RelativePath == "bridge/polyfill.js").Content);
         var dir = Path.GetDirectoryName(set.Main.Path)!;
         result.WriteTo(dir);
         var file = Path.Combine(dir, "bridge.mjs");
@@ -91,9 +124,9 @@ public sealed class ModuleGraphTests
         Assert.True(node.ExitCode == 0, node.Stderr);
         Assert.Equal("7", node.Stdout);
 
-        var blocked = SharpJsCompiler.Compile(set, table, new HashSet<string> { "entry.mjs" });
+        var blocked = ProducerFixture.Compile(set, table, new HashSet<string> { "entry.mjs" });
         Assert.Empty(blocked.Files);
-        Assert.Contains(blocked.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle && d.Message.Contains("bindings.mjs", StringComparison.Ordinal));
+        Assert.Contains(blocked.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle && d.Message.Contains("bridge/polyfill.js", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -141,7 +174,7 @@ public sealed class ModuleGraphTests
     }
 
     [Fact]
-    public void InternalTypeInitializerReadingEntryFieldAlsoWarns()
+    public void LocalInitializerReadsStorageDeclaredBeforeTheClass()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("InternalRead", b =>
@@ -166,9 +199,10 @@ public sealed class ModuleGraphTests
         });
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var warning = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.SyncCycleCctorTdz);
-        Assert.Contains("types.mjs", warning.Message, StringComparison.Ordinal);
-        Assert.Contains("entry.js", warning.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Diagnostics, d => d.Id == DiagnosticIds.SyncCycleCctorTdz);
+        var script = Assert.Single(result.Files, f => f.RelativePath == "entry.js").Content;
+        var fieldPosition = script.IndexOf("let Value", StringComparison.Ordinal);
+        Assert.True(fieldPosition >= 0 && fieldPosition < script.IndexOf("class $InternalRead_Helper", StringComparison.Ordinal), script);
     }
 
     [Fact]
@@ -187,7 +221,7 @@ public sealed class ModuleGraphTests
     private static AssemblySet CreateBridge(MetadataFixture fixture, bool readField) =>
         fixture.OpenSingle("ViaInternal", b =>
         {
-            // entry -> types.mjs (Bridge) -> target -> entry. Upstream only points into the cycle.
+            // entry (Bridge) -> target -> entry. Upstream only points into the cycle.
             var sig = b.VoidMethodSig(false, 0);
             var field = new BlobBuilder();
             new BlobEncoder(field).FieldSignature().Int32();
@@ -227,38 +261,23 @@ public sealed class ModuleGraphTests
     [InlineData("./sub/entry#1%.js", false)]
     public void RelativeImportResolvesLocalUrlWithoutTreatingPackageNamesAsPaths(string specifier, bool cyclic)
     {
-        using var fixture = new MetadataFixture();
-        var result = CompileWithAsset(fixture, specifier);
-        Assert.Contains(new ModuleDependency(Entry, "runtime.mjs"), result.ModuleDependencies);
-        Assert.Equal(cyclic, result.ModuleDependencies.Contains(new ModuleDependency("runtime.mjs", Entry)));
-        Assert.Equal(cyclic, result.Diagnostics.Any(d => d.Id == DiagnosticIds.TlaInCycle));
-        Assert.Equal(cyclic, result.Files.IsEmpty);
-        Assert.Equal(!cyclic, result.Success);
+        var parser = new Acornima.Parser();
+        var entry = new ModuleDocument(Entry, parser.ParseModule("import '../peer.js';"), true, null, null);
+        var peer = new ModuleDocument("peer.js", parser.ParseModule($"import '{specifier}';"), false, null, null);
+        var errors = new List<Diagnostic>();
+        var edges = ModuleGraph.Link([entry, peer], errors, Modules.GeneratedModules.Defaults);
+        Assert.Contains(new ModuleDependency(Entry, "peer.js"), edges);
+        Assert.Equal(cyclic, edges.Contains(new ModuleDependency("peer.js", Entry)));
+        Assert.Equal(cyclic, errors.Any(d => d.Id == DiagnosticIds.TlaInCycle));
     }
 
     [Fact]
-    public void MissingReservedModuleFailsBeforePrinting()
+    public void MissingPlannedModuleFailsBeforePrinting()
     {
-        using var fixture = new MetadataFixture();
-        var result = CompileWithAsset(fixture, "./types.mjs");
-        Assert.Empty(result.Files);
-        var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
-        Assert.Contains("types.mjs", error.Message, StringComparison.Ordinal);
-    }
-
-    private static CompilationResult CompileWithAsset(MetadataFixture fixture, string specifier)
-    {
-        using var set = fixture.OpenSingle("ExplicitImport", b =>
-        {
-            var sig = b.VoidMethodSig(false, 0);
-            b.AddStaticClass("", "Entry",
-            [
-                new("External", sig, Attributes: MethodAttributes.Private | MethodAttributes.Static, Body: null),
-                new("Run", sig, Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(1)))
-            ], modulePath: Entry);
-        });
-        var asset = $"import '{specifier}'; export function external() {{}}";
-        var table = new BindingTable([new BindingEntry("void Entry::External()", "external", asset, "test asset")]);
-        return SharpJsCompiler.Compile(set, table, topLevelAwaitModules: new HashSet<string> { Entry });
+        var document = new ModuleDocument("entry.js", new Acornima.Parser().ParseModule("import './planned.js';"), false, null, null);
+        var errors = new List<Diagnostic>();
+        ModuleGraph.Link([document], errors, new Modules.GeneratedModules("runtime.mjs", ["planned.js"]));
+        var error = Assert.Single(errors, d => d.Id == DiagnosticIds.UnmappedApi);
+        Assert.Contains("planned.js", error.Message, StringComparison.Ordinal);
     }
 }

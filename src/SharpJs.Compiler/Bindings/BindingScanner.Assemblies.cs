@@ -11,6 +11,10 @@ public static partial class BindingScanner
 
     public static string? FindCoreRuntimePath() => FindAdjacentAssembly(CoreRuntimeAssemblyFileName);
 
+    /// <summary>缺失映像也必须进入输入指纹，防止应用目录的同名引用掩盖工具依赖的变化。</summary>
+    internal static IEnumerable<(string Name, string? Path)> ProducerPaths() =>
+        ContractNames.Producers.Select(name => (name, FindAdjacentAssembly(name + ".dll")));
+
     private static string? FindAdjacentAssembly(string fileName)
     {
         var compilerDir = Path.GetDirectoryName(typeof(BindingScanner).Assembly.Location);
@@ -23,44 +27,25 @@ public static partial class BindingScanner
         return File.Exists(inBaseDir) ? inBaseDir : null;
     }
 
-    private static List<LoadedAssembly> LoadAssemblies(AssemblySet set, List<Diagnostic> diagnostics,
-        IEnumerable<string>? extraBindingAssemblyPaths, bool includeCoreBindings)
+    // AssemblySet 按简单名去重。即使业务程序集抢先占用同名槽，也必须与生成器记录的映像身份一致。
+    private static IEnumerable<(LoadedAssembly Assembly, BindingDeclarations Source)> LoadAssemblies(
+        AssemblySet set, List<Diagnostic> diagnostics)
     {
-        var paths = new List<string>();
-        // Runtime code needs the host projections even with a caller-supplied BCL table.
-        if (FindCoreRuntimePath() is { } runtimePath)
-            paths.Add(runtimePath);
-        if (FindCoreWebPath() is { } webPath)
-            paths.Add(webPath);
-        if (includeCoreBindings && FindCoreBindingsPath() is { } corePath)
-            paths.Add(corePath);
-        if (extraBindingAssemblyPaths is not null)
-            paths.AddRange(extraBindingAssemblyPaths);
-
-        var loaded = new List<LoadedAssembly>();
-        foreach (var path in paths)
+        foreach (var (name, path) in ProducerPaths())
         {
-            if (!File.Exists(path))
+            if (path == null)
             {
-                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, $"找不到指定的绑定程序集：{path}。"));
+                diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, $"缺少内置程序集 {name}。"));
                 continue;
             }
-            var asm = set.LoadFile(path);
-            // AssemblySet unifies by simple name. An input with the same assembly
-            // name must not silently become the selected binding producer.
-            if (!ModuleOutputPath.Comparer.Equals(asm.Path, Path.GetFullPath(path)))
+            var assembly = set.LoadFile(path);
+            if (assembly.Name != name || WhiteList.Find(assembly) is not { } source)
             {
-                using var requested = LoadedAssembly.Open(path);
-                if (BindingDeclarations.ModuleVersionId(asm) != BindingDeclarations.ModuleVersionId(requested))
-                {
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                        $"绑定程序集 {path} 与已加载的同名程序集 {asm.Path} 不一致。"));
-                    continue;
-                }
+                diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"内置程序集 {name} 与生成白名单的映像不一致（{assembly.Path}）。"));
+                continue;
             }
-            if (!loaded.Contains(asm))
-                loaded.Add(asm);
+            yield return (assembly, source);
         }
-        return loaded;
     }
 }

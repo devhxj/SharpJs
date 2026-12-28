@@ -7,11 +7,37 @@ namespace SharpJs.Compiler.Dispatching;
 
 internal static partial class MethodDispatch
 {
+    /// <summary>构建器隐式调用的接收者和目标。目标缺失时由验证器在原调用点报告诊断。</summary>
+    internal readonly record struct BuilderCallback(TypeInfo? Receiver, Method? Target);
+
+    /// <summary>从已绑定的 Start 或 Await 调用中解析状态机回调，供可达性和验证共同使用。</summary>
+    /// <remarks>这两种操作末尾都是 ref TStateMachine。未密封的接收者可能在派生类重新实现接口，
+    /// 需像 callvirt 一样登记接口槽；密封类型和结构体可以直接调用已解析的实现。
+    /// 不计算虚槽的独立扫描只保留静态类型上的已知实现。</remarks>
+    internal static BuilderCallback? ResolveBuilderCallback(AssemblySet set, TypeNameFormatter formatter,
+        RuntimeOp? operation, MethodSignature<TypeInfo> signature, bool allowVirtual = true)
+    {
+        if (operation is not (RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait)) return null;
+        if (signature.ParameterTypes is not [.., var reference] || !TypeShapeInfo.IsByReference(reference, out var type))
+            return new(null, null);
+        if (type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var assembly, out var definition))
+            return new(type, null);
+        var receiver = new Owner(assembly, definition, new(type.Args, []));
+        bool sealedType = (receiver.Definition.Attributes & System.Reflection.TypeAttributes.Sealed) != 0;
+        var target = ImplicitCallback(set, formatter, receiver, typeof(IAsyncStateMachine),
+            nameof(IAsyncStateMachine.MoveNext), virtualDispatch: allowVirtual && !sealedType);
+        return new(type, target);
+    }
+
     /// <summary>解析只有一个实例成员匹配的核心接口回调。由实际 InterfaceImpl 提供封闭实参。</summary>
     /// <remarks>相等比较和状态机恢复没有显式调用点。优先复用常规分派，未加载框架时按元数据中的声明匹配。</remarks>
     internal static Method? ImplicitCallback(AssemblySet set, TypeNameFormatter formatter, Owner receiver,
-        Type contract, string name, TypeInfo? argument = null)
+        Type contract, string name, TypeInfo? argument = null, bool virtualDispatch = false)
     {
+        // TStateMachine 本身可以是接口；此时它没有指向自己的 InterfaceImpl。
+        if (virtualDispatch && FrameworkAssembly.IsCoreDefinition(receiver.Assembly) &&
+            receiver.Assembly.TypeName(receiver.Type) == contract.FullName)
+            return FindSlot(receiver);
         foreach (var owner in receiver.Hierarchy(set, formatter))
         {
             var reader = owner.Assembly.Metadata;
@@ -24,13 +50,8 @@ internal static partial class MethodDispatch
                     !FrameworkTypeInfo.SameType(set, owner.Assembly, element, argument))) continue;
                 if (TypeFacts.TryResolve(set, owner.Assembly, iface, out var assembly, out var type))
                 {
-                    var declaration = new Owner(assembly, type, new(iface.Args, []));
-                    foreach (var method in declaration.Definition.GetMethods())
-                    {
-                        var slot = new Method(declaration, method);
-                        if (slot.Name == name && MatchesSignature(slot)) return Resolve(set, formatter, receiver, slot);
-                    }
-                    return null;
+                    var slot = FindSlot(new Owner(assembly, type, new(iface.Args, [])));
+                    return virtualDispatch || slot == null ? slot : Resolve(set, formatter, receiver, slot.Value);
                 }
 
                 // 只提供用户程序集时仍能读取 MethodImpl 的 MemberRef。显式实现优先于同名公开方法。
@@ -58,6 +79,16 @@ internal static partial class MethodDispatch
         }
         return null;
 
+        Method? FindSlot(Owner declaration)
+        {
+            foreach (var method in declaration.Definition.GetMethods())
+            {
+                var slot = new Method(declaration, method);
+                if (slot.Name == name && MatchesSignature(slot)) return slot;
+            }
+            return null;
+        }
+
         bool MatchesSignature(Method method)
         {
             var sig = method.Definition.DecodeSignature(formatter, method.Owner.Inst);
@@ -84,7 +115,7 @@ internal static partial class MethodDispatch
     internal static bool IsResourceSlot(LoadedAssembly assembly, TypeDefinitionHandle type, string name,
         MethodSignature<TypeInfo> signature)
     {
-        if (!FrameworkAssembly.IsCore(assembly.Name) || !TypeFacts.IsInterfaceDefinition(assembly, type) ||
+        if (!FrameworkAssembly.IsCoreDefinition(assembly) || !TypeFacts.IsInterfaceDefinition(assembly, type) ||
             !signature.Header.IsInstance || signature.GenericParameterCount != 0) return false;
         var owner = assembly.TypeName(type);
         var result = signature.ReturnType;
@@ -108,7 +139,7 @@ internal static partial class MethodDispatch
     internal static RuntimeOp? ConfiguredOperation(TypeInfo owner, string name, MethodSignature<TypeInfo> signature)
     {
         if (AsyncInterface(name) == null || owner.Args is not [var element] ||
-            !FrameworkAssembly.IsCore(owner.DeclaredAssemblyName) || !signature.Header.IsInstance ||
+            !FrameworkAssembly.IsCoreScope(owner) || !signature.Header.IsInstance ||
             signature.GenericParameterCount != 0 || !signature.ParameterTypes.IsEmpty) return null;
         var result = signature.ReturnType;
         if (name == nameof(IAsyncEnumerable<int>.GetAsyncEnumerator))

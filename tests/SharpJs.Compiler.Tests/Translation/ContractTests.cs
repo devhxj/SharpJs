@@ -1,4 +1,3 @@
-using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
@@ -8,61 +7,69 @@ namespace SharpJs.Compiler.Tests.Translation;
 
 public sealed class ContractTests : TranslationTest
 {
-    [Theory]
-    [InlineData("public static int Other(int value) => value;")]
-    [InlineData("public static void Other() { }")]
-    [InlineData("public static int Other<T>() => 0;")]
-    [InlineData("public static int Other() => 1;")]
-    public void InvalidOrDuplicateDefaultFactoryStopsEmission(string declaration)
+    [Fact]
+    public void ApplicationReferencesContainOnlyThePublicWebContractFromSharpJs()
     {
-        var dir = Directory.CreateTempSubdirectory("sharpjs-default-");
-        try
-        {
-            var path = Path.Combine(dir.FullName, "Factories.dll");
-            EmitAssembly(path, """
-                namespace SharpJs.Bindings;
-                internal enum Op { Discard = 0, Allowed = 1, Alias = 2, Import = 3, Inline = 4, Compile = 5 }
-                internal sealed class JazorAttribute(Op op, string member) : System.Attribute
-                {
-                    public string? DefaultValueFor { get; set; }
-                }
-                """, $$"""
-                using SharpJs.Bindings;
-                internal static class Factories
-                {
-                    [Jazor(Op.Import, "ldsfld int32 Demo::Zero", DefaultValueFor = "Demo")]
-                    public static int Zero() => 0;
-
-                    [Jazor(Op.Import, "ldsfld int32 Demo::Other", DefaultValueFor = "Demo")]
-                    {{declaration}}
-                }
-                """);
-            var result = Compile("""
-                [SharpJs.Web.ESModule("app.js")]
-                public static class App { public static int Get() => 1; }
-                """, path);
-            Assert.False(result.Success);
-            Assert.Empty(result.Files);
-            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("DefaultValueFor", StringComparison.Ordinal));
-        }
-        finally
-        {
-            dir.Delete(recursive: true);
-        }
+        var app = CreateCompilation("Business", [], """
+            [SharpJs.Web.ESModule("app.js")]
+            public static class App { public static int Abs(int value) => System.Math.Abs(value); }
+            """);
+        var references = app.ReferencedAssemblyNames.Select(r => r.Name);
+        Assert.Equal(["SharpJs.Web"], references.Where(name => name.StartsWith("SharpJs.", StringComparison.Ordinal)));
+        Assert.NotNull(app.GetTypeByMetadataName("SharpJs.Web.ESModuleAttribute"));
+        Assert.Null(app.GetTypeByMetadataName("SharpJs.Bindings.JazorAttribute"));
+        Assert.Null(app.GetTypeByMetadataName("SharpJs.Bindings.Op"));
     }
 
     [Fact]
-    public void AssemblyNameCollisionCannotSelectTheWrongBindingProducer()
+    public void AttributeEnumWidthComesFromItsReferencedDefinition()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var api = Path.Combine(dir.FullName, "Enums.dll");
+            EmitAssembly(api, """
+                namespace Vendor;
+                public enum Mode : byte { Test = 255 }
+                public sealed class TagAttribute(Mode value, string text) : System.Attribute { }
+                """);
+            var path = Path.Combine(dir.FullName, "Client.dll");
+            EmitAssembly(path, false, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(api)], """
+                using Vendor;
+                [Tag(Mode.Test, "after byte")] public class Client { }
+                """);
+            using var set = AssemblySet.Open(path);
+            Assert.True(set.Main.TryFindType("Client", out var client));
+            var handles = set.Main.Metadata.GetTypeDefinition(client).GetCustomAttributes();
+            var formatter = new TypeNameFormatter(set);
+            Assert.False(Assert.Single(AttributeDecoder.Decode(set.Main, handles, formatter)).ArgumentsComplete);
+            set.LoadFile(api);
+            var decoded = Assert.Single(AttributeDecoder.Decode(set.Main, handles, formatter));
+            Assert.True(decoded.ArgumentsComplete);
+            Assert.Equal([byte.MaxValue, "after byte"], decoded.Arguments.ToArray());
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData("SharpJs.Bindings.Core")]
+    [InlineData("SharpJs.Runtime")]
+    [InlineData("SharpJs.Web")]
+    public void AssemblyNameCollisionCannotSelectTheWrongBindingProducer(string name)
     {
         var dir = Directory.CreateTempSubdirectory("sharpjs-identity-");
         try
         {
-            var path = Path.Combine(dir.FullName, "SharpJs.Bindings.Core.dll");
+            var path = Path.Combine(dir.FullName, name + ".dll");
             EmitAssembly(path, """
                 [SharpJs.Web.ESModule("app.js")]
                 public static class App { public static int Get() => 1; }
                 """);
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            var diagnostics = new List<Diagnostic>();
+            var modules = Modules.ModuleScanner.Scan(set, new TypeNameFormatter(set), diagnostics);
+            Assert.Empty(diagnostics);
+            Assert.Equal("app.js", Assert.Single(modules).OutputPath);
             var result = SharpJsCompiler.Compile(set);
             Assert.Empty(result.Files);
             Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains(path, StringComparison.Ordinal));
@@ -122,16 +129,18 @@ public sealed class ContractTests : TranslationTest
         AssertDiagnostic(code, "SJS0015");
     }
 
-    [Fact]
-    public void OutOfRangePlaceholderStopsEmission()
+    [Theory]
+    [InlineData("Twice(x)")]
+    [InlineData("new System.Func<double, double>(Twice)(x)")]
+    public void OutOfRangePlaceholderStopsEmission(string invocation)
     {
-        var code = """
+        var code = $$"""
             using SharpJs.Web;
             [ESModule("api.js")]
             public static class Api
             {
                 [ESInline("__arg2")] private static extern double Twice(double x);
-                public static double Get(double x) => Twice(x);
+                public static double Get(double x) => {{invocation}};
             }
             """;
         AssertDiagnostic(code, "SJS0015");
@@ -158,7 +167,7 @@ public sealed class ContractTests : TranslationTest
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ExplicitHostRegistrationUsesTheProducingAssemblyAndType(bool mapped)
+    public void BusinessHostLookalikeCannotRegisterAProjection(bool mapped)
     {
         var dir = Directory.CreateTempSubdirectory("sharpjs-host-");
         try
@@ -183,20 +192,9 @@ public sealed class ContractTests : TranslationTest
                 }
                 """);
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-            var result = SharpJsCompiler.Compile(set, extraBindingAssemblyPaths: [path]);
-            if (!mapped)
-            {
-                Assert.Empty(result.Files);
-                Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("ExternalMath::Root", StringComparison.Ordinal));
-                return;
-            }
-            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            AssertScriptEqual("""
-                export function Read(x) {
-                  return Math.sqrt(x);
-                }
-
-                """, Assert.Single(result.Files, f => f.RelativePath == "app.js").Content);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.Empty(result.Files);
+            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("ExternalMath::Root", StringComparison.Ordinal));
         }
         finally
         {
@@ -204,23 +202,17 @@ public sealed class ContractTests : TranslationTest
         }
     }
 
+    // 以下两个反例自己伪造同名类型，仅经过业务编译入口，不链接内部契约。
     [Fact]
     public void ConsumerDefinedBindingMetadataDoesNotChangeBclSemantics()
     {
-        var code = """
-            using SharpJs.Bindings;
-            using SharpJs.Web;
-            namespace SharpJs.Bindings
-            {
-                internal enum Op { Import = 3 }
-                internal sealed class JazorAttribute(Op op, string member) : System.Attribute { }
-            }
+        var code = SharpJs.Tests.LookalikeMetadata.Definitions + """
             internal static class Override
             {
                 [Jazor(Op.Import, "float64 System.Math::Sqrt(float64)")]
                 public static double Ignore(double x) => 0;
             }
-            [ESModule("math.js")]
+            [SharpJs.Web.ESModule("math.js")]
             public static class Api
             {
                 public static double Root(double x) => System.Math.Sqrt(x);
@@ -236,48 +228,19 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Fact]
-    public void ManifestProvidesAnInternalContractOnlyExplicitProducersCanApply()
+    public void ApplicationModuleCannotUseLookalikeMetadataToLiftARejection()
     {
-        const string api = """
-            public static class Vendor
+        var result = Compile(SharpJs.Tests.LookalikeMetadata.Definitions + """
+            [SharpJs.Web.ESModule("business.js")]
+            public static class Business
             {
-                public static double Twice(double value) => value * 2;
+                [Jazor(Op.Import, "string System.String::IsInterned(string)")]
+                public static string Replacement(string s) => s;
+                public static string? Lookup(string s) => string.IsInterned(s);
             }
-            """;
-        const string consumer = """
-            [SharpJs.Web.ESModule("app.js")]
-            public static class App
-            {
-                public static double Read(double x) => Vendor.Twice(x);
-            }
-            """;
-        var dir = Directory.CreateTempSubdirectory("sharpjs-manifest-");
-        try
-        {
-            var path = Path.Combine(dir.FullName, "Vendor.dll");
-            EmitAssembly(path, api);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-            var diagnostics = new List<Diagnostic>();
-            var files = BindingManifestGenerator.Generate(set, ["Vendor"], new TypeNameFormatter(set),
-                BindingTable.Default, diagnostics, "Example.Bindings");
-            Assert.Empty(diagnostics);
-            var contract = Assert.Single(files, f => f.RelativePath == "JazorContract.cs").Content;
-            var scaffold = Assert.Single(files, f => f.RelativePath == "module/VendorModule.cs").Content;
-            var bindingPath = Path.Combine(dir.FullName, "VendorBindings.dll");
-            EmitAssembly(bindingPath, contract, scaffold);
-            using var producer = LoadedAssembly.Open(bindingPath);
-            Assert.DoesNotContain(producer.Metadata.TypeDefinitions, handle =>
-                producer.Metadata.GetTypeDefinition(handle).Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
-
-            var code = api + "\n" + consumer;
-            Assert.True(Compile(code).Success);
-            var result = Compile(code, bindingPath);
-            Assert.Empty(result.Files);
-            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Vendor::Twice", StringComparison.Ordinal));
-        }
-        finally
-        {
-            dir.Delete(recursive: true);
-        }
+            """);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi &&
+            d.Message.Contains("IsInterned") && d.Message.Contains("CLR intern pool"));
     }
 }

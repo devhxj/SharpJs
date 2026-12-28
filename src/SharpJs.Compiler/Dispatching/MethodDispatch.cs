@@ -17,21 +17,22 @@ internal static partial class MethodDispatch
     {
         internal TypeDefinition Definition => Assembly.Metadata.GetTypeDefinition(Type);
 
-        internal Owner? Parent(AssemblySet set, TypeNameFormatter formatter) =>
+        internal Owner? Parent(AssemblySet set, TypeNameFormatter formatter, bool includeFramework = false) =>
             TypeFacts.HasDirectBaseInSameSet(set, Assembly, Type, formatter, out var parent, out var type,
-                out var args, Inst.TypeArgs) ? new Owner(parent, type, new(args, Inst.MethodArgs)) : null;
+                out var args, Inst.TypeArgs, includeFramework) ? new Owner(parent, type, new(args, Inst.MethodArgs)) : null;
 
-        /// <summary>从当前类型向上枚举可发射的继承链，每层按上一层的封闭实参解码基类。</summary>
+        /// <summary>每层按上一层的封闭实参解码基类。默认只遍历可发射类型，查找框架声明时才跨越该边界。</summary>
         /// <remarks>
         /// 即使跳过自身，也要将起点纳入防环集合。损坏的元数据可能让同一 TypeDef
         /// 每次以更深的泛型实参出现，因此只用程序集和 TypeDef 判重，在重复定义前停止。
         /// </remarks>
-        internal IEnumerable<Owner> Hierarchy(AssemblySet set, TypeNameFormatter formatter, bool includeSelf = true)
+        internal IEnumerable<Owner> Hierarchy(AssemblySet set, TypeNameFormatter formatter, bool includeSelf = true,
+            bool includeFramework = false)
         {
             if (includeSelf) yield return this;
             var current = this;
             HashSet<(LoadedAssembly, TypeDefinitionHandle)>? visited = null;
-            while (current.Parent(set, formatter) is { } parent)
+            while (current.Parent(set, formatter, includeFramework) is { } parent)
             {
                 // 直接继承框架类型时没有可遍历的基类，槽名查询无需分配集合。
                 visited ??= [(Assembly, Type)];
@@ -53,6 +54,12 @@ internal static partial class MethodDispatch
         internal bool Overrides => IsVirtual && (Definition.Attributes & MethodAttributes.NewSlot) == 0;
         internal string Slot(AssemblySet set, TypeNameFormatter formatter) =>
             SlotName(set, Owner.Assembly, Handle, Name, Definition.DecodeSignature(formatter, Owner.Inst), Owner.Inst, formatter);
+
+        /// <summary>已绑定框架虚方法的分派桥。按声明隔离，用户的同名 new 方法不能冒充 override。</summary>
+        internal string? BoundClassSlot(AssemblySet set, TypeNameFormatter formatter) =>
+            IsVirtual && (Definition.Attributes & MethodAttributes.Final) == 0 &&
+            FrameworkAssembly.IsFramework(Owner.Assembly) && !TypeFacts.IsInterfaceDefinition(Owner.Assembly, Owner.Type)
+                ? "$v" + Owner.ClassName + "$" + Slot(set, formatter) : null;
     }
 
     /// <summary>生成声明、调用和委托共享的 JS 属性名。接口按封闭类型隔离，类重写沿用基槽。</summary>
@@ -182,6 +189,24 @@ internal static partial class MethodDispatch
             if (matches) return new Method(owner, (MethodDefinitionHandle)impl.MethodBody);
         }
         return null;
+    }
+
+    /// <summary>清单展开基类时，判断该虚槽是否已由更近的声明实现。派生层按从最派生到直接子类的顺序传入。</summary>
+    /// <remarks>从声明往下找首次重声明。新槽会遮蔽原槽，后续 override 只替换新槽。协变返回须按 MethodImpl 判断。</remarks>
+    internal static bool IsOverridden(AssemblySet set, TypeNameFormatter formatter, Method declaration,
+        IReadOnlyList<Owner> descendants)
+    {
+        if (!declaration.IsVirtual || descendants.Count == 0) return false;
+        var name = declaration.Name;
+        var text = Naming.MethodSignatureText(declaration.Definition.DecodeSignature(formatter, declaration.Owner.Inst), name);
+        for (int i = descendants.Count - 1; i >= 0; i--)
+        {
+            var owner = descendants[i];
+            if (ExplicitBody(set, formatter, owner, declaration, name, text) != null) return true;
+            if (owner.Assembly.FindMethod(owner.Type, name, text, owner.Inst, formatter) is { } handle)
+                return new Method(owner, handle).Overrides;
+        }
+        return false;
     }
 
     private static Method FindVirtual(AssemblySet set, TypeNameFormatter formatter, Owner receiver,

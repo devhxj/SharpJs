@@ -9,7 +9,7 @@
 - [清单](../tests/conformance/language/cases.txt) 保留 [M12](M12-ILAST.md) 的 111 个输入，增加 [11 组审查样本](../tests/conformance/language/audit/) 和 56 个组合样本。每个源码文件单独编译，清单遗漏、重名或多余文件都会使检查失败。
 - [独立驱动](../scripts/csharp/check-language.cs) 在 CoreCLR 与 LibNode 依次传入 `-1, 0, 3`，展开枚举并等待任务完成，共 789 次输入。每个程序集编译两次，比较文件集合和内容，检查 ES2022 结构。结果按输入保存在 `language/results.json`。
 - [M13LanguageTests.MappedEntryMatchesCoreClr](../tests/SharpJs.Compiler.Tests/M13LanguageTests.cs) 用便携 PDB 和 Source Map 重新编译清单并运行，96 个审查输入追加 `1, 2, 255, 256`，合计 1173 次输入。每个方法都要求结构化、使用 `ilspy-estree-v3` 且访问过 `ILFunction`。
-- [组合场景](../tests/corpus/m13-composition/case.txt) 在一个模块内连续调用 23 步，涵盖首次访问、失败缓存、别名、委托、泛型溢出、排序和异步异常。[完整源码](../tests/corpus/m13-composition/Composition.cs) 对应 [composition.js](../tests/corpus/m13-composition/golden/composition.js) 与 [types.mjs](../tests/corpus/m13-composition/golden/types.mjs)，由 `M13LanguageTests.CompleteCompositionMatchesGolden` 核对。
+- [组合场景](../tests/corpus/m13-composition/case.txt) 在一个模块内连续调用 23 步，涵盖首次访问、失败缓存、别名、委托、泛型溢出、排序和异步异常。[完整源码](../tests/corpus/m13-composition/Composition.cs) 对应 [composition.js](../tests/corpus/m13-composition/golden/composition.js)，由 `M13LanguageTests.CompleteCompositionMatchesGolden` 核对。
 
 ## 生产路径与八项实现
 
@@ -49,34 +49,13 @@
 
 ## 复现
 
-在仓库根目录使用 Bash，输出目录可替换。本轮本地构建和文件脚本使用 `-p:NuGetAudit=false`，未做 NuGet 漏洞审计。[CI 工作流](../.github/workflows/ci.yml) 提供 IL 自检与 35 个输入的双对照命令。本地 ildasm 来自 `runtime.linux-x64.Microsoft.NETCore.ILDAsm` 11.0.1。
+M13 使用当时的普通与 Source Map 差分，IL 对照使用 Linux x64 的 Microsoft ildasm 11.0.1 和 35 个输入。该次构建和脚本使用 `-p:NuGetAudit=false`，未执行 NuGet 漏洞审计。当前输入和四组差分见[复验命令](../ROADMAP.md#复现与验证命令)。
+
+在 Release 构建后可单独运行 M13 专项。多引擎对照复用路线图中大应用与真实库的产物，`JSC` 和 `JS140` 分别指向本地 JavaScriptCore 与 SpiderMonkey 的 shell。
 
 ```sh
-set -euo pipefail
-W="$PWD/artifacts/m13"
-mkdir -p "$W"
-dotnet build SharpJs.slnx -c Release --no-incremental -p:NuGetAudit=false
 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build --filter-class SharpJs.Compiler.Tests.M13LanguageTests
-SHARPJS_VISITS="$W"/test-visits.json dotnet test --solution SharpJs.slnx -c Release --no-build
-DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build --parallel none --coverage --coverage-settings tests/SharpJs.Compiler.Tests/coverage.settings.xml --coverage-output-format cobertura --coverage-output "$W"/coverage.cobertura.xml
-dotnet run --file scripts/csharp/check-coverage.cs -p:NuGetAudit=false -- "$W"/coverage.cobertura.xml
-dotnet run --file scripts/csharp/check-language.cs -c Release -p:NuGetAudit=false -- --out "$W"/language
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out "$W"/plain/coreclr
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out "$W"/maps/coreclr
-dotnet run --file scripts/csharp/inspect-emission.cs -c Release -p:NuGetAudit=false -- "$W"/plain/sharpjs "$W"/maps/sharpjs
-dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false > "$W"/first.jsonl
-dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false > "$W"/second.jsonl
-cmp "$W"/first.jsonl "$W"/second.jsonl
-dotnet run --file scripts/csharp/check-ilast.cs -c Release -p:NuGetAudit=false -- "$W"/first.jsonl --tests "$W"/test-visits.json
-dotnet run --file scripts/csharp/preview-readable.cs -c Release -p:NuGetAudit=false -- "$W"/golden
-dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out "$W"/app
-dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out "$W"/library
-```
-
-外部引擎验证使用同一份输出。将 `E` 指向本地安装的引擎目录，Node 从 PATH 获取。
-
-```sh
-LD_LIBRARY_PATH=$E/lib/x86_64-linux-gnu dotnet run --file scripts/csharp/check-engines.cs -c Release -p:NuGetAudit=false -- "$W"/app "$W"/library node=node jsc=$E/bin/jsc js=$E/lib/x86_64-linux-gnu/mozjs-140/js140
+dotnet run --file scripts/csharp/check-engines.cs -c Release -- artifacts/app artifacts/library node=node jsc="$JSC" js="$JS140"
 ```
 
 ## 适用边界

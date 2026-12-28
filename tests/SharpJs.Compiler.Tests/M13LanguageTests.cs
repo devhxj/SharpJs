@@ -23,8 +23,8 @@ public sealed class M13LanguageTests : TranslationTest
     {
         var corpus = Path.GetFullPath(Path.Combine(Root, "../../corpus/m13-composition"));
         var files = CompileAndEmitAll(File.ReadAllText(Path.Combine(corpus, "Composition.cs")));
-        foreach (var name in new[] { "composition.js", "types.mjs" })
-            AssertScriptEqual(File.ReadAllText(Path.Combine(corpus, "golden", name)), files[name]);
+        const string name = "composition.js";
+        AssertScriptEqual(File.ReadAllText(Path.Combine(corpus, "golden", name)), files[name]);
     }
 
     [Fact]
@@ -45,8 +45,8 @@ public sealed class M13LanguageTests : TranslationTest
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains(new ModuleDependency("main.js", "types.mjs"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("types.mjs", "main.js"), result.ModuleDependencies);
+        Assert.DoesNotContain(result.ModuleDependencies, edge => edge.ToModule == "main.js");
+        Assert.Contains("$ensureInitialized()", Assert.Single(result.Files, file => file.RelativePath == "main.js").Content);
         Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Id == DiagnosticIds.SyncCycleCctorTdz);
     }
 

@@ -48,6 +48,11 @@ public static class Float64Scenarios
     public static double Sin(double a) => Math.Sin(a);
     public static double ScaleB(double a, int b) => Math.ScaleB(a, b);
 
+    // 1 / ±0 暴露 signed zero；1 / Infinity 和 -Infinity 也让溢出边界可观察。
+    public static double ScaleBReciprocal(double a, int b) => 1.0 / Math.ScaleB(a, b);
+    public static double ScaleBNearOverflowRatio(double a, int b) => Math.ScaleB(a, b) / 8.98846567431158e307d;
+    public static double ScaleBSubnormalUnits(double a, int b) => Math.ScaleB(a, b) / 4.9406564584124654e-324d;
+
     public static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
 
     public static double SumLoop(int n)

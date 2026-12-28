@@ -7,6 +7,7 @@ namespace SharpJs.Bindings.Core;
 [Jazor(Op.Allowed, "System.Threading.CancellationToken")]
 [Jazor(Op.Allowed, "System.Threading.CancellationTokenSource")]
 [Jazor(Op.Allowed, "System.Threading.CancellationTokenRegistration")]
+[SharpJs.Web.ESModule("clr/CancellationTokenModule.js")]
 internal static class CancellationTokenModule
 {
     [Jazor(Op.Import, "System.Threading.CancellationToken System.Threading.CancellationToken::get_None()",

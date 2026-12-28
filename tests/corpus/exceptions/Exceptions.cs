@@ -696,7 +696,68 @@ public static class Exceptions
         catch (InvalidOperationException caught) { return !missing && error == caught; }
         return false;
     }
+
+    public static bool ExceptionType()
+    {
+        Exception error = new ArgumentException("bad");
+        return error.GetType() == typeof(ArgumentException);
+    }
+
+    public static bool DerivedExceptionIdentity()
+    {
+        var inner = new ArgumentException("inner");
+        var error = new RequestError("outer", inner, 42);
+        try { throw error; }
+        catch (RequestError caught)
+        {
+            Exception value = caught;
+            return caught == error && caught.Code == 42 && value.Message == "outer" &&
+                value.InnerException == inner && value.GetType() == typeof(RequestError);
+        }
+    }
+
+    public static string DerivedExceptionDefault()
+    {
+        try { throw new EmptyError(); }
+        catch (Exception error) { return error.Message; }
+    }
+
+    public static void ThrowDerivedException() => throw new RequestError("failed", new Exception("cause"), 7);
+
+    private static string ReadMessage(Exception error) => error.Message;
+
+    public static string VirtualMessages()
+    {
+        var hidden = new HiddenMessage();
+        return string.Concat(ReadMessage(new Exception("plain")), ReadMessage(new CustomMessage()),
+            ReadMessage(hidden), hidden.Message);
+    }
+
+    public static bool DerivedArgument()
+    {
+        var failure = new BadArgument("value", "System.ArgumentException");
+        return failure.ParamName == "value" && failure.Message == "System.ArgumentException (Parameter 'value')";
+    }
 }
+
+internal sealed class RequestError(string message, Exception inner, int code) : Exception(message, inner)
+{
+    public int Code { get; } = code;
+}
+
+internal sealed class EmptyError : Exception;
+
+internal sealed class CustomMessage() : Exception("base")
+{
+    public override string Message => string.Concat("override:", base.Message);
+}
+
+internal sealed class HiddenMessage() : Exception("original")
+{
+    public new string Message => "hidden";
+}
+
+internal sealed class BadArgument(string name, string message) : ArgumentException(message, name);
 
 internal sealed class NumberSequence
 {

@@ -29,16 +29,19 @@ public static partial class JsEmitter
                 .ToLookup(static m => (m.Assembly, m.Handle));
         private readonly Dictionary<string, SortedSet<string>> internalExportsByModule = new(StringComparer.Ordinal);
         private readonly RuntimeRequirements requirements = new();
-        // 闭包内由用户类型实现的接口槽。所有降级作用域共用这一份闭世界事实。
-        private readonly IReadOnlySet<string> interfaceBridges =
-            reachability.InterfaceBridges.Select(static bridge => bridge.Slot).ToHashSet(StringComparer.Ordinal);
+        // 所有降级作用域共用闭包中实际发射的接口和框架重写桥。
+        private readonly IReadOnlySet<string> dispatchBridges =
+            reachability.DispatchBridges.Select(static bridge => bridge.Slot).ToHashSet(StringComparer.Ordinal);
 
-        private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null, bool emittingInternalTypes = false) =>
-            new(moduleNames, emittingInternalTypes, symbols) { InterfaceBridges = interfaceBridges };
+        private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null) =>
+            new(moduleNames, symbols)
+            {
+                DispatchBridges = dispatchBridges, FrameworkBodies = reachability.FrameworkBodies
+            };
 
         private ModuleScope CreateModuleScope(string path,
             IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? uncheckedReceivers = null) =>
-            new(path, catalog, bindings, reachability.HasExceptionFilters, frontend, requirements)
+            new(path, catalog, set, bindings, reachability.HasExceptionFilters, frontend, requirements)
             {
                 UncheckedReceivers = uncheckedReceivers
             };
@@ -50,38 +53,46 @@ public static partial class JsEmitter
         public ImmutableArray<EmittedFile> EmitModules(IReadOnlySet<string>? topLevelAwaitModules, bool sourceMap,
             List<MethodTranslation>? translations, out ImmutableArray<ModuleDependency> dependencies)
         {
-            foreach (var module in reachability.Modules)
+            foreach (var module in reachability.Modules.Concat(catalog.Producers))
                 moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
             if (catalog.Runtime?.Module is { } runtimeModule)
                 moduleByType[(set.IndexOf(runtimeModule.Assembly), runtimeModule.TypeToken)] = runtimeModule;
 
-            // 内部类型和绑定也可能引用用户模块的私有成员。必须先收齐这些请求，
-            // 再决定哪些函数可以折叠为局部函数，哪些需要额外导出。
             var modulePlans = PlanModules(topLevelAwaitModules);
+            var types = PlanDependencies(modulePlans);
+            AssignTypes(modulePlans, types);
+            dependencies = [];
+            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
+
+            // 先登记包括类方法在内的跨模块访问。被外部引用的私有成员不能再折叠为局部函数。
             foreach (var plan in modulePlans)
                 plan.Imports.CollectRequiredExports(internalExportsByModule);
 
             var documents = new List<ModuleDocument>();
-            if (EmitInternalTypes() is { } types)
-                documents.Add(types);
-            if (requirements.SelfHosted.Count > 0 && EmitSelfHostedBindings() is { } bindingsModule)
-                documents.Add(bindingsModule);
             foreach (var plan in modulePlans)
             {
                 internalExportsByModule.TryGetValue(plan.ModulePath, out var requiredExports);
                 documents.Add(BuildModule(plan, requiredExports));
             }
 
-            // 原生 async 恢复可能消除状态机和最后一处 helper 引用。以最终 AST 确定运行时入口。
-            RuntimeImports.RemoveRecoveredMachines(documents, catalog.Outputs.Types,
-                modulePlans.SelectMany(static plan => plan.Imports.RecoveredMachines));
+            // 恢复状态机和改写调用可能消除最后一处引用，按实际归属核对最终 ESTree。
+            var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
+            RuntimeImports.PruneTypes(documents, catalog.TypeOwners, entries,
+                modulePlans.SelectMany(plan => plan.Imports.RecoveredMachines),
+                frontend.Optimizations?.RewrittenMethods ?? ImmutableHashSet<(string, string)>.Empty);
+            foreach (var group in frontend.Bindings.VerifiedExports.GroupBy(source => source.ModulePath))
+                RuntimeImports.PruneBindings(documents, group.Key, group.Select(source => source.ExportName).ToHashSet(StringComparer.Ordinal));
             if (internalExportsByModule.TryGetValue(catalog.Outputs.Runtime, out var requested))
                 requirements.Helpers.UnionWith(requested);
-            RuntimeImports.Prune(documents, catalog.Outputs.Runtime, requirements.Helpers, requirements.Bindings.Values);
-            if ((requirements.Bindings.Count > 0 || requirements.Helpers.Count > 0) && EmitRuntime() is { } runtime)
+            RuntimeImports.Prune(documents, catalog.Outputs.Runtime, requirements.Helpers);
+            if (requirements.Helpers.Count > 0 && EmitRuntime(set, formatter, bindings, catalog, frontend, diagnostics,
+                NewScope(), requirements.Helpers) is { } runtime)
                 documents.Add(runtime);
 
-            dependencies = ModuleGraph.Analyze(documents, diagnostics, catalog.Outputs);
+            var runtimePath = catalog.Outputs.Runtime;
+            var planned = new GeneratedModules(runtimePath, modulePlans.Where(p => !p.IsEntry).Select(p => p.ModulePath).Append(runtimePath));
+            dependencies = ModuleGraph.Link(documents, diagnostics, planned);
+            catalog.Outputs = new(runtimePath, documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
             return Serialize(documents, modulePlans, sourceMap, translations);
         }

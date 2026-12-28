@@ -3,6 +3,13 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
+/// <summary>从内部声明保留下来的目标范围。省略程序集时仅允许经过身份核实的框架类型。</summary>
+internal interface IScopedSignature
+{
+    string Signature { get; }
+    string? TargetAssembly { get; }
+}
+
 /// <summary>类型变量替换前后不变的签名部分。分桶只能筛选候选项，命中还要逐个匹配类型。</summary>
 internal readonly record struct SignatureBucketKey(
     bool IsInstance,
@@ -58,11 +65,31 @@ internal sealed partial class SignatureTemplate
     public SignatureBucketKey BucketKey { get; }
     public bool IsOpen => TypeVariables.Count > 0;
 
+    /// <summary>编译器与分析器共用的开放模板排序。调用方按签名字典序入桶，同分时保留第一项。</summary>
+    internal static T? BestMatch<T>(SignatureTemplate candidate, List<(SignatureTemplate Template, T Entry)> bucket)
+        where T : class
+    {
+        T? best = null;
+        var bestConcrete = -1;
+        var bestVars = int.MaxValue;
+        foreach (var (template, entry) in bucket)
+        {
+            if (!template.TryMatch(candidate, out var concrete, out var variables)) continue;
+            if (concrete > bestConcrete || concrete == bestConcrete && variables < bestVars)
+            {
+                best = entry;
+                bestConcrete = concrete;
+                bestVars = variables;
+            }
+        }
+        return best;
+    }
+
     /// <summary>将规范签名解析为结构化类型。仅对声明推断变量，查询端的类型按原样参与匹配。</summary>
     public static bool TryParse(string fullSignature, bool inferTypeVars, out SignatureTemplate template)
     {
         template = null!;
-        if (string.IsNullOrWhiteSpace(fullSignature) || !fullSignature.EndsWith(')'))
+        if (string.IsNullOrWhiteSpace(fullSignature) || fullSignature[fullSignature.Length - 1] != ')')
             return false;
 
         var pos = 0;
@@ -72,13 +99,13 @@ internal sealed partial class SignatureTemplate
             var close = fullSignature.IndexOf('>', "generic<".Length);
             if (close < 0 || close + 1 >= fullSignature.Length || fullSignature[close + 1] != ' ')
                 return false;
-            if (!int.TryParse(fullSignature.AsSpan("generic<".Length, close - "generic<".Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out genericArity))
+            if (!int.TryParse(fullSignature.Substring("generic<".Length, close - "generic<".Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out genericArity))
                 return false;
             pos = close + 2;
         }
 
         var isInstance = false;
-        if (fullSignature.AsSpan(pos).StartsWith("instance ", StringComparison.Ordinal))
+        if (fullSignature.AsSpan(pos).StartsWith("instance ".AsSpan(), StringComparison.Ordinal))
         {
             isInstance = true;
             pos += "instance ".Length;
@@ -90,27 +117,18 @@ internal sealed partial class SignatureTemplate
         var openParen = fullSignature.IndexOf('(', sep + 2);
         if (openParen < 0 || openParen >= fullSignature.Length - 1) return false;
 
-        var beforeSep = fullSignature.AsSpan(pos, sep - pos);
-        var lastSpace = FindLastTopLevelSpace(beforeSep);
-        if (lastSpace <= 0) return false;
+        var methodName = fullSignature.Substring(sep + 2, openParen - sep - 2).Trim();
+        var paramsText = fullSignature.Substring(openParen + 1, fullSignature.Length - openParen - 2);
 
-        var returnText = beforeSep[..lastSpace].Trim().ToString();
-        var declaringText = beforeSep[(lastSpace + 1)..].Trim().ToString();
-        var methodName = fullSignature[(sep + 2)..openParen].Trim();
-        var paramsText = fullSignature[(openParen + 1)..^1];
-
-        if (returnText.Length == 0 || declaringText.Length == 0 || methodName.Length == 0)
-            return false;
-
-        if (!TypeNode.TryParse(returnText, out var returnType) ||
-            !TypeNode.TryParse(declaringText, out var declaringType))
+        if (methodName.Length == 0 ||
+            !TryParseMemberTypes(fullSignature.AsSpan(pos, sep - pos), out var returnType, out var declaringType))
             return false;
 
         var parameters = ImmutableArray<TypeNode>.Empty;
         if (!string.IsNullOrWhiteSpace(paramsText) && !TryParseTypeList(paramsText, out parameters))
             return false;
 
-        var declaringTypeBase = Naming.StripArity(declaringType.Base);
+        var declaringTypeBase = SignatureSyntax.StripArity(declaringType.Base);
         var typeVars = new HashSet<string>(StringComparer.Ordinal);
         if (inferTypeVars)
         {
@@ -169,8 +187,8 @@ internal sealed partial class SignatureTemplate
             // Strip only the modifiers required by the template. In T[]& matched
             // against int32[][]&, T is int32[]. T itself cannot be a byref or pointer.
             if (!candidate.Suffix.EndsWith(pattern.Suffix, StringComparison.Ordinal)) return false;
-            var remaining = candidate.Suffix[..^pattern.Suffix.Length];
-            if (remaining.AsSpan().ContainsAny('&', '*')) return false;
+            var remaining = candidate.Suffix.Substring(0, candidate.Suffix.Length - pattern.Suffix.Length);
+            if (remaining.AsSpan().IndexOfAny('&', '*') >= 0) return false;
             if (pattern.Suffix.Length > 0) concreteMatches++;
             var candidateInner = candidate.WithSuffix(remaining);
             if (bindings.TryGetValue(pattern.Base, out var existing))
@@ -199,9 +217,14 @@ internal sealed partial class SignatureTemplate
             return false;
         if (node.Base[0] == '!')
             return true;
-        return !PrimitiveSignature.IsKeyword(node.Base) &&
-               !node.Base.Contains('.') &&
-               !node.Base.Contains('/') &&
+#if NETSTANDARD2_0
+        // IDE 不加载元数据编译器，生成器已按同一 PrimitiveSignature 表输出关键字。
+        if (WhiteList.PrimitiveNames.ContainsValue(node.Base)) return false;
+#else
+        if (PrimitiveSignature.IsKeyword(node.Base)) return false;
+#endif
+        return node.Base.IndexOf('.') < 0 &&
+               node.Base.IndexOf('/') < 0 &&
                !node.Base.StartsWith("method ", StringComparison.Ordinal) &&
                !string.Equals(node.Base, declaringTypeBase, StringComparison.Ordinal);
     }
@@ -212,6 +235,15 @@ internal sealed partial class SignatureTemplate
             target.Add(node.Base);
         foreach (var arg in node.Args)
             CollectTypeVars(arg, declaringTypeBase, target);
+    }
+
+    /// <summary>方法和字段共用双冒号前的类型对。类型实参中的空格不分隔声明类型。</summary>
+    internal static bool TryParseMemberTypes(ReadOnlySpan<char> text, out TypeNode value, out TypeNode owner)
+    {
+        value = owner = null!;
+        var split = FindLastTopLevelSpace(text);
+        return split > 0 && TypeNode.TryParse(text.Slice(0, split).ToString(), out value) &&
+            TypeNode.TryParse(text.Slice(split + 1).ToString(), out owner);
     }
 
     private static int FindLastTopLevelSpace(ReadOnlySpan<char> text)
@@ -255,12 +287,12 @@ internal sealed partial class SignatureTemplate
             else if (c is '>' or ')' or ']') depth--;
             else if (c == ',' && depth == 0)
             {
-                result.Add(text[start..i].Trim());
+                result.Add(text.Substring(start, i - start).Trim());
                 start = i + 1;
             }
         }
         if (start < text.Length)
-            result.Add(text[start..].Trim());
+            result.Add(text.Substring(start).Trim());
         return result;
     }
 }

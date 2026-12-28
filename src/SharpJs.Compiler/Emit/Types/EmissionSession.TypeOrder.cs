@@ -16,15 +16,20 @@ public static partial class JsEmitter
             var byKey = new Dictionary<(int Assembly, int Token, string InstKey), ReachedType>();
             foreach (var type in reachability.Types)
             {
-                if (FrameworkAssembly.IsFramework(type.Assembly.Name)) continue;
-                if (bindings.IsRuntimeInterceptedType(type.DisplayName)) continue;
+                if (FrameworkAssembly.IsFramework(type.Assembly))
+                {
+                    if (reachability.FrameworkBodies.HasOwner(type.Assembly, type.Handle, type.InstantiationKey))
+                        byKey.TryAdd((set.IndexOf(type.Assembly), type.Token, type.InstantiationKey), type);
+                    continue;
+                }
+                if (bindings.IsRuntimeInterceptedType(type.DisplayName, framework: false, type.Assembly.Name)) continue;
                 var isInterface = TypeFacts.IsInterfaceDefinition(type.Assembly, type.Handle);
                 if (reachability.IteratorImplementations is not null || isInterface)
                 {
                     var name = TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs);
                     if (reachability.IteratorImplementations?.Contains(name) == true) continue;
                     if (isInterface &&
-                        !reachability.InterfaceBridges.Any(b => b.DefaultOwner == name) &&
+                        !reachability.DispatchBridges.Any(b => b.DefaultOwner == name) &&
                         reachability.StaticInterfaceTypes?.Contains(name) != true) continue;
                 }
                 if (TypeFacts.IsDelegateDefinition(set, type.Assembly, type.Handle, formatter)) continue;
@@ -58,6 +63,13 @@ public static partial class JsEmitter
                         Visit(baseType);
                         baseName = TypePlan.InternalTypeJsName(baseAsm, baseDef, baseArgs);
                     }
+                }
+                else
+                {
+                    // 框架基类不发射 JS 原型。第一层用户异常需要原生 Error 的内部槽，后代沿用用户继承链。
+                    var parent = type.Assembly.Metadata.GetTypeDefinition(type.Handle).BaseType;
+                    if (!parent.IsNil && bindings.IsExceptionBase(TokenResolver.TypeOf(type.Assembly, parent, formatter,
+                        new(type.TypeArgs, [])))) baseName = nameof(Web.Error);
                 }
                 ordered.Add((type, baseName));
             }

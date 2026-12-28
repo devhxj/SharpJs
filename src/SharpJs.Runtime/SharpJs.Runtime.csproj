@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SharpJs.Bindings.Core" />
+    <InternalsVisibleTo Include="SharpJs.Bindings.Generator" />
+    <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
     <Compile Include="../SharpJs.Compiler/Ir/RuntimeOp.cs" Link="RuntimeOp.cs" />
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />
   </ItemGroup>

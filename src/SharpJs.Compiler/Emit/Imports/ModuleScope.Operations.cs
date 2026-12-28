@@ -1,6 +1,6 @@
 using System.Reflection.Metadata;
-using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using static SharpJs.Compiler.Ir.MethodStructurer;
 
@@ -19,7 +19,7 @@ public static partial class JsEmitter
                 UseHelper(RuntimeOp.AsyncIterable);
             foreach (var local in ir.Locals)
                 if (local.StructInitJsType is { } initType)
-                    TypeImports.Add(initType);
+                    ReferencedTypes.Add(initType);
                 else
                     CollectDefault(local.Type);
 
@@ -59,12 +59,17 @@ public static partial class JsEmitter
             UseHelper(RuntimeOp.MemoryRelease);
         }
 
-        private void CollectOperation(IrMethod ir, BoundOperation op, HashSet<string>? cctorFieldReads)
+        private void CollectOperation(IrMethod ir, BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
         {
-            if (op is BoundCall { Target: IrModuleCallTarget referenced }) Frontend.ObserveCall(referenced);
-            if (op is BoundLoadFunction pointer) Frontend.ObservePointer(pointer);
-            // 接口分派在槽缺失时回退到载体实现，两条分支共用一次接收者判空。
-            if (op is BoundCall { InterfaceSlot: not null } or BoundRuntimeCall { InterfaceSlot: not null })
+            if (op is BoundCall { Target: IrModuleCallTarget referenced })
+            {
+                Frontend.ObserveCall(referenced, addressTaken);
+                // 运行时方法闭包也沿真实调用体收集。委托里的私有调用与直接调用共用此入口。
+                if (fromModulePath == Outputs.Runtime && !referenced.IsCrossModule)
+                    requirements.Helpers.Add(referenced.JsName);
+            }
+            // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
+            if (op is BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null })
                 UseHelper(RuntimeOp.NullCheck);
             // 复制与操作自身的依赖可以同时存在。跨模块写入的值由目标 setter 复制一次。
             switch (op)
@@ -89,7 +94,7 @@ public static partial class JsEmitter
             {
                 case BoundMakeRef r:
                     UseHelper(RuntimeOp.ManagedReference);
-                    if (r.NeedsTypesImport && r.TypeJsName is { } rtj) TypeImports.Add(rtj);
+                    if (r.TypeJsName is { } rtj) ReferencedTypes.Add(rtj);
                     break;
                 case BoundMakeModuleFieldRef r:
                     UseHelper(RuntimeOp.ManagedReference);
@@ -103,10 +108,10 @@ public static partial class JsEmitter
                     if (!mf.ReceiverIsByRef && !mf.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
-                    TypeImports.Add(lti);
+                    ReferencedTypes.Add(lti);
                     break;
                 case BoundStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti }:
-                    TypeImports.Add(sti);
+                    ReferencedTypes.Add(sti);
                     break;
                 case BoundLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
                     _imports.AddPeer(target, name);
@@ -120,10 +125,10 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewObj n:
-                    TypeImports.Add(n.TypeJsName);
+                    ReferencedTypes.Add(n.TypeJsName);
                     break;
                 case BoundInitObj i:
-                    TypeImports.Add(i.TypeJsName);
+                    ReferencedTypes.Add(i.TypeJsName);
                     break;
                 case BoundBox { Nullable: true }:
                     UseHelper(RuntimeOp.NullableBox);
@@ -156,16 +161,16 @@ public static partial class JsEmitter
                     if (c.RequiredHelper is { } ch) UseHelper(ch);
                     break;
                 case BoundCall { Target: IrBoundCallTarget { Binding: var binding } }:
-                    CollectBinding(binding);
+                    UseSelfHosted(binding);
                     break;
                 case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                     _imports.AddPeer(target, name);
                     break;
-                case BoundCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj, NeedsTypesImport: true } }:
-                    TypeImports.Add(tj);
+                case BoundCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj } }:
+                    ReferencedTypes.Add(tj);
                     break;
                 case BoundCall { Target: IrInstanceCallTarget inst }:
-                    if (inst.NeedsTypesImport && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) TypeImports.Add(inst.DeclaringTypeJsName);
+                    if (inst.HasManagedOwner && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) ReferencedTypes.Add(inst.DeclaringTypeJsName);
                     if (inst.ConstrainedNeedsBox) UseHelper(RuntimeOp.Box);
                     else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
@@ -173,16 +178,20 @@ public static partial class JsEmitter
                     UseHelper(rc.Operation);
                     if (rc.Operation is RuntimeOp.MemoryLocAlloc or RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryRvaPointer)
                         UseMemoryScope(ir);
-                    if (rc.StructFactory is { } factoryType) TypeImports.Add(factoryType);
+                    if (rc.StructFactory is { } factoryType) ReferencedTypes.Add(factoryType);
                     if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (rc.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
-                case BoundLoadFunction lf:
-                    if (lf.IsCrossModule && lf.FromModulePath is { } lfTarget && lf.MethodJsName is { } lfName)
+                case BoundLoadFunction { Invocation: var body } lf:
+                    // 委托的词法作用域可能遮蔽同名导入。调用体没有立即执行的静态初始化读边。
+                    foreach (var name in body.Parameters) Reserve(name);
+                    foreach (var (name, value) in body.Prefix)
                     {
-                        _imports.AddPeer(lfTarget, lfName);
+                        if (name != null) Reserve(name);
+                        CollectOperation(ir, value.Operation, null);
                     }
-                    if (lf.NeedsTypesImport && lf.InternalTypeJsName is { } lfType) TypeImports.Add(lfType);
+                    if (body.Result is Instruction result)
+                        CollectOperation(ir, result.Operation, null, addressTaken: true);
                     if (lf.IsVirtual) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewDelegate:
@@ -195,7 +204,7 @@ public static partial class JsEmitter
                 case BoundNewArray na:
                     UseHelper(RuntimeOp.NewArr);
                     if (!na.CovariantTags.IsDefaultOrEmpty) UseHelper(RuntimeOp.TagArray);
-                    if (na.StructTypeJs is { } nast) TypeImports.Add(nast);
+                    if (na.StructTypeJs is { } nast) ReferencedTypes.Add(nast);
                     break;
                 case BoundArrayLength:
                     UseHelper(RuntimeOp.LdLen);
@@ -210,21 +219,6 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.LdElemA);
                     break;
             }
-        }
-
-        private void CollectBinding(BindingEntry binding)
-        {
-            if (binding.Kind is BindingKind.Inline or BindingKind.Alias) return;
-            if (binding.SelfHosted is not null)
-            {
-                UseSelfHosted(binding);
-                return;
-            }
-
-            _imports.AddNamed(JsNaming.RelativeSpecifier(fromModulePath, Outputs.Runtime), binding.RuntimeExport);
-            requirements.Bindings.TryAdd(binding.RuntimeExport, binding);
-            if (binding.HelperDependencies is { Length: > 0 } deps)
-                requirements.Helpers.UnionWith(deps);
         }
     }
 }

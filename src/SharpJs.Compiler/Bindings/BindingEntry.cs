@@ -3,6 +3,9 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
+/// <summary>绑定适用的元数据范围。内置框架成员和编译器合成的语言协议各自验证目标来源。</summary>
+internal enum BindingScope { Explicit, Framework, CompilerGenerated }
+
 /// <summary>生成器从 CoreLib 提取的异常继承链、默认消息及各参数位置。-1 表示此重载缺少该参数。</summary>
 internal sealed record ExceptionConstructor(System.Collections.Immutable.ImmutableArray<string> Types,
     string DefaultMessage, int MessageIndex, int InnerIndex, int ParameterIndex);
@@ -14,32 +17,40 @@ public enum BindingStatus
     Refused,
 }
 
-/// <summary>Points a <see cref="BindingEntry"/> to a self-hosted C# static method compiled by SharpJs into <c>bindings.mjs</c>.</summary>
+/// <summary>指向当前映像内的自举方法。路径和导出名跟随生产者声明，调用方只分配本地别名。</summary>
 public sealed record SelfHostedBinding(
     LoadedAssembly Assembly,
     MethodDefinitionHandle Handle,
     int Token,
     string ExportName,
-    string SourceName = "");
+    string ModulePath,
+    string SourceName = "")
+{
+    /// <summary>仅构建时核实的自举映像可以参与依赖内置表示约定的结构恢复。</summary>
+    internal bool IsBuiltIn => WhiteList.Find(Assembly) != null;
+}
 
-/// <summary>
-/// One JS primitive, inline/alias template, refused marker, or self-hosted C# binding entry in the live table (GOAL §8, §5.3).
-/// Keys are full API signatures. CI hard rule: every <see cref="BindingStatus.Bound"/> row in the default primitive table
-/// and core binding assembly must reference a differential case step verifying its CoreCLR-vs-Node behavior.
-/// </summary>
+/// <summary>由完整 CIL 签名索引的基础适配或限制。Import 的实现必须来自当前映像。</summary>
 public sealed record BindingEntry(
     string FullSignature,
     string RuntimeExport,
-    string RuntimeCode,
     string FidelityNote,
     string DifferentialCase = "",
-    BindingStatus Status = BindingStatus.Bound,
-    string[]? HelperDependencies = null,
     SelfHostedBinding? SelfHosted = null,
     BindingKind Kind = BindingKind.Import,
     string? InlineTemplate = null)
 {
-    internal string? OriginalRuntimeExport { get; init; }
+    /// <summary>只有显式 Reject 会阻断基础调用。</summary>
+    public BindingStatus Status => Kind == BindingKind.Reject ? BindingStatus.Refused : BindingStatus.Bound;
+    internal BindingScope Scope { get; init; }
+    /// <summary>内部声明限定的目标程序集简单名，按转发后的元数据身份核对。</summary>
+    public string? TargetAssembly { get; init; }
+    /// <summary>缺少目标实现映像时才启用的基础适配，与可选改写开关无关。</summary>
+    public bool Fallback { get; init; }
+    /// <summary>自举方法在原操作数之后接收的附加信息。用户虚槽始终使用原签名。</summary>
+    internal ImportArguments ExtraArguments { get; init; }
+    /// <summary>以原始 CIL 栈表示传给运行时，选定接收者前不转换参数。</summary>
+    internal bool RawStack { get; init; }
     internal string? DefaultValueFor { get; init; }
     internal Ir.RuntimeOp? CompileOperation { get; init; }
     internal ExceptionConstructor? ExceptionConstructor { get; init; }

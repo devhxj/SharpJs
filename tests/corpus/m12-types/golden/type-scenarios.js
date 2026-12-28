@@ -1,6 +1,48 @@
-import { $Example_Cell, $Example_Item_601__int32, $Example_Item_601__string } from "./types.mjs";
-import { _108a0cebdc4430d6, _de68b8617a069e13 } from "./bindings.mjs";
+import { _de68b8617a069e13 } from "./clr/DecimalModule.js";
+import { _108a0cebdc4430d6 } from "./clr/StringModule.js";
 import { ArrayDimension, Clone, CreateArray, CreateException, CreateObject, CreateReference, DecimalConstant, GetArrayElement, IsInstance, LiftedAnd, LiftedOr, MonitorAcquire, MonitorExit, NullableValue, ObjectString, ObjectType, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray, TagTask, TaskFromResult, TypeEquals, TypeHandle } from "./runtime.mjs";
+
+class $Example_Cell {
+  $type = "Cell";
+  $types = ["Cell", "System.ValueType", "System.Object"];
+  Value = 0;
+  $clone() {
+    const $c = new $Example_Cell;
+    $c.Value = this.Value;
+    return $c;
+  }
+}
+
+class $Example_Item_601__int32 {
+  $type = "Item<int32>";
+  $types = ["Item<int32>", "IFlag", "System.Object"];
+  Read__int32(value) {
+    return Math.imul(value, 3);
+  }
+  ToString__() {
+    return "item";
+  }
+  static $new__() {
+    const $o = new $Example_Item_601__int32;
+    $o.$ctor__();
+    return $o;
+  }
+  $ctor__() { }
+}
+
+class $Example_Item_601__string {
+  $type = "Item<string>";
+  $types = ["Item<string>", "IFlag", "System.Object"];
+  ToString__() {
+    return "item";
+  }
+  static $new__() {
+    const $o = new $Example_Item_601__string;
+    $o.$ctor__();
+    return $o;
+  }
+  $ctor__() { }
+}
 
 function Acquire(target, count) {
   const value2 = count.get();

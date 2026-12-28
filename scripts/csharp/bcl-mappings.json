@@ -2,6 +2,11 @@
   {
     "Module": "Math",
     "Type": "System.Math",
+    "Fallbacks": [
+      "static System.Math.Abs(double)",
+      "static System.Math.Min(double, double)",
+      "static System.Math.Max(double, double)"
+    ],
     "Digest": "a2f42fed22e907fd68fe76ad837490f6a850386294cd96b4bc35886f7aa28457",
     "Tests": {
       "static System.Math.Abs(double)": "MathOps.DoubleOps",
@@ -29,7 +34,8 @@
       "static System.Math.Tanh(double)": "MathOps.Tanh",
       "static System.Math.Truncate(double)": "MathOps.DoubleOps"
     },
-    "Refused": {
+    "Refused": {},
+    "Discarded": {
       "static System.Math.Acosh(double)": "Acosh(2.0) differs by one ULP between CoreCLR and V8.",
       "static System.Math.Atanh(double)": "Atanh(0.5) differs by one ULP between CoreCLR and V8."
     }
@@ -37,6 +43,14 @@
   {
     "Module": "Double",
     "Type": "System.Double",
+    "Fallbacks": [
+      "static double.IsFinite(double)",
+      "static double.IsInfinity(double)",
+      "static double.IsNaN(double)",
+      "static double.IsNegativeInfinity(double)",
+      "static double.IsPositiveInfinity(double)"
+    ],
+    "Optimizations": ["static double.IsNaN(double)", "static double.IsNegativeInfinity(double)", "static double.IsPositiveInfinity(double)"],
     "Digest": "f5f93d6fd4278de45488bf1ff1f8ecdd54985542510923265fb12b28a6dc66c1",
     "Tests": {
       "static double.IsFinite(double)": "MathOps.DoubleFlags",
@@ -50,6 +64,14 @@
   {
     "Module": "Single",
     "Type": "System.Single",
+    "Fallbacks": [
+      "static float.IsFinite(float)",
+      "static float.IsInfinity(float)",
+      "static float.IsNaN(float)",
+      "static float.IsNegativeInfinity(float)",
+      "static float.IsPositiveInfinity(float)"
+    ],
+    "Optimizations": ["static float.IsNaN(float)", "static float.IsNegativeInfinity(float)", "static float.IsPositiveInfinity(float)"],
     "Digest": "be2ce6347ba3997d86df231f488876813099bd672c52197a008983c0171b0231",
     "Tests": {
       "static float.IsFinite(float)": "MathOps.SingleFlags",

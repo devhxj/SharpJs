@@ -23,7 +23,7 @@
 
 ## 规则归属
 
-- **调用和绑定**。[声明](../src/SharpJs.Runtime/RuntimeIntrinsicAttribute.cs) 记录开放签名、尾部空引用和可选布尔实参。[生成器](../src/SharpJs.Bindings.Generator/WhiteListWriter.cs) 把规则交给验证器，缺省与显式 false 分开。132 条 CilCall 中有 24 条消费原始栈。Core 150 条、Runtime 182 条成员绑定，共 332 条。新增 5 条窗口与 4 条任务绑定的差分入口见 [extensions](../tests/corpus/extensions/case.txt)。[BindingTable](../src/SharpJs.Compiler/Bindings/BindingTable.cs) 按签名覆盖后再建索引，防止旧构造器、导出或泛型模板绕过拒绝项。
+- **调用和绑定。** M15 用 [extensions](../tests/corpus/extensions/case.txt) 对照窗口与任务重载，验证缺省参数和显式 `false`。当前由[所属模块](../src/SharpJs.Bindings.Core/module/)声明完整签名并在方法体中处理重载差异，显式禁用按[基础契约](WHITELIST-DESIGN.md#契约与验证)核对。
 - **求值和结构**。继续直接使用 ILSpy 的方法树与变换。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 在内联前记录 initobj 与默认值的关联。即使 ILSpy 消去写入，表达式仍能复用已验证的无参工厂。[实参翻译](../src/SharpJs.Compiler/Ir/Decompiler/ILAstCalls.cs) 保留可能被后续实参改写的读点。[BooleanFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BooleanFacts.cs) 区分可用作分支条件和结果已规范为 0 或 1，防止普通整数被改写成布尔值。挂起点依据验证后的 builder 操作定位。
 - **分派**。静态和实例调用共用默认接口实现的选择规则。闭合接口身份和继承关系决定唯一最具体实现。框架数值接口的用户实现仍需进入编译闭包。验证器用同一受约束类型判定是否可以直接发射原语运算。
 - **值和异步**。[窗口复制](../src/SharpJs.Runtime/RuntimeModule.SpanMutation.cs) 先检查容量，重叠区域按 memmove 语义处理，结构体按元素复制，引用保留身份，字符串按 UTF-16 码元读取。[任务实现](../src/SharpJs.Runtime/RuntimeModule.Async.cs) 区分取消和以取消异常构造的失败任务。WhenAll 在输入都已完成时同步结算，否则保留调用时的任务快照，故障优先于取消。
@@ -59,11 +59,11 @@
 
 ## 复现与边界
 
-全量命令沿用 [M14 复现步骤](M14-REFACTOR.md#复现)，将输出目录设为 `out/m15`。专项筛选另加 M15ResolutionTests、SessionReuseTests、StaticInterfaceDispatchTests 三个类。以下命令用于单独运行本轮输入和测量当前版本。
+M15 沿用当时的 M14 验证范围，输出目录为 `out/m15`。现行全量命令见[路线图](../ROADMAP.md#复现与验证命令)。专项筛选另加 M15ResolutionTests、SessionReuseTests、StaticInterfaceDispatchTests 三个类。以下命令用于单独运行本轮输入和测量当前版本。
 
 ```sh
-dotnet run --file scripts/csharp/check-language.cs -c Release -p:NuGetAudit=false -- --prefix m15- --out out/m15/m15probe
-DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -p:NuGetAudit=false -- 11
+dotnet run --file scripts/csharp/check-language.cs -c Release -- --prefix m15- --out out/m15/m15probe
+DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 11
 ```
 
 第二条命令默认读取当前工作树的语料。要复测历史对比，需要保留扩展前的输入快照及两套驱动和编译器。测量使用下列本地目录，普通检出不含这些二进制文件。

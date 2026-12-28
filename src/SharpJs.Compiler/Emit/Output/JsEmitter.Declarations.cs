@@ -48,28 +48,47 @@ public static partial class JsEmitter
         return sb.ToString();
     }
 
-    private static string RenderBindingJsDoc(BindingEntry entry, IrMethod? ir = null)
+    /// <summary>按实际实现身份关联存活的调用、委托和默认值工厂，导出名只在所属文件内唯一。</summary>
+    private static Dictionary<string, Dictionary<string, string>> BindingDocumentation(
+        List<ModuleEmitPlan> plans, HashSet<BindingEntry> emitted)
+    {
+        var byMethod = emitted.OrderBy(e => e.FullSignature, StringComparer.Ordinal)
+            .ThenBy(e => e.TargetAssembly, StringComparer.Ordinal)
+            .ToLookup(e => (e.SelfHosted!.Assembly, e.SelfHosted.Handle));
+        var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        foreach (var plan in plans)
+        {
+            if (plan.IsEntry) continue;
+            foreach (var (ir, _) in plan.Methods)
+            {
+                if (ir.Assembly == null) continue;
+                var rows = byMethod[(ir.Assembly, ir.MethodHandle)].ToArray();
+                if (rows.Length == 0) continue;
+                if (!result.TryGetValue(plan.ModulePath, out var docs))
+                    result.Add(plan.ModulePath, docs = new(StringComparer.Ordinal));
+                docs.Add(ir.JsName, RenderBindingJsDoc(rows, ir));
+            }
+        }
+        return result;
+    }
+
+    private static string RenderBindingJsDoc(BindingEntry[] rows, IrMethod ir)
     {
         var sb = new StringBuilder();
         sb.Append("/**\n");
-        sb.Append(" * ").Append(EscapeJsDoc(entry.FullSignature)).Append('\n');
-        var hasNote = !string.IsNullOrWhiteSpace(entry.FidelityNote);
-        var sourceName = entry.SelfHosted?.SourceName;
-        var hasSource = !string.IsNullOrWhiteSpace(sourceName);
-        var hasDiff = !string.IsNullOrWhiteSpace(entry.DifferentialCase);
-        if (hasNote || hasSource || hasDiff)
+        foreach (var entry in rows)
         {
-            sb.Append(" *\n");
-            if (hasNote) sb.Append(" * ").Append(EscapeJsDoc(entry.FidelityNote)).Append('\n');
-            if (hasSource) sb.Append(" * Source: `").Append(EscapeJsDoc(sourceName!)).Append("`\n");
-            if (hasDiff) sb.Append(" * Diff: `").Append(EscapeJsDoc(entry.DifferentialCase)).Append("`\n");
+            sb.Append(" * ").Append(EscapeJsDoc(entry.FullSignature)).Append('\n');
+            if (!string.IsNullOrWhiteSpace(entry.FidelityNote))
+                sb.Append(" * ").Append(EscapeJsDoc(entry.FidelityNote)).Append('\n');
+            if (!string.IsNullOrWhiteSpace(entry.DifferentialCase))
+                sb.Append(" * Diff: `").Append(EscapeJsDoc(entry.DifferentialCase)).Append("`\n");
         }
-        if (ir is not null)
-        {
-            foreach (var p in ir.Parameters)
-                sb.Append(" * @param {").Append(p.Marshal.DtsType).Append("} ").Append(p.Name).Append('\n');
-            sb.Append(" * @returns {").Append(ir.ReturnMarshal.DtsType).Append("}\n");
-        }
+        if (rows[0].SelfHosted?.SourceName is { Length: > 0 } source)
+            sb.Append(" * Source: `").Append(EscapeJsDoc(source)).Append("`\n");
+        foreach (var p in ir.Parameters)
+            sb.Append(" * @param {").Append(p.Marshal.DtsType).Append("} ").Append(p.Name).Append('\n');
+        sb.Append(" * @returns {").Append(ir.ReturnMarshal.DtsType).Append("}\n");
         sb.Append(" */\n");
         return sb.ToString();
     }

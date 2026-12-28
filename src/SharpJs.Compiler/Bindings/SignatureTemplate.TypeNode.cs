@@ -51,11 +51,11 @@ internal sealed partial class SignatureTemplate
                 break;
             }
 
-            var core = text[..end].Trim();
-            var suffix = text[end..];
+            var core = text.Substring(0, end).Trim();
+            var suffix = text.Substring(end);
             if (core.Length == 0) return false;
 
-            if (core.EndsWith('>'))
+            if (core[core.Length - 1] == '>')
             {
                 var angleOpen = FindMatchingOpenAngle(core);
                 if (angleOpen < 0) return false;
@@ -66,8 +66,8 @@ internal sealed partial class SignatureTemplate
                     node = new TypeNode(core, ImmutableArray<TypeNode>.Empty, suffix);
                     return true;
                 }
-                var baseName = core[..angleOpen].Trim();
-                var argsText = core[(angleOpen + 1)..^1];
+                var baseName = core.Substring(0, angleOpen).Trim();
+                var argsText = core.Substring(angleOpen + 1, core.Length - angleOpen - 2);
                 if (!TryParseTypeList(argsText, out var args)) return false;
                 node = new TypeNode(baseName, args, suffix);
                 return true;
@@ -110,12 +110,9 @@ internal sealed partial class SignatureTemplate
 
         public override int GetHashCode()
         {
-            var hash = new HashCode();
-            hash.Add(Base, StringComparer.Ordinal);
-            hash.Add(Suffix, StringComparer.Ordinal);
-            hash.Add(Args.Length);
-            foreach (var arg in Args) hash.Add(arg);
-            return hash.ToHashCode();
+            var hash = (Base, Suffix, Args.Length).GetHashCode();
+            foreach (var arg in Args) hash = (hash, arg).GetHashCode();
+            return hash;
         }
     }
 }

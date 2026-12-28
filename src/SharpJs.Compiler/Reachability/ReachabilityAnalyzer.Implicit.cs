@@ -38,7 +38,7 @@ public static partial class ReachabilityAnalyzer
         private MethodDispatch.Owner? UserType(TypeInfo type)
         {
             if (type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var assembly, out var handle) ||
-                FrameworkAssembly.IsFramework(assembly.Name)) return null;
+                FrameworkAssembly.IsFramework(assembly)) return null;
             return new MethodDispatch.Owner(assembly, handle, new(type.Args, []));
         }
 
@@ -66,7 +66,7 @@ public static partial class ReachabilityAnalyzer
             if (implementation is { } callback)
             {
                 EnqueueMethod(ResolvedMethod.From(callback), "equality", module);
-                _bridges.Add(new InterfaceBridge(owner.ClassName, "$equals", callback.Slot(set, _formatter), 1, null));
+                _bridges.Add(new DispatchBridge(owner.ClassName, "$equals", callback.Slot(set, _formatter), 1, null));
                 return;
             }
             // ValueType.Equals compares the instance fields when a struct
@@ -115,17 +115,20 @@ public static partial class ReachabilityAnalyzer
             }
         }
 
-        private void EnqueueAsyncStateMachine(TypeInfo smType, MetadataReader metadata, ModuleRecord module)
+        private void EnqueueAsyncStateMachine(MethodDispatch.BuilderCallback callback, MetadataReader metadata, ModuleRecord module)
         {
+            if (callback.Receiver is not { } smType) return;
             MarkTypeInfo(smType, metadata, module);
-            if (DefinitionOf(smType, metadata) is not { } smDef) return;
-            var smInst = new Instantiation(smType.Args, []);
-            if (enableRta) AllocateType(smDef.Assembly, smDef.Handle, smInst, module);
-            // 构建器只隐式调用 IAsyncStateMachine.MoveNext；同名辅助方法和其他接口成员仍需真实调用点。
-            var owner = new MethodDispatch.Owner(smDef.Assembly, smDef.Handle, smInst);
-            if (MethodDispatch.ImplicitCallback(set, _formatter, owner, typeof(System.Runtime.CompilerServices.IAsyncStateMachine),
-                nameof(System.Runtime.CompilerServices.IAsyncStateMachine.MoveNext)) is { } callback)
-                EnqueueMethod(ResolvedMethod.From(callback), "async-sm", module);
+            if (callback.Target is not { } target) return;
+            if (TypeFacts.IsInterfaceDefinition(target.Owner.Assembly, target.Owner.Type))
+            {
+                if (enableRta) RecordVirtualSlot(target);
+                return;
+            }
+            // 值类型状态机通常由 initobj 初始化，没有可供 RTA 发现的 newobj。
+            if (enableRta && DefinitionOf(smType, metadata) is { } smDef)
+                AllocateType(smDef.Assembly, smDef.Handle, new(smType.Args, []), module);
+            EnqueueMethod(ResolvedMethod.From(target), "async-sm", module);
         }
 
         private bool IsIteratorImplementation(MethodItem item, ResolvedMethod target)

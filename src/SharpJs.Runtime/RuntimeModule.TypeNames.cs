@@ -31,9 +31,9 @@ public static partial class RuntimeModule
 
     [RuntimeIntrinsic(RuntimeOp.RuntimeTypeName)]
     [Jazor(Op.Compile, "instance string System.Reflection.MemberInfo::get_Name()",
-        nameof(RuntimeOp.RuntimeTypeName), DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
+        nameof(RuntimeOp.RuntimeTypeName), RawStack = true, DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
     [Jazor(Op.Compile, "instance string System.Type::get_Name()",
-        nameof(RuntimeOp.RuntimeTypeName), DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
+        nameof(RuntimeOp.RuntimeTypeName), RawStack = true, DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
     public static string RuntimeTypeName(object? value)
     {
         string tag = RuntimeTypeToken(value);

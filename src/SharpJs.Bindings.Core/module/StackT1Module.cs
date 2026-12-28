@@ -1,10 +1,12 @@
 using SharpJs.Bindings;
+using SharpJs.Runtime;
 using SharpJs.Web;
 
 namespace SharpJs.Bindings.Core;
 
 /// <summary>System.Collections.Generic.Stack&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
 [Jazor(Op.Alias, "System.Collections.Generic.Stack<T>", "Array")]
+[SharpJs.Web.ESModule("clr/StackT1Module.js")]
 internal static class StackT1Module
 {
     /// <summary>instance void System.Collections.Generic.Stack&lt;T&gt;::.ctor()</summary>
@@ -45,7 +47,7 @@ internal static class StackT1Module
     public static object? _7b7962a5cc23ab69(SharpJs.Web.Array<object?> stack)
     {
         if (stack is null) throw new NullReferenceException();
-        if (stack.Length == 0) throw new InvalidOperationException("Stack empty.");
+        if (stack.Length == 0) throw new InvalidOperationException(FrameworkResources.InvalidOperation_EmptyStack);
         return stack.Pop();
     }
 
@@ -58,7 +60,7 @@ internal static class StackT1Module
     {
         if (stack is null) throw new NullReferenceException();
         var len = stack.Length;
-        if (len == 0) throw new InvalidOperationException("Stack empty.");
+        if (len == 0) throw new InvalidOperationException(FrameworkResources.InvalidOperation_EmptyStack);
         return stack[len - 1];
     }
 }

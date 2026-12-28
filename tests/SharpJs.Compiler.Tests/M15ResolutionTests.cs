@@ -9,24 +9,23 @@ namespace SharpJs.Compiler.Tests;
 public sealed class M15ResolutionTests
 {
     [Fact]
-    public void LastDeclarationWinsAcrossAllIndexes()
+    public void RejectWinsInEitherOrderAcrossAllIndexes()
     {
         const string signature = "instance void Custom.Box<TItem>::.ctor(TItem)";
-        var original = new BindingEntry(signature, "old", "", "initial");
-        var refused = new BindingEntry(signature, "", "", "removed", Status: BindingStatus.Refused);
+        var original = new BindingEntry(signature, "old", "initial");
+        var refused = new BindingEntry(signature, "", "removed", Kind: BindingKind.Reject);
         var closed = "instance void Custom.Box<int32>::.ctor(int32)";
         foreach (var table in new[] { new BindingTable([original, refused]), new BindingTable([original]).Merge([refused]) })
         {
             Assert.Same(refused, Assert.Single(table.Entries));
             Assert.True(table.TryGet(closed, out var match));
             Assert.Same(refused, match);
-            Assert.False(table.TryGetByExport("old", out _));
             Assert.False(table.IsRuntimeInterceptedType("Custom.Box<int32>"));
         }
-        var restored = new BindingTable([refused, original]);
-        Assert.True(restored.TryGet(closed, out var active));
-        Assert.Same(original, active);
-        Assert.True(restored.IsRuntimeInterceptedType("Custom.Box<int32>"));
+        var reversed = new BindingTable([refused, original]);
+        Assert.True(reversed.TryGet(closed, out var active));
+        Assert.Same(refused, active);
+        Assert.False(reversed.IsRuntimeInterceptedType("Custom.Box<int32>"));
     }
 
     [Fact]
@@ -71,19 +70,20 @@ public sealed class M15ResolutionTests
     }
 
     [Fact]
-    public void ReusedBindingDeclarationsRespectOwnersAndPreviouslyAllocatedExports()
+    public void ReusedBindingDeclarationsPreserveExportIdentityAndReattachTheCurrentImage()
     {
         var file = Path.Combine(AppContext.BaseDirectory, BindingScanner.CoreBindingsAssemblyFileName);
         using var first = AssemblySet.Open(file);
         using var next = AssemblySet.Open(file);
-        var original = BindingScanner.ScanAssembly(first.Main, new TypeNameFormatter(first)).Entries
+        var original = BindingScanner.Attach(first.Main, WhiteList.CoreBindings)
             .First(e => e.SelfHosted != null);
-        var renamed = BindingScanner.ScanAssembly(next.Main, new TypeNameFormatter(next), [original.RuntimeExport]).Entries
+        var reopened = BindingScanner.Attach(next.Main, WhiteList.CoreBindings)
             .Single(e => e.FullSignature == original.FullSignature);
         Assert.Same(first.Main, original.SelfHosted!.Assembly);
-        Assert.Same(next.Main, renamed.SelfHosted!.Assembly);
-        Assert.Equal(original.RuntimeExport + "_2", renamed.RuntimeExport);
-        Assert.Equal(renamed.RuntimeExport, renamed.SelfHosted.ExportName);
+        Assert.Same(next.Main, reopened.SelfHosted!.Assembly);
+        Assert.Equal(original.SelfHosted.ModulePath, reopened.SelfHosted.ModulePath);
+        Assert.Equal(original.RuntimeExport, reopened.RuntimeExport);
+        Assert.Equal(reopened.RuntimeExport, reopened.SelfHosted.ExportName);
     }
 
     [Fact]

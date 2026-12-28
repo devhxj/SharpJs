@@ -81,7 +81,30 @@ internal sealed class CopyValue(ILInstruction value, StackType type, SourcePosit
 internal sealed class Instruction(BoundOperation operation, StackType? type, ILInstruction[] children, SourcePosition? origin)
     : ILInstruction(type, origin)
 {
-    public BoundOperation Operation { get; } = operation;
+    public BoundOperation Operation { get; private set; } = operation;
+
+    /// <summary>按绑定阶段给出的参数索引构造展开步骤。负索引引用同一作用域内已经求值的步骤。</summary>
+    /// <remarks>直接调用与方法指针共用此投影。调用方决定中间值保存在哪个词法作用域。
+    /// ILSpy 变换改变原始实参时返回空值，由调用方拒绝本次恢复。</remarks>
+    internal static ILInstruction? ExpandStep(BoundOperation operation, ReadOnlySpan<int> indices,
+        ReadOnlySpan<ILInstruction> inputs, ReadOnlySpan<ILInstruction> previous, SourcePosition? origin)
+    {
+        var arguments = new ILInstruction[indices.Length];
+        for (int i = 0; i < indices.Length; i++)
+        {
+            var index = indices[i];
+            if (index >= inputs.Length || index < 0 && ~index >= previous.Length) return null;
+            arguments[i] = index < 0 ? previous[~index] : inputs[index];
+        }
+        return operation is BoundCopy ? arguments[0] : new Instruction(operation, operation.Representation, arguments, origin);
+    }
+
+    /// <summary>保留原调用的子项、返回表示和来源。词法树与控制流出口可能引用同一指令。</summary>
+    internal void InlineCall(Bindings.InlineTemplate template)
+    {
+        var call = (BoundCall)Operation;
+        Operation = call with { Target = new IrInlineCallTarget(template) };
+    }
     public override ILInstruction[] Children { get; } = children;
     public override InstructionFlags DirectFlags => Operation switch
     {

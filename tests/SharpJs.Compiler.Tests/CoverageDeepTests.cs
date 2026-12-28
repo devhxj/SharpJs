@@ -48,7 +48,7 @@ public sealed class CoverageDeepTests
     [Fact]
     public void IrMethod_Format_RendersOpAndTerminatorFamilies()
     {
-        var binding = new BindingEntry("sig", "export", "code", "note");
+        var binding = new BindingEntry("sig", "export", "note");
         var method = new IrMethod
         {
             DisplayName = "Demo::Run", JsName = "Run", IsInstance = false, IsConstructor = false, GenericParameterCount = 2,
@@ -83,13 +83,14 @@ public sealed class CoverageDeepTests
                     new IrCopy(4, StackType.Int32, 0),
                     new IrCall(4, StackType.Int32, new IrBoundCallTarget(binding), [0, 1]),
                     new IrCall(4, StackType.Int32, new IrModuleCallTarget(null!, default, "f", "m.js", true, MarshallingTable.For(TypeInfo.Void), []), []),
-                    new IrCall(4, StackType.Int32, new IrInternalStaticCallTarget(null!, default, "T", "M", false), []),
+                    new IrCall(4, StackType.Int32, new IrInternalStaticCallTarget(null!, default, "T", "M"), []),
                     new IrCall(4, StackType.Int32, new IrInstanceCallTarget(null!, default, "T", "M", true, false, false, false, null, false, false), []),
                     new IrCall(null, null, new IrInstanceCallTarget(null!, default, "T", "M", false, false, false, false, null, false, false), []),
                     new IrRuntimeCall(4, StackType.Int32, RuntimeOp.DivI4, [0, 1]),
                     new IrRuntimeCall(null, null, RuntimeOp.HandlerLeave, []),
-                    new IrLoadFunction(4, false, "T::M", false, null, null, false, "M", null, false),
-                    new IrNewDelegate(4, 0, 1, "System.Action"),
+                    new IrLoadFunction(4, false, "T::M", null,
+                        new IrInvocation([], [new IrCall(null, null, new IrBoundCallTarget(binding), [])])),
+                    new IrNewDelegate(4, 0, 1, "System.Action", 0),
                     new IrInvokeDelegate(4, StackType.Int32, 0, [1]),
                     new IrInvokeDelegate(null, null, 0, []),
                     new IrNewArray(4, 0, "Int32Array", "System.Int32", null),

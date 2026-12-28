@@ -48,6 +48,9 @@ internal static class ProtocolAnalysis
                             case RuntimeOp.SpanToArray: Add("span.copy"); break;
                             case RuntimeOp.SpanSlice or RuntimeOp.SpanSliceFrom: Add("span.slice"); break;
                             case RuntimeOp.ArraySlice: Add("array.copy"); break;
+                            // 运行时操作已在调用点解析。签名相同的自举实现不会自动取得锁协议。
+                            case RuntimeOp.MonitorEnter or RuntimeOp.MonitorAcquire: Add("monitor.enter"); break;
+                            case RuntimeOp.MonitorExit when InCleanup(): Add("monitor.exit"); break;
                         }
                         break;
                     case BoundEndFilter:
@@ -74,8 +77,8 @@ internal static class ProtocolAnalysis
                         if (name is "GetEnumerator" or "MoveNext" or "get_Current" or "GetAsyncEnumerator" or "MoveNextAsync")
                             Add("iterator." + name);
                         break;
-                    case BoundCall { Target: IrBoundCallTarget bound }:
-                        if (CallTargetFacts.BoundEvent(bound, InCleanup()) is { } kind) Add(kind);
+                    case BoundCall { Target: IrBoundCallTarget bound } when InCleanup() && CallTargetFacts.IsDisposeBinding(bound):
+                        Add("resource.dispose");
                         break;
                 }
             }

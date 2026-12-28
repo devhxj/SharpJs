@@ -19,30 +19,30 @@ public static partial class RuntimeModule
     [RuntimeIntrinsic(RuntimeOp.InlineArrayElementRef)]
     [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlyElementRef)]
     [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRef(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayElementRef), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayElementRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayElementRefReadOnly(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayReadOnlyElementRef), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayReadOnlyElementRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? GetInlineArrayElementReference(object? buffer, int index)
         => ElementRef(Deref(buffer), index, false, false);
 
     [RuntimeIntrinsic(RuntimeOp.InlineArrayFirstRef)]
     [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlyFirstRef)]
     [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRef(TBuffer&)",
-        nameof(RuntimeOp.InlineArrayFirstRef), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayFirstRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     [Jazor(Op.Compile, "generic<2> TElement& <PrivateImplementationDetails>::InlineArrayFirstElementRefReadOnly(TBuffer&)",
-        nameof(RuntimeOp.InlineArrayReadOnlyFirstRef), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayReadOnlyFirstRef), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? GetInlineArrayFirstElementReference(object? buffer)
         => ElementRef(Deref(buffer), 0, false, false);
 
     [RuntimeIntrinsic(RuntimeOp.InlineArrayMutableSpan)]
     [Jazor(Op.Compile, "generic<2> System.Span<TElement> <PrivateImplementationDetails>::InlineArrayAsSpan(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayMutableSpan), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayMutableSpan), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? InlineArrayAsSpan(object? buffer, int length)
         => SpanFromSlice(Deref(buffer), 0, length);
 
     [RuntimeIntrinsic(RuntimeOp.InlineArrayReadOnlySpan)]
     [Jazor(Op.Compile, "generic<2> System.ReadOnlySpan<TElement> <PrivateImplementationDetails>::InlineArrayAsReadOnlySpan(TBuffer&, int32)",
-        nameof(RuntimeOp.InlineArrayReadOnlySpan), DifferentialCase = "Strings.Concat5")]
+        nameof(RuntimeOp.InlineArrayReadOnlySpan), CompilerGenerated = true, DifferentialCase = "Strings.Concat5")]
     public static object? InlineArrayAsReadOnlySpan(object? buffer, int length)
         => SpanFromSlice(Deref(buffer), 0, length);
 

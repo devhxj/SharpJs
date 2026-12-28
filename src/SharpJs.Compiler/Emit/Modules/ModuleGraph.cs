@@ -12,13 +12,17 @@ public readonly record struct ModuleDependency(string FromModule, string ToModul
 /// <remarks>依赖来自优化和裁剪后的实际导入。顶层 await 环是错误，同步初始化读边只产生警告。</remarks>
 internal static partial class ModuleGraph
 {
-    public static ImmutableArray<ModuleDependency> Analyze(
-        IReadOnlyList<ModuleDocument> documents, List<Diagnostic> diagnostics, GeneratedModules generated)
+    /// <summary>从所有入口沿静态导入及再导出链接，只保留实际加载的文档。无绑定的副作用导入也产生边。</summary>
+    public static ImmutableArray<ModuleDependency> Link(
+        List<ModuleDocument> documents, List<Diagnostic> diagnostics, GeneratedModules generated)
     {
-        var paths = documents.ToDictionary(m => m.Path, m => m.Path, ModuleOutputPath.Comparer);
+        var modules = documents.ToDictionary(m => m.Path, ModuleOutputPath.Comparer);
         var edges = new HashSet<ModuleDependency>();
-        foreach (var document in documents)
+        var pending = new Queue<ModuleDocument>(documents.Where(d => !generated.Contains(d.Path)));
+        var paths = new Dictionary<string, string>(ModuleOutputPath.Comparer);
+        while (pending.TryDequeue(out var document))
         {
+            if (!paths.TryAdd(document.Path, document.Path)) continue;
             foreach (var statement in document.Program.Body)
             {
                 var source = statement switch
@@ -29,14 +33,17 @@ internal static partial class ModuleGraph
                     _ => null,
                 };
                 if (source is null || Resolve(document.Path, source.Value) is not { } path) continue;
-                if (paths.TryGetValue(path, out var target))
-                    edges.Add(new ModuleDependency(document.Path, target));
+                if (modules.TryGetValue(path, out var target))
+                {
+                    if (edges.Add(new ModuleDependency(document.Path, target.Path))) pending.Enqueue(target);
+                }
                 else if (generated.Contains(path) &&
                     !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                        $"模块 {document.Path} 引用了未生成的编译器保留文件 {path}。"));
+                        $"模块 {document.Path} 引用了未生成的模块 {path}。"));
             }
         }
+        documents.RemoveAll(document => !paths.ContainsKey(document.Path));
         if (edges.Count != 0 && !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
             CheckLinks(documents, paths, diagnostics);
         if (edges.Count != 0 && documents.Any(d => d.HasTopLevelAwait || d.InitializerReads?.Count > 0))

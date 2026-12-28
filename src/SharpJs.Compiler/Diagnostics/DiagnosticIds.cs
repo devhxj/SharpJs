@@ -24,4 +24,5 @@ static class DiagnosticIds
     public const string InvalidContractArgument = "SJS0014";
     public const string InvalidInlineTemplate = "SJS0015";
     public const string InvalidDebugSymbols = "SJS0016";
+    public const string MissingRejectNote = "SJS0017";
 }

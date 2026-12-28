@@ -7,6 +7,7 @@ namespace SharpJs.Bindings.Core;
 /// <remarks>
 /// 键的查找、比较和异常由 <see cref="RuntimeModule"/> 的字典方法维护，这里只负责解开只读包装并拒绝写入。
 /// </remarks>
+[SharpJs.Web.ESModule("clr/IDictionaryT2Module.js")]
 internal static class IDictionaryT2Module
 {
     [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::Add(K, V)",

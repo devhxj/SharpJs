@@ -8,6 +8,11 @@ using Math = System.Math;
 public static class Strings
 {
     public static string Empty() => string.Empty;
+    public static string ReplaceEmpty()
+    {
+        try { return "abc".Replace("", "x"); }
+        catch (ArgumentException error) { return error.Message; }
+    }
     public static string Concat3(string a, string? b, string c) => string.Concat(a, b, c);
     public static string Concat4(string a, string b, string? c, string d) => string.Concat(a, b, c, d);
     public static string Concat5(string a, string? b, string c, string? d, string e) => string.Concat(a, b, c, d, e);
@@ -50,8 +55,50 @@ public static class Strings
 public static class MathOps
 {
     public static int AbsI32(int x) => Math.Abs(x);
+    public static string AbsMessage(int x)
+    {
+        try { Math.Abs(x); return "ok"; }
+        catch (OverflowException error) { return error.Message; }
+    }
+    public static int AbsSByte(int x) => Math.Abs((sbyte)x);
+    public static int AbsShort(int x) => Math.Abs((short)x);
+    public static long AbsNative(long x) => Math.Abs((nint)x);
     public static int MinMax(int a, int b) => Math.Max(a, b) * 100 + Math.Min(a, b);
     public static int Clamp(int value, int min, int max) => Math.Clamp(value, min, max);
+    private static int order;
+    private static int Argument(int position, int value)
+    {
+        order = order * 10 + position;
+        return value;
+    }
+    public static string ClampMessage(int value, int min, int max)
+    {
+        order = 0;
+        try
+        {
+            Math.Clamp(Argument(1, value), Argument(2, min), Argument(3, max));
+            return "ok";
+        }
+        catch (ArgumentException error) { return error.Message; }
+    }
+    public static int ArgumentOrder() => order;
+
+    // 只捕获目标异常。直接比较类型会漏掉符号扩展、舍入或资源消息错误。
+    private static string InvalidBounds(Action call)
+    {
+        try { call(); return "ok"; }
+        catch (ArgumentException error) { return error.Message; }
+    }
+    public static string ClampSByte() => InvalidBounds(() => Math.Clamp((sbyte)0, sbyte.MaxValue, sbyte.MinValue));
+    public static string ClampByte() => InvalidBounds(() => Math.Clamp((byte)0, byte.MaxValue, byte.MinValue));
+    public static string ClampShort() => InvalidBounds(() => Math.Clamp((short)0, short.MaxValue, short.MinValue));
+    public static string ClampUShort() => InvalidBounds(() => Math.Clamp((ushort)0, ushort.MaxValue, ushort.MinValue));
+    public static string ClampUInt() => InvalidBounds(() => Math.Clamp(0U, uint.MaxValue, 2147483648U));
+    public static string ClampLong() => InvalidBounds(() => Math.Clamp(0L, long.MaxValue, long.MinValue));
+    public static string ClampULong() => InvalidBounds(() => Math.Clamp(0UL, ulong.MaxValue, 9223372036854775809UL));
+    public static string ClampNative() => InvalidBounds(() => Math.Clamp((nint)0, nint.MaxValue, nint.MinValue));
+    public static string ClampUNative() => InvalidBounds(() => Math.Clamp((nuint)0, nuint.MaxValue, (nuint)1));
+    public static ulong ClampUnsignedValue(ulong value, ulong min, ulong max) => Math.Clamp(value, min, max);
     public static int Sign(int value) => Math.Sign(value);
     public static long LongOps(long a, long b) => Math.Abs(a) + Math.Max(a, b) - Math.Min(a, b);
     public static long LongAbsMin() => Math.Abs(long.MinValue);
@@ -73,6 +120,29 @@ public static class MathOps
     public static double Sinh(double x) => Math.Sinh(x);
     public static double Tan(double x) => Math.Tan(x);
     public static double Tanh(double x) => Math.Tanh(x);
+
+    public static int SingleBits(float value) => BitConverter.SingleToInt32Bits(value);
+    public static uint SingleUnsignedBits(float value) => BitConverter.SingleToUInt32Bits(value);
+    public static float SingleFromBits(int bits) => BitConverter.Int32BitsToSingle(bits);
+    public static float SingleFromUnsignedBits(uint bits) => BitConverter.UInt32BitsToSingle(bits);
+    public static long DoubleBits(double value) => BitConverter.DoubleToInt64Bits(value);
+    public static ulong DoubleUnsignedBits(double value) => BitConverter.DoubleToUInt64Bits(value);
+    public static double DoubleFromBits(long bits) => BitConverter.Int64BitsToDouble(bits);
+    public static double DoubleFromUnsignedBits(ulong bits) => BitConverter.UInt64BitsToDouble(bits);
+
+    public static int ClassifySingle(int bits)
+    {
+        var x = SingleFromBits(bits);
+        return (float.IsNormal(x) ? 1 : 0) | (float.IsSubnormal(x) ? 2 : 0) |
+            (float.IsFinite(x) ? 4 : 0) | (float.IsInfinity(x) ? 8 : 0) | (float.IsNegative(x) ? 16 : 0);
+    }
+
+    public static int ClassifyDouble(long bits)
+    {
+        var x = DoubleFromBits(bits);
+        return (double.IsNormal(x) ? 1 : 0) | (double.IsSubnormal(x) ? 2 : 0) |
+            (double.IsFinite(x) ? 4 : 0) | (double.IsInfinity(x) ? 8 : 0) | (double.IsNegative(x) ? 16 : 0);
+    }
 
     public static int DoubleFlags(double x)
     {
@@ -109,6 +179,109 @@ public static class Collections
         var list = new List<int>();
         list.Add(5);
         return list[index];
+    }
+
+    public static long FindValue(long target)
+    {
+        var values = new List<long> { 1, 2, 3 };
+        int calls = 0;
+        long found = values.Find(value =>
+        {
+            ++calls;
+            if (target != value) return false;
+            values[calls - 1] = value + 10;
+            return true;
+        });
+        return found * 100 + calls;
+    }
+
+    public static int FindStruct(bool match)
+    {
+        var values = new List<ArrPoint> { new ArrPoint { X = 3 } };
+        var found = values.Find(point =>
+        {
+            point.Shift(5, 0);
+            return match;
+        });
+        int result = found.X;
+        found.Shift(8, 0);
+        return result * 10 + values[0].X;
+    }
+
+    public static int FindReference(bool match)
+    {
+        var array = new[] { 4 };
+        var values = new List<int[]> { array };
+        var found = values.Find(item =>
+        {
+            item[0] += 3;
+            return match;
+        });
+        return array[0] * 10 + (found == null ? 0 : found[0]);
+    }
+
+    public static int FindEmpty() => new List<System.Index>().Find(_ => throw new InvalidOperationException()).Value;
+    public static int FindNull() => new List<int>().Find(null!);
+    public static int FindThrows() => new List<int> { 42 }.Find(_ => throw new InvalidOperationException());
+
+    public static int MaterializeByDelegate(int value)
+    {
+        Func<IEnumerable<int>, List<int>> create = Enumerable.ToList<int>;
+        var first = create(new[] { value });
+        object empty = create(new int[0]);
+        return (empty is List<int> ? 100 : 0) + (empty is IEnumerable<object> ? 10 : 0) + first[0];
+    }
+
+    public static int CaptureSequence(bool missing)
+    {
+        IEnumerable<int> source = missing ? null! : new[] { 7 };
+        Func<List<int>> create = source.ToList;
+        source = new[] { 9 };
+        try { return create()[0] * 10 + source.First(); }
+        catch (ArgumentNullException) { return -1; }
+    }
+
+    public static long CaptureFind(long target)
+    {
+        var original = new List<long> { 3, 4 };
+        int calls = 0;
+        List<long> Capture() { ++calls; return original; }
+        Func<Predicate<long>, long> find = Capture().Find;
+        var again = new Func<Predicate<long>, long>(original.Find);
+        var other = new Func<Predicate<long>, long>(new List<long>().Find);
+        if (find != again || find == other) return -1;
+        original.Add(5);
+        return find(n => n == target) * 100 + find(n => n == 4) * 10 + calls;
+    }
+
+    public static int FindByDelegate(bool match)
+    {
+        var values = new List<ArrPoint>();
+        Action<ArrPoint> add = values.Add;
+        var point = new ArrPoint { X = 3 };
+        add(point);
+        point.Shift(8, 0);
+        Func<Predicate<ArrPoint>, ArrPoint> find = values.Find;
+        var result = find(p => { p.Shift(7, 0); return match; });
+        int before = result.X;
+        result.Shift(5, 0);
+        return before * 100 + find(_ => false).X * 10 + values[0].X;
+    }
+
+    public static bool AddBooleanByDelegate(bool value)
+    {
+        var values = new List<bool>();
+        Action<bool> add = values.Add;
+        add(value);
+        return values.Contains(value);
+    }
+
+    public static int BoxedIndex(int length)
+    {
+        var index = new System.Index(2, true);
+        Func<int, int> offset = index.GetOffset;
+        index = new System.Index(1);
+        return offset(length) * 10 + index.GetOffset(length);
     }
 
     public static int DictOps()
@@ -193,6 +366,37 @@ public static class Collections
         list.Add(4);
         var doubled = list.Select(x => x * 10).ToList();
         return doubled.Count * 1000 + doubled[0] + doubled[1] + doubled[2];
+    }
+
+    public static int SequenceIdentity(int mode)
+    {
+        // 空序列没有可供猜测类型的首项。只有只读接口允许引用协变，数组还允许 IList<object>。
+        object source = mode switch
+        {
+            0 => new string[0],
+            1 => new List<string>(),
+            2 => new string[0].ToList(),
+            _ => new int[0].ToList()
+        };
+        return (source is System.Array ? 1 : 0) + (source is List<string> ? 2 : 0)
+            + (source is IEnumerable<object> ? 4 : 0) + (source is IList<object> ? 8 : 0)
+            + (source is IReadOnlyList<object> ? 16 : 0) + (source is List<int> ? 32 : 0);
+    }
+
+    public static int MaterializedFirst(int value)
+    {
+        System.Collections.IEnumerable source = new[] { value }.ToList();
+        foreach (object item in source) return (int)item;
+        return 0;
+    }
+
+    public static bool SortInvalidatesEnumerator(bool materialize)
+    {
+        var list = materialize ? new int[0].ToList() : new List<int>();
+        var iterator = list.GetEnumerator();
+        list.Sort();
+        try { return iterator.MoveNext(); }
+        catch (InvalidOperationException) { return true; }
     }
 
     public static int HashSetOps()

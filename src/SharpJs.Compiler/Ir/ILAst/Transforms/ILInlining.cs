@@ -154,7 +154,7 @@ internal static class ILInlining
     internal static bool RequiresSnapshot(BoundOperation operation, int index) => operation switch
     {
         // 两个分支重复读取同一个接收者和原始实参，它们必须可以先于分支求值一次。
-        BoundCall { InterfaceSlot: not null } or BoundRuntimeCall { InterfaceSlot: not null } => true,
+        BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null } => true,
         // Templates can reorder, repeat, short-circuit or drop any operand.
         BoundCall { Target: IrInlineCallTarget target } call => target.Template.NeedsSnapshot(call.Arity, index),
         BoundNewException => true,

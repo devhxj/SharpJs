@@ -98,10 +98,12 @@ public static partial class RuntimeModule
     {
         if (value is not null && JsRuntime.IsArray(value))
         {
-            var copy = JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
-            if (JsRuntime.GetBoolean(value, "$inlineArray") && JsRuntime.GetBoolean(value, "$elemIsStruct"))
-                for (var i = 0; i < JsRuntime.Length(copy); i++)
-                    JsRuntime.SetIndex(copy, i, Clone(JsRuntime.GetIndex(copy, i)));
+            if (!JsRuntime.GetBoolean(value, "$inlineArray"))
+                return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
+            // JS slice 不保留自定义属性。复用切片的结构元素复制，并仅在值复制时恢复内联数组身份；
+            // Span.ToArray 返回普通数组。漏掉任一标记都会让下一次复制共享可变元素。
+            var copy = CopyArraySlice(value, 0, JsRuntime.Length(value));
+            JsRuntime.SetBoolean(copy, "$inlineArray", true);
             return copy;
         }
         if (value is not null && SharpJs.Web.String.Equal(JsRuntime.TypeOf(value), "object") &&

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -52,6 +53,19 @@ public sealed partial class LoadedAssembly : IDisposable
     public PEReader PE { get; }
 
     public MetadataReader Metadata { get; }
+
+    // 引用程序集也可能带有 throw null 占位体。RVA 非零不足以证明是可执行实现。
+    private bool? referenceImage;
+    internal bool IsReferenceImage => referenceImage ??= Metadata.IsAssembly &&
+        Metadata.GetAssemblyDefinition().GetCustomAttributes().Any(a =>
+            AttributeTypeName(Metadata.GetCustomAttribute(a).Constructor) ==
+                typeof(System.Runtime.CompilerServices.ReferenceAssemblyAttribute).FullName);
+
+    /// <summary>区分真实的托管方法体、引用映像的占位体和 VM 或本机入口。能否翻译仍由可达性与验证决定。</summary>
+    internal bool HasManagedBody(MethodDefinition method) =>
+        !IsReferenceImage && method.RelativeVirtualAddress != 0 && (method.Attributes & MethodAttributes.PinvokeImpl) == 0 &&
+        (method.ImplAttributes & (MethodImplAttributes.InternalCall | MethodImplAttributes.CodeTypeMask |
+            MethodImplAttributes.Unmanaged)) == 0;
 
     /// <summary>按声明类型一次识别所有重载名。不同泛型实例共享原始名称集，最终名称仍取决于闭合签名。</summary>
     internal bool HasOverload(TypeDefinitionHandle type, string name) =>

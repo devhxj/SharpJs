@@ -27,6 +27,7 @@ internal static class Program
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
         var sourceMap = args.Contains("--source-map", StringComparer.Ordinal);
+        var optimize = !args.Contains("--no-whitelist-optimizations", StringComparer.Ordinal);
         var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? ToolingContract.DifferentialPaths.CoreClr);
         var sharpjsDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "sharpjs");
         var explicitDirectories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).ToArray();
@@ -64,7 +65,7 @@ internal static class Program
             var (coreLines, bindings) = CoreClrLeg.Run(file);
             File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
 
-            var sharpjsLines = SharpJsLeg.Run(file, bindings, Path.Combine(sharpjsDir, file.Name), sourceMap);
+            var sharpjsLines = SharpJsLeg.Run(file, bindings, Path.Combine(sharpjsDir, file.Name), sourceMap, optimize);
             File.WriteAllLines(Path.Combine(sharpjsDir, file.Name + ".txt"), sharpjsLines);
 
             if (coreLines.Count != file.Steps.Count || sharpjsLines.Count != file.Steps.Count)
@@ -133,7 +134,7 @@ internal static class Program
     {
         Console.Error.WriteLine("""
             usage:
-              Differential run [--no-build] [--source-map] [--out <dir>] [<case-dir>...]
+              Differential run [--no-build] [--source-map] [--no-whitelist-optimizations] [--out <dir>] [<case-dir>...]
                   Run every corpus case on CoreCLR and SharpJs (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
               Differential compare <output-a> <output-b>
                   Compare two legs' outputs line by line.

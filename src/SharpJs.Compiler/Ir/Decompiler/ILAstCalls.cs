@@ -106,7 +106,7 @@ internal sealed partial class ILAstTranslation
                     a.Variable == b.Variable))
             {
                 owner.visited.Add(nodes[1].GetType().Name);
-                return new DelegateValue(pointer, creation.TypeTag, Read(receiver, prefix), origin);
+                return new DelegateValue(pointer, creation, Read(receiver, prefix), origin);
             }
             if (op is BoundCopy && call is IL.NewObj && nodes.Length == 1)
                 return Expand(call, site, Arguments(nodes, prefix), prefix);
@@ -163,9 +163,8 @@ internal sealed partial class ILAstTranslation
                 var operation = site[i];
                 if (!owner.projection.Arguments.TryGetValue(operation, out var indices))
                     throw new Rejected(node, "expansion signature mismatch");
-                var arguments = Array.ConvertAll(indices, index => index < 0 ? steps[~index] :
-                    index < values.Length ? values[index] : throw new Rejected(node, "invalid expansion argument"));
-                var step = operation is BoundCopy ? arguments[0] : Operation(operation, origin, arguments);
+                var step = Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin)
+                    ?? throw new Rejected(node, "invalid expansion argument");
                 if (i + 1 < site.Length && step is not (Instruction { Operation: BoundLoadConst } or LdLoc))
                 {
                     if (step.ResultType != null) step = owner.Snapshot(step, prefix, "intrinsic result");

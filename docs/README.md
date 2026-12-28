@@ -1,26 +1,27 @@
 # SharpJs 文档索引
 
-顶层核心文档：
+## 推进当前工作
 
-- [GOAL.md](../GOAL.md)：方案规范（v0.14），定义契约、编译器架构、语义、诊断码与验收标准。
-- [ROADMAP.md](../ROADMAP.md)：M0–M16 里程碑总览、历史验收快照与复现验证命令。
-- [HANDOFF.md](../HANDOFF.md)：当前工作交接、生产路径入口、M16 本地验收摘要与已知边界。
-- [AGENTS.md](../AGENTS.md)：仓库架构原则、注释约定、本地构建命令与脚本规范。
+| 要解决的问题 | 入口 |
+| --- | --- |
+| 目标行为、公开契约、架构边界和验收依据是什么 | [GOAL](../GOAL.md) |
+| 先排查什么，如何复验 | [ROADMAP](../ROADMAP.md#当前推进) 和[复验命令](../ROADMAP.md#复现与验证命令) |
+| 已做过哪些实验，哪些问题仍能复现 | [HANDOFF](../HANDOFF.md)，含 BCL 与 Web 枚举排查、工具链和已知限制 |
+| ILSpy 负责什么，哪些检查仍依赖原始指令 | [IL 读取与验证](CIL-FIRST.md#il-读取与验证)，含栈合并反例 |
+| 通用翻译、必要适配和可选优化如何取舍 | [CIL 与 ILAst](CIL-FIRST.md)，含[框架方法的现有检查](CIL-FIRST.md#框架-il-的当前边界)和[验收矩阵](CIL-FIRST.md#验收矩阵) |
+| 自举实现、导出名和模块路径由谁提供 | [内部声明与生成索引](WHITELIST-DESIGN.md#声明索引与消费) |
+| 如何同步宿主投影，怎样生成内部骨架 | [Jazor 迁移对照](JAZOR-ECMASCRIPT-REUSE.md)，含[尚未接入的字符串枚举](JAZOR-ECMASCRIPT-REUSE.md#枚举投影) |
+| 如何在仓库内工作 | [AGENTS.md](../AGENTS.md) |
 
-## 当前架构与契约参考
+## 里程碑报告与回归依据（M8–M16）
+
+报告保留当时的场景、命令、平台和测量数据。复查旧结果需使用对应输入，当前开发以 GOAL 的行为约定和实际测试为依据。新增反例可以推动调整实现和优先级。
 
 | 文档 | 主题 |
 | --- | --- |
-| [WHITELIST-DESIGN.md](WHITELIST-DESIGN.md) | **已拍板 · 执行中**：白名单与 `[Jazor]` 特性收敛、瘦身 `[RuntimeIntrinsic]`、BCL 接口模块与分析器门禁设计；§9.1 记录执行中已解决的问题，§10 为逐阶段执行记录、未完成项与覆盖率门禁的现状 |
 | [M16-CONTRACTS.md](M16-CONTRACTS.md) | M16 硬编码审计、16 组共享规则归属、扩展位置与 CI 检查边界 |
 | [M15-COMPILER.md](M15-COMPILER.md) | M15 编译覆盖、生成质量、编译会话复用与固定输入性能对比 |
-| [M14-REFACTOR.md](M14-REFACTOR.md) | M14 编译阶段分层、共享元数据/绑定契约与完整验收命令 |
-| [JAZOR-ECMASCRIPT-REUSE.md](JAZOR-ECMASCRIPT-REUSE.md) | Jazor ES2022 宿主投影、WebIDL 与 BCL 绑定同步与迁移记录 |
-
-## ILAst 接入与里程碑验收记录（M8–M13）
-
-| 文档 | 主题 |
-| --- | --- |
+| [M14-REFACTOR.md](M14-REFACTOR.md) | M14 编译阶段分层、共享元数据/绑定契约与验收证据 |
 | [M13-ILAST.md](M13-ILAST.md) | M13 组合语义、263 个独立输入、显式类型初始化与第三方库验收 |
 | [M12-ILAST.md](M12-ILAST.md) | M12 111 个独立语言样本与 98 种有效 ILAst 节点实测 |
 | [M11-ILAST.md](M11-ILAST.md) | M11 统一方法分派、挂起翻译、ESTree 优化与大应用跨平台实测 |

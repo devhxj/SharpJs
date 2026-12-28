@@ -10,7 +10,9 @@ namespace SharpJs.Bindings.Generator;
 /// <remarks>每个输出文件使用一个实例。Find 只允许同名且 MVID 相同的映像复用表中的元数据令牌。</remarks>
 internal sealed class WhiteListWriter
 {
-    private readonly Dictionary<string, BindingKind> signatures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> signatures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SortedSet<string> nativeAliases = new(StringComparer.Ordinal);
+    private readonly List<MemberDeclaration> diagnostics = [];
     private readonly List<string> exceptionSignatures = [];
     private readonly SortedSet<string> globals = new(StringComparer.Ordinal);
     private readonly StringBuilder code = new StringBuilder("""
@@ -21,44 +23,68 @@ internal sealed class WhiteListWriter
         internal static class WhiteList
         {
         #if NET11_0_OR_GREATER
-            internal static BindingDeclarations? Find(string assembly, System.Guid mvid)
+            // 生产者身份取自同一映像，所有消费方共用程序集名与 MVID 校验。
+            internal static BindingDeclarations? Find(Metadata.LoadedAssembly image)
             {
+                var assembly = image.Name;
+                var mvid = BindingDeclarations.ModuleVersionId(image);
         """).AppendLine();
+    private string? runtimePath;
     private readonly StringBuilder data = new();
+    private readonly StringBuilder optimizations = new();
 
     private static string Quote(string? value) => JsonSerializer.Serialize(value);
     private static string ProducerId(string name) => name.Replace(".", "");
 
-    public void WriteProducer(string name, Guid mvid, BindingDeclarations table)
+    public void WriteProducer(LoadedAssembly assembly, Guid mvid, BindingDeclarations table, OptimizationDeclarations rules)
     {
+        var name = assembly.Name;
+        if (name == ContractNames.RuntimeAssembly)
+            runtimePath = table.RuntimePath;
         foreach (var member in table.Hosts.Values)
             if (member.Global is { } global) globals.Add(global);
-        foreach (var alias in table.Types.Values)
-            if (alias is not null) globals.Add(alias);
+        foreach (var (type, alias) in table.Types)
+        {
+            if (alias is null) continue;
+            var definition = SignatureTemplate.TypeNode.TryParse(type, out var node) && !node.Args.IsEmpty
+                ? node.Base + "`" + node.Args.Length : type;
+            globals.Add(alias);
+            nativeAliases.Add(definition);
+        }
         var id = ProducerId(name);
         code.AppendLine($"        if (assembly == {Quote(name)} && mvid == new System.Guid(\"{mvid}\")) return {id}.Value;");
         data.AppendLine($"    private static readonly System.Lazy<BindingDeclarations> {id} = new(() =>")
             .AppendLine("    {").AppendLine("        var table = new BindingDeclarations();");
-        if (table.HasModules) data.AppendLine("        table.HasModules = true;");
         foreach (var (key, alias) in table.Types.OrderBy(p => p.Key, StringComparer.Ordinal))
             data.AppendLine($"        table.Types.Add({Quote(key)}, {Quote(alias)});");
         foreach (var (key, factory) in table.Defaults.OrderBy(p => p.Key, StringComparer.Ordinal))
             data.AppendLine($"        table.Defaults.Add({Quote(key)}, new(Ir.RuntimeOp.{factory.Operation}, {factory.ArgumentIndex}));");
-        foreach (var (key, op) in table.RawCalls.OrderBy(p => p.Key, StringComparer.Ordinal))
-            data.AppendLine($"        table.RawCalls.Add({Quote(key)}, Ir.RuntimeOp.{op});");
         foreach (var token in table.HostTypes.Order())
             data.AppendLine($"        table.HostTypes.Add({token});");
         foreach (var row in table.Members.OrderBy(m => m.Signature, StringComparer.Ordinal))
         {
-            if (!signatures.TryAdd(row.Signature, row.Kind))
-                throw new InvalidDataException($"Duplicate binding for {row.Signature}.");
+            Register(row.Signature, row.TargetAssembly);
+            if (row.Kind == BindingKind.Reject || row.Operation == RuntimeOp.AwaiterGetResult) diagnostics.Add(row);
             if (row.Operation == RuntimeOp.NewException) exceptionSignatures.Add(row.Signature);
             var operation = row.Operation == null ? "null" : $"Ir.RuntimeOp.{row.Operation}";
-            data.AppendLine($"        table.Members.Add(new({Quote(row.Signature)}, BindingKind.{row.Kind}, {row.Token}, {Quote(row.Target)}, {Quote(row.Note)}, {Quote(row.DifferentialCase)}, {Quote(row.DefaultValueFor)}, {operation}));");
+            var generated = row.CompilerGenerated ? ", CompilerGenerated: true" : "";
+            if (row.TargetAssembly != null) generated += ", TargetAssembly: " + Quote(row.TargetAssembly);
+            if (row.Fallback) generated += ", Fallback: true";
+            if (row.ExtraArguments != ImportArguments.None) generated += $", ExtraArguments: ImportArguments.{row.ExtraArguments}";
+            if (row.RawStack) generated += ", RawStack: true";
+            if (row.ModulePath != null) generated += ", ModulePath: " + Quote(row.ModulePath);
+            if (row.ExportName != null) generated += ", ExportName: " + Quote(row.ExportName);
+            data.AppendLine($"        table.Members.Add(new({Quote(row.Signature)}, BindingKind.{row.Kind}, {row.Token}, {Quote(row.InlineTemplate)}, {Quote(row.Note)}, {Quote(row.DifferentialCase)}, {Quote(row.DefaultValueFor)}, {operation}{generated}));");
         }
         foreach (var (key, host) in table.Hosts.OrderBy(p => p.Key))
             data.AppendLine($"        table.Hosts.Add({key}, new(HostOperation.{host.Operation}, {Quote(host.Global)}, {Quote(host.Name)}, {(host.IsComputed ? "true" : "false")}, {(host.SpreadLast ? "true" : "false")}, {host.OptionalCount}));");
         data.AppendLine("        return table;").AppendLine("    });");
+
+        // 只把可选数据写入编译器分支的工厂。加载基础声明和分析器索引都不会创建候选。
+        foreach (var row in rules.Candidates.OrderBy(r => r.Signature, StringComparer.Ordinal))
+            optimizations.AppendLine($"        rules.Candidates.Add(new({Quote(row.Signature)}, {Quote(row.TargetAssembly)}, {Quote(row.Expression)}, {Quote(row.DifferentialCase)}, new System.Guid(\"{row.ProducerId}\"), {row.MethodToken}));");
+        foreach (var row in rules.Exclusions.OrderBy(r => r.Signature, StringComparer.Ordinal))
+            optimizations.AppendLine($"        rules.Exclusions.Add(new({Quote(row.Signature)}, {Quote(row.TargetAssembly)}, {Quote(row.Note)}));");
     }
 
     public void WriteFramework(LoadedAssembly core, TypeNameFormatter formatter)
@@ -73,18 +99,35 @@ internal sealed class WhiteListWriter
         data.AppendLine("    };");
 
         // 未提供框架引用时，编译器仍需识别委托调用及内联数组的存储布局。
-        var names = core.Metadata.TypeDefinitions.Where(h => TypeShape.IsDelegate(core, h, formatter))
-            .Select(core.TypeName).Order(StringComparer.Ordinal);
-        WriteNames(data, "FrameworkDelegates", names);
+        data.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, int?> FrameworkDelegates = new(System.StringComparer.Ordinal)")
+            .AppendLine("    {");
+        foreach (var handle in core.Metadata.TypeDefinitions.Where(h => TypeShape.DelegateBase(core, h, formatter) != null)
+                     .OrderBy(core.TypeName, StringComparer.Ordinal))
+        {
+            var arity = TypeShape.DelegateParameterCount(core, handle, formatter);
+            data.AppendLine($"        [{Quote(core.TypeName(handle))}] = {arity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"},");
+        }
+        data.AppendLine("    };");
 
-        data.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, int> FrameworkInlineArrays = new(System.StringComparer.Ordinal)")
+        data.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, (int Length, int ElementParameter)> FrameworkInlineArrays = new(System.StringComparer.Ordinal)")
             .AppendLine("    {");
         foreach (var handle in core.Metadata.TypeDefinitions)
         {
             if (!TypeShape.TryGetInlineArrayLength(core, handle, formatter, out var length)) continue;
-            data.AppendLine($"        [{Quote(core.TypeName(handle))}] = {length},");
+            // 只有直接使用类型参数的字段，才能在未加载 CoreLib 时仅凭调用点实参恢复元素。
+            var element = TypeShape.InlineArrayElement(core, handle, formatter, Instantiation.Empty);
+            int parameter = element is { Source: TypeSource.GenericParameter } ? element.GenericParameterIndex : -1;
+            data.AppendLine($"        [{Quote(core.TypeName(handle))}] = ({length}, {parameter}),");
         }
         data.AppendLine("    };");
+    }
+
+    // 不同程序集可以拥有同签名成员。只在同一声明范围内拒绝重复的基础实现。
+    private void Register(string signature, string? target)
+    {
+        if (!signatures.TryGetValue(target ?? "", out var members))
+            signatures.Add(target ?? "", members = new(StringComparer.Ordinal));
+        if (!members.Add(signature)) throw new InvalidDataException($"Duplicate binding for {signature}.");
     }
 
     public void WriteFactories(AssemblySet set)
@@ -98,11 +141,17 @@ internal sealed class WhiteListWriter
     public string Finish()
     {
         code.AppendLine("        return null;").AppendLine("    }").Append(data)
+            .AppendLine("    internal static OptimizationDeclarations CreateOptimizations()")
+            .AppendLine("    {").AppendLine("        var rules = new OptimizationDeclarations();")
+            .Append(optimizations).AppendLine("        return rules;").AppendLine("    }")
             .AppendLine($"    internal static BindingDeclarations CoreBindings => {ProducerId(ContractNames.CoreBindingsAssembly)}.Value;")
             .AppendLine($"    internal static BindingDeclarations Runtime => {ProducerId(ContractNames.RuntimeAssembly)}.Value;")
             .AppendLine("#else");
         WriteAnalyzerIndex();
         code.AppendLine("#endif");
+        if (runtimePath is null) throw new InvalidDataException("Missing runtime module declaration.");
+        code.AppendLine($"    internal const string RuntimePath = {Quote(runtimePath)};");
+        WriteFrameworkAssemblies();
         WriteNames(code, "Globals", globals);
         code.AppendLine("}");
         return code.ToString().ReplaceLineEndings("\n");
@@ -110,13 +159,19 @@ internal sealed class WhiteListWriter
 
     private void WriteAnalyzerIndex()
     {
-        // 分析器只需拒绝项。先完整解析方法名再生成预筛选集合，避免对泛型或显式成员做字符串切片。
-        var discarded = signatures.Where(p => p.Value == BindingKind.Discard)
-            .Select(p => p.Key).Order(StringComparer.Ordinal).ToArray();
-        WriteNames(code, "DiscardedMembers", discarded);
-        WriteNames(code, "DiscardNames", discarded.Select(signature =>
-            SignatureTemplate.TryParse(signature, false, out var template) ? template.MethodName :
-            throw new InvalidDataException($"Invalid discarded signature {signature}.")).Distinct(StringComparer.Ordinal));
+        WriteNames(code, "NativeAliases", nativeAliases);
+        code.AppendLine("    internal sealed record DiagnosticRule(string Signature, string? TargetAssembly, string? Note) : IScopedSignature;");
+        // IDE 只消费可独立判断的禁项和同步等待协议。工厂、开放实现和优化模板留在编译器。
+        WriteRules("RejectedMembers", diagnostics.Where(r => r.Kind == BindingKind.Reject));
+        WriteRules("AwaiterResults", diagnostics.Where(r => r.Operation == RuntimeOp.AwaiterGetResult));
+
+        void WriteRules(string field, IEnumerable<MemberDeclaration> rows)
+        {
+            code.AppendLine($"    internal static readonly DiagnosticRule[] {field} = [");
+            foreach (var row in rows.OrderBy(r => r.Signature, StringComparer.Ordinal).ThenBy(r => r.TargetAssembly, StringComparer.Ordinal))
+                code.AppendLine($"        new({Quote(row.Signature)}, {Quote(row.TargetAssembly)}, {Quote(row.Note)}),");
+            code.AppendLine("    ];");
+        }
 
         code.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, string> PrimitiveNames = new(System.StringComparer.Ordinal)")
             .AppendLine("    {");
@@ -125,6 +180,22 @@ internal sealed class WhiteListWriter
             var keyword = PrimitiveSignature.Decode(type).Display;
             if (PrimitiveSignature.IsKeyword(keyword))
                 code.AppendLine($"        [{Quote(type.ToString())}] = {Quote(keyword)},");
+        }
+        code.AppendLine("    };");
+    }
+
+    // 编译器和 IDE 使用相同的框架程序集身份，不能按 System.* 名称猜测来源。
+    private void WriteFrameworkAssemblies()
+    {
+        code.AppendLine("    internal static readonly System.Collections.Generic.Dictionary<string, byte[]> FrameworkAssemblies = new(System.StringComparer.OrdinalIgnoreCase)")
+            .AppendLine("    {");
+        foreach (var path in Directory.EnumerateFiles(AssemblySet.FrameworkDirectory, "*.dll").Order(StringComparer.Ordinal))
+        {
+            System.Reflection.AssemblyName identity;
+            try { identity = System.Reflection.AssemblyName.GetAssemblyName(path); }
+            catch (BadImageFormatException) { continue; } // Windows 的共享目录中也有原生 DLL。
+            if (identity.GetPublicKeyToken() is { Length: > 0 } token)
+                code.AppendLine($"        [{Quote(identity.Name)}] = [{string.Join(", ", token)}],");
         }
         code.AppendLine("    };");
     }

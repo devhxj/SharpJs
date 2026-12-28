@@ -110,15 +110,35 @@ public static partial class RuntimeModule
         DifferentialCase = "ExceptionConstructors.UnsupportedOperation")]
     public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
     {
-        if (parameter is not null && !SharpJs.Web.String.Equal(parameter, ""))
-            message = SharpJs.Web.String.Concat2(message, SharpJs.Web.String.Concat2(" (Parameter '",
-                SharpJs.Web.String.Concat2(parameter, "')")));
-        var error = new Error(message);
+        var error = new Error(FormatExceptionMessage(message, parameter));
         Error.SetType(error, types[0]);
         Error.SetTypes(error, types);
+        SetExceptionDetails(error, inner, parameter);
+        return error;
+    }
+
+    /// <summary>用户异常已有 Error 身份和派生类型标签，基类只负责填充消息、参数名与 cause。</summary>
+    /// <remarks>只有缺省消息中的基类名随实际类型变化，用户传入的文本必须逐字保留。</remarks>
+    [RuntimeIntrinsic(RuntimeOp.InitializeException)]
+    public static void InitializeException(Error error, string? message, object? inner, string? parameter,
+        string defaultMessage, string baseType)
+    {
+        message ??= SharpJs.Web.String.ReplaceAll(defaultMessage, baseType, JsRuntime.GetText(error, "$type"));
+        JsRuntime.Set(error, "message", FormatExceptionMessage(message, parameter));
+        SetExceptionDetails(error, inner, parameter);
+    }
+
+    private static string FormatExceptionMessage(string message, string? parameter)
+    {
+        if (parameter is not null && !SharpJs.Web.String.Equal(parameter, ""))
+            message = SharpJs.Web.String.Concat2(message, SharpJs.Web.String.Concat2(" ", Arg_ParamName_Name(parameter)));
+        return message;
+    }
+
+    private static void SetExceptionDetails(Error error, object? inner, string? parameter)
+    {
         if (inner is not null) Error.SetCause(error, inner);
         if (parameter is not null) JsRuntime.Set(error, "$paramName", parameter);
-        return error;
     }
 
     [RuntimeIntrinsic(RuntimeOp.ExceptionParameterName)]

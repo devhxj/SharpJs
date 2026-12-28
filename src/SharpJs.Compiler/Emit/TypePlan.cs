@@ -60,7 +60,7 @@ public static class TypePlan
         out ImmutableArray<TypeInfo> baseTypeArgs, ImmutableArray<TypeInfo> typeArgs = default) =>
         TypeFacts.HasDirectBaseInSameSet(set, assembly, typeHandle, formatter, out baseAsm, out baseDef, out baseTypeArgs, typeArgs);
 
-    /// <summary>Deterministic JS class name for an internal type emitted in <c>types.mjs</c>.</summary>
+    /// <summary>Deterministic JS class name for an internal type.</summary>
     public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs = default)
     {
         var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + GeneratedNames.Type(assembly.TypeName(handle)));

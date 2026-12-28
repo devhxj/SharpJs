@@ -139,6 +139,8 @@ call NotEqual(1L, 2L)
 call Min(-9223372036854775808L, 9223372036854775807L)
 # @scenario int64.max.positive | int64 max picks the larger operand
 call Max(-9223372036854775808L, 9223372036854775807L)
+# @scenario int64.max.delegate | a delegate still calls the original function after direct uses are optimized
+call MaxViaDelegate(9223372036854775807L, -9223372036854775808L)
 # @scenario int64.abs.negative | absolute value removes the int64 sign
 call Abs(-9223372036854775807L)
 # @scenario int64.abs.min-overflows | absolute value of int64 min throws OverflowException

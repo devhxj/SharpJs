@@ -26,7 +26,7 @@
 
 ### 4. ESTree 与可读性
 
-[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算或跨越外部资产边界。保留来源信息和词法块。[RuntimeImports](../src/SharpJs.Compiler/Emit/Imports/RuntimeImports.cs) 清理多余导入和已无引用的状态机代码。
+[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算。保留来源信息和词法块。[RuntimeImports](../src/SharpJs.Compiler/Emit/Imports/RuntimeImports.cs) 清理多余导入和已无引用的状态机代码。
 
 `EstreeOptimizerTests.PreservesObservableOperationsAndReusesUnchangedTrees`、`DoesNotAssumeThisIsNonNullOrChangeCallReceiver` 和 `DoesNotRewriteExternalAssetSubtree` 检查改写边界。完整输出另用 Acornima 解析并检查栈槽声明及分派。词法标签仍用于跨层退出，值复制仍可产生嵌套的 Clone 调用。
 
@@ -34,7 +34,7 @@
 
 独立整数参数导出经状态机特性、调用关系、绑定和完整 ILSpy 恢复验证后，支持带标准 `Task.Yield()` 的 Task、ValueTask 及其整数结果形式，以及同步和异步的整数枚举器与可枚举对象。可枚举对象每次获取游标独立创建环境。生成器保留惰性、分支、循环和嵌套清理。复杂 async 保留托管协议。无法保证清理的迭代器报告 `SJS0010`。
 
-[ILAstRegions](../src/SharpJs.Compiler/Ir/Decompiler/ILAstRegions.cs) 识别 `await foreach` 首轮进入与恢复入口，使用局部状态及带标签退出维持 `GetResult`、提前跳出和异步释放次序。[组合语料](../tests/corpus/m11-semantics/AsyncInterfaces.cs) 对照显式异步枚举接口及 `await using`。取消仅验证默认令牌。`StateMachineAdoptionTests.ConcurrentAsyncEnumeratorsHaveIndependentParametersAndFinally` 检查并发游标。`take N` 步骤对照零消费、提前退出及耗尽后的副作用。
+[ILAstRegions](../src/SharpJs.Compiler/Ir/Decompiler/ILAstRegions.cs) 识别 `await foreach` 首轮进入与恢复入口，使用局部状态及带标签退出维持 `GetResult`、提前跳出和异步释放次序。[组合语料](../tests/corpus/m11-semantics/AsyncInterfaces.cs) 对照显式异步枚举接口及 `await using`。M11 仅验证默认令牌。非默认令牌的后续验证见 [M13](M13-ILAST.md#适用边界)。`StateMachineAdoptionTests.ConcurrentAsyncEnumeratorsHaveIndependentParametersAndFinally` 检查并发游标。`take N` 步骤对照零消费、提前退出及耗尽后的副作用。
 
 ### 6. 闭包、委托与局部函数
 
@@ -62,7 +62,7 @@
 
 [预览工具](../scripts/csharp/preview-readable.cs) 独立编译六份完整 C# 源码，向单独目录写入 11 个模块及类型文件。测试从源码重编并与仓库 golden 比对。涉及 `AsyncOrder`、`ReadableStructures`、`HighLevel`、`Suspension`、`Scenarios` 和 `AsyncInterfaces`。差分另外编译完整项目，逐步执行清单。
 
-[CI](../.github/workflows/ci.yml) 配置 Ubuntu 与 Windows 的 Release、全测、两种差分、结构和确定性、应用与库、外部 Node、覆盖率及 IL 双对照。JavaScriptCore、SpiderMonkey 和其他 Linux 运行时由本地额外验证。未执行远端 CI。
+M11 当时的 CI 配置包含 Ubuntu 和 Windows 上的构建、全量回归、普通与 Source Map 差分、结构和确定性、应用与库、外部 Node、覆盖率及 IL 双对照。JavaScriptCore、SpiderMonkey 和其他 Linux 运行时由本地额外验证。该阶段未执行远端 CI。
 
 ## 集中验收
 
@@ -94,7 +94,7 @@
 | 进程峰值工作集 B | 133758976 | 140517376 | +5.05% |
 | JS 与 MJS 总字节 | 749745 | 727553 | −2.96% |
 
-固定输入少发出 22192 字节 JS。线程分配下降，峰值工作集增加 6758400 字节。两组耗时范围有重叠，单机数据仅描述本次测量。当前 23 组全语料的体积包含新增输入，不能直接用来计算该变化。
+固定输入少发出 22192 字节 JS。线程分配下降，峰值工作集增加 6758400 字节。两组耗时范围有重叠，单机数据仅描述本次测量。M11 的 23 组语料的体积包含新增输入，不能直接用来计算该变化。
 
 ### 应用、第三方库及平台
 
@@ -116,36 +116,9 @@ x64 musl 最初通过 QEMU 运行编译器时进程收到 SIGSEGV。改用指向
 
 ## 复现
 
-仓库根目录执行。首次构建先还原依赖。定向、覆盖率与 IL 输入分别见下方命令和 [CI](../.github/workflows/ci.yml) 的覆盖率与 IL 对照步骤。本地 IL 对照显式指定 Linux x64 的 ildasm 路径。
+当前构建和完整验证见[复验命令](../ROADMAP.md#复现与验证命令)。以下片段复查 M11 的多引擎、性能和跨平台对照，使用该阶段的 Release 产物。大应用与真实库的输出目录分别为 `artifacts/app` 和 `artifacts/library`。
 
 ```sh
-dotnet restore SharpJs.slnx
-dotnet build SharpJs.slnx -c Release --no-restore --no-incremental
-dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj -c Release --no-build \
-  --filter-class '*ILAstPipelineTests' \
-  --filter-class '*HighLevelAdoptionTests' \
-  --filter-class '*NativeExceptionTests' \
-  --filter-class '*ILSpyAdoptionCasesTests' \
-  --filter-class '*MethodDispatchTests' \
-  --filter-class '*AdoptionTests' \
-  --filter-class '*ILAstNodeMatrixTests' \
-  --filter-class '*EstreeOptimizerTests' \
-  --filter-class '*SuspensionGoldenTests' \
-  --filter-class '*StateMachineAdoptionTests' \
-  --filter-class '*M11SemanticsGoldenTests' \
-  --filter-class '*SourceMapTests' \
-  --filter-class '*StructuredMethodTests' \
-  --filter-class '*VerifiedSemanticsTests'
-dotnet test --solution SharpJs.slnx -c Release --no-build
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr
-dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out artifacts/maps/coreclr
-dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/plain/sharpjs artifacts/maps/sharpjs
-dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/first.jsonl
-dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/second.jsonl
-cmp artifacts/first.jsonl artifacts/second.jsonl
-dotnet run --file scripts/csharp/preview-readable.cs -c Release -- artifacts/preview
-dotnet run --project tests/conformance/large-app/Compare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/app
-dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Release --no-build -- run --no-build --rounds 3 --out artifacts/library
 dotnet run --file scripts/csharp/check-engines.cs -c Release -- artifacts/app artifacts/library node=node jsc="$JSC" js="$JS140"
 ```
 

@@ -7,6 +7,8 @@ internal static partial class ModuleGraph
 {
     private readonly record struct Symbol(string Module, string Name);
 
+    internal static string Name(Node name) => name is Identifier id ? id.Name : ((StringLiteral)name).Value;
+
     // Follow indirect exports to the actual binding. Two export-star paths to
     // the same declaration agree, but distinct declarations are ambiguous.
     private static void CheckLinks(IReadOnlyList<ModuleDocument> documents, Dictionary<string, string> paths,
@@ -22,19 +24,43 @@ internal static partial class ModuleGraph
             string? Internal(string source) => Resolve(path, source) is { } resolved ? paths.GetValueOrDefault(resolved) : null;
             void Declare(string name) => direct[new(path, name)] = new(path, name);
             var imports = new Dictionary<string, Symbol>(StringComparer.Ordinal);
+            var locals = new HashSet<string>(StringComparer.Ordinal);
             foreach (var import in document.Program.Body.OfType<ImportDeclaration>())
             {
-                if (Internal(import.Source.Value) is not { } target) continue;
+                var target = Internal(import.Source.Value);
                 foreach (var spec in import.Specifiers)
                 {
-                    if (spec is ImportNamespaceSpecifier) continue;
+                    locals.Add(spec.Local.Name);
+                    if (target is null || spec is ImportNamespaceSpecifier) continue;
                     var symbol = new Symbol(target, spec is ImportSpecifier item ? Name(item.Imported) : "default");
                     requested.Add((path, symbol));
                     imports[spec.Local.Name] = symbol;
                 }
             }
+            // export { local } 只是引用，不能凭导出列表推断声明仍然存在。允许在声明之前导出。
+            var localExports = new HashSet<string>(StringComparer.Ordinal);
             foreach (var statement in document.Program.Body)
             {
+                Node? declaration = statement switch
+                {
+                    ExportNamedDeclaration export => export.Declaration,
+                    ExportDefaultDeclaration export => export.Declaration,
+                    _ => statement
+                };
+                void Register(string name)
+                {
+                    locals.Add(name);
+                    if (statement is ExportNamedDeclaration) Declare(name);
+                }
+                switch (declaration)
+                {
+                    case ClassDeclaration { Id: { } id }: Register(id.Name); break;
+                    case FunctionDeclaration { Id: { } id }: Register(id.Name); break;
+                    case VariableDeclaration vars:
+                        foreach (var variable in vars.Declarations)
+                            foreach (var name in DeclaredNames(variable.Id)) Register(name);
+                        break;
+                }
                 switch (statement)
                 {
                     case ExportDefaultDeclaration:
@@ -49,19 +75,11 @@ internal static partial class ModuleGraph
                         }
                         break;
                     case ExportNamedDeclaration named:
-                        switch (named.Declaration)
-                        {
-                            case ClassDeclaration { Id: { } id }: Declare(id.Name); break;
-                            case FunctionDeclaration { Id: { } id }: Declare(id.Name); break;
-                            case VariableDeclaration vars:
-                                foreach (var variable in vars.Declarations)
-                                    foreach (var name in DeclaredNames(variable.Id)) Declare(name);
-                                break;
-                        }
                         foreach (var spec in named.Specifiers)
                         {
                             var exported = new Symbol(path, Name(spec.Exported));
                             var local = Name(spec.Local);
+                            if (named.Source == null) localExports.Add(local);
                             if (named.Source != null && Internal(named.Source.Value) is { } target)
                             {
                                 var symbol = new Symbol(target, local);
@@ -75,6 +93,9 @@ internal static partial class ModuleGraph
                         break;
                 }
             }
+            foreach (var name in localExports.Except(locals, StringComparer.Ordinal))
+                diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"模块 {path} 导出了未声明的局部符号 {name}。"));
         }
         foreach (var (from, target) in requested.Distinct())
         {
@@ -100,7 +121,6 @@ internal static partial class ModuleGraph
                 $"模块 {from} 引用了 {target.Module} 中{reason}导出 {target.Name}。"));
         }
 
-        static string Name(Node name) => name is Identifier id ? id.Name : ((StringLiteral)name).Value;
         static IEnumerable<string> DeclaredNames(Node node)
         {
             if (node is Identifier id) yield return id.Name;

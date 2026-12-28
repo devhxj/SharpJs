@@ -84,7 +84,8 @@ public static partial class IrBuilder
         int fallback = -1;
         if (defaulted)
         {
-            if (parameters.IsEmpty && !PushDefault(ref ctx, instruction, element)) return false;
+            if (NullableTypeInfo.NeedsDefault(ctx.Set, ctx.OwnerAssembly, element, name, signature) &&
+                !PushDefault(ref ctx, instruction, element)) return false;
             if (!ctx.TryPop(instruction, out fallback, out _)) return false;
             if (!parameters.IsEmpty && TypeShapeInfo.PrimitiveCode(element) == PrimitiveTypeCode.Boolean)
                 ctx.Ops.Add(new IrUnary(fallback, StackType.Int32, IrUnaryOp.ToBoolean, fallback));

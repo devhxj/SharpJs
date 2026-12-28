@@ -17,11 +17,11 @@ internal sealed partial class ILAstTranslation
             var facts = target.Bindings!;
             // BindingEntry 以完整签名为键。这里只用声明类型筛出潜在冲突，
             // 允许折叠仍须逐项匹配验证过的绑定，避免吞掉自定义比较或字符访问。
-            if (facts.OrdinalEquality == null || Sites.Values.SelectMany(x => x).OfType<BoundCall>()
+            if (!facts.HasOrdinalEquality || Sites.Values.SelectMany(x => x).OfType<BoundCall>()
                 .Any(c => c.Target is IrBoundCallTarget b &&
                     SignatureTemplate.TryParse(b.Binding.FullSignature, false, out var method) &&
                     method.DeclaringType.Base == typeof(string).FullName
-                    && b.Binding != facts.OrdinalEquality && b.Binding != facts.StringCharacter && b.Binding != facts.StringLength))
+                    && facts.For(b.Binding) is { OrdinalEquality: false, StringCharacter: false, StringLength: false }))
                 throw new Rejected(selection, "retain string comparisons with custom bindings");
         }
         var value = expressions.Lazy(text?.Argument ?? selection.Value);

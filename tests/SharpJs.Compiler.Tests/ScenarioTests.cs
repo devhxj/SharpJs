@@ -1,3 +1,4 @@
+using System.Globalization;
 using Differential;
 using Xunit;
 
@@ -61,6 +62,43 @@ public sealed class ScenarioTests
         finally
         {
             temp.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ReferenceMessagesUseInvariantNumbersAndRestoreTheCallingContext()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            // 自定义负号使测试不依赖机器安装的语言包。消息必须原样返回，不能在比较时改写。
+            var custom = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            custom.NumberFormat.NegativeSign = "−";
+            var customUi = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            CultureInfo.CurrentCulture = custom;
+            CultureInfo.CurrentUICulture = customUi;
+            var file = Cases["bcl-bindings"];
+            var index = file.Steps.FindIndex(s => s.ScenarioId == "bcl-bindings.mathops.clamp-message");
+            Assert.True(index >= 0);
+            var message = CoreClrLeg.Run(file).Lines[index];
+            Assert.EndsWith("-2147483648.\"", message, StringComparison.Ordinal);
+            Assert.Same(custom, CultureInfo.CurrentCulture);
+            Assert.Same(customUi, CultureInfo.CurrentUICulture);
+
+            var error = Assert.Throws<ArgumentException>(() => CoreClrLeg.ObserveInvariant(() =>
+            {
+                Assert.Same(CultureInfo.InvariantCulture, CultureInfo.CurrentUICulture);
+                return Math.Clamp(1, 2, -1);
+            }));
+            Assert.EndsWith("-1.", error.Message, StringComparison.Ordinal);
+            Assert.Same(custom, CultureInfo.CurrentCulture);
+            Assert.Same(customUi, CultureInfo.CurrentUICulture);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = uiCulture;
         }
     }
 }

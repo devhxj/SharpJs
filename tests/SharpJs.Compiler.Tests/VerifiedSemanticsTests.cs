@@ -84,19 +84,25 @@ public sealed class VerifiedSemanticsTests
         var handle = assembly.Metadata.MethodDefinitions.First(
             candidate => assembly.Metadata.GetMethodDefinition(candidate).RelativeVirtualAddress != 0);
         var entry = new BindingEntry(
-            "instance int32 System.String::get_Length()", "length", "", "",
-            SelfHosted: new SelfHostedBinding(assembly, handle, 0, "length"));
+            "instance int32 System.String::get_Length()", "length", "",
+            SelfHosted: new SelfHostedBinding(assembly, handle, 0, "length", "length.js"));
         var facts = new BindingFacts();
         facts.Observe(entry, LengthMethod(template, 0, 0, assembly, handle));
-        Assert.Same(entry, facts.StringLength);
-        Assert.Null(facts.OrdinalEquality);
+        var second = entry with { FullSignature = "int32 Other::Size(string)" };
+        facts.Observe(second, LengthMethod(template, 0, 0, assembly, handle));
+        Assert.True(facts.For(entry).StringLength);
+        Assert.True(facts.For(second).StringLength);
+        Assert.False(facts.For(entry with { }).StringLength);
+        Assert.False(facts.HasOrdinalEquality);
 
         static IrMethod LengthMethod(InlineTemplate template, int loadSlot, int callArg,
             LoadedAssembly? assembly = null, MethodDefinitionHandle handle = default, int resultId = 2, int target = 2) => new()
         {
-            DisplayName = "get_Length", JsName = "get_Length", IsInstance = true, IsConstructor = false,
+            DisplayName = "get_Length", JsName = "get_Length", IsInstance = false, IsConstructor = false,
             GenericParameterCount = 0, ReturnType = new("int32", TypeSource.Other),
-            ReturnMarshal = new(ValueKind.Int32, "number"), Parameters = [], Locals = [], MaxStackSlots = 8,
+            ReturnMarshal = new(ValueKind.Int32, "number"), Locals = [], MaxStackSlots = 8,
+            Parameters = [new(0, "value", new("string", TypeSource.Other), StackType.Object,
+                new(ValueKind.String, "string"), false, false, false)],
             Assembly = assembly, MethodHandle = handle,
             Blocks = [
                 new IrBlock(0, 0, [

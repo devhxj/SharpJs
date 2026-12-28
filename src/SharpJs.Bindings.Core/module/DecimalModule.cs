@@ -11,6 +11,7 @@ namespace SharpJs.Bindings.Core;
 /// 显式转换为整数时先用 BigInt 除法向零截断，再检查目标范围。
 /// </remarks>
 [Jazor(Op.Allowed, "System.Decimal")]
+[SharpJs.Web.ESModule("clr/DecimalModule.js")]
 internal static class DecimalModule
 {
     [Jazor(Op.Import, "ldsfld System.Decimal System.Decimal::Zero", DefaultValueFor = "System.Decimal", DifferentialCase = "DecimalOps.Zero")]
@@ -201,7 +202,7 @@ internal static class DecimalModule
         var s = JsRuntime.GetInt32(d, DecimalLayout.Scale);
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.From(int.MinValue) || t > BigInt.From(int.MaxValue))
-            throw new OverflowException("Value was either too large or too small for an Int32.");
+            throw new OverflowException(FrameworkResources.Overflow_Int32);
         return JsRuntime.ToInt32(BigInt.ToNumber(t));
     }
 
@@ -212,7 +213,7 @@ internal static class DecimalModule
         var s = JsRuntime.GetInt32(d, DecimalLayout.Scale);
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.Int64Min || t > BigInt.Int64Max)
-            throw new OverflowException("Value was either too large or too small for an Int64.");
+            throw new OverflowException(FrameworkResources.Overflow_Int64);
         return BigInt.AsIntN(64, t);
     }
 

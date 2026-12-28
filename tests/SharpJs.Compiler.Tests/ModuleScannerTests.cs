@@ -206,22 +206,34 @@ public sealed class ModuleScannerTests
     }
 
     [Theory]
+    [InlineData("feature.mjs/sub.js")]
+    [InlineData("library.mjs/sub.js")]
+    [InlineData("feature.mjs")]
+    [InlineData("library.mjs")]
+    [InlineData("feature.d.mts")]
+    [InlineData("library.d.mts")]
+    [InlineData("runtime.d.mts")]
+    [InlineData("runtime.d.mts/app.js")]
+    public void UserPathsAreOnlyReservedWhenOwnedByAGeneratedModule(string path)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("UserPaths", b => b.AddStaticClass("", "Entry", [], modulePath: path));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains(result.Files, file => file.RelativePath == path);
+        Assert.False(result.GeneratedModules.Contains(path));
+    }
+
+    [Theory]
     [InlineData("./ runtime.mjs")]
     [InlineData("a\tb.js")]
     [InlineData("\na.js")]
     [InlineData("runtime.mjs/child.js")]
-    [InlineData("bindings.mjs/sub.js")]
-    [InlineData("types.mjs/sub.js")]
     [InlineData("../escape.js")]
     [InlineData("sub/../../escape.js")]
     [InlineData("/abs.js")]
     [InlineData("C:/abs.js")]
     [InlineData("runtime.mjs")]
-    [InlineData("types.mjs")]
-    [InlineData("bindings.mjs")]
-    [InlineData("types.d.mts")]
-    [InlineData("bindings.d.mts")]
-    [InlineData("runtime.d.mts")]
     [InlineData(".sharpjs.hash")]
     public void Scan_UnsafeOrReservedModulePath_ReportsSJS0001(string badPath)
     {

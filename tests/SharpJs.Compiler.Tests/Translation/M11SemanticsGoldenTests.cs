@@ -21,11 +21,10 @@ public sealed class M11SemanticsGoldenTests : TranslationTest
         return result;
     });
 
-    [Theory]
-    [InlineData("m11-semantics.js")]
-    [InlineData("types.mjs")]
-    public void CompleteModuleMatchesGolden(string path)
+    [Fact]
+    public void CompleteModuleMatchesGolden()
     {
+        const string path = "m11-semantics.js";
         var actual = Assert.Single(Compiled.Value.Files, file => file.RelativePath == path).Content;
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), actual);
     }
@@ -39,10 +38,8 @@ public sealed class M11SemanticsGoldenTests : TranslationTest
             t.Method.Contains(" MoveNext("));
         Assert.True(resume.Structured);
         Assert.Contains("await foreach: guarded resume and disposal", resume.Decisions);
-        foreach (var name in new[] { "async-interfaces.js", "types.mjs" })
-        {
-            var file = Assert.Single(result.Files, f => f.RelativePath == name);
-            AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", "async", name)), file.Content);
-        }
+        const string name = "async-interfaces.js";
+        var file = Assert.Single(result.Files, f => f.RelativePath == name);
+        AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", "async", name)), file.Content);
     }
 }

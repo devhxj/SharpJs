@@ -1,3 +1,4 @@
+using SharpJs.Compiler.Bindings;
 using System.Globalization;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Diagnostics;
@@ -41,8 +42,8 @@ internal static class InspectionCommands
         using var set = AssemblySet.Open(path, CompilerInputs.SearchDirectories(options, path));
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
-        var bindings = CompilerInputs.LoadBindings(set, options, formatter, diagnostics);
-        var modules = ModuleScanner.Scan(set, formatter, diagnostics);
+        var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
+        var modules = ModuleScanner.Scan(set, formatter, diagnostics, bindings);
         if (modules.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(path)} 中没有 [ESModule] 模块类，没有可扫描的根。"));
         var result = ReachabilityAnalyzer.Analyze(set, modules, diagnostics, bindings, enableRta: true);

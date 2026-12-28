@@ -275,14 +275,10 @@ internal static class Program
             if (!body.Structured || body.Profile != "ilspy-estree-v3" || !body.VisitedNodes.Contains("ILFunction"))
                 throw new InvalidOperationException($"unstructured library body: {body.Method} {body.FallbackReason}");
 
-        var typesModule = compilation.Files.SingleOrDefault(f => f.RelativePath == "types.mjs")?.Content;
-        if (typesModule is null)
-            throw new InvalidOperationException("types.mjs was not emitted.");
+        var scripts = compilation.Files.Where(f => Path.GetExtension(f.RelativePath) is ".js" or ".mjs");
         foreach (var type in RequiredRealTypes)
-        {
-            if (!typesModule.Contains(type, StringComparison.Ordinal))
-                throw new InvalidOperationException($"real library type was not emitted into types.mjs: {type}");
-        }
+            if (!scripts.Any(file => file.Content.Contains(type, StringComparison.Ordinal)))
+                throw new InvalidOperationException($"real library type was not emitted: {type}");
     }
 
     private static void AssertDeterministic(

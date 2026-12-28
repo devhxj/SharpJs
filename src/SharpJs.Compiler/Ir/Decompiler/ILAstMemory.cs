@@ -82,10 +82,7 @@ internal sealed partial class ILAstTranslation
                 args[i + 1] = owner.Snapshot(Read(inst.Arguments[i], prefix), prefix, "calli argument");
             args[0] = Read(inst.FunctionPointer, prefix);
             StackType? result = inst.ResultType == IL.StackType.Void ? null : Representation(inst.ResultType);
-            var operation = new BoundRuntimeCall(result, RuntimeOp.MemoryCallIndirect, args.Length, false)
-            {
-                ElementTag = inst.IsInstance ? "instance" : null
-            };
+            var operation = new BoundRuntimeCall(result, RuntimeOp.MemoryCallIndirect, args.Length, false);
             return Operation(operation, origin, args);
         }
 

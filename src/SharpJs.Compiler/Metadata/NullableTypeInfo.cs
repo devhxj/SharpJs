@@ -13,7 +13,7 @@ public static class NullableTypeInfo
 
     internal static bool IsStaticHelper(TypeInfo type) =>
         type.IsNamed && type.Args.IsEmpty && type.DefinitionName == "System.Nullable" &&
-        FrameworkAssembly.IsCore(type.DeclaredAssemblyName);
+        FrameworkAssembly.IsCoreScope(type);
 
     internal static bool IsStaticHelper(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
         type.Args.IsEmpty && FrameworkTypeInfo.IsCoreIdentity(set, owner, type, "System.Nullable");
@@ -22,11 +22,18 @@ public static class NullableTypeInfo
 
     public static bool IsNullable(AssemblySet set, TypeInfo type) => TryGetUnderlying(set, type, out _);
 
+    /// <summary>调用方已核实 Nullable 的身份。带参数的重载使用调用者提供的值，不构造隐式默认值。</summary>
+    internal static bool NeedsDefault(AssemblySet set, LoadedAssembly owner, TypeInfo element, string name,
+        MethodSignature<TypeInfo> signature) =>
+        name == nameof(Nullable<int>.GetValueOrDefault) && signature is
+            { Header.IsInstance: true, GenericParameterCount: 0, ParameterTypes.IsEmpty: true } &&
+        FrameworkTypeInfo.SameType(set, owner, signature.ReturnType, element);
+
     public static bool TryGetUnderlying(TypeInfo type, out TypeInfo underlying)
     {
         underlying = null!;
         if (!type.IsNamed || type.Args.Length != 1 || type.DefinitionName != FrameworkDefinitionName ||
-            !FrameworkAssembly.IsCore(type.DeclaredAssemblyName))
+            !FrameworkAssembly.IsCoreScope(type))
             return false;
 
         underlying = type.Args[0];
@@ -36,16 +43,8 @@ public static class NullableTypeInfo
     public static bool TryGetUnderlying(AssemblySet set, TypeInfo type, out TypeInfo underlying)
     {
         underlying = null!;
-        if (!type.IsNamed || type.Args.Length != 1 || type.DefinitionName != FrameworkDefinitionName)
-            return false;
-        if (type.Source == TypeSource.Reference && type.Owner is { } owner &&
-            type.Handle is { Kind: HandleKind.TypeReference } handle &&
-            set.TryResolveType(owner.Metadata, (TypeReferenceHandle)handle, out var assembly, out var definition))
-        {
-            if (!FrameworkAssembly.IsCore(assembly.Name) || assembly.TypeName(definition) != FrameworkDefinitionName)
-                return false;
-        }
-        else if (!FrameworkAssembly.IsCore(type.DeclaredAssemblyName))
+        if (type.Args.Length != 1 || type.Owner is not { } owner ||
+            !FrameworkTypeInfo.IsCoreIdentity(set, owner, type, FrameworkDefinitionName))
             return false;
         underlying = type.Args[0];
         return true;

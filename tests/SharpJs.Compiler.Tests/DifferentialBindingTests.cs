@@ -67,20 +67,26 @@ public sealed class DifferentialBindingTests
     }
 
     [Theory]
-    [InlineData("Missing", "missing export Missing")]
-    [InlineData("Count", "not callable: Count")]
-    public async Task InvalidExportFailsBeforeExceptionComparison(string member, string expected)
+    [InlineData("Missing", "void", "missing export Missing")]
+    [InlineData("Count", "void", "not callable: Count")]
+    [InlineData("StringValue", "float32", "expected number, got string")]
+    [InlineData("BigValue", "float64", "expected number, got bigint")]
+    public async Task InvalidExportFailsBeforeExceptionComparison(string member, string tag, string expected)
     {
         using var fixture = new MetadataFixture();
         var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
         var runner = Path.Combine(dir, "runner.mjs");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "runner.mjs"), runner);
         var cancellation = TestContext.Current.CancellationToken;
-        await File.WriteAllTextAsync(Path.Combine(dir, "api.mjs"), "export const Count = 1;", cancellation);
+        await File.WriteAllTextAsync(Path.Combine(dir, "api.mjs"), """
+            export const Count = 1;
+            export const StringValue = () => "1";
+            export const BigValue = () => 1n;
+            """, cancellation);
         var plan = new
         {
             modules = new { api = "./api.mjs" },
-            steps = new[] { new { module = "api", member, prefix = "step 0 ", tag = "void", args = Array.Empty<int>() } }
+            steps = new[] { new { module = "api", member, prefix = "step 0 ", tag, args = Array.Empty<int>() } }
         };
         await File.WriteAllTextAsync(Path.Combine(dir, "__steps.json"), JsonSerializer.Serialize(plan), cancellation);
         var node = await NodeHostClient.RunFileAsync(runner, cancellationToken: cancellation);

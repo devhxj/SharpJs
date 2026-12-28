@@ -7,21 +7,12 @@ public static partial class IrBuilder
 {
     // 由运行时声明的 GetEnumerator 返回类型推导游标集合，避免每个集合都要修改三个消费操作。
     private static readonly Lazy<HashSet<string>> CollectionCursors = new(() =>
-    {
-        var cursors = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var member in Bindings.WhiteList.Runtime.Members)
-        {
-            if (member.Operation != RuntimeOp.CollectionGetEnumerator) continue;
-            if (!Bindings.SignatureTemplate.TryParse(member.Signature, true, out var method)) throw new InvalidDataException(member.Signature);
-            cursors.Add(method.ReturnType.Base);
-        }
-        return cursors;
-    });
+        Bindings.WhiteList.Runtime.CollectionCursors().ToHashSet(StringComparer.Ordinal));
 
     private static bool IsCollectionCursor(TypeInfo? type)
     {
         type = DereferenceReceiver(type);
-        return type != null && FrameworkAssembly.IsFramework(type.DeclaredAssemblyName) &&
+        return type != null && FrameworkAssembly.IsFrameworkScope(type) &&
             CollectionCursors.Value.Contains(Naming.StripArity(type.DefinitionName));
     }
 
@@ -31,11 +22,13 @@ public static partial class IrBuilder
         var type = call.Parent.DefinitionName;
         var signature = call.Signature;
         var parameters = signature.ParameterTypes;
-        // 非泛型接口丢失了集合身份。只有接收者能证明它是受支持的游标时才可接管，
-        // 否则必须保留用户的 MoveNext 和 Dispose 实现及其副作用。
+        // isinst 后接收者只剩 IDisposable。此时必须保留用户接口槽，只有无槽的原生游标才走运行时清理。
+        var receiver = ReceiverType(ref ctx, true, signature);
+        bool disposable = type == typeof(IDisposable).FullName && ctx.DispatchSlot != null && receiver != null &&
+            FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, receiver, type);
         bool cursor = signature.Header.IsInstance && signature.GenericParameterCount == 0 && parameters.IsEmpty &&
             (type is "System.IDisposable" or "System.Collections.IEnumerator"
-                ? IsCollectionCursor(ReceiverType(ref ctx, true, signature))
+                ? disposable || IsCollectionCursor(receiver)
                 : IsCollectionCursor(call.Parent));
 
         RuntimeOp? op = (type, call.Name, parameters) switch

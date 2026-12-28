@@ -9,6 +9,8 @@ public sealed record Step(string Module, string Member, IReadOnlyList<string> Ar
     public int? Take { get; init; }
     public string Display => IsField ? $"{Module}.{Member}" :
         (Take is int count ? $"take {count} " : "") + $"{Module}.{Member}({string.Join(", ", Arguments)})";
+
+    internal string Prefix(int sequence) => $"{sequence}\t{Display} => ";
 }
 
 /// <summary>

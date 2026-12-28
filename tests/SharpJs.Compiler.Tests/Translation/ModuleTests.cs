@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class ModuleTests : TranslationTest
 {
     [Fact]
-    public void JazorMapProjectionUsesGenericHostAstForConstructionMethodsAndProperties()
+    public void WebMapProjectionUsesGenericHostAstForConstructionMethodsAndProperties()
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
@@ -29,7 +29,7 @@ public sealed class ModuleTests : TranslationTest
             }
 
             """, files["collections.js"]);
-        Assert.DoesNotContain("types.mjs", files.Keys);
+        Assert.DoesNotContain(files.Values, js => js.Contains("class $", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -43,8 +43,8 @@ public sealed class ModuleTests : TranslationTest
                 public static bool EqualsAmount(decimal amount, int other) => amount == other;
             }
             """);
-        Assert.DoesNotContain("types.mjs", files.Keys);
-        Assert.Contains("CompareDecimal(", files["bindings.mjs"]);
+        Assert.DoesNotContain(files.Values, js => js.Contains("class $", StringComparison.Ordinal));
+        Assert.Contains("CompareDecimal(", files["clr/DecimalModule.js"]);
         Assert.Contains("export function CompareDecimal(", files["runtime.mjs"]);
     }
 
@@ -61,13 +61,13 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { _d98990037e09c84c } from "./bindings.mjs";
+            import { _d98990037e09c84c } from "./clr/DecimalModule.js";
 
             export let Balance = _d98990037e09c84c();
 
             """, files["ledger.js"]);
-        Assert.Contains("export function _d98990037e09c84c()", files["bindings.mjs"]);
-        Assert.DoesNotContain("op_Addition", files["bindings.mjs"]);
+        Assert.Contains("export function _d98990037e09c84c()", files["clr/DecimalModule.js"]);
+        Assert.DoesNotContain("op_Addition", files["clr/DecimalModule.js"]);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { _706c89c107aeb3d3 } from "./bindings.mjs";
+            import { _706c89c107aeb3d3 } from "./clr/DecimalModule.js";
 
             export function Add(a, b) {
               return _706c89c107aeb3d3(a, b);
@@ -110,27 +110,27 @@ public sealed class ModuleTests : TranslationTest
             }
 
             """, files["strings.js"]);
-        Assert.DoesNotContain("bindings.mjs", files.Keys);
+        Assert.Equal(["strings.d.ts", "strings.js"], files.Keys.Order(StringComparer.Ordinal));
     }
 
     [Fact]
-    public void TypedRuntimeReferenceAndImplicitOperationShareOneImport()
+    public void TaskAndImplicitDivisionShareOneRuntimeImport()
     {
         var code = """
-            using SharpJs.Runtime;
+            using System.Threading.Tasks;
             using SharpJs.Web;
 
             [ESModule("app.js")]
             public static class App
             {
-                public static object Start() => RuntimeModule.CreateTask();
+                public static Task Start() => Task.CompletedTask;
                 public static int Divide(int x, int y) => x / y;
             }
             """;
 
         var files = CompileAndEmitAll(code);
         AssertScriptEqual("""
-            import { CreateTask, DivideInt32 } from "./runtime.mjs";
+            import { CreateCompletedTask, DivideInt32 } from "./runtime.mjs";
 
             export function Divide(x, y) {
               x = x | 0;
@@ -138,14 +138,16 @@ public sealed class ModuleTests : TranslationTest
               return DivideInt32(x, y);
             }
             export function Start() {
-              return CreateTask();
+              return CreateCompletedTask();
             }
 
             """, files["app.js"]);
-        Assert.Contains("export function CreateTask(", files["runtime.mjs"]);
+        Assert.Contains("export function CreateCompletedTask(", files["runtime.mjs"]);
+        Assert.Contains("function CreateTask(", files["runtime.mjs"]);
+        Assert.DoesNotContain("export function CreateTask(", files["runtime.mjs"]);
         Assert.Contains("function SavePromiseCallbacks(", files["runtime.mjs"]);
         Assert.DoesNotContain("export function DelayTask(", files["runtime.mjs"]);
-        Assert.DoesNotContain("types.mjs", files.Keys);
+        Assert.DoesNotContain(files.Values, js => js.Contains("class $", StringComparison.Ordinal));
     }
 
     [Fact]

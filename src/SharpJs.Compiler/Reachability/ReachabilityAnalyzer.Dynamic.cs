@@ -8,6 +8,7 @@ public static partial class ReachabilityAnalyzer
     {
         private readonly HashSet<string> _dynamicNames = new(StringComparer.Ordinal);
         private readonly HashSet<string> _dynamicTypes = new(StringComparer.Ordinal);
+        private readonly HashSet<(LoadedAssembly Assembly, System.Reflection.Metadata.MethodDefinitionHandle Method, string Type)> _registrations = [];
         private readonly HashSet<MethodItem> _dynamicSites = [];
 
         /// <summary>从 ILSpy 恢复的动态调用点提取候选名，再与本轮可达类型匹配。</summary>
@@ -21,17 +22,23 @@ public static partial class ReachabilityAnalyzer
                 {
                     var tree = session.Read(site.Assembly, site.Handle);
                     if (tree.Function == null) continue;
+                    // 动态构造和静态调用只携带类型标签，仍须让调用点依赖注册该类型的声明。
+                    void Register(string name)
+                    {
+                        _dynamicTypes.Add(name);
+                        _registrations.Add((site.Assembly, site.Handle, name));
+                    }
                     foreach (var node in tree.Function.Descendants)
                     {
                         switch (node)
                         {
                             case ICSharpCode.Decompiler.IL.DynamicInvokeConstructorInstruction ctor:
-                                _dynamicTypes.Add(ctor.Type.ReflectionName.Replace('+', '/'));
+                                Register(ctor.Type.ReflectionName.Replace('+', '/'));
                                 break;
                             case ICSharpCode.Decompiler.IL.DynamicInvokeMemberInstruction invoke:
                                 _dynamicNames.Add(invoke.Name);
                                 if (invoke.StaticTargetType != null)
-                                    _dynamicTypes.Add(invoke.StaticTargetType.ReflectionName.Replace('+', '/'));
+                                    Register(invoke.StaticTargetType.ReflectionName.Replace('+', '/'));
                                 break;
                             case ICSharpCode.Decompiler.IL.DynamicGetMemberInstruction get: _dynamicNames.Add("get_" + get.Name); break;
                             case ICSharpCode.Decompiler.IL.DynamicSetMemberInstruction put: _dynamicNames.Add("set_" + put.Name); break;
@@ -50,7 +57,7 @@ public static partial class ReachabilityAnalyzer
             foreach (var type in _types.Values.ToArray())
             {
                 var assembly = type.Assembly;
-                if (FrameworkAssembly.IsFramework(assembly.Name) || _moduleByType.ContainsKey((set.IndexOf(assembly), type.Token))) continue;
+                if (FrameworkAssembly.IsFramework(assembly) || _moduleByType.ContainsKey((set.IndexOf(assembly), type.Token))) continue;
                 var metadata = assembly.Metadata;
                 var inst = new Instantiation(type.TypeArgs, []);
                 var registration = _dynamicTypes.Contains(type.DisplayName);

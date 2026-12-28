@@ -52,11 +52,10 @@ void Measure(string label, bool scanOnly, string[] inputs)
             {
                 var formatter = new TypeNameFormatter(set);
                 var diagnostics = new List<Diagnostic>();
-                var table = BindingScanner.LoadAndScan(set, BindingTable.Default, formatter, diagnostics);
-                var modules = ModuleScanner.Scan(set, formatter, diagnostics);
+                var table = BindingScanner.LoadBuiltIns(set, diagnostics);
+                var modules = ModuleScanner.Scan(set, formatter, diagnostics, table);
                 if (diagnostics.Count > 0) throw new InvalidOperationException(string.Join("\n", diagnostics));
                 output.AddRange(table.Entries.Select(e => e.FullSignature));
-                output.AddRange(table.ExtraRuntimeTypes);
                 output.AddRange(modules.Select(m => m.OutputPath));
             }
             else

@@ -13,10 +13,11 @@ public static partial class JsEmitter
             bool sourceMap, List<MethodTranslation>? translations)
         {
             var files = new List<EmittedFile>(documents.Count + modulePlans.Count);
+            var documentation = BindingDocumentation(modulePlans, requirements.EmittedBindings);
             foreach (var document in documents)
             {
                 var map = sourceMap ? new SourceMapWriter() : null;
-                var js = document.Print(map);
+                var js = document.Print(map, documentation.GetValueOrDefault(document.Path));
                 if (map?.Serialize(document.Path, js) is { } content)
                 {
                     var mapPath = document.Path + ".map";
@@ -25,24 +26,14 @@ public static partial class JsEmitter
                 }
                 files.Add(new EmittedFile(document.Path, js));
             }
-            foreach (var plan in modulePlans)
+            foreach (var plan in modulePlans.Where(p => p.IsEntry))
                 files.Add(new EmittedFile(DtsPathFor(plan.ModulePath), RenderDts(plan, frontend.NativeIterators)));
-            if (sourceMap)
+            foreach (var (path, _) in ModuleOutputPath.FindConflicts(files, static f => f.RelativePath, includeDeclarations: false))
             {
-                var paths = files.Select(static f => f.RelativePath).ToHashSet(ModuleOutputPath.Comparer);
-                var seen = new HashSet<string>(ModuleOutputPath.Comparer);
-                foreach (var file in files)
-                {
-                    var path = file.RelativePath;
-                    var conflict = !seen.Add(path);
-                    for (var slash = path.IndexOf('/'); !conflict && slash >= 0; slash = path.IndexOf('/', slash + 1))
-                        conflict = paths.Contains(path[..slash]);
-                    if (!conflict) continue;
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error,
-                        $"源码映射与其他输出路径冲突：{path}。"));
-                    return [];
-                }
+                diagnostics.Add(new Diagnostic(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error,
+                    $"模块、声明、映射或所需目录的输出路径冲突：{path}。"));
             }
+            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
             translations?.AddRange(frontend.Translations);
             return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];
         }

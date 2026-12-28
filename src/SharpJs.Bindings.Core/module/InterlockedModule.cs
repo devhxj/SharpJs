@@ -6,6 +6,7 @@ namespace SharpJs.Bindings.Core;
 /// <summary>System.Threading.Interlocked 单线程 JS 原子等价绑定。</summary>
 /// <remarks>显式列出核心库的泛型及各基元特化重载，无需生成器反射展开特化表。</remarks>
 [Jazor(Op.Allowed, "System.Threading.Interlocked")]
+[SharpJs.Web.ESModule("clr/InterlockedModule.js")]
 internal static class InterlockedModule
 {
     [Jazor(Op.Import, "generic<1> T System.Threading.Interlocked::CompareExchange(T&, T, T)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]

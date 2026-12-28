@@ -2,6 +2,42 @@ assembly: AsyncDelegatesGenerics.dll
 module: Delegates
 # @scenario async-delegates-generics.delegates.staticdelegate.19-23 | Delegates.StaticDelegate with arguments 19, 23 matches CoreCLR.
 call StaticDelegate(19, 23)
+# @scenario async-delegates-generics.delegates.explicit-target | The only reference to an explicit implementation is a constrained method group.
+call StaticInterfaceTarget(3)
+# @scenario async-delegates-generics.delegates.different-targets | A single interface slot can designate different methods.
+call DifferentImplementations()
+# @scenario async-delegates-generics.delegates.same-target | Direct and constrained references to the same implementation compare equal.
+call SameImplementation()
+# @scenario async-delegates-generics.delegates.default-target | Taking the address keeps the default interface body reachable.
+call DefaultInterfaceTarget(8)
+# @scenario async-delegates-generics.delegates.shared-default | Distinct constrained types inherit the same default method.
+call SharedDefault()
+# @scenario async-delegates-generics.delegates.alias | A method group resolves the same Math alias as a call.
+call AliasDelegate(81)
+# @scenario async-delegates-generics.delegates.multicast-arguments | Both arguments reach the closure and the final alias supplies the result.
+call MulticastArguments(2, 3)
+# @scenario async-delegates-generics.delegates.mixed-null | A closed static delegate captures null even after removing the plain static invocation.
+call MixedCapture(null)
+# @scenario async-delegates-generics.delegates.mixed-target | Combining and splitting static delegates preserves each argument and non-null capture.
+call MixedCapture("x")
+# @scenario async-delegates-generics.delegates.boxed-counter | Both invocations mutate the same box and leave the original local independent.
+call BoxedCounter(2)
+# @scenario async-delegates-generics.delegates.dimension-zero | The array receiver is captured for the first dimension.
+call ArrayDimension(0)
+# @scenario async-delegates-generics.delegates.dimension-one | A different argument selects the other dimension.
+call ArrayDimension(1)
+# @scenario async-delegates-generics.delegates.dimension-invalid | The bounds error belongs to invocation.
+call ArrayDimension(2)
+# @scenario async-delegates-generics.delegates.character | A value-type receiver supplies the address of its boxed character.
+call BoxedCharacter(20013)
+# @scenario async-delegates-generics.delegates.nullable-left | A missing left operand compares below an integer.
+call NullableCompare(false, true)
+# @scenario async-delegates-generics.delegates.nullable-right | A missing right operand compares below an integer.
+call NullableCompare(true, false)
+# @scenario async-delegates-generics.delegates.nullable-equal | Two equal values compare equal through the indirect call.
+call NullableCompare(true, true)
+# @scenario async-delegates-generics.delegates.invoke | A delegate Invoke method group captures the existing delegate.
+call InvokeMethod(13, 4)
 # @scenario async-delegates-generics.delegates.instancedelegate.6-7 | Delegates.InstanceDelegate with arguments 6, 7 matches CoreCLR.
 call InstanceDelegate(6, 7)
 # @scenario async-delegates-generics.delegates.virtualdelegate.false-a | Delegates.VirtualDelegate with arguments false, "a" matches CoreCLR.
@@ -39,6 +75,10 @@ call GenericMethodCallingGenericBox(41)
 module: AsyncCases
 # @scenario async-delegates-generics.asynccases.synccompleted.32 | AsyncCases.SyncCompleted with arguments 32 matches CoreCLR.
 call SyncCompleted(32)
+# @scenario async-delegates-generics.asynccases.task-true | An indirect task factory converts the true argument and returns a closed task.
+call CompletedByDelegate(true)
+# @scenario async-delegates-generics.asynccases.task-false | The closed task carries a false result through await and boxing.
+call CompletedByDelegate(false)
 # @scenario async-delegates-generics.asynccases.yieldandresume.10 | AsyncCases.YieldAndResume with arguments 10 matches CoreCLR.
 call YieldAndResume(10)
 # @scenario async-delegates-generics.asynccases.delayandresume.7 | AsyncCases.DelayAndResume with arguments 7 matches CoreCLR.

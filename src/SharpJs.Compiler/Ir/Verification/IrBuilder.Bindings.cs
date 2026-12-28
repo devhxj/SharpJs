@@ -13,7 +13,7 @@ public static partial class IrBuilder
         RuntimeOp operation, bool create)
     {
         // Use the same boolean, byref, value-copy and task boundary as table bindings.
-        var binding = new BindingEntry(call.FullSignature, "", "", "", Kind: BindingKind.Compile)
+        var binding = new BindingEntry(call.FullSignature, "", "", Kind: BindingKind.Compile)
         {
             CompileOperation = operation
         };
@@ -48,31 +48,32 @@ public static partial class IrBuilder
     private static ImmutableArray<int> DistinctOperands(int[] args, ImmutableArray<int> slotOperands) =>
         slotOperands.IsDefaultOrEmpty || slotOperands.SequenceEqual(args) ? default : slotOperands;
 
-    private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
-        ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false)
-    {
-        if (binding.Status == BindingStatus.Refused || binding.Kind == BindingKind.Discard)
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了被明确拒绝的 API：{fullSig}（{binding.FidelityNote}）。");
+    private static bool RefuseBinding(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string signature) =>
+        ctx.Error(DiagnosticIds.UnmappedApi,
+            $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了被明确拒绝的 API：{signature}（{binding.FidelityNote}）。");
 
-        // 接口分派把弹栈前的原始操作数交给接收者的槽。必须在下面改写实参槽之前记录。
+    private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
+        ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false,
+        string? callbackSlot = null, TypeInfo? declaringType = null)
+    {
+        if (binding.Status == BindingStatus.Refused)
+            return RefuseBinding(ref ctx, insn, binding, fullSig);
+
+        // 用户实现接收弹栈前的原始操作数。必须在下面改写实参槽之前记录。
         // 栈不足时先记空集，随后的弹栈会报告下溢。
         int arity = parameters.Length + 1;
-        var slotOperands = ctx.InterfaceSlot is not null && hasReceiver && ctx.Stack.Count >= arity
+        var slotOperands = ctx.DispatchSlot is not null && hasReceiver && ctx.Stack.Count >= arity
             ? ImmutableArray.CreateRange(Enumerable.Range(ctx.Stack.Count - arity, arity))
             : default;
 
-        // List<T>.Find 未命中时返回 default(T)。必须在弹栈前压入默认值，避免覆写输入槽位。
-        if (binding.Kind == BindingKind.Compile && binding.CompileOperation == RuntimeOp.ListFind)
+        // 默认值工厂也会使用 CIL 栈。先在原实参上方构造，再一起弹出，避免覆盖接收者或回调。
+        var count = parameters.Length + (hasReceiver ? 1 : 0);
+        if (binding.ExtraArguments == ImportArguments.ResultDefault)
         {
-            if (!PushDefault(ref ctx, insn, returnType) ||
-                !TryPopArgs(ref ctx, insn, parameters.Length + (hasReceiver ? 1 : 0) + 1, out var findArgs)) return false;
-            bool copy = TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
-            AddRuntime(ref ctx, RuntimeOp.ListFind, [.. findArgs, LiteralArgument(ref ctx, copy ? 1 : 0)],
-                copy ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, returnType), returnType, copy);
-            return true;
+            if (!PushDefault(ref ctx, insn, returnType)) return false;
+            count++;
         }
-
-        if (!TryPopArgs(ref ctx, insn, parameters.Length + (hasReceiver ? 1 : 0), out var args)) return false;
+        if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
 
         if (binding.Kind == BindingKind.Compile)
         {
@@ -90,7 +91,7 @@ public static partial class IrBuilder
             }
             // CIL booleans occupy int32 slots. Convert at the typed call boundary,
             // before an implementation can store the value in an object or Promise.
-            // 接口槽收到的是未转换的原始值，转换结果不能覆写原槽。
+            // 用户实现收到的是未转换的原始值，转换结果不能覆写原槽。
             for (var i = 0; i < parameters.Length; i++)
             {
                 if (TypeNameFormatter.SignatureName(parameters[i].Display) != "bool") continue;
@@ -109,49 +110,38 @@ public static partial class IrBuilder
             {
                 TaskType = returnType.Args.Length == 1 && SuspensionShape.Classify(returnType).IsTask
                     ? TypeFacts.RuntimeTypeTag(returnType) : null,
-                InterfaceSlot = ctx.InterfaceSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
+                CallbackSlot = callbackSlot,
+                DispatchSlot = ctx.DispatchSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
             });
             return true;
         }
         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
         {
-            // 模板直接在接收者上取成员，无法先分派到用户类型的接口槽。
+            // 模板直接在接收者上取成员，无法先分派到用户实现。
             if (!slotOperands.IsDefaultOrEmpty)
                 return ctx.Error(DiagnosticIds.InvalidContractArgument,
-                    $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用接口成员 {fullSig}：接口声明不能使用内联模板，否则用户实现无法被调用。");
+                    $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {fullSig} 时需要分派到用户实现，不能使用内联模板。");
             var source = binding.InlineTemplate ?? string.Empty;
             return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
         }
-        var target = new IrBoundCallTarget(binding);
-        if (isConstructor && returnType.DefinitionName == typeof(List<>).FullName &&
-            FrameworkAssembly.IsFramework(returnType.DeclaredAssemblyName) &&
-            returnType.Args is [var element])
+        if (binding.SelfHosted is not { } sh)
+            return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少自举实现 {fullSig}。");
+        var target = new IrBoundCallTarget(binding)
         {
-            int list = ctx.TemporarySlot;
-            ctx.Ops.Add(new IrCall(list, StackType.Object, target, [.. args]));
-            var tags = new List<string> { TypeFacts.RuntimeTypeTag(element) };
-            if (!TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) && !NullableTypeInfo.IsNullable(element))
-            {
-                tags.Add("System.Object");
-                tags.AddRange(CovariantArrayTags(ref ctx, element).Select(tag => tag[..^2]));
-            }
-            AddRuntime(ref ctx, RuntimeOp.TagList, [list, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(returnType)),
-                LiteralArgument(ref ctx, string.Join("|", tags.Distinct(StringComparer.Ordinal)))], StackType.Object, returnType);
-            return true;
-        }
+            Signature = fullSig,
+            DeclaringScope = declaringType == null ? default : WhiteListLookup.Scope(ctx.Set, declaringType)
+        };
         // 自托管绑定可能缓存实参或将泛型形参擦除为 object。闭合边界处复制值类型，
         // 并在目标形参不是 bool 时将 CIL int32 布尔值转为 JS boolean。不复制 byref 接收者。
-        var implParams = binding.SelfHosted is { } sh
-            ? sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes
-            : default;
+        var implParams = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes;
         for (int i = 0; i < parameters.Length; i++)
         {
             int index = hasReceiver ? i + 1 : i;
             if (TypeShapeInfo.IsPrimitive(parameters[i], PrimitiveTypeCode.Boolean) &&
-                !implParams.IsDefault && index < implParams.Length &&
+                index < implParams.Length &&
                 !TypeShapeInfo.IsPrimitive(implParams[index], PrimitiveTypeCode.Boolean))
             {
-                // 与编译钩子相同：接口槽需要未转换的原始值。
+                // 与编译钩子相同，用户实现需要未转换的原始值。
                 var converted = slotOperands.IsDefaultOrEmpty ? args[index] : ctx.TemporarySlot;
                 ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, args[index]));
                 if (!slotOperands.IsDefaultOrEmpty) args[index] = converted;
@@ -162,15 +152,29 @@ public static partial class IrBuilder
             args[index] = copy;
         }
 
-        return EmitManagedCall(ref ctx, target, args, returnType, isConstructor, ctx.InterfaceSlot, slotOperands);
+        if (binding.ExtraArguments == ImportArguments.SequenceType)
+        {
+            // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
+            if (returnType.Args is not [var element])
+                return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法确定序列的闭合元素类型：{fullSig}。");
+            args = [.. args, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(returnType)),
+                LiteralArgument(ref ctx, SequenceElementTags(ref ctx, element))];
+        }
+        else if (binding.ExtraArguments == ImportArguments.ResultDefault)
+        {
+            bool copy = TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+            args = [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)];
+        }
+        // 嵌套的静态默认值工厂不能继承外层调用的用户虚槽。
+        return EmitManagedCall(ref ctx, target, args, returnType, isConstructor, hasReceiver ? ctx.DispatchSlot : null, slotOperands);
     }
 
     private static bool EmitManagedCall(ref LowerContext ctx, IrCallTarget target, int[] args, TypeInfo returnType,
-        bool isConstructor = false, string? interfaceSlot = null, ImmutableArray<int> slotOperands = default)
+        bool isConstructor = false, string? dispatchSlot = null, ImmutableArray<int> slotOperands = default)
     {
         IrCall Call(int? result, StackType? type, bool clone) => new(result, type, target, [.. args], clone)
         {
-            InterfaceSlot = interfaceSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
+            DispatchSlot = dispatchSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
         };
         if (!isConstructor && returnType.Display == "void")
         {

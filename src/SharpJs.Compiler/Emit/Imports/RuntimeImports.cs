@@ -1,6 +1,5 @@
 using Acornima;
 using Acornima.Ast;
-using SharpJs.Compiler.Bindings;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -8,133 +7,188 @@ namespace SharpJs.Compiler.Emit;
 /// and native state machines can remove helper calls after dependency discovery.</summary>
 internal static class RuntimeImports
 {
-    // Recovery is decided only after all managed calls and delegate escapes
-    // have been seen. Drop a private state machine only when no other body
-    // uses its class and class evaluation cannot run a static initializer.
-    internal static void RemoveRecoveredMachines(List<ModuleDocument> documents, string types, IEnumerable<string> names)
+    /// <summary>按实际归属回收被原生挂起恢复取代的状态机和已内联的托管叶方法。</summary>
+    /// <remarks>类声明可能与调用者处于同一文件。无论本地引用还是导入的引用都须检查。
+    /// 删除候选前保留有初始化副作用的类，以及被委托或其他调用继续使用的成员。</remarks>
+    internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlyDictionary<string, string> owners,
+        IReadOnlySet<string> entries, IEnumerable<string> machines, IReadOnlySet<(string Owner, string Method)> rewritten)
     {
-        var unused = names.ToHashSet(StringComparer.Ordinal);
-        if (unused.Count == 0) return;
-        var classes = new Dictionary<Statement, string>(ReferenceEqualityComparer.Instance);
+        var unusedTypes = machines.ToHashSet(StringComparer.Ordinal);
+        if (unusedTypes.Count == 0 && rewritten.Count == 0) return;
+        var unusedMethods = rewritten.ToHashSet();
         var pending = new Stack<Node>();
         foreach (var document in documents)
         {
             foreach (var statement in document.Program.Body)
             {
-                if (statement is ImportDeclaration import)
-                {
-                    if (import.Source.Value == JsNaming.RelativeSpecifier(document.Path, types))
-                        foreach (var binding in import.Specifiers)
-                            if (binding is ImportSpecifier { Imported: Identifier symbol } && symbol.Name != binding.Local.Name)
-                                unused.Remove(symbol.Name);
-                    continue;
-                }
-                string? self = null;
-                if (document.Path == types && statement is ExportNamedDeclaration
-                    { Declaration: ClassDeclaration { Id: { } id, SuperClass: null } declaration } && unused.Contains(id.Name))
-                {
-                    if (declaration.Body.Body.Any(n => n is StaticBlock or PropertyDefinition { Static: true }))
-                        unused.Remove(id.Name);
-                    else classes.Add(statement, self = id.Name);
-                }
+                if (statement is ImportDeclaration) continue;
+                var self = Class(statement)?.Id?.Name;
                 pending.Push(statement);
                 while (pending.TryPop(out var node))
                 {
-                    if (node is Identifier identifier && identifier.Name != self) unused.Remove(identifier.Name);
-                    foreach (var child in node.ChildNodes) pending.Push(child);
+                    if (node is Identifier id && id.Name != self) unusedTypes.Remove(id.Name);
+                    if (node is MemberExpression { Object: Identifier type, Property: Identifier method, Computed: false })
+                        unusedMethods.Remove((type.Name, method.Name));
+                    PushUses(pending, node);
                 }
             }
         }
-        unused.IntersectWith(classes.Values);
-        if (unused.Count == 0) return;
-        for (int i = documents.Count - 1; i >= 0; i--)
+
+        var removed = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < documents.Count; i++)
         {
             var doc = documents[i];
-            var specifier = JsNaming.RelativeSpecifier(doc.Path, types);
-            var body = doc.Program.Body;
-            List<Statement> next = [];
-            Dictionary<int, string>? trivia = null;
-            for (var index = 0; index < body.Count; index++)
+            documents[i] = Filter(doc, statement =>
             {
-                var statement = body[index];
-                if (classes.TryGetValue(statement, out var name) && unused.Contains(name)) continue;
-                if (statement is ImportDeclaration import && import.Source.Value == specifier)
+                if (Class(statement) is not { Id: { } id, SuperClass: null, Decorators.Count: 0 } type ||
+                    owners.GetValueOrDefault(id.Name) != doc.Path) return statement;
+                if (unusedTypes.Contains(id.Name) && !type.Body.Body.Any(n => n is StaticBlock or PropertyDefinition { Static: true }))
                 {
-                    var kept = import.Specifiers.Where(s => !unused.Contains(s.Local.Name)).ToArray();
-                    if (kept.Length == 0) continue;
-                    statement = new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
+                    removed.Add(id.Name);
+                    return null;
                 }
-                if (doc.LeadingTrivia?.TryGetValue(index, out var prefix) == true)
-                    (trivia ??= [])[next.Count] = next.Count == 0 ? prefix.TrimStart('\n') : prefix;
-                next.Add(statement);
-            }
-            if (doc.Path == types && next.All(s => s is ImportDeclaration)) documents.RemoveAt(i);
-            else documents[i] = doc with { Program = new Module(NodeList.From(next)), LeadingTrivia = trivia };
+                if (unusedMethods.Count == 0) return statement;
+                var kept = type.Body.Body.Where(member => member is not MethodDefinition
+                    { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((id.Name, method.Name))).ToArray();
+                if (kept.Length == type.Body.Body.Count) return statement;
+                if (kept.Length == 0)
+                {
+                    removed.Add(id.Name);
+                    return null;
+                }
+                var updated = new ClassDeclaration(id, null, new ClassBody(NodeList.From(kept)), type.Decorators);
+                return statement is ExportNamedDeclaration export
+                    ? new ExportNamedDeclaration(updated, export.Specifiers, export.Source, export.Attributes) : updated;
+            });
         }
+        foreach (var group in rewritten.Select(r => r.Owner).Concat(removed).Distinct().Where(owners.ContainsKey).GroupBy(n => owners[n]))
+            Prune(documents, group.Key, new SortedSet<string>(group, StringComparer.Ordinal));
+        documents.RemoveAll(doc => !entries.Contains(doc.Path) && doc.Program.Body.All(s => s is ImportDeclaration));
+
+        static ClassDeclaration? Class(Statement statement) =>
+            (statement is ExportNamedDeclaration export ? export.Declaration : statement) as ClassDeclaration;
     }
 
+    // 删除顶层声明后重新关联空行，保留未改动节点上的源位置。
+    private static ModuleDocument Filter(ModuleDocument doc, Func<Statement, Statement?> transform)
+    {
+        List<Statement> kept = [];
+        Dictionary<int, string>? trivia = null;
+        for (var i = 0; i < doc.Program.Body.Count; i++)
+        {
+            if (transform(doc.Program.Body[i]) is not { } statement) continue;
+            if (doc.LeadingTrivia?.TryGetValue(i, out var prefix) == true)
+                (trivia ??= [])[kept.Count] = kept.Count == 0 ? prefix.TrimStart('\n') : prefix;
+            kept.Add(statement);
+        }
+        return doc with { Program = new Module(NodeList.From(kept)), LeadingTrivia = trivia };
+    }
+
+    /// <summary>只回收经证明可省略且无人使用的实现。导入别名和模块内部引用都能保留原实现。</summary>
+    internal static void PruneBindings(List<ModuleDocument> documents, string path, IReadOnlySet<string> candidates)
+    {
+        if (candidates.Count == 0) return;
+        var index = documents.FindIndex(document => document.Path == path);
+        if (index < 0) return;
+        var required = new SortedSet<string>(candidates, StringComparer.Ordinal);
+        Prune(documents, path, required);
+        var module = documents[index];
+        var body = module.Program.Body;
+        var pending = new Stack<Node>();
+        foreach (var statement in body)
+        {
+            // 函数定义的标识符不算引用。其异常分支仍可能调用同模块的其他实现。
+            pending.Push(statement is ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } function } &&
+                candidates.Contains(id.Name) ? function.Body : statement);
+            while (pending.TryPop(out var node))
+            {
+                if (node is Identifier identifier && candidates.Contains(identifier.Name)) required.Add(identifier.Name);
+                PushUses(pending, node);
+            }
+        }
+        if (candidates.All(required.Contains)) return;
+        var next = Filter(module, statement => statement is ExportNamedDeclaration
+            { Declaration: FunctionDeclaration { Id: { } id } } && candidates.Contains(id.Name) &&
+            !required.Contains(id.Name) ? null : statement);
+        if (next.Program.Body.All(s => s is ImportDeclaration)) documents.RemoveAt(index);
+        else documents[index] = next;
+    }
+
+    // 收集求值位置。obj.name、{ name: value } 和方法名都不会读取局部变量 name。
+    // 简写属性的 Key 和 Value 可以是同一节点，须明确保留 Value。计算属性仍须求值。
+    private static void PushUses(Stack<Node> pending, Node node)
+    {
+        switch (node)
+        {
+            case ImportDeclaration or ExportAllDeclaration or ExportNamedDeclaration { Source: not null }:
+                return;
+            case ExportSpecifier export:
+                pending.Push(export.Local);
+                return;
+            case MemberExpression { Computed: false } member:
+                pending.Push(member.Object);
+                return;
+            case Property { Computed: false } property:
+                pending.Push(property.Value);
+                return;
+            case IProperty { Computed: false } element:
+                foreach (var child in node.ChildNodes)
+                    if (child != element.Key) pending.Push(child);
+                return;
+        }
+        foreach (var child in node.ChildNodes) pending.Push(child);
+    }
+
+    /// <summary>按本地别名核对同一来源的全部导入，回传仍被引用的原始导出名。</summary>
     internal static void Prune(List<ModuleDocument> documents, string runtime,
-        SortedSet<string> helpers, IEnumerable<BindingEntry> assets)
+        SortedSet<string> helpers)
     {
         if (helpers.Count == 0) return;
         var required = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var entry in assets)
-            if (entry.HelperDependencies is { Length: > 0 } dependencies)
-                required.UnionWith(dependencies);
-
         var pending = new Stack<Node>();
         for (int i = 0; i < documents.Count; i++)
         {
             var document = documents[i];
             var specifier = JsNaming.RelativeSpecifier(document.Path, runtime);
-            var body = document.Program.Body;
-            for (int index = 0; index < body.Count; index++)
+            // 同一模块的类型与函数可以分属多个导入声明。先合并所有候选，再遍历一次使用方。
+            var remaining = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var statement in document.Program.Body)
             {
-                if (body[index] is not ImportDeclaration import || import.Source.Value != specifier) continue;
-                // Keep externally supplied assets and all peer-module imports.
-                // Only compiler-owned helper names can be pruned. Counting every
-                // identifier, including shadowing declarations, is conservative.
-                var remaining = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var binding in import.Specifiers)
-                    if (binding is ImportSpecifier { Imported: Identifier name } && helpers.Contains(name.Name))
-                        remaining.Add(binding.Local.Name);
-                if (remaining.Count == 0) continue;
-                foreach (var statement in body)
-                    if (statement is not ImportDeclaration) pending.Push(statement);
-                while (pending.TryPop(out var node))
+                switch (statement)
                 {
-                    if (node is Identifier identifier && remaining.Remove(identifier.Name) && remaining.Count == 0)
-                    {
-                        pending.Clear();
+                    case ImportDeclaration import when import.Source.Value == specifier:
+                        foreach (var binding in import.Specifiers)
+                        {
+                            if (binding is ImportNamespaceSpecifier) required.UnionWith(helpers);
+                            if (binding is not ImportSpecifier item) continue;
+                            var name = ModuleGraph.Name(item.Imported);
+                            if (helpers.Contains(name)) remaining.Add(item.Local.Name, name);
+                        }
                         break;
-                    }
-                    foreach (var child in node.ChildNodes) pending.Push(child);
+                    case ExportNamedDeclaration named when named.Source?.Value == specifier:
+                        foreach (var export in named.Specifiers) required.Add(ModuleGraph.Name(export.Local));
+                        break;
+                    case ExportAllDeclaration all when all.Source.Value == specifier:
+                        required.UnionWith(helpers);
+                        break;
                 }
-                foreach (var binding in import.Specifiers)
-                    if (!remaining.Contains(binding.Local.Name) && binding is ImportSpecifier { Imported: Identifier name })
-                        required.Add(name.Name);
-                if (remaining.Count == 0) continue;
-
-                var kept = import.Specifiers.Where(s => !remaining.Contains(s.Local.Name)).ToArray();
-                var statements = body.ToArray();
-                if (kept.Length > 0)
-                {
-                    statements[index] = new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
-                    documents[i] = document with { Program = new Module(NodeList.From(statements)) };
-                }
-                else
-                {
-                    // The generated helper module has no initialization side effects.
-                    // Preserve trivia offsets, including source-level JSDoc.
-                    var trivia = document.LeadingTrivia?.Where(p => p.Key != index)
-                        .ToDictionary(p => p.Key > index ? p.Key - 1 : p.Key, p => p.Value);
-                    if (index == 0 && trivia?.TryGetValue(0, out var prefix) == true)
-                        trivia[0] = prefix.TrimStart('\n');
-                    documents[i] = document with { Program = new Module(NodeList.From(
-                        statements.Where((_, j) => j != index).ToArray())), LeadingTrivia = trivia };
-                }
-                break;
             }
+            if (remaining.Count == 0) continue;
+            pending.Push(document.Program);
+            while (pending.TryPop(out var node))
+            {
+                if (node is Identifier id && remaining.Remove(id.Name, out var name)) required.Add(name);
+                if (remaining.Count == 0) { pending.Clear(); break; }
+                PushUses(pending, node);
+            }
+            if (remaining.Count == 0) continue;
+            documents[i] = Filter(document, statement =>
+            {
+                if (statement is not ImportDeclaration import || import.Source.Value != specifier) return statement;
+                var kept = import.Specifiers.Where(s => !remaining.ContainsKey(s.Local.Name)).ToArray();
+                if (kept.Length == import.Specifiers.Count) return statement;
+                return kept.Length == 0 ? null : new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
+            });
         }
         helpers.IntersectWith(required);
     }

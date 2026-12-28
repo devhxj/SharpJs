@@ -1,5 +1,6 @@
 #!/usr/bin/env dotnet
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ../../tests/Infrastructure/ApplicationReferences.cs
 #:include ToolingContract.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:property PublishAot=false
@@ -16,12 +17,7 @@ if (args.Length != 1) throw new ArgumentException("Expected a preview directory.
 var output = Path.GetFullPath(args[0]);
 if (output.StartsWith(ToolingContract.Corpus.Root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
     throw new ArgumentException("The preview directory must be outside tests/corpus.");
-var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-    .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-    .Where(p => Path.GetDirectoryName(p) == Path.TrimEndingDirectorySeparator(AssemblySet.FrameworkDirectory))
-    .Append(typeof(SharpJs.Web.ESModuleAttribute).Assembly.Location)
-    .Append(typeof(SharpJs.Runtime.RuntimeModule).Assembly.Location)
-    .Distinct(StringComparer.Ordinal).Select(p => MetadataReference.CreateFromFile(p)).ToArray();
+var references = SharpJs.Tests.ApplicationReferences.Default;
 var sources = new[] {
     ("async-delegates-generics", "AsyncOrder.cs"),
     ("readable-structures", "ReadableStructures.cs"),

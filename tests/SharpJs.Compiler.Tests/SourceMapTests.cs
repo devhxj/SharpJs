@@ -21,7 +21,7 @@ public sealed class SourceMapTests
     [Theory]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield Math.imul(seed, 2)", 60, 9)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "await 0", 61, 9)]
-    [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "types.mjs", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 304, 13)]
+    [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "async-cases.js", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 414, 13)]
     [InlineData("greetings", "Greetings.dll", "features/greetings.js", "Greetings.cs", "Hello, ", 7, 49)]
     [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(12, check)", 680, 14)]
     [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(6, step)", 681, 14)]
@@ -132,8 +132,8 @@ public sealed class SourceMapTests
         var path = Corpus("greetings", "Greetings.dll");
         using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
         var bindings = new BindingTable([new BindingEntry("string System.String::Concat(string, string)",
-            "", "", "test refusal", Status: BindingStatus.Refused, Kind: BindingKind.Discard)]);
-        var result = SharpJsCompiler.Compile(set, bindings, sourceMap: true);
+            "", "test refusal", Kind: BindingKind.Reject)]);
+        var result = ProducerFixture.Compile(set, bindings, sourceMap: true);
         Assert.Empty(result.Files);
         Assert.Contains(result.Diagnostics, d => d.Severity == DiagnosticSeverity.Error
             && d.Message.Contains("Greetings.cs(7,49)", StringComparison.Ordinal)
@@ -145,8 +145,6 @@ public sealed class SourceMapTests
     {
         var result = Compile(Corpus("extensions", "Extensions.dll"));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var types = result.Files.Single(f => f.RelativePath == "types.mjs.map");
-        Assert.Contains("Extensions.cs", types.Content, StringComparison.Ordinal);
         var native = result.Files.Single(f => f.RelativePath == "async-ext.js.map");
         Assert.Contains("Extensions.cs", native.Content, StringComparison.Ordinal);
         var js = result.Files.Single(f => f.RelativePath == "async-ext.js");
@@ -162,7 +160,7 @@ public sealed class SourceMapTests
         var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs.map").Content;
         Assert.Contains("RuntimeModule.", runtime, StringComparison.Ordinal);
         Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
-        var bindings = result.Files.Single(f => f.RelativePath == "bindings.mjs.map").Content;
+        var bindings = result.Files.Single(f => f.RelativePath == "clr/StringModule.js.map").Content;
         Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
     }
 }

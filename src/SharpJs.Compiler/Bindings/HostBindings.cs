@@ -8,10 +8,11 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>按程序集和元数据令牌记录宿主类型的公开外部成员，包括具名操作和单键索引器。</summary>
 internal sealed class HostBindings
 {
-    private readonly Dictionary<LoadedAssembly, BindingDeclarations> _producers;
+    private readonly Dictionary<LoadedAssembly, BindingDeclarations> _producers = [];
+    private readonly Dictionary<string, HashSet<string>> _types = new(StringComparer.OrdinalIgnoreCase);
 
-    public HostBindings(HostBindings? previous = null) =>
-        _producers = previous is null ? [] : new(previous._producers);
+    public bool ContainsType(string? assembly, string baseName) =>
+        assembly != null && _types.TryGetValue(assembly, out var types) && types.Contains(baseName);
 
     public bool ContainsType(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
         _producers.TryGetValue(assembly, out var producer) && producer.HostTypes.Contains(MetadataTokens.GetToken(handle));
@@ -22,7 +23,11 @@ internal sealed class HostBindings
         return _producers.TryGetValue(assembly, out var producer) && producer.Hosts.TryGetValue(MetadataTokens.GetToken(handle), out target!);
     }
 
-    public void Add(LoadedAssembly assembly, BindingDeclarations producer) => _producers[assembly] = producer;
+    public void Add(LoadedAssembly assembly, BindingDeclarations producer)
+    {
+        _producers.Add(assembly, producer);
+        _types.Add(assembly.Name, producer.Types.Keys.Select(Naming.StripArity).ToHashSet(StringComparer.Ordinal));
+    }
 
     public static void Register(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter,
         Dictionary<int, HostMember> members)

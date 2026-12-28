@@ -185,7 +185,8 @@ internal sealed class AssemblyBuilder
         bool omitModuleArg = false,
         byte[]? rawModuleAttrBlob = null,
         byte[]? rawOtherAttrBlob = null,
-        IReadOnlyList<(string Name, BlobHandle Signature)>? staticFields = null)
+        IReadOnlyList<(string Name, BlobHandle Signature)>? staticFields = null,
+        EntityHandle baseType = default)
     {
         var firstField = MetadataTokens.FieldDefinitionHandle(_nextFieldRow);
         var firstMethod = MetadataTokens.MethodDefinitionHandle(_nextMethodRow);
@@ -229,7 +230,7 @@ internal sealed class AssemblyBuilder
             attributes,
             _metadata.GetOrAddString(enclosing is null ? ns : string.Empty),
             _metadata.GetOrAddString(name),
-            _objectRef,
+            baseType.IsNil ? _objectRef : baseType,
             firstField,
             firstMethod);
 

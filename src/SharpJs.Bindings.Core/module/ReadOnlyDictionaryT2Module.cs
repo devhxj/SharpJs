@@ -9,6 +9,7 @@ namespace SharpJs.Bindings.Core;
 /// 实时观察。读取复用 <see cref="RuntimeModule"/> 的字典路径，本模块只声明包装类型自身的成员。
 /// </remarks>
 [Jazor(Op.Allowed, "System.Collections.ObjectModel.ReadOnlyDictionary<K, V>")]
+[SharpJs.Web.ESModule("clr/ReadOnlyDictionaryT2Module.js")]
 internal static class ReadOnlyDictionaryT2Module
 {
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::.ctor(System.Collections.Generic.IDictionary<K, V>)",

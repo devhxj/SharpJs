@@ -43,7 +43,7 @@ public static partial class IrBuilder
         var signature = method.DecodeSignature(formatter, inst);
         var isInstance = signature.Header.IsInstance;
         var paramList = ReadParameters(set, ownerAssembly, ownerModule, method, signature, inst, formatter, scope);
-        var localList = ReadLocals(set, ownerAssembly, body, inst, formatter, display, diagnostics);
+        var localList = ReadLocals(set, ownerAssembly, body, inst, formatter, display, diagnostics, scope);
         if (localList.IsDefault) return null;
 
         var instructions = body.Instructions;
@@ -117,7 +117,7 @@ public static partial class IrBuilder
             var ctx = new LowerContext(
                 set, ownerModule, ownerAssembly, moduleByType, formatter, bindings, scope, inst,
                 display, isInstance, paramList, localList, stack, ops, blockIdByOffset,
-                maxStackSlots, diagnostics);
+                maxStackSlots, diagnostics) { IsConstructor = isConstructor };
             var block = LowerBlock(ref ctx, blockId, instructions, startIndex, endExclusive,
                 entryStacks[blockId]!, exceptionEntryBlocks.Contains(blockId), points);
             if (block is null) return null;

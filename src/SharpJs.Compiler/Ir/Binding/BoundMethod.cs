@@ -89,14 +89,30 @@ internal sealed class BoundMethod
         return args;
     }
 
+    /// <summary>确认 initobj 的最后一步只把紧邻的工厂结果写回原地址。内联 default 时才能省略这次写入。</summary>
+    internal bool StoresFactoryResult(BoundOperation[] site) =>
+        site is [.., BoundRuntimeCall or BoundCall, BoundStoreIndirect { NeedsClone: false } store] &&
+        Arguments.TryGetValue(store, out var operands) && operands is [0, var value] && value == ~(site.Length - 2);
+
     // An intrinsic may lower to several primitive operations. Non-negative
     // references index source arguments, negative ones identify earlier steps.
     private void BindExpansion(ReadOnlySpan<IrOp> operations, BoundOperation[] site)
+    {
+        var operands = ExpansionOperands(operations);
+        for (int i = 0; i < operations.Length; i++)
+            if (operations[i] is not IrNewException)
+                (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(site[i], operands[i]);
+    }
+
+    /// <summary>直接调用与委托体共用操作数投影。非负数表示输入参数，负数取反后是前序操作索引。</summary>
+    /// <remarks>外层 IL 站点只知道消费的栈区间。独立调用体已知全部形参，即使某项未被读取，后续参数也不能前移。</remarks>
+    internal static int[][] ExpansionOperands(ReadOnlySpan<IrOp> operations, int parameterCount = 0)
     {
         // Preserve the original sorted, unique source-slot order: the numeric
         // argument indices are part of the verified expansion contract.
         var results = new HashSet<int>();
         var inputs = new SortedSet<int>();
+        for (int i = 0; i < parameterCount; i++) inputs.Add(i);
         var operands = new int[operations.Length][];
         for (var i = 0; i < operations.Length; i++)
         {
@@ -115,9 +131,9 @@ internal sealed class BoundMethod
             {
                 var args = operands[i];
                 for (var j = 0; j < args.Length; j++) args[j] = positions[args[j]];
-                (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(site[i], args);
             }
             if (IrOperationInfo.ResultSlot(op) is int result) positions[result] = ~i;
         }
+        return operands;
     }
 }

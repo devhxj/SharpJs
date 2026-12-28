@@ -6,6 +6,7 @@ namespace SharpJs.Bindings.Core;
 
 /// <summary>System.DateTime 绑定：用 UTC ticks (BigInt) 表示公历 1–9999 年时间点。</summary>
 [Jazor(Op.Allowed, "System.DateTime")]
+[SharpJs.Web.ESModule("clr/DateTimeModule.js")]
 internal static class DateTimeModule
 {
     [Jazor(Op.Import, "instance void System.DateTime::.ctor(int32, int32, int32)",

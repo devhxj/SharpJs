@@ -60,14 +60,14 @@ internal sealed partial class ILAstTranslation
                 throw new Rejected(inst, "using finally region is missing");
             if (!Clauses.Add(clause.Index))
                 throw new Rejected(inst, "using finally clause identity");
-            var dispose = FindDisposeCall(clause);
+            var dispose = FindDisposeCall(clause, out var guard);
             if (dispose is null)
                 throw new Rejected(inst, "using dispose binding is not recoverable");
             // A framework enumerator is a mutable runtime cursor. Its dispose
             // intrinsic accepts the cursor directly or through a managed ref.
             bool byValue = inst.Variable.Type.IsReferenceType != true;
-            if (byValue && dispose is not BoundRuntimeCall { Operation: RuntimeOp.CollectionDispose } &&
-                dispose is not BoundCall { Target: IrBoundCallTarget })
+            if (byValue && (guard != null || dispose is not BoundRuntimeCall { Operation: RuntimeOp.CollectionDispose } &&
+                dispose is not BoundCall { Target: IrBoundCallTarget }))
                 throw new Rejected(inst, "using requires a verified value-type dispose");
 
             // The resource acquisition is outside the protected region. Its
@@ -85,7 +85,10 @@ internal sealed partial class ILAstTranslation
             Flow cleanup = disposeFlow;
             if (!byValue)
             {
-                var test = new Transfer(new Predicate(true, StackType.Object), [new LdLoc(variable, origin)], origin);
+                // 非泛型 foreach 只释放通过 isinst 的对象。成功时引用身份不变，调用可以复用获取时的快照。
+                ILInstruction checkedReceiver = new LdLoc(variable, origin);
+                if (guard != null) checkedReceiver = Operation(guard, origin, checkedReceiver);
+                var test = new Transfer(new Predicate(true, StackType.Object), [checkedReceiver], origin);
                 cleanup = new Sequence(Group([]), new Choice(test, disposeFlow, null));
             }
             var protectedRegion = new Protected(body, [], cleanup)
@@ -112,8 +115,9 @@ internal sealed partial class ILAstTranslation
             return best;
         }
 
-        private BoundOperation? FindDisposeCall(IrExceptionRegion clause)
+        private BoundOperation? FindDisposeCall(IrExceptionRegion clause, out BoundIsInst? guard)
         {
+            guard = null;
             BoundOperation? found = null;
             int end = clause.HandlerOffset + clause.HandlerLength;
             foreach (var (offset, site) in owner.Sites)
@@ -121,9 +125,13 @@ internal sealed partial class ILAstTranslation
                 if (offset < clause.HandlerOffset || offset >= end) continue;
                 foreach (var operation in site)
                 {
-                    // An isinst/cast/type-checked or byref receiver cannot be
-                    // reconstructed as a direct call on the resource local.
-                    if (operation is BoundIsInst or BoundCastClass) return null;
+                    // 仅接受一次可选的 IDisposable 测试。castclass 会抛异常，不能改写为条件清理。
+                    if (operation is BoundIsInst check)
+                    {
+                        if (guard != null || found != null || check.TypeTag != typeof(IDisposable).FullName) return null;
+                        guard = check;
+                    }
+                    if (operation is BoundCastClass) return null;
                     if (operation is BoundRuntimeCall runtime)
                     {
                         if (found != null || runtime is not { ResultType: null, Arity: 1,
@@ -137,6 +145,7 @@ internal sealed partial class ILAstTranslation
                     found = call;
                 }
             }
+            if (guard != null && found is not BoundRuntimeCall { DispatchSlot: not null }) return null;
             return found;
         }
     }

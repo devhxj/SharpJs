@@ -74,20 +74,6 @@ public sealed class EstreeOptimizerTests
     }
 
     [Fact]
-    public void DoesNotRewriteExternalAssetSubtree()
-    {
-        var parsed = Parse("""
-            function asset(value) {
-              return (value & 7) | 0;
-            }
-            """);
-        var asset = Assert.Single(parsed.Body);
-        asset.UserData = new EstreeOptimizer.ExternalAssetMarker();
-        var original = new Module(NodeList.From<Statement>(asset));
-        Assert.Same(original, EstreeOptimizer.Optimize(original));
-    }
-
-    [Fact]
     public void DoesNotAssumeThisIsNonNullOrChangeCallReceiver()
     {
         var module = Optimize("""

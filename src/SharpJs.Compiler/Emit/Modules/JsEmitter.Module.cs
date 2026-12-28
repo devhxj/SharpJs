@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    /// <summary>按导入、字段、模块初始化、函数、跨模块补充导出的顺序构造用户模块。</summary>
+    /// <summary>按依赖顺序构造用户入口、生产模块和共享类型的 ESTree。</summary>
     private static ModuleDocument BuildModule(ModuleEmitPlan plan, SortedSet<string>? requiredExports)
     {
         var output = new ModuleDocument.Builder();
@@ -17,14 +17,30 @@ public static partial class JsEmitter
             output.Add(exported ? ExportDeclaration(member) : member);
         }
 
-        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, requiredExports,
-            name => plan.Imports.Reserved(name) || plan.Imports.TypeImports.Contains(name), plan.Imports.Frontend.Inspect);
+        var referenced = plan.Imports.LocalReferences.Count == 0 ? requiredExports :
+            new SortedSet<string>((requiredExports ?? []).Concat(plan.Imports.LocalReferences), StringComparer.Ordinal);
+        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, referenced,
+            name => plan.Imports.Reserved(name) || plan.Imports.ReferencedTypes.Contains(name), plan.Imports.Frontend.Inspect);
         plan.Imports.NestedFunctions = nested;
         foreach (var name in nested.Names.Values) plan.Imports.Reserve(name);
         var hasImports = plan.Imports.WriteImports(output);
         if (hasImports) output.BlankLine();
 
+        // 内部类的 eager static 块可以读取同一模块的字段。先建立无需构造器的存储，
+        // 依赖类声明的值类型字段则必须放在 class 之后。
+        var earlyFields = plan.Classes.Count != 0 && plan.CctorFieldReads.Remove(plan.ModulePath);
+        if (earlyFields)
+            foreach (var field in plan.Fields.Where(f => f.StructTypeJs == null)) AddField(field);
+        foreach (var statement in plan.Classes)
+        {
+            output.Add(statement);
+            output.BlankLine();
+        }
+
         foreach (var field in plan.Fields)
+            if (!earlyFields || field.StructTypeJs != null) AddField(field);
+
+        void AddField(FieldPlan field)
         {
             Expression init = field.Literal ?? (field.StructTypeJs is { } stj
                 ? NewExpressionOf(stj)
@@ -32,12 +48,12 @@ public static partial class JsEmitter
             var declaration = new VariableDeclaration(
                 field.IsLiteral ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
                 NodeList.From(new[] { new VariableDeclarator(new Identifier(field.JsName), init) }));
-            AddMember(declaration, field.JsName, field.IsPublic);
+            AddMember(declaration, field.JsName, plan.IsEntry && field.IsPublic);
 
             // 导入方可请求非公开 setter。保留其局部声明，统一在末尾导出，避免改变公开声明。
             var setterName = field.SetterName;
-            var publicSetter = field.IsPublic && field.Writable;
-            if (publicSetter || requiredExports?.Contains(setterName) == true)
+            var publicSetter = plan.IsEntry && field.IsPublic && field.Writable;
+            if (publicSetter || referenced?.Contains(setterName) == true)
             {
                 Expression assigned = field.IsStruct
                     ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("$v"))
@@ -72,8 +88,9 @@ public static partial class JsEmitter
             if (i == 0 && hasBody) output.BlankLine();
             var (ir, isExport) = plan.Methods[i];
             if (nested.Names.ContainsKey(ir.JsName) || nested.Forwarders.Contains(ir)) continue;
-            var body = RenderIrBody(ir, plan.Imports, isExport, out var nativeAsync);
+            var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync);
             var function = FunctionOf(ir.JsName, ir.Parameters.Select(static p => p.Name), body, nativeAsync);
+            if (i > 0 && !plan.IsEntry) output.BlankLine();
             AddMember(function, ir.JsName, isExport);
         }
 

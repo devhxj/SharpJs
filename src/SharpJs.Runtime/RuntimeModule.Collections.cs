@@ -58,13 +58,19 @@ public static partial class RuntimeModule
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
     [Jazor(Op.Compile, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()",
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
-    // 非泛型枚举没有元素类型标签，载体元素原样产出，由调用方的 unbox.any 负责拆箱。
+    // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
     [Jazor(Op.Compile, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()",
         nameof(RuntimeOp.CollectionGetEnumerator), DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
     {
         var enumerator = JsRuntime.NewObject();
         JsRuntime.Set(enumerator, "$cursor", GetIterator(source));
+        // 非泛型 foreach 先用 isinst 判断是否需要释放。数组的非泛型枚举器没有 IDisposable，
+        // 列表及包装的 JS 迭代器则必须在提前离开时把清理传给 return()。
+        var types = new Array<string>();
+        types.Push("System.Collections.IEnumerator");
+        if (!IsArrayCarrier(source)) types.Push("System.IDisposable");
+        JsRuntime.Set(enumerator, "$types", types);
         JsRuntime.Set(enumerator, "$source", source);
         JsRuntime.Set(enumerator, JsRuntime.ListVersion, JsRuntime.Get(source, JsRuntime.ListVersion));
         JsRuntime.Set(enumerator, "$current", JsRuntime.Undefined());
@@ -102,7 +108,7 @@ public static partial class RuntimeModule
 
     /// <summary>非泛型 IEnumerator.Current 把值类型元素装箱成带 <c>$type</c> 的引用，引用类型与未知元素标签原样返回。</summary>
     /// <remarks>
-    /// 原生载体只在 List 与数组上带有元素标签：TagList 写入 <c>$listTypes</c>，CreateArray 写入 <c>$type</c>（引用数组另有
+    /// <see cref="RegisterListCarrier"/> 写入 <c>$listTypes</c>，CreateArray 写入 <c>$type</c>（引用数组另有
     /// <c>$elemType</c>）。只读包装先解到 <c>$items</c>。Set 载体没有元素标签，仍然返回原始值。
     /// </remarks>
     [RuntimeIntrinsic(RuntimeOp.CollectionCurrentObject)]
@@ -188,8 +194,6 @@ public static partial class RuntimeModule
         var c = Deref(collection);
         if (JsRuntime.IsNullish(c)) throw new NullReferenceException();
         var count = JsRuntime.Length(c);
-        if (JsRuntime.IsNullish(JsRuntime.Get(c, "$type")) || JsRuntime.IsNotNullish(JsRuntime.Get(c, JsRuntime.ListVersion)))
-            JsRuntime.SetInt32(c, JsRuntime.ListVersion, JsRuntime.IntegerValue(JsRuntime.Get(c, JsRuntime.ListVersion)) + 1);
         for (var i = 1; i < count; i++)
         {
             var value = JsRuntime.GetIndex(c, i);
@@ -201,6 +205,8 @@ public static partial class RuntimeModule
             }
             JsRuntime.SetIndex(c, j + 1, value);
         }
+        // List.Sort 成功后即使元素顺序未变也会使枚举器失效。Array.Sort 不维护列表版本。
+        MarkChanged(c);
     }
 
     /// <summary>创建保留原键和插入槽位的字典，比较时使用规范化后的键。</summary>

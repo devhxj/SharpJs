@@ -86,9 +86,10 @@ internal sealed partial class ILAstTranslation
                 site = owner.Site(store);
             if (site.LastOrDefault() is BoundInitObj init)
                 return Operation(init with { IsRefCell = false }, origin);
-            // 内联的 default 只产生值，原 initobj 的间接写入已经由 ILSpy 消去。
-            if (site is [BoundRuntimeCall { Arity: 0 } or BoundCall { Arity: 0 }, BoundStoreIndirect])
-                return Operation(site[0], origin);
+            // ILSpy 内联 default 后只保留值。复用验证过的整段构造过程（包括嵌套默认值），
+            // 仅移除已消去的写回。若构造仍依赖外部操作数，Expand 会拒绝该变换。
+            if (owner.projection.StoresFactoryResult(site))
+                return Expand(inst, site[..^1], [], prefix);
             return inst.ResultType switch
             {
                 IL.StackType.I4 => Constant(0, StackType.Int32, origin),
@@ -114,9 +115,10 @@ internal sealed partial class ILAstTranslation
 
         protected override ILInstruction VisitLdcDecimal(IL.LdcDecimal inst, List<StLoc> prefix)
         {
+            // ILSpy 把构造调用折叠为常量。只有已验证的框架适配能保证与运行时的 decimal 表示一致。
             if (!inst.ILRangeIsEmpty && owner.Site(inst).LastOrDefault() is BoundCall call &&
-                call.Target is not IrBoundCallTarget { Binding.SelfHosted.Assembly.Name: Bindings.ContractNames.CoreBindingsAssembly })
-                throw new Rejected(inst, "preserve custom decimal binding");
+                call.Target is not IrBoundCallTarget { Binding.Scope: Bindings.BindingScope.Framework, Binding.SelfHosted.IsBuiltIn: true })
+                throw new Rejected(inst, "preserve decimal construction without a verified framework adapter");
             // JS Number 无法精确表示 96 位有效数字。单独传递带符号的整数文本和小数位数，
             // 保留负零和尾随零，避免格式化时先发生舍入。
             var bits = decimal.GetBits(inst.Value);

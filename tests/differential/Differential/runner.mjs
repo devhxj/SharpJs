@@ -22,6 +22,11 @@ function fmt({ tag, prefix }, value) {
     if (typeof value !== "boolean") throw new TypeError(prefix + "expected boolean, got " + typeof value);
     return "bool:" + value;
   }
+  if (tag === "float32" || tag === "float64") {
+    if (typeof value !== "number") throw new TypeError(prefix + "expected number, got " + typeof value);
+    // String(-0) loses the sign before the two legs can compare it.
+    return tag + ":" + (Object.is(value, -0) ? "-0" : String(value));
+  }
   if (value === null) return "null";
   if (tag === "char") return "char:" + JSON.stringify(value);
   if (tag === "decimal") {
@@ -36,12 +41,6 @@ function fmt({ tag, prefix }, value) {
     return "decimal:" + value.toString();
   }
   if (tag === "string") return "string:" + JSON.stringify(value);
-  if (tag === "float32" || tag === "float64") {
-    if (Number.isNaN(value)) return tag + ":NaN";
-    if (value === Infinity) return tag + ":Infinity";
-    if (value === -Infinity) return tag + ":-Infinity";
-    return tag + ":" + String(value);
-  }
   return tag + ":" + String(value);
 }
 

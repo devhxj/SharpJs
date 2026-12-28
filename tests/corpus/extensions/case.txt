@@ -140,6 +140,12 @@ call ManualResume(1)
 call ManualResume(2)
 # @scenario extensions.taskprobes.manual-value-task-result | AsyncValueTaskMethodBuilder<int> resumes the registered state machine.
 call ManualResume(3)
+# @scenario extensions.taskprobes.start-explicit | Start mutates a generic struct through its explicit interface slot; a direct call still uses the public method.
+call StartExplicit
+# @scenario extensions.taskprobes.resume-explicit | The scheduled continuation and a direct call use different methods on the same object.
+call ResumeExplicit
+# @scenario extensions.taskprobes.start-polymorphic | A derived reimplementation is used through both base and interface references.
+call StartPolymorphic
 module: Ranges
 # @scenario extensions.ranges.fill-window | Fill only the selected slice.
 call FillWindow
@@ -212,3 +218,11 @@ call IndependentCopy
 call StructElementsAreIndependent
 # @scenario extensions.buffers.readonly | Readonly references resolve first and later elements.
 call ReadOnlyReferences
+# @scenario extensions.buffers.generic-defaults | The instance field selects the element type, independently of the first type argument.
+call GenericDefaults
+# @scenario extensions.buffers.collections | Collection expressions use compiler-generated buffers for mutable values and readonly references.
+call CollectionExpressions(2, "four")
+# @scenario extensions.buffers.repeated-copy | A second value copy must still clone struct elements.
+call RepeatedCopy
+# @scenario extensions.buffers.nested-copy | Each nested row owns its struct elements before and after copying the outer buffer.
+call NestedCopy

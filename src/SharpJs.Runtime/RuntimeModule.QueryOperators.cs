@@ -52,7 +52,7 @@ public static partial class RuntimeModule
         try
         {
             var step = JsRuntime.Next(cursor);
-            if (JsRuntime.GetBoolean(step, "done")) throw new InvalidOperationException("Sequence contains no elements");
+            if (JsRuntime.GetBoolean(step, "done")) throw new InvalidOperationException(FrameworkResources.NoElements);
             while (true)
             {
                 var item = JsRuntime.Get(step, "value");
