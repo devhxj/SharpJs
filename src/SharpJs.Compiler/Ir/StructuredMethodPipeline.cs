@@ -52,7 +52,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
         return result with { CompletedStages = result.CompletedStages.Add("StateMachineRecovery") };
     }
 
-    internal BindingFacts Bindings { get; } = new();
+    private BindingFacts? bindingFacts;
+    internal BindingFacts Bindings => bindingFacts ??= new(new RuntimeReferenceReads(session, set));
     public List<MethodTranslation> Translations { get; } = [];
 
     // 依赖和翻译必须看到完全相同的树和绑定。捕获投影在局部函数归属确定后单独处理。

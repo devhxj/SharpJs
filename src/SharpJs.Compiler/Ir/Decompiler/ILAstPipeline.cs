@@ -281,8 +281,8 @@ internal sealed partial class ILAstPipeline
             bool inlined = false;
             foreach (var step in plan.Steps)
             {
-                // ILSpy counts the implicit default as a store until definite
-                // assignment proves an out argument or interpolation handler was overwritten before use.
+                // ILSpy counts the implicit default as a store until definite assignment proves
+                // that a local, out argument or interpolation handler is overwritten before use.
                 if (step.Transform is RemoveDeadVariableInit)
                 {
                     if (execution && !definiteAssignment) continue;

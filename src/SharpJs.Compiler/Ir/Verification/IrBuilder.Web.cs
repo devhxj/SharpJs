@@ -18,7 +18,7 @@ public static partial class IrBuilder
         var conversions = new HostArgument[signature.ParameterTypes.Length + offset];
         // ldloca 传入的引用单元只在读取接收者时解引用一次，与其他参数一起进入同一个宿主调用。
         if (offset == 1 && ctx.Stack.Count >= conversions.Length &&
-            ctx.Stack[^conversions.Length] is { Type: StackType.ManagedRef, IsDirectRef: false })
+            ctx.Stack[^conversions.Length].Type == StackType.ManagedRef)
             conversions[0] = HostArgument.Dereference;
         for (int i = offset; i < conversions.Length; i++)
         {

@@ -47,7 +47,7 @@ internal static partial class MethodStructurer
             }
         }
         if (removedStores) variables.Recount();
-        CopyPropagation.Run(function);
+        if (CopyPropagation.Run(function)) variables.Recount();
         CopyPropagation.CoalesceInitializers(function);
         ILInlining.Run(function);
         variables.Recount();
@@ -59,13 +59,13 @@ internal static partial class MethodStructurer
         if (function.Method.ReturnMarshal.Kind == Emit.ValueKind.Void) function.Body = ReturnTransform.RemoveRedundantReturn(function.Body);
         function.Complete("TargetExpressions");
         variables.Recount();
-        CopyFacts.ConsolidateCopies(function);
         function.Merges.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         function.Temporaries.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         foreach (var temporary in function.Temporaries)
             if (!temporary.IsIterationVariable)
                 function.Decisions.Add("snapshot: " + (temporary.LoadCount > 1 ? "multiple reads" : temporary.SnapshotReason));
         new DeclareVariables(function).Run(function.Body);
+        new CopyFacts(function).Run();
         function.Complete("PlaceDeclarations");
         AssignVariableNames.Run(function);
         function.Complete(nameof(AssignVariableNames));

@@ -1,25 +1,50 @@
 using System.Collections.Immutable;
+using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
-/// <summary>确定构造闭合默认值时真正需要初始化的子值。扫描器展开依赖，栈验证器按同一顺序生成操作数。</summary>
+/// <summary>默认值工厂的一项实参，指定子值的闭合类型或协议常量。</summary>
+internal readonly record struct DefaultArgument(TypeInfo? Type = null, object? Constant = null);
+
+/// <summary>按声明确定默认值工厂和参数顺序。可达性、显式 initobj、隐式字段初始化共用相同的构造规则。</summary>
 /// <remarks>元组逐项初始化，内联数组只构造一次元素，运行时工厂由声明指定实参。
 /// 普通引用和 Nullable 的默认值为 null，不能递归初始化它们的泛型实参。</remarks>
-internal readonly record struct DefaultValuePlan(ImmutableArray<TypeInfo> Inputs,
-    BindingEntry? Factory = null, bool IsTuple = false, RuntimeDefault? Runtime = null, int? InlineArrayLength = null)
+internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument> Arguments,
+    BindingEntry? Factory = null, RuntimeOp? Operation = null, MethodDispatch.Owner? Layout = null, string? Error = null)
 {
+    /// <summary>需要调用自举方法、运行时操作或创建托管实例的默认值只能在依赖就绪后构造。</summary>
+    internal bool RequiresConstruction => Factory != null || Operation != null || Layout != null;
+
     internal static DefaultValuePlan Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable bindings, TypeInfo type)
     {
         if (bindings.TryGetDefaultValue(set, type, out var factory)) return new([], Factory: factory);
-        if (FrameworkTypeInfo.IsValueTuple(type)) return new(type.Args, IsTuple: true);
+        if (FrameworkTypeInfo.IsValueTuple(type))
+        {
+            var arguments = ImmutableArray.CreateBuilder<DefaultArgument>(2 + type.Args.Length);
+            arguments.Add(new(Constant: TypeFacts.RuntimeTypeTag(type)));
+            arguments.Add(new(Constant: TypeFacts.TupleCopyMask(set, type, formatter)));
+            foreach (var item in type.Args) arguments.Add(new(item));
+            return new(arguments.MoveToImmutable(), Operation: RuntimeOp.TupleCreate);
+        }
         if (TryGetRuntime(set, type, out var runtime))
         {
             var index = runtime.ArgumentIndex;
-            return new((uint)index < (uint)type.Args.Length ? [type.Args[index]] : [], Runtime: runtime);
+            if (index < 0) return new([], Operation: runtime.Operation);
+            return index < type.Args.Length ? new([new(type.Args[index])], Operation: runtime.Operation)
+                : new([], Error: $"默认值工厂缺少类型参数：{type.Display}。");
         }
         if (TypeFacts.InlineArrayLayout(set, type, formatter) is { } layout)
-            return new(layout.Element is { } element ? [element] : [], InlineArrayLength: layout.Length);
+        {
+            if (layout.Element is not { } element) return new([], Error: $"无法读取内联数组元素类型：{type.Display}。");
+            return new([new(Constant: layout.Length), new(element),
+                new(Constant: TypeFacts.NeedsValueCopy(set, element, formatter))], Operation: RuntimeOp.InlineArrayCreate);
+        }
+        // 默认分配不运行用户的无参 .ctor。能构造布局的类型需要类声明，即使唯一的使用点是嵌套字段。
+        if (type.Owner is { } owner && TypeFacts.NeedsValueCopy(set, type, formatter) &&
+            TypeFacts.TryResolve(set, owner, type, out var assembly, out var definition) && !FrameworkAssembly.IsFramework(assembly))
+            return new([], Layout: new(assembly, definition, new(type.Args, [])));
         return new([]);
     }
 

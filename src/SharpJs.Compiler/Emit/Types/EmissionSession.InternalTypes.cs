@@ -20,6 +20,14 @@ public static partial class JsEmitter
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
             public HashSet<string> InitializerReads { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
+            // beforefieldinit 允许推迟到首次字段访问，即使访问来自委托或其他类型的初始化器。
+            // 没有静态存储也没有精确触发点时，才保留模块求值期间的提前执行。
+            public bool InitializeAtModuleLoad => !PreciseInitialization && StaticFields.Count == 0;
+
+            // 只有实例默认值也独立时，空构造器才足以证明可以在类声明处创建自身实例。
+            public bool CanAllocateDuringDeclaration(string factory) =>
+                BaseName == null && InstanceFields.All(static field => !field.RequiresConstruction) &&
+                Methods.Any(m => m.Factory == factory && VerifiedMethodSemantics.Read(m.Method).IsEmptyConstructor);
         }
 
         private List<InternalTypePlan> PlanInternalTypes(IEnumerable<ModuleEmitPlan> plans)
@@ -73,13 +81,11 @@ public static partial class JsEmitter
                     var isCtor = rawName == ".ctor";
                     var isCctor = rawName == ".cctor";
 
-                    // 构造器随类实例化。普通方法仅保留可达且声明类型实参匹配的实例。
-                    // 静态容器只提供可达的成员，不能连带翻译整个框架类型的其他构造器。
-                    IEnumerable<Instantiation> instantiations = !framework && hasLayout && (isCtor || isCctor)
-                        ? [typeInst]
-                        : reachedPrivateMethods[(asm, mh)]
-                            .Where(rm => TypeArgumentKey(rm.Inst.TypeArgs) == typeInstKey)
-                            .Select(static rm => rm.Inst);
+                    // 布局只决定默认值的创建。用户构造器和静态构造器也必须先经闭包发现，
+                    // 否则会编译未调用的重载，或发射没有登记其传递依赖的实现。
+                    var instantiations = reachedPrivateMethods[(asm, mh)]
+                        .Where(rm => TypeArgumentKey(rm.Inst.TypeArgs) == typeInstKey)
+                        .Select(static rm => rm.Inst);
                     foreach (var mInst in instantiations)
                     {
                         if (framework && !reachability.FrameworkBodies.Contains(asm, mh, mInst)) continue;
@@ -87,10 +93,9 @@ public static partial class JsEmitter
                         var ir = Lower(scope, null, asm, mh, mInst);
                         if (ir is null) continue;
 
-                        // 延迟初始化的 .cctor 在首次访问时运行。只有立即执行的 static 块
-                        // 才能在 ES 模块求值期间读到循环依赖上的未初始化字段。
+                        // 只有提前执行的 .cctor 直接参与 ES 模块求值期间的读边检查。
                         if (framework) frontend.Bindings.ObserveManaged(ir);
-                        moduleImports.CollectImports(ir, isCctor && !preciseInitialization ? initializerReads : null);
+                        moduleImports.CollectImports(ir, isCctor && item.InitializeAtModuleLoad ? initializerReads : null);
 
                         item.Methods.Add((ir, isCctor, isCtor
                             ? TypePlan.MangledFactoryName(mDef.DecodeSignature(formatter, mInst)) : null));
@@ -115,7 +120,11 @@ public static partial class JsEmitter
                 var preciseInitialization = item.PreciseInitialization;
                 var instanceFields = item.InstanceFields;
                 var staticFields = item.StaticFields;
-                foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports, formatter);
+                var cctor = item.Methods.FirstOrDefault(static method => method.IsCctor).Method;
+                var independent = !preciseInitialization && cctor != null &&
+                    VerifiedMethodSemantics.Read(cctor).WritesOnlyInitialValues(jsClass, item.CanAllocateDuringDeclaration);
+                var lazy = cctor != null && !independent && !item.InitializeAtModuleLoad;
+                foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports);
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
                 if (hasLayout)
@@ -126,7 +135,14 @@ public static partial class JsEmitter
                 }
                 foreach (var sf in staticFields)
                 {
-                    if (preciseInitialization) AddInitializedField(members, jsClass, sf);
+                    if (lazy) AddInitializedField(members, jsClass, sf);
+                    else if (sf.RequiresConstruction)
+                    {
+                        // 静态值的初始化可能递归构造后声明的类，不能在 JS 的 class 求值期间读取它。
+                        members.Add(FieldOf(sf.JsName, null, isStatic: true));
+                        plan.StaticDefaults.Add(new NonSpecialExpressionStatement(
+                            Assign(Member(new Identifier(jsClass), sf.JsName), sf.InitExpression)));
+                    }
                     else members.Add(FieldOf(sf.JsName, sf.InitExpression, isStatic: true));
                 }
                 foreach (var inf in instanceFields)
@@ -140,10 +156,12 @@ public static partial class JsEmitter
                     if (isCctor)
                     {
                         var initializer = RenderIrBody(ir, moduleImports, isExport: false);
-                        if (preciseInitialization)
+                        if (independent)
+                            members.Add(new StaticBlock(initializer.Body));
+                        else if (lazy)
                             AddLazyInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports);
                         else
-                            members.Add(EagerInitializer(initializer));
+                            plan.TypeInitializers.Add(InvokeInitializer(initializer));
                         continue;
                     }
 
@@ -152,7 +170,7 @@ public static partial class JsEmitter
                         members.Add(ConstructorFactory(jsClass, factory, ir.JsName, jsParamNames));
 
                     var methodBody = RenderIrBody(ir, moduleImports, isExport: false);
-                    if (preciseInitialization && (!ir.IsInstance || factory != null || isStruct))
+                    if (lazy && preciseInitialization && (!ir.IsInstance || factory != null || isStruct))
                         methodBody = BodyOf([InitializeType(jsClass), .. methodBody.Body]);
                     members.Add(MethodOf(ir.JsName, jsParamNames, methodBody, isStatic: !ir.IsInstance));
                 }

@@ -69,14 +69,16 @@ internal static class CopyPropagation
         }
     }
 
-    public static void Run(StructuredMethodIr function)
+    public static bool Run(StructuredMethodIr function)
     {
+        var changedAddresses = false;
         foreach (var block in function.Blocks)
         {
             // Stack definitions are block-local. A real local may be replaced
             // only when every load follows this store in the same block.
             var copies = new Dictionary<ILVariable, ILVariable>();
             Dictionary<ILVariable, BoundLoadConst>? literals = null;
+            Dictionary<ILVariable, StoredAddress>? addresses = null;
             var stores = block.Statements;
             var retained = 0;
             for (var index = 0; index < stores.Count; index++)
@@ -87,6 +89,10 @@ internal static class CopyPropagation
                 if (literals is { Count: > 0 } && (store.Value.Flags & InstructionFlags.MayWriteLocals) != 0)
                     literals.Clear();
                 Rewrite(store);
+                if (store is { Variable: { Kind: VariableKind.Local or VariableKind.StackSlot,
+                        IsSingleDefinition: true, StackType: StackType.ManagedRef, LoadCount: > 0 } cell,
+                        Value: Instruction address } && StoredAddress.TryCreate(store, address) is { } candidate)
+                    (addresses ??= [])[cell] = candidate;
                 if (store.Variable is { Kind: VariableKind.StackSlot or VariableKind.Local, AddressCount: 0 } slot)
                 {
                     if (store.Value is Instruction { Operation: BoundLoadConst literal } &&
@@ -95,7 +101,7 @@ internal static class CopyPropagation
                     else literals?.Remove(slot);
                 }
                 if (store is { Variable: { IsSingleDefinition: true } target, Value: LdLoc { Variable: var source } } &&
-                    source.StackType == target.StackType && target.StackType is not (StackType.ValueType or StackType.ManagedRef) &&
+                    source.StackType == target.StackType && target.StackType != StackType.ValueType &&
                     CanCopy(target, source) &&
                     CanPropagateLocal(target, source, index))
                 {
@@ -110,6 +116,13 @@ internal static class CopyPropagation
             if (literals is { Count: > 0 } && (block.Exit.Flags & InstructionFlags.MayWriteLocals) != 0)
                 literals.Clear();
             Rewrite(block.Exit);
+            if (addresses != null)
+                foreach (var (cell, address) in addresses)
+                    if (address.Promote(function, cell, stores))
+                    {
+                        changedAddresses = true;
+                        function.Rewrites++;
+                    }
 
             void Rewrite(ILInstruction node)
             {
@@ -132,10 +145,18 @@ internal static class CopyPropagation
                     }
                     else Rewrite(child);
                 }
+                if (addresses != null && node is Instruction { Children: [LdLoc operand, ..] } access &&
+                    addresses.TryGetValue(operand.Variable, out var saved))
+                    saved.Observe(access, function.Bindings?.ReferenceReads);
             }
 
             bool CanCopy(ILVariable target, ILVariable source)
             {
+                // dup 可以给同一地址再起一个栈名。只合并同块已定义、不会重定向的地址，
+                // 不重复构造引用，也不把一次间接读取误当作不可变的值。
+                if (source.StackType == StackType.ManagedRef)
+                    return target.Kind == VariableKind.StackSlot && source is { IsSingleDefinition: true,
+                        Definitions: [var address] } && stores.IndexOf(address, 0, retained) >= 0;
                 if (source is { Kind: VariableKind.Parameter, StoreCount: 0, AddressCount: 0 })
                     return function.Method.Parameters[source.Index] is { IsByRef: false, IsValueType: false,
                         Marshal.Kind: not Emit.ValueKind.Decimal };
@@ -162,5 +183,89 @@ internal static class CopyPropagation
                     : node.Children.Sum(Count);
             }
         }
+        return changedAddresses;
+    }
+
+    /// <summary>按全部使用点决定能否以结构体位置替代引用单元。标量字段保留外层位置和成员名。</summary>
+    /// <remarks>ldflda 后的 dup 经常形成多次使用。任何一次逃逸、跨块读取或类型转换不一致都保留原引用。</remarks>
+    private sealed class StoredAddress(StLoc definition, BoundMakeFieldRef? field)
+    {
+        private readonly List<(Instruction Access, BoundOperation Direct)> uses = [];
+
+        internal static StoredAddress? TryCreate(StLoc store, Instruction address) => address switch
+        {
+            { Operation: BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: false } member,
+                Children: [{ ResultType: StackType.ManagedRef }] } => new(store, member),
+            { Operation.AddressedValue: StackType.ValueType } => new(store, null),
+            _ => null
+        };
+
+        internal void Observe(Instruction access, RuntimeReferenceReads? reads)
+        {
+            if (field != null)
+            {
+                if (access.Operation is BoundLoadIndirect { NeedsClone: false } load)
+                    uses.Add((access, new BoundLoadField(load.Type, field.FieldJsName, true, field.ReceiverIsValueType, false)));
+                else if (access.Operation is BoundStoreIndirect { NeedsClone: false } store && store.Marshal == field.Marshal)
+                    uses.Add((access, new BoundStoreField(field.FieldJsName, true, field.ReceiverIsValueType, false, field.Marshal)));
+            }
+            else if (access.Operation is BoundStoreIndirect { NeedsClone: true })
+                uses.Add((access, new BoundRuntimeCall(null, RuntimeOp.CopyValue, 2, false)));
+            else if (access.Operation.WithValueReceiver() is { } direct)
+                uses.Add((access, direct));
+            else if (reads?.AcceptsValue(access.Operation) == true)
+                uses.Add((access, access.Operation));
+        }
+
+        internal bool Promote(StructuredMethodIr function, ILVariable cell, List<StLoc> stores)
+        {
+            if (uses.Count == 0 || uses.Count != cell.LoadCount) return false;
+            var receiver = field == null ? definition.Value : definition.Value.Children[0];
+            var repeat = CanRepeat(receiver);
+            var storage = receiver is Instruction { Operation.AddressedValue: StackType.ValueType } address && !repeat
+                ? address.ImmediateRead(StackType.ValueType) : null;
+            ILVariable? borrowed = null;
+            // 数组下标、调用和可重新绑定的 ref 只求值一次，仍在原取址处抛出异常。
+            if (repeat) stores.Remove(definition);
+            else if (storage != null || receiver.ResultType == StackType.ValueType)
+            {
+                borrowed = new ILVariable(VariableKind.StackSlot, StackType.ValueType) { SnapshotReason = cell.SnapshotReason };
+                function.Temporaries.Add(borrowed);
+                definition.Variable = borrowed;
+                definition.Children[0] = storage ?? receiver;
+            }
+            else if (field == null) return false;
+            else definition.Children[0] = receiver;
+            foreach (var (access, direct) in uses)
+            {
+                if (repeat)
+                {
+                    // 直接位置本身仍是地址。保留原接收者契约，只有间接标量访问改成字段操作。
+                    if (field != null) access.RewriteStorage(direct);
+                    access.Children[0] = CopyAddress(receiver);
+                    continue;
+                }
+                var write = access.Operation is BoundStoreIndirect { NeedsClone: true };
+                access.RewriteStorage(field != null && borrowed != null ? direct.WithValueReceiver()! : direct);
+                if (borrowed != null) access.Children[0] = new LdLoc(borrowed, access.Children[0].Origin);
+                // Clone 先接收源值，目标是上面在原取址点保存的稳定位置。不能推迟原地址上的异常。
+                if (write) (access.Children[0], access.Children[1]) = (access.Children[1], access.Children[0]);
+            }
+            return true;
+        }
+
+        private static bool CanRepeat(ILInstruction value) => value switch
+        {
+            Instruction { HasDirectStructStorage: true } => true,
+            LdLoc { Variable: { StackType: StackType.ManagedRef, Kind: VariableKind.Parameter,
+                StoreCount: 0, AddressCount: 0 } } => true,
+            _ => false
+        };
+
+        // 两个使用点的可变子树不能共享，后续借用和声明分析会就地改写它们。
+        private static ILInstruction CopyAddress(ILInstruction value) => value is LdLoc load
+            ? new LdLoc(load.Variable, load.Origin)
+            : new Instruction(((Instruction)value).Operation, value.ResultType,
+                value.Children is [var parent] ? [CopyAddress(parent)] : [], value.Origin);
     }
 }

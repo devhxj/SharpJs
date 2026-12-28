@@ -8,7 +8,7 @@ public static partial class JsEmitter
 {
     /// <summary>字段的公开性和可写性分别决定声明、setter 名称预留及跨模块值复制。</summary>
     private sealed record FieldPlan(string RawName, string JsName, TypeInfo Type, MarshalSpec Marshal,
-        bool IsPublic, bool IsReadOnly, Expression? Literal, bool IsStruct, string? StructTypeJs)
+        bool IsPublic, bool IsReadOnly, Expression? Literal, bool IsStruct)
     {
         public bool IsLiteral => Literal is not null;
         public bool Writable => !IsReadOnly && !IsLiteral;
@@ -27,7 +27,9 @@ public static partial class JsEmitter
         bool IsEntry = false)
     {
         public List<Statement> Classes { get; } = [];
-        // 只有编译期常量可以随最后一个引用消失。类的静态块和依赖在完成规划后另行核对。
+        public List<Statement> StaticDefaults { get; } = [];
+        public List<Statement> TypeInitializers { get; } = [];
+        // 只有编译期常量可以随最后一个引用消失。内部类型的依赖在完成规划后另行核对。
         public bool HasInitializer => Cctor != null || HasTopLevelAwait || Fields.Any(f => !f.IsLiteral);
     }
 }

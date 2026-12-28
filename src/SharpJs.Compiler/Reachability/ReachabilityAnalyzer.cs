@@ -153,7 +153,7 @@ internal static partial class ReachabilityAnalyzer
                     var field = metadata.GetFieldDefinition(handle);
                     if (!field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static)) continue;
                     if (!field.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
-                        RecordDefaultFactory(field.DecodeSignature(_formatter, Instantiation.Empty), module);
+                        RecordConstructedDefault(field.DecodeSignature(_formatter, Instantiation.Empty), module);
                     if (field.Attributes.HasFlag(System.Reflection.FieldAttributes.Public))
                         MarkField(module.Assembly, handle, Instantiation.Empty, module);
                 }

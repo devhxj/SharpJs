@@ -20,6 +20,12 @@ internal static partial class ReachabilityAnalyzer
             var signatureContext = call.Context;
             var signature = call.Signature;
             var receiver = opcode == ILOpCode.Callvirt ? constrainedType : null;
+            // 矩形数组的 .ctor 只存在于 TypeSpec 上。它和 newarr 一样需要元素的默认值依赖。
+            if (opcode == ILOpCode.Newobj && TypeShapeInfo.TryGetArray(parentType, out var element, out var rank) && rank > 1)
+            {
+                RecordConstructedDefault(element, item.Module);
+                return null;
+            }
             // C# 已选定扩展实现所在的类型。原生声明没有需要追踪的托管实现，
             // 具体操作和实参形状由验证阶段按同一映像的 MethodDef 解释。
             if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) && WebProjection.IsPlatform(image) &&

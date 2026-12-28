@@ -16,7 +16,7 @@ public static partial class RuntimeModule
         int start = JsRuntime.GetInt32(window, "$start");
         bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
         for (int i = 0; i < length; i++)
-            JsRuntime.SetIndex(array, start + i, copy ? Clone(value) : value);
+            WriteElement(array, start + i, copy, value);
     }
 
     /// <summary>目标窗口不足时抛出参数异常，目标内容保持不变。</summary>
@@ -65,7 +65,7 @@ public static partial class RuntimeModule
             {
                 int offset = backwards ? count - 1 - i : i;
                 var value = JsRuntime.GetIndex(input, start + offset);
-                JsRuntime.SetIndex(output, target + offset, copy ? Clone(value) : value);
+                WriteElement(output, target + offset, copy, value);
             }
         }
         return true;

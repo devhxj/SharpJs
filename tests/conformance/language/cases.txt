@@ -250,7 +250,11 @@ nullable/NullCompare.cs
 nullable/NullDecimal.cs
 nullable/NullLifting.cs
 nullable/NullableStruct.cs
+objects-members/AggregateDefaults.cs
+objects-members/BoxedDispatch.cs
+objects-members/ClosedDispatch.cs
 objects-members/Event.cs
+objects-members/InlineStorage.cs
 objects-members/LockClass.cs
 objects-members/MonitorProbe.cs
 objects-members/ObjectGetType.cs
@@ -259,6 +263,7 @@ objects-members/PlainObject.cs
 objects-members/RecordObject.cs
 objects-members/StaticInit.cs
 objects-members/StructPropertyCopy.cs
+objects-members/StructStorage.cs
 objects-members/StructToString.cs
 patterns/ListPattern.cs
 patterns/SlicePattern.cs
@@ -266,6 +271,7 @@ records-tuples/RecordClass.cs
 records-tuples/RecordStruct.cs
 records-tuples/RecordWith.cs
 records-tuples/Tuple.cs
+records-tuples/TupleStorage.cs
 strings/StringInterpolation.cs
 strings/StringJoin.cs
 strings/StringNull.cs

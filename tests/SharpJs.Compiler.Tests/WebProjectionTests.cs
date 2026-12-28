@@ -573,6 +573,11 @@ public sealed class WebProjectionTests : TranslationTest
                 }
             }
             """, optimize);
+        var js = Assert.Single(result.Files, file => file.RelativePath == "host.mjs").Content;
+        var copyCell = Functions(new Acornima.Parser().ParseModule(js))["CopyCell"];
+        Assert.Empty(Calls(copyCell, "CreateReference"));
+        Assert.Equal(2, Nodes(copyCell).OfType<Ast.CallExpression>().Count(call =>
+            call.Callee is Ast.MemberExpression { Property: Ast.Identifier { Name: "set_X__int32" } }));
         await Check(result, """
             const row = p.Default();
             assert.deepEqual(row, { X: 1, Count: 0, Text: null });

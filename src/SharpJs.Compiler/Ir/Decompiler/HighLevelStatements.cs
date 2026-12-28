@@ -45,7 +45,8 @@ internal sealed class HighLevelStatements : IBlockTransform
         {
             if (node is BinaryNumericInstruction or Call { Method.IsOperator: true }) arithmetic = true;
             if (node is NewArr or NewObj || node is CallInstruction && ++calls >= 2) initializer = true;
-            if (node is CallInstruction { Method.Name: Deconstruct } ||
+            // ldloca 可以只用于先写后读的临时量。让 ILSpy 同时判定是否真的需要隐式默认值工厂。
+            if (node is LdLoca or CallInstruction { Method.Name: Deconstruct } ||
                 node is NewObj ctor && ctor.Method.DeclaringType?.IsKnownType(KnownTypeCode.DefaultInterpolatedStringHandler) == true)
                 NeedsDefiniteAssignment = true;
             if (node is StObj || node is CallInstruction { Method.IsAccessor: true } accessor &&

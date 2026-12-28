@@ -54,6 +54,19 @@ internal static partial class JsRuntime
 [Jazor(Op.Allowed, "System.RuntimeFieldHandle")]
 public static partial class RuntimeModule
 {
+    /// <summary>包装首次初始化失败的原因，包括来自原生 API、没有 CLR 类型标签的异常。</summary>
+    [Jazor(Op.Import, RuntimeOp.TypeInitializationError)]
+    public static Error CreateTypeInitializationError(string name, object? cause)
+    {
+        var types = new Array<string>();
+        types.Push("System.TypeInitializationException");
+        types.Push("System.SystemException");
+        types.Push("System.Exception");
+        types.Push("System.Object");
+        var message = JsRuntime.Concat2(JsRuntime.Concat2("The type initializer for '", name), "' threw an exception.");
+        return CreateException(types, message, cause, null);
+    }
+
     [Jazor(Op.Import, RuntimeOp.TagArray)]
     public static object? TagArray(object? array, object tags)
     {
@@ -291,7 +304,8 @@ public static partial class RuntimeModule
     }
 
     [Jazor(Op.Import, RuntimeOp.RectangularArray)]
-    public static object? RectangularArray(string element, object dimensions, object? ctor, object? factory)
+    public static object? RectangularArray(string element, object dimensions, object? ctor, object? factory,
+        object? hostConstructor = null, bool nativeValue = false)
     {
         int rank = JsRuntime.Length(dimensions);
         int length = 1;
@@ -301,7 +315,7 @@ public static partial class RuntimeModule
             if (size < 0) throw new OverflowException();
             length = checked(length * size);
         }
-        var array = CreateArray(ctor, length, element, factory);
+        var array = CreateArray(ctor, length, element, factory, hostConstructor, nativeValue);
         JsRuntime.Set(array, "$dimensions", dimensions);
         var suffix = JsRuntime.Concat2("[", JsRuntime.Concat2(JsRuntime.RepeatText(",", rank - 1), "]"));
         JsRuntime.Set(array, "$type", JsRuntime.Concat2(element, suffix));
@@ -335,13 +349,10 @@ public static partial class RuntimeModule
         return index;
     }
 
+    /// <summary>与 TupleGet 相同，只借用当前位置。按值读取时由闭合调用的 CloneReturn 隔离副本。</summary>
     [Jazor(Op.Import, RuntimeOp.RectangularGet)]
-    public static object? RectangularGet(object? array, object indices)
-    {
-        int index = RectangularIndex(array, indices);
-        var value = JsRuntime.GetIndex(array, index);
-        return JsRuntime.GetBoolean(array, "$elemIsStruct") ? Clone(value) : value;
-    }
+    public static object? RectangularGet(object? array, object indices) =>
+        JsRuntime.GetIndex(array, RectangularIndex(array, indices));
 
     [Jazor(Op.Import, RuntimeOp.RectangularSet)]
     public static void RectangularSet(object? array, object indices, object? value)

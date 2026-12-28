@@ -37,8 +37,8 @@ class $Example_HighLevel$Closure7_0 {
   $type = "HighLevel/<>c__DisplayClass7_0";
   $types = ["HighLevel/<>c__DisplayClass7_0", "System.ValueType", "System.Object"];
   value = 0n;
-  $clone() {
-    const $c = new $Example_HighLevel$Closure7_0;
+  $clone($c) {
+    $c ??= new $Example_HighLevel$Closure7_0;
     $c.value = this.value;
     return $c;
   }
@@ -49,8 +49,8 @@ class $Example_HighLevel$Closure8_0 {
   $types = ["HighLevel/<>c__DisplayClass8_0", "System.ValueType", "System.Object"];
   delta = 0;
   factor = 0;
-  $clone() {
-    const $c = new $Example_HighLevel$Closure8_0;
+  $clone($c) {
+    $c ??= new $Example_HighLevel$Closure8_0;
     $c.delta = this.delta;
     $c.factor = this.factor;
     return $c;
@@ -61,8 +61,8 @@ class $Example_HighLevel$Closure9_0 {
   $type = "HighLevel/<>c__DisplayClass9_0";
   $types = ["HighLevel/<>c__DisplayClass9_0", "System.ValueType", "System.Object"];
   seed = 0;
-  $clone() {
-    const $c = new $Example_HighLevel$Closure9_0;
+  $clone($c) {
+    $c ??= new $Example_HighLevel$Closure9_0;
     $c.seed = this.seed;
     return $c;
   }
@@ -308,8 +308,8 @@ export function Logic(and, left, divisor) {
   return EnsureNotNull(and ? Both(score, divisor) : Either(score, divisor)).Points;
 }
 function Match(value) {
-  let value2 = null;
-  let int32 = 0;
+  let value2;
+  let int32;
   const point = IsInstance(value, "Point");
   if (point !== null && point !== undefined && (value2 = point, 1) && (EnsureNotNull(value2).X | 0) > 0) {
     return EnsureNotNull(value2).Sum__();
@@ -398,11 +398,11 @@ export function SharedCapture(seed) {
   let value2 = new $Example_HighLevel$Closure9_0;
   value2.seed = seed | 0;
   return (Math.imul(Increase(2, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })), 100) + Math.imul($local$SharedCapture$Read$9_1(CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })), 10) | 0) + Increase(1, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })) | 0;
 }
 export function Sparse(x) {
@@ -420,18 +420,18 @@ function Step(value) {
 export function ThreeValues(a, b) {
   a = a | 0;
   b = b | 0;
-  let total2 = Flag(a);
-  let total3 = Flag(b);
-  const value2 = Math.imul(Encode(!(total2 ?? false) && ((total3 ?? false) || total2 != null) ? total2 : total3), 10);
-  total3 = Flag(a);
-  total2 = Flag(b);
-  return value2 + Encode(!(total3 ?? false) && ((total2 ?? false) || total3 != null) ? total2 : total3) | 0;
+  let result = Flag(a);
+  let result2 = Flag(b);
+  const value2 = Math.imul(Encode(!(result ?? false) && ((result2 ?? false) || result != null) ? result : result2), 10);
+  result2 = Flag(a);
+  result = Flag(b);
+  return value2 + Encode(!(result2 ?? false) && ((result ?? false) || result2 != null) ? result : result2) | 0;
 }
 export function Unpack(x, y) {
   x = x | 0;
   y = y | 0;
-  let value2 = 0;
-  let value3 = 0;
+  let value2;
+  let value3;
   const point = $Example_Point.$new__int32_int32(x, y);
   const reference2 = CreateReference(() => value2, $v => {
     value2 = $v | 0;
@@ -445,8 +445,8 @@ export function Unpack(x, y) {
 export function UnpackInto(x, y) {
   x = x | 0;
   y = y | 0;
-  let value2 = 0;
-  let value3 = 0;
+  let value2;
+  let value3;
   const point = $Example_Point.$new__int32_int32(x, y);
   const point2 = $Example_Point.$new__int32_int32(0, 0);
   const reference2 = CreateReference(() => value2, $v => {

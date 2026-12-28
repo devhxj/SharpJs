@@ -51,7 +51,10 @@ public static partial class JsEmitter
                     local.Marshal.Kind != ValueKind.Decimal) continue;
                 variable.Name = Allocate(variable);
                 if (variable.DeclareAtStore) continue;
-                var initial = local.StructInitJsType is { } type ? NewExpressionOf(type) : imports.Initializer(local.Type, local.Marshal);
+                // 结构体 .ctor 可直接把局部存储当作 this，需先分配实例。其他表示在 ILSpy 证明
+                // 首次读取前必有写入时，不执行无用的默认值工厂（例如 ValueTask<T>）。
+                var initial = local.StructInitJsType is { } type ? NewExpressionOf(type)
+                    : variable.UsesInitialValue == false ? null : imports.Initializer(local.Type, local.Marshal);
                 output.Add(Declare(variable, initial));
             }
             foreach (var variable in function.Merges)

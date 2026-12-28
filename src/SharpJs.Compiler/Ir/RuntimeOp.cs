@@ -31,6 +31,7 @@ enum RuntimeOp
     ExceptionMessage = 201,
     NullCheck = 203,
     InitializeException = 205,
+    TypeInitializationError = 206,
 
 
     DelegateCreate = 400,
@@ -81,6 +82,9 @@ enum RuntimeOp
     UnboxReference = 711,
     HostValue = 712,
     HostArguments = 713,
+    StoreStructField = 714,
+    UnboxValue = 715,
+    Dereference = 716,
 
     InlineArrayCreate = 800,
     InlineArrayElementRef = 801,
@@ -185,7 +189,6 @@ enum RuntimeOp
     DynamicIsEvent = 1711,
     DynamicIsTrue = 1714,
     DynamicIsFalse = 1715,
-    TupleArray = 1809,
     PrimitiveString = 1819,
     TaskReferenceSpan = 1824,
     AsyncIterable = 1825,

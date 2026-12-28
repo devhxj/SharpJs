@@ -36,7 +36,7 @@ internal static class IrOperationInfo
         IrLoadFunction { VirtualReceiverSlot: int slot } => [slot],
         IrNewDelegate d => [d.TargetSlot, d.FnSlot],
         IrNewException e => ExceptionInputs(e),
-        IrNewArray a => [a.LengthSlot],
+        IrNewArray a => [.. a.Dimensions],
         IrArrayLength a => [a.ArraySlot],
         IrLoadElem a => [a.ArraySlot, a.IndexSlot],
         IrStoreElem a => [a.ArraySlot, a.IndexSlot, a.ValueSlot],

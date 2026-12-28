@@ -40,6 +40,21 @@ public sealed class IlMethodBody
     public ImmutableArray<IlInstruction> Instructions { get; }
     /// <summary>依赖发现使用原指令中的引用子集，保留顺序和重复站点。</summary>
     internal ImmutableArray<IlInstruction> ReferenceSites { get; }
+
+    /// <summary>ILSpy 按结束偏移标识原始生产者。只在已解码的有序引用站点中定位，不重新读取方法体。</summary>
+    internal IlInstruction? ReferenceEndingAt(int end)
+    {
+        int low = 0, high = ReferenceSites.Length - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+            var site = ReferenceSites[mid];
+            if (site.NextOffset == end) return site;
+            if (site.NextOffset < end) low = mid + 1;
+            else high = mid - 1;
+        }
+        return null;
+    }
     private readonly int[] blockEnds;
 
     /// <summary>按 ILSpy 块的顺序直接取回原始站点。索引在解码时记录，绑定时无需重新查找边界。</summary>

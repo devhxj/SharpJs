@@ -11,12 +11,11 @@ namespace SharpJs.Compiler.Emit;
 public static partial class JsEmitter
 {
     /// <summary>内部字段的默认值表达式由普通类字段或延迟初始化器择一使用。</summary>
-    private sealed record InternalFieldPlan(string JsName, Metadata.TypeInfo Type, bool IsStruct, string? StructName)
+    private sealed record InternalFieldPlan(string JsName, Metadata.TypeInfo Type, bool IsStruct, bool HasLayout, bool RequiresConstruction)
     {
         // 默认值工厂可能需要导入，必须等模块局部别名确定后再生成表达式。
         public Expression InitExpression { get; private set; } = null!;
-        public void Initialize(ModuleScope imports, TypeNameFormatter formatter) => InitExpression = StructName != null
-            ? NewExpressionOf(StructName) : imports.Initializer(Type, MarshallingTable.Storage(Type, formatter));
+        public void Initialize(ModuleScope imports) => InitExpression = imports.Initializer(Type);
     }
 
     private sealed partial class EmissionSession
@@ -39,21 +38,12 @@ public static partial class JsEmitter
                 if (!hasLayout && !isStatic) continue;
                 var name = metadata.GetString(f.Name);
                 var fType = f.DecodeSignature(formatter, typeInst);
-                var isVt = TypeFacts.IsStructType(set, fType, formatter);
-                string? structName = null;
-                if (isVt && TypeFacts.TryResolve(set, asm, fType, out var fAsm, out var fDef) &&
-                    !FrameworkAssembly.IsFramework(fAsm))
-                {
-                    structName = TypePlan.InternalTypeJsName(fAsm, fDef, fType.Args);
-                    moduleImports.ReferencedTypes.Add(structName);
-                }
-                else
-                {
-                    moduleImports.CollectDefault(fType);
-                }
+                var isVt = TypeFacts.NeedsValueCopy(set, fType, formatter);
+                var plan = moduleImports.CollectDefault(fType);
+                if (isVt && !isStatic && plan.Layout == null) moduleImports.UseHelper(RuntimeOp.CopyValue);
                 var jsName = isStatic ? TypePlan.MangledStaticFieldName(name) : TypePlan.MangledInstanceFieldName(name);
                 var fields = isStatic ? staticFields : instanceFields;
-                fields.Add(new InternalFieldPlan(jsName, fType, isVt, structName));
+                fields.Add(new InternalFieldPlan(jsName, fType, isVt, plan.Layout != null, plan.RequiresConstruction));
             }
 
             instanceFields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
@@ -64,21 +54,22 @@ public static partial class JsEmitter
         private void AddStructMethods(List<Node> members, string jsClass,
             List<InternalFieldPlan> instanceFields, ModuleScope moduleImports)
         {
-            // JS 对象默认共享引用。结构体字段递归复制，普通引用字段仍指向同一个对象。
+            // 省略目标时独立复制，写回时复用原存储。已有的 this 可能指向嵌套字段，
+            // 因此逐层复用值字段的目标，普通引用字段只复制引用。
             var cloneBody = new StatementBuilder();
-            cloneBody.Add(new VariableDeclaration(
-                VariableDeclarationKind.Const,
-                NodeList.From(new[] { new VariableDeclarator(new Identifier("$c"), NewExpressionOf(jsClass)) })));
+            cloneBody.Add(new NonSpecialExpressionStatement(new AssignmentExpression(
+                Operator.NullishCoalescingAssignment, new Identifier("$c"), NewExpressionOf(jsClass))));
             foreach (var inf in instanceFields)
             {
-                Expression cloneValue = inf.IsStruct
-                    ? Invoke(Member(Member(new ThisExpression(), inf.JsName), "$clone"))
-                    : Member(new ThisExpression(), inf.JsName);
-                cloneBody.Add(new NonSpecialExpressionStatement(
-                    Assign(Member(new Identifier("$c"), inf.JsName), cloneValue)));
+                var source = Member(new ThisExpression(), inf.JsName);
+                var target = Member(new Identifier("$c"), inf.JsName);
+                Expression cloneValue = !inf.IsStruct ? source :
+                    inf.HasLayout ? Invoke(Member(source, "$clone"), target)
+                    : moduleImports.RuntimeCall(RuntimeOp.CopyValue, source, target);
+                cloneBody.Add(new NonSpecialExpressionStatement(Assign(target, cloneValue)));
             }
             cloneBody.Add(new ReturnStatement(new Identifier("$c")));
-            members.Add(MethodOf("$clone", [], BodyOf(cloneBody.Items), isStatic: false));
+            members.Add(MethodOf("$clone", ["$c"], BodyOf(cloneBody.Items), isStatic: false));
             if (!reachability.FieldEquality.Contains(jsClass)) return;
             if (instanceFields.Count != 0) moduleImports.UseHelper(RuntimeOp.ValueEquals);
             var checks = new StatementBuilder();

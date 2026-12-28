@@ -49,7 +49,7 @@ public static partial class IrBuilder
             if (!slotOperands.IsDefaultOrEmpty) args[i + (hasReceiver ? 1 : 0)] = converted;
         }
         var hasValue = isConstructor || returnType.Display != "void";
-        var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+        var clone = hasValue && TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
         var result = clone ? StackType.ValueType :
             StorageStack(ctx.Formatter, returnType);
         ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
@@ -151,7 +151,7 @@ public static partial class IrBuilder
                 ctx.Ops.Add(new IrUnary(converted, StackType.Int32, IrUnaryOp.ToBoolean, args[index]));
                 if (!slotOperands.IsDefaultOrEmpty) args[index] = converted;
             }
-            if (!TypeFacts.IsStructType(ctx.Set, parameters[i], ctx.Formatter)) continue;
+            if (!TypeFacts.NeedsValueCopy(ctx.Set, parameters[i], ctx.Formatter)) continue;
             int copy = ctx.TemporarySlot;
             ctx.Ops.Add(new IrRuntimeCall(copy, StackType.ValueType, RuntimeOp.CopyValue, [args[index]]));
             args[index] = copy;
@@ -167,7 +167,7 @@ public static partial class IrBuilder
         }
         else if (binding.ExtraArguments == ImportArguments.ResultDefault)
         {
-            bool copy = TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+            bool copy = TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
             args = [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)];
         }
         // 嵌套的静态默认值工厂不能继承外层调用的用户虚槽。
@@ -186,7 +186,7 @@ public static partial class IrBuilder
             ctx.Ops.Add(Call(null, null, false));
             return true;
         }
-        bool copyResult = !isConstructor && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
+        bool copyResult = !isConstructor && TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
         var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Formatter, returnType);
         ctx.Ops.Add(Call(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType), rt, copyResult));
         return true;

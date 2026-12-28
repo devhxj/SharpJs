@@ -146,7 +146,7 @@ public static partial class JsEmitter
             isStatic,
             NodeList.Empty<Decorator>());
 
-    private static PropertyDefinition FieldOf(string name, Expression value, bool isStatic) =>
+    private static PropertyDefinition FieldOf(string name, Expression? value, bool isStatic) =>
         new(new Identifier(name), value, computed: false, isStatic, NodeList.Empty<Decorator>());
 
     private static ClassDeclaration ClassOf(string name, string? baseName, IEnumerable<Node> members) =>

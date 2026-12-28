@@ -7,7 +7,7 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static bool TryLowerInstruction(ref LowerContext ctx, IlInstruction insn, ILAstSites sites, out IrTerminator? terminator)
+    private static bool TryLowerInstruction(ref LowerContext ctx, IlInstruction insn, ILAstSession.MethodInput input, out IrTerminator? terminator)
     {
         terminator = null;
         var m = insn.OpCode;
@@ -122,7 +122,7 @@ public static partial class IrBuilder
             }
 
             // ILSpy 将 neg 表示为 0 - x，必须先保留上面的一元操作语义（尤其是负零）。
-            case var _ when sites.Arithmetic.TryGetValue(insn.NextOffset, out var binary):
+            case var _ when input.Sites.Arithmetic.TryGetValue(insn.NextOffset, out var binary):
             {
                 if (!ctx.TryPop(insn, out var right, out _) || !ctx.TryPop(insn, out var left, out _)) return false;
                 ctx.Ops.Add(new IrBinary(ctx.Push(binary.Type, binary.IsFloat32), binary.Type,
@@ -152,7 +152,7 @@ public static partial class IrBuilder
             case ILOpCode.Ldflda:
                 return LowerFieldAccess(ref ctx, insn);
             case ILOpCode.Newobj or ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldftn or ILOpCode.Ldvirtftn:
-                return LowerInvocation(ref ctx, insn, sites);
+                return LowerInvocation(ref ctx, insn, input);
             case ILOpCode.Initobj:
                 return LowerInitObj(ref ctx, insn);
             case ILOpCode.Newarr:
@@ -195,9 +195,14 @@ public static partial class IrBuilder
         if (index < 0 || index >= ctx.Parameters.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 参数索引 {index} 越界。");
         var p = ctx.Parameters[index];
-        var clone = (p.IsValueType || TypeFacts.IsInlineArray(ctx.Set, p.Type, ctx.Formatter)) &&
-                    !(ctx.IsInstance && index == 0);
-        ctx.Ops.Add(new IrLoadArg(ctx.Push(p.StackType, p.IsFloat32, p.IsValueType, isDirectRef: ctx.IsInstance && index == 0 && p.IsValueType, exactType: p.Type), p.StackType, index, p.Name, clone));
+        // 结构体的隐式首参是托管地址。仅在使用点确定为即时成员访问后才可直接借用实例。
+        if (ctx.IsInstance && index == 0 && p.IsValueType)
+        {
+            ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, isStruct: true, exactType: p.Type),
+                new IrThisReferenceTarget(), p.Marshal) { NeedsClone = true });
+            return true;
+        }
+        ctx.Ops.Add(new IrLoadArg(ctx.Push(p.StackType, p.IsFloat32, p.IsValueType, exactType: p.Type), p.StackType, index, p.Name, p.IsValueType));
         return true;
     }
 
@@ -206,8 +211,7 @@ public static partial class IrBuilder
         if (index < 0 || index >= ctx.Locals.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 局部变量索引 {index} 越界。");
         var l = ctx.Locals[index];
-        var clone = l.IsValueType || TypeFacts.IsInlineArray(ctx.Set, l.Type, ctx.Formatter);
-        ctx.Ops.Add(new IrLoadLocal(ctx.Push(l.StackType, l.IsFloat32, l.IsValueType, exactType: l.Type), l.StackType, index, clone));
+        ctx.Ops.Add(new IrLoadLocal(ctx.Push(l.StackType, l.IsFloat32, l.IsValueType, exactType: l.Type), l.StackType, index, l.IsValueType));
         return true;
     }
 
@@ -217,8 +221,7 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 局部变量索引 {index} 越界。");
         if (!ctx.TryPop(insn, out var src, out _)) return false;
         var l = ctx.Locals[index];
-        ctx.Ops.Add(new IrStoreLocal(index, src, l.StackType,
-            l.IsValueType || TypeFacts.IsInlineArray(ctx.Set, l.Type, ctx.Formatter)));
+        ctx.Ops.Add(new IrStoreLocal(index, src, l.StackType, l.IsValueType));
         return true;
     }
 
@@ -227,12 +230,9 @@ public static partial class IrBuilder
         if (index < 0 || index >= ctx.Parameters.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 参数索引 {index} 越界。");
         var p = ctx.Parameters[index];
-        if (p.IsValueType && IsDirectStructReceiverConsumer(ctx.NextInstruction))
-        {
-            ctx.Ops.Add(new IrLoadArg(ctx.Push(StackType.ManagedRef, isDirectRef: true, exactType: p.Type), StackType.ManagedRef, index, p.Name, NeedsClone: false));
-            return true;
-        }
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: p.Type), new IrNamedReferenceTarget(p.Name), p.Marshal) { NeedsClone = p.IsValueType });
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, isStruct: p.IsValueType, exactType: p.Type),
+            new IrParameterReferenceTarget(index), p.Marshal)
+            { NeedsClone = p.IsValueType, ValueStorage = ValueStorage(ref ctx, p.Type, p.IsValueType) });
         return true;
     }
 
@@ -241,19 +241,11 @@ public static partial class IrBuilder
         if (index < 0 || index >= ctx.Locals.Length)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 局部变量索引 {index} 越界。");
         var l = ctx.Locals[index];
-        if (l.IsValueType && IsDirectStructReceiverConsumer(ctx.NextInstruction))
-        {
-            ctx.Ops.Add(new IrLoadLocal(ctx.Push(StackType.ManagedRef, isDirectRef: true, exactType: l.Type), StackType.ManagedRef, index, NeedsClone: false));
-            return true;
-        }
-        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, exactType: l.Type), new IrLocalReferenceTarget(index), l.Marshal) { NeedsClone = l.IsValueType });
+        ctx.Ops.Add(new IrMakeRef(ctx.Push(StackType.ManagedRef, isStruct: l.IsValueType, exactType: l.Type),
+            new IrLocalReferenceTarget(index), l.Marshal)
+            { NeedsClone = l.IsValueType, ValueStorage = ValueStorage(ref ctx, l.Type, l.IsValueType) });
         return true;
     }
-
-    private static bool IsDirectStructReceiverConsumer(IlInstruction? next)
-        // A call can consume the address as its last byref argument. Delay
-        // direct receiver selection until the resolved call is available.
-        => next is not null && next.OpCode is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Constrained;
 
     private static bool LowerConv(ref LowerContext ctx, IlInstruction insn, NumericConversion conversion)
     {

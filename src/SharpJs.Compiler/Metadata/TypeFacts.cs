@@ -8,8 +8,8 @@ namespace SharpJs.Compiler.Metadata;
 
 /// <summary>解析类型定义，判定值复制、委托、初始化和运行时类型身份。</summary>
 /// <remarks>
-/// 可达性、栈验证和发射共用这些判定。值类型仍可能采用原语、宿主或内联数组表示，
-/// 只有普通结构体需要按字段复制。开放定义决定身份，实例化参数决定闭合类型的标签。
+/// 可达性、栈验证和发射共用这些判定。值类型仍可能采用原语、宿主或内联数组表示。
+/// 开放定义决定身份，实例化参数决定闭合类型的标签。
 /// </remarks>
 internal static class TypeFacts
 {
@@ -29,19 +29,32 @@ internal static class TypeFacts
         type.Source == TypeSource.Other ? type.Display is "System.Decimal" or "decimal"
             : type.Display == "System.Decimal" && FrameworkAssembly.IsCoreScope(type);
 
-    internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
+    /// <summary>有独立字段布局的结构体。内联数组按元素存储，不生成同名 JS 类。</summary>
+    internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
+        NeedsValueCopy(set, type, formatter) && !IsInlineArray(set, type, formatter);
+
+    /// <summary>按值传递时必须隔离可变存储的表示。内联数组与普通结构体共享复制和写回规则。</summary>
+    internal static bool NeedsValueCopy(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
         => !IsPrimitiveValueType(type) && !NullableTypeInfo.IsNullable(type) &&
            !BindingTable.IsRuntimeProjection(set, type) &&
            !IsDecimal(type) &&
            !TypeShapeInfo.HasByReferenceShape(type) &&
            !TypeShapeInfo.HasVectorShape(type) &&
-           !IsInlineArray(set, type, formatter) &&
            IsValueType(set, type, formatter) &&
            formatter.EnumStorage(type) == null &&
            !IsHostValue(set, type);
 
+    /// <summary>ValueTuple 每个闭合字段占一位。第八位描述 Rest，其内部字段由下一层元组决定。</summary>
+    internal static int TupleCopyMask(AssemblySet set, TypeInfo tuple, TypeNameFormatter formatter)
+    {
+        int mask = 0;
+        for (int i = 0; i < tuple.Args.Length; i++)
+            if (NeedsValueCopy(set, tuple.Args[i], formatter)) mask |= 1 << i;
+        return mask;
+    }
+
     // 只有已核实的 Web 声明能改变值复制语义。应用中的同名特性不具有宿主身份。
-    private static bool IsHostValue(AssemblySet set, TypeInfo type) =>
+    internal static bool IsHostValue(AssemblySet set, TypeInfo type) =>
         type.Owner is { } owner && TryResolve(set, owner, type, out var assembly, out var handle) &&
         WebProjection.IsHost(assembly, handle);
 
@@ -101,6 +114,9 @@ internal static class TypeFacts
 
     internal static bool HasPreciseInitializer(MetadataReader metadata, TypeDefinition definition) =>
         !definition.Attributes.HasFlag(System.Reflection.TypeAttributes.BeforeFieldInit) &&
+        HasStaticInitializer(metadata, definition);
+
+    internal static bool HasStaticInitializer(MetadataReader metadata, TypeDefinition definition) =>
         definition.GetMethods().Any(handle => metadata.StringComparer.Equals(metadata.GetMethodDefinition(handle).Name, ".cctor"));
 
     /// <summary>Canonical runtime type tag stored in <c>$type</c> / <c>$types</c> for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>

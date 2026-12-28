@@ -1,5 +1,5 @@
 import { GetNone } from "./clr/CancellationTokenModule.js";
-import { AwaitAsync, Clone, CompleteAsyncBuilder, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
+import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
 
 class $Example_AsyncInterfaces$Enumerate$State3 {
   $type = "AsyncInterfaces/<Enumerate>d__3";
@@ -13,8 +13,8 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
   _3C_3E7__wrap3 = 0;
   limit = 0;
   stop = 0;
-  $clone() {
-    const $c = new $Example_AsyncInterfaces$Enumerate$State3;
+  $clone($c) {
+    $c ??= new $Example_AsyncInterfaces$Enumerate$State3;
     $c.$awaiter1 = this.$awaiter1;
     $c.$awaiter2 = this.$awaiter2;
     $c.$builder = this.$builder;
@@ -27,12 +27,11 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
     return $c;
   }
   MoveNext__() {
-    let trace2 = 0;
-    let value3 = GetNone();
-    let result = null;
-    let value5 = null;
-    let result2 = null;
-    let value6 = null;
+    let trace2;
+    let result;
+    let value5;
+    let result2;
+    let value6;
     let merged;
     let value9;
     const value = this.$state;
@@ -42,20 +41,14 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
           if (value) {
             if ((value | 0) === 1) {
               result2 = this.$awaiter2;
-              ($r => CreateReference(() => $r.$awaiter2, $v => {
-                $r.$awaiter2 = $v;
-              }))(this).set(null);
+              this.$awaiter2 = null;
               this.$state = -1 | 0;
               break $join0;
             }
             const value2 = $Example_AsyncInterfaces_2FSource.$new__int32(this.limit);
-            const reference = CreateReference(() => value3, $v => {
-              value3 = $v;
-            });
-            const value12 = GetNone();
-            reference.set(value12);
-            const value11 = value3;
-            this._3C_3E7__wrap1 = value2.$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerable_601__int32$GetAsyncEnumerator__System_2EThreading_2ECancellationToken(value11);
+            const value3 = GetNone();
+            const value11 = value2.$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerable_601__int32$GetAsyncEnumerator__System_2EThreading_2ECancellationToken(value3);
+            this._3C_3E7__wrap1 = value11;
             this._3C_3E7__wrap2 = null;
             this._3C_3E7__wrap3 = 0;
           }
@@ -67,18 +60,14 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
                   break $start2;
                 }
                 result = this.$awaiter1;
-                ($r => CreateReference(() => $r.$awaiter1, $v => {
-                  $r.$awaiter1 = $v;
-                }))(this).set(null);
+                this.$awaiter1 = null;
                 this.$state = -1 | 0;
                 merged = 1;
               }
               $await3: while (true) {
                 if (merged) {
                   $advance5: {
-                    if (GetAwaiterResult(CreateReference(() => result, $v => {
-                      result = $v;
-                    }))) {
+                    if (GetAwaiterResult(result)) {
                       const value4 = EnsureNotNull(this._3C_3E7__wrap1).$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerator_601__int32$get_Current__();
                       __set_trace(Math.imul(trace, 10) + value4 | 0);
                       if ((value4 | 0) !== (this.stop | 0)) {
@@ -90,17 +79,13 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
                 }
                 merged = 1;
                 value5 = EnsureNotNull(this._3C_3E7__wrap1).$i$System_2EPrivate_2ECoreLib_System_2ECollections_2EGeneric_2EIAsyncEnumerator_601__int32$MoveNextAsync__();
-                result = GetAwaiter(CreateReference(() => value5, $v => {
-                  value5 = $v;
-                }));
-                if (!IsAwaiterCompleted(CreateReference(() => result, $v => {
-                  result = $v;
-                }))) {
+                result = GetAwaiter(value5);
+                if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
-                  AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                    $r.$builder = $v;
-                  }))(this), CreateReference(() => result, $v => {
+                  AwaitAsync(CreateReference(() => this.$builder, $v => {
+                    this.$builder = $v;
+                  }), CreateReference(() => result, $v => {
                     result = $v;
                   }), this, $sm => $sm.MoveNext__());
                   return;
@@ -117,17 +102,13 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
           const value10 = this._3C_3E7__wrap1;
           if (value10 !== null && value10 !== undefined) {
             value6 = EnsureNotNull(this._3C_3E7__wrap1).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
-            result2 = GetAwaiter(CreateReference(() => value6, $v => {
-              value6 = $v;
-            }));
-            if (!IsAwaiterCompleted(CreateReference(() => result2, $v => {
-              result2 = $v;
-            }))) {
+            result2 = GetAwaiter(value6);
+            if (!IsAwaiterCompleted(result2)) {
               this.$state = 1;
               this.$awaiter2 = result2;
-              AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                $r.$builder = $v;
-              }))(this), CreateReference(() => result2, $v => {
+              AwaitAsync(CreateReference(() => this.$builder, $v => {
+                this.$builder = $v;
+              }), CreateReference(() => result2, $v => {
                 result2 = $v;
               }), this, $sm => $sm.MoveNext__());
               return;
@@ -136,9 +117,7 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
           }
           break $join1;
         }
-        GetAwaiterResult(CreateReference(() => result2, $v => {
-          result2 = $v;
-        }));
+        GetAwaiterResult(result2);
       }
       const value8 = this._3C_3E7__wrap2;
       if (value8 !== null && value8 !== undefined) {
@@ -153,17 +132,13 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
       if (IsInstance($caught, "System.Exception") !== null) {
         const value7 = $caught;
         this.$state = -2 | 0;
-        SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-          $r.$builder = $v;
-        }))(this), value7);
+        SetAsyncException(this.$builder, value7);
         return;
       } else
         throw $caught;
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), trace2);
+    SetAsyncResult(this.$builder, trace2);
   }
 }
 
@@ -179,8 +154,8 @@ class $Example_AsyncInterfaces$Use$State4 {
   _3C_3E7__wrap3 = null;
   _3C_3E7__wrap4 = 0;
   fail = false;
-  $clone() {
-    const $c = new $Example_AsyncInterfaces$Use$State4;
+  $clone($c) {
+    $c ??= new $Example_AsyncInterfaces$Use$State4;
     $c.$awaiter1 = this.$awaiter1;
     $c.$awaiter2 = this.$awaiter2;
     $c.$builder = this.$builder;
@@ -193,11 +168,11 @@ class $Example_AsyncInterfaces$Use$State4 {
     return $c;
   }
   MoveNext__() {
-    let trace2 = 0;
-    let total2 = null;
-    let result = null;
-    let result2 = null;
-    let value = null;
+    let trace2;
+    let result;
+    let result2;
+    let result3;
+    let value;
     let value4;
     let total = this.$state;
     try {
@@ -208,44 +183,34 @@ class $Example_AsyncInterfaces$Use$State4 {
           }
           __set_trace(1);
           this.$local$item$2 = $Example_AsyncInterfaces_2FCursor.$new__int32(0);
-          result = EnsureNotNull(this.$local$item$2).DisposeAsync__();
-          total2 = GetAwaiter(CreateReference(() => result, $v => {
-            result = $v;
-          }));
-          if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-            total2 = $v;
-          }))) {
+          result2 = EnsureNotNull(this.$local$item$2).DisposeAsync__();
+          result = GetAwaiter(result2);
+          if (!IsAwaiterCompleted(result)) {
             this.$state = 0;
-            this.$awaiter1 = total2;
-            AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-              $r.$builder = $v;
-            }))(this), CreateReference(() => total2, $v => {
-              total2 = $v;
+            this.$awaiter1 = result;
+            AwaitAsync(CreateReference(() => this.$builder, $v => {
+              this.$builder = $v;
+            }), CreateReference(() => result, $v => {
+              result = $v;
             }), this, $sm => $sm.MoveNext__());
             return;
           }
         } else {
-          total2 = this.$awaiter1;
-          ($r => CreateReference(() => $r.$awaiter1, $v => {
-            $r.$awaiter1 = $v;
-          }))(this).set(null);
+          result = this.$awaiter1;
+          this.$awaiter1 = null;
           const value5 = -1;
           total = value5;
           this.$state = value5 | 0;
         }
-        GetAwaiterResult(CreateReference(() => total2, $v => {
-          total2 = $v;
-        }));
+        GetAwaiterResult(result);
       }
       try {
         $join2: {
           $join1: {
             if ((total | 0) !== 1) {
               if ((total | 0) === 2) {
-                total2 = this.$awaiter1;
-                ($r => CreateReference(() => $r.$awaiter1, $v => {
-                  $r.$awaiter1 = $v;
-                }))(this).set(null);
+                result = this.$awaiter1;
+                this.$awaiter1 = null;
                 this.$state = -1 | 0;
                 break $join1;
               }
@@ -260,31 +225,23 @@ class $Example_AsyncInterfaces$Use$State4 {
                   throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
                 }
                 value = Yield();
-                result2 = GetAwaiter(CreateReference(() => value, $v => {
-                  value = $v;
-                }));
-                if (!IsAwaiterCompleted(CreateReference(() => result2, $v => {
-                  result2 = $v;
-                }))) {
+                result3 = GetAwaiter(value);
+                if (!IsAwaiterCompleted(result3)) {
                   this.$state = 1;
-                  this.$awaiter2 = result2;
-                  AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                    $r.$builder = $v;
-                  }))(this), CreateReference(() => result2, $v => {
-                    result2 = $v;
+                  this.$awaiter2 = result3;
+                  AwaitAsync(CreateReference(() => this.$builder, $v => {
+                    this.$builder = $v;
+                  }), CreateReference(() => result3, $v => {
+                    result3 = $v;
                   }), this, $sm => $sm.MoveNext__());
                   return;
                 }
               } else {
-                result2 = this.$awaiter2;
-                ($r => CreateReference(() => $r.$awaiter2, $v => {
-                  $r.$awaiter2 = $v;
-                }))(this).set(null);
+                result3 = this.$awaiter2;
+                this.$awaiter2 = null;
                 this.$state = -1 | 0;
               }
-              GetAwaiterResult(CreateReference(() => result2, $v => {
-                result2 = $v;
-              }));
+              GetAwaiterResult(result3);
               __set_trace(Math.imul(trace, 10) + 3 | 0);
             } catch ($caught) {
               if (IsInstance($caught, "System.Object") !== null) {
@@ -294,19 +251,15 @@ class $Example_AsyncInterfaces$Use$State4 {
             }
             const resource = this.$local$resource$3;
             if (resource !== null && resource !== undefined) {
-              result = EnsureNotNull(this.$local$resource$3).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
-              total2 = GetAwaiter(CreateReference(() => result, $v => {
-                result = $v;
-              }));
-              if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-                total2 = $v;
-              }))) {
+              result2 = EnsureNotNull(this.$local$resource$3).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
+              result = GetAwaiter(result2);
+              if (!IsAwaiterCompleted(result)) {
                 this.$state = 2;
-                this.$awaiter1 = total2;
-                AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                  $r.$builder = $v;
-                }))(this), CreateReference(() => total2, $v => {
-                  total2 = $v;
+                this.$awaiter1 = result;
+                AwaitAsync(CreateReference(() => this.$builder, $v => {
+                  this.$builder = $v;
+                }), CreateReference(() => result, $v => {
+                  result = $v;
                 }), this, $sm => $sm.MoveNext__());
                 return;
               }
@@ -314,9 +267,7 @@ class $Example_AsyncInterfaces$Use$State4 {
             }
             break $join2;
           }
-          GetAwaiterResult(CreateReference(() => total2, $v => {
-            total2 = $v;
-          }));
+          GetAwaiterResult(result);
         }
         const value3 = this._3C_3E7__wrap3;
         if (value3 !== null && value3 !== undefined) {
@@ -337,17 +288,13 @@ class $Example_AsyncInterfaces$Use$State4 {
       if (IsInstance($caught, "System.Exception") !== null) {
         const value2 = $caught;
         this.$state = -2 | 0;
-        SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-          $r.$builder = $v;
-        }))(this), value2);
+        SetAsyncException(this.$builder, value2);
         return;
       } else
         throw $caught;
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), trace2);
+    SetAsyncResult(this.$builder, trace2);
   }
 }
 
@@ -369,38 +316,22 @@ class $Example_AsyncInterfaces_2FCursor {
   }
   System_2ECollections_2EGeneric_2EIAsyncEnumerator_3CSystem_2EInt32_3E_2EMoveNextAsync__() {
     let value = new $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncEnumerator_3CSystem_2DInt32_3E_2DMoveNextAsync$State5;
-    const reference = CreateReference(() => value, $v => {
-      value = Clone($v);
-    });
-    const value2 = CreateAsyncBuilder();
-    reference.get().$builder = value2;
+    value.$builder = CreateAsyncBuilder();
     value.$receiver = this;
     value.$state = -1 | 0;
     StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
       value.$builder = $v;
-    }), CreateReference(() => value, $v => {
-      value = Clone($v);
-    }), $sm => $sm.MoveNext__());
-    return GetAsyncTask(CreateReference(() => value.$builder, $v => {
-      value.$builder = $v;
-    }));
+    }), value, $sm => $sm.MoveNext__());
+    return GetAsyncTask(value.$builder);
   }
   System_2EIAsyncDisposable_2EDisposeAsync__() {
     let value = new $Example_AsyncInterfaces_2FCursor$System_2DIAsyncDisposable_2DDisposeAsync$State6;
-    const reference = CreateReference(() => value, $v => {
-      value = Clone($v);
-    });
-    const value2 = CreateAsyncBuilder();
-    reference.get().$builder = value2;
+    value.$builder = CreateAsyncBuilder();
     value.$state = -1 | 0;
     StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
       value.$builder = $v;
-    }), CreateReference(() => value, $v => {
-      value = Clone($v);
-    }), $sm => $sm.MoveNext__());
-    return GetAsyncTask(CreateReference(() => value.$builder, $v => {
-      value.$builder = $v;
-    }));
+    }), value, $sm => $sm.MoveNext__());
+    return GetAsyncTask(value.$builder);
   }
   DisposeAsync__() {
     __set_trace(Math.imul(trace, 10) + 8 | 0);
@@ -424,8 +355,8 @@ class $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncE
   $builder = null;
   $receiver = null;
   $state = 0;
-  $clone() {
-    const $c = new $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncEnumerator_3CSystem_2DInt32_3E_2DMoveNextAsync$State5;
+  $clone($c) {
+    $c ??= new $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncEnumerator_3CSystem_2DInt32_3E_2DMoveNextAsync$State5;
     $c.$awaiter1 = this.$awaiter1;
     $c.$builder = this.$builder;
     $c.$receiver = this.$receiver;
@@ -433,39 +364,31 @@ class $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncE
     return $c;
   }
   MoveNext__() {
-    let flag = false;
-    let result = null;
-    let value3 = null;
+    let flag;
+    let result;
+    let value3;
     const value = this.$state;
     const value2 = this.$receiver;
     try {
       if (value) {
         value3 = Yield();
-        result = GetAwaiter(CreateReference(() => value3, $v => {
-          value3 = $v;
-        }));
-        if (!IsAwaiterCompleted(CreateReference(() => result, $v => {
-          result = $v;
-        }))) {
+        result = GetAwaiter(value3);
+        if (!IsAwaiterCompleted(result)) {
           this.$state = 0;
           this.$awaiter1 = result;
-          AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-            $r.$builder = $v;
-          }))(this), CreateReference(() => result, $v => {
+          AwaitAsync(CreateReference(() => this.$builder, $v => {
+            this.$builder = $v;
+          }), CreateReference(() => result, $v => {
             result = $v;
           }), this, $sm => $sm.MoveNext__());
           return;
         }
       } else {
         result = this.$awaiter1;
-        ($r => CreateReference(() => $r.$awaiter1, $v => {
-          $r.$awaiter1 = $v;
-        }))(this).set(null);
+        this.$awaiter1 = null;
         this.$state = -1 | 0;
       }
-      GetAwaiterResult(CreateReference(() => result, $v => {
-        result = $v;
-      }));
+      GetAwaiterResult(result);
       const value5 = EnsureNotNull(value2).current + 1 | 0;
       EnsureNotNull(value2).current = value5 | 0;
       flag = value5 <= (EnsureNotNull(value2)._3Climit_3EP | 0) ? 1 : 0;
@@ -473,17 +396,15 @@ class $Example_AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncE
       if (IsInstance($caught, "System.Exception") !== null) {
         const value4 = $caught;
         this.$state = -2 | 0;
-        SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-          $r.$builder = $v;
-        }))(this), value4);
+        SetAsyncException(this.$builder, value4);
         return;
       } else
         throw $caught;
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), Boolean(flag));
+    SetAsyncResult(CreateReference(() => this.$builder, $v => {
+      this.$builder = $v;
+    }), Boolean(flag));
   }
 }
 
@@ -493,61 +414,51 @@ class $Example_AsyncInterfaces_2FCursor$System_2DIAsyncDisposable_2DDisposeAsync
   $awaiter1 = null;
   $builder = null;
   $state = 0;
-  $clone() {
-    const $c = new $Example_AsyncInterfaces_2FCursor$System_2DIAsyncDisposable_2DDisposeAsync$State6;
+  $clone($c) {
+    $c ??= new $Example_AsyncInterfaces_2FCursor$System_2DIAsyncDisposable_2DDisposeAsync$State6;
     $c.$awaiter1 = this.$awaiter1;
     $c.$builder = this.$builder;
     $c.$state = this.$state;
     return $c;
   }
   MoveNext__() {
-    let result = null;
-    let value2 = null;
+    let result;
+    let value2;
     const value = this.$state;
     try {
       if (value) {
         value2 = Yield();
-        result = GetAwaiter(CreateReference(() => value2, $v => {
-          value2 = $v;
-        }));
-        if (!IsAwaiterCompleted(CreateReference(() => result, $v => {
-          result = $v;
-        }))) {
+        result = GetAwaiter(value2);
+        if (!IsAwaiterCompleted(result)) {
           this.$state = 0;
           this.$awaiter1 = result;
-          AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-            $r.$builder = $v;
-          }))(this), CreateReference(() => result, $v => {
+          AwaitAsync(CreateReference(() => this.$builder, $v => {
+            this.$builder = $v;
+          }), CreateReference(() => result, $v => {
             result = $v;
           }), this, $sm => $sm.MoveNext__());
           return;
         }
       } else {
         result = this.$awaiter1;
-        ($r => CreateReference(() => $r.$awaiter1, $v => {
-          $r.$awaiter1 = $v;
-        }))(this).set(null);
+        this.$awaiter1 = null;
         this.$state = -1 | 0;
       }
-      GetAwaiterResult(CreateReference(() => result, $v => {
-        result = $v;
-      }));
+      GetAwaiterResult(result);
       __set_trace(Math.imul(trace, 10) + 9 | 0);
     } catch ($caught) {
       if (IsInstance($caught, "System.Exception") !== null) {
         const value3 = $caught;
         this.$state = -2 | 0;
-        SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-          $r.$builder = $v;
-        }))(this), value3);
+        SetAsyncException(this.$builder, value3);
         return;
       } else
         throw $caught;
     }
     this.$state = -2 | 0;
-    CompleteAsyncBuilder(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this));
+    CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
+      this.$builder = $v;
+    }));
   }
 }
 
@@ -581,38 +492,22 @@ export function Enumerate(limit, stop) {
   limit = limit | 0;
   stop = stop | 0;
   let value = new $Example_AsyncInterfaces$Enumerate$State3;
-  const reference = CreateReference(() => value, $v => {
-    value = Clone($v);
-  });
-  const value2 = CreateAsyncBuilder();
-  reference.get().$builder = value2;
+  value.$builder = CreateAsyncBuilder();
   value.limit = limit | 0;
   value.stop = stop | 0;
   value.$state = -1 | 0;
   StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
     value.$builder = $v;
-  }), CreateReference(() => value, $v => {
-    value = Clone($v);
-  }), $sm => $sm.MoveNext__());
-  return TagTask(GetAsyncTask(CreateReference(() => value.$builder, $v => {
-    value.$builder = $v;
-  })), "System.Threading.Tasks.Task<int32>");
+  }), value, $sm => $sm.MoveNext__());
+  return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<int32>");
 }
 export function Use(fail) {
   let value = new $Example_AsyncInterfaces$Use$State4;
-  const reference = CreateReference(() => value, $v => {
-    value = Clone($v);
-  });
-  const value2 = CreateAsyncBuilder();
-  reference.get().$builder = value2;
+  value.$builder = CreateAsyncBuilder();
   value.fail = Boolean(Boolean(fail));
   value.$state = -1 | 0;
   StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
     value.$builder = $v;
-  }), CreateReference(() => value, $v => {
-    value = Clone($v);
-  }), $sm => $sm.MoveNext__());
-  return TagTask(GetAsyncTask(CreateReference(() => value.$builder, $v => {
-    value.$builder = $v;
-  })), "System.Threading.Tasks.Task<int32>");
+  }), value, $sm => $sm.MoveNext__());
+  return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<int32>");
 }

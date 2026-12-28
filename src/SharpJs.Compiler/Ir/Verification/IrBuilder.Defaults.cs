@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
@@ -14,9 +13,8 @@ public static partial class IrBuilder
         var typeInfo = OperandType(ref ctx, insn);
         if (ctx.Stack.Count == 0) return ctx.TryPop(insn, out _, out _);
         var targetSlot = ctx.Stack.Count - 1;
-        var targetState = ctx.Stack[targetSlot];
         var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, typeInfo);
-        if (plan.Factory != null || plan.Runtime != null || plan.IsTuple || plan.InlineArrayLength != null ||
+        if (plan.Factory != null || plan.Operation != null || plan.Error != null ||
             NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) ||
             BindingTable.IsRuntimeProjection(ctx.Set, typeInfo) || ctx.Formatter.EnumStorage(typeInfo) != null)
         {
@@ -25,56 +23,39 @@ public static partial class IrBuilder
         ctx.Stack.RemoveAt(targetSlot);
         if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out var asm, out var def))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} initobj 未解析类型：{typeInfo.Display}。");
-        ctx.Ops.Add(new IrInitObj(targetSlot, TypePlan.InternalTypeJsName(asm, def, typeInfo.Args), !targetState.IsDirectRef));
+        ctx.Ops.Add(new IrInitObj(targetSlot, TypePlan.InternalTypeJsName(asm, def, typeInfo.Args), IsRefCell: true));
         return true;
     }
 
     private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type) =>
         PushDefault(ref ctx, insn, type, DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, type));
 
+    /// <summary>按工厂参数顺序展开子值。协议常量只占临时槽，子值留在栈上直到所有实参准备好。</summary>
     private static bool PushDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type, DefaultValuePlan plan)
     {
+        if (plan.Error is { } error) return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} {error}");
         if (plan.Factory is { } factory)
             return LowerBindingCall(ref ctx, insn, factory, factory.FullSignature, [], type, isConstructor: true);
-        if (plan.IsTuple)
+        if (plan.Operation is { } operation)
         {
-            var operands = new int[10];
-            operands[0] = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type));
-            operands[1] = LiteralArgument(ref ctx, plan.Inputs.Length);
-            int pad = LiteralArgument(ref ctx, null);
-            for (int i = 0; i < 8; i++)
+            var start = ctx.Stack.Count;
+            var operands = new int[plan.Arguments.Length];
+            for (int i = 0; i < operands.Length; i++)
             {
-                if (i >= plan.Inputs.Length) operands[i + 2] = pad;
-                else if (!PushDefault(ref ctx, insn, plan.Inputs[i]) ||
-                    !ctx.TryPop(insn, out operands[i + 2], out _)) return false;
-                else if (i + 1 < plan.Inputs.Length)
+                var argument = plan.Arguments[i];
+                if (argument.Type is { } input)
                 {
-                    // Preserve this value while the next default reuses its stack slot.
-                    int temp = ctx.TemporarySlot;
-                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Formatter, plan.Inputs[i]), operands[i + 2]));
-                    operands[i + 2] = temp;
+                    operands[i] = ctx.Stack.Count;
+                    if (!PushDefault(ref ctx, insn, input)) return false;
                 }
+                else operands[i] = LiteralArgument(ref ctx, argument.Constant);
             }
-            AddRuntime(ref ctx, RuntimeOp.TupleCreate, operands, StackType.ValueType, type);
-            return true;
+            ctx.Stack.RemoveRange(start, ctx.Stack.Count - start);
+            var stack = TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter) ? StackType.ValueType : StackType.Object;
+            AddRuntime(ref ctx, operation, operands, stack, type);
         }
-        if (ctx.Formatter.EnumStorage(type) is { } underlying)
+        else if (ctx.Formatter.EnumStorage(type) is { } underlying)
             return PushDefault(ref ctx, insn, underlying);
-        if (plan.Runtime is { } runtime)
-        {
-            ImmutableArray<int> arguments = [];
-            if (runtime.ArgumentIndex >= 0)
-            {
-                if (plan.Inputs is not [var input])
-                    return ctx.Error(DiagnosticIds.UnmappedApi, $"默认值工厂缺少类型参数：{type.Display}。");
-                if (!PushDefault(ref ctx, insn, input) ||
-                    !ctx.TryPop(insn, out var argument, out _)) return false;
-                arguments = [argument];
-            }
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object, runtime.Operation, arguments));
-        }
-        else if (plan.InlineArrayLength is { } length)
-            return PushInlineArrayDefault(ref ctx, insn, type, length, plan.Inputs.FirstOrDefault());
         else if (TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter) &&
                  TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var asm, out var def))
             ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeJsName(asm, def, type.Args), false));
@@ -90,28 +71,6 @@ public static partial class IrBuilder
             var stackType = StackTypeOf(type);
             ctx.Ops.Add(new IrLoadConst(ctx.Push(stackType), stackType, zero));
         }
-        return true;
-    }
-
-    // 递归构造元素期间需保留外层布局的长度和复制标记，否则嵌套数组的默认值会覆盖外层操作数。
-    private static bool PushInlineArrayDefault(ref LowerContext ctx, IlInstruction insn, TypeInfo type,
-        int length, TypeInfo? elementType)
-    {
-        var lengthSlot = ctx.Push(StackType.Int32);
-        ctx.Ops.Add(new IrLoadConst(lengthSlot, StackType.Int32, length));
-        if (elementType is null)
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"无法读取内联数组元素类型：{type.Display}。");
-        var cloneElements = TypeFacts.IsStructType(ctx.Set, elementType, ctx.Formatter) ||
-                            TypeFacts.IsInlineArray(ctx.Set, elementType, ctx.Formatter);
-        var cloneSlot = ctx.Push(StackType.Int32);
-        ctx.Ops.Add(new IrLoadConst(cloneSlot, StackType.Int32, cloneElements));
-        if (!PushDefault(ref ctx, insn, elementType) ||
-            !ctx.TryPop(insn, out var defaultValue, out _) ||
-            !ctx.TryPop(insn, out _, out _) ||
-            !ctx.TryPop(insn, out _, out _))
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"无法生成内联数组元素默认值：{type.Display}。");
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Object), StackType.Object,
-            RuntimeOp.InlineArrayCreate, [lengthSlot, defaultValue, cloneSlot]));
         return true;
     }
 }

@@ -52,7 +52,7 @@ public sealed partial class IrMethod
         IrLoadFunction lf => $"s{lf.Slot}:NativeInt = {(lf.IsVirtual ? "ldvirtftn" : "ldftn")} {lf.MethodKey}",
         IrNewDelegate nd => $"s{nd.Slot}:Object = newdel (s{nd.TargetSlot}, s{nd.FnSlot}) {nd.TypeTag} Invoke/{nd.InvokeArity}",
         IrInvokeDelegate id => id.ResultSlot is { } ids ? $"s{ids} = invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})" : $"invoke s{id.DelegateSlot}({string.Join(", ", id.ArgSlots.Select(static s => "s" + s))})",
-        IrNewArray na => $"s{na.Slot}:Object = newarr {na.ElemTypeTag}[s{na.LengthSlot}]",
+        IrNewArray na => $"s{na.Slot}:Object = newarr {na.ElemTypeTag}[{string.Join(", ", na.Dimensions.Select(static i => "s" + i))}]",
         IrArrayLength al => $"s{al.Slot}:NativeInt = ldlen s{al.ArraySlot}",
         IrLoadElem le => $"s{le.Slot}:{le.Type} = ldelem s{le.ArraySlot}[s{le.IndexSlot}]",
         IrStoreElem se => $"stelem s{se.ArraySlot}[s{se.IndexSlot}] = s{se.ValueSlot}",

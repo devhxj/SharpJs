@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SharpJs.Compiler.Metadata;
@@ -9,6 +10,25 @@ namespace SharpJs.Compiler.Tests.Infrastructure;
 /// <summary>Roslyn supplies a Release implementation assembly. Only the tests depend on it.</summary>
 public abstract class TranslationTest
 {
+    /// <summary>遍历最终 JS 的语法节点，避免字符串、注释和导入名被误计为实际调用。</summary>
+    protected static IEnumerable<Node> Nodes(Node root)
+    {
+        foreach (var child in root.ChildNodes)
+        {
+            yield return child;
+            foreach (var nested in Nodes(child)) yield return nested;
+        }
+    }
+
+    protected static IEnumerable<CallExpression> Calls(Node root, string name) =>
+        Nodes(root).Prepend(root).OfType<CallExpression>()
+            .Where(c => c.Callee is Identifier id && id.Name == name);
+
+    /// <summary>按声明名索引模块顶层的函数，排除局部函数和类方法。</summary>
+    protected static Dictionary<string, FunctionDeclaration> Functions(Module module) =>
+        module.Body.Select(n => n is ExportNamedDeclaration e ? e.Declaration : n)
+            .OfType<FunctionDeclaration>().ToDictionary(f => f.Id!.Name);
+
     /// <summary>每次执行使用独立目录，防止 Node 的模块缓存让不同优化配置共享已加载的模块。</summary>
     protected static async Task Execute(DirectoryInfo dir, CompilationResult result, string code)
     {

@@ -8,8 +8,9 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// 先核对程序集和方法句柄，再把证明附到当前绑定行。消费者按行身份匹配，
 /// 否则不同映像中同签名的实现可能错误地复用证明并消去一次调用。
 /// </remarks>
-internal sealed class BindingFacts
+internal sealed class BindingFacts(RuntimeReferenceReads? referenceReads = null)
 {
+    internal RuntimeReferenceReads? ReferenceReads { get; } = referenceReads;
     private readonly Dictionary<BindingEntry, VerifiedBindingFacts> implementations = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(LoadedAssembly, System.Reflection.Metadata.MethodDefinitionHandle), VerifiedBindingFacts> managed = [];
     internal bool HasCandidates => implementations.Count > 0 || managed.Count > 0;
@@ -36,7 +37,10 @@ internal sealed class BindingFacts
     {
         if (entry.SelfHosted is not { } source || implementation.Assembly != source.Assembly ||
             implementation.MethodHandle != source.Handle) return;
-        var facts = VerifiedMethodSemantics.Read(implementation).ReadBindingFacts();
+        var method = VerifiedMethodSemantics.Read(implementation);
+        if (source.IsBuiltIn && method.ForwardedCall() is { } forwarding)
+            ReferenceReads?.Observe(source, forwarding);
+        var facts = method.ReadBindingFacts();
         // 直接检查实现的参数表示和已验证的操作。绑定签名只负责找到实现，不能替代行为证明。
         var strings = implementation.Parameters is [{ Type.Display: "string" }, { Type.Display: "string" }];
         var result = implementation.ReturnType.Display;

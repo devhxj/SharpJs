@@ -53,9 +53,6 @@ internal static partial class JsRuntime
     [ESInline("__arg1.bind(null)")]
     public static extern object BindFunction(object callback);
 
-    [ESInline("Object.assign(__arg1, __arg2)")]
-    public static extern void CopyFields(object? destination, object? source);
-
     [ESInline("((__arg1)[(__arg2) | 0] = __arg3)")]
     public static extern object? SetIndex(object? target, int index, object? value);
 
@@ -67,6 +64,9 @@ internal static partial class JsRuntime
 
     [ESInline("(__arg1)[__arg2]()")]
     public static extern object? InvokeMethod0(object? target, string name);
+
+    [ESInline("(__arg1)[__arg2](__arg3)")]
+    public static extern object? InvokeMethod1(object? target, string name, object? argument);
 
     [ESInline("({})")]
     public static extern object NewObject();

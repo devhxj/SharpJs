@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 using IL = ICSharpCode.Decompiler.IL;
@@ -17,12 +18,41 @@ internal sealed class ILAstSites(AssemblySet set)
     internal readonly record struct Input(int Consumer, int Producer, IL.StackType Type);
     internal readonly List<Input> Inputs = [];
     private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
-    private Dictionary<int, Receiver>? receivers;
+    private Dictionary<int, (DispatchReceiver Receiver, List<int>? Origins)>? receivers;
 
-    /// <summary>同一站点的各来源取并集。未知来源不能用其他分支的已知类型代替。</summary>
-    internal readonly record struct Receiver(bool Identity, ReceiverLimit[]? Sources);
+    /// <summary>只有每条构造或装箱路径都能解析为同一闭合实例时，才允许按它选择重写。</summary>
+    /// <remarks>站点随定义共享，实参由调用方提供。未知来源会使整个上界失效，不能只保留成功解析的分支。</remarks>
+    internal DispatchReceiver ReceiverAt(int end, IlMethodBody body, MemberContext members)
+    {
+        if (receivers == null || !receivers.TryGetValue(end, out var recorded)) return default;
+        var (receiver, origins) = recorded;
+        if (origins == null) return receiver;
 
-    internal Receiver ReceiverAt(int end) => receivers?.GetValueOrDefault(end) ?? default;
+        var sources = new List<ReceiverLimit>(receiver.Sources ?? []);
+        TypeInfo? closed = null;
+        bool same = true;
+        foreach (int offset in origins)
+        {
+            var type = ConstructedType(body.ReferenceEndingAt(offset), members);
+            if (type == null || type.IsGenericParameter || TypeFacts.IsOpenGeneric(type.Args) ||
+                !TypeFacts.TryResolve(set, members.Assembly, type, out var image, out var definition))
+                return new(receiver.Identity, null);
+            var source = new ReceiverLimit(image, definition, true);
+            if (!sources.Contains(source)) sources.Add(source);
+            if (closed == null) closed = type;
+            else same &= FrameworkTypeInfo.SameType(set, members.Assembly, closed, type);
+        }
+        return new(receiver.Identity, [.. sources], same && sources is [{ Exact: true }] ? closed : null);
+    }
+
+    private TypeInfo? ConstructedType(IlInstruction? site, MemberContext members)
+    {
+        if (site?.OpCode == ILOpCode.Newobj) return members.Method(site.Entity).Parent;
+        if (site?.OpCode != ILOpCode.Box || members.TypeOperand(site.Entity) is not { } type) return null;
+        if (NullableTypeInfo.TryGetUnderlying(set, type, out var underlying)) type = underlying;
+        // box !!T 对引用类型保持原对象，运行时类型可以比 T 更窄。
+        return TypeFacts.IsValueType(set, type, members.Formatter) ? type : null;
+    }
 
     /// <summary>虚调用、虚方法取址和 Object.GetType 在 ILSpy 改写变量前共享同一组接收者来源。</summary>
     private void ObserveReceiver(int end, IL.ILInstruction value, IMethod slot)
@@ -31,12 +61,13 @@ internal sealed class ILAstSites(AssemblySet set)
             slot.Name == nameof(object.GetType) && slot.Parameters.Count == 0 && slot.ReturnType.IsKnownType(KnownTypeCode.Type);
         if (!identity && !slot.IsVirtual && !slot.IsOverride && !slot.IsAbstract &&
             slot.DeclaringType.Kind != TypeKind.Interface) return;
-        var sources = ReceiverSources(value, slot.Compilation);
-        if (identity || sources != null) (receivers ??= [])[end] = new(identity, sources);
+        var (sources, origins) = ReceiverSources(value, slot.Compilation);
+        if (identity || sources != null || origins != null) (receivers ??= [])[end] = (new(identity, sources), origins);
     }
 
-    private ReceiverLimit[]? ReceiverSources(IL.ILInstruction value, ICompilation compilation)
+    private (ReceiverLimit[]? Sources, List<int>? Origins) ReceiverSources(IL.ILInstruction value, ICompilation compilation)
     {
+        List<int>? origins = null;
         // 只沿 ILSpy 已建立的定义链取上界。局部的隐式初值为 null，不引入分派目标。
         // 形参有外部初值，取过地址的变量还可能经别名改写，两者都必须保留声明类型。
         // 常见的单一定义直接指向构造或形参。只有多来源和较长的定义链才需要工作栈。
@@ -55,7 +86,7 @@ internal sealed class ILAstSites(AssemblySet set)
                 if (!(visited ??= []).Add(variable)) continue;
                 foreach (var store in variable.StoreInstructions)
                 {
-                    if (store is not IL.StLoc write) return null;
+                    if (store is not IL.StLoc write) return default;
                     (pending ??= new()).Push(write.Value);
                 }
                 continue;
@@ -63,6 +94,13 @@ internal sealed class ILAstSites(AssemblySet set)
             var type = node is IL.Box box ? NullableType.GetUnderlyingType(box.Type) : node.InferType(compilation);
             if (type is ByReferenceType address) type = address.ElementType;
             bool exact = node is IL.NewObj || node is IL.Box && type.IsReferenceType == false;
+            // 开放形参尚无 TypeDef，两个闭合实例也可能共享一个 TypeDef。保留每个生产者，
+            // 由 ReceiverAt 在代入实参后统一合并，避免提前丢失某条分支。
+            if (node is IL.Box && type is ITypeParameter || exact && type.GetDefinition() is { TypeParameterCount: > 0 })
+            {
+                (origins ??= []).Add(node.EndILOffset);
+                continue;
+            }
             // ILSpy 可能借用了闭包尚未登记的映像。只在模块版本相同时复用其 TypeDef，
             // 将同一份解析结果交给可达性和调用绑定，避免两个阶段各按当时的已加载集合推断。
             if (type.GetDefinition() is not { ParentModule: { } module,
@@ -70,13 +108,13 @@ internal sealed class ILAstSites(AssemblySet set)
                 !exact && definition.KnownTypeCode == KnownTypeCode.Object ||
                 set.ResolveImage(module.AssemblyName, null) is not { } image ||
                 !ILSpyImageResolver.Matches(module.MetadataFile, image))
-                return null;
+                return default;
             var source = new ReceiverLimit(image, (TypeDefinitionHandle)token, exact);
-            if (sources == null && pending is not { Count: > 0 }) return [source];
+            if (sources == null && pending is not { Count: > 0 }) return ([source], origins);
             sources ??= [];
             if (!sources.Contains(source)) sources.Add(source);
         } while (pending != null && pending.TryPop(out node));
-        return sources == null ? null : [.. sources];
+        return (sources?.ToArray(), origins);
     }
 
     /// <summary>异常区域按树嵌套遍历，绑定按 IL 顺序进行。变换前排好块并释放临时的变量身份。</summary>

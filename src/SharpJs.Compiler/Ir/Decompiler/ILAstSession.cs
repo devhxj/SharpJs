@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using ICSharpCode.Decompiler.Metadata;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -51,7 +52,10 @@ internal sealed class ILAstSession : IDisposable
     }
 
     /// <summary>站点属于方法定义。绑定时每个实例独占变换后的树。</summary>
-    internal sealed record MethodInput(IlMethodBody Body, ILAstSites Sites, ILAstMethodResult Tree);
+    internal sealed record MethodInput(IlMethodBody Body, ILAstSites Sites, ILAstMethodResult Tree)
+    {
+        internal DispatchReceiver ReceiverAt(int end, MemberContext members) => Sites.ReceiverAt(end, Body, members);
+    }
 
     /// <summary>依赖发现只读借用同一方法的站点和树，包括从树上恢复的动态调用。</summary>
     internal MethodInput BorrowInput(LoadedAssembly assembly, MethodDefinitionHandle method)

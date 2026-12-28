@@ -1,8 +1,15 @@
 # C# 语言覆盖语料
 
-当前有 290 个独立输入，包括 111 个 M12 基线样本、96 个审查样本、56 个 M13 组合样本、17 个 M15 边界样本、7 个 M16 契约样本和 3 个后续回归样本。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
+当前有 296 个独立输入，包括 111 个 M12 基线样本、96 个审查样本、56 个 M13 组合样本、17 个 M15 边界样本、7 个 M16 契约样本和 9 个后续回归样本。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
 
-后续回归样本分别核对[记录的虚分派](objects-members/RecordObject.cs)、[整数无参格式化](bcl/IntegerText.cs)和[装箱枚举](enums/BoxedEnumText.cs)。数字和枚举逐项比较返回文本，保留相同数值在不同声明类型下的差异。
+后续回归样本按以下行为组织。
+
+| 样本 | 对照内容 |
+| --- | --- |
+| [记录](objects-members/RecordObject.cs)、[装箱分派](objects-members/BoxedDispatch.cs)、[闭合泛型](objects-members/ClosedDispatch.cs) | 重写、委托身份、接收者判空、拆箱和写回时机 |
+| [结构体](objects-members/StructStorage.cs)、[内联数组](objects-members/InlineStorage.cs)、[复合默认值](objects-members/AggregateDefaults.cs) | 整值覆盖后已有的地址和 Span、矩形数组、工厂依赖与间接静态初始化 |
+| [元组](records-tuples/TupleStorage.cs) | 同一记录结构体按值、装箱或可空存储时的复制差异，以及第八项的嵌套存储 |
+| [整数无参格式化](bcl/IntegerText.cs)、[装箱枚举](enums/BoxedEnumText.cs) | 同一数值在不同声明类型下的格式化结果 |
 
 以 [cases.txt](cases.txt) 为完整输入清单。每个文件独立编译为一个程序集，驱动检查文件缺失、额外输入和重名。新增用例时按路径序号排序并同步更新清单。
 

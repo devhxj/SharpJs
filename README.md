@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,573 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C573-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="290 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-290-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,610 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C610-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="296 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-296-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="测试访问了全部 98 种有效 ILSpy 节点" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 
@@ -109,7 +109,9 @@ export function Create(name: string): string;
 
 SharpJs 读取 `dotnet build` 生成的实现程序集。应用、引用库、.NET 基础类库和内部自举模块中的可编译方法共用 **CIL → ILSpy ILAst → ESTree** 管线。ILSpy 负责恢复求值栈和控制流。带警告的方法树继续编译，警告随方法记录保留。
 
-可以直接调用受支持的 .NET API。白名单可逐个重载改善生成代码的可读性和性能。关闭优化后，基础 ILAst 翻译和平台适配仍然有效。部分框架方法尚未支持。枚举默认输出 `number`，标注 `[String]` 后在 JS 边界输出文本，可用 `[ESName]` 指定成员拼写。[框架支持范围](docs/CIL-FIRST.md#框架-il-的当前边界) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+可以直接调用受支持的 .NET API。白名单可逐个重载改善生成代码的可读性和性能。关闭优化后，基础 ILAst 翻译和平台适配仍然有效。部分框架方法尚未支持，详见[框架支持范围](docs/CIL-FIRST.md#框架-il-的当前边界)。
+
+纯数据 `record class` 可以生成对象字面量。需要类型身份、虚分派或自定义行为的记录保留托管语义。`record struct` 按值复制。枚举默认输出 `number`，标注 `[String]` 后在 JS 边界输出文本，可用 `[ESName]` 指定成员拼写。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## 相关文档
 

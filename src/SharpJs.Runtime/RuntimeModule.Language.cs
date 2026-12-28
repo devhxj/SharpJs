@@ -58,37 +58,31 @@ public static partial class RuntimeModule
 {
     private static bool IsString(object? value) => JsRuntime.StrictEquals(JsRuntime.TypeOf(value), "string");
 
+    /// <summary>接管新建的字段数组。每个需要原位复制的闭合字段在 copyMask 中占一位。</summary>
+    /// <remarks>同一个结构体可以按 T、object 或 Nullable&lt;T&gt; 存储。只有第一种允许更新目标的原载荷。
+    /// 按 JS 对象外形推断会改变箱的身份，或误写仍被其他可空值共享的载荷。</remarks>
     [Jazor(Op.Import, RuntimeOp.TupleCreate)]
-    public static object TupleCreate(string tag, int count, object? a, object? b, object? c, object? d,
-        object? e, object? f, object? g, object? rest)
+    public static object TupleCreate(string tag, int copyMask, object? items)
     {
         var tuple = JsRuntime.NewObject();
-        var items = JsRuntime.NewArray();
         JsRuntime.Set(tuple, "$type", tag);
+        JsRuntime.SetInt32(tuple, "$copyMask", copyMask);
         JsRuntime.Set(tuple, "$items", items);
-        if (count >= 1) JsRuntime.SetIndex(items, 0, a);
-        if (count >= 2) JsRuntime.SetIndex(items, 1, b);
-        if (count >= 3) JsRuntime.SetIndex(items, 2, c);
-        if (count >= 4) JsRuntime.SetIndex(items, 3, d);
-        if (count >= 5) JsRuntime.SetIndex(items, 4, e);
-        if (count >= 6) JsRuntime.SetIndex(items, 5, f);
-        if (count >= 7) JsRuntime.SetIndex(items, 6, g);
-        if (count == 8) JsRuntime.SetIndex(items, 7, rest);
-        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(new Func<object?, object?>(CopyTuple), tuple));
+        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(new Func<object?, object?, object>(CopyTuple), tuple));
         return tuple;
     }
 
-    private static object CopyTuple(object? tuple)
+    private static object CopyTuple(object? tuple, object? storage)
     {
         var items = JsRuntime.Get(tuple, "$items");
-        var copy = TupleCreate(JsRuntime.GetText(tuple, "$type"), 0, null, null, null, null, null, null, null, null);
+        int mask = JsRuntime.GetInt32(tuple, "$copyMask");
+        var copy = storage ?? TupleCreate(JsRuntime.GetText(tuple, "$type"), mask, JsRuntime.NewArray());
         var destination = JsRuntime.Get(copy, "$items");
         for (int i = 0; i < JsRuntime.Length(items); i++)
         {
             var item = JsRuntime.GetIndex(items, i);
-            // Reference arrays retain identity. Inline arrays are value types.
-            var referenceArray = JsRuntime.IsArray(item) && !JsRuntime.GetBoolean(item, "$inlineArray");
-            JsRuntime.SetIndex(destination, i, referenceArray ? item : Clone(item));
+            if ((mask & (1 << i)) != 0) item = Clone(item, JsRuntime.GetIndex(destination, i));
+            JsRuntime.SetIndex(destination, i, item);
         }
         return copy;
     }
@@ -110,7 +104,7 @@ public static partial class RuntimeModule
 
     [Jazor(Op.Import, RuntimeOp.TupleSet)]
     public static void TupleSet(object? receiver, int index, object? value, bool clone) =>
-        JsRuntime.SetIndex(TupleItems(receiver), index - 1, clone ? Clone(value) : value);
+        StoreElement(TupleItems(receiver), index - 1, clone, value);
 
     [Jazor(Op.Import, RuntimeOp.ValueEquals)]
     public static bool ValueEquals(object? left, object? right, string tag)

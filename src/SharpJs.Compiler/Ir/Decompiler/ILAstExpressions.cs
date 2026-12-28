@@ -47,6 +47,8 @@ internal sealed partial class ILAstTranslation
             var op = owner.Site(load).LastOrDefault();
             if (op != null && owner.projection.Captures.TryGetValue(op, out var name) == true)
                 return new CapturedValue(name, origin);
+            if (op is BoundMakeRef { Target: IrThisReferenceTarget } reference)
+                return Operation(reference, origin);
             var value = new LdLoc(variable, origin);
             return op is BoundLoadArg { NeedsClone: true } or BoundLoadLocal { NeedsClone: true }
                 ? new CopyValue(value, variable.StackType, origin) : value;

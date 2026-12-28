@@ -57,7 +57,8 @@ internal static class AssignVariableNames
                 _ => local.Marshal.Kind switch
                 {
                     ValueKind.Boolean => "flag", ValueKind.String => "text", ValueKind.Char => "ch",
-                    _ when variable.StoreCount > 1 && variable.LoadCount > 1 => "total",
+                    _ when variable.StackType is StackType.Int32 or StackType.Int64 or StackType.Float64 &&
+                        variable.StoreCount > 1 && variable.LoadCount > 1 => "total",
                     _ when variable.StoreCount > 1 => "result",
                     _ => "value"
                 }

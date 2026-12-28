@@ -25,7 +25,7 @@ internal sealed partial class ILAstTranslation
                 var local = scratch ?? [];
                 scratch = null;
                 var value = Read(nodes[i], local);
-                var force = op != null && ILInlining.RequiresSnapshot(op, i) && !ILInlining.IsStable(value) &&
+                var force = op != null && ILInlining.RequiresSnapshot(op, i, values[0]) && !ILInlining.IsStable(value) &&
                     !(i > 0 && nodes[0] is IL.NullableUnwrap { RefInput: false } && CanUseOptionalAccess(op)) &&
                     !(op is BoundStoreIndirect && i == 1 && values[0] is Instruction
                         { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } && SemanticHelper.IsPure(value.Flags));
@@ -36,7 +36,14 @@ internal sealed partial class ILAstTranslation
                     int earliest = i;
                     for (int previous = pending; previous < i; previous++)
                     {
-                        if (!Stable(values[previous]) || values[previous] is LdLoc earlier &&
+                        // ldloca 只选定局部存储。实参仍先求值，再由实例调用读取该位置，
+                        // 即使实参通过 ref 替换了整个结构体也能看到新值。字段和元素取址可能抛错。
+                        if (previous == 0 && nodes[0] is IL.LdLoca &&
+                            values[0] is Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget or IrParameterReferenceTarget } } &&
+                            op is BoundCall { Target: IrInstanceCallTarget { ReceiverIsByRef: true, ReceiverIsValueType: true } }
+                                or BoundStoreField { ReceiverIsByRef: true } or BoundStoreIndirect)
+                            continue;
+                        if (!ILInlining.IsStableOperand(values[previous]) || values[previous] is LdLoc earlier &&
                             local.Any(s => s.Variable == earlier.Variable ||
                                 (s.Value.Flags & InstructionFlags.MayWriteLocals) != 0))
                             values[previous] = owner.Snapshot(values[previous], prefix, "operand order");
@@ -53,9 +60,6 @@ internal sealed partial class ILAstTranslation
             }
             return values;
         }
-
-        private static bool Stable(ILInstruction value) =>
-            value is Instruction { Operation: BoundLoadConst } or LdLoc { Variable.AddressCount: 0 };
 
         private ILInstruction Apply(IL.ILInstruction node, BoundOperation op, IL.ILInstruction[] args, List<StLoc> prefix)
         {
@@ -161,19 +165,10 @@ internal sealed partial class ILAstTranslation
             var origin = owner.Origin(address);
             return value switch
             {
-                Instruction { Operation: BoundMakeRef { NeedsClone: false, Marshal.TextEnum: null } }
-                    when address is IL.LdLoca local => new LdLoc(owner.Variable(local.Variable), origin),
-                Instruction { Operation: BoundMakeRef { NeedsClone: false, Marshal.TextEnum: null,
-                    Target: IrNamedReferenceTarget field } } when address is IL.LdsFlda =>
-                    Operation(new BoundLoadStaticField(read.Type, field.Name, null, false, false, null, false), origin),
-                Instruction { Operation: BoundMakeModuleFieldRef field } =>
-                    Operation(new BoundLoadStaticField(read.Type, field.JsName, field.FromModulePath, true, false,
-                        null, false, field.Projection), origin),
-                Instruction { Operation: BoundMakeFieldRef { FieldIsStruct: false } field, Children: var children } =>
-                    Operation(new BoundLoadField(read.Type, field.FieldJsName, field.ReceiverIsByRef,
-                        field.ReceiverIsValueType, false), origin, children),
-                Instruction { Operation: BoundArrayElemRef { CloneStruct: false, ExpectedElementType: null }, Children: var children } =>
-                    Operation(new BoundLoadElem(read.Type, false, ""), origin, children),
+                Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } reference }
+                    when address is IL.LdLoca local && reference.NeedsClone == (read.Type == StackType.ValueType) =>
+                    new LdLoc(owner.Variable(local.Variable), origin),
+                Instruction location when location.ImmediateRead(read.Type) is { } load => load,
                 _ => Operation(read, origin, value)
             };
         }
@@ -194,11 +189,22 @@ internal sealed partial class ILAstTranslation
             if (site is [BoundLoadConst { Value: null } empty, BoundStoreIndirect store]
                 && values is [Instruction { Operation: BoundMakeRef } destination])
                 return Operation(store, origin, destination, Operation(empty, origin));
+            // 局部与参数的地址没有求值副作用。把构造结果保留在写入点，避免先产生
+            // 引用闭包再向它写一份副本。字段和数组元素仍须在构造前完成判空和边界检查。
+            BoundOperation? writeBack = null;
+            if (values is [Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget
+                    or IrParameterReferenceTarget or IrThisReferenceTarget } }, ..] && owner.projection.StoresFactoryResult(site))
+            {
+                writeBack = site[^1];
+                site = site[..^1];
+            }
             // Expansion can drop, permute or reuse an operand. Materialize
             // each effect in CIL order and let ILInlining prove single uses.
-            for (int i = 0; i < values.Length; i++)
-                if (!Stable(values[i]))
-                    values[i] = owner.Snapshot(values[i], prefix, "intrinsic argument");
+            int first = writeBack == null ? 0 : 1;
+            if (!owner.projection.PassesInputsOnce(site, first, values.Length))
+                for (int i = first; i < values.Length; i++)
+                    if (!ILInlining.IsStableOperand(values[i]))
+                        values[i] = owner.Snapshot(values[i], prefix, "intrinsic argument");
             var steps = new ILInstruction[site.Length];
             for (int i = 0; i < site.Length; i++)
             {
@@ -214,16 +220,13 @@ internal sealed partial class ILAstTranslation
                 }
                 steps[i] = step;
             }
-            return steps[^1];
+            return writeBack == null ? steps[^1] : Operation(writeBack, origin, values[0], steps[^1]);
         }
 
         protected override ILInstruction VisitNewArr(IL.NewArr inst, List<StLoc> prefix) =>
             owner.Site(inst) switch
             {
                 [BoundNewArray array] => Apply(inst, array, [.. inst.Indices], prefix),
-                [.., BoundRuntimeCall { Operation: RuntimeOp.TupleArray }] site =>
-                    Expand(inst, site, Arguments([.. inst.Indices], prefix), prefix),
-                [BoundRuntimeCall { Operation: RuntimeOp.RectangularArray } rect] => Apply(inst, rect, [.. inst.Indices], prefix),
                 _ => throw new Rejected(inst, "unknown array constructor")
             };
         protected override ILInstruction VisitLdLen(IL.LdLen inst, List<StLoc> prefix) =>
@@ -250,8 +253,11 @@ internal sealed partial class ILAstTranslation
                 [BoundMakeFieldRef address] => Apply(inst, address, [inst.Target], prefix),
                 [.., BoundRuntimeCall { Operation: RuntimeOp.TupleAddress } address] site =>
                     Expand(inst, site, Arguments([inst.Target], prefix, address), prefix),
-                // ExpressionTransforms rewrites nested struct reads to
-                // delayex.ldflda. The verified ldfld still consumes a value.
+                // ILSpy 把嵌套值字段的读取改写为 delayex.ldflda。原 ldfld 仍按值读取，
+                // 元组字段和普通字段均不能据此合成指向源值的可写地址。
+                [.., BoundRuntimeCall { Operation: RuntimeOp.TupleGet, ResultType: StackType.ValueType } get] site
+                    when inst.DelayExceptions && inst.Parent is IL.LdFlda =>
+                    Expand(inst, site, Arguments([inst.Target], prefix, get), prefix),
                 [BoundLoadField load] when inst.DelayExceptions && inst.Parent is IL.LdFlda =>
                     Apply(inst, load, [inst.Target], prefix),
                 _ => throw new Rejected(inst, "unknown field address")
@@ -302,7 +308,6 @@ internal sealed partial class ILAstTranslation
             if (value is IL.DefaultValue)
             {
                 owner.visited.Add(nameof(IL.DefaultValue));
-                if (op is BoundInitObj { IsRefCell: false }) throw new Rejected(node, "direct initialization");
                 return Expand(node, site, [Read(address, prefix)], prefix);
             }
             if (op is BoundCopy) return Read(address, prefix);

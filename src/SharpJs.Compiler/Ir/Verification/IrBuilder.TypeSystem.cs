@@ -26,7 +26,7 @@ public static partial class IrBuilder
         if (TypeShapeInfo.IsSZArray(element, out var nested))
         {
             tags.Add("System.Array");
-            if (StackTypeOf(nested) == StackType.Object && !TypeFacts.IsStructType(ctx.Set, nested, ctx.Formatter))
+            if (StackTypeOf(nested) == StackType.Object && !TypeFacts.NeedsValueCopy(ctx.Set, nested, ctx.Formatter))
             {
                 tags.Add("System.Object[]");
                 tags.AddRange(CovariantArrayTags(ref ctx, nested));
@@ -143,26 +143,22 @@ public static partial class IrBuilder
             !MatchesRectangularReturn(ref ctx, name, sig.ReturnType, element))
             return ctx.Error(DiagnosticIds.UnsupportedIL, $"Unsupported array signature {array.Display}::{name}.");
         if (!TryPopArgs(ref ctx, instruction, sig.ParameterTypes.Length + (create ? 0 : 1), out var slots)) return false;
+        if (create) return AllocateArray(ref ctx, instruction, array, element, [.. slots]);
         var op = name switch
         {
-            ".ctor" => RuntimeOp.RectangularArray,
             "Set" => RuntimeOp.RectangularSet,
             "Address" => RuntimeOp.RectangularAddress,
             _ => RuntimeOp.RectangularGet
         };
-        var type = create ? array : sig.ReturnType;
-        bool isStruct = TypeFacts.IsStructType(ctx.Set, element, ctx.Formatter);
+        var type = sig.ReturnType;
+        bool isStruct = TypeFacts.NeedsValueCopy(ctx.Set, element, ctx.Formatter);
         StackType? result = name == "Set" ? null : name == "Address" ? StackType.ManagedRef :
             name == "Get" && isStruct ? StackType.ValueType : StackTypeOf(type);
-        string? factory = null;
-        var tag = TypeFacts.RuntimeTypeTag(element);
-        if (create && PrimitiveStorage.FromTag(tag).TypedArray == null && isStruct &&
-            TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, element, out var assembly, out var definition))
-            factory = TypePlan.InternalTypeJsName(assembly, definition, element.Args);
         ctx.Ops.Add(new IrRuntimeCall(result.HasValue ?
             ctx.Push(result.Value, TypeShapeInfo.IsPrimitive(type, PrimitiveTypeCode.Single),
-                name == "Get" && isStruct, exactType: type) : null, result, op, [.. slots])
-            { ElementTag = tag, StructFactory = factory });
+                name == "Get" && isStruct, exactType: type) : null, result, op, [.. slots],
+                CloneReturn: op == RuntimeOp.RectangularGet && isStruct)
+            { ValueStorage = op == RuntimeOp.RectangularAddress ? ValueStorage(ref ctx, element, isStruct) : null });
         return true;
     }
 

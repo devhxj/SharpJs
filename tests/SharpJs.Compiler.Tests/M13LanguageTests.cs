@@ -50,6 +50,64 @@ public sealed class M13LanguageTests : TranslationTest
         Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Id == DiagnosticIds.SyncCycleCctorTdz);
     }
 
+    [Fact]
+    public async Task StaticStorageInitializesAtTheAccessAndCachesNativeFailures()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.ESModule("main.js")]
+            public static class Entry
+            {
+                public static int Trace;
+                private static Func<int> callback;
+                private static int Mark(int n) { Trace = Trace * 10 + n; return n; }
+                private static int Ignore(ref int unused, int value) => value;
+                private static class Cache<T> { public static int Value = Mark(2); }
+                public static int Address() => Ignore(ref Cache<int>.Value, Mark(3));
+                public static int Write() { Cache<string>.Value = Mark(4); return Cache<string>.Value; }
+                private static class A
+                {
+                    public static int First = Mark(1);
+                    public static int Total = B.Value + 2;
+                }
+                private static class B { public static int Value = A.First + A.Total + 3; }
+                public static int Cycle() => A.Total;
+                private static class Broken { public static int Value = callback(); }
+                public static int Read(Func<int> action) { callback = action; return Broken.Value; }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Assert.Single(result.Files, f => f.RelativePath == "main.js").Content;
+        Assert.DoesNotContain("$initStarted", module);
+        var runtime = Assert.Single(result.Files, f => f.RelativePath == "runtime.mjs").Content;
+        Assert.DoesNotContain("function IsInstance(", runtime);
+        Assert.DoesNotContain("function CreateDelegate(", runtime);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Address, Cycle, Read, Trace, Write } from "./main.js";
+                assert.equal(Trace, 0);
+                assert.equal(Address(), 3);
+                assert.equal(Trace, 23);
+                assert.equal(Write(), 4);
+                assert.equal(Trace, 2342);
+                assert.equal(Cycle(), 6);
+                assert.equal(Cycle(), 6);
+                assert.equal(Trace, 23421);
+                const cause = new RangeError("native failure");
+                let error;
+                assert.throws(() => Read(() => { throw cause; }), ex => {
+                    error = ex;
+                    return ex.$type === "System.TypeInitializationException" && ex.cause === cause;
+                });
+                assert.throws(() => Read(() => 7), ex => ex === error);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     public static IEnumerable<TheoryDataRow<string>> Cases() =>
         Inputs.Keys.Select(path => new TheoryDataRow<string>(path));
 

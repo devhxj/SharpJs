@@ -30,8 +30,8 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public StackType StackType { get; } = type;
     public int Index { get; } = index;
     public int LoadCount, StoreCount, AddressCount;
-    // 仅在重算后用于副本合并，记录直接作为字段接收者的取址次数。
-    internal int FieldAddressCount;
+    // 多段生存期可能共用同一取址槽。只有 ILSpy 对所有段都证明先写后读时才省略隐式初值。
+    public bool? UsesInitialValue;
     public int? SourceOffset;
     // Recovered writes, including for initializers, steps and conditional stores.
     public List<StLoc>? Definitions;

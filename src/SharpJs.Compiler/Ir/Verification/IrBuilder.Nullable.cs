@@ -55,7 +55,7 @@ public static partial class IrBuilder
             parameters.Length > 1 || parameters.Length == 1 &&
             !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, parameters[0], element))
             return null;
-        var clone = TypeFacts.IsStructType(ctx.Set, element, ctx.Formatter);
+        var clone = TypeFacts.NeedsValueCopy(ctx.Set, element, ctx.Formatter);
         if (name == ".ctor" && parameters.Length == 1 &&
             FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, signature.ReturnType, TypeInfo.Void))
         {

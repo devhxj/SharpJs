@@ -174,7 +174,7 @@ public sealed class ModuleGraphTests
     }
 
     [Fact]
-    public void LocalInitializerReadsStorageDeclaredBeforeTheClass()
+    public async Task LocalInitializerReadsModuleStorageAfterDeclarations()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("InternalRead", b =>
@@ -192,7 +192,10 @@ public sealed class ModuleGraphTests
                 {
                     enc.OpCode(ILOpCode.Ldsfld);
                     enc.Token(MetadataTokens.FieldDefinitionHandle(1));
-                    enc.OpCode(ILOpCode.Pop);
+                    enc.OpCode(ILOpCode.Ldc_i4_7);
+                    enc.OpCode(ILOpCode.Add);
+                    enc.OpCode(ILOpCode.Stsfld);
+                    enc.Token(MetadataTokens.FieldDefinitionHandle(1));
                     enc.OpCode(ILOpCode.Ret);
                 })
             ], addModuleAttr: false);
@@ -202,7 +205,20 @@ public sealed class ModuleGraphTests
         Assert.DoesNotContain(result.Diagnostics, d => d.Id == DiagnosticIds.SyncCycleCctorTdz);
         var script = Assert.Single(result.Files, f => f.RelativePath == "entry.js").Content;
         var fieldPosition = script.IndexOf("let Value", StringComparison.Ordinal);
-        Assert.True(fieldPosition >= 0 && fieldPosition < script.IndexOf("class $InternalRead_Helper", StringComparison.Ordinal), script);
+        var classPosition = script.IndexOf("class $InternalRead_Helper", StringComparison.Ordinal);
+        Assert.True(classPosition >= 0 && classPosition < fieldPosition && fieldPosition < script.LastIndexOf("Value =", StringComparison.Ordinal), script);
+        var dir = Path.GetDirectoryName(set.Main.Path)!;
+        result.WriteTo(dir);
+        var runner = Path.Combine(dir, "run.mjs");
+        await File.WriteAllTextAsync(runner, """
+            import { Run, Value } from "./entry.js";
+            Run();
+            Run();
+            process.stdout.write(String(Value));
+            """, TestContext.Current.CancellationToken);
+        var executed = await NodeHostClient.RunFileAsync(runner, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(executed.ExitCode == 0, executed.Stderr);
+        Assert.Equal("7", executed.Stdout);
     }
 
     [Fact]

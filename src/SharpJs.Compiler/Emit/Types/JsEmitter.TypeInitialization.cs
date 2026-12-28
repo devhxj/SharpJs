@@ -20,11 +20,12 @@ public static partial class JsEmitter
         return MethodOf(factory, parameters, body, isStatic: true);
     }
 
-    // .cctor 可能含有 return，需保留函数边界，不能直接把语句移进 JS static 块。
-    private static StaticBlock EagerInitializer(FunctionBody initializer)
+    // .cctor 可能含有 return，移到模块顶层时仍需保留函数边界。
+    private static Statement InvokeInitializer(FunctionBody initializer, bool awaitResult = false)
     {
-        var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), initializer, expression: false, async: false);
-        return new StaticBlock(NodeList.From<Statement>(new NonSpecialExpressionStatement(Invoke(arrow))));
+        var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), initializer, expression: false, async: awaitResult);
+        var call = Invoke(arrow);
+        return new NonSpecialExpressionStatement(awaitResult ? new AwaitExpression(call) : call);
     }
 
     private static Statement InitializeType(string jsClass) =>
@@ -36,7 +37,7 @@ public static partial class JsEmitter
     {
         var storage = "$storage" + field.JsName;
         var value = Member(new Identifier(jsClass), storage);
-        members.Add(FieldOf(storage, field.IsStruct ? Null() : field.InitExpression, isStatic: true));
+        members.Add(FieldOf(storage, field.RequiresConstruction ? Null() : field.InitExpression, isStatic: true));
         members.Add(MethodOf(field.JsName, [], BodyOf([
             InitializeType(jsClass), new ReturnStatement(value)
         ]), true, PropertyKind.Get));
@@ -45,35 +46,31 @@ public static partial class JsEmitter
         ]), true, PropertyKind.Set));
     }
 
-    // The class owns its state, including for each closed generic type. Calls
-    // back into an in-progress initializer see the fields populated so far.
+    // 每个闭合类型拥有自己的入口。先把入口换成空操作，递归进入只看到已经写入的字段。
+    // 捕获所有 JS 异常，失败时把入口换成重抛同一个包装异常的闭包，不能重试用户代码。
     private static void AddLazyInitializer(List<Node> members, string jsClass, string displayTag,
         List<InternalFieldPlan> fields, FunctionBody body, ModuleScope imports)
     {
-        imports.UseHelper(RuntimeOp.NewException);
+        imports.UseHelper(RuntimeOp.TypeInitializationError);
         var owner = new Identifier(jsClass);
-        var started = Member(owner, "$initStarted");
-        var failure = Member(owner, "$initError");
+        var entry = Member(owner, "$ensureInitialized");
         var cause = new Identifier("$initCause");
-        var tags = new ArrayExpression(NodeList.From<Expression?>(
-            Literal("System.TypeInitializationException"), Literal("System.SystemException"),
-            Literal("System.Exception"), Literal("System.Object")));
-        var wrapped = imports.RuntimeCall(RuntimeOp.NewException, tags,
-            Literal($"The type initializer for '{displayTag.Replace('/', '+')}' threw an exception."), cause, Null());
+        var error = new Identifier("$initError");
+        var wrapped = imports.RuntimeCall(RuntimeOp.TypeInitializationError, Literal(displayTag.Replace('/', '+')), cause);
         // Struct defaults may require a class declared later in the same module.
         // Allocate them on first access, before the first user instruction.
-        var defaults = fields.Where(field => field.IsStruct).Select(field =>
+        var defaults = fields.Where(field => field.RequiresConstruction).Select(field =>
             new NonSpecialExpressionStatement(Assign(Member(owner, "$storage" + field.JsName), field.InitExpression)));
 
-        members.Add(FieldOf("$initStarted", ExprBoolean(false), isStatic: true));
-        members.Add(FieldOf("$initError", Null(), isStatic: true));
         members.Add(MethodOf("$ensureInitialized", [], BodyOf([
-            new IfStatement(Binary(Operator.StrictInequality, failure, Null()), Block(new ThrowStatement(failure)), null),
-            new IfStatement(started, Block(new ReturnStatement(null)), null),
-            new NonSpecialExpressionStatement(Assign(started, ExprBoolean(true))),
+            ReplaceEntry([]),
             new TryStatement(Block([.. defaults, .. body.Body]), new CatchClause(cause, Block(
-                new NonSpecialExpressionStatement(Assign(failure, wrapped)),
-                new ThrowStatement(failure))), null)
+                new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(new VariableDeclarator(error, wrapped))),
+                ReplaceEntry([new ThrowStatement(error)]),
+                new ThrowStatement(error))), null)
         ]), isStatic: true));
+
+        Statement ReplaceEntry(Statement[] statements) => new NonSpecialExpressionStatement(Assign(entry,
+            new ArrowFunctionExpression(NodeList.Empty<Node>(), BodyOf(statements), expression: false, async: false)));
     }
 }

@@ -24,18 +24,6 @@ public sealed class AdoptionTests : TranslationTest
         .Body.Select(n => n is ExportNamedDeclaration e ? e.Declaration : n)
         .OfType<FunctionDeclaration>().Single(f => f.Id?.Name == name);
 
-    private static IEnumerable<Node> Nodes(Node root)
-    {
-        foreach (var child in root.ChildNodes)
-        {
-            yield return child;
-            foreach (var n in Nodes(child)) yield return n;
-        }
-    }
-
-    private static IEnumerable<CallExpression> Calls(Node node, string name) =>
-        Nodes(node).Prepend(node).OfType<CallExpression>().Where(c => c.Callee is Identifier id && id.Name == name);
-
     [Fact]
     public void OnlyGuardedReadsAndTheCachedSnapshotLoseTheirNullChecks()
     {
@@ -53,14 +41,16 @@ public sealed class AdoptionTests : TranslationTest
     }
 
     [Fact]
-    public void ScalarCopiesCoalesceButTheRefArgumentRemainsIsolated()
+    public void FieldReadsAvoidCopiesWhileValueArgumentsRemainIsolated()
     {
         var body = Function("ParameterCopy");
         var call = Assert.Single(Calls(body, "UpdateParameter"));
-        Assert.IsType<CallExpression>(call.Arguments[0]);
-        Assert.Equal(3, Calls(body, "Clone").Count());
+        Assert.Single(Calls((Node)call.Arguments[0], "Clone"));
+        Assert.Equal(2, Calls(body, "Clone").Count());
         Assert.DoesNotContain(Calls(body, "Clone"), c => c.Arguments[0] is CallExpression { Callee: Identifier { Name: "Clone" } });
-        Assert.NotEmpty(Calls(Function("NestedCopy"), "Clone"));
+        var nested = Function("NestedCopy");
+        Assert.NotEmpty(Calls(nested, "Clone"));
+        Assert.Empty(Calls(Assert.Single(Nodes(nested).OfType<ReturnStatement>()), "Clone"));
     }
 
     [Theory]

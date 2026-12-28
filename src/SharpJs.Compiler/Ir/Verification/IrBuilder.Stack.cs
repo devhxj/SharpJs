@@ -17,7 +17,6 @@ public static partial class IrBuilder
         StackType Type,
         bool IsFloat32 = false,
         bool IsStruct = false,
-        bool IsDirectRef = false,
         TypeInfo? ExactType = null);
 
     /// <summary>单个基本块的可变验证状态。按引用传递，保证最大栈深与当前指令位置随降级同步更新。</summary>
@@ -64,12 +63,11 @@ public static partial class IrBuilder
         public int MaxStackSlots = maxStackSlots;
         public TypeInfo? ConstrainedType;
         /// <summary>当前虚调用的来源。取址验证复制上下文时也保留原接收者，不能从委托的形参栈重新猜测。</summary>
-        public ReceiverLimit[]? ReceiverSources;
+        public DispatchReceiver Receiver;
         /// <summary>
         /// 当前 callvirt 的用户实现槽名，只在本指令降级时有效。缺少槽时才执行白名单载体实现。
         /// </summary>
         public string? DispatchSlot;
-        public IlInstruction? NextInstruction;
         public List<Diagnostic> Diagnostics = diagnostics;
 
         // 负槽只在当前块的 IR 展开中存活。取号后必须立即追加定义操作，不能推进 CIL 栈。
@@ -83,8 +81,8 @@ public static partial class IrBuilder
             return slot;
         }
 
-        public int Push(StackType type, bool isFloat32 = false, bool isStruct = false, bool isDirectRef = false, TypeInfo? exactType = null)
-            => Push(new SlotState(type, isFloat32, isStruct, isDirectRef, exactType));
+        public int Push(StackType type, bool isFloat32 = false, bool isStruct = false, TypeInfo? exactType = null)
+            => Push(new SlotState(type, isFloat32, isStruct, exactType));
 
         public bool TryPop(IlInstruction insn, out int slot, out SlotState state)
         {
@@ -113,6 +111,15 @@ public static partial class IrBuilder
     private static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type)
         => StackTypeOf(formatter.EnumStorage(type) ?? type);
 
+    /// <summary>保留取址时的闭合表示。Span 等值类型可以用 JS 对象表示，同时无需深复制。</summary>
+    private static StackType? ValueStorage(ref LowerContext ctx, TypeInfo type, bool copy)
+    {
+        if (copy) return StackType.ValueType;
+        if (TypeShapeInfo.HasByReferenceShape(type) || TypeShapeInfo.HasVectorShape(type) ||
+            !TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter) || TypeFacts.IsHostValue(ctx.Set, type)) return null;
+        return StorageStack(ctx.Formatter, type);
+    }
+
     private static TypeInfo OperandType(ref LowerContext ctx, IlInstruction insn) =>
         TokenResolver.TypeOf(ctx.OwnerAssembly, insn.Entity, ctx.Formatter, ctx.Inst);
 
@@ -129,20 +136,25 @@ public static partial class IrBuilder
     }
 
     private static void AddRuntime(ref LowerContext ctx, RuntimeOp operation, int[] arguments,
-        StackType? resultType, TypeInfo? exactType = null, bool cloneReturn = false)
+        StackType? resultType, TypeInfo? exactType = null, bool cloneReturn = false, StackType? valueStorage = null)
     {
         int? result = resultType.HasValue
             ? ctx.Push(resultType.Value, exactType?.Display == "float32", resultType == StackType.ValueType, exactType: exactType)
             : null;
-        ctx.Ops.Add(new IrRuntimeCall(result, resultType, operation, [.. arguments], CloneReturn: cloneReturn));
+        ctx.Ops.Add(new IrRuntimeCall(result, resultType, operation, [.. arguments], CloneReturn: cloneReturn)
+            { ValueStorage = valueStorage });
     }
 
-    /// <summary>只读的基元和枚举适配按值接收。真实 byref 在调用时读取，已是值的操作数直接传递。</summary>
+    /// <summary>只读的基元和枚举适配按值接收。</summary>
     private static int ScalarReceiver(ref LowerContext ctx, int slot, SlotState state, TypeInfo storage)
+        => ReadReceiver(ref ctx, slot, state, StackTypeOf(storage));
+
+    /// <summary>只读的接收者借用当前值。真实 byref 在调用时读取，已是值的操作数直接传递。</summary>
+    private static int ReadReceiver(ref LowerContext ctx, int slot, SlotState state, StackType type)
     {
-        if (state.Type != StackType.ManagedRef || state.IsDirectRef) return slot;
+        if (state.Type != StackType.ManagedRef) return slot;
         var result = ctx.TemporarySlot;
-        ctx.Ops.Add(new IrLoadIndirect(result, StackTypeOf(storage), slot, NeedsClone: false));
+        ctx.Ops.Add(new IrLoadIndirect(result, type, slot, NeedsClone: false));
         return result;
     }
 
@@ -155,11 +167,12 @@ public static partial class IrBuilder
         return slot;
     }
 
-    // call .ctor 与 initobj 都要写回参数下方的地址。新构造的值已经独立，无需再次复制。
+    // call .ctor 与 initobj 都要写回参数下方的地址。新构造的值虽然独立，目标可能已有活动别名。
     private static bool StoreConstructedValue(ref LowerContext ctx, IlInstruction insn, TypeInfo type)
     {
         if (!ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var address, out _)) return false;
-        ctx.Ops.Add(new IrStoreIndirect(address, value, NeedsClone: false, MarshallingTable.For(type)));
+        ctx.Ops.Add(new IrStoreIndirect(address, value, TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter),
+            MarshallingTable.For(type)));
         return true;
     }
 }

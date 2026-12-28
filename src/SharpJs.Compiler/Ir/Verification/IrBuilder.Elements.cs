@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using System.Reflection.Metadata;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
@@ -38,15 +40,12 @@ public static partial class IrBuilder
     private static bool LowerLoadObject(ref LowerContext ctx, IlInstruction insn)
     {
         var typeInfo = OperandType(ref ctx, insn);
-        if (!ctx.TryPop(insn, out var refSlot, out var refState)) return false;
-        var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+        if (!ctx.TryPop(insn, out var refSlot, out _)) return false;
+        var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, typeInfo, ctx.Formatter);
         var storage = PrimitiveStorage.FromType(typeInfo);
         var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, typeInfo);
         var resultSlot = ctx.Push(st, storage.IsFloat32, isStruct, exactType: typeInfo);
-        if (refState.IsDirectRef)
-            ctx.Ops.Add(new IrCopy(resultSlot, st, refSlot));
-        else
-            ctx.Ops.Add(new IrLoadIndirect(resultSlot, st, refSlot, isStruct));
+        ctx.Ops.Add(new IrLoadIndirect(resultSlot, st, refSlot, isStruct));
         return true;
     }
 
@@ -54,7 +53,7 @@ public static partial class IrBuilder
     {
         var typeInfo = OperandType(ref ctx, insn);
         if (!ctx.TryPop(insn, out var valSlot, out _) || !ctx.TryPop(insn, out var refSlot, out _)) return false;
-        var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+        var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, typeInfo, ctx.Formatter);
         ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, isStruct, MarshallingTable.For(typeInfo)));
         return true;
     }
@@ -64,7 +63,7 @@ public static partial class IrBuilder
         // 带类型令牌的 ldelem 保留精确类型。短形式只给出栈类别及读取时的强制转换。
         var type = insn.HasToken ? OperandType(ref ctx, insn) : null;
         if (!ctx.TryPop(insn, out var index, out _) || !ctx.TryPop(insn, out var array, out _)) return false;
-        var clone = type is not null && TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter);
+        var clone = type is not null && TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
         var element = type ?? MemoryAccess.ElementType(insn.OpCode);
         var storage = PrimitiveStorage.FromType(element);
         var stack = type is null ? StackTypeOf(element) :
@@ -79,7 +78,7 @@ public static partial class IrBuilder
         var type = insn.HasToken ? OperandType(ref ctx, insn) : null;
         if (!ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var index, out _) ||
             !ctx.TryPop(insn, out var array, out var state)) return false;
-        var clone = type is not null && TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter);
+        var clone = type is not null && TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
         var marshal = MarshallingTable.For(type ?? MemoryAccess.ElementType(insn.OpCode, state.ExactType));
         ctx.Ops.Add(new IrStoreElem(array, index, value, clone, marshal));
         return true;
@@ -89,9 +88,10 @@ public static partial class IrBuilder
     {
         var typeInfo = OperandType(ref ctx, insn);
         if (!ctx.TryPop(insn, out var idxSlot, out _) || !ctx.TryPop(insn, out var arrSlot, out _)) return false;
-        var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
+        var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, typeInfo, ctx.Formatter);
         ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct)
         {
+            ValueStorage = ValueStorage(ref ctx, typeInfo, isStruct),
             ExpectedElementType = TypeFacts.IsValueType(ctx.Set, typeInfo, ctx.Formatter)
                 ? null : TypeFacts.RuntimeTypeTag(typeInfo)
         });
@@ -102,28 +102,28 @@ public static partial class IrBuilder
     {
         var elemType = OperandType(ref ctx, insn);
         var arrTypeInfo = new TypeInfo(elemType.Display + "[]", TypeSource.Other, null, null, [elemType]);
-        if (IsValueTuple(elemType))
-        {
-            // Keep the length live while constructing the default tuple.
-            if (!PushDefault(ref ctx, insn, elemType) || !TryPopArgs(ref ctx, insn, 2, out var args)) return false;
-            AddRuntime(ref ctx, RuntimeOp.TupleArray, args, StackType.Object, arrTypeInfo);
-            return true;
-        }
         if (!ctx.TryPop(insn, out var lenSlot, out _)) return false;
-        var elemTag = TypeFacts.RuntimeTypeTag(elemType);
+        return AllocateArray(ref ctx, insn, arrTypeInfo, elemType, [lenSlot]);
+    }
+
+    /// <summary>ILSpy 把向量和矩形数组的分配都还原为 NewArr。两种形状使用同一元素表示和初始化协议。</summary>
+    private static bool AllocateArray(ref LowerContext ctx, IlInstruction insn, TypeInfo array, TypeInfo elemType,
+        ImmutableArray<int> dimensions)
+    {
         // 枚举数组仍以枚举标识运行时类型，元素存储遵守其整数宽度。引用数组检查不适用于枚举。
         var typedCtor = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(elemType) ?? elemType).TypedArray;
-        var isStruct = typedCtor is null && TypeFacts.IsStructType(ctx.Set, elemType, ctx.Formatter);
-        string? structTypeJs = null;
-        if (isStruct)
+        TypeInfo? initial = null;
+        if (typedCtor == null && elemType.IsNamed)
         {
-            if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var sAsm, out var sDef))
-                return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} newarr 未解析值类型：{elemType.Display}。");
-            structTypeJs = TypePlan.InternalTypeJsName(sAsm, sDef, elemType.Args);
+            var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, elemType);
+            if (plan.Error is { } error)
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} {error}");
+            if (plan.RequiresConstruction || NullableTypeInfo.IsNullable(elemType))
+                initial = elemType;
         }
 
         NativeArrayElement? native = null;
-        if (typedCtor == null && !isStruct && elemType.IsNamed &&
+        if (typedCtor == null && initial == null && elemType.IsNamed &&
             TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var owner, out var definition))
         {
             if (WebProjection.Host(owner, definition) is { } host)
@@ -132,11 +132,11 @@ public static partial class IrBuilder
             else if (ctx.Session.Records.Resolve(owner, definition, ctx.Formatter) != null)
                 native = new(null, false);
         }
-        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: arrTypeInfo), lenSlot, typedCtor, elemTag, structTypeJs)
+        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: array), dimensions, typedCtor,
+            TypeFacts.RuntimeTypeTag(elemType), initial)
             {
-                NullableElements = NullableTypeInfo.IsNullable(elemType),
                 NativeElement = native,
-                CovariantTags = typedCtor == null && !isStruct ? CovariantArrayTags(ref ctx, elemType) : []
+                CovariantTags = dimensions.Length == 1 && typedCtor == null && initial == null ? CovariantArrayTags(ref ctx, elemType) : []
             });
         return true;
     }

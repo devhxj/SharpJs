@@ -139,21 +139,20 @@ public static partial class IrBuilder
             var tupleType = factory ? call.Signature.ReturnType : call.Parent;
             int count = call.Signature.ParameterTypes.Length;
             if (count > 8 || !TryPopArgs(ref ctx, instruction, count, out var args)) return false;
-            int pad = LiteralArgument(ref ctx, null);
             // Create<T1,...,T8> receives T8, whereas the eight-argument
             // constructor already receives a nested ValueTuple as Rest.
             if (factory && count == 8)
             {
                 int restTag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType.Args[7]));
-                int one = LiteralArgument(ref ctx, 1);
+                int mask = LiteralArgument(ref ctx, TypeFacts.TupleCopyMask(ctx.Set, tupleType.Args[7], ctx.Formatter));
                 int rest = ctx.TemporarySlot;
-                ctx.Ops.Add(new IrRuntimeCall(rest, StackType.ValueType, RuntimeOp.TupleCreate,
-                    [restTag, one, args[7], pad, pad, pad, pad, pad, pad, pad]));
+                ctx.Ops.Add(new IrRuntimeCall(rest, StackType.ValueType, RuntimeOp.TupleCreate, [restTag, mask, args[7]]));
                 args[7] = rest;
             }
             AddRuntime(ref ctx, RuntimeOp.TupleCreate,
-                [LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType)), LiteralArgument(ref ctx, count),
-                 .. args, .. Enumerable.Repeat(pad, 8 - count)], StackType.ValueType, tupleType);
+                [LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType)),
+                 LiteralArgument(ref ctx, TypeFacts.TupleCopyMask(ctx.Set, tupleType, ctx.Formatter)), .. args],
+                StackType.ValueType, tupleType);
             return factory || create || StoreConstructedValue(ref ctx, instruction, tupleType);
         }
         if (create || !call.Signature.Header.IsInstance) return null;
@@ -165,7 +164,10 @@ public static partial class IrBuilder
             _ => null
         };
         if (operation is null) return null;
-        if (!TryPopArgs(ref ctx, instruction, call.Signature.ParameterTypes.Length + 1, out var operands)) return false;
+        int arity = ArgumentCount(call.Signature);
+        var state = ctx.Stack.Count >= arity ? ctx.Stack[^arity] : default;
+        if (!TryPopArgs(ref ctx, instruction, arity, out var operands)) return false;
+        operands[0] = ReadReceiver(ref ctx, operands[0], state, StackType.ValueType);
         var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiver));
         AddRuntime(ref ctx, operation.Value, [.. operands, tag],
             StackTypeOf(call.Signature.ReturnType), call.Signature.ReturnType);
@@ -190,13 +192,13 @@ public static partial class IrBuilder
         if (index > arity) return null;
         // 成员引用也携带签名。拒绝与闭合参数不一致的字段，交给普通字段解析报告诊断。
         if (!FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, fieldType, parent.Args[index - 1])) return null;
-        var clone = TypeFacts.IsStructType(ctx.Set, fieldType, ctx.Formatter);
+        var clone = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
         if (instruction.OpCode == ILOpCode.Ldflda)
         {
             if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
             AddRuntime(ref ctx, RuntimeOp.TupleAddress,
                 [receiver, LiteralArgument(ref ctx, index), LiteralArgument(ref ctx, clone ? 1 : 0)],
-                StackType.ManagedRef, fieldType);
+                StackType.ManagedRef, fieldType, valueStorage: ValueStorage(ref ctx, fieldType, clone));
             return true;
         }
         if (instruction.OpCode == ILOpCode.Ldfld)

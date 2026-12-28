@@ -39,18 +39,22 @@ internal static partial class ReachabilityAnalyzer
 
         // 字段、局部量与 initobj 共用声明的默认值工厂。必须先展开它的 CIL，
         // 否则到发射阶段才发现的工厂会缺少私有调用、静态初始化器和传递依赖。
-        private void RecordDefaultFactory(TypeInfo type, ModuleRecord fromModule)
-        {
-            if (bindings.TryGetDefaultValue(set, type, out var factory))
-                RecordDefaultFactory(factory, fromModule);
-        }
-
-        // 只有确实需要构造值的操作才展开嵌套工厂。返回值表示最外层是否已由工厂接管。
+        // 只有确实需要构造值的操作才展开嵌套工厂。返回值表示最外层是否已由自举工厂接管。
         private bool RecordConstructedDefault(TypeInfo type, ModuleRecord fromModule)
         {
             var plan = DefaultValuePlan.Resolve(set, _formatter, bindings, type);
             if (plan.Factory is { } factory) RecordDefaultFactory(factory, fromModule);
-            foreach (var input in plan.Inputs) RecordConstructedDefault(input, fromModule);
+            if (plan.Layout is { } layout)
+            {
+                // 即使没有 ldfld / newobj 站点，外层的默认初始化器也会构造这些值字段。
+                // 只登记所需的布局，引用字段及未赋值的 Nullable<T> 不需要展开泛型参数。
+                RecordType(layout.Assembly, layout.Type, layout.Inst.TypeArgs);
+                QueueStaticConstructor(layout.Assembly, layout.Type, layout.Inst, fromModule);
+            }
+            if (plan.Error is { } error)
+                diagnostics.Add(new(Diagnostics.DiagnosticIds.UnmappedApi, Diagnostics.DiagnosticSeverity.Error, $"{fromModule.TypeName}：{error}"));
+            foreach (var argument in plan.Arguments)
+                if (argument.Type is { } input) RecordConstructedDefault(input, fromModule);
             return plan.Factory != null;
         }
 
@@ -126,13 +130,15 @@ internal static partial class ReachabilityAnalyzer
                 field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
                 _staticInterfaceTypes.Add(owner.ClassName);
             var display = assembly.FieldDisplayName(handle, _formatter, inst);
-            RecordDependency(fromModule, assembly, declaring, display);
+            var module = RecordDependency(fromModule, assembly, declaring, display);
             if (!_fields.TryAdd(InstanceKey(assembly, handle, inst.Key), new ReachedField(assembly, handle, token, display, inst))) return;
-            if (FrameworkAssembly.IsFramework(assembly) &&
-                _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter) &&
-                field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
+            // ldsfld / ldsflda 可能是整个编译中唯一一次访问该类型。按原有队列追踪 .cctor 的依赖，
+            // 避免直到发射类时才发现其读取的其他类型。模块本身已作为入口登记。
+            var managed = !FrameworkAssembly.IsFramework(assembly) ||
+                _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter);
+            if (managed && module == null && field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
                 QueueStaticConstructor(assembly, declaring, inst, fromModule);
-            // 字段已经登记模块边。仅补类型行，避免额外产生类型边或触发静态构造器。
+            // 字段已经登记模块边。仅补类型行，避免额外产生类型边。
             MarkOwner(owner, null);
         }
 
@@ -182,7 +188,7 @@ internal static partial class ReachabilityAnalyzer
                 {
                     var member = assembly.Metadata.GetFieldDefinition(field);
                     if (!member.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
-                        RecordDefaultFactory(member.DecodeSignature(_formatter, inst), fromModule);
+                        RecordConstructedDefault(member.DecodeSignature(_formatter, inst), fromModule);
                 }
             foreach (var mh in def.GetMethods())
             {

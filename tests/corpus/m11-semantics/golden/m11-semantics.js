@@ -1,12 +1,12 @@
 import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./clr/StringModule.js";
-import { AwaitAsync, BeforeUnwind, Box, CastClass, Clone, CombineDelegates, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateReference, DivideInt32, EnsureNotNull, EnterHandler, GetArrayElement, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetExceptionMessage, IsAwaiterCompleted, IsInstance, LeaveHandler, MatchHandler, NullableDefault, ResumeUnwind, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, UnboxAny, UnboxReference, Yield } from "./runtime.mjs";
+import { AwaitAsync, BeforeUnwind, Box, CastClass, Clone, CombineDelegates, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateReference, DivideInt32, EnsureNotNull, EnterHandler, GetArrayElement, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetExceptionMessage, IsAwaiterCompleted, IsInstance, LeaveHandler, MatchHandler, NullableDefault, ResumeUnwind, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, UnboxAny, UnboxValue, Yield } from "./runtime.mjs";
 
 class $Example_Counter {
   $type = "Counter";
   $types = ["Counter", "IFirst", "System.ValueType", "System.Object"];
   Value = 0;
-  $clone() {
-    const $c = new $Example_Counter;
+  $clone($c) {
+    $c ??= new $Example_Counter;
     $c.Value = this.Value;
     return $c;
   }
@@ -199,9 +199,9 @@ class $Example_GenericPair_602__Counter_int32 {
   $types = ["GenericPair<Counter, int32>", "System.ValueType", "System.Object"];
   First = new $Example_Counter;
   Second = 0;
-  $clone() {
-    const $c = new $Example_GenericPair_602__Counter_int32;
-    $c.First = this.First.$clone();
+  $clone($c) {
+    $c ??= new $Example_GenericPair_602__Counter_int32;
+    $c.First = this.First.$clone($c.First);
     $c.Second = this.Second;
     return $c;
   }
@@ -211,7 +211,7 @@ class $Example_GenericPair_602__Counter_int32 {
     return $o;
   }
   $ctor__Counter_int32(first, second) {
-    this.First = Clone(first);
+    this.First = Clone(first, this.First);
     this.Second = second | 0;
   }
 }
@@ -221,8 +221,8 @@ class $Example_GenericPair_602__int32_string {
   $types = ["GenericPair<int32, string>", "System.ValueType", "System.Object"];
   First = 0;
   Second = null;
-  $clone() {
-    const $c = new $Example_GenericPair_602__int32_string;
+  $clone($c) {
+    $c ??= new $Example_GenericPair_602__int32_string;
     $c.First = this.First;
     $c.Second = this.Second;
     return $c;
@@ -321,9 +321,9 @@ class $Example_Outer {
   $types = ["Outer", "System.ValueType", "System.Object"];
   Inner = new $Example_Counter;
   Scale = 0;
-  $clone() {
-    const $c = new $Example_Outer;
-    $c.Inner = this.Inner.$clone();
+  $clone($c) {
+    $c ??= new $Example_Outer;
+    $c.Inner = this.Inner.$clone($c.Inner);
     $c.Scale = this.Scale;
     return $c;
   }
@@ -383,9 +383,7 @@ class $Example_Semantics$Lambdas {
   static $s_$callback37_1 = null;
   static $s_$singleton = null;
   static {
-    (() => {
-      $Example_Semantics$Lambdas.$s_$singleton = $Example_Semantics$Lambdas.$new__();
-    })();
+    $Example_Semantics$Lambdas.$s_$singleton = $Example_Semantics$Lambdas.$new__();
   }
   static $new__() {
     const $o = new $Example_Semantics$Lambdas;
@@ -402,8 +400,8 @@ class $Example_Semantics$Closure35_0 {
   $type = "Semantics/<>c__DisplayClass35_0";
   $types = ["Semantics/<>c__DisplayClass35_0", "System.ValueType", "System.Object"];
   total = 0;
-  $clone() {
-    const $c = new $Example_Semantics$Closure35_0;
+  $clone($c) {
+    $c ??= new $Example_Semantics$Closure35_0;
     $c.total = this.total;
     return $c;
   }
@@ -450,8 +448,8 @@ class $Example_Semantics$AsyncCombination$State38 {
   $state = 0;
   fail = false;
   value = 0;
-  $clone() {
-    const $c = new $Example_Semantics$AsyncCombination$State38;
+  $clone($c) {
+    $c ??= new $Example_Semantics$AsyncCombination$State38;
     $c.$awaiter1 = this.$awaiter1;
     $c.$builder = this.$builder;
     $c.$state = this.$state;
@@ -460,9 +458,9 @@ class $Example_Semantics$AsyncCombination$State38 {
     return $c;
   }
   MoveNext__() {
-    let value2 = 0;
-    let total2 = null;
-    let result = null;
+    let value2;
+    let result;
+    let result2;
     let total = this.$state;
     {
       const $frame = EnterHandler($caught => {
@@ -483,8 +481,8 @@ class $Example_Semantics$AsyncCombination$State38 {
                 const $frame = EnterHandler($caught => {
                   try {
                     if ((() => {
-                      const result2 = IsInstance($caught, "System.InvalidOperationException") !== null && (((this.value | 0) > 0 ? 1 : 0) | 0) !== 0 ? 1 : 0;
-                      return result2;
+                      const result3 = IsInstance($caught, "System.InvalidOperationException") !== null && (((this.value | 0) > 0 ? 1 : 0) | 0) !== 0 ? 1 : 0;
+                      return result3;
                     })()) {
                       return 0;
                     }
@@ -496,71 +494,55 @@ class $Example_Semantics$AsyncCombination$State38 {
                     $join0: {
                       if (total) {
                         if ((total | 0) === 1) {
-                          total2 = this.$awaiter1;
-                          ($r => CreateReference(() => $r.$awaiter1, $v => {
-                            $r.$awaiter1 = $v;
-                          }))(this).set(null);
+                          result = this.$awaiter1;
+                          this.$awaiter1 = null;
                           const value7 = -1;
                           total = value7;
                           this.$state = value7 | 0;
                           break $join0;
                         }
-                        result = Yield();
-                        total2 = GetAwaiter(CreateReference(() => result, $v => {
-                          result = $v;
-                        }));
-                        if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-                          total2 = $v;
-                        }))) {
+                        result2 = Yield();
+                        result = GetAwaiter(result2);
+                        if (!IsAwaiterCompleted(result)) {
                           const value6 = 0;
                           total = value6;
                           this.$state = value6 | 0;
-                          this.$awaiter1 = total2;
-                          AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                            $r.$builder = $v;
-                          }))(this), CreateReference(() => total2, $v => {
-                            total2 = $v;
+                          this.$awaiter1 = result;
+                          AwaitAsync(CreateReference(() => this.$builder, $v => {
+                            this.$builder = $v;
+                          }), CreateReference(() => result, $v => {
+                            result = $v;
                           }), this, $sm => $sm.MoveNext__());
                           return;
                         }
                       } else {
-                        total2 = this.$awaiter1;
-                        ($r => CreateReference(() => $r.$awaiter1, $v => {
-                          $r.$awaiter1 = $v;
-                        }))(this).set(null);
+                        result = this.$awaiter1;
+                        this.$awaiter1 = null;
                         const value5 = -1;
                         total = value5;
                         this.$state = value5 | 0;
                       }
-                      GetAwaiterResult(CreateReference(() => total2, $v => {
-                        total2 = $v;
-                      }));
+                      GetAwaiterResult(result);
                       Next(this.value);
                       if (this.fail) {
                         throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "async", null, null);
                       }
-                      result = Yield();
-                      total2 = GetAwaiter(CreateReference(() => result, $v => {
-                        result = $v;
-                      }));
-                      if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-                        total2 = $v;
-                      }))) {
+                      result2 = Yield();
+                      result = GetAwaiter(result2);
+                      if (!IsAwaiterCompleted(result)) {
                         const value4 = 1;
                         total = value4;
                         this.$state = value4 | 0;
-                        this.$awaiter1 = total2;
-                        AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                          $r.$builder = $v;
-                        }))(this), CreateReference(() => total2, $v => {
-                          total2 = $v;
+                        this.$awaiter1 = result;
+                        AwaitAsync(CreateReference(() => this.$builder, $v => {
+                          this.$builder = $v;
+                        }), CreateReference(() => result, $v => {
+                          result = $v;
                         }), this, $sm => $sm.MoveNext__());
                         return;
                       }
                     }
-                    GetAwaiterResult(CreateReference(() => total2, $v => {
-                      total2 = $v;
-                    }));
+                    GetAwaiterResult(result);
                     Next(this.value + 1 | 0);
                   } finally {
                     LeaveHandler($frame);
@@ -596,18 +578,14 @@ class $Example_Semantics$AsyncCombination$State38 {
         if ($match === 2) {
           const value3 = $caught;
           this.$state = -2 | 0;
-          SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-            $r.$builder = $v;
-          }))(this), value3);
+          SetAsyncException(this.$builder, value3);
           return;
         } else
           throw $caught;
       }
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), value2);
+    SetAsyncResult(this.$builder, value2);
   }
 }
 
@@ -620,8 +598,8 @@ class $Example_Semantics$AsyncConstrained$State27 {
   $state = 0;
   count = 0;
   seed = 0;
-  $clone() {
-    const $c = new $Example_Semantics$AsyncConstrained$State27;
+  $clone($c) {
+    $c ??= new $Example_Semantics$AsyncConstrained$State27;
     $c.$awaiter1 = this.$awaiter1;
     $c.$builder = this.$builder;
     $c.$local$total$2 = this.$local$total$2;
@@ -631,9 +609,9 @@ class $Example_Semantics$AsyncConstrained$State27 {
     return $c;
   }
   MoveNext__() {
-    let total = 0;
-    let total2 = null;
-    let result = null;
+    let total;
+    let result;
+    let result2;
     const value2 = this.$state;
     {
       const $frame = EnterHandler($caught => {
@@ -647,60 +625,44 @@ class $Example_Semantics$AsyncConstrained$State27 {
           $join0: {
             if (value2) {
               if ((value2 | 0) === 1) {
-                total2 = this.$awaiter1;
-                ($r => CreateReference(() => $r.$awaiter1, $v => {
-                  $r.$awaiter1 = $v;
-                }))(this).set(null);
+                result = this.$awaiter1;
+                this.$awaiter1 = null;
                 this.$state = -1 | 0;
                 break $join0;
               }
-              result = Yield();
-              total2 = GetAwaiter(CreateReference(() => result, $v => {
-                result = $v;
-              }));
-              if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-                total2 = $v;
-              }))) {
+              result2 = Yield();
+              result = GetAwaiter(result2);
+              if (!IsAwaiterCompleted(result)) {
                 this.$state = 0;
-                this.$awaiter1 = total2;
-                AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                  $r.$builder = $v;
-                }))(this), CreateReference(() => total2, $v => {
-                  total2 = $v;
+                this.$awaiter1 = result;
+                AwaitAsync(CreateReference(() => this.$builder, $v => {
+                  this.$builder = $v;
+                }), CreateReference(() => result, $v => {
+                  result = $v;
                 }), this, $sm => $sm.MoveNext__());
                 return;
               }
             } else {
-              total2 = this.$awaiter1;
-              ($r => CreateReference(() => $r.$awaiter1, $v => {
-                $r.$awaiter1 = $v;
-              }))(this).set(null);
+              result = this.$awaiter1;
+              this.$awaiter1 = null;
               this.$state = -1 | 0;
             }
-            GetAwaiterResult(CreateReference(() => total2, $v => {
-              total2 = $v;
-            }));
+            GetAwaiterResult(result);
             this.$local$total$2 = CountMatches__G_GenericFirst($Example_GenericFirst.$new__int32(this.seed), this.count) | 0;
-            result = Yield();
-            total2 = GetAwaiter(CreateReference(() => result, $v => {
-              result = $v;
-            }));
-            if (!IsAwaiterCompleted(CreateReference(() => total2, $v => {
-              total2 = $v;
-            }))) {
+            result2 = Yield();
+            result = GetAwaiter(result2);
+            if (!IsAwaiterCompleted(result)) {
               this.$state = 1;
-              this.$awaiter1 = total2;
-              AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-                $r.$builder = $v;
-              }))(this), CreateReference(() => total2, $v => {
-                total2 = $v;
+              this.$awaiter1 = result;
+              AwaitAsync(CreateReference(() => this.$builder, $v => {
+                this.$builder = $v;
+              }), CreateReference(() => result, $v => {
+                result = $v;
               }), this, $sm => $sm.MoveNext__());
               return;
             }
           }
-          GetAwaiterResult(CreateReference(() => total2, $v => {
-            total2 = $v;
-          }));
+          GetAwaiterResult(result);
           total = this.$local$total$2;
         } finally {
           LeaveHandler($frame);
@@ -710,18 +672,14 @@ class $Example_Semantics$AsyncConstrained$State27 {
         if ($match === 0) {
           const value3 = $caught;
           this.$state = -2 | 0;
-          SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-            $r.$builder = $v;
-          }))(this), value3);
+          SetAsyncException(this.$builder, value3);
           return;
         } else
           throw $caught;
       }
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), total);
+    SetAsyncResult(this.$builder, total);
   }
 }
 
@@ -793,43 +751,27 @@ function AddressOut(value) {
 export function AsyncCombination(value, fail) {
   value = value | 0;
   let value2 = new $Example_Semantics$AsyncCombination$State38;
-  const reference = CreateReference(() => value2, $v => {
-    value2 = Clone($v);
-  });
-  const value3 = CreateAsyncBuilder();
-  reference.get().$builder = value3;
+  value2.$builder = CreateAsyncBuilder();
   value2.value = value | 0;
   value2.fail = Boolean(Boolean(fail));
   value2.$state = -1 | 0;
   StartAsyncBuilder(CreateReference(() => value2.$builder, $v => {
     value2.$builder = $v;
-  }), CreateReference(() => value2, $v => {
-    value2 = Clone($v);
-  }), $sm => $sm.MoveNext__());
-  return TagTask(GetAsyncTask(CreateReference(() => value2.$builder, $v => {
-    value2.$builder = $v;
-  })), "System.Threading.Tasks.Task<int32>");
+  }), value2, $sm => $sm.MoveNext__());
+  return TagTask(GetAsyncTask(value2.$builder), "System.Threading.Tasks.Task<int32>");
 }
 export function AsyncConstrained(seed, count) {
   seed = seed | 0;
   count = count | 0;
   let value2 = new $Example_Semantics$AsyncConstrained$State27;
-  const reference = CreateReference(() => value2, $v => {
-    value2 = Clone($v);
-  });
-  const value3 = CreateAsyncBuilder();
-  reference.get().$builder = value3;
+  value2.$builder = CreateAsyncBuilder();
   value2.seed = seed | 0;
   value2.count = count | 0;
   value2.$state = -1 | 0;
   StartAsyncBuilder(CreateReference(() => value2.$builder, $v => {
     value2.$builder = $v;
-  }), CreateReference(() => value2, $v => {
-    value2 = Clone($v);
-  }), $sm => $sm.MoveNext__());
-  return TagTask(GetAsyncTask(CreateReference(() => value2.$builder, $v => {
-    value2.$builder = $v;
-  })), "System.Threading.Tasks.Task<int32>");
+  }), value2, $sm => $sm.MoveNext__());
+  return TagTask(GetAsyncTask(value2.$builder), "System.Threading.Tasks.Task<int32>");
 }
 export function BoxedInterface(seed) {
   seed = seed | 0;
@@ -837,17 +779,17 @@ export function BoxedInterface(seed) {
   const value2 = Box("Counter", counter3, true);
   const iFirst = CastClass(value2, "IFirst");
   const value3 = iFirst;
-  const value4 = EnsureNotNull(iFirst).$i$Example_IFirst$Read__int32(2);
-  let counter2 = Clone(UnboxAny(value2, "Counter", true));
-  EnsureNotNull(value3).$i$Example_IFirst$Read__int32(3);
-  $Example_Counter.prototype.Add__int32.call(counter2, 1);
-  return ((Math.imul(counter3.Value, 1000) + Math.imul(value4, 100) | 0) + Math.imul(Clone(counter2).Value, 10) | 0) + UnboxReference(value2, "Counter").get().Value | 0;
+  const value4 = iFirst.$i$Example_IFirst$Read__int32(2);
+  let counter2 = UnboxAny(value2, "Counter", true);
+  value3.$i$Example_IFirst$Read__int32(3);
+  counter2.Add__int32(1);
+  return ((Math.imul(counter3.Value, 1000) + Math.imul(value4, 100) | 0) + Math.imul(counter2.Value, 10) | 0) + UnboxValue(value2, "Counter").Value | 0;
 }
 function BumpByValue(counter) {
-  $Example_Counter.prototype.Add__int32.call(counter, 100);
+  counter.Add__int32(100);
 }
 function Bump__G_Counter(value) {
-  return $Example_Counter.prototype.Read__int32.call(value.get(), 2);
+  return value.get().Read__int32(2);
 }
 export function ByRefAliases(initial, delta) {
   initial = initial | 0;
@@ -885,15 +827,9 @@ export function CombinedSemantics(seed, divisor, useDerived) {
   divisor = divisor | 0;
   let genericPair = new $Example_GenericPair_602__Counter_int32;
   $Example_Trace.Reset__();
-  const reference = CreateReference(() => genericPair, $v => {
-    genericPair = Clone($v);
-  });
-  const counter2 = $Example_Counter.$new__int32(seed);
-  $Example_GenericPair_602__Counter_int32.prototype.$ctor__Counter_int32.call(reference.get(), counter2, divisor);
+  genericPair.$ctor__Counter_int32($Example_Counter.$new__int32(seed), divisor);
   let genericPair2 = Clone(genericPair);
-  $Example_Counter.prototype.Add__int32.call(CreateReference(() => genericPair2.First, $v => {
-    genericPair2.First = Clone($v);
-  }).get(), 3);
+  genericPair2.First.Add__int32(3);
   {
     const $frame = EnterHandler($caught => {
       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -906,14 +842,14 @@ export function CombinedSemantics(seed, divisor, useDerived) {
         const value2 = useDerived ? $Example_DispatchDerived.$new__() : $Example_DispatchBase.$new__();
         const callback = CreateDelegate(value2, ($t, ...$a) => EnsureNotNull($t).Compute__int32(...$a), "0:100663301:", "System.Func<int32, int32>", 2, 1);
         const value3 = DivideInt32(Next(2), divisor);
-        return (((Math.imul(callback(value3), 10000) + Math.imul(Clone(genericPair.First).Value, 100) | 0) + Math.imul(Clone(genericPair2.First).Value, 10) | 0) + value2.Direct__int32(1) | 0) + $Example_Trace.get_Value__() | 0;
+        return (((Math.imul(callback(value3), 10000) + Math.imul(genericPair.First.Value, 100) | 0) + Math.imul(genericPair2.First.Value, 10) | 0) + value2.Direct__int32(1) | 0) + $Example_Trace.get_Value__() | 0;
       } finally {
         LeaveHandler($frame);
       }
     } catch ($caught) {
       const $match = MatchHandler($frame, $caught);
       if ($match === 0) {
-        return Math.imul($Example_Trace.get_Value__(), 100) + Clone(Clone(genericPair).First).Value | 0;
+        return Math.imul($Example_Trace.get_Value__(), 100) + genericPair.First.Value | 0;
       } else
         throw $caught;
     }
@@ -922,10 +858,10 @@ export function CombinedSemantics(seed, divisor, useDerived) {
 export function ConstrainedGenericInterface(seed) {
   seed = seed | 0;
   let counter2 = new $Example_Counter;
-  $Example_Counter.prototype.$ctor__int32.call(counter2, seed);
+  counter2.$ctor__int32(seed);
   return Math.imul(Bump__G_Counter(CreateReference(() => counter2, $v => {
-    counter2 = Clone($v);
-  })), 100) + Clone(counter2).Value | 0;
+    counter2 = Clone($v, counter2);
+  })), 100) + counter2.Value | 0;
 }
 function CountMatches__G_GenericFirst(value, count) {
   let total = 0;
@@ -1117,11 +1053,7 @@ export function GenericStructCopies(first, second) {
   second = second | 0;
   const string = $Example_GenericPair_602__int32_string.$new__int32_string(first, "a");
   let copy = Clone(string);
-  const reference = CreateReference(() => copy.First, $v => {
-    copy.First = $v | 0;
-  });
-  const value2 = reference.get();
-  reference.set(value2 + second | 0);
+  copy.First = copy.First + second | 0;
   return Math.imul(string.First, 100) + copy.First | 0;
 }
 export function InterfaceInheritedView() {
@@ -1130,8 +1062,8 @@ export function InterfaceInheritedView() {
 }
 export function InterfaceMatrix(form) {
   form = form | 0;
-  let result = null;
-  let result2 = null;
+  let result;
+  let result2;
   switch (form) {
     case 0: {
       const interfaceOwner = $Example_InterfaceOwner.$new__();
@@ -1167,10 +1099,10 @@ export function LocalFunctionCombination(seed, delta) {
   $Example_Trace.Reset__();
   value2.total = seed | 0;
   return (Math.imul(Step(delta, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })), 1000) + Math.imul(Step(delta + 1 | 0, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
-  })), 10) | 0) + Clone(value2).total | 0;
+    value2 = Clone($v, value2);
+  })), 10) | 0) + value2.total | 0;
 }
 function Maybe(value) {
   if ((value | 0) >= 0) {
@@ -1203,9 +1135,7 @@ export function NullableCombination(value, divisor) {
   divisor = divisor | 0;
   let value2 = Maybe(value);
   const result = divisor ? DivideInt32(12, divisor) : -1;
-  return Math.imul(NullableDefault(CreateReference(() => value2, $v => {
-    value2 = $v;
-  }), result), 10) + ((value2 != null | 0) !== 0 ? 1 : 0) | 0;
+  return Math.imul(NullableDefault(value2, result), 10) + ((value2 != null | 0) !== 0 ? 1 : 0) | 0;
 }
 export function OrderedCall(present, divisor) {
   divisor = divisor | 0;
@@ -1250,8 +1180,8 @@ export function OrderedCall(present, divisor) {
 export function PatternAndDeconstruction(kind, value) {
   kind = kind | 0;
   value = value | 0;
-  let counter2 = new $Example_Counter;
-  let int32 = 0;
+  let copy = new $Example_Counter;
+  let int32;
   let merged;
   switch (kind) {
     case 1:
@@ -1265,9 +1195,9 @@ export function PatternAndDeconstruction(kind, value) {
       break;
   }
   const value2 = merged;
-  const counter3 = IsInstance(value2, "Counter");
-  if (counter3 !== null && counter3 !== undefined && (counter2 = UnboxAny(counter3, "Counter", true), 1)) {
-    return Math.imul(Clone(counter2).Value, 100) + $Example_Counter.prototype.Sum__.call(counter2) | 0;
+  const counter2 = IsInstance(value2, "Counter");
+  if (counter2 !== null && counter2 !== undefined && (copy = Clone(UnboxValue(counter2, "Counter"), copy), 1)) {
+    return Math.imul(copy.Value, 100) + copy.Sum__() | 0;
   }
   const int322 = IsInstance(value2, "System.Int32");
   return int322 !== null && int322 !== undefined && (int32 = UnboxAny(int322, "System.Int32", true), 1) ? int32 + 1 | 0 : -1;
@@ -1283,35 +1213,29 @@ export function StructArrayIsolation(seed) {
   seed = seed | 0;
   const array = CreateArray(null, 2, "Counter", () => new $Example_Counter);
   SetArrayElement(array, 0, $Example_Counter.$new__int32(seed), true);
-  SetArrayElement(array, 1, GetArrayElement(array, 0, true), true);
-  $Example_Counter.prototype.Add__int32.call(GetArrayElementReference(array, 1, true).get(), 7);
-  return Math.imul(GetArrayElementReference(array, 0, true).get().Value, 100) + GetArrayElementReference(array, 1, true).get().Value | 0;
+  SetArrayElement(array, 1, GetArrayElement(array, 0, false), true);
+  GetArrayElement(array, 1, false).Add__int32(7);
+  return Math.imul(GetArrayElement(array, 0, false).Value, 100) + GetArrayElement(array, 1, false).Value | 0;
 }
 export function StructCopies(seed, delta) {
   seed = seed | 0;
   delta = delta | 0;
   let counter2 = new $Example_Counter;
-  $Example_Counter.prototype.$ctor__int32.call(counter2, seed);
+  counter2.$ctor__int32(seed);
   let counter3 = Clone(counter2);
-  $Example_Counter.prototype.Add__int32.call(counter3, delta);
+  counter3.Add__int32(delta);
   BumpByValue(Clone(counter2));
   let outer3 = new $Example_Outer;
-  const reference = CreateReference(() => outer3, $v => {
-    outer3 = Clone($v);
-  });
-  const value2 = Clone(counter2);
-  reference.get().Inner = Clone(value2);
+  outer3.Inner = Clone(counter2, outer3.Inner);
   outer3.Scale = 2;
   const outer = Clone(outer3);
   let outer2 = Clone(outer);
-  $Example_Counter.prototype.Add__int32.call(CreateReference(() => outer2.Inner, $v => {
-    outer2.Inner = Clone($v);
-  }).get(), 10);
-  return ((Math.imul(Clone(counter2).Value, 10000) + Math.imul(Clone(counter3).Value, 100) | 0) + Math.imul(Clone(Clone(outer).Inner).Value, 10) | 0) + Clone(Clone(outer2).Inner).Value | 0;
+  outer2.Inner.Add__int32(10);
+  return ((Math.imul(counter2.Value, 10000) + Math.imul(counter3.Value, 100) | 0) + Math.imul(outer.Inner.Value, 10) | 0) + outer2.Inner.Value | 0;
 }
 export function SwitchAndLoop(limit) {
   limit = limit | 0;
-  let result = 0;
+  let result;
   $Example_Trace.Reset__();
   let total = 0;
   for (let i = 0; i < limit; i++) {

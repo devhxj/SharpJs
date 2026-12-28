@@ -144,10 +144,7 @@ public static partial class JsEmitter
 
             foreach (var field in fields)
             {
-                if (field.StructTypeJs is { } stj)
-                    moduleImports.ReferencedTypes.Add(stj);
-                else if (field.Literal is null)
-                    moduleImports.CollectDefault(field.Type);
+                if (field.Literal is null) moduleImports.CollectDefault(field.Type);
                 if (field.IsStruct && field.Writable)
                     moduleImports.UseHelper(RuntimeOp.CopyValue);
             }
@@ -195,10 +192,7 @@ public static partial class JsEmitter
                 var isReadOnly = field.Attributes.HasFlag(FieldAttributes.InitOnly);
                 var isLiteral = field.Attributes.HasFlag(FieldAttributes.Literal);
                 var type = field.DecodeSignature(formatter, Instantiation.Empty);
-                var isStruct = TypeFacts.IsStructType(set, type, formatter);
-                string? structTypeJs = null;
-                if (isStruct && TypeFacts.TryResolve(set, assembly, type, out var fAsm, out var fDef))
-                    structTypeJs = TypePlan.InternalTypeJsName(fAsm, fDef, type.Args);
+                var isStruct = TypeFacts.NeedsValueCopy(set, type, formatter);
                 var jsName = JsNaming.EscapeModuleMember(name);
                 reserveMember(jsName, name);
                 Expression? literal = null;
@@ -219,7 +213,7 @@ public static partial class JsEmitter
                     }
                 }
                 fields.Add(new FieldPlan(name, jsName, type, MarshallingTable.Field(type, formatter, isPublic),
-                    isPublic, isReadOnly, literal, isStruct, structTypeJs));
+                    isPublic, isReadOnly, literal, isStruct));
             }
             fields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
             return fields;

@@ -38,7 +38,7 @@ internal sealed class MemberContext(LoadedAssembly assembly, TypeDefinitionHandl
         return types;
     }
 
-    internal TypeInfo? Constraint(EntityHandle handle) =>
+    internal TypeInfo? TypeOperand(EntityHandle handle) =>
         handle.IsNil ? null : TokenResolver.TypeOf(Assembly, handle, Formatter, Context);
 
     // MethodDef、FieldDef 和 TypeDef 本身没有实参。只有同一声明类型或其外层类型

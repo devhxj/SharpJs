@@ -75,10 +75,7 @@ public enum IrCmpKind
 public sealed record IrParameter(int Index, string Name, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32);
 
 /// <summary>按 CIL 局部索引记录存储类型，作用域中的用户变量由 ILAst 恢复。</summary>
-public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType)
-{
-    internal bool HasScalarClone { get; init; }
-}
+public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType);
 
 /// <summary>已解析的调用目标。绑定、模块调用和实例分派在这里固定，发射时无需再次搜索重载。</summary>
 public abstract record IrCallTarget
@@ -133,7 +130,10 @@ public sealed record IrInstanceCallTarget(
     internal bool RequiresNullCheck { get; init; } = IsVirtual;
     // 原生实例没有托管原型。辅助方法借用声明类的实现，仍按 callvirt 要求检查接收者。
     internal bool NativeReceiver { get; init; }
-    internal bool UseMemberAccess => !NativeReceiver && (RequiresNullCheck || IsVirtual);
+    // 托管结构体不能派生。仅当实现就声明在该值类型上时，实例的方法查找等价于指定原型。
+    internal bool DeclaredOnStruct { get; init; }
+    internal bool UseMemberAccess => !NativeReceiver &&
+        (RequiresNullCheck || IsVirtual || DeclaredOnStruct && ReceiverIsValueType && HasManagedOwner);
 }
 
 /// <summary>验证阶段的一步栈操作。槽号在求值栈弹出后可复用，不能充当变量身份。</summary>
@@ -154,6 +154,12 @@ public abstract record IrReferenceTarget;
 
 public sealed record IrLocalReferenceTarget(int Index) : IrReferenceTarget;
 
+/// <summary>结构体的实例地址。写入必须更新原对象的字段，保留箱和所有现存别名。</summary>
+internal sealed record IrThisReferenceTarget : IrReferenceTarget;
+
+/// <summary>按声明槽标识参数，避免与模块字段同名或重命名后丢失地址身份。</summary>
+internal sealed record IrParameterReferenceTarget(int Index) : IrReferenceTarget;
+
 public sealed record IrNamedReferenceTarget(string Name) : IrReferenceTarget;
 
 public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget
@@ -161,14 +167,21 @@ public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberN
     internal bool InitializeOnAddress { get; init; }
 }
 
-public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName = null) : IrOp
+/// <summary>生成托管存储的地址，保留已验证的值类型表示供即时解引用使用。</summary>
+/// <remarks>引用类型和宿主对象可能带有同名的引用标志，不能把它们作为已解引用的值传入自举方法。</remarks>
+public abstract record IrStorageAddress : IrOp
+{
+    internal StackType? ValueStorage { get; init; }
+}
+
+public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName = null) : IrStorageAddress
 {
     public bool NeedsClone { get; init; }
 }
 
-public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName, MarshalSpec? Projection = null) : IrOp;
+public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName, MarshalSpec? Projection = null) : IrStorageAddress;
 
-public sealed record IrMakeFieldRef(int Slot, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : IrOp;
+public sealed record IrMakeFieldRef(int Slot, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : IrStorageAddress;
 
 public sealed record IrLoadIndirect(int Slot, StackType Type, int RefSlot, bool NeedsClone) : IrOp;
 
@@ -229,6 +242,9 @@ public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget
 
 public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
+    /// <summary>复合存储的取址操作与普通取址共享闭合表示，其他调用留空。</summary>
+    internal StackType? ValueStorage { get; init; }
+
     /// <summary>由验证器解析的无参实例回调槽。发射器在原操作数后追加接收实例的函数，不改变 CIL 栈形状。</summary>
     internal string? CallbackSlot { get; init; }
 
@@ -239,7 +255,6 @@ public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, Runti
     internal ImmutableArray<int> SlotArgSlots { get; init; }
     public string? TaskType { get; init; }
     public string? ElementTag { get; init; }
-    public string? StructFactory { get; init; }
 }
 
 /// <summary>取址仅记录捕获方式、闭合方法身份及每次间接调用时执行的操作。</summary>
@@ -267,9 +282,10 @@ public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, in
 /// <summary>原生引用使用声明的 JS 构造器校验。结构化记录没有构造器，擦除的联合值没有引用协变。</summary>
 internal sealed record NativeArrayElement(string? Constructor, bool IsValueType);
 
-public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp
+/// <summary>向量与矩形数组共用按 CIL 顺序排列的各维长度。ElementDefault 非空时按该闭合类型逐项构造默认值。</summary>
+public sealed record IrNewArray(int Slot, ImmutableArray<int> Dimensions, string? TypedArrayCtor, string ElemTypeTag,
+    TypeInfo? ElementDefault) : IrOp
 {
-    internal bool NullableElements { get; init; }
     internal NativeArrayElement? NativeElement { get; init; }
     internal ImmutableArray<string> CovariantTags { get; init; }
 }
@@ -280,7 +296,7 @@ public sealed record IrLoadElem(int Slot, StackType Type, int ArraySlot, int Ind
 
 public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp;
 
-public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrOp
+public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrStorageAddress
 {
     internal string? ExpectedElementType { get; init; }
 }

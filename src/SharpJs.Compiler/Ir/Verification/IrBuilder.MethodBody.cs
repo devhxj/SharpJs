@@ -1,4 +1,3 @@
-using FieldAttributes = System.Reflection.FieldAttributes;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection.Metadata;
@@ -64,7 +63,7 @@ public static partial class IrBuilder
             var paramJsName = JsNaming.AllocateParameter(rawName, usedNames, scope.ModuleNames);
             var pType = signature.ParameterTypes[i];
             var isByRef = TypeShapeInfo.HasByReferenceShape(pType);
-            var isStruct = !isByRef && TypeFacts.IsStructType(set, pType, formatter);
+            var isStruct = !isByRef && TypeFacts.NeedsValueCopy(set, pType, formatter);
             var isF32 = pType.Display == "float32";
             var st = isStruct ? StackType.ValueType : StorageStack(formatter, pType);
             var marshal = ownerModule == null ? MarshallingTable.For(pType) : MarshallingTable.Boundary(pType, formatter);
@@ -82,25 +81,16 @@ public static partial class IrBuilder
         {
             var lt = localTypes[i];
             var isByRef = TypeShapeInfo.HasByReferenceShape(lt);
-            var isStruct = !isByRef && TypeFacts.IsStructType(set, lt, formatter);
+            var isStruct = !isByRef && TypeFacts.NeedsValueCopy(set, lt, formatter);
             var isF32 = lt.Display == "float32";
             string? initType = null;
-            var scalarClone = false;
-            if (isStruct && TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
+            if (isStruct && !TypeFacts.IsInlineArray(set, lt, formatter) &&
+                TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
                 (!FrameworkAssembly.IsFramework(sAsm) ||
                  scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
-            {
                 initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
-                var definition = sAsm.Metadata.GetTypeDefinition(sDef);
-                scalarClone = lt.Args.IsDefaultOrEmpty && definition.GetFields().All(field =>
-                {
-                    var member = sAsm.Metadata.GetFieldDefinition(field);
-                    return (member.Attributes & FieldAttributes.Static) != 0 ||
-                        TypeFacts.IsPrimitiveValueType(member.DecodeSignature(formatter, Instantiation.Empty));
-                });
-            }
             var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
-            locals.Add(new IrLocal(i, lt, st, MarshallingTable.Storage(lt, formatter), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
+            locals.Add(new IrLocal(i, lt, st, MarshallingTable.Storage(lt, formatter), isStruct, isByRef, isF32, initType));
         }
         return locals.MoveToImmutable();
     }

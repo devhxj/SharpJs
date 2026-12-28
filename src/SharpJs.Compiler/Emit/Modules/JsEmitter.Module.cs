@@ -26,25 +26,22 @@ public static partial class JsEmitter
         var hasImports = plan.Imports.WriteImports(output);
         if (hasImports) output.BlankLine();
 
-        // 内部类的 eager static 块可以读取同一模块的字段。先建立无需构造器的存储，
-        // 依赖类声明的值类型字段则必须放在 class 之后。
-        var earlyFields = plan.Classes.Count != 0 && plan.CctorFieldReads.Remove(plan.ModulePath);
-        if (earlyFields)
-            foreach (var field in plan.Fields.Where(f => f.StructTypeJs == null)) AddField(field);
+        // 类体不能提前读取尚未声明的类。先建立所有布局，再构造默认值，最后执行提前初始化的 .cctor。
+        // 同模块内的静态读取已经有对应的存储，只把跨模块读边交给依赖图。
+        plan.CctorFieldReads.Remove(plan.ModulePath);
         foreach (var statement in plan.Classes)
         {
             output.Add(statement);
             output.BlankLine();
         }
 
-        foreach (var field in plan.Fields)
-            if (!earlyFields || field.StructTypeJs != null) AddField(field);
+        foreach (var statement in plan.StaticDefaults) output.Add(statement);
+        foreach (var field in plan.Fields) AddField(field);
+        foreach (var statement in plan.TypeInitializers) output.Add(statement);
 
         void AddField(FieldPlan field)
         {
-            Expression init = field.Literal ?? (field.StructTypeJs is { } stj
-                ? NewExpressionOf(stj)
-                : plan.Imports.Initializer(field.Type, field.Marshal));
+            Expression init = field.Literal ?? plan.Imports.Initializer(field.Type, field.Marshal);
             if (field.Marshal.TextEnum != null && field.Literal != null)
                 init = ProjectEnum(field.Literal, field.Marshal, inbound: false);
             var declaration = new VariableDeclaration(
@@ -58,7 +55,7 @@ public static partial class JsEmitter
             if (publicSetter || referenced?.Contains(setterName) == true)
             {
                 Expression assigned = field.IsStruct
-                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("$v"))
+                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("$v"), new Identifier(field.JsName))
                     : CoerceForField(new Identifier("$v"), field.Marshal);
                 var body = BodyOf([new NonSpecialExpressionStatement(Assign(new Identifier(field.JsName), assigned))]);
                 var setter = FunctionOf(setterName, ["$v"], body);
@@ -66,19 +63,10 @@ public static partial class JsEmitter
             }
         }
 
-        var hasBody = plan.Fields.Count > 0 || plan.Cctor is not null || plan.HasTopLevelAwait;
-        if (hasImports && plan.Fields.Count == 0 && hasBody) output.BlankLine();
+        var hasBody = plan.Fields.Count > 0 || plan.Cctor is not null || plan.HasTopLevelAwait ||
+            plan.StaticDefaults.Count != 0 || plan.TypeInitializers.Count != 0;
         if (plan.Cctor is { } cctor)
-        {
-            var arrow = new ArrowFunctionExpression(
-                NodeList.Empty<Node>(),
-                RenderIrBody(cctor, plan.Imports, isExport: false),
-                expression: false,
-                async: plan.HasTopLevelAwait);
-            Expression call = Invoke(arrow);
-            if (plan.HasTopLevelAwait) call = new AwaitExpression(call);
-            output.Add(new NonSpecialExpressionStatement(call));
-        }
+            output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.HasTopLevelAwait));
         else if (plan.HasTopLevelAwait)
         {
             output.Add(new NonSpecialExpressionStatement(

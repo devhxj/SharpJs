@@ -294,7 +294,7 @@ export function SwitchInLoop(count) {
 | E01 | `ExpressionBuilder.VisitStLoc/AllStoresUseConsistentType`、`TranslatedExpression.ConvertTo` | 根据所有到达定义和消费位置决定表示。i4 条件、数值 0/1、JS 布尔和窄整数各自有转换边界。函数参数、字段、数组、间接写入和导出返回须分别核对 |
 | E02 | `TranslateCeq/TranslateComp/HandleThreeValuedLogic` | [数值发射](../src/SharpJs.Compiler/Emit/Expressions/JsEmitter.Numeric.cs) 已区分无序比较和有无符号。跨分支逻辑化简要保留 NaN、负零、引用比较以及 null 与 undefined 的边界。不能把对象条件改为任意 JS 真值判断 |
 | E03 | `HandleBinaryNumeric/PrepareArithmeticArgument/HandleShift/VisitConv/ValueMightBeOversized` | 将位宽、符号、溢出模式、浮点舍入点和常量范围作为消除转换的依据。继续保留 i4 回绕、`Math.imul`、i8 的 BigInt 宽度、f32 舍入和可能抛错的运行时运算 |
-| E04 | `IL/Transforms/ILInlining.ClassifyExpression/IsReadonlyReference/MethodRequiresCopyForReadonlyLValue`、`ExpressionBuilder.VisitAddressOf/CanIgnoreCopy` | 区分存储、值快照、只读接收者的防御副本和临时地址。[CopyFacts](../src/SharpJs.Compiler/Ir/ILAst/Transforms/CopyFacts.cs) 只合并满足特定条件的相邻标量结构体副本。扩展须证明类型、复制实现、身份和中间无观察者 |
+| E04 | `IL/Transforms/ILInlining.ClassifyExpression/IsReadonlyReference/MethodRequiresCopyForReadonlyLValue`、`ExpressionBuilder.VisitAddressOf/CanIgnoreCopy` | 区分存储、值快照、只读接收者的防御副本和临时地址。[CopyFacts](../src/SharpJs.Compiler/Ir/ILAst/Transforms/CopyFacts.cs) 按相邻操作的复制契约合并无中间观察者的副本。立即读取字段可以直接使用结构体，保留字段本身按值传递时所需的隔离。取址、写回、调用和跨语句快照单独验证 |
 | E05 | `VisitLdObj/VisitStObj/VisitLdFlda/VisitLdElema` | 在 [存储访问](../src/SharpJs.Compiler/Emit/Expressions/StructuredExpressionLowerer.Semantics.cs) 前明确地址形成时的空值、边界和类型检查。直接结构体接收者可指向真实存储，逃逸指针继续用 get/set 单元，禁止把地址变成旧对象引用 |
 | E06 | `VisitBox/VisitUnboxAny/VisitIsInst/VisitCastClass` 和 `PatternMatchingTransform` | 已有非空及被测试类型事实。证明需绑定同一对象定义与类型标签。跨写入或泛型实例失效。值类型装箱仍保留身份及标签，拆箱的复制与异常独立检查 |
 | E07 | `VisitIfInstruction/VisitNullCoalescingInstruction`、`ExpandNestedConditionals` | 保留每臂的必要前缀，只有惰性执行和结果类型都一致时才构造 `ConditionalExpression` 或 `LogicalExpression` |
@@ -397,7 +397,7 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 | P02 | `AnalyzeAwaitBlock/DetectAwaitPattern/CheckResumeBlock/RestoreStack`、`StateRangeAnalysis.AssignStateRanges`、`SymbolicEvaluationContext.Eval` | [当前协议分析](../src/SharpJs.Compiler/Ir/ILAst/Analysis/ProtocolAnalysis.cs) 已按测试、挂起、字段及继续目标关联部分恢复点。以 RepeatAwait 检查同字段复用、恢复块与结果块。复杂场景由原状态机维护跨挂起状态 |
 | P03 | `AwaitInCatchTransform.AnalyzeHandlers`、`AwaitInFinallyTransform.ValidateStateVariable` | 追踪原异常、待完成出口、清理状态和恢复点。比较同步完成与真正挂起的事件次序，检查清理异常替代原结果。跨清理的 async 保留状态机，runtime-async IL 按 GOAL §2 延期 |
 | P04 | `YieldReturnDecompiler.AnalyzeCurrentProperty/ConstructExceptionTable/ConvertBranchAfterYieldReturn/ReconstructTryFinallyBlocks` | 分析创建、MoveNext、Current、挂起状态、提前 Dispose 和嵌套 finally。区分可枚举对象与一次性枚举器。通过验证的独立 `IEnumerator<int>` 导出可带循环和嵌套清理，生成惰性迭代器，不能保证 Dispose 的导出明确诊断 |
-| P05 | `CSharp/Transforms/TransformFieldAndConstructorInitializers` 的跨构造路径检查 | 对 SharpJs 额外跟踪静态初始化读取、绑定依赖、类型模块和顶层 await。保持 GOAL §6.3 的 eager 策略及已知偏差。引入或移除调用后复核模块依赖图，含 TLA 的依赖环必须编译期报错 |
+| P05 | `CSharp/Transforms/TransformFieldAndConstructorInitializers` 的跨构造路径检查 | 按 GOAL §6.3 区分模块求值和内部类型的初始化触发点，保留字段读写及取地址的时序。引入或移除调用后复核模块依赖图，含 TLA 的依赖环必须编译期报错 |
 
 `RuntimeAsyncExceptionRewriteTransform`、`RuntimeAsyncManualAwaitTransform`、`TupleTransform` 等文件可在上游源码目录找到。存在文件、进入某一版本的默认管线、适合 SharpJs 三件事要分别核实。元组可参考元素位置与复制规则，不能擅自改 ABI。运行时异步专用改写继续按延期项登记。
 

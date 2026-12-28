@@ -1,5 +1,36 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 装箱分派与值存储
+
+2026-12-28，基于 `baab3c6`。Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。使用[复验命令](ROADMAP.md#复现与验证命令)，本地输出 `out/boxed/final/`，比较基线 `out/receiver/final/`。以下字节数含入口及所有生成的 JS 依赖，排除测试驱动、映射和声明。
+
+| 同一输入 | 基线字节 | 本轮字节 | 实际生成结构 |
+| --- | ---: | ---: | --- |
+| 27 组差分，开启优化 | 1,543,043 | 1,468,552 | 132 个模块。直接调用 `Clone` 从 384 处降到 180 处，`EnsureNotNull` 从 716 处降到 504 处 |
+| 27 组差分，关闭优化 | 1,544,973 | 1,470,482 | 同样减少 74,491 字节。两组均无状态分派循环或槽声明 |
+| [RecordObject](tests/conformance/language/objects-members/RecordObject.cs) | 35,719 | 33,154 | 入口从 8,745 降至 7,022 字节。仅来源未知的 `object.Equals` 参数保留虚槽探测，两个已知箱直接调用重写 |
+| 浏览器样本 | 34,191 | 30,003 | `host.mjs` 10,418 字节，`runtime.mjs` 19,585 字节。`Options` 返回对象字面量，`Mutable` 仅在副本边界调用 `Clone` |
+
+**取址时机。** [BoxedDispatch](tests/conformance/language/objects-members/BoxedDispatch.cs) 的嵌套结构体可直接使用数组内的存储。下标只计算一次，判空和越界检查先于第二次 `Mark`。当后续实参改变 Span 窗口时，仍需延迟读取。见[结构断言和执行回归](tests/SharpJs.Compiler.Tests/Translation/BoxedDispatchTests.cs)。
+
+```js
+function Update(array, index) {
+  return GetArrayElement(array, Mark(1, index), false).Inner.Add__int32(Mark(2, 7));
+}
+```
+
+**值语义。** [StructStorage](tests/conformance/language/objects-members/StructStorage.cs) 和 [InlineStorage](tests/conformance/language/objects-members/InlineStorage.cs) 检查整体写回后已取得的字段地址、元素地址及 Span。[TupleStorage](tests/conformance/language/records-tuples/TupleStorage.cs) 同时检查引用身份、可空载荷和第八项的嵌套元组。曾在写回后得到 `[-100,-100,-100]`，按闭合字段区分复制方式后与 CoreCLR 同为 `[19,20,23]`。[AggregateDefaults](tests/conformance/language/objects-members/AggregateDefaults.cs) 覆盖默认布局和间接静态初始化，[ClosedDispatch](tests/conformance/language/objects-members/ClosedDispatch.cs) 检查闭合泛型分派。
+
+**接口变更。** 工具使用的 `IrNewArray` 用 `Dimensions` 和 `ElementDefault` 描述维度与元素默认值，移除 `IrRuntimeCall.StructFactory`。可取址操作共享 `IrStorageAddress`。运行时的元组构造协议接收字段复制掩码与实际元素数组。编译器和自举模块需一起重新构建。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 0 警告、0 错误，编译器 4,585 项、分析器 25 项，共 4,610 项通过，0 跳过 |
+| 差分与生成质量 | 优化与 Source Map 四种组合各 27 组、3,339 步通过。模块图、声明、确定性均通过。两份 ESTree 度量逐字节一致，3,436 个方法体，语料访问有效 ILSpy 节点 90/98，合并回归后 98/98 |
+| 独立对照 | 语言样本 296/296。大应用与 Fastenshtein 各三轮、独立 Node 通过。自检和 36 个 DLL、23,836 个方法、310,190 条指令、406 个异常区域对照无差异、无未核对项 |
+| Web 与契约 | 审计 382 个文件，0 违规。资源和 Jazor 同步检查通过。WebRef 采集器 2 项通过，350 个 WebIDL 文件再生无差异。404 个枚举、575 个必填字段，两种配置各执行 1,822 个导出及 472 个联合类型的 1,447 个隐式转换。复用上轮的浏览器输入 DLL，重新发射，Firefox 两种配置各 12 项通过 |
+| Linux 动态覆盖率 | 4,585 项编译器测试通过。行 95.38%（15,142/15,876），分支 89.01%（17,956/20,172）。分支低于 95%，门禁未通过。本轮未在其他操作系统上测量 |
+
 ## 记录分派与数值文本
 
 2026-12-28，基于 `b587bf9`。按 [GOAL §10](GOAL.md#10-验证体系) 同时检查最终 JS、模块依赖与执行结果。下列输出位于本地 `out/receiver/final/`。对照组保留在 `out/record-work/` 和 `out/receiver/`，均未纳入源码。

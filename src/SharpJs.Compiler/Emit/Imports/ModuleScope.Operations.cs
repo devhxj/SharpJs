@@ -98,7 +98,11 @@ public static partial class JsEmitter
                     break;
                 case BoundMakeFieldRef mf:
                     UseHelper(RuntimeOp.ManagedReference);
-                    if (mf.FieldIsStruct) UseHelper(RuntimeOp.CopyValue);
+                    if (mf.FieldIsStruct)
+                    {
+                        UseHelper(RuntimeOp.CopyValue);
+                        UseHelper(RuntimeOp.StoreStructField);
+                    }
                     if (!mf.ReceiverIsByRef && !mf.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
@@ -120,8 +124,11 @@ public static partial class JsEmitter
                 case BoundStoreStaticField { IsInternalTypeField: false } store:
                     RuntimeFields?.Add(store.JsName);
                     break;
+                case BoundStoreField store:
+                    if (store.NeedsClone) UseHelper(RuntimeOp.StoreStructField);
+                    if (!store.ReceiverIsByRef && !store.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
+                    break;
                 case BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
-                case BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
                     UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewObj n:
@@ -133,17 +140,13 @@ public static partial class JsEmitter
                 case BoundBox { Nullable: true }:
                     UseHelper(RuntimeOp.NullableBox);
                     break;
-                case BoundUnboxAny { Nullable: true }:
-                    UseHelper(RuntimeOp.NullableUnbox);
-                    break;
                 case BoundBox { ReferenceIdentity: false }:
                     UseHelper(RuntimeOp.Box);
                     break;
-                case BoundUnboxAny { Type: StackType.ManagedRef }:
-                    UseHelper(RuntimeOp.UnboxReference);
-                    break;
-                case BoundUnboxAny:
-                    UseHelper(RuntimeOp.UnboxAny);
+                case BoundUnboxAny unbox:
+                    UseHelper(unbox.Helper);
+                    if (unbox is { IsValueType: true, Nullable: false, Type: StackType.ManagedRef or StackType.ValueType })
+                        UseHelper(RuntimeOp.UnboxValue);
                     break;
                 case BoundIsInst:
                     UseHelper(RuntimeOp.IsInst);
@@ -186,7 +189,7 @@ public static partial class JsEmitter
                     break;
                 case BoundRuntimeCall rc:
                     UseHelper(rc.Operation);
-                    if (rc.StructFactory is { } factoryType) ReferencedTypes.Add(factoryType);
+                    if (rc.StorageRead is { } read) UseHelper(read.Operation);
                     if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (rc.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
@@ -210,9 +213,9 @@ public static partial class JsEmitter
                     if (id.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
                 case BoundNewArray na:
-                    UseHelper(RuntimeOp.NewArr);
+                    UseHelper(na.Allocation);
                     if (!na.CovariantTags.IsDefaultOrEmpty) UseHelper(RuntimeOp.TagArray);
-                    if (na.StructTypeJs is { } nast) ReferencedTypes.Add(nast);
+                    if (na.ElementDefault is { } element) CollectDefault(element);
                     break;
                 case BoundArrayLength:
                     UseHelper(RuntimeOp.LdLen);
@@ -225,8 +228,8 @@ public static partial class JsEmitter
                     break;
                 case BoundArrayElemRef address:
                     UseHelper(RuntimeOp.LdElemA);
-                    // 一次性只读地址可以恢复为受检的元素读取。最终只保留实际出现在 ESTree 中的入口。
-                    if (!address.CloneStruct && address.ExpectedElementType == null) UseHelper(RuntimeOp.LdElem);
+                    // 即时读取和结构体接收者可共用受检的元素读取。最终只保留 ESTree 中实际引用的入口。
+                    if (address.ExpectedElementType == null) UseHelper(RuntimeOp.LdElem);
                     break;
             }
         }

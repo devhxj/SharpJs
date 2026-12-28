@@ -57,11 +57,13 @@ internal static partial class MethodStructurer
         if (write.Operation is BoundInitObj { IsRefCell: true } init && reference.NeedsClone &&
             local.StructInitJsType == init.TypeJsName)
             return new StLoc(variable, new Instruction(init with { IsRefCell = false }, StackType.ValueType, [], write.Origin), store.Origin);
-        // Setting a nullable local to null updates the very storage captured
-        // by any outstanding reference. Keep counting all other addresses.
-        if (write.Operation is BoundStoreIndirect { NeedsClone: false } && !reference.NeedsClone &&
-            write.Children[1] is Instruction { Operation: BoundLoadConst { Value: null } } &&
-            Metadata.NullableTypeInfo.IsNullable(local.Type))
+        if (write.Operation is BoundStoreIndirect { NeedsClone: true } && reference.NeedsClone &&
+            write.Children[1].ResultType == StackType.ValueType)
+            return new StLoc(variable, new CopyValue(write.Children[1], StackType.ValueType, write.Origin), store.Origin);
+        // Nullable 的构造和读取已隔离载荷。整值赋值替换引用单元所捕获的变量，
+        // 包括当前仍有其他地址的情况。此处不再复制载荷或执行底层数值转换。
+        if (write.Operation is BoundStoreIndirect { NeedsClone: false, Marshal.Kind: ValueKind.Object } &&
+            !reference.NeedsClone && Metadata.NullableTypeInfo.IsNullable(local.Type))
             return new StLoc(variable, write.Children[1], store.Origin);
         if (variable.AddressCount != 1 || write.Operation is not BoundStoreIndirect { NeedsClone: false } indirect || reference.NeedsClone ||
             indirect.Marshal.Kind != reference.Marshal.Kind || write.Children[1].ResultType != variable.StackType)

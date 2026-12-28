@@ -35,7 +35,8 @@ public static partial class IrBuilder
         var isStaticCtor = methodName == ".cctor";
 
         if (ReadInput(frontend.Session, ownerAssembly, handle, method, inst, formatter, display, diagnostics)
-            is not (var body, var sites, var tree)) return null;
+            is not { } input) return null;
+        var (body, sites, tree) = input;
         var genericCount = method.GetGenericParameters().Count;
         var erasedExport = ownerModule is not null && genericCount > 0 && inst.MethodArgs.IsDefaultOrEmpty;
 
@@ -109,7 +110,7 @@ public static partial class IrBuilder
                 display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
                 maxStackSlots, diagnostics) { Session = frontend.Session, IsConstructor = isConstructor, ReturnsValue = signature.ReturnType != TypeInfo.Void };
             var block = LowerBlock(ref ctx, irBlocks.Count, instructions, erasedExport,
-                exceptionEntryBlocks.Contains(irBlocks.Count), points, sites, inputs);
+                exceptionEntryBlocks.Contains(irBlocks.Count), points, input, inputs);
             if (block is null) return null;
             irBlocks.Add(block);
             maxStackSlots = ctx.MaxStackSlots;
@@ -190,7 +191,7 @@ public static partial class IrBuilder
     };
 
     private static IrBlock? LowerBlock(ref LowerContext ctx, int blockId, ReadOnlySpan<IlInstruction> instructions,
-        bool erasedExport, bool exceptionEntry, SourceSymbols.MethodPoints? points, ILAstSites sites,
+        bool erasedExport, bool exceptionEntry, SourceSymbols.MethodPoints? points, ILAstSession.MethodInput input,
         BlockInputs? inputs)
     {
         var display = ctx.Display;
@@ -208,24 +209,22 @@ public static partial class IrBuilder
         }
         IrTerminator? terminator = null;
 
-        for (var i = 0; i < instructions.Length; i++)
+        foreach (var insn in instructions)
         {
-            var insn = instructions[i];
             if (erasedExport && CheckErasure(display, insn) is { } error)
             {
                 diagnostics.Add(error);
                 return null;
             }
             if (insn.OpCode == ILOpCode.Constrained) continue;
-            ctx.ConstrainedType = ctx.Members.Constraint(insn.Constraint);
-            ctx.NextInstruction = i + 1 < instructions.Length ? instructions[i + 1] : null;
+            ctx.ConstrainedType = ctx.Members.TypeOperand(insn.Constraint);
 
             inputs?.Supply(insn.NextOffset, ref ctx);
             var origin = points?.At(insn.Offset);
             ctx.Origin = origin;
             var previous = ops.Count;
             var diagnosticCount = diagnostics.Count;
-            if (!TryLowerInstruction(ref ctx, insn, sites, out var branchTerminator))
+            if (!TryLowerInstruction(ref ctx, insn, input, out var branchTerminator))
             {
                 if (diagnostics.Count == diagnosticCount)
                     ctx.Error(DiagnosticIds.UnsupportedIL, $"{display} 的 IL_{insn.Offset:X4} ({insn.Mnemonic}) 未能转换。");

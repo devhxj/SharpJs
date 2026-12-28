@@ -1,46 +1,147 @@
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>只在值类型的复制实现和存储别名都已验证时消去冗余复制。</summary>
-/// <remarks>依赖最近一次变量分析。这里只移除复制包装，字段接收者和取址次数保持不变。</remarks>
-internal static class CopyFacts
+/// <summary>在内联和声明位置确定后合并相邻的复制、取址和解引用，保留已有别名观察到的存储。</summary>
+/// <remarks>不沿局部定义回溯。即使变量只读一次，保存快照与使用之间也可能通过别名修改源值。</remarks>
+internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisitor
 {
-    // Only a compiler-owned local of the exact generated scalar-only type
-    // can supply this proof. Never infer it from a JS helper's spelling.
-    internal static void ConsolidateCopies(StructuredMethodIr function)
+    internal void Run() => Visit(function.Body, Root);
+
+    protected override void Read(ILInstruction instruction, Scope scope)
     {
-        foreach (var local in function.Locals)
+        if (instruction is ContainerValue region) Visit(region.Body, scope);
+        // 从使用点向内处理嵌套字段。遇到真实引用单元时停止，不能把逃逸地址固定在旧的外层值上。
+        if (instruction is Instruction access && BorrowStorage(access)) function.Rewrites++;
+        var children = instruction.Children;
+        for (int i = 0; i < children.Length; i++)
         {
-            // A fresh scalar value has no nested references to detach.
-            // Consuming the constructor result immediately cannot expose a
-            // second alias. A reference cell or a user copy still needs Clone.
-            if (local is { AddressCount: 0, Definitions: [var fresh] } &&
-                function.Method.Locals[local.Index] is { HasScalarClone: true, StructInitJsType: { } type } &&
-                fresh.Value is CopyValue { Children: [Instruction { Operation: BoundNewObj
-                    { IsValueType: true } created } value] } && created.TypeJsName == type)
+            var child = children[i];
+            Read(child, scope);
+            // 托管 newobj 的工厂交付独立的实例，嵌套字段已在构造器写入时复制。
+            // unbox.any 也已经隔离箱内值。unbox 交付地址，不能按同样的方式处理。
+            // Nullable 构造也以一次单参 Clone 隔离载荷。双参 Clone 同时写回既有存储，不能删除。
+            if (child is CopyValue or Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.CopyValue } } &&
+                child.Children is [var owned] && IsIndependent(owned))
             {
-                fresh.Children[0] = value;
-                function.Rewrites++;
-                function.Decisions.Add("copy: fresh scalar constructor");
-                continue;
-            }
-            if (local.Definitions == null || !function.Method.Locals[local.Index].HasScalarClone) continue;
-            foreach (var store in local.Definitions)
-            {
-                if (store.Value is not CopyValue { Children: [CopyValue { Children: [LdLoc
-                        { Variable: { Kind: VariableKind.Local } from }] } copy] }) continue;
-                var source = function.Method.Locals[from.Index];
-                if (!source.HasScalarClone || source.StructInitJsType != function.Method.Locals[local.Index].StructInitJsType ||
-                    from.Definitions?.Any(d => d.Value is not Instruction { Operation: BoundInitObj }) == true ||
-                    from.AddressCount != 0 && from.FieldAddressCount != from.AddressCount)
-                {
-                    function.Decisions.Add("copy: unproven storage identity");
-                    continue;
-                }
-                // Each expression has its own isolation boundary. A later
-                // overwrite of the destination cannot expose the inner copy.
-                store.Children[0] = copy;
+                children[i] = owned;
                 function.Rewrites++;
             }
         }
+
+        // 首次声明支配所有取址，可以直接接收独立实例。之后的整值写回必须让已取得的
+        // 内部地址继续生效，例如 buffer = other 之前已从 buffer 得到 Span 或元素的 ref。
+        if (instruction is StLoc { Variable: { StackType: StackType.ValueType, AddressCount: > 0 } variable } store &&
+            !(variable.DeclareAtStore && variable.Definitions?[0] == store))
+        {
+            children[0] = new Instruction(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.CopyValue, 2, false),
+                StackType.ValueType, [WithoutCopy(store.Value), new LdLoc(variable, store.Origin)], store.Origin);
+            variable.LoadCount++;
+            function.Rewrites++;
+            return;
+        }
+
+        // 读取字段不写入其接收者，字段本身的复制由下一次使用决定。
+        // 其余消费者已经负责复制，保留最外层隔离，不能跨过取址、赋值结果或调用实参。
+        int index = instruction switch
+        {
+            CopyValue => 0,
+            Instruction { Operation: BoundLoadField { ReceiverIsValueType: true, ReceiverIsByRef: false }
+                or BoundBox { IsValueType: true } or BoundRuntimeCall { Operation: RuntimeOp.CopyValue }
+                or BoundStoreStaticField { NeedsClone: true } } => 0,
+            Instruction { Operation: BoundStoreField { NeedsClone: true } or BoundStoreIndirect { NeedsClone: true } } => 1,
+            Instruction { Operation: BoundStoreElem { CloneStruct: true } } => 2,
+            // 字段读取不需要复制整个元组。可变字段的按值副本仍由 TupleGet 的 CloneReturn 保证。
+            Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.TupleGet },
+                Children: [{ ResultType: StackType.ValueType }, Instruction { Operation: BoundLoadConst }] } => 0,
+            // 这两种写入在运行时按位置复制。元组的末尾标记来自闭合字段类型，不执行用户代码。
+            Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.TupleSet },
+                Children: [_, _, _, Instruction { Operation: BoundLoadConst { Value: 1 } }] } => 2,
+            Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.RectangularSet },
+                Children: [.., { ResultType: StackType.ValueType }] } => children.Length - 1,
+            _ => -1
+        };
+        if (index < 0) return;
+        var input = children[index];
+        // 外层访问者会消去 CopyValue 本身。保留 unbox.any 的单次复制，避免拆成两次调用。
+        if (instruction is CopyValue && IsIndependent(input)) return;
+        // 即使右侧已是独立值，存储自身也可能有活动的实例接收者，仍须保留目标和复制契约。
+        var direct = WithoutCopy(input);
+        if (input == direct) return;
+        children[index] = direct;
+        function.Rewrites++;
+    }
+
+    private static bool IsIndependent(ILInstruction value) => value is Instruction
+    {
+        Operation: BoundNewObj { IsValueType: true } or BoundInitObj { IsRefCell: false }
+            or BoundRuntimeCall { Operation: RuntimeOp.TupleCreate or RuntimeOp.InlineArrayCreate }
+            or BoundUnboxAny { IsValueType: true, Type: StackType.ValueType, BorrowValue: false }
+    };
+
+    /// <summary>只借用即时成员访问的接收者。实参造成的快照已独立保存，不能跳过中间的局部变量。</summary>
+    private bool BorrowStorage(Instruction access)
+    {
+        if (access.Children is not [Instruction { ResultType: StackType.ManagedRef } address, ..]) return false;
+        // 只有闭合的值类型可以省去引用单元。引用值本身可能是宿主提供的引用协议对象。
+        if (address.Operation.AddressedValue is { } type && access.Operation is BoundCall or BoundRuntimeCall &&
+            function.Bindings?.ReferenceReads is { } reads && reads.AcceptsValue(access.Operation))
+        {
+            // 原位覆盖的结构体保持存储身份。其余表示可能被后续实参替换，如 span[Shift(ref span)]。
+            if (type != StackType.ValueType)
+                for (int i = 1; i < access.Children.Length; i++)
+                    if (!ILInlining.IsStableOperand(access.Children[i])) return false;
+            var variable = address.Operation switch
+            {
+                BoundMakeRef { Target: IrLocalReferenceTarget local } => function.Locals[local.Index],
+                BoundMakeRef { Target: IrParameterReferenceTarget parameter } => function.Parameters[parameter.Index],
+                _ => null
+            };
+            if (variable != null)
+            {
+                // 原地址可能派生出仍在使用的元素引用或 Span。整值覆盖仍须复用这块存储。
+                variable.LoadCount++;
+                access.Children[0] = new LdLoc(variable, address.Origin);
+                return true;
+            }
+            if (address.ImmediateRead(type) is not { } borrowed) return false;
+            access.Children[0] = borrowed;
+            return true;
+        }
+        // this 的地址不会改变，直接写字段也不会引入新的判空。其他地址可能要在右侧求值前抛错。
+        if (access.Operation is BoundStoreIndirect indirect &&
+            address is { Operation: BoundMakeFieldRef field, Children: [Instruction
+                { Operation: BoundMakeRef { Target: IrThisReferenceTarget } } instance] } && field.Marshal == indirect.Marshal)
+        {
+            access.RewriteStorage(new BoundStoreField(field.FieldJsName, true, true,
+                field.FieldIsStruct || indirect.NeedsClone, field.Marshal));
+            access.Children[0] = instance;
+            return true;
+        }
+        // 直接可寻址的字段链可由引用单元按需读取，提前保存对象反而多出一次捕获。
+        if (access.Operation is BoundMakeFieldRef && address.HasDirectStructStorage) return false;
+        var direct = access.Operation.WithValueReceiver();
+        if (direct == null || address.ImmediateRead(StackType.ValueType) is not { } read) return false;
+        access.RewriteStorage(direct);
+        access.Children[0] = read;
+        return true;
+    }
+
+    private static ILInstruction WithoutCopy(ILInstruction input)
+    {
+        if (input is CopyValue copy) return copy.Children[0];
+        if (input is not Instruction value) return input;
+        BoundOperation? read = value.Operation switch
+        {
+            BoundLoadIndirect { NeedsClone: true } op => op with { NeedsClone = false },
+            BoundLoadField { NeedsClone: true } op => op with { NeedsClone = false },
+            BoundLoadStaticField { NeedsClone: true } op => op with { NeedsClone = false },
+            BoundLoadElem { CloneStruct: true } op => op with { CloneStruct = false },
+            BoundUnboxAny { Type: StackType.ValueType, IsValueType: true, Nullable: false, BorrowValue: false } op =>
+                op with { BorrowValue = true },
+            BoundCall { CloneReturn: true } op => op with { CloneReturn = false },
+            BoundInvokeDelegate { CloneReturn: true } op => op with { CloneReturn = false },
+            BoundRuntimeCall { CloneReturn: true } op => op with { CloneReturn = false },
+            _ => null
+        };
+        return read == null ? input : new Instruction(read, value.ResultType, value.Children, value.Origin);
     }
 }

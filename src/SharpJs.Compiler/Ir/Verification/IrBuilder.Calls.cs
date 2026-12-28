@@ -12,10 +12,10 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn, ILAstSites sites)
+    private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn, ILAstSession.MethodInput input)
     {
         bool isVirtual = insn.OpCode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn;
-        ctx.ReceiverSources = isVirtual ? sites.ReceiverAt(insn.NextOffset).Sources : null;
+        ctx.Receiver = isVirtual ? input.ReceiverAt(insn.NextOffset, ctx.Members) : default;
         if (!ResolveCallSite(ref ctx, insn, isVirtual, out var raw, out var resolved, out var lookup)) return false;
         if (insn.OpCode is ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
             return LowerLoadFunction(ref ctx, insn, raw, resolved, lookup, isVirtual);
@@ -56,7 +56,7 @@ public static partial class IrBuilder
         raw = call.Definition.IsNil ? call : null;
         var signature = call.Signature;
         var known = isVirtual ? MethodDispatch.ResolveKnownOverride(ctx.Set, ctx.OwnerAssembly, call,
-            ctx.ReceiverSources, insn.OpCode, ctx.ConstrainedType, ctx.Formatter) : null;
+            ctx.Receiver, insn.OpCode, ctx.ConstrainedType, ctx.Formatter) : null;
         if (known is { } implementation)
         {
             var owner = implementation.Owner;
@@ -102,7 +102,7 @@ public static partial class IrBuilder
         if (declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is not { } slot || !bridges.Contains(slot)) return null;
         // 闭包中别的调用点可能需要同名桥。只有每个来源都精确且均不拥有该桥时，
         // 才能直接使用载体实现。泛型按开放定义匹配，任一实例有桥就保留分派。
-        if (ctx.ReceiverSources is not { } sources) return slot;
+        if (ctx.Receiver.Sources is not { } sources) return slot;
         foreach (var source in sources)
             if (!source.Exact || bridges[slot].Contains(source)) return slot;
         return null;
@@ -272,7 +272,7 @@ public static partial class IrBuilder
         else
         {
             var declIsVt = TypeFacts.IsStructType(ctx.Set, declInfo, ctx.Formatter);
-            var recvIsByRefCell = recvState.Type == StackType.ManagedRef && !recvState.IsDirectRef;
+            var recvIsByRefCell = recvState.Type == StackType.ManagedRef;
             var declTypeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
             var mangled = MethodDispatch.SlotName(ctx.Set, targetAsm, targetHandle, methodName, sig, targetInst, ctx.Formatter);
             var constrainedNeedsBox = false;
@@ -316,7 +316,7 @@ public static partial class IrBuilder
             if (FrameworkAssembly.IsFramework(targetAsm) && !managedFrameworkBody && !constrainedNeedsBox)
             {
                 bool resource = MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig) &&
-                    isVirtual && !declIsVt && !recvState.IsStruct && !recvState.IsDirectRef;
+                    isVirtual && !declIsVt && !recvState.IsStruct;
                 bool unsupported = ctx.DispatchSlot is { } bridge
                     ? ctx.Scope.DispatchBridges is { } bridges && !bridges.Contains(bridge) && !resource
                     : !resource;
@@ -324,15 +324,19 @@ public static partial class IrBuilder
                     return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用了未映射的框架实例方法：{fullSig}。");
             }
 
+            // 已解析的重写可以声明在结构体上，但 object 栈槽仍是原箱或 null。
+            // 以此区分直接调用箱内实例和经 constrained. 操作值的地址。
+            var valueReceiver = recvState.Type != StackType.Object && (declIsVt || recvState.IsStruct);
             target = new IrInstanceCallTarget(
                 targetAsm, targetHandle, declTypeJs, mangled,
                 effectiveVirtual && targetAsm.Metadata.GetMethodDefinition(targetHandle).Attributes
                     .HasFlag(System.Reflection.MethodAttributes.Virtual),
-                declIsVt || recvState.IsStruct, recvIsByRefCell,
+                valueReceiver, recvIsByRefCell,
                 constrainedNeedsBox, constrainedTag, methodName == ".ctor",
                 (managedFrameworkBody || !FrameworkAssembly.IsFramework(targetAsm)))
             {
                 RequiresNullCheck = effectiveVirtual,
+                DeclaredOnStruct = declIsVt,
                 NativeReceiver = WebProjection.IsHost(targetAsm, declaringType)
             };
         }

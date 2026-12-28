@@ -213,8 +213,8 @@ internal sealed partial class LocalFunctions
                 if (op is IrMakeRef { Target: IrLocalReferenceTarget local } && local.Index == selectedFrame &&
                     !plan.OwnerOmitted.Contains(op)) return null;
                 if (op is IrStoreArg storeArg && plan.Fields.Values.Any(v => v.Index == storeArg.Index)) return null;
-                if (op is IrMakeRef { Target: IrNamedReferenceTarget named } &&
-                    plan.Fields.Values.Any(v => v.ArgName == named.Name)) return null;
+                if (op is IrMakeRef { Target: IrParameterReferenceTarget parameter } &&
+                    plan.Fields.Values.Any(v => v.Index == parameter.Index)) return null;
                 if (op is IrStoreField storeField && plan.Fields.ContainsKey(storeField.FieldJsName) &&
                     !plan.OwnerOmitted.Contains(op)) return null;
             }

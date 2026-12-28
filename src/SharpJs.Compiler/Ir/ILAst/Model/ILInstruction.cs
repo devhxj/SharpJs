@@ -83,6 +83,28 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
 {
     public BoundOperation Operation { get; private set; } = operation;
 
+    /// <summary>只有从局部、参数或 this 开始的结构体字段链可安全地重复取址。</summary>
+    internal bool HasDirectStructStorage => Operation switch
+    {
+        BoundMakeRef { NeedsClone: true, Target: IrLocalReferenceTarget or IrParameterReferenceTarget or IrThisReferenceTarget } => true,
+        BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: true } =>
+            Children is [Instruction { HasDirectStructStorage: true }],
+        _ => false
+    };
+
+    /// <summary>借用取址点的存储，保留接收者和所有下标的求值。只能丢弃编译器附加的写入常量。</summary>
+    internal Instruction? ImmediateRead(StackType type)
+    {
+        if (Operation is BoundRuntimeCall { StorageRead: { } read, DispatchSlot: null })
+        {
+            for (int i = read.Arity; i < Children.Length; i++)
+                if (Children[i] is not Instruction { Operation: BoundLoadConst }) return null;
+            var arguments = read.Arity == Children.Length ? Children : Children[..read.Arity];
+            return new Instruction(new BoundRuntimeCall(type, read.Operation, read.Arity, false), type, arguments, Origin);
+        }
+        return Operation.ImmediateRead(type) is { } load ? new Instruction(load, load.Representation, Children, Origin) : null;
+    }
+
     /// <summary>按绑定阶段给出的参数索引构造展开步骤。负索引引用同一作用域内已经求值的步骤。</summary>
     /// <remarks>直接调用与方法指针共用此投影。调用方决定中间值保存在哪个词法作用域。
     /// ILSpy 变换改变原始实参时返回空值，由调用方拒绝本次恢复。</remarks>
@@ -105,10 +127,22 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
         var call = (BoundCall)Operation;
         Operation = call with { Target = new IrInlineCallTarget(template) };
     }
+
+    /// <summary>原位替换存储操作，保持词法树与控制流出口引用的指令身份及结果约定。</summary>
+    internal void RewriteStorage(BoundOperation updated)
+    {
+        if (updated.OperandCount != Children.Length || updated.Representation != Operation.Representation)
+            throw new InvalidOperationException("Storage rewrite changed the operand count or result representation.");
+        Operation = updated;
+    }
+
     public override ILInstruction[] Children { get; } = children;
     public override InstructionFlags DirectFlags => Operation switch
     {
         BoundLoadConst or BoundLoadException or BoundUnary => InstructionFlags.None,
+        // 可原位更新的局部结构体只需选定位置。可替换的表示仍保留快照边界，静态字段可能触发 .cctor。
+        BoundMakeRef { Target: IrThisReferenceTarget } => InstructionFlags.None,
+        BoundMakeRef or BoundMakeFieldRef when HasDirectStructStorage => InstructionFlags.None,
         BoundRuntimeCall { Operation: RuntimeOp.MemoryUtf8 or RuntimeOp.MemoryArglist } => InstructionFlags.None,
         BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul or IrBinaryOp.And or IrBinaryOp.Or
             or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn or IrBinaryOp.Ceq

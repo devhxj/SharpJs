@@ -56,13 +56,18 @@ public static partial class RuntimeModule
         return projected;
     }
 
-    [Jazor(Op.Import, RuntimeOp.UnboxReference)]
-    public static object? UnboxReference(object? value, string typeName)
+    private static void CheckBox(object? value, string typeName)
     {
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
         if (!JsRuntime.Equal(JsRuntime.TypeOf(value), "object") ||
             !JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName))
             throw new InvalidCastException();
+    }
+
+    [Jazor(Op.Import, RuntimeOp.UnboxReference)]
+    public static object? UnboxReference(object? value, string typeName)
+    {
+        CheckBox(value, typeName);
         return CreateReference(
             JsRuntime.BindReceiver(new Func<object?, object?>(ReadBox), value),
             JsRuntime.BindReceiver(new Action<object?, object?>(WriteBox), value));
@@ -71,30 +76,30 @@ public static partial class RuntimeModule
     private static object? ReadBox(object? box) => JsRuntime.IsNotNullish(JsRuntime.Get(box, "$clone"))
         ? box : JsRuntime.Get(box, "value");
 
+    /// <summary>立即解引用的 unbox 仍在原位置检查箱，不创建读写闭包。按值拆箱在此结果上复制。</summary>
+    [Jazor(Op.Import, RuntimeOp.UnboxValue)]
+    public static object? UnboxValue(object? value, string typeName)
+    {
+        CheckBox(value, typeName);
+        return ReadBox(value);
+    }
+
     private static void WriteBox(object? box, object? value)
     {
         if (JsRuntime.IsNotNullish(JsRuntime.Get(box, "$clone")))
-            JsRuntime.CopyFields(box, Clone(value));
+            Clone(value, box);
         else
-            JsRuntime.Set(box, "value", value);
+            JsRuntime.Set(box, "value", Clone(value, JsRuntime.Get(box, "value")));
     }
+
+    /// <summary>复杂接收者只求值一次。先按调用顺序取得实例和源值，写入时再读取目标字段的当前存储。</summary>
+    [Jazor(Op.Import, RuntimeOp.StoreStructField)]
+    public static void StoreStructField(object? instance, string field, object? value) =>
+        JsRuntime.Set(instance, field, Clone(value, JsRuntime.Get(instance, field)));
 
     [Jazor(Op.Import, RuntimeOp.UnboxAny)]
-    public static object? UnboxAny(object? value, string typeName, bool isValueType)
-    {
-        if (isValueType)
-        {
-            if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-            if (!JsRuntime.Equal(JsRuntime.TypeOf(value), "object") ||
-                !JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName))
-                throw new InvalidCastException();
-
-            return JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))
-                ? Clone(value) : Clone(JsRuntime.Get(value, "value"));
-        }
-
-        return CastClass(value, typeName);
-    }
+    public static object? UnboxAny(object? value, string typeName, bool isValueType) =>
+        isValueType ? Clone(UnboxValue(value, typeName)) : CastClass(value, typeName);
 
     [Jazor(Op.Import, RuntimeOp.IsInst)]
     public static object? IsInstance(object? value, string typeName)
@@ -132,25 +137,36 @@ public static partial class RuntimeModule
         throw new InvalidCastException();
     }
 
+    /// <summary>未指定目标时按值复制。指定存储时，托管结构体的 $clone 会原位更新已存在的值字段。</summary>
     [Jazor(Op.Import, RuntimeOp.CopyValue)]
-    public static object? Clone(object? value)
+    public static object? Clone(object? value, object? destination = null)
     {
         if (value is not null && JsRuntime.IsArray(value))
         {
             if (!JsRuntime.GetBoolean(value, "$inlineArray"))
                 return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
-            // JS slice 不保留自定义属性。复用切片的结构元素复制，并仅在值复制时恢复内联数组身份；
-            // Span.ToArray 返回普通数组。漏掉任一标记都会让下一次复制共享可变元素。
-            var copy = CopyArraySlice(value, 0, JsRuntime.Length(value));
+            // 元素地址和 Span 都持有原数组。整体写回时必须保留它和每个元素的存储，
+            // 只有独立副本需要新建数组。引用元素直接赋值，不能把引用数组也当作值复制。
+            var count = JsRuntime.Length(value);
+            var copy = destination ?? JsRuntime.ArrayFilled(count, null);
+            var clone = JsRuntime.GetBoolean(value, "$elemIsStruct");
             JsRuntime.SetBoolean(copy, "$inlineArray", true);
+            JsRuntime.SetBoolean(copy, "$elemIsStruct", clone);
+            for (int i = 0; i < count; i++)
+            {
+                var item = JsRuntime.GetIndex(value, i);
+                JsRuntime.SetIndex(copy, i, clone ? Clone(item, JsRuntime.GetIndex(copy, i)) : item);
+            }
             return copy;
         }
         if (value is not null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object") &&
             JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
-            return JsRuntime.InvokeMethod0(value, "$clone");
+            return JsRuntime.InvokeMethod1(value, "$clone", destination);
         return value;
     }
 
+    /// <summary>托管引用的 getter 借用所指值，setter 负责按具体存储的值语义写回。</summary>
+    /// <remarks>调用方不能再复制一遍。字段、数组、元组和箱的 setter 各自掌握需要保留的原位置。</remarks>
     [Jazor(Op.Import, RuntimeOp.ManagedReference)]
     public static object? CreateReference(object? get, object? set)
     {
@@ -161,6 +177,8 @@ public static partial class RuntimeModule
         return cell;
     }
 
+    /// <summary>接收存储值或托管引用。自举实现只在入口读取一次时，调用方可直接传入值。</summary>
+    [Jazor(Op.Import, RuntimeOp.Dereference)]
     public static object? Deref(object? value)
         => value is not null && JsRuntime.GetBoolean(value, "$isRef")
             ? JsRuntime.InvokeMethod0(value, "get") : value;
@@ -238,7 +256,15 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.GetBoolean(arr, "$isRefArray") && !AcceptsReference(arr, value))
             throw new ArrayTypeMismatchException();
-        JsRuntime.SetIndex(arr, i, cloneStruct ? Clone(value) : value);
+        WriteElement(arr, i, cloneStruct, value);
+    }
+
+    /// <summary>完成调用方的类型和范围检查后，单元素、窗口和数组复制共享同一写回规则。</summary>
+    /// <remarks>结构体元素可能正作为 this 执行。引用数组中的箱只拥有对象身份，不能作为写回目标。</remarks>
+    private static void WriteElement(object? array, int index, bool copy, object? value)
+    {
+        if (copy) value = Clone(value, JsRuntime.GetBoolean(array, "$isRefArray") ? null : JsRuntime.GetIndex(array, index));
+        JsRuntime.SetIndex(array, index, value);
     }
 
     [Jazor(Op.Import, RuntimeOp.LdElemA)]
@@ -253,6 +279,8 @@ public static partial class RuntimeModule
 
     private static object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
     {
+        // Span 与内联数组的取址经过擦除，复制事实仍在底层存储上。元组的每个字段则有自己的标记。
+        if (!cloneStruct && !readOnlyText) cloneStruct = JsRuntime.GetBoolean(array, "$elemIsStruct");
         var get = JsRuntime.BindElement(new Func<object?, int, bool, object?>(ReadElement), array, index, readOnlyText);
         var set = readOnlyText
             ? new Action<object?>(RejectTextWrite)

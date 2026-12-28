@@ -138,21 +138,25 @@ internal static class ILInlining
         return false;
     }
 
-    internal static bool IsStable(ILInstruction value) => value is Instruction { Operation: BoundLoadConst } or
-        LdLoc { Variable.AddressCount: 0 } ||
+    /// <summary>this 的地址在整个调用期间不变，赋值只能改变其内容。经由地址读取的值不享有此性质。</summary>
+    internal static bool IsStableOperand(ILInstruction value) =>
+        value is Instruction { Operation: BoundLoadConst or BoundMakeRef { Target: IrThisReferenceTarget } } or
+            LdLoc { Variable.AddressCount: 0 };
+
+    internal static bool IsStable(ILInstruction value) => IsStableOperand(value) ||
         value is InterpolatedStringValue text && text.Children.All(IsStable);
 
     private static bool RequiresSnapshot(ILInstruction parent, int index) => parent switch
     {
         Transfer { End: Predicate { ConditionType: StackType.Object } } => true,
         Transfer { End: Comparison { OperandType: StackType.Object, Kind: IrCmpKind.GtUn or IrCmpKind.LeUn } } => index > 0,
-        Instruction operation => RequiresSnapshot(operation.Operation, index),
+        Instruction operation => RequiresSnapshot(operation.Operation, index, operation.Children[0]),
         _ => false
     };
 
     /// <summary>判定目标操作是否可能延迟、重排或重复读取指定操作数。</summary>
     /// <remarks>翻译器创建快照和内联器移除快照必须遵循相同的接收者及模板求值规则。</remarks>
-    internal static bool RequiresSnapshot(BoundOperation operation, int index) => operation switch
+    internal static bool RequiresSnapshot(BoundOperation operation, int index, ILInstruction? receiver = null) => operation switch
     {
         // 两个分支重复读取同一个接收者和原始实参，它们必须可以先于分支求值一次。
         BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null } => true,
@@ -160,10 +164,23 @@ internal static class ILInlining
         BoundCall { Target: IrInlineCallTarget target } call => target.Template.NeedsSnapshot(call.Arity, index),
         BoundNewException => true,
         BoundBinary { Type: StackType.Object, Op: IrBinaryOp.CgtUn } => index > 0,
+        // ref 形参已经是稳定的引用单元。读取它的 setter 不会解引用目标，写入时才复制右值。
+        BoundStoreIndirect { NeedsClone: true } when receiver is LdLoc
+            { Variable: { Kind: VariableKind.Parameter, StackType: StackType.ManagedRef, AddressCount: 0 } } => false,
+        // 结构体局部、this 及其字段链均直接访问原存储。后续实参的整值写回也会更新该位置。
+        BoundStoreField or BoundStoreIndirect or BoundCall { Target: IrInstanceCallTarget
+            { DeclaredOnStruct: true, NativeReceiver: false, HasManagedOwner: true, ConstrainedNeedsBox: false } }
+            when receiver is Instruction { HasDirectStructStorage: true } => false,
         // A direct prototype call passes the receiver as its first argument.
         // No null check, boxing or dereference intervenes before the other args.
         BoundCall { Target: IrInstanceCallTarget
             { UseMemberAccess: false, RequiresNullCheck: false, ReceiverIsByRef: false, ConstrainedNeedsBox: false } } => false,
+        BoundCall { Target: IrInstanceCallTarget { DeclaredOnStruct: true, ReceiverIsValueType: true,
+            HasManagedOwner: true, NativeReceiver: false, ReceiverIsByRef: false, ConstrainedNeedsBox: false } } => false,
+        // 新箱的托管方法查找不会触发判空、解引用或宿主访问。JS 可按原序先装箱再求值实参。
+        BoundCall { Target: IrInstanceCallTarget { HasManagedOwner: true, NativeReceiver: false,
+            ReceiverIsByRef: false, ConstrainedNeedsBox: false } }
+            when receiver is Instruction { Operation: BoundBox { AlwaysAllocates: true } } => false,
         // Receiver lookup must follow argument evaluation, even on null receivers.
         BoundCall { Target: IrInstanceCallTarget or IrHostCallTarget } or
             BoundInvokeDelegate or BoundStoreIndirect or BoundNewDelegate => index > 0,

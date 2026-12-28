@@ -30,8 +30,8 @@ class $Example_Counter {
   $type = "Counter";
   $types = ["Counter", "System.ValueType", "System.Object"];
   Value = 0;
-  $clone() {
-    const $c = new $Example_Counter;
+  $clone($c) {
+    $c ??= new $Example_Counter;
     $c.Value = this.Value;
     return $c;
   }
@@ -44,9 +44,9 @@ class $Example_CounterPair {
   $type = "CounterPair";
   $types = ["CounterPair", "System.ValueType", "System.Object"];
   First = new $Example_Counter;
-  $clone() {
-    const $c = new $Example_CounterPair;
-    $c.First = this.First.$clone();
+  $clone($c) {
+    $c ??= new $Example_CounterPair;
+    $c.First = this.First.$clone($c.First);
     return $c;
   }
 }
@@ -80,8 +80,8 @@ class $Example_ReadableStructures$Closure72_0 {
   $type = "ReadableStructures/<>c__DisplayClass72_0";
   $types = ["ReadableStructures/<>c__DisplayClass72_0", "System.ValueType", "System.Object"];
   value = 0;
-  $clone() {
-    const $c = new $Example_ReadableStructures$Closure72_0;
+  $clone($c) {
+    $c ??= new $Example_ReadableStructures$Closure72_0;
     $c.value = this.value;
     return $c;
   }
@@ -126,8 +126,8 @@ class $Example_ReadableStructures$Closure87_0 {
   $type = "ReadableStructures/<>c__DisplayClass87_0";
   $types = ["ReadableStructures/<>c__DisplayClass87_0", "System.ValueType", "System.Object"];
   value = 0;
-  $clone() {
-    const $c = new $Example_ReadableStructures$Closure87_0;
+  $clone($c) {
+    $c ??= new $Example_ReadableStructures$Closure87_0;
     $c.value = this.value;
     return $c;
   }
@@ -306,8 +306,8 @@ export function CopyAndMutate(initial, amount) {
   counter.Value = initial | 0;
   const value2 = Clone(counter);
   let copy2 = Clone(value2);
-  $Example_Counter.prototype.Increase__int32.call(copy2, amount);
-  return Math.imul(value2.Value, 100) + Clone(copy2).Value | 0;
+  copy2.Increase__int32(amount);
+  return Math.imul(value2.Value, 100) + copy2.Value | 0;
 }
 export function DefaultText(text) {
   return text ?? "default";
@@ -329,7 +329,7 @@ export function DoWhileLoop(value) {
 }
 export function DoWhileProbe(value) {
   value = value | 0;
-  let value2 = 0;
+  let value2;
   calls = 0;
   do {
     const value3 = value;
@@ -437,14 +437,14 @@ export function InitializeObject(value) {
 export function IterationCaptures(count) {
   count = count | 0;
   calls = 0;
-  let total = null;
+  let result = null;
   for (let i = 0; i < count; i++) {
     const value2 = $Example_ReadableStructures$Closure76_0.$new__();
     const value3 = i + 1 | 0;
     value2.item = value3 | 0;
-    total = CastClass(CombineDelegates(total, CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0__.call($t, ...$a), "0:100663418:", "System.Action", 1, 0)), "System.Action");
+    result = CastClass(CombineDelegates(result, CreateDelegate(value2, ($t, ...$a) => $Example_ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0__.call($t, ...$a), "0:100663418:", "System.Action", 1, 0)), "System.Action");
   }
-  total?.();
+  result?.();
   return calls;
 }
 export function Joined(value) {
@@ -490,15 +490,15 @@ export function MutableOffset(value) {
   let value2 = new $Example_ReadableStructures$Closure87_0;
   value2.value = value | 0;
   return Math.imul(Increase(1, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })), 10) + Increase(2, CreateReference(() => value2, $v => {
-    value2 = Clone($v);
+    value2 = Clone($v, value2);
   })) | 0;
 }
 function MutateSharedCounter(first, second, left, right) {
-  $Example_Counter.prototype.Increase__int32.call(first.get(), left);
+  first.get().Increase__int32(left);
   const value2 = first.get().Value;
-  $Example_Counter.prototype.Increase__int32.call(second.get(), right);
+  second.get().Increase__int32(right);
   return Math.imul(value2, 100) + first.get().Value | 0;
 }
 export function NegatedComparison(dividend, divisor) {
@@ -509,21 +509,15 @@ export function NegatedComparison(dividend, divisor) {
 export function NestedCopy(value) {
   value = value | 0;
   let counterPair = new $Example_CounterPair;
-  const reference = CreateReference(() => counterPair, $v => {
-    counterPair = Clone($v);
-  });
   let counter = new $Example_Counter;
   counter.Value = value | 0;
-  const value3 = Clone(counter);
-  reference.get().First = Clone(value3);
+  counterPair.First = Clone(counter, counterPair.First);
   const value2 = Clone(counterPair);
   let copy2 = Clone(value2);
-  Change(($r => CreateReference(() => $r.get().Value, $v => {
-    $r.get().Value = $v | 0;
-  }))(CreateReference(() => copy2.First, $v => {
-    copy2.First = Clone($v);
-  })));
-  return Math.imul(Clone(value2.First).Value, 10) + Clone(Clone(copy2).First).Value | 0;
+  Change(CreateReference(() => copy2.First.Value, $v => {
+    copy2.First.Value = $v | 0;
+  }));
+  return Math.imul(value2.First.Value, 10) + copy2.First.Value | 0;
 }
 export function NestedReturn(value) {
   value = value | 0;
@@ -616,7 +610,7 @@ export function ParameterCopy(value, amount) {
   let counter2 = new $Example_Counter;
   counter2.Value = value | 0;
   const counter = Clone(counter2);
-  return Math.imul(UpdateParameter(Clone(counter), amount), 100) + Clone(counter).Value | 0;
+  return Math.imul(UpdateParameter(Clone(counter), amount), 100) + counter.Value | 0;
 }
 function Pick(receiver) {
   Record(1);
@@ -663,7 +657,7 @@ export function ProtectedLoops(count, divisor) {
 }
 export function ProtectedSwitch(key) {
   key = key | 0;
-  let result = 0;
+  let result;
   calls = 0;
   try {
     switch (key) {
@@ -694,7 +688,7 @@ export function ProtectedSwitch(key) {
 }
 export function RangeSelection(key) {
   key = key | 0;
-  let result = 0;
+  let result;
   calls = 0;
   const value2 = Record(1);
   if (key >= 20) {
@@ -736,12 +730,9 @@ export function ResetAliased(amount) {
   let counter2 = new $Example_Counter;
   counter2.Value = 17;
   let counter = Clone(counter2);
-  const reference = CreateReference(() => counter, $v => {
-    counter = Clone($v);
-  });
-  counter = new $Example_Counter;
-  $Example_Counter.prototype.Increase__int32.call(reference.get(), amount);
-  return Clone(counter).Value;
+  counter = Clone(new $Example_Counter, counter);
+  counter.Increase__int32(amount);
+  return counter.Value;
 }
 export function Select(value) {
   value = value | 0;
@@ -807,10 +798,10 @@ export function SharedCounterAliases(initial, left, right) {
   counter2.Value = initial | 0;
   let counter = Clone(counter2);
   return Math.imul(MutateSharedCounter(CreateReference(() => counter, $v => {
-    counter = Clone($v);
+    counter = Clone($v, counter);
   }), CreateReference(() => counter, $v => {
-    counter = Clone($v);
-  }), left, right), 100) + Clone(counter).Value | 0;
+    counter = Clone($v, counter);
+  }), left, right), 100) + counter.Value | 0;
 }
 export function SharedReferenceAliases(initial, added, replacement) {
   initial = initial | 0;
@@ -1022,7 +1013,7 @@ export function SwapValues(left, right) {
 }
 export function SwitchInLoop(count) {
   count = count | 0;
-  let result = 0;
+  let result;
   let total = 0;
   while (count > 0) {
     count = count - 1 | 0;
@@ -1109,8 +1100,8 @@ function UpdateParameter(copy, amount) {
   Change(CreateReference(() => copy.Value, $v => {
     copy.Value = $v | 0;
   }));
-  $Example_Counter.prototype.Increase__int32.call(copy, amount);
-  return Clone(copy).Value;
+  copy.Increase__int32(amount);
+  return copy.Value;
 }
 export function UseText(text) {
   calls = 0;
@@ -1134,7 +1125,7 @@ export function WhileLoop(value) {
 }
 export function WideSelection(key) {
   key = BigInt.asIntN(64, key);
-  let result = 0;
+  let result;
   calls = 0;
   const value2 = Record(1);
   switch (BigInt.asIntN(64, key)) {

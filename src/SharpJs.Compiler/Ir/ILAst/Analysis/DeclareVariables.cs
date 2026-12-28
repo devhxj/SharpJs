@@ -66,6 +66,13 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     private void Guarded(Transfer test, bool positive, Action visit)
     {
+        // && 成立或 || 不成立时两侧都已执行，才可把两边的事实带入同一分支。
+        // 只传播下面验证过的稳定变量，右侧的调用不能经别名替换它们。
+        if (test.Children is [LogicalTest logical] && logical.And == positive)
+        {
+            Guarded(logical.Left, positive, () => Guarded(logical.Right, logical.RightPositive == positive, visit));
+            return;
+        }
         if (test.End is Predicate { ConditionType: StackType.Object } branch &&
             branch.BranchWhenTrue == positive && test.Children is [var expression])
         {

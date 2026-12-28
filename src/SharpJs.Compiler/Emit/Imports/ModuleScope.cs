@@ -22,7 +22,8 @@ public static partial class JsEmitter
 
     /// <summary>一个输出模块的符号、依赖及方法级发射决策。</summary>
     /// <remarks>收集阶段使用输出路径和原始导出名，渲染时才解析为编码后的 specifier 和局部别名。</remarks>
-    private sealed partial class ModuleScope(string fromModulePath, ModuleCatalog catalog, AssemblySet set, BindingTable bindings,
+    private sealed partial class ModuleScope(string fromModulePath, ModuleCatalog catalog, AssemblySet set,
+        TypeNameFormatter formatter, BindingTable bindings,
         bool hasFilters, StructuredMethodPipeline frontend, RuntimeRequirements requirements)
     {
         public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
@@ -62,16 +63,32 @@ public static partial class JsEmitter
             foreach (var pair in type.ExceptionPlans) ExceptionPlans.Add(pair.Key, pair.Value);
         }
 
-        public void CollectDefault(TypeInfo type)
+        /// <summary>隐式存储没有单独的 initobj 站点。先登记整棵默认值的导入，等别名分配后再生成表达式。</summary>
+        public DefaultValuePlan CollectDefault(TypeInfo type)
         {
-            if (bindings.TryGetDefaultValue(set, type, out var factory))
-                UseSelfHosted(factory);
+            var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
+            if (plan.Factory is { } factory) UseSelfHosted(factory);
+            if (plan.Layout is { } layout) ReferencedTypes.Add(layout.ClassName);
+            if (plan.Operation is { } operation) UseHelper(operation);
+            foreach (var argument in plan.Arguments)
+                if (argument.Type is { } input) CollectDefault(input);
+            return plan;
         }
 
-        public Expression Initializer(TypeInfo type, MarshalSpec spec) =>
-            bindings.TryGetDefaultValue(set, type, out var factory)
-                ? Helper(BindingMember(factory))
-                : DefaultValue(spec);
+        public Expression Initializer(TypeInfo type) => Initializer(type, MarshallingTable.Storage(type, formatter));
+
+        public Expression Initializer(TypeInfo type, MarshalSpec spec)
+        {
+            var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
+            if (plan.Factory is { } factory) return Helper(BindingMember(factory));
+            if (plan.Layout is { } layout) return NewExpressionOf(layout.ClassName);
+            if (plan.Operation is not { } operation) return DefaultValue(spec);
+            return RuntimeCall(operation, plan.Arguments.Select(Argument).ToArray());
+
+            Expression Argument(DefaultArgument argument) => argument.Type is not { } input
+                ? Constant(argument.Constant)
+                : Initializer(input);
+        }
 
         // 内部类名在编译单元内唯一，跨文件时按最终归属合并导入。
         public bool WriteImports(ModuleDocument.Builder output)
@@ -104,8 +121,21 @@ public static partial class JsEmitter
         public string Resolve(RuntimeOp operation) =>
             catalog.Runtime?.Resolve(operation) ?? throw new MissingIntrinsicException(operation);
 
-        public CallExpression RuntimeCall(RuntimeOp operation, params Expression[] arguments) =>
-            Helper(ModuleMember(catalog.Outputs.Runtime, Resolve(operation)), arguments);
+        /// <summary>在运行时调用边界按协议收集可变数量的操作数，保留 CIL 的求值顺序。</summary>
+        /// <remarks>维度和元组字段在 ILAst 中仍是独立操作数。显式构造与隐式默认值共用相同的封装。</remarks>
+        public CallExpression RuntimeCall(RuntimeOp operation, params Expression[] arguments)
+        {
+            var name = ModuleMember(catalog.Outputs.Runtime, Resolve(operation));
+            return operation switch
+            {
+                RuntimeOp.TupleCreate => Helper(name, arguments[0], arguments[1], Pack(arguments[2..])),
+                RuntimeOp.RectangularGet or RuntimeOp.RectangularAddress => Helper(name, arguments[0], Pack(arguments[1..])),
+                RuntimeOp.RectangularSet => Helper(name, arguments[0], Pack(arguments[1..^1]), arguments[^1]),
+                _ => Helper(name, arguments)
+            };
+
+            static ArrayExpression Pack(Expression[] items) => new(NodeList.From<Expression?>(items));
+        }
     }
 
     // 仅这三类操作会调用运行时的 RegisterBytes。普通 Span 视图和托管引用无需回收地址区间。

@@ -235,13 +235,14 @@ internal sealed partial class ILAstTranslation
                 ops[0].OperandCount is not (1 or 2)) throw new Rejected(inst, "compound assignment arity mismatch");
             // Freeze receiver and indices before the getter. The getter can
             // throw, and the RHS can mutate the same object or reference.
-            var address = new LdLoc[operands.Length];
+            var address = new ILInstruction[operands.Length];
             for (int i = 0; i < operands.Length; i++)
             {
                 var value = Read(operands[i], prefix);
                 // A read of the same unaliased local can be used twice. No
                 // user code can replace the reference during the getter.
-                address[i] = operands[i] is IL.LdLoc { Variable: { AddressCount: 0 } v } &&
+                address[i] = value is Instruction { Operation: BoundMakeRef { Target: IrThisReferenceTarget } } ? value :
+                    operands[i] is IL.LdLoc { Variable: { AddressCount: 0 } v } &&
                     (v.IsSingleDefinition || v.Kind == IL.VariableKind.Parameter && v.StoreInstructions.Count == 0) &&
                     value is LdLoc { Variable.AddressCount: 0 } stable
                     ? stable : owner.Snapshot(value, prefix, "compound target");
@@ -260,7 +261,7 @@ internal sealed partial class ILAstTranslation
                 next = result = owner.Snapshot(next, prefix, "compound result");
             var write = owner.Origin(update.Store);
             prefix.Add(new StLoc(null, Operation(store, write,
-                [.. address.Select(a => new LdLoc(a.Variable, a.Origin)), next]), write));
+                [.. address.Select(a => a is LdLoc local ? new LdLoc(local.Variable, a.Origin) : a), next]), write));
             return inst.Parent is IL.Block ? Constant(0, StackType.Int32, origin) : result;
         }
     }

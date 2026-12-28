@@ -42,7 +42,7 @@ public static partial class JsEmitter
 
         private ModuleScope CreateModuleScope(string path,
             IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? uncheckedReceivers = null) =>
-            new(path, catalog, set, bindings, reachability.HasExceptionFilters, frontend, requirements)
+            new(path, catalog, set, formatter, bindings, reachability.HasExceptionFilters, frontend, requirements)
             {
                 UncheckedReceivers = uncheckedReceivers
             };

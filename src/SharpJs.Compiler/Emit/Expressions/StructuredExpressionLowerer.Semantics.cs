@@ -25,20 +25,20 @@ public static partial class JsEmitter
                 case BoundStoreStaticField f:
                     if (f.FromModulePath is { } target)
                         return Helper(imports.ModuleMember(target, JsNaming.SetterName(f.FieldName)), Child(0));
-                    return Assign(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
-                        : new Identifier(f.JsName), FieldValue(Child(0), f.NeedsClone, f.FieldMarshal));
+                    return WriteStorage(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
+                        : new Identifier(f.JsName), Child(0), f.NeedsClone, f.FieldMarshal);
                 case BoundLoadField f:
                     return Clone(Member(Receiver(f.ReceiverIsByRef, f.ReceiverIsValueType), f.FieldJsName), f.NeedsClone);
                 case BoundStoreField f:
-                    return Assign(Member(Receiver(f.ReceiverIsByRef, f.ReceiverIsValueType), f.FieldJsName),
-                        FieldValue(Child(1), f.NeedsClone, f.FieldMarshal));
+                    return WriteStorage(Member(Receiver(f.ReceiverIsByRef, f.ReceiverIsValueType), f.FieldJsName),
+                        Child(1), f.NeedsClone, f.FieldMarshal);
                 case BoundMakeRef { Target: IrMemberReferenceTarget { InitializeOnAddress: true } field } r:
-                    // ldsflda triggers initialization even when the callee ignores the reference.
+                    // 即使接收方从不读引用，ldsflda 也要先触发初始化。常量初始化的类只有普通字段。
                     return new SequenceExpression(NodeList.From<Expression>(
-                        Invoke(Member(new Identifier(field.ReceiverName), "$ensureInitialized")),
-                        MakeReference(imports, ResolveReference(field), r.NeedsClone, r.Marshal)));
+                        ResolveReference(field),
+                        MakeReference(ResolveReference(field), r.NeedsClone, r.Marshal)));
                 case BoundMakeRef r:
-                    return MakeReference(imports, ResolveReference(r.Target), r.NeedsClone, r.Marshal);
+                    return MakeReference(ResolveReference(r.Target), r.NeedsClone, r.Marshal);
                 case BoundMakeModuleFieldRef r:
                     Expression targetField = new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName));
                     if (r.Projection != null) targetField = ProjectEnum(targetField, r.Projection, inbound: true);
@@ -48,13 +48,16 @@ public static partial class JsEmitter
                 case BoundMakeFieldRef f:
                     return MakeFieldReference(f, f.ReceiverIsByRef ? Child(0) : Receiver(false, f.ReceiverIsValueType));
                 case BoundLoadIndirect l: return Clone(Invoke(Member(Child(0), "get")), l.NeedsClone);
-                case BoundStoreIndirect s: return Invoke(Member(Child(0), "set"), FieldValue(Child(1), s.NeedsClone, s.Marshal));
+                // 引用的 setter 已知目标位置，统一由它负责复制和更新活动别名。
+                case BoundStoreIndirect s: return Invoke(Member(Child(0), "set"),
+                    s.NeedsClone ? Child(1) : CoerceForField(Child(1), s.Marshal));
                 case BoundInitObj i: return i.IsRefCell ? Invoke(Member(Child(0), "set"), NewExpressionOf(i.TypeJsName)) : NewExpressionOf(i.TypeJsName);
                 case BoundBox { Nullable: true } b: return imports.RuntimeCall(RuntimeOp.NullableBox, Literal(b.TypeTag), Child(0));
-                case BoundUnboxAny { Nullable: true } u: return imports.RuntimeCall(RuntimeOp.NullableUnbox, Child(0), Literal(u.TypeTag));
                 case BoundBox b: return imports.RuntimeCall(RuntimeOp.Box, Literal(b.TypeTag), Child(0), ExprBoolean(b.IsValueType));
-                case BoundUnboxAny { Type: StackType.ManagedRef } u: return imports.RuntimeCall(RuntimeOp.UnboxReference, Child(0), Literal(u.TypeTag));
-                case BoundUnboxAny u: return imports.RuntimeCall(RuntimeOp.UnboxAny, Child(0), Literal(u.TypeTag), ExprBoolean(u.IsValueType));
+                case BoundUnboxAny u:
+                    return u.Helper == RuntimeOp.UnboxAny
+                        ? imports.RuntimeCall(u.Helper, Child(0), Literal(u.TypeTag), ExprBoolean(u.IsValueType))
+                        : imports.RuntimeCall(u.Helper, Child(0), Literal(u.TypeTag));
                 case BoundIsInst i: return imports.RuntimeCall(RuntimeOp.IsInst, Child(0), Literal(i.TypeTag));
                 case BoundCastClass c: return imports.RuntimeCall(RuntimeOp.CastClass, Child(0), Literal(c.TypeTag));
                 case BoundUnary u: return RenderUnary(u, Child(0));
@@ -75,15 +78,16 @@ public static partial class JsEmitter
                     return CreateDelegate(d, Child(0), Member(saved, "fn"), Member(saved, "key"), Member(saved, "arity"));
                 case BoundNewArray a:
                     Expression ctor = a.TypedArrayCtor is { } ctorName ? new Identifier(ctorName) : Null();
-                    Expression factory = a.NullableElements ? new ArrowFunctionExpression(NodeList.Empty<Node>(), Null(), true, false) :
-                        a.StructTypeJs is { } type ? new ArrowFunctionExpression(NodeList.Empty<Node>(),
-                        NewExpressionOf(type), true, false) : Null();
-                    Expression[] allocation = [ctor, Child(0), Literal(a.ElemTypeTag), factory];
+                    // 每个元素按声明独立构造。没有 JS 类的值也复用隐式字段和局部的默认值工厂。
+                    Expression factory = a.ElementDefault is { } element
+                        ? new ArrowFunctionExpression(NodeList.Empty<Node>(), imports.Initializer(element), true, false) : Null();
+                    Expression[] allocation = a.Rank == 1 ? [ctor, Child(0), Literal(a.ElemTypeTag), factory]
+                        : [Literal(a.ElemTypeTag), new ArrayExpression(NodeList.From<Expression?>(arguments)), ctor, factory];
                     if (a.NativeElement is { } native)
                         allocation = native.IsValueType
                             ? [.. allocation, Null(), ExprBoolean(true)]
                             : [.. allocation, HostElementConstructor(native.Constructor)];
-                    var array = imports.RuntimeCall(RuntimeOp.NewArr, allocation);
+                    var array = imports.RuntimeCall(a.Allocation, allocation);
                     return a.CovariantTags.IsDefaultOrEmpty ? array : imports.RuntimeCall(RuntimeOp.TagArray, array,
                         new ArrayExpression(NodeList.From<Expression?>(a.CovariantTags.Select(t => (Expression?)Literal(t)).ToArray())));
                 case BoundArrayLength: return imports.RuntimeCall(RuntimeOp.LdLen, Child(0));
@@ -116,30 +120,30 @@ public static partial class JsEmitter
             // the cell and follow it on each access, even after a whole-struct store.
             var receiver = new Identifier("$r");
             Expression target = field.ReceiverIsByRef ? Invoke(Member(receiver, "get")) : receiver;
-            var reference = MakeReference(imports, Member(target, field.FieldJsName), field.FieldIsStruct, field.Marshal);
+            var reference = MakeReference(Member(target, field.FieldJsName), field.FieldIsStruct, field.Marshal);
             return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(receiver), reference, true, false), value);
         }
 
-        private Expression Clone(Expression expression, bool clone)
+        private Expression Clone(Expression expression, bool clone) =>
+            clone ? imports.RuntimeCall(RuntimeOp.CopyValue, expression) : expression;
+
+        // 通过 ref 改写同一存储时，正在执行的结构体方法仍持有原 this。复制到原存储才能
+        // 让双方看到同一次更新。带副作用的字段接收者不能既作为左值又在复制参数中求值。
+        private Expression WriteStorage(Expression target, Expression value, bool clone, MarshalSpec spec)
         {
-            if (!clone) return expression;
-            // A freshly copied call result has no intervening alias.
-            if (expression is CallExpression { Callee: Identifier callee, Arguments.Count: 1 } &&
-                callee.Name == imports.ModuleMember(imports.Outputs.Runtime, imports.Resolve(RuntimeOp.CopyValue)))
-                return expression;
-            return imports.RuntimeCall(RuntimeOp.CopyValue, expression);
+            if (target is ThisExpression) return imports.RuntimeCall(RuntimeOp.CopyValue, value, target);
+            if (!clone) return Assign(target, CoerceForField(value, spec));
+            if (target is MemberExpression { Object: not (Identifier or ThisExpression), Property: Identifier field } member)
+                return imports.RuntimeCall(RuntimeOp.StoreStructField, member.Object, Literal(field.Name), value);
+            return Assign(target, imports.RuntimeCall(RuntimeOp.CopyValue, value, target));
         }
 
-        private Expression FieldValue(Expression value, bool clone, MarshalSpec spec) =>
-            clone ? Clone(value, true) : CoerceForField(value, spec);
-
-        private static Expression MakeReference(ModuleScope imports, Expression target, bool clone, MarshalSpec spec)
+        private Expression MakeReference(Expression target, bool clone, MarshalSpec spec)
         {
             var read = spec.TextEnum == null ? target : ProjectEnum(target, spec, inbound: true);
             var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), read, true, false);
             var parameter = new Identifier("$v");
-            var value = clone ? imports.RuntimeCall(RuntimeOp.CopyValue, parameter) : CoerceForField(parameter, spec);
-            var body = BodyOf([new NonSpecialExpressionStatement(Assign(target, value))]);
+            var body = BodyOf([new NonSpecialExpressionStatement(WriteStorage(target, parameter, clone, spec))]);
             var setter = new ArrowFunctionExpression(NodeList.From<Node>(parameter), body, false, false);
             return imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);
         }

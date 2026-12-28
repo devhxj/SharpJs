@@ -167,17 +167,23 @@ public static partial class JsEmitter
                 switch (instruction.Operation)
                 {
                     case BoundInitObj { IsRefCell: true } init:
-                        return new(Assign(storage, NewExpressionOf(init.TypeJsName)), instruction);
+                        var initial = NewExpressionOf(init.TypeJsName);
+                        return new(storage is Identifier ? Assign(storage, initial)
+                            : imports.RuntimeCall(RuntimeOp.CopyValue, initial, storage), instruction);
+                    case BoundLoadIndirect load:
+                        return new(Clone(storage, load.NeedsClone), instruction);
+                    case BoundStoreIndirect store:
+                        return new(WriteStorage(storage, Lower(instruction.Children[1]), store.NeedsClone, store.Marshal), instruction);
                     case BoundLoadField { ReceiverIsByRef: true } load:
                         return new(Clone(Member(storage, load.FieldJsName), load.NeedsClone), instruction);
                     case BoundMakeFieldRef { ReceiverIsByRef: true } field:
-                        return new(MakeReference(imports, Member(storage, field.FieldJsName),
+                        return new(MakeReference(Member(storage, field.FieldJsName),
                             field.FieldIsStruct, field.Marshal), instruction);
                     case BoundStoreField { ReceiverIsByRef: true } store:
                         var value = Translate(instruction.Children[1], store.FieldMarshal.Kind == ValueKind.Boolean
                             ? ExpressionUse.Boolean : ExpressionUse.Value);
-                        return new(Assign(Member(storage, store.FieldJsName),
-                            FieldValue(value, store.NeedsClone, store.FieldMarshal)), instruction);
+                        return new(WriteStorage(Member(storage, store.FieldJsName),
+                            value, store.NeedsClone, store.FieldMarshal), instruction);
                 }
             }
             if (instruction.Operation is BoundLoadField { ReceiverIsByRef: false } fieldLoad && KnownNonNull(instruction.Children[0]))
@@ -185,8 +191,8 @@ public static partial class JsEmitter
             if (instruction.Operation is BoundStoreField { ReceiverIsByRef: false } fieldStore && KnownNonNull(instruction.Children[0]))
             {
                 var operands = TranslateOperands(instruction);
-                return new(Assign(Member(operands[0], fieldStore.FieldJsName),
-                    FieldValue(operands[1], fieldStore.NeedsClone, fieldStore.FieldMarshal)), instruction);
+                return new(WriteStorage(Member(operands[0], fieldStore.FieldJsName),
+                    operands[1], fieldStore.NeedsClone, fieldStore.FieldMarshal), instruction);
             }
             return new(RenderSemantic(instruction.Operation, TranslateOperands(instruction)), instruction);
         }
@@ -195,14 +201,15 @@ public static partial class JsEmitter
         {
             LdLoc { Variable: { Kind: VariableKind.Parameter, Index: 0, StoreCount: 0, AddressCount: 0 } }
                 when writer.NonNullThis => true,
-            Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadConst { Value: string } } or
+            Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadConst { Value: string }
+                or BoundBox { AlwaysAllocates: true } } or
                 Instruction { Operation: BoundCall { Target: IrHostCallTarget
                     { Member.Operation: Metadata.HostOperation.Literal or Metadata.HostOperation.Copy } } } or
                 DelegateValue or LdLoc { NonNull: true } => true,
             OrderedValue ordered => KnownNonNull(ordered.Children[^1], depth + 1),
             NullCoalescingStore or NullCoalescingValue => KnownNonNull(value.Children[1], depth + 1),
-            Instruction { Operation: BoundCastClass cast, Children: [LdLoc { NonNull: true } tested] }
-                when tested.TestedType == cast.TypeTag => true,
+            // castclass 成功时保留原引用。非空输入至多引发类型异常，不能在成功路径变成 null。
+            Instruction { Operation: BoundCastClass, Children: [var source] } => KnownNonNull(source, depth + 1),
             ConditionalValue c => KnownNonNull(c.WhenTrue, depth + 1) && KnownNonNull(c.WhenFalse, depth + 1),
             LdLoc { Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var definition] } } =>
                 KnownNonNull(definition.Value, depth + 1),
@@ -211,13 +218,13 @@ public static partial class JsEmitter
 
         private Expression? DirectStructStorage(ILInstruction operand)
         {
-            if (operand is not Instruction { Operation: BoundMakeRef { NeedsClone: true } reference }) return null;
-            if (reference.Target is IrLocalReferenceTarget local) return Variable(function.Locals[local.Index]);
-            if (reference.Target is IrNamedReferenceTarget named)
-                foreach (var parameter in function.Method.Parameters)
-                    if (parameter.Name == named.Name && parameter.IsValueType && !parameter.IsByRef)
-                        return Variable(function.Parameters[parameter.Index]);
-            return null;
+            // 整个字段链都基于稳定的结构体位置时，闭包每次重新读取这条链，仍能跟随外层写回。
+            return operand is Instruction { HasDirectStructStorage: true } address ? Resolve(address) : null;
+
+            Expression Resolve(Instruction location) =>
+                location.Operation is BoundMakeFieldRef field
+                    ? Member(Resolve((Instruction)location.Children[0]), field.FieldJsName)
+                    : ResolveReference(((BoundMakeRef)location.Operation).Target);
         }
 
         private Expression[] TranslateOperands(Instruction instruction)
@@ -423,7 +430,8 @@ public static partial class JsEmitter
         private Expression ResolveReference(IrReferenceTarget target) => target switch
         {
             IrLocalReferenceTarget local => Variable(function.Locals[local.Index]),
-            IrNamedReferenceTarget { Name: "this" } when function.Method.IsInstance => new ThisExpression(),
+            IrThisReferenceTarget => new ThisExpression(),
+            IrParameterReferenceTarget parameter => Variable(function.Parameters[parameter.Index]),
             IrNamedReferenceTarget named => new Identifier(named.Name),
             IrMemberReferenceTarget member => Member(new Identifier(member.ReceiverName), member.MemberName),
             _ => throw new InvalidOperationException($"Unknown reference target {target.GetType().Name}.")

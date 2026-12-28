@@ -19,11 +19,10 @@ internal static partial class ReachabilityAnalyzer
             if (FrameworkAssembly.IsFramework(item.Assembly) &&
                 !_frameworkBodies.Contains(item.Assembly, item.Handle, item.Inst)) return;
             var metadata = item.Assembly.Metadata;
-            IlMethodBody body;
-            ILAstSites sites;
+            ILAstSession.MethodInput input;
             try
             {
-                (body, sites, _) = session.BorrowInput(item.Assembly, item.Handle);
+                input = session.BorrowInput(item.Assembly, item.Handle);
             }
             catch (BadImageFormatException exception)
             {
@@ -31,6 +30,7 @@ internal static partial class ReachabilityAnalyzer
                 return;
             }
 
+            var body = input.Body;
             _instructions += body.Instructions.Length;
             if (!_hasExceptionFilters && !body.ExceptionRegions.IsDefaultOrEmpty)
                 _hasExceptionFilters = body.ExceptionRegions.Any(r => r.Kind == ExceptionRegionKind.Filter);
@@ -40,7 +40,7 @@ internal static partial class ReachabilityAnalyzer
             {
                 foreach (var local in members.Locals(body.LocalSignature))
                 {
-                    RecordDefaultFactory(local, item.Module);
+                    RecordConstructedDefault(local, item.Module);
                     MarkTypeInfo(local, metadata, item.Module);
                 }
             }
@@ -51,7 +51,7 @@ internal static partial class ReachabilityAnalyzer
 
             foreach (var instruction in body.ReferenceSites)
             {
-                try { FollowReference(item, members, sites, instruction); }
+                try { FollowReference(item, members, input, instruction); }
                 catch (BadImageFormatException exception)
                 {
                     var kind = instruction.Reference.Kind == HandleKind.StandaloneSignature ? "独立签名" : "成员引用";
@@ -61,7 +61,7 @@ internal static partial class ReachabilityAnalyzer
             }
         }
 
-        private void FollowReference(MethodItem item, MemberContext members, ILAstSites sites, IlInstruction instruction)
+        private void FollowReference(MethodItem item, MemberContext members, ILAstSession.MethodInput input, IlInstruction instruction)
         {
             if (instruction.Reference.Kind == HandleKind.UserString)
             {
@@ -87,16 +87,16 @@ internal static partial class ReachabilityAnalyzer
                 case HandleKind.MethodDefinition:
                 case HandleKind.MemberReference:
                 case HandleKind.MethodSpecification:
-                    var constrainedType = members.Constraint(instruction.Constraint);
+                    var constrainedType = members.TypeOperand(instruction.Constraint);
                     var call = members.Method(handle);
-                    var receiver = sites.ReceiverAt(instruction.NextOffset);
+                    var receiver = input.ReceiverAt(instruction.NextOffset, members);
                     if (receiver.Identity)
                     {
                         if (receiver.Sources == null) _unknownIdentity = true;
                         else foreach (var source in receiver.Sources) ObserveIdentity(source.Assembly, source.Type);
                     }
                     if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn &&
-                        MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, receiver.Sources,
+                        MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, receiver,
                             opcode, constrainedType, _formatter) is { } implementation)
                     {
                         if (bindings.Restriction(set, call) is { } denied)
@@ -145,8 +145,7 @@ internal static partial class ReachabilityAnalyzer
                     ObserveIdentity(tested.Assembly, tested.Handle);
             }
             if (opcode == ILOpCode.Initobj && RecordConstructedDefault(type, item.Module)) return;
-            if (opcode == ILOpCode.Newarr && FrameworkTypeInfo.IsValueTuple(type))
-                RecordConstructedDefault(type, item.Module);
+            if (opcode == ILOpCode.Newarr) RecordConstructedDefault(type, item.Module);
 
             var metadata = item.Assembly.Metadata;
             MarkTypeInfo(type, metadata, item.Module);

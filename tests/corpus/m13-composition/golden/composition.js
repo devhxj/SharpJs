@@ -1,7 +1,7 @@
 import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./clr/DefaultInterpolatedStringHandlerModule.js";
 import { _4782117440ef72b9, _9a7c46b53a340073, _e34658edc6032aec } from "./clr/DictionaryT2Module.js";
 import { Aggregate, OrderBy, ThenBy } from "./clr/EnumerableModule.js";
-import { AddCheckedUInt32, AwaitAsync, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateObject, CreateReference, EnsureNotNull, EqualityComparerDefault, EqualityComparerEquals, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetInnerException, InitializeArray, IsAwaiterCompleted, IsInstance, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./runtime.mjs";
+import { AddCheckedUInt32, AwaitAsync, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateObject, CreateReference, CreateTypeInitializationError, EnsureNotNull, EqualityComparerDefault, EqualityComparerEquals, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetInnerException, InitializeArray, IsAwaiterCompleted, IsInstance, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./runtime.mjs";
 
 class $Example_Composition$Lambdas {
   $type = "Composition/<>c";
@@ -10,9 +10,7 @@ class $Example_Composition$Lambdas {
   static $s_$callback11_2 = null;
   static $s_$singleton = null;
   static {
-    (() => {
-      $Example_Composition$Lambdas.$s_$singleton = $Example_Composition$Lambdas.$new__();
-    })();
+    $Example_Composition$Lambdas.$s_$singleton = $Example_Composition$Lambdas.$new__();
   }
   static $new__() {
     const $o = new $Example_Composition$Lambdas;
@@ -65,8 +63,8 @@ class $Example_Composition$FirstCompleted$State14 {
   $builder = null;
   $state = 0;
   n = 0;
-  $clone() {
-    const $c = new $Example_Composition$FirstCompleted$State14;
+  $clone($c) {
+    $c ??= new $Example_Composition$FirstCompleted$State14;
     $c.$awaiter1 = this.$awaiter1;
     $c.$awaiter2 = this.$awaiter2;
     $c.$builder = this.$builder;
@@ -75,10 +73,10 @@ class $Example_Composition$FirstCompleted$State14 {
     return $c;
   }
   MoveNext__() {
-    let result = 0;
+    let result;
     let value2 = null;
-    let result2 = null;
-    let result3 = null;
+    let result2;
+    let result3;
     let total = this.$state;
     try {
       $join0: {
@@ -91,56 +89,44 @@ class $Example_Composition$FirstCompleted$State14 {
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, TagTask(TaskFromResult(99), "System.Threading.Tasks.Task<int32>"), false);
           result2 = GetAwaiter(TagTask(WhenAny(array), "System.Threading.Tasks.Task<System.Threading.Tasks.Task<int32>>"));
-          if (!IsAwaiterCompleted(CreateReference(() => result2, $v => {
-            result2 = $v;
-          }))) {
+          if (!IsAwaiterCompleted(result2)) {
             this.$state = 0;
             this.$awaiter1 = result2;
-            AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-              $r.$builder = $v;
-            }))(this), CreateReference(() => result2, $v => {
+            AwaitAsync(CreateReference(() => this.$builder, $v => {
+              this.$builder = $v;
+            }), CreateReference(() => result2, $v => {
               result2 = $v;
             }), this, $sm => $sm.MoveNext__());
             return;
           }
         } else {
           result2 = this.$awaiter1;
-          ($r => CreateReference(() => $r.$awaiter1, $v => {
-            $r.$awaiter1 = $v;
-          }))(this).set(null);
+          this.$awaiter1 = null;
           const value4 = -1;
           total = value4;
           this.$state = value4 | 0;
         }
-        value2 = TagTask(GetAwaiterResult(CreateReference(() => result2, $v => {
-          result2 = $v;
-        })), "System.Threading.Tasks.Task<int32>");
+        value2 = TagTask(GetAwaiterResult(result2), "System.Threading.Tasks.Task<int32>");
       }
       try {
         if ((total | 0) !== 1) {
           result3 = GetAwaiter(value2);
-          if (!IsAwaiterCompleted(CreateReference(() => result3, $v => {
-            result3 = $v;
-          }))) {
+          if (!IsAwaiterCompleted(result3)) {
             this.$state = 1;
             this.$awaiter2 = result3;
-            AwaitAsync(($r => CreateReference(() => $r.$builder, $v => {
-              $r.$builder = $v;
-            }))(this), CreateReference(() => result3, $v => {
+            AwaitAsync(CreateReference(() => this.$builder, $v => {
+              this.$builder = $v;
+            }), CreateReference(() => result3, $v => {
               result3 = $v;
             }), this, $sm => $sm.MoveNext__());
             return;
           }
         } else {
           result3 = this.$awaiter2;
-          ($r => CreateReference(() => $r.$awaiter2, $v => {
-            $r.$awaiter2 = $v;
-          }))(this).set(null);
+          this.$awaiter2 = null;
           this.$state = -1 | 0;
         }
-        result = GetAwaiterResult(CreateReference(() => result3, $v => {
-          result3 = $v;
-        }));
+        result = GetAwaiterResult(result3);
       } catch ($caught) {
         if (IsInstance($caught, "System.InvalidOperationException") !== null) {
           result = -2;
@@ -151,17 +137,13 @@ class $Example_Composition$FirstCompleted$State14 {
       if (IsInstance($caught, "System.Exception") !== null) {
         const value3 = $caught;
         this.$state = -2 | 0;
-        SetAsyncException(($r => CreateReference(() => $r.$builder, $v => {
-          $r.$builder = $v;
-        }))(this), value3);
+        SetAsyncException(this.$builder, value3);
         return;
       } else
         throw $caught;
     }
     this.$state = -2 | 0;
-    SetAsyncResult(($r => CreateReference(() => $r.$builder, $v => {
-      $r.$builder = $v;
-    }))(this), result);
+    SetAsyncResult(this.$builder, result);
   }
 }
 
@@ -207,23 +189,18 @@ class $Example_Composition_2FFailed {
     $Example_Composition_2FFailed.$ensureInitialized();
     $Example_Composition_2FFailed.$storage$s_Value = $value;
   }
-  static $initStarted = false;
-  static $initError = null;
   static $ensureInitialized() {
-    if ($Example_Composition_2FFailed.$initError !== null) {
-      throw $Example_Composition_2FFailed.$initError;
-    }
-    if ($Example_Composition_2FFailed.$initStarted) {
-      return;
-    }
-    $Example_Composition_2FFailed.$initStarted = true;
+    $Example_Composition_2FFailed.$ensureInitialized = () => { };
     try {
       __set_attempts(attempts + 1 | 0);
       $Example_Composition_2FFailed.$s_Value = 5;
       throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
     } catch ($initCause) {
-      $Example_Composition_2FFailed.$initError = CreateException(["System.TypeInitializationException", "System.SystemException", "System.Exception", "System.Object"], "The type initializer for 'Composition+Failed' threw an exception.", $initCause, null);
-      throw $Example_Composition_2FFailed.$initError;
+      const $initError = CreateTypeInitializationError("Composition+Failed", $initCause);
+      $Example_Composition_2FFailed.$ensureInitialized = () => {
+        throw $initError;
+      };
+      throw $initError;
     }
   }
 }
@@ -233,8 +210,8 @@ class $Example_Composition_2FKey {
   $types = ["Composition/Key", "System.IEquatable<Composition/Key>", "System.ValueType", "System.Object"];
   $backing$A = 0;
   $backing$B = 0;
-  $clone() {
-    const $c = new $Example_Composition_2FKey;
+  $clone($c) {
+    $c ??= new $Example_Composition_2FKey;
     $c.$backing$A = this.$backing$A;
     $c.$backing$B = this.$backing$B;
     return $c;
@@ -261,8 +238,8 @@ class $Example_Composition_2FPair {
   $types = ["Composition/Pair", "System.ValueType", "System.Object"];
   Left = 0;
   Right = 0;
-  $clone() {
-    const $c = new $Example_Composition_2FPair;
+  $clone($c) {
+    $c ??= new $Example_Composition_2FPair;
     $c.Left = this.Left;
     $c.Right = this.Right;
     return $c;
@@ -330,21 +307,13 @@ export function Dispatch(derived) {
 export function FirstCompleted(n) {
   n = n | 0;
   let value = new $Example_Composition$FirstCompleted$State14;
-  const reference = CreateReference(() => value, $v => {
-    value = Clone($v);
-  });
-  const value2 = CreateAsyncBuilder();
-  reference.get().$builder = value2;
+  value.$builder = CreateAsyncBuilder();
   value.n = n | 0;
   value.$state = -1 | 0;
   StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
     value.$builder = $v;
-  }), CreateReference(() => value, $v => {
-    value = Clone($v);
-  }), $sm => $sm.MoveNext__());
-  return TagTask(GetAsyncTask(CreateReference(() => value.$builder, $v => {
-    value.$builder = $v;
-  })), "System.Threading.Tasks.Task<int32>");
+  }), value, $sm => $sm.MoveNext__());
+  return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<int32>");
 }
 export function Formatted(n) {
   n = n | 0;
@@ -394,14 +363,10 @@ export function OrderedFold(n) {
 }
 function Replace(whole, field, x) {
   let pair = new $Example_Composition_2FPair;
-  const reference = CreateReference(() => pair, $v => {
-    pair = Clone($v);
-  });
-  const value3 = x + 1 | 0;
-  reference.get().Left = value3 | 0;
+  pair.Left = x + 1 | 0;
   pair.Right = 4;
   const value2 = Clone(pair);
-  whole.set(Clone(value2));
+  whole.set(value2);
   const value = field.get();
   field.set(value + 3 | 0);
 }
@@ -416,10 +381,10 @@ export function StoreAndReplace(x) {
   const value = Clone(pair);
   _4782117440ef72b9(value3, Clone(value2), Clone(value));
   Replace(CreateReference(() => pair, $v => {
-    pair = Clone($v);
+    pair = Clone($v, pair);
   }), CreateReference(() => pair.Right, $v => {
     pair.Right = $v | 0;
   }), x);
-  const pair2 = Clone(_e34658edc6032aec(value3, Clone($Example_Composition_2FKey.$new__int32_int32(x, 1))));
-  return ((Math.imul(Clone(pair2).Left, 1000) + Math.imul(Clone(pair2).Right, 100) | 0) + Math.imul(Clone(pair).Left, 10) | 0) + Clone(pair).Right | 0;
+  const pair2 = Clone(_e34658edc6032aec(value3, $Example_Composition_2FKey.$new__int32_int32(x, 1)));
+  return ((Math.imul(pair2.Left, 1000) + Math.imul(pair2.Right, 100) | 0) + Math.imul(pair.Left, 10) | 0) + pair.Right | 0;
 }

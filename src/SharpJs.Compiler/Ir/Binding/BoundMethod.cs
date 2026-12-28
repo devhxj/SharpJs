@@ -89,10 +89,28 @@ internal sealed class BoundMethod
         return args;
     }
 
-    /// <summary>确认 initobj 的最后一步只把紧邻的工厂结果写回原地址。内联 default 时才能省略这次写入。</summary>
-    internal bool StoresFactoryResult(BoundOperation[] site) =>
-        site is [.., BoundRuntimeCall or BoundCall, BoundStoreIndirect { NeedsClone: false } store] &&
-        Arguments.TryGetValue(store, out var operands) && operands is [0, var value] && value == ~(site.Length - 2);
+    /// <summary>核实目标地址仅在工厂返回后用于写回。内联 default 时才能省略这次写入。</summary>
+    internal bool StoresFactoryResult(BoundOperation[] site)
+    {
+        if (site is not [.., BoundRuntimeCall or BoundCall or BoundCopy, BoundStoreIndirect store] ||
+            !Arguments.TryGetValue(store, out var operands) || operands is not [0, var value] ||
+            value != ~(site.Length - 2)) return false;
+        for (int i = 0; i < site.Length - 1; i++)
+            if (!Arguments.TryGetValue(site[i], out var inputs) || inputs.Contains(0)) return false;
+        return true;
+    }
+
+    /// <summary>确认展开只给直接运行时调用穿插常量。每个原始操作数必须按求值顺序使用一次。</summary>
+    internal bool PassesInputsOnce(BoundOperation[] site, int first, int count)
+    {
+        if (site[^1] is not BoundRuntimeCall { DispatchSlot: null, CallbackSlot: null } call ||
+            !Arguments.TryGetValue(call, out var inputs)) return false;
+        for (int i = 0; i < site.Length - 1; i++)
+            if (site[i] is not BoundLoadConst) return false;
+        foreach (int input in inputs)
+            if (input >= 0 && input != first++) return false;
+        return first == count;
+    }
 
     /// <summary>只读接收者按原序使用一次，后续附加项都必须是编译器提供的常量。</summary>
     internal bool ReadsReceiverWithConstants(BoundOperation[] site)

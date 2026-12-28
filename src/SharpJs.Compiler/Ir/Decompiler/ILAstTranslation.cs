@@ -215,6 +215,8 @@ internal sealed partial class ILAstTranslation
         }
         variable.AddressCount = original.AddressCount;
         variable.StoreCount = original.StoreCount;
+        if (variable.Kind == VariableKind.Local)
+            variable.UsesInitialValue = variable.UsesInitialValue == true || original.UsesInitialValue;
         variables.Add(original, variable);
         return variable;
     }

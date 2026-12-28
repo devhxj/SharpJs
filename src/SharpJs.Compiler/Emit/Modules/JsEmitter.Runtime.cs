@@ -26,7 +26,7 @@ public static partial class JsEmitter
         // 与用户模块的依赖隔离。运行时方法若需要自举适配或类型，必须报告原始依赖，
         // 不能让它们变成新的编译入口。模块内的名字和异常计划仍由所有方法共享。
         var local = new RuntimeRequirements();
-        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, set, bindings, false, frontend, local)
+        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, set, formatter, bindings, false, frontend, local)
             { RuntimeFields = fields };
         while (pending.TryDequeue(out var name))
         {

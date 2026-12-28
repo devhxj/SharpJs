@@ -5,8 +5,8 @@ class $Example_Cell {
   $type = "Cell";
   $types = ["Cell", "System.ValueType", "System.Object"];
   Value = 0;
-  $clone() {
-    const $c = new $Example_Cell;
+  $clone($c) {
+    $c ??= new $Example_Cell;
     $c.Value = this.Value;
     return $c;
   }
@@ -137,13 +137,13 @@ export function Locked(fail) {
 export function Matrix(row, column) {
   row = row | 0;
   column = column | 0;
-  const value2 = RectangularArray("System.Int32", [2, 3], Int32Array, null);
+  const array = RectangularArray("System.Int32", [2, 3], Int32Array, null);
   try {
-    RectangularSet(value2, [row, column], 11);
-    const reference = RectangularAddress(value2, [row, column]);
-    const value3 = reference.get();
-    reference.set(value3 + 5 | 0);
-    return (RectangularGet(value2, [row, column]) + Math.imul(ArrayDimension(value2, 0), 100) | 0) + Math.imul(ArrayDimension(value2, 1), 10) | 0;
+    RectangularSet(array, [row, column], 11);
+    const reference = RectangularAddress(array, [row, column]);
+    const value2 = reference.get();
+    reference.set(value2 + 5 | 0);
+    return (RectangularGet(array, [row, column]) + Math.imul(ArrayDimension(array, 0), 100) | 0) + Math.imul(ArrayDimension(array, 1), 10) | 0;
   } catch ($caught) {
     if (IsInstance($caught, "System.IndexOutOfRangeException") !== null) {
       return -1;
@@ -188,24 +188,16 @@ export function RuntimeType(text) {
 }
 export function StructMatrix(value) {
   value = value | 0;
-  const value5 = RectangularArray("Cell", [2, 2], null, () => new $Example_Cell);
+  const array = RectangularArray("Cell", [2, 2], null, () => new $Example_Cell);
   let cell3 = new $Example_Cell;
   cell3.Value = value | 0;
-  const value4 = Clone(cell3);
-  RectangularSet(value5, [1, 0], value4);
-  let cell = value4;
-  const reference2 = CreateReference(() => cell.Value, $v => {
-    cell.Value = $v | 0;
-  });
-  const value3 = reference2.get();
-  reference2.set(value3 + 1 | 0);
-  let cell2 = Clone(RectangularGet(value5, [1, 0]));
-  const reference = CreateReference(() => cell2.Value, $v => {
-    cell2.Value = $v | 0;
-  });
-  const value2 = reference.get();
-  reference.set(value2 + 2 | 0);
-  return (Math.imul(RectangularAddress(value5, [1, 0]).get().Value, 100) + Math.imul(cell2.Value, 10) | 0) + cell.Value | 0;
+  const value2 = Clone(cell3);
+  RectangularSet(array, [1, 0], value2);
+  let cell = value2;
+  cell.Value = cell.Value + 1 | 0;
+  let cell2 = Clone(RectangularGet(array, [1, 0]));
+  cell2.Value = cell2.Value + 2 | 0;
+  return (Math.imul(RectangularGet(array, [1, 0]).Value, 100) + Math.imul(cell2.Value, 10) | 0) + cell.Value | 0;
 }
 export function TaskIdentity(number) {
   const value2 = number ? TagTask(TaskFromResult(3), "System.Threading.Tasks.Task<int32>") : TagTask(TaskFromResult("3"), "System.Threading.Tasks.Task<string>");

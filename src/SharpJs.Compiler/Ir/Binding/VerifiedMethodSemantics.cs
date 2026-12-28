@@ -44,6 +44,45 @@ internal readonly struct VerifiedMethodSemantics
     internal int? LineAt(int offset) => _method.Symbols?.At(offset)?.Line;
 
     internal VerifiedBindingFacts ReadBindingFacts() => VerifiedBindingFacts.Read(_method);
+
+    /// <summary>识别仅按原顺序转发形参的静态模块方法。参数转换、其他调用或条件分支均保留原语义。</summary>
+    internal IrModuleCallTarget? ForwardedCall()
+    {
+        if (BlockCount != 1 || !ExceptionRegions.IsEmpty || _method.IsInstance ||
+            Blocks[0].Transfer.Kind != VerifiedTransferKind.Return) return null;
+        var operations = Blocks[0].Operations;
+        if (operations.Length < 2 || operations.Length != _method.Parameters.Length + 1 ||
+            operations[^1] is not BoundCall { Target: IrModuleCallTarget target, DispatchSlot: null, Arity: var arity }
+            || arity != _method.Parameters.Length) return null;
+        for (int i = 0; i < arity; i++)
+            if (operations[i] is not BoundLoadArg { Index: var index, NeedsClone: false } || index != i)
+                return null;
+        return target;
+    }
+
+    private bool ReturnsDirectly => BlockCount == 1 && ExceptionRegions.IsEmpty &&
+        Blocks[0].Transfer is { Kind: VerifiedTransferKind.Return, HasValue: false };
+
+    // 已消去的 Object::.ctor 只留下对 this 的读取。
+    internal bool IsEmptyConstructor => ReturnsDirectly &&
+        Blocks[0].Operations is [] or [BoundLoadArg { Index: 0, NeedsClone: false }];
+
+    /// <summary>确认整个初始化器只向自身静态存储写入独立初值，不会观察尚未完成的初始化。</summary>
+    internal bool WritesOnlyInitialValues(string owner, Func<string, bool> canAllocate)
+    {
+        if (!ReturnsDirectly) return false;
+        var operations = Blocks[0].Operations;
+        if ((operations.Length & 1) != 0) return false;
+        for (int i = 0; i < operations.Length; i += 2)
+        {
+            if (operations[i + 1] is not BoundStoreStaticField { IsInternalTypeField: true, NeedsClone: false,
+                    InternalTypeJsName: var target } || target != owner) return false;
+            if (operations[i] is BoundLoadConst { Value: null or int or long or float or double or string }) continue;
+            if (operations[i] is not BoundNewObj { TypeJsName: var type, FactoryName: var factory,
+                    Arity: 0, IsValueType: false } || type != owner || !canAllocate(factory)) return false;
+        }
+        return true;
+    }
 }
 
 /// <summary>A zero-allocation enumeration of verified blocks.</summary>

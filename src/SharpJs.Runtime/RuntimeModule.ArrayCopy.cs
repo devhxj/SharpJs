@@ -24,17 +24,6 @@ public static partial class RuntimeModule
         }
     }
 
-    [Jazor(Op.Import, RuntimeOp.TupleArray)]
-    public static object? TupleArray(int length, object initial)
-    {
-        if (length < 0) throw new OverflowException();
-        var array = JsRuntime.ArrayFilled(length, null);
-        JsRuntime.Set(array, "$type", JsRuntime.Concat2(JsRuntime.GetText(initial, "$type"), "[]"));
-        JsRuntime.SetBoolean(array, "$elemIsStruct", true);
-        for (int i = 0; i < length; ++i) JsRuntime.SetIndex(array, i, Clone(initial));
-        return array;
-    }
-
     public static void CopyArrayRange(object? source, int sourceIndex, object? destination, int destinationIndex, int length)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("sourceArray");
@@ -55,11 +44,11 @@ public static partial class RuntimeModule
         {
             int offset = backwards ? length - 1 - i : i;
             var value = JsRuntime.GetIndex(source, sourceIndex + offset);
-            if (srcReference && !dstReference) value = UnboxAny(value, JsRuntime.SliceText(dst, 0, JsRuntime.StringLength(dst) - 2), true);
+            if (srcReference && !dstReference) value = UnboxValue(value, JsRuntime.SliceText(dst, 0, JsRuntime.StringLength(dst) - 2));
             if (!srcReference && dstReference) value = Box(JsRuntime.SliceText(src, 0, JsRuntime.StringLength(src) - 2), value, true);
             if (dstReference && !AcceptsReference(destination, value))
                 throw new InvalidCastException();
-            JsRuntime.SetIndex(destination, destinationIndex + offset, clone ? Clone(value) : value);
+            WriteElement(destination, destinationIndex + offset, clone, value);
         }
     }
 }

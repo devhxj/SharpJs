@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,573 regression tests passing" src="https://img.shields.io/badge/tests-4%2C573-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="290 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-290-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,610 regression tests passing" src="https://img.shields.io/badge/tests-4%2C610-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="296 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-296-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="All 98 valid ILSpy node kinds visited in tests" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 
@@ -109,7 +109,9 @@ Append `--source-map` to the `emit` command. SharpJs reads the matching Portable
 
 SharpJs reads the implementation assemblies produced by `dotnet build`. Compilable methods in your app, referenced libraries, the .NET base class library and internal bootstrap modules share the **CIL → ILSpy ILAst → ESTree** pipeline. ILSpy recovers the evaluation stack and control flow. SharpJs compiles recovered trees with warnings and records the warnings for each method.
 
-Call supported .NET APIs directly. Whitelist rewrites can improve readability and performance one overload at a time. The baseline ILAst translation and platform adapters stay active when optimizations are off. Some framework methods are still unsupported. Enums default to `number`. Use `[String]` for text at the JS boundary and `[ESName]` to specify a member's spelling. [Framework support](docs/CIL-FIRST.md#框架-il-的当前边界) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+Call supported .NET APIs directly. Whitelist rewrites can improve readability and performance one overload at a time. The baseline ILAst translation and platform adapters stay active when optimizations are off. Some framework methods are still unsupported. See [framework support](docs/CIL-FIRST.md#框架-il-的当前边界).
+
+A data-only `record class` can become an object literal. Records that need type identity, virtual dispatch or custom behavior retain managed semantics. A `record struct` is copied by value. Enums default to `number`. Use `[String]` for text at the JS boundary and `[ESName]` to specify a member's spelling. [Record projection](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## Documentation
 

@@ -38,19 +38,6 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
         Assert.Single(Module("ilspy-adoption.js").Body.OfType<ExportNamedDeclaration>()
             .Select(static e => e.Declaration).OfType<FunctionDeclaration>(), f => f.Id?.Name == name);
 
-    private static IEnumerable<Node> Nodes(Node root)
-    {
-        foreach (var child in root.ChildNodes)
-        {
-            yield return child;
-            foreach (var nested in Nodes(child)) yield return nested;
-        }
-    }
-
-    private static IEnumerable<CallExpression> Calls(Node root, string name) =>
-        Nodes(root).Prepend(root).OfType<CallExpression>()
-            .Where(c => c.Callee is Identifier id && id.Name == name);
-
     [Fact]
     public void EveryAdoptionMethodUsesTheLibraryTreeAndVisitedNodesAreRecorded()
     {

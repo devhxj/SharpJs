@@ -85,32 +85,21 @@ public static partial class JsEmitter
                 case BoundRuntimeCall { Operation: RuntimeOp.MemoryArglist }:
                     return imports.RuntimeCall(RuntimeOp.MemoryArglist, new Identifier("arguments"), Lower(children[0]));
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableHasValue } when
-                    children is [Instruction { Operation: BoundMakeRef reference }]:
-                    return Binary(Operator.Inequality, ResolveReference(reference.Target), Null());
-                case BoundRuntimeCall { Operation: RuntimeOp.NullableValue } required when
-                    children is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } address }]:
-                    return Clone(imports.RuntimeCall(required.Operation, ResolveReference(address.Target)), required.CloneReturn);
+                    children is [{ ResultType: not StackType.ManagedRef }]:
+                    return Binary(Operator.Inequality, Lower(children[0]), Null());
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableDefault, CloneReturn: false } when
-                    children is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } cell }, Instruction { Operation: BoundLoadConst }]:
+                    children is [{ ResultType: not StackType.ManagedRef }, Instruction { Operation: BoundLoadConst }]:
                     // Only compiler-created primitive defaults may become lazy.
-                    return Logical(Operator.NullishCoalescing, ResolveReference(cell.Target), Lower(children[1]));
-                case BoundRuntimeCall { Operation: RuntimeOp.RectangularArray } shape:
-                    return imports.RuntimeCall(shape.Operation, Literal(shape.ElementTag!),
-                        new ArrayExpression(NodeList.From<Expression?>(Arguments(instruction, 0))),
-                        PrimitiveStorage.FromTag(shape.ElementTag!).TypedArray is { } arrayCtor ? new Identifier(arrayCtor) : Null(),
-                        shape.StructFactory is { } factory
-                            ? new ArrowFunctionExpression(NodeList.Empty<Node>(), NewExpressionOf(factory), true, false) : Null());
-                case BoundRuntimeCall { Operation: RuntimeOp.RectangularSet or RuntimeOp.RectangularAddress or RuntimeOp.RectangularGet } rect:
-                    var indices = Arguments(instruction, 1);
-                    return rect.Operation == RuntimeOp.RectangularSet
-                        ? imports.RuntimeCall(rect.Operation, Lower(children[0]), new ArrayExpression(NodeList.From<Expression?>(indices[..^1])), indices[^1])
-                        : imports.RuntimeCall(rect.Operation, Lower(children[0]), new ArrayExpression(NodeList.From<Expression?>(indices)));
+                    return Logical(Operator.NullishCoalescing, Lower(children[0]), Lower(children[1]));
                 case BoundRuntimeCall { CallbackSlot: { } callbackSlot } builder:
                     // 回调只接收 Runtime 解引用后的实例。闭包若捕获原始 ref 表达式，会在恢复时重复求值。
                     var machine = new Identifier("$sm");
                     var resume = new ArrowFunctionExpression(NodeList.From<Node>(machine),
                         Invoke(Member(machine, callbackSlot)), expression: true, async: false);
-                    return imports.RuntimeCall(builder.Operation, [.. Arguments(instruction, 0), resume]);
+                    // Start/Await 在注册时读取末尾的 ref TStateMachine，之后只持有实例。
+                    // 该位置之后没有用户实参，立即借用局部或 this 与运行时解引用的时机相同。
+                    var builderArgs = Arguments(instruction, 0, DirectStructStorage(children[^1]));
+                    return imports.RuntimeCall(builder.Operation, [.. builderArgs, resume]);
                 case BoundRuntimeCall { TaskType: { } taskType } task:
                     return imports.RuntimeCall(RuntimeOp.TagTask,
                         imports.RuntimeCall(task.Operation, Arguments(instruction, 0)), Literal(taskType));
@@ -160,25 +149,22 @@ public static partial class JsEmitter
             var split = slotArity > 0 ? slotArity : children.Length;
             var operands = new Expression[children.Length];
             for (var i = 0; i < children.Length; i++) operands[i] = Lower(children[i]);
-            if (!KnownNonNull(children[0]))
-            {
-                operands[0] = imports.RuntimeCall(RuntimeOp.NullCheck, operands[0]);
-                if (split < children.Length) operands[split] = operands[0];
-            }
+            // 两个分支都在探测成功求值以后执行，复用已冻结的接收者即可。
+            var receiver = KnownNonNull(children[0]) ? operands[0] : imports.RuntimeCall(RuntimeOp.NullCheck, operands[0]);
             var method = Member(operands[0], slot);
-            var test = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, method), Literal("function"));
+            var test = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, Member(receiver, slot)), Literal("function"));
             var user = Invoke(method, operands[1..split]);
             var native = carrier(split < children.Length ? operands[split..] : operands);
             return Clone(Conditional(test, user, native), call is BoundCall { CloneReturn: true } or
                 BoundRuntimeCall { CloneReturn: true });
         }
 
-        private Expression[] Arguments(Instruction instruction, int first)
+        private Expression[] Arguments(Instruction instruction, int first, Expression? last = null)
         {
             var children = instruction.Children;
             var args = new Expression[children.Length - first];
             for (int i = first; i < children.Length; i++)
-                args[i - first] = Lower(children[i]);
+                args[i - first] = i == children.Length - 1 && last != null ? last : Lower(children[i]);
             if (instruction.Operation is BoundCall { SpreadLast: true })
                 args[^1] = new SpreadElement(args[^1]);
             return args;

@@ -24,7 +24,6 @@ public static partial class IrBuilder
         var call = ctx;
         call.Stack = new(ArgumentCount(signature));
         call.Ops = ImmutableArray.CreateBuilder<IrOp>();
-        call.NextInstruction = null;
         call.IsConstructor = false;
         int? virtualSlot = null;
         if (instance)
@@ -82,7 +81,7 @@ public static partial class IrBuilder
             ctx.Ops.Add(new IrInvokeDelegate(null, null, delSlot, [.. args]));
             return true;
         }
-        var clone = TypeFacts.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
+        var clone = TypeFacts.NeedsValueCopy(ctx.Set, sig.ReturnType, ctx.Formatter);
         var stack = clone ? StackType.ValueType : StorageStack(ctx.Formatter, sig.ReturnType);
         var slot = ctx.Push(stack, sig.ReturnType.Display == "float32", clone, exactType: sig.ReturnType);
         ctx.Ops.Add(new IrInvokeDelegate(slot, stack, delSlot, [.. args], CloneReturn: clone));

@@ -10,6 +10,9 @@ namespace SharpJs.Compiler.Dispatching;
 /// <remarks>泛型实参由分派器核对。仅凭开放定义相同不能证明两个闭合实例必定有相同的实现。</remarks>
 internal readonly record struct ReceiverLimit(LoadedAssembly Assembly, TypeDefinitionHandle Type, bool Exact);
 
+/// <summary>调用点的接收者范围。开放定义供桥和可达性匹配，闭合类型只供选择唯一实现。</summary>
+internal readonly record struct DispatchReceiver(bool Identity, ReceiverLimit[]? Sources, TypeInfo? ClosedType = null);
+
 /// <summary>
 /// The same slot identity is used by RTA, method declarations, ordinary calls and
 /// delegates. A callvirt null check alone does not make a method overridable.
@@ -95,7 +98,7 @@ internal static partial class MethodDispatch
     /// <summary>在选择基类适配之前解析已确定的重写。闭包与调用绑定共享同一目标，接口保留原有分派协议。</summary>
     /// <remarks>constrained. 调用用户结构体的重写时，接收者是原值的地址。先绑定 Object 会丢失重写和地址语义。</remarks>
     internal static Method? ResolveKnownOverride(AssemblySet set, LoadedAssembly from, RawCall call,
-        ReceiverLimit[]? sources, ILOpCode opcode, TypeInfo? constraint, TypeNameFormatter formatter)
+        DispatchReceiver receiver, ILOpCode opcode, TypeInfo? constraint, TypeNameFormatter formatter)
     {
         Owner candidate;
         if (constraint != null)
@@ -105,20 +108,21 @@ internal static partial class MethodDispatch
                     !TypeFacts.IsValueTypeDefinition(set, image, type, formatter))) return null;
             candidate = new(image, type, new(constraint.Args, call.MethodArgs));
         }
-        else if (sources is [{ } source] && source.Assembly.Metadata.GetTypeDefinition(source.Type).GetGenericParameters().Count == 0)
+        else if (receiver.Sources is [{ } source])
         {
             var (image, type, exact) = source;
+            var arguments = receiver.ClosedType?.Args ?? [];
+            if (image.Metadata.GetTypeDefinition(type).GetGenericParameters().Count != arguments.Length) return null;
             if (WebProjection.IsHost(image, type))
             {
                 // 入口参数可能是整次编译对该平台程序集的唯一引用。
                 if (set.Find(image.Name) == null) set.LoadFile(image.Path);
             }
-            // 只把确定构造的业务引用绑定到框架虚槽的重写。装箱仍须通过原箱分派，
+            // 构造和装箱都能确定框架虚槽的业务重写。只替换目标，保留原接收者的表示和判空。
             // ldvirtftn 保留原声明身份，使同一委托经宽、窄两种接收者取得时仍可比较。
             else if (!exact || opcode != ILOpCode.Callvirt || !call.IsFramework || set.Find(image.Name) != image ||
-                FrameworkAssembly.IsFramework(image) || WebProjection.IsPlatform(image) ||
-                TypeFacts.IsValueTypeDefinition(set, image, type, formatter)) return null;
-            candidate = new(image, type, new([], call.MethodArgs));
+                FrameworkAssembly.IsFramework(image) || WebProjection.IsPlatform(image)) return null;
+            candidate = new(image, type, new(arguments, call.MethodArgs));
         }
         else return null;
         if (!TypeFacts.TryResolve(set, from, call.Parent, out var owner, out var declaring) ||
