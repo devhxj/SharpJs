@@ -84,6 +84,12 @@ public static class Intl
     /// </summary>
     [ESName("supportedValuesOf")]
     public static extern string[] SupportedValuesOf(string key);
+
+    /// <summary>
+    /// Specifies an <c>Intl.Collator</c> usage: <c>"sort"</c> or <c>"search"</c>.
+    /// 指定 <c>Intl.Collator</c> 用途：<c>"sort"</c> 或 <c>"search"</c>。
+    /// </summary>
+    [String]
     public enum CollatorUsage
     {
         /// <summary>
@@ -98,6 +104,12 @@ public static class Intl
         [ESName("search")]
         Search
     }
+
+    /// <summary>
+    /// Selects locale matching: <c>"lookup"</c> or <c>"best fit"</c>.
+    /// 选择本地化匹配算法：<c>"lookup"</c> 或 <c>"best fit"</c>。
+    /// </summary>
+    [String]
     public enum LocaleMatcher
     {
         /// <summary>
@@ -111,6 +123,12 @@ public static class Intl
         [ESName("best fit")]
         BestFit
     }
+
+    /// <summary>
+    /// Controls uppercase/lowercase collation ordering.
+    /// 控制大小写字母的排序顺序。
+    /// </summary>
+    [String]
     public enum CaseFirst
     {
         /// <summary>
@@ -129,6 +147,12 @@ public static class Intl
         [ESName("false")]
         False
     }
+
+    /// <summary>
+    /// Specifies collation sensitivity: base, accent, case, or variant.
+    /// 指定比较敏感度级别：base、accent、case 或 variant。
+    /// </summary>
+    [String]
     public enum Sensitivity
     {
         /// <summary>
@@ -152,6 +176,13 @@ public static class Intl
         [ESName("variant")]
         Variant
     }
+
+    /// <summary>
+    /// Specifies a locale-specific collation algorithm supported by the JavaScript runtime.
+    /// Omit the option to let locale defaults apply.
+    /// 指定 JavaScript 运行时支持的 locale 特定排序算法；省略时使用 locale 默认规则。
+    /// </summary>
+    [String]
     public enum Collation
     {
         /// <summary>
@@ -344,6 +375,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public virtual extern ResolvedCollatorOptions ResolvedOptions();
     }
+
+    /// <summary>Output style for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的输出样式。</summary>
+    [String]
     public enum NumberFormatOptionsStyle
     {
         /// <summary>
@@ -367,6 +401,9 @@ public static class Intl
         [ESName("unit")]
         Unit
     }
+
+    /// <summary>Currency display form for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的货币显示形式。</summary>
+    [String]
     public enum NumberFormatOptionsCurrencyDisplay
     {
         /// <summary>
@@ -390,6 +427,9 @@ public static class Intl
         [ESName("name")]
         Name
     }
+
+    /// <summary>Currency-sign treatment for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的货币符号处理方式。</summary>
+    [String]
     public enum NumberFormatCurrencySign
     {
         /// <summary>
@@ -403,6 +443,9 @@ public static class Intl
         [ESName("accounting")]
         Accounting
     }
+
+    /// <summary>Number notation style for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的数值记法样式。</summary>
+    [String]
     public enum NumberFormatNotation
     {
         /// <summary>
@@ -426,6 +469,9 @@ public static class Intl
         [ESName("compact")]
         Compact
     }
+
+    /// <summary>Display width for compact notation. 紧凑记法的显示宽度。</summary>
+    [String]
     public enum CompactDisplay
     {
         /// <summary>
@@ -439,6 +485,9 @@ public static class Intl
         [ESName("long")]
         Long
     }
+
+    /// <summary>Sign display policy for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的符号显示策略。</summary>
+    [String]
     public enum NumberFormatSignDisplay
     {
         /// <summary>
@@ -467,6 +516,9 @@ public static class Intl
         [ESName("negative")]
         Negative
     }
+
+    /// <summary>Grouping mode for <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 的分组模式。</summary>
+    [String]
     public enum NumberFormatUseGrouping
     {
         /// <summary>
@@ -485,6 +537,9 @@ public static class Intl
         [ESName("min2")]
         Min2
     }
+
+    /// <summary>Rounding algorithm for ECMA-402 formatting. ECMA-402 格式化舍入算法。</summary>
+    [String]
     public enum RoundingMode
     {
         /// <summary>
@@ -533,6 +588,9 @@ public static class Intl
         [ESName("halfEven")]
         HalfEven
     }
+
+    /// <summary>Priority when fraction and significant-digit options coexist. 小数位和有效位选项共存时的优先级。</summary>
+    [String]
     public enum RoundingPriority
     {
         /// <summary>
@@ -551,6 +609,9 @@ public static class Intl
         [ESName("lessPrecision")]
         LessPrecision
     }
+
+    /// <summary>Trailing-zero display policy. 尾随零显示策略。</summary>
+    [String]
     public enum TrailingZeroDisplay
     {
         /// <summary>
@@ -760,7 +821,8 @@ public static class Intl
         public extern ResolvedNumberFormatOptions ResolvedOptions();
 
         /// <summary>CLR <see cref="IFormatProvider"/> bridge; runtime behavior is JavaScript-host-defined. CLR <see cref="IFormatProvider"/> 桥接；运行时行为由 JavaScript 宿主定义。</summary>
-        public extern object? GetFormat(Type? formatType);
+        [ESInline("null")]
+    public extern object? GetFormat(Type? formatType);
     }
 
     /// <summary>JavaScript <c>Intl.Locale</c> constructor host. JavaScript <c>Intl.Locale</c> 构造器宿主。</summary>
@@ -905,6 +967,9 @@ public static class Intl
         [ESName("toString")]
         public extern override string ToString();
     }
+
+    /// <summary>Unicode hour-cycle identifiers. Unicode 小时制标识符。</summary>
+    [String]
     public enum HourCycle
     {
         /// <summary>
@@ -973,6 +1038,9 @@ public static class Intl
         [ESName("weekend")]
         public extern string[] Weekend { get; }
     }
+
+    /// <summary>Date/time format-matching algorithm. 日期时间格式匹配算法。</summary>
+    [String]
     public enum FormatMatcher
     {
         /// <summary>
@@ -986,6 +1054,9 @@ public static class Intl
         [ESName("basic")]
         Basic
     }
+
+    /// <summary>Long, short, and narrow localized display widths. long、short 和 narrow 的本地化显示宽度。</summary>
+    [String]
     public enum LongShortNarrow
     {
         /// <summary>
@@ -1004,6 +1075,9 @@ public static class Intl
         [ESName("narrow")]
         Narrow
     }
+
+    /// <summary>Numeric or two-digit date/time field style. 数值或两位数字的日期时间字段样式。</summary>
+    [String]
     public enum NumericTwoDigit
     {
         /// <summary>
@@ -1017,6 +1091,9 @@ public static class Intl
         [ESName("2-digit")]
         TwoDigit
     }
+
+    /// <summary>Date/time preset style. 日期时间预设样式。</summary>
+    [String]
     public enum DateTimeStyle
     {
         /// <summary>
@@ -1040,6 +1117,9 @@ public static class Intl
         [ESName("short")]
         Short
     }
+
+    /// <summary>Time-zone name display style. 时区名称显示样式。</summary>
+    [String]
     public enum TimeZoneName
     {
         /// <summary>
@@ -1286,6 +1366,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public virtual extern ResolvedDateTimeFormatOptions ResolvedOptions();
     }
+
+    /// <summary>Relative-time display width. 相对时间显示宽度。</summary>
+    [String]
     public enum RelativeTimeFormatStyle
     {
         /// <summary>
@@ -1304,6 +1387,9 @@ public static class Intl
         [ESName("narrow")]
         Narrow
     }
+
+    /// <summary>Relative-time numeric wording policy. 相对时间数值措辞策略。</summary>
+    [String]
     public enum RelativeTimeFormatNumeric
     {
         /// <summary>
@@ -1317,6 +1403,9 @@ public static class Intl
         [ESName("auto")]
         Auto
     }
+
+    /// <summary>Unit accepted by <c>Intl.RelativeTimeFormat</c>. <c>Intl.RelativeTimeFormat</c> 接受的单位。</summary>
+    [String]
     public enum RelativeTimeUnit
     {
         /// <summary>
@@ -1478,6 +1567,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public extern ResolvedRelativeTimeFormatOptions ResolvedOptions();
     }
+
+    /// <summary>Duration output style. Duration 输出样式。</summary>
+    [String]
     public enum DurationFormatStyle
     {
         /// <summary>
@@ -1501,6 +1593,9 @@ public static class Intl
         [ESName("digital")]
         Digital
     }
+
+    /// <summary>Whether a duration unit is automatically omitted or always shown. Duration 单位自动省略或始终显示的策略。</summary>
+    [String]
     public enum DurationDisplay
     {
         /// <summary>
@@ -1514,6 +1609,13 @@ public static class Intl
         [ESName("always")]
         Always
     }
+
+    /// <summary>
+    /// Numeric-only duration-unit style used by sub-second units.
+    /// This stays separate because JavaScript allows <c>numeric</c> but not <c>2-digit</c> for these units.
+    /// 用于次秒单位的仅数值 Duration 样式；JavaScript 对这些单位允许 <c>numeric</c> 而不允许 <c>2-digit</c>，故单独建模。
+    /// </summary>
+    [String]
     public enum DurationNumericStyle
     {
         /// <summary>
@@ -1703,6 +1805,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public extern ResolvedDurationFormatOptions ResolvedOptions();
     }
+
+    /// <summary>List relationship type: conjunction, disjunction, or unit. 列表关系类型：合取、析取或单位。</summary>
+    [String]
     public enum ListFormatType
     {
         /// <summary>
@@ -1839,6 +1944,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public extern ResolvedListFormatOptions ResolvedOptions();
     }
+
+    /// <summary>Plural-rule category family. 复数规则类别族。</summary>
+    [String]
     public enum PluralRulesType
     {
         /// <summary>
@@ -1987,6 +2095,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public extern ResolvedPluralRulesOptions ResolvedOptions();
     }
+
+    /// <summary>Code domain accepted by <c>Intl.DisplayNames</c>. <c>Intl.DisplayNames</c> 接受的代码域。</summary>
+    [String]
     public enum DisplayNamesType
     {
         /// <summary>
@@ -2020,6 +2131,9 @@ public static class Intl
         [ESName("dateTimeField")]
         DateTimeField
     }
+
+    /// <summary>Fallback policy when a display name is unavailable. 显示名称不可用时的回退策略。</summary>
+    [String]
     public enum DisplayNamesFallback
     {
         /// <summary>
@@ -2033,6 +2147,9 @@ public static class Intl
         [ESName("none")]
         None
     }
+
+    /// <summary>Language-name display form. 语言名称显示形式。</summary>
+    [String]
     public enum DisplayNamesLanguageDisplay
     {
         /// <summary>
@@ -2136,6 +2253,9 @@ public static class Intl
         [ESName("resolvedOptions")]
         public extern ResolvedDisplayNamesOptions ResolvedOptions();
     }
+
+    /// <summary>Text segmentation granularity. 文本分词粒度。</summary>
+    [String]
     public enum SegmenterGranularity
     {
         /// <summary>

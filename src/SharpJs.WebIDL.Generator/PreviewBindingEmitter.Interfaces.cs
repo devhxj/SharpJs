@@ -97,6 +97,7 @@ internal sealed partial class PreviewBindingEmitter
         var accessorInfo = BuildAccessorInfo(effectiveMembers);
         var emissionContext = new InterfaceEmissionContext(
             OwnerName: originalName,
+            HostPath: HostPath(declarations, originalName),
             NamespaceName: namespaceName,
             InterfaceKey: interfaceKey,
             Cache: interfaceCache,
@@ -176,6 +177,7 @@ internal sealed partial class PreviewBindingEmitter
         var accessorInfo = BuildAccessorInfo(distinctMembers);
         var emissionContext = new InterfaceEmissionContext(
             OwnerName: originalName,
+            HostPath: HostPath(declarations, originalName),
             NamespaceName: namespaceName,
             InterfaceKey: BuildTypeKey(namespaceName, originalName),
             Cache: null,
@@ -215,11 +217,12 @@ internal sealed partial class PreviewBindingEmitter
         var type = member.GetStringOrNull("type");
         return type switch
         {
-            "constructor" => EmitConstructor(member, context.OwnerName, context.NamespaceName, documentation),
+            "constructor" => EmitConstructor(member, context.OwnerName, context.HostPath, context.NamespaceName, documentation),
             "attribute" => EmitAttribute(member, context, documentation?.Documentation),
             "const" => EmitConst(member, context.OwnerName, context.NamespaceName, documentation?.Documentation),
             "operation" => EmitOperation(member, context, accessorInfo, documentation),
             "iterable" => EmitIterableMember(member, context.NamespaceName, documentation?.Documentation),
+            "async_iterable" => EmitAsyncIterableMember(member, context.NamespaceName, documentation?.Documentation),
             "maplike" => EmitMaplikeMember(member, context.NamespaceName, documentation?.Documentation),
             "setlike" => EmitSetlikeMember(member, context.NamespaceName, documentation?.Documentation),
             _ => null,
@@ -250,8 +253,19 @@ internal sealed partial class PreviewBindingEmitter
         bool HasGetter,
         bool HasSetter);
 
+    // WebRef 文件的分组名只用于 C# 命名空间。只有 IDL 的 LegacyNamespace 引入 JS 路径段。
+    private static string HostPath(IReadOnlyList<WebIdlDeclarationInventory> declarations, string name)
+    {
+        foreach (var attribute in declarations.SelectMany(d => d.Payload.GetArray("extAttrs")))
+            if (attribute.GetStringOrNull("name") == "LegacyNamespace" &&
+                attribute.GetProperty("rhs").GetStringOrNull("value") is { Length: > 0 } owner)
+                return $"{owner}.{name}";
+        return name;
+    }
+
     private sealed record InterfaceEmissionContext(
         string OwnerName,
+        string HostPath,
         string? NamespaceName,
         string InterfaceKey,
         InterfaceCache? Cache,

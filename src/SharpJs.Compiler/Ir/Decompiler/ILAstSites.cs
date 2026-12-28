@@ -1,3 +1,6 @@
+using System.Reflection.Metadata;
+using SharpJs.Compiler.Metadata;
+using ICSharpCode.Decompiler.TypeSystem;
 using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
@@ -13,6 +16,25 @@ internal sealed class ILAstSites
     internal readonly record struct Input(int Consumer, int Producer, IL.StackType Type);
     internal readonly List<Input> Inputs = [];
     private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
+    private Dictionary<int, TypeDefinitionHandle>? hostReceivers;
+
+    /// <summary>虚调用的令牌可能只指向基类。保留 ILSpy 确认的封闭宿主接收者，供闭包和调用绑定共用。</summary>
+    /// <remarks>原始栈槽只保存栈类别。沿唯一写入取实际类型，合流处不假定某个分支的具体类型。</remarks>
+    private void ObserveReceiver(int end, IL.ILInstruction value, IMethod slot)
+    {
+        if (!slot.IsVirtual || slot.DeclaringType.Kind == TypeKind.Interface) return;
+        if (value is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot, StoreCount: 1 } variable } &&
+            variable.StoreInstructions.FirstOrDefault() is IL.StLoc source) value = source.Value;
+        var type = value.InferType(slot.Compilation);
+        if (type is ByReferenceType address) type = address.ElementType;
+        if (type.GetDefinition() is not
+            { TypeParameterCount: 0, MetadataToken: { Kind: HandleKind.TypeDefinition } token,
+              ParentModule: { AssemblyName: var name, MetadataFile.Metadata: var metadata } } ||
+            !WebProjection.IsPlatform(name, metadata)) return;
+        (hostReceivers ??= [])[end] = (TypeDefinitionHandle)token;
+    }
+
+    internal TypeDefinitionHandle HostReceiver(int end) => hostReceivers?.GetValueOrDefault(end) ?? default;
 
     /// <summary>异常区域按树嵌套遍历，绑定按 IL 顺序进行。变换前排好块并释放临时的变量身份。</summary>
     internal void Complete()
@@ -25,6 +47,12 @@ internal sealed class ILAstSites
     {
         switch (node)
         {
+            case IL.CallVirt { Arguments.Count: > 0 } call:
+                ObserveReceiver(call.EndILOffset, call.Arguments[0], call.Method);
+                break;
+            case IL.LdVirtFtn pointer:
+                ObserveReceiver(pointer.EndILOffset, pointer.Argument, pointer.Method);
+                break;
             // try 的外层容器与第一个受保护块共用起点，只有内层块持有原始指令。
             case IL.Block { Kind: IL.BlockKind.ControlFlow, ILRangeIsEmpty: false } block
                 when block.Instructions.FirstOrDefault() is not IL.TryInstruction:

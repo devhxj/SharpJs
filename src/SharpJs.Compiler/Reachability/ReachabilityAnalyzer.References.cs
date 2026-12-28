@@ -2,6 +2,7 @@ using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Il;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Reachability;
@@ -18,9 +19,10 @@ internal static partial class ReachabilityAnalyzer
                 !_frameworkBodies.Contains(item.Assembly, item.Handle, item.Inst)) return;
             var metadata = item.Assembly.Metadata;
             IlMethodBody body;
+            ILAstSites sites;
             try
             {
-                body = session.BorrowInput(item.Assembly, item.Handle).Body;
+                (body, sites, _) = session.BorrowInput(item.Assembly, item.Handle);
             }
             catch (BadImageFormatException exception)
             {
@@ -48,7 +50,7 @@ internal static partial class ReachabilityAnalyzer
 
             foreach (var instruction in body.ReferenceSites)
             {
-                try { FollowReference(item, members, instruction); }
+                try { FollowReference(item, members, sites, instruction); }
                 catch (BadImageFormatException exception)
                 {
                     var kind = instruction.Reference.Kind == HandleKind.StandaloneSignature ? "独立签名" : "成员引用";
@@ -58,7 +60,7 @@ internal static partial class ReachabilityAnalyzer
             }
         }
 
-        private void FollowReference(MethodItem item, MemberContext members, IlInstruction instruction)
+        private void FollowReference(MethodItem item, MemberContext members, ILAstSites sites, IlInstruction instruction)
         {
             if (instruction.Reference.Kind == HandleKind.UserString)
             {
@@ -85,7 +87,18 @@ internal static partial class ReachabilityAnalyzer
                 case HandleKind.MemberReference:
                 case HandleKind.MethodSpecification:
                     var constrainedType = members.Constraint(instruction.Constraint);
-                    if (ResolveMethod(item, members.Method(handle), constrainedType, opcode) is { } target)
+                    var call = members.Method(handle);
+                    if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn &&
+                        WebProjection.ResolveOverride(set, item.Assembly, call, sites.HostReceiver(instruction.NextOffset),
+                            constrainedType, _formatter) is { } host)
+                    {
+                        if (bindings.Restriction(set, call) is { } denied)
+                            RecordBindingHit(call.FullSignature, denied, item.Module);
+                        else if (!WebProjection.IsNativeMember(host.Owner.Assembly, host.Owner.Type, host.Handle))
+                            EnqueueMethod(ResolvedMethod.From(host), "host-override", item.Module);
+                        break;
+                    }
+                    if (ResolveMethod(item, call, constrainedType, opcode) is { } target)
                         ProcessMethodTarget(item, target, opcode, constrainedType);
                     break;
 

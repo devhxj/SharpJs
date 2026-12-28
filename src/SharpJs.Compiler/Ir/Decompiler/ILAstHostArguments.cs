@@ -10,22 +10,23 @@ internal sealed partial class ILAstTranslation
     private sealed partial class Expressions
     {
         /// <summary>在真实宿主调用边界恢复 JS 实参。普通托管调用仍保留数组身份与装箱。</summary>
-        private ILInstruction HostInvocation(IL.CallInstruction call, BoundCall invocation, IrHostCallTarget host,
+        private ILInstruction HostInvocation(IL.CallInstruction call, BoundCall invocation, WebSignature host,
             IL.ILInstruction[] nodes, List<StLoc> prefix)
         {
             if (invocation.OperandCount != nodes.Length) throw new Rejected(call, "verified host arity mismatch");
             var fixedCount = nodes.Length;
-            if (host.Member.SpreadLast && nodes.Length > 0 && ExpandedArguments(nodes[^1]) is { } items)
+            if (invocation.Target is IrHostCallTarget { Member.SpreadLast: true } target &&
+                nodes.Length > 0 && ExpandedArguments(nodes[^1]) is { } items)
             {
                 fixedCount--;
                 nodes = [.. nodes.AsSpan(0, fixedCount), .. items];
-                invocation = invocation with { Arity = nodes.Length, Target = host with { Member = host.Member with { SpreadLast = false } } };
+                invocation = invocation with { Arity = nodes.Length, Target = target with { Member = target.Member with { SpreadLast = false } } };
             }
-            var receiver = call.Method.IsStatic || call is IL.NewObj ? 0 : 1;
             var conversions = new List<(int Index, BoundOperation Conversion)>();
-            for (int i = receiver; i < nodes.Length; i++)
+            for (int i = 0; i < nodes.Length; i++)
             {
                 var argument = i < fixedCount ? host.Arguments[i] : HostArgument.Value;
+                if (argument == HostArgument.Pass) continue;
                 // 现场的基元装箱直接消去。已有的 object 只能在运行时按真实装箱身份投影。
                 if (nodes[i] is IL.Box box && owner.Site(box) is [BoundBox { IsValueType: true, Nullable: false }] &&
                     box.Type.GetDefinition()?.KnownTypeCode is KnownTypeCode.SByte or KnownTypeCode.Byte or

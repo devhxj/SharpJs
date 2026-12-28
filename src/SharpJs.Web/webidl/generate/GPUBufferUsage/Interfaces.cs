@@ -2327,7 +2327,7 @@ public class GPUTexture
     public extern void Destroy();
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 属性 GPUTexture.width：GPUIntegerCoordinateOut。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexture-width">WebGPU: 6.1 GPUTexture</see>

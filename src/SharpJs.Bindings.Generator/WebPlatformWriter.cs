@@ -15,15 +15,14 @@ internal static class WebPlatformWriter
         foreach (var handle in metadata.TypeDefinitions)
         {
             var type = metadata.GetTypeDefinition(handle);
-            if (!type.GetDeclaringType().IsNil ||
-                !AttributeDecoder.Decode(web, type.GetCustomAttributes(), formatter, ContractNames.ESHostAttribute).Any() ||
-                Name(handle) is not { } name) continue;
+            if (!AttributeDecoder.Decode(web, type.GetCustomAttributes(), formatter, ContractNames.ESHostAttribute).Any() ||
+                HostNames.Path(web, handle, formatter) is not { } name) continue;
             globals.Add(name.Split('.')[0]);
             // 只有 globalThis 上的扩展可以引入独立的全局接收者。this.* 使用调用者传入的实例。
             if (name != "globalThis") continue;
             foreach (var member in type.GetMethods().Select(h => (EntityHandle)h)
                          .Concat(type.GetProperties().Select(h => (EntityHandle)h)))
-                if (Name(member) is { } path && path.IndexOf('.') is > 0 and var separator &&
+                if (HostNames.Name(web, member, formatter) is { } path && path.IndexOf('.') is > 0 and var separator &&
                     path[..separator] is not "this" and var root) globals.Add(root);
         }
 
@@ -44,8 +43,5 @@ internal static class WebPlatformWriter
 
             """.ReplaceLineEndings("\n");
 
-        string? Name(EntityHandle member) =>
-            AttributeDecoder.Decode(web, metadata.GetCustomAttributes(member), formatter, ContractNames.ESNameAttribute)
-                .FirstOrDefault() is { ArgumentsComplete: true, Arguments: [string { Length: > 0 } name] } ? name : null;
     }
 }

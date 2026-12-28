@@ -314,13 +314,15 @@ public sealed partial class AnalyzerTests
     }
 
     [Fact]
-    public void ConsumerContract_OnlyExposesModuleNameAndInline()
+    public void ConsumerContract_ExposesWebDeclarationsAndKeepsCompilerContractsInternal()
     {
         var web = typeof(ESModuleAttribute).Assembly;
-        Assert.Equal(["ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute"],
+        Assert.Equal(["BoundaryAttribute", "ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute",
+            "SpreadAttribute", "StringAttribute"],
             web.GetExportedTypes().Where(t => typeof(Attribute).IsAssignableFrom(t))
                 .Select(t => t.Name).Order(StringComparer.Ordinal));
-        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name is "BindingOp" or "Op" or "JazorAttribute");
+        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name is "BindingOp" or "Op" or "JazorAttribute" or
+            "ESHostAttribute" or "PropsAttribute" or "EmitsAttribute");
         Assert.Null(web.GetType("SharpJs.Web.ESImportAttribute"));
     }
 

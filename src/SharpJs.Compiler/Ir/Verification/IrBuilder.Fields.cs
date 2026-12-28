@@ -56,14 +56,17 @@ public static partial class IrBuilder
         var typeJs = moduleField ? null : TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
         if (moduleField) fieldName = module!.NameOf(fieldHandle, fieldName);
         var name = moduleField ? JsNaming.EscapeModuleMember(fieldName) : TypePlan.MangledStaticFieldName(fieldName);
+        var marshal = MarshallingTable.Field(fieldType, ctx.Formatter, moduleField &&
+            fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes.HasFlag(System.Reflection.FieldAttributes.Public));
         if (op == ILOpCode.Stsfld)
             ctx.Ops.Add(new IrStoreStaticField(name, fieldName, path, cross, !moduleField, typeJs, src,
-                srcState.Type, MarshallingTable.For(fieldType), isStruct));
+                srcState.Type, marshal, isStruct));
         else
         {
             var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, fieldType);
             var slot = ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType);
-            ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeJs, isStruct));
+            ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeJs, isStruct,
+                marshal.TextEnum == null ? null : marshal));
         }
         return true;
     }
@@ -90,11 +93,13 @@ public static partial class IrBuilder
         {
             fieldName = targetModule.NameOf(fieldHandle, fieldName);
             var jsField = JsNaming.EscapeModuleMember(fieldName);
+            var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
+            fieldMarshal = MarshallingTable.Field(fieldType, ctx.Formatter, attrs.HasFlag(System.Reflection.FieldAttributes.Public));
             if (targetModule != ctx.OwnerModule)
             {
-                var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
                 var readOnly = (attrs & (System.Reflection.FieldAttributes.InitOnly | System.Reflection.FieldAttributes.Literal)) != 0;
-                ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, readOnly ? null : JsNaming.SetterName(fieldName)));
+                ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, readOnly ? null : JsNaming.SetterName(fieldName),
+                    fieldMarshal.TextEnum == null ? null : fieldMarshal));
                 return true;
             }
             ctx.Ops.Add(new IrMakeRef(slot, new IrNamedReferenceTarget(jsField), fieldMarshal) { NeedsClone = isStruct });

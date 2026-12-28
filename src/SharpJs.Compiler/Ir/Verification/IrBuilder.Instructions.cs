@@ -152,7 +152,7 @@ public static partial class IrBuilder
             case ILOpCode.Ldflda:
                 return LowerFieldAccess(ref ctx, insn);
             case ILOpCode.Newobj or ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldftn or ILOpCode.Ldvirtftn:
-                return LowerInvocation(ref ctx, insn);
+                return LowerInvocation(ref ctx, insn, sites);
             case ILOpCode.Initobj:
                 return LowerInitObj(ref ctx, insn);
             case ILOpCode.Newarr:

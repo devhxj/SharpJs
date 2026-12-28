@@ -184,7 +184,7 @@ public class CSSConditionRule : CSSGroupingRule
 }
 
 /// <summary>
-/// Authors should not use these members and should instead use and teach the standard CSSStyleSheet interface defined earlier, which is consistent with CSSGroupingRule.
+/// WebIDL interface CSSGroupingRule。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssgroupingrule">CSS Object Model (CSSOM) Module Level 1: 6.4.5 The CSSGroupingRule Interface</see>
@@ -193,7 +193,7 @@ public class CSSConditionRule : CSSGroupingRule
 public class CSSGroupingRule : CSSRule
 {
     /// <summary>
-    /// The result of performing serialize a CSS rule on each rule in the rule&apos;s cssRules list, filtering out empty strings, indenting each item with two spaces, all joined with newline.
+    /// JavaScript 属性 CSSGroupingRule.cssRules：CSSRuleList。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssgroupingrule-cssrules">CSS Object Model (CSSOM) Module Level 1: 6.4.5 The CSSGroupingRule Interface</see>
@@ -397,7 +397,7 @@ public class CSSImageValue : CSSStyleValue
 }
 
 /// <summary>
-/// CSSImportRule
+/// WebIDL interface CSSImportRule。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssimportrule">CSS Object Model (CSSOM) Module Level 1: 6.4.4 The CSSImportRule Interface</see>
@@ -659,7 +659,7 @@ public class CSSLab : CSSColorValue
 }
 
 /// <summary>
-/// If the object is a CSSMarginRule
+/// WebIDL interface CSSMarginRule。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssmarginrule">CSS Object Model (CSSOM) Module Level 1: 6.4.8 The CSSMarginRule Interface</see>
@@ -1021,7 +1021,7 @@ public class CSSMediaRule : CSSConditionRule
     }
 
     /// <summary>
-    /// The matches attribute returns true if the rule is in an stylesheet attached to a document whose Window matches this rule&apos;s media media query, and returns false otherwise.
+    /// JavaScript 属性 CSSMediaRule.matches：boolean。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-conditional-3/#dom-cssmediarule-matches">CSS Conditional Rules Module Level 3: 7.3 The CSSMediaRule interface</see>
@@ -1034,7 +1034,7 @@ public class CSSMediaRule : CSSConditionRule
 }
 
 /// <summary>
-/// CSSNamespaceRule
+/// WebIDL interface CSSNamespaceRule。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssnamespacerule">CSS Object Model (CSSOM) Module Level 1: 6.4.9 The CSSNamespaceRule Interface</see>
@@ -1043,7 +1043,7 @@ public class CSSMediaRule : CSSConditionRule
 public class CSSNamespaceRule : CSSRule
 {
     /// <summary>
-    /// The literal string &quot;@namespace&quot;, followed by a single SPACE (U+0020), followed by the serialization as an identifier of the prefix attribute (if any), followed by a single SPACE (U+0020) if there is a prefix, followed by the serialization as URL of the namespaceURI attribute, followed the character &quot;;&quot; (U+003B).
+    /// JavaScript 属性 CSSNamespaceRule.namespaceURI：CSSOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssnamespacerule-namespaceuri">CSS Object Model (CSSOM) Module Level 1: 6.4.9 The CSSNamespaceRule Interface</see>
@@ -1055,7 +1055,7 @@ public class CSSNamespaceRule : CSSRule
     }
 
     /// <summary>
-    /// The literal string &quot;@namespace&quot;, followed by a single SPACE (U+0020), followed by the serialization as an identifier of the prefix attribute (if any), followed by a single SPACE (U+0020) if there is a prefix, followed by the serialization as URL of the namespaceURI attribute, followed the character &quot;;&quot; (U+003B).
+    /// JavaScript 属性 CSSNamespaceRule.prefix：CSSOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssnamespacerule-prefix">CSS Object Model (CSSOM) Module Level 1: 6.4.9 The CSSNamespaceRule Interface</see>
@@ -1606,7 +1606,7 @@ public class CSSPageDescriptors : CSSStyleDeclaration
 }
 
 /// <summary>
-/// If the object is a CSSPageRule
+/// WebIDL interface CSSPageRule。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#csspagerule">CSS Object Model (CSSOM) Module Level 1: 6.4.7 The CSSPageRule Interface</see>
@@ -2140,7 +2140,7 @@ public class CSSRotate : CSSTransformComponent
 }
 
 /// <summary>
-/// Return a read-only, live CSSRuleList object representing the CSS rules.
+/// WebIDL interface CSSRuleList。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssrulelist">CSS Object Model (CSSOM) Module Level 1: 6.4.1 The CSSRuleList Interface</see>
@@ -2354,10 +2354,10 @@ public class CSSSkewY : CSSTransformComponent
 }
 
 /// <summary>
-/// setPropertyValue and setPropertyPriority are added to CSSStyleDeclaration.
+/// The CSSStyleDeclaration interface is the base class for objects that represent CSS declaration blocks with different supported sets of CSS style information: CSSStyleProperties — CSS styles declared in stylesheet (CSSStyleRule.style), inline styles for an element such as HTMLElement, SVGElement, and MathMLElement, or the computed style for an element returned by Window.getComputedStyle(). CSSPageDescriptors — Styles for CSS at-rules. The interface exposes style information and various style-related methods and properties. For example, it provides getPropertyValue() for getting the value of a dash-named CSS property, such as border-top, which can&apos;t be directly accessed using dot notation because of the hyphens in its name. Note: Earlier versions of the specification used CSSStyleDeclaration to represent all CSS declaration blocks, and some browsers and browser versions may still do so (check the browser compatibility tables for the above APIs). Generally the same website code will be functional in both old and new versions, but some properties returned in a CSSStyleDeclaration may not be relevant in a particular context.
 /// </summary>
 /// <remarks>
-/// <see href="https://drafts.csswg.org/cssom-1/#cssstyledeclaration">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
+/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration">MDN Web Docs: CSSStyleDeclaration</see>
 /// </remarks>
 [ESHost]
 public class CSSStyleDeclaration
@@ -2400,7 +2400,7 @@ public class CSSStyleDeclaration
     public extern string GetItem(uint index);
 
     /// <summary>
-    /// Let value be the return value of invoking getPropertyValue() with property as argument.
+    /// JavaScript CSSStyleDeclaration.getPropertyValue(property) 的强类型绑定，WebIDL 返回类型为 CSSOMString。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertyvalue">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
@@ -2410,17 +2410,17 @@ public class CSSStyleDeclaration
     public extern string GetPropertyValue(string property);
 
     /// <summary>
-    /// For each longhand property longhand that property maps to, append the result of invoking getPropertyPriority() with longhand as argument to list.
+    /// JavaScript CSSStyleDeclaration.getPropertyPriority(property) 的强类型绑定，WebIDL 返回类型为 CSSOMString。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertypriority">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
     /// </remarks>
-    /// <param name="property">For each longhand property longhand that property maps to, append the result of invoking getPropertyPriority() with longhand as argument to list. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertypriority-property-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
+    /// <param name="property"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertypriority-property-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
     [ESInline("(__arg1).getPropertyPriority(__arg2)")]
     public extern string GetPropertyPriority(string property);
 
     /// <summary>
-    /// Shorthands are now supported in setProperty(), getPropertyValue(), et al.
+    /// JavaScript CSSStyleDeclaration.setProperty(property, value, priority) 的强类型绑定，WebIDL 返回类型为 undefined。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-setproperty">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
@@ -2432,7 +2432,7 @@ public class CSSStyleDeclaration
     public extern void SetProperty(string property, string value, string priority = "");
 
     /// <summary>
-    /// If value is the empty string, invoke removeProperty() with property as argument and return.
+    /// JavaScript CSSStyleDeclaration.removeProperty(property) 的强类型绑定，WebIDL 返回类型为 CSSOMString。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-removeproperty">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
@@ -2513,7 +2513,7 @@ public class CSSStyleValue
 }
 
 /// <summary>
-/// conditionText of type CSSOMString (CSSSupportsRule-specific definition for attribute on CSSConditionRule)
+/// WebIDL interface CSSSupportsRule。定义于 CSS Conditional Rules Module Level 3。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-conditional-3/#csssupportsrule">CSS Conditional Rules Module Level 3: 7.4 The CSSSupportsRule interface</see>
@@ -2522,7 +2522,7 @@ public class CSSStyleValue
 public class CSSSupportsRule : CSSConditionRule
 {
     /// <summary>
-    /// The matches attribute returns the evaluation of the CSS feature query represented in conditionText.
+    /// JavaScript 属性 CSSSupportsRule.matches：boolean。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-conditional-3/#dom-csssupportsrule-matches">CSS Conditional Rules Module Level 3: 7.4 The CSSSupportsRule interface</see>
@@ -2939,7 +2939,7 @@ public class FragmentResult
 }
 
 /// <summary>
-/// Let highlight be the new Highlight object.
+/// WebIDL interface Highlight。定义于 CSS Custom Highlight API Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-highlight-api-1/#highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
@@ -2948,7 +2948,7 @@ public class FragmentResult
 public class Highlight : ISet<AbstractRange>
 {
     /// <summary>
-    /// Let highlight be the new Highlight object.
+    /// 构造浏览器提供的 Highlight 对象；参数按对应 WebIDL 构造签名传递。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
@@ -2987,7 +2987,7 @@ public class Highlight : ISet<AbstractRange>
     #endregion
 
     /// <summary>
-    /// Set highlight&apos;s priority to 0.
+    /// JavaScript 属性 Highlight.priority：long。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-priority">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
@@ -3001,7 +3001,7 @@ public class Highlight : ISet<AbstractRange>
     }
 
     /// <summary>
-    /// Set highlight&apos;s type to highlight.
+    /// JavaScript 属性 Highlight.type：HighlightType。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-type">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
@@ -3399,7 +3399,7 @@ public class LayoutWorkletGlobalScope : WorkletGlobalScope
 }
 
 /// <summary>
-/// Create a new MediaList object.
+/// WebIDL interface MediaList。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#medialist">CSS Object Model (CSSOM) Module Level 1: 4.4 The MediaList Interface</see>
@@ -3408,7 +3408,7 @@ public class LayoutWorkletGlobalScope : WorkletGlobalScope
 public class MediaList
 {
     /// <summary>
-    /// Set its mediaText attribute to text.
+    /// JavaScript 属性 MediaList.mediaText：CSSOMString。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-medialist-mediatext">CSS Object Model (CSSOM) Module Level 1: 4.4 The MediaList Interface</see>
@@ -3760,7 +3760,7 @@ public class StyleSheet
     }
 
     /// <summary>
-    /// Set sheet&apos;s CSSStyleSheet/title to the empty string.
+    /// JavaScript 属性 StyleSheet.title：DOMString?。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-stylesheet-title">CSS Object Model (CSSOM) Module Level 1: 6.1.1 The StyleSheet Interface</see>
@@ -3772,7 +3772,7 @@ public class StyleSheet
     }
 
     /// <summary>
-    /// If the media attribute of options is a string, create a MediaList object from the string and assign it as sheet&apos;s CSSStyleSheet/media. Otherwise, serialize a media query list from the attribute and then create a MediaList object from the resulting string and set it as sheet&apos;s CSSStyleSheet/media.
+    /// JavaScript 属性 StyleSheet.media：MediaList。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-stylesheet-media">CSS Object Model (CSSOM) Module Level 1: 6.1.1 The StyleSheet Interface</see>
@@ -3784,7 +3784,7 @@ public class StyleSheet
     }
 
     /// <summary>
-    /// If the disabled attribute of options is true, set sheet&apos;s CSSStyleSheet/disabled flag.
+    /// JavaScript 属性 StyleSheet.disabled：boolean。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-stylesheet-disabled">CSS Object Model (CSSOM) Module Level 1: 6.1.1 The StyleSheet Interface</see>
@@ -4108,7 +4108,7 @@ public partial class CSSStyleRule : CSSGroupingRule
 }
 
 /// <summary>
-/// Authors should not use these members and should instead use and teach the standard CSSStyleSheet interface defined earlier, which is consistent with CSSGroupingRule.
+/// WebIDL interface CSSStyleSheet。定义于 CSS Object Model (CSSOM) Module Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssstylesheet">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see>
@@ -4117,7 +4117,7 @@ public partial class CSSStyleRule : CSSGroupingRule
 public partial class CSSStyleSheet : StyleSheet
 {
     /// <summary>
-    /// Set sheet&apos;s CSSStyleSheet/Constructor document to the associated Document for the current global object.
+    /// 构造浏览器提供的 CSSStyleSheet 对象；参数按对应 WebIDL 构造签名传递。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-cssstylesheet">CSS Object Model (CSSOM) Module Level 1: 6.1 CSS Style Sheets</see>
@@ -4151,13 +4151,13 @@ public partial class CSSStyleSheet : StyleSheet
     }
 
     /// <summary>
-    /// Call insertRule(), with rule and index as arguments.
+    /// JavaScript CSSStyleSheet.insertRule(rule, index) 的强类型绑定，WebIDL 返回类型为 unsigned long。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see>
     /// </remarks>
-    /// <param name="rule">Call insertRule(), with rule and index as arguments. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-rule">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
-    /// <param name="index">Call insertRule(), with rule and index as arguments. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-index">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
+    /// <param name="rule"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-rule">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
+    /// <param name="index"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-index">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
     [ESInline("(__arg1).insertRule(__arg2, __arg3)")]
     public extern uint InsertRule(string rule, uint index = 0);
 
@@ -4193,7 +4193,7 @@ public partial class CSSStyleSheet : StyleSheet
     public extern void ReplaceSync(string text);
 
     /// <summary>
-    /// The CSS rules associated with the CSS style sheet.
+    /// JavaScript 属性 CSSStyleSheet.rules：CSSRuleList。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-rules">CSS Object Model (CSSOM) Module Level 1: 6.1.2.1 Deprecated CSSStyleSheet members</see>
@@ -4306,7 +4306,7 @@ public partial class HighlightRegistry : IDictionary<string, Highlight>
 public partial class WindowRef
 {
     /// <summary>
-    /// The getComputedStyle() method exposes information from CSS style sheets with the origin-clean flag unset.
+    /// JavaScript Window.getComputedStyle(elt, pseudoElt) 的强类型绑定，WebIDL 返回类型为 CSSStyleProperties。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-window-getcomputedstyle">CSS Object Model (CSSOM) Module Level 1: 7.2 Extensions to the Window Interface</see>

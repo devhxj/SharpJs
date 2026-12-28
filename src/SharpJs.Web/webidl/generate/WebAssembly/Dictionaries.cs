@@ -19,7 +19,7 @@ public record ExceptionOptions(
 /// <param name="Value">GlobalDescriptor 字典中的 value 成员，WebIDL 类型为 ValueType。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-globaldescriptor-value">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
 /// <param name="Mutable">GlobalDescriptor 字典中的 mutable 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-globaldescriptor-mutable">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
 public record GlobalDescriptor(
-    [property: ESName("value")] ValueType? Value = default,
+    [property: ESName("value")] ValueType Value,
     [property: ESName("mutable")] bool Mutable = false);
 
 /// <summary>
@@ -32,7 +32,7 @@ public record GlobalDescriptor(
 /// <param name="Maximum">MemoryDescriptor 字典中的 maximum 成员，WebIDL 类型为 AddressValue。可省略。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memorydescriptor-maximum">WebAssembly JavaScript Interface: 5.3 Memories</see></param>
 /// <param name="Address">MemoryDescriptor 字典中的 address 成员，WebIDL 类型为 AddressType。可省略。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memorydescriptor-address">WebAssembly JavaScript Interface: 5.3 Memories</see></param>
 public record MemoryDescriptor(
-    [property: ESName("initial")] AddressValue? Initial = default,
+    [property: ESName("initial")] AddressValue Initial,
     [property: ESName("maximum")] AddressValue? Maximum = default,
     [property: ESName("address")] AddressType? Address = default);
 
@@ -45,8 +45,8 @@ public record MemoryDescriptor(
 /// <param name="Name">ModuleExportDescriptor 字典中的 name 成员，WebIDL 类型为 USVString。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-moduleexportdescriptor-name">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
 /// <param name="Kind">ModuleExportDescriptor 字典中的 kind 成员，WebIDL 类型为 ImportExportKind。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-moduleexportdescriptor-kind">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
 public record ModuleExportDescriptor(
-    [property: ESName("name")] string? Name = default,
-    [property: ESName("kind")] ImportExportKind? Kind = default);
+    [property: ESName("name")] string Name,
+    [property: ESName("kind")] ImportExportKind Kind);
 
 /// <summary>
 /// WebIDL dictionary ModuleImportDescriptor。定义于 WebAssembly JavaScript Interface。
@@ -58,9 +58,9 @@ public record ModuleExportDescriptor(
 /// <param name="Name">ModuleImportDescriptor 字典中的 name 成员，WebIDL 类型为 USVString。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-moduleimportdescriptor-name">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
 /// <param name="Kind">ModuleImportDescriptor 字典中的 kind 成员，WebIDL 类型为 ImportExportKind。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-moduleimportdescriptor-kind">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
 public record ModuleImportDescriptor(
-    [property: ESName("module")] string? Module = default,
-    [property: ESName("name")] string? Name = default,
-    [property: ESName("kind")] ImportExportKind? Kind = default);
+    [property: ESName("module")] string Module,
+    [property: ESName("name")] string Name,
+    [property: ESName("kind")] ImportExportKind Kind);
 
 /// <summary>
 /// WebIDL dictionary TableDescriptor。定义于 WebAssembly JavaScript Interface。
@@ -73,8 +73,8 @@ public record ModuleImportDescriptor(
 /// <param name="Maximum">TableDescriptor 字典中的 maximum 成员，WebIDL 类型为 AddressValue。可省略。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tabledescriptor-maximum">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
 /// <param name="Address">TableDescriptor 字典中的 address 成员，WebIDL 类型为 AddressType。可省略。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tabledescriptor-address">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
 public record TableDescriptor(
-    [property: ESName("element")] TableKind? Element = default,
-    [property: ESName("initial")] AddressValue? Initial = default,
+    [property: ESName("element")] TableKind Element,
+    [property: ESName("initial")] AddressValue Initial,
     [property: ESName("maximum")] AddressValue? Maximum = default,
     [property: ESName("address")] AddressType? Address = default);
 
@@ -86,7 +86,7 @@ public record TableDescriptor(
 /// </remarks>
 /// <param name="Parameters">TagType 字典中的 parameters 成员，WebIDL 类型为 sequence&lt;ValueType&gt;。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tagtype-parameters">WebAssembly JavaScript Interface: 5.7.1 Tag types</see></param>
 public record TagType(
-    [property: ESName("parameters")] ValueType[]? Parameters = default);
+    [property: ESName("parameters")] ValueType[] Parameters);
 
 /// <summary>
 /// WebIDL dictionary WebAssemblyCompileOptions。定义于 WebAssembly JavaScript Interface。
@@ -94,10 +94,10 @@ public record TagType(
 /// <remarks>
 /// <see href="https://webassembly.github.io/spec/js-api/">WebAssembly JavaScript Interface: WebAssemblyCompileOptions</see>
 /// </remarks>
-/// <param name="ImportedStringConstants">WebAssemblyCompileOptions 字典中的 importedStringConstants 成员，WebIDL 类型为 USVString?。可省略。 <see href="https://webassembly.github.io/spec/js-api/">WebAssembly JavaScript Interface: WebAssemblyCompileOptions.importedStringConstants</see></param>
-/// <param name="Builtins">WebAssemblyCompileOptions 字典中的 builtins 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。 <see href="https://webassembly.github.io/spec/js-api/">WebAssembly JavaScript Interface: WebAssemblyCompileOptions.builtins</see></param>
+/// <param name="ImportedStringConstants">WebAssemblyCompileOptions 字典中的 importedStringConstants 成员，WebIDL 类型为 USVString?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://webassembly.github.io/spec/js-api/">WebAssembly JavaScript Interface: WebAssemblyCompileOptions.importedStringConstants</see></param>
+/// <param name="Builtins">WebAssemblyCompileOptions 字典中的 builtins 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;sequence&quot;,&#10;                  &quot;value&quot;: []&#10;                }。 <see href="https://webassembly.github.io/spec/js-api/">WebAssembly JavaScript Interface: WebAssemblyCompileOptions.builtins</see></param>
 public record WebAssemblyCompileOptions(
-    [property: ESName("importedStringConstants")] string? ImportedStringConstants = default,
+    [property: ESName("importedStringConstants")] string? ImportedStringConstants = null,
     [property: ESName("builtins")] string[]? Builtins = default);
 
 /// <summary>
@@ -109,5 +109,5 @@ public record WebAssemblyCompileOptions(
 /// <param name="Module">WebAssemblyInstantiatedSource 字典中的 module 成员，WebIDL 类型为 Module。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-webassemblyinstantiatedsource-module">WebAssembly JavaScript Interface: 5 The WebAssembly Namespace</see></param>
 /// <param name="Instance">WebAssemblyInstantiatedSource 字典中的 instance 成员，WebIDL 类型为 Instance。必须提供该成员。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-webassemblyinstantiatedsource-instance">WebAssembly JavaScript Interface: 5 The WebAssembly Namespace</see></param>
 public record WebAssemblyInstantiatedSource(
-    [property: ESName("module")] Module? Module = default,
-    [property: ESName("instance")] Instance? Instance = default);
+    [property: ESName("module")] Module Module,
+    [property: ESName("instance")] Instance Instance);

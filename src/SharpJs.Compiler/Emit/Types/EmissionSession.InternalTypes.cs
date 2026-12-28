@@ -48,11 +48,12 @@ public static partial class JsEmitter
                 var typeInst = typeArgs.IsEmpty ? Instantiation.Empty : new Instantiation(typeArgs, ImmutableArray<TypeInfo>.Empty);
                 var jsClass = TypePlan.InternalTypeJsName(asm, type.Handle, typeArgs);
                 var framework = FrameworkAssembly.IsFramework(asm);
-                var hasLayout = !framework || reachability.FrameworkBodies.HasLayout(asm, type.Handle, typeInst.Key);
+                var hasLayout = framework ? reachability.FrameworkBodies.HasLayout(asm, type.Handle, typeInst.Key)
+                    : !WebProjection.IsHost(asm, type.Handle) && frontend.Session.Records.Resolve(asm, type.Handle, formatter) == null;
                 var isStruct = hasLayout && TypeFacts.IsValueTypeDefinition(set, asm, type.Handle, formatter);
                 var typeTags = hasLayout ? TypeFacts.CollectAssignableTypeTags(set, asm, type.Handle, formatter, typeArgs)
                     : [Naming.TypeWithArgs(asm.TypeName(type.Handle), typeArgs)];
-                var (instanceFields, staticFields) = PlanInternalFields(type, typeInst, moduleImports);
+                var (instanceFields, staticFields) = PlanInternalFields(type, typeInst, moduleImports, hasLayout);
 
                 var preciseInitialization = TypeFacts.HasPreciseInitializer(metadata, def);
                 var item = new InternalTypePlan(type, jsClass, baseName, hasLayout, isStruct, preciseInitialization,
@@ -74,7 +75,7 @@ public static partial class JsEmitter
 
                     // 构造器随类实例化。普通方法仅保留可达且声明类型实参匹配的实例。
                     // 静态容器只提供可达的成员，不能连带翻译整个框架类型的其他构造器。
-                    IEnumerable<Instantiation> instantiations = !framework && (isCtor || isCctor)
+                    IEnumerable<Instantiation> instantiations = !framework && hasLayout && (isCtor || isCctor)
                         ? [typeInst]
                         : reachedPrivateMethods[(asm, mh)]
                             .Where(rm => TypeArgumentKey(rm.Inst.TypeArgs) == typeInstKey)

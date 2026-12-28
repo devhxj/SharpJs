@@ -1,29 +1,29 @@
 # WebIDL Inventory
 
-- Generated: `2026-09-11T01:50:42.8860000+00:00`
-- Files: `332`
-- Declarations: `3639`
-- Event targets: `152`
+- Generated: `2026-12-28T09:50:08.0010000+00:00`
+- Files: `350`
+- Declarations: `3730`
+- Event targets: `157`
 
 ## Sources
 
 - Parser: `webidl2@24.5.0`
-- WebRef IDL: `@webref/idl@3.83.1`
-- WebRef CSS: `@webref/css@8.7.4`
-- WebRef Events: `@webref/events@1.25.1`
-- WebRef XRef: `@webref/xref@1.2.16`
+- WebRef IDL: `@webref/idl@3.88.3`
+- WebRef CSS: `@webref/css@8.8.4`
+- WebRef Events: `@webref/events@1.30.1`
+- WebRef XRef: `@webref/xref@1.2.30`
 
 ## Declaration Kinds
 
-- `callback`: `75`
+- `callback`: `76`
 - `callback interface`: `3`
-- `dictionary`: `1105`
-- `enum`: `397`
-- `includes`: `271`
-- `interface`: `1495`
-- `interface mixin`: `126`
+- `dictionary`: `1136`
+- `enum`: `404`
+- `includes`: `273`
+- `interface`: `1541`
+- `interface mixin`: `129`
 - `namespace`: `19`
-- `typedef`: `148`
+- `typedef`: `149`
 
 ## Next Step
 

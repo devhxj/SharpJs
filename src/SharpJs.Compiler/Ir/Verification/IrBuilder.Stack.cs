@@ -38,6 +38,10 @@ public static partial class IrBuilder
         List<Diagnostic> diagnostics)
     {
         public AssemblySet Set = set;
+        public required ILAstSession Session;
+        public readonly bool NativeMember(ResolvedMethod method) =>
+            WebProjection.IsNativeMember(method.Assembly, method.DeclaringType, method.Handle) ||
+            Session.Records.Resolve(method.Assembly, method.DeclaringType, Formatter)?.Members.ContainsKey(method.Handle) == true;
         public ModuleRecord? OwnerModule = ownerModule;
         public readonly MemberContext Members = members;
         public readonly LoadedAssembly OwnerAssembly => Members.Assembly;

@@ -163,7 +163,7 @@ internal static class ILInlining
         // A direct prototype call passes the receiver as its first argument.
         // No null check, boxing or dereference intervenes before the other args.
         BoundCall { Target: IrInstanceCallTarget
-            { UseMemberAccess: false, ReceiverIsByRef: false, ConstrainedNeedsBox: false } } => false,
+            { UseMemberAccess: false, RequiresNullCheck: false, ReceiverIsByRef: false, ConstrainedNeedsBox: false } } => false,
         // Receiver lookup must follow argument evaluation, even on null receivers.
         BoundCall { Target: IrInstanceCallTarget or IrHostCallTarget } or
             BoundInvokeDelegate or BoundStoreIndirect or BoundNewDelegate => index > 0,

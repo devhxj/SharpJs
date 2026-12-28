@@ -9,7 +9,7 @@ namespace SharpJs.Web;
 public delegate AudioWorkletProcessor AudioWorkletProcessorConstructor(object options);
 
 /// <summary>
-/// A Web IDL CustomElementConstructor callback function type value wrapping the custom element constructor
+/// WebIDL callback CustomElementConstructor。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/custom-elements.html#customelementconstructor">HTML Standard: 4.13.4 The CustomElementRegistry interface</see>
@@ -17,7 +17,7 @@ public delegate AudioWorkletProcessor AudioWorkletProcessorConstructor(object op
 public delegate HTMLElement CustomElementConstructor();
 
 /// <summary>
-/// Each NavigateEvent has a navigation handler list, a list of NavigationInterceptHandler callbacks, initially empty.
+/// WebIDL callback NavigationInterceptHandler。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationintercepthandler">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
@@ -28,7 +28,7 @@ public delegate HTMLElement CustomElementConstructor();
 public delegate PromiseResult NavigationInterceptHandler();
 
 /// <summary>
-/// Each NavigateEvent has a navigation precommit handler list, a list of NavigationPrecommitHandler callbacks, initially empty.
+/// WebIDL callback NavigationPrecommitHandler。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationprecommithandler">HTML Standard: 7.2.6.10.2 The NavigationPrecommitController interface</see>
@@ -108,7 +108,7 @@ public delegate PromiseResult UnderlyingSourceCancelCallback(object reason);
 public delegate PromiseResult UnderlyingSourcePullCallback(ReadableStreamController controller);
 
 /// <summary>
-/// generateAssertion of type GenerateAssertionCallback, required
+/// WebIDL callback GenerateAssertionCallback。定义于 Identity for WebRTC 1.0。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-identity/#dom-generateassertioncallback">Identity for WebRTC 1.0: Callback GenerateAssertionCallback Parameters</see>
@@ -116,7 +116,7 @@ public delegate PromiseResult UnderlyingSourcePullCallback(ReadableStreamControl
 public delegate PromiseResult<RTCIdentityAssertionResult> GenerateAssertionCallback(string contents, string origin, RTCIdentityProviderOptions options);
 
 /// <summary>
-/// validateAssertion of type ValidateAssertionCallback, required
+/// WebIDL callback ValidateAssertionCallback。定义于 Identity for WebRTC 1.0。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-identity/#dom-validateassertioncallback">Identity for WebRTC 1.0: Callback ValidateAssertionCallback Parameters</see>
@@ -135,7 +135,7 @@ public delegate PromiseResult<object> LockGrantedCallback(Lock? @lock);
 /// WebIDL callback ToolExecuteCallback。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#callbackdef-toolexecutecallback">WebMCP: 4.2.1 ModelContextTool Dictionary</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/#callbackdef-toolexecutecallback">WebMCP: 4.3.1 ToolManagerTool Dictionary</see>
 /// </remarks>
 public delegate PromiseResult<object> ToolExecuteCallback(object inputObject, ToolExecuteCallbackOptions options);
 
@@ -151,12 +151,12 @@ public delegate PromiseResult<object> ToolExecuteCallback(object inputObject, To
 public delegate PromiseResult<object> ViewTransitionUpdateCallback();
 
 /// <summary>
-/// WebIDL callback LanguageModelToolFunction。定义于 Prompt API。
+/// WebIDL callback CreateParserOptionsCallback。定义于 Trusted Types。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/prompt-api/#callbackdef-languagemodeltoolfunction">Prompt API: 3 The API</see>
+/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createparseroptionscallback">Trusted Types: 2.3.4 TrustedTypePolicyOptions</see>
 /// </remarks>
-public delegate PromiseResult<string> LanguageModelToolFunction(object arguments);
+public delegate SetHTMLUnsafeOptions? CreateParserOptionsCallback(SetHTMLUnsafeOptions options, object arguments);
 
 /// <summary>
 /// WebIDL callback AudioWorkletProcessCallback。定义于 Web Audio API 1.1。
@@ -199,7 +199,7 @@ public delegate object CatchCallback(object value);
 public delegate object EventHandlerNonNull(EventRef @event);
 
 /// <summary>
-/// The &quot;Custom DOM Elements&quot; spec wants to use callback function types for platform object provided functions. Should we rename &quot;callback functions&quot; to just &quot;functions&quot; to make it clear that they can be used for both purposes?
+/// WebIDL callback Function。定义于 Web IDL Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://webidl.spec.whatwg.org/#Function">Web IDL Standard: 4.5 Function</see>
@@ -274,7 +274,7 @@ public delegate object UnderlyingSourceStartCallback(ReadableStreamController co
 /// WebIDL callback CreateHTMLCallback。定义于 Trusted Types。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createhtmlcallback">Trusted Types: 2.3.3 TrustedTypePolicyOptions</see>
+/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createhtmlcallback">Trusted Types: 2.3.4 TrustedTypePolicyOptions</see>
 /// </remarks>
 public delegate string? CreateHTMLCallback(string input, object arguments);
 
@@ -282,7 +282,7 @@ public delegate string? CreateHTMLCallback(string input, object arguments);
 /// WebIDL callback CreateScriptCallback。定义于 Trusted Types。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createscriptcallback">Trusted Types: 2.3.3 TrustedTypePolicyOptions</see>
+/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createscriptcallback">Trusted Types: 2.3.4 TrustedTypePolicyOptions</see>
 /// </remarks>
 public delegate string? CreateScriptCallback(string input, object arguments);
 
@@ -290,7 +290,7 @@ public delegate string? CreateScriptCallback(string input, object arguments);
 /// WebIDL callback CreateScriptURLCallback。定义于 Trusted Types。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createscripturlcallback">Trusted Types: 2.3.3 TrustedTypePolicyOptions</see>
+/// <see href="https://w3c.github.io/trusted-types/dist/spec/#callbackdef-createscripturlcallback">Trusted Types: 2.3.4 TrustedTypePolicyOptions</see>
 /// </remarks>
 public delegate string? CreateScriptURLCallback(string input, object arguments);
 
@@ -317,6 +317,14 @@ public delegate string? OnBeforeUnloadEventHandlerNonNull(EventRef @event);
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter.acceptNode</see>
 /// </remarks>
 public delegate ushort AcceptNodeCallback(Node node);
+
+/// <summary>
+/// WebIDL callback AlarmListener。定义于 Web Extensions。
+/// </summary>
+/// <remarks>
+/// <see href="https://w3c.github.io/webextensions/specification/#callbackdef-alarmlistener">Web Extensions: 19.1.1 Alarms interface</see>
+/// </remarks>
+public delegate void AlarmListener(Alarm alarm);
 
 /// <summary>
 /// WebIDL callback AudioDataOutputCallback。定义于 WebCodecs。
@@ -455,7 +463,7 @@ public delegate void IdleRequestCallback(IdleDeadline deadline);
 public delegate void IntersectionObserverCallback(IntersectionObserverEntry[] entries, IntersectionObserver observer);
 
 /// <summary>
-/// All MediaSessions have a map of supported media session actions with, as a key, a media session action and as a value a MediaSessionActionHandler.
+/// WebIDL callback MediaSessionActionHandler。定义于 Media Session。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediasession/#callbackdef-mediasessionactionhandler">Media Session: 5 The MediaSession interface</see>
@@ -487,7 +495,7 @@ public delegate void NotificationPermissionCallback(NotificationPermission permi
 public delegate void ObservableInspectorAbortHandler(object value);
 
 /// <summary>
-/// If observer is an ObservableSubscriptionCallback
+/// WebIDL callback ObservableSubscriptionCallback。定义于 Observable。
 /// </summary>
 /// <remarks>
 /// <see href="https://wicg.github.io/observable/#callbackdef-observablesubscriptioncallback">Observable: 2.2 The Observable interface</see>
@@ -519,7 +527,7 @@ public delegate void PositionCallback(GeolocationPosition position);
 public delegate void PositionErrorCallback(GeolocationPositionError positionError);
 
 /// <summary>
-/// a \Callback of type PressureUpdateCallback set on creation.
+/// WebIDL callback PressureUpdateCallback。定义于 Compute Pressure Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/compute-pressure/#dom-pressureupdatecallback">Compute Pressure Level 1: 10.1 The PressureUpdateCallback callback</see>
@@ -543,7 +551,7 @@ public delegate void RTCPeerConnectionErrorCallback(DOMException error);
 public delegate void RTCSessionDescriptionCallback(RTCSessionDescriptionInit description);
 
 /// <summary>
-/// The RemotePlaybackAvailabilityCallback returns the current remote playback device availability.
+/// WebIDL callback RemotePlaybackAvailabilityCallback。定义于 Remote Playback API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackavailabilitycallback">Remote Playback API: 5.2 RemotePlayback interface</see>
@@ -649,7 +657,7 @@ public sealed record EventListenerLiteral
 public sealed record NodeFilterLiteral
 {
     /// <summary>
-    /// If traverser&apos;s filter is null, then return FILTER_ACCEPT.
+    /// NodeFilter 的规范常量 FILTER_ACCEPT，WebIDL 类型为 unsigned short，值为 1。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_accept">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -657,7 +665,7 @@ public sealed record NodeFilterLiteral
     public const ushort FILTER_ACCEPT = 1;
 
     /// <summary>
-    /// If result is FILTER_REJECT or sibling is null, then set sibling to node&apos;s next sibling if type is &quot;next&quot;; otherwise to node&apos;s previous sibling.
+    /// NodeFilter 的规范常量 FILTER_REJECT，WebIDL 类型为 unsigned short，值为 2。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_reject">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -665,7 +673,7 @@ public sealed record NodeFilterLiteral
     public const ushort FILTER_REJECT = 2;
 
     /// <summary>
-    /// If the nth bit (where 0 is the least significant bit) of traverser&apos;s whatToShow is not set, then return FILTER_SKIP.
+    /// NodeFilter 的规范常量 FILTER_SKIP，WebIDL 类型为 unsigned short，值为 3。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_skip">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -673,7 +681,7 @@ public sealed record NodeFilterLiteral
     public const ushort FILTER_SKIP = 3;
 
     /// <summary>
-    /// SHOW_ALL (4294967295, FFFFFFFF in hexadecimal);
+    /// NodeFilter 的规范常量 SHOW_ALL，WebIDL 类型为 unsigned long，值为 0xFFFFFFFF。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_all">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -681,7 +689,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_ALL = 0xFFFFFFFF;
 
     /// <summary>
-    /// SHOW_ELEMENT (1);
+    /// NodeFilter 的规范常量 SHOW_ELEMENT，WebIDL 类型为 unsigned long，值为 0x1。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_element">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -689,7 +697,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_ELEMENT = 0x1;
 
     /// <summary>
-    /// SHOW_ATTRIBUTE (2);
+    /// NodeFilter 的规范常量 SHOW_ATTRIBUTE，WebIDL 类型为 unsigned long，值为 0x2。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_attribute">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -697,7 +705,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_ATTRIBUTE = 0x2;
 
     /// <summary>
-    /// SHOW_TEXT (4);
+    /// NodeFilter 的规范常量 SHOW_TEXT，WebIDL 类型为 unsigned long，值为 0x4。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_text">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -705,7 +713,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_TEXT = 0x4;
 
     /// <summary>
-    /// SHOW_CDATA_SECTION (8);
+    /// NodeFilter 的规范常量 SHOW_CDATA_SECTION，WebIDL 类型为 unsigned long，值为 0x8。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_cdata_section">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -729,7 +737,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_ENTITY = 0x20;
 
     /// <summary>
-    /// SHOW_PROCESSING_INSTRUCTION (64, 40 in hexadecimal);
+    /// NodeFilter 的规范常量 SHOW_PROCESSING_INSTRUCTION，WebIDL 类型为 unsigned long，值为 0x40。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_processing_instruction">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -737,7 +745,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_PROCESSING_INSTRUCTION = 0x40;
 
     /// <summary>
-    /// SHOW_COMMENT (128, 80 in hexadecimal);
+    /// NodeFilter 的规范常量 SHOW_COMMENT，WebIDL 类型为 unsigned long，值为 0x80。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_comment">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -745,7 +753,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_COMMENT = 0x80;
 
     /// <summary>
-    /// SHOW_DOCUMENT (256, 100 in hexadecimal);
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT，WebIDL 类型为 unsigned long，值为 0x100。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -753,7 +761,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_DOCUMENT = 0x100;
 
     /// <summary>
-    /// SHOW_DOCUMENT_TYPE (512, 200 in hexadecimal);
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT_TYPE，WebIDL 类型为 unsigned long，值为 0x200。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_type">DOM Standard: 6.3 Interface NodeFilter</see>
@@ -761,7 +769,7 @@ public sealed record NodeFilterLiteral
     public const uint SHOW_DOCUMENT_TYPE = 0x200;
 
     /// <summary>
-    /// SHOW_DOCUMENT_FRAGMENT (1024, 400 in hexadecimal).
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT_FRAGMENT，WebIDL 类型为 unsigned long，值为 0x400。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_fragment">DOM Standard: 6.3 Interface NodeFilter</see>

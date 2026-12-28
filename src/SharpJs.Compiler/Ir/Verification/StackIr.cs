@@ -81,7 +81,14 @@ public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, Mars
 }
 
 /// <summary>已解析的调用目标。绑定、模块调用和实例分派在这里固定，发射时无需再次搜索重载。</summary>
-public abstract record IrCallTarget;
+public abstract record IrCallTarget
+{
+    /// <summary>由调用点的闭合元数据签名确定。宿主成员与 extern 模板共用同一转换。</summary>
+    internal WebSignature? Web { get; init; }
+}
+
+internal sealed record WebSignature(ImmutableArray<MarshalSpec> Parameters, MarshalSpec Result, int Offset,
+    ImmutableArray<HostArgument> Arguments = default);
 
 public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
 {
@@ -104,9 +111,9 @@ public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodD
 internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarget;
 
 /// <summary>按闭合参数决定原生边界的转换。实例接收者占第一项，动态 params 必须保留原数组。</summary>
-internal enum HostArgument { Pass, Boolean, Value, SpreadValues }
+internal enum HostArgument { Pass, Boolean, Value, SpreadValues, Dereference }
 
-internal sealed record IrHostCallTarget(HostMember Member, ImmutableArray<HostArgument> Arguments) : IrCallTarget;
+internal sealed record IrHostCallTarget(HostMember Member) : IrCallTarget;
 
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,
@@ -124,7 +131,9 @@ public sealed record IrInstanceCallTarget(
     // callvirt on a nonvirtual member checks the receiver. Hidden methods
     // have distinct property keys, so that check does not change the slot.
     internal bool RequiresNullCheck { get; init; } = IsVirtual;
-    internal bool UseMemberAccess => RequiresNullCheck || IsVirtual;
+    // 原生实例没有托管原型。辅助方法借用声明类的实现，仍按 callvirt 要求检查接收者。
+    internal bool NativeReceiver { get; init; }
+    internal bool UseMemberAccess => !NativeReceiver && (RequiresNullCheck || IsVirtual);
 }
 
 /// <summary>验证阶段的一步栈操作。槽号在求值栈弹出后可复用，不能充当变量身份。</summary>
@@ -157,7 +166,7 @@ public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec M
     public bool NeedsClone { get; init; }
 }
 
-public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName) : IrOp;
+public sealed record IrMakeModuleFieldRef(int Slot, string FromModulePath, string JsName, string? SetterName, MarshalSpec? Projection = null) : IrOp;
 
 public sealed record IrMakeFieldRef(int Slot, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : IrOp;
 
@@ -165,7 +174,7 @@ public sealed record IrLoadIndirect(int Slot, StackType Type, int RefSlot, bool 
 
 public sealed record IrStoreIndirect(int RefSlot, int ValueSlot, bool NeedsClone, MarshalSpec Marshal) : IrOp;
 
-public sealed record IrLoadStaticField(int Slot, StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone) : IrOp;
+public sealed record IrLoadStaticField(int Slot, StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone, MarshalSpec? Projection = null) : IrOp;
 
 public sealed record IrStoreStaticField(string JsName, string FieldName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, int SourceSlot, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : IrOp;
 
@@ -255,9 +264,13 @@ public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string 
 
 public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
 
+/// <summary>原生引用使用声明的 JS 构造器校验。结构化记录没有构造器，擦除的联合值没有引用协变。</summary>
+internal sealed record NativeArrayElement(string? Constructor, bool IsValueType);
+
 public sealed record IrNewArray(int Slot, int LengthSlot, string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs) : IrOp
 {
     internal bool NullableElements { get; init; }
+    internal NativeArrayElement? NativeElement { get; init; }
     internal ImmutableArray<string> CovariantTags { get; init; }
 }
 

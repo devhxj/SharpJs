@@ -6,6 +6,8 @@ internal sealed partial class PreviewBindingEmitter
 {
     private readonly GeneratorOptions _options;
     private readonly WebIdlTypeMapper _typeMapper = new();
+    private readonly HashSet<string> _callbackTypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _hostPaths = new(StringComparer.Ordinal);
 
     public PreviewBindingEmitter(GeneratorOptions options)
     {
@@ -36,9 +38,17 @@ internal sealed partial class PreviewBindingEmitter
         var unions = new BindingFile("Unions.cs");
 
         RegisterDeclarations(inventory);
+        _callbackTypes.Clear();
+        _hostPaths.Clear();
+        foreach (var callback in GroupDeclarations(inventory, "callback"))
+            _callbackTypes.Add(WebIdlNaming.ToTypeName(callback.Key.Name));
+        foreach (var group in GroupDeclarations(inventory, "interface"))
+            _hostPaths[WebIdlNaming.ToTypeName(group.Key.Name)] = HostPath(group.ToArray(), group.Key.Name);
         EmitStandaloneDeclarations(inventory, globalUsings, enums, callbacks);
 
-        foreach (var dictionaryGroup in GroupDeclarations(inventory, "dictionary"))
+        var groups = GroupDeclarations(inventory, "dictionary").ToArray();
+        _dictionaryGroups = groups.ToDictionary(group => group.Key.Name, group => group.ToArray(), StringComparer.Ordinal);
+        foreach (var dictionaryGroup in groups)
         {
             var namespaceName = NormalizeNamespace(dictionaryGroup.Key.Namespace);
             dictionaries.Add(namespaceName, EmitDictionary(dictionaryGroup.ToArray(), namespaceName));

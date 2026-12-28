@@ -1,7 +1,7 @@
 namespace SharpJs.Web.WebAssembly;
 
 /// <summary>
-/// Since the original release 1.0 of the WebAssembly specification, a number of proposals for extensions have been integrated. The following sections provide an overview of what has changed.
+/// WebIDL namespace WebAssembly。定义于 WebAssembly JavaScript Interface。
 /// </summary>
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#namespacedef-webassembly">WebAssembly JavaScript Interface: 5 The WebAssembly Namespace</see>

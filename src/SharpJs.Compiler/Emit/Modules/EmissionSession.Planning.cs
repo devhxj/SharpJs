@@ -218,7 +218,8 @@ public static partial class JsEmitter
                         return null;
                     }
                 }
-                fields.Add(new FieldPlan(name, jsName, type, MarshallingTable.For(type), isPublic, isReadOnly, literal, isStruct, structTypeJs));
+                fields.Add(new FieldPlan(name, jsName, type, MarshallingTable.Field(type, formatter, isPublic),
+                    isPublic, isReadOnly, literal, isStruct, structTypeJs));
             }
             fields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
             return fields;

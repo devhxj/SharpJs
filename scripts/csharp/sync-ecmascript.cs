@@ -52,6 +52,7 @@ var pins = new Dictionary<string, string>(StringComparer.Ordinal)
 };
 
 var outputs = new Dictionary<string, string>(StringComparer.Ordinal);
+var enumTokens = new Dictionary<string, string[]>(StringComparer.Ordinal);
 foreach (var (relativePath, expectedDigest) in pins)
 {
     var sourcePath = Path.Combine(sourceRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -63,7 +64,15 @@ foreach (var (relativePath, expectedDigest) in pins)
     var root = SyntaxFactory.ParseCompilationUnit(File.ReadAllText(sourcePath).ReplaceLineEndings("\n"),
         options: new CSharpParseOptions(LanguageVersion.Preview));
     if (root.ContainsDiagnostics) throw new InvalidDataException($"Cannot parse {relativePath}: {root.GetDiagnostics().First()}");
-    var rewritten = (CompilationUnitSyntax)new ProjectionRewriter(adaptations).Visit(root)!;
+    var rewritten = (CompilationUnitSyntax)new ProjectionRewriter(adaptations, enumTokens).Visit(root)!;
+    foreach (var declaration in rewritten.DescendantNodes().OfType<EnumDeclarationSyntax>()
+        .Where(e => e.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString() == "String")))
+    {
+        var key = string.Join(".", declaration.AncestorsAndSelf().OfType<BaseTypeDeclarationSyntax>().Reverse().Select(t => t.Identifier.Text));
+        enumTokens[key] = declaration.Members.Select(m => m.AttributeLists.SelectMany(l => l.Attributes)
+            .FirstOrDefault(a => a.Name.ToString() == "ESName")?.ArgumentList?.Arguments.Single().Expression.ToString()
+            ?? JsonSerializer.Serialize(m.Identifier.Text)).ToArray();
+    }
     var outputPath = Path.Combine("src/SharpJs.Web/internal", Path.GetFileName(relativePath));
     var header = $"// Adapted from Jazor ECMAScript/{relativePath} by scripts/csharp/sync-ecmascript.cs.\n";
     outputs.Add(outputPath, header + string.Join("\n", rewritten.ToFullString().Replace("\t", "    ", StringComparison.Ordinal)
@@ -78,8 +87,13 @@ foreach (var (path, output) in outputs.OrderBy(static pair => pair.Key, StringCo
 }
 
 sealed record Adaptations(
+    Dictionary<string, Dictionary<string, string>> RecordOptions,
+    Dictionary<string, string> ManagedMethods,
+    Dictionary<string, string> UnionGuards,
+    Dictionary<string, string> ManagedConversions,
     Dictionary<string, string> StaticExtensionOwners,
     HashSet<string> PartialTypes,
+    Dictionary<string, string> GetterTemplates,
     Dictionary<string, string> MethodTemplates,
     Dictionary<string, string> MethodNames,
     Dictionary<string, string> ConstructorTemplates,
@@ -90,7 +104,7 @@ sealed record Adaptations(
 sealed record IndexerTemplate(string Get, string Set);
 sealed record OperatorType(string One, string Equality, string Inequality);
 
-sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
+sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, string[]> enumTokens) : CSharpSyntaxRewriter
 {
     private static readonly Dictionary<string, string> AttributeNames = new(StringComparer.Ordinal)
     {
@@ -111,13 +125,8 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
         foreach (var attribute in node.Attributes)
         {
             var name = attribute.Name.ToString();
-            if (name == "Boundary")
-            {
-                attributes.Add(Annotation("ESName", "globalThis"));
-                continue;
-            }
             if (name == "Jazor" && node.Parent is ClassDeclarationSyntax && attribute.ArgumentList is null ||
-                name is "String" or "ECMAScriptIgnore") continue;
+                name == "ECMAScriptIgnore") continue;
             if (name == "Jazor" && node.Parent is MethodDeclarationSyntax method)
             {
                 var key = MethodKey(method);
@@ -138,7 +147,7 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
                     .WithName(SyntaxFactory.IdentifierName("ESName")));
                 continue;
             }
-            if (!AttributeNames.ContainsKey(name) && name is not ("ESInline" or "ESName" or "Category" or
+            if (!AttributeNames.ContainsKey(name) && name is not ("String" or "Spread" or "Boundary" or "ESInline" or "ESName" or "Category" or
                 "EditorBrowsable" or "System.ComponentModel.EditorBrowsable" or "System.Diagnostics.CodeAnalysis.NotNullIfNotNull"))
                 throw new InvalidDataException($"Unreviewed annotation {attribute}.");
             attributes.Add((AttributeSyntax)VisitAttribute(attribute)!);
@@ -156,6 +165,14 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node)
     {
+        // 只读包装协议可直接投影值，JS 中没有对应的包装实例。
+        if (node.Parent is TypeDeclarationSyntax container &&
+            adaptations.GetterTemplates.TryGetValue($"{container.Identifier.Text}.{node.Identifier.Text}", out var template))
+        {
+            var property = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
+            var getter = property.AccessorList!.Accessors.Single(a => a.IsKind(SyntaxKind.GetAccessorDeclaration));
+            return property.ReplaceNode(getter, getter.AddAttributeLists(List(Annotation("ESInline", template))));
+        }
         if (node.Parent is ExtensionBlockDeclarationSyntax block)
         {
             var result = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
@@ -226,6 +243,13 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
     {
         var result = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
+        // Promise 没有同步等待句柄或可轮询的完成标志。等待由 Global 的真实 C# 扩展提供。
+        if (node.BaseList?.Types is [{ Type: IdentifierNameSyntax { Identifier.Text: "IAsyncResult" } }])
+        {
+            var end = result.TypeParameterList?.GetLastToken() ?? result.Identifier;
+            return result.ReplaceToken(end, end.WithTrailingTrivia(SyntaxFactory.LineFeed))
+                .WithBaseList(null).WithMembers(default);
+        }
         // Jazor 在外层声明 ECMAScript 边界。嵌套的 extern 类也属于这个宿主，
         // 包括没有全局名称、只能从宿主方法返回的结果对象。普通选项记录不受影响。
         if (node.Parent is ClassDeclarationSyntax outer &&
@@ -242,6 +266,50 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     }
 
     static SyntaxToken Partial() => SyntaxFactory.Token(SyntaxKind.PartialKeyword).WithTrailingTrivia(SyntaxFactory.Space);
+
+    // 选项载体在 JS 里是引用对象。同步时给位置参数记录原名，复用普通 record 的投影。
+    public override SyntaxNode? VisitRecordDeclaration(RecordDeclarationSyntax node)
+    {
+        var result = (RecordDeclarationSyntax)base.VisitRecordDeclaration(node)!;
+        if (!adaptations.RecordOptions.TryGetValue(node.Identifier.Text, out var names)) return result;
+        return result.ReplaceNodes(result.ParameterList!.Parameters, (p, _) =>
+            p.AddAttributeLists(List(Annotation("ESName", names[p.Identifier.Text]))
+                .WithTarget(SyntaxFactory.AttributeTargetSpecifier(SyntaxFactory.Token(SyntaxKind.PropertyKeyword))
+                    .WithTrailingTrivia(SyntaxFactory.Space)))).WithClassOrStructKeyword(default);
+    }
+
+    // C# union 的合成构造器会包装并装箱 Value。宿主只接收分支值，故与 WebIDL 使用同样的 extern 表面。
+    // 数值辅助转换保留其原始 IL，再由具体分支声明完成投影。
+    public override SyntaxNode? VisitUnionDeclaration(UnionDeclarationSyntax node)
+    {
+        var name = node.Identifier.Text;
+        var members = new System.Text.StringBuilder();
+        members.AppendLine("[ESHost, System.Runtime.CompilerServices.Union]");
+        members.AppendLine($"public readonly struct {name} : System.Runtime.CompilerServices.IUnion");
+        members.AppendLine("{");
+        members.AppendLine("    public extern object? Value { [ESInline(\"__arg1\")] get; }");
+        foreach (var branch in node.ParameterList!.Parameters)
+        {
+            var type = branch.Type!.ToString();
+            members.AppendLine($"    [ESInline(\"__arg1\")] public extern {name}({type} value);");
+            members.AppendLine($"    [ESInline(\"__arg1\")] public static extern implicit operator {name}({type} value);");
+        }
+        foreach (var property in node.Members.OfType<PropertyDeclarationSyntax>())
+        {
+            var type = ((NullableTypeSyntax)property.Type).ElementType.ToString();
+            var guard = enumTokens.TryGetValue(type, out var tokens)
+                ? $"[{string.Join(", ", tokens)}].includes(__arg1)" : adaptations.UnionGuards[type];
+            var inline = SyntaxFactory.Literal($"{guard} ? __arg1 : null").Text;
+            members.Append(property.GetLeadingTrivia().ToFullString());
+            members.AppendLine($"public extern {property.Type} {property.Identifier} {{ [ESInline({inline})] get; }}");
+        }
+        foreach (var conversion in node.Members.OfType<ConversionOperatorDeclarationSyntax>())
+            members.Append(VisitConversionOperatorDeclaration(conversion)!.ToFullString());
+        members.Append(node.CloseBraceToken.LeadingTrivia.ToFullString()).AppendLine("}");
+        if (SyntaxFactory.ParseMemberDeclaration(members.ToString()) is not StructDeclarationSyntax { ContainsDiagnostics: false } result)
+            throw new InvalidDataException($"Cannot project union {name}.");
+        return result.WithLeadingTrivia(node.GetLeadingTrivia());
+    }
 
     public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)
     {
@@ -262,9 +330,17 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
         var result = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+        // Date.Equals 使用引用相等。日期值可以变化，散列由弱引用表按对象身份分配。
+        // Intl.NumberFormat 不提供 CLR 格式服务，按 IFormatProvider 的约定返回 null。
+        var signature = $"{(node.Parent as TypeDeclarationSyntax)?.Identifier.Text}.{node.Identifier.Text}({string.Join(",", node.ParameterList.Parameters.Select(p => p.Type))})";
+        if (adaptations.ManagedMethods.TryGetValue(signature, out var expression))
+            return result.WithModifiers(SyntaxFactory.TokenList(result.Modifiers.Where(m => !m.IsKind(SyntaxKind.ExternKeyword))))
+                .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(SyntaxFactory.ParseExpression(expression)
+                    .WithLeadingTrivia(SyntaxFactory.Space)).WithLeadingTrivia(SyntaxFactory.Space));
         var key = MethodKey(node);
         var annotation = adaptations.MethodNames.TryGetValue(key, out var name) ? Annotation("ESName", name)
-            : adaptations.MethodTemplates.TryGetValue(key, out var template) ? Annotation("ESInline", template) : null;
+            : adaptations.MethodTemplates.TryGetValue(signature, out var template) ||
+              adaptations.MethodTemplates.TryGetValue(key, out template) ? Annotation("ESInline", template) : null;
         if (annotation == null || result.AttributeLists.SelectMany(static list => list.Attributes)
             .Any(a => a.Name.ToString() == annotation.Name.ToString())) return result;
         var declaration = result.WithoutLeadingTrivia();
@@ -308,6 +384,13 @@ sealed class ProjectionRewriter(Adaptations adaptations) : CSharpSyntaxRewriter
         var owner = (node.Parent as TypeDeclarationSyntax)?.Identifier.Text;
         var source = node.ParameterList.Parameters.Single().Type!.ToString();
         var target = node.Type.ToString();
+        if (adaptations.ManagedConversions.TryGetValue($"{owner}|{target}|{source}", out var expression))
+        {
+            var value = node.ParameterList.Parameters.Single().Identifier.Text;
+            return result.WithModifiers(SyntaxFactory.TokenList(result.Modifiers.Where(m => !m.IsKind(SyntaxKind.ExternKeyword))))
+                .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(SyntaxFactory.ParseExpression(
+                    expression.Replace("__arg1", value, StringComparison.Ordinal)).WithLeadingTrivia(SyntaxFactory.Space)).WithLeadingTrivia(SyntaxFactory.Space));
+        }
         var templates = adaptations.ConversionTemplates;
         if (!templates.TryGetValue($"{owner}|{target}|{source}", out var inline) &&
             !templates.TryGetValue($"{owner}|{target}|*", out inline))

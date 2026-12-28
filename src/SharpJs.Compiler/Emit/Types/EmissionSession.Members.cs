@@ -22,7 +22,7 @@ public static partial class JsEmitter
     private sealed partial class EmissionSession
     {
         private (List<InternalFieldPlan> Instance, List<InternalFieldPlan> Static) PlanInternalFields(
-            ReachedType type, Instantiation typeInst, ModuleScope moduleImports)
+            ReachedType type, Instantiation typeInst, ModuleScope moduleImports, bool hasLayout)
         {
             var asm = type.Assembly;
             var metadata = asm.Metadata;
@@ -35,6 +35,8 @@ public static partial class JsEmitter
                 if (FrameworkAssembly.IsFramework(asm) && !reachability.FrameworkBodies.HasField(asm, fh, typeInst.Key))
                     continue;
                 var f = metadata.GetFieldDefinition(fh);
+                var isStatic = f.Attributes.HasFlag(FieldAttributes.Static);
+                if (!hasLayout && !isStatic) continue;
                 var name = metadata.GetString(f.Name);
                 var fType = f.DecodeSignature(formatter, typeInst);
                 var isVt = TypeFacts.IsStructType(set, fType, formatter);
@@ -49,7 +51,6 @@ public static partial class JsEmitter
                 {
                     moduleImports.CollectDefault(fType);
                 }
-                var isStatic = f.Attributes.HasFlag(FieldAttributes.Static);
                 var jsName = isStatic ? TypePlan.MangledStaticFieldName(name) : TypePlan.MangledInstanceFieldName(name);
                 var fields = isStatic ? staticFields : instanceFields;
                 fields.Add(new InternalFieldPlan(jsName, fType, isVt, structName));

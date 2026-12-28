@@ -1,5 +1,17 @@
 namespace SharpJs.Web;
 
+/// <summary>标记在 JS 边界使用文本的枚举。成员上的 ESName 可指定包括空串在内的原始值。</summary>
+[AttributeUsage(AttributeTargets.Enum, Inherited = false)]
+public sealed class StringAttribute : Attribute;
+
+/// <summary>在构造结构化记录时把该属性的可枚举自有成员展开到外层对象。</summary>
+[AttributeUsage(AttributeTargets.Property, Inherited = false)]
+public sealed class SpreadAttribute : Attribute;
+
+/// <summary>嵌套宿主的全局名称从本容器之下开始，忽略容器本身与所有外层名称。</summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface, Inherited = false)]
+public sealed class BoundaryAttribute : Attribute;
+
 /// <summary>
 /// Declares a single-expression JS primitive inline on an <c>extern</c> constructor, method, or property accessor.
 /// Placeholders are 1-based (<c>__arg1</c>, <c>__arg2</c>, ...; <c>__arg1</c> is <c>this</c> for instance members),
@@ -13,9 +25,9 @@ public sealed class ESInlineAttribute(string template) : Attribute
 }
 
 /// <summary>
-/// Marks a pure-<c>extern</c> JavaScript host projection type in <c>SharpJs.Web</c>.
-/// Reachability and the emitter skip host projection types automatically without hardcoded compiler lists.
+/// 声明由 JavaScript 提供实例布局的宿主类型。编译器只在核实 SharpJs.Web 映像后解释此标记。
 /// </summary>
+/// <remarks>原生声明在调用点投影。同一类型中的托管辅助方法仍会编译，名称查找范围由 Boundary 决定。</remarks>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface, Inherited = false)]
 internal sealed class ESHostAttribute : Attribute
 {

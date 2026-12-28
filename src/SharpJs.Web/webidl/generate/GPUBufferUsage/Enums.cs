@@ -6,6 +6,7 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuaddressmode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
+[String]
 [ESName("GPUAddressMode")]
 public enum GPUAddressMode
 {
@@ -43,6 +44,7 @@ public enum GPUAddressMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuautolayoutmode">WebGPU: 10.1 Base pipelines</see>
 /// </remarks>
+[String]
 [ESName("GPUAutoLayoutMode")]
 public enum GPUAutoLayoutMode
 {
@@ -62,6 +64,7 @@ public enum GPUAutoLayoutMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpublendfactor">WebGPU: 10.3.5.1 Blend State</see>
 /// </remarks>
+[String]
 [ESName("GPUBlendFactor")]
 public enum GPUBlendFactor
 {
@@ -225,6 +228,7 @@ public enum GPUBlendFactor
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpublendoperation">WebGPU: 10.3.5.1 Blend State</see>
 /// </remarks>
+[String]
 [ESName("GPUBlendOperation")]
 public enum GPUBlendOperation
 {
@@ -280,6 +284,7 @@ public enum GPUBlendOperation
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpubufferbindingtype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUBufferBindingType")]
 public enum GPUBufferBindingType
 {
@@ -317,6 +322,7 @@ public enum GPUBufferBindingType
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpubuffermapstate">WebGPU: 5.1 GPUBuffer</see>
 /// </remarks>
+[String]
 [ESName("GPUBufferMapState")]
 public enum GPUBufferMapState
 {
@@ -352,8 +358,9 @@ public enum GPUBufferMapState
 /// WebIDL enum GPUCanvasAlphaMode。定义于 WebGPU。
 /// </summary>
 /// <remarks>
-/// <see href="https://gpuweb.github.io/gpuweb/#gpucanvasalphamode">WebGPU: 21.6 GPUCanvasAlphaMode</see>
+/// <see href="https://gpuweb.github.io/gpuweb/#gpucanvasalphamode">WebGPU: 21.5 GPUCanvasAlphaMode</see>
 /// </remarks>
+[String]
 [ESName("GPUCanvasAlphaMode")]
 public enum GPUCanvasAlphaMode
 {
@@ -361,7 +368,7 @@ public enum GPUCanvasAlphaMode
     /// JavaScript 字符串取值 “opaque”；属于 GPUCanvasAlphaMode 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-opaque">WebGPU: 21.6 GPUCanvasAlphaMode</see>
+    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-opaque">WebGPU: 21.5 GPUCanvasAlphaMode</see>
     /// </remarks>
     [ESName("opaque")]
     Opaque = 0,
@@ -370,38 +377,10 @@ public enum GPUCanvasAlphaMode
     /// JavaScript 字符串取值 “premultiplied”；属于 GPUCanvasAlphaMode 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-premultiplied">WebGPU: 21.6 GPUCanvasAlphaMode</see>
+    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-premultiplied">WebGPU: 21.5 GPUCanvasAlphaMode</see>
     /// </remarks>
     [ESName("premultiplied")]
     Premultiplied = 1
-}
-
-/// <summary>
-/// WebIDL enum GPUCanvasToneMappingMode。定义于 WebGPU。
-/// </summary>
-/// <remarks>
-/// <see href="https://gpuweb.github.io/gpuweb/#gpucanvastonemappingmode">WebGPU: 21.5 GPUCanvasToneMappingMode</see>
-/// </remarks>
-[ESName("GPUCanvasToneMappingMode")]
-public enum GPUCanvasToneMappingMode
-{
-    /// <summary>
-    /// JavaScript 字符串取值 “standard”；属于 GPUCanvasToneMappingMode 的规范取值域。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvastonemappingmode-standard">WebGPU: 21.5 GPUCanvasToneMappingMode</see>
-    /// </remarks>
-    [ESName("standard")]
-    Standard = 0,
-
-    /// <summary>
-    /// JavaScript 字符串取值 “extended”；属于 GPUCanvasToneMappingMode 的规范取值域。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvastonemappingmode-extended">WebGPU: 21.5 GPUCanvasToneMappingMode</see>
-    /// </remarks>
-    [ESName("extended")]
-    Extended = 1
 }
 
 /// <summary>
@@ -410,6 +389,7 @@ public enum GPUCanvasToneMappingMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucomparefunction">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
+[String]
 [ESName("GPUCompareFunction")]
 public enum GPUCompareFunction
 {
@@ -492,6 +472,7 @@ public enum GPUCompareFunction
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucompilationmessagetype">WebGPU: 9.1.2 Shader Module Compilation Information</see>
 /// </remarks>
+[String]
 [ESName("GPUCompilationMessageType")]
 public enum GPUCompilationMessageType
 {
@@ -529,6 +510,7 @@ public enum GPUCompilationMessageType
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucullmode">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
+[String]
 [ESName("GPUCullMode")]
 public enum GPUCullMode
 {
@@ -566,6 +548,7 @@ public enum GPUCullMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpudevicelostreason">WebGPU: 22.1 Fatal Errors</see>
 /// </remarks>
+[String]
 [ESName("GPUDeviceLostReason")]
 public enum GPUDeviceLostReason
 {
@@ -594,6 +577,7 @@ public enum GPUDeviceLostReason
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuerrorfilter">WebGPU: 22.3 Error Scopes</see>
 /// </remarks>
+[String]
 [ESName("GPUErrorFilter")]
 public enum GPUErrorFilter
 {
@@ -631,11 +615,12 @@ public enum GPUErrorFilter
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#gpufeaturename">WebGPU: 3.6.1.1 GPUFeatureName</see>
 /// </remarks>
+[String]
 [ESName("GPUFeatureName")]
 public enum GPUFeatureName
 {
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “core-features-and-limits”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#core-features-and-limits">WebGPU: 25.1 &quot;core-features-and-limits&quot;</see>
@@ -734,7 +719,7 @@ public enum GPUFeatureName
     ShaderF16 = 10,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 字符串取值 “rg11b10ufloat-renderable”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#rg11b10ufloat-renderable">WebGPU: 25.12 &quot;rg11b10ufloat-renderable&quot;</see>
@@ -752,7 +737,7 @@ public enum GPUFeatureName
     Bgra8unormStorage = 12,
 
     /// <summary>
-    /// &quot;float&quot; if &quot;float32-filterable&quot; is enabled
+    /// JavaScript 字符串取值 “float32-filterable”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#float32-filterable">WebGPU: 25.14 &quot;float32-filterable&quot;</see>
@@ -761,7 +746,7 @@ public enum GPUFeatureName
     Float32Filterable = 13,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “float32-blendable”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#float32-blendable">WebGPU: 25.15 &quot;float32-blendable&quot;</see>
@@ -797,7 +782,7 @@ public enum GPUFeatureName
     Subgroups = 17,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 字符串取值 “texture-formats-tier1”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-formats-tier1">WebGPU: 25.19 &quot;texture-formats-tier1&quot;</see>
@@ -806,7 +791,7 @@ public enum GPUFeatureName
     TextureFormatsTier1 = 18,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled 8 rgba32uint &quot;uint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32sint &quot;sint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32float
+    /// JavaScript 字符串取值 “texture-formats-tier2”；属于 GPUFeatureName 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-formats-tier2">WebGPU: 25.20 &quot;texture-formats-tier2&quot;</see>
@@ -848,7 +833,16 @@ public enum GPUFeatureName
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-texture-compression-unaligned">WebGPU: 25.24 &quot;texture-compression-unaligned&quot;</see>
     /// </remarks>
     [ESName("texture-compression-unaligned")]
-    TextureCompressionUnaligned = 23
+    TextureCompressionUnaligned = 23,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “atomic-vec2u-min-max”；属于 GPUFeatureName 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-atomic-vec2u-min-max">WebGPU: 25.25 &quot;atomic-vec2u-min-max&quot;</see>
+    /// </remarks>
+    [ESName("atomic-vec2u-min-max")]
+    AtomicVec2uMinMax = 24
 }
 
 /// <summary>
@@ -857,6 +851,7 @@ public enum GPUFeatureName
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpufiltermode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
+[String]
 [ESName("GPUFilterMode")]
 public enum GPUFilterMode
 {
@@ -885,6 +880,7 @@ public enum GPUFilterMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpufrontface">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
+[String]
 [ESName("GPUFrontFace")]
 public enum GPUFrontFace
 {
@@ -913,6 +909,7 @@ public enum GPUFrontFace
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuindexformat">WebGPU: 10.3.7 Vertex State</see>
 /// </remarks>
+[String]
 [ESName("GPUIndexFormat")]
 public enum GPUIndexFormat
 {
@@ -941,6 +938,7 @@ public enum GPUIndexFormat
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuloadop">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
 /// </remarks>
+[String]
 [ESName("GPULoadOp")]
 public enum GPULoadOp
 {
@@ -969,6 +967,7 @@ public enum GPULoadOp
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpumipmapfiltermode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
+[String]
 [ESName("GPUMipmapFilterMode")]
 public enum GPUMipmapFilterMode
 {
@@ -997,6 +996,7 @@ public enum GPUMipmapFilterMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpupipelineerrorreason">WebGPU: 10. Pipelines</see>
 /// </remarks>
+[String]
 [ESName("GPUPipelineErrorReason")]
 public enum GPUPipelineErrorReason
 {
@@ -1025,6 +1025,7 @@ public enum GPUPipelineErrorReason
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpupowerpreference">WebGPU: 4.2.2 Adapter Selection</see>
 /// </remarks>
+[String]
 [ESName("GPUPowerPreference")]
 public enum GPUPowerPreference
 {
@@ -1053,6 +1054,7 @@ public enum GPUPowerPreference
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuprimitivetopology">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
+[String]
 [ESName("GPUPrimitiveTopology")]
 public enum GPUPrimitiveTopology
 {
@@ -1108,6 +1110,7 @@ public enum GPUPrimitiveTopology
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuquerytype">WebGPU: 20.2 QueryType</see>
 /// </remarks>
+[String]
 [ESName("GPUQueryType")]
 public enum GPUQueryType
 {
@@ -1136,6 +1139,7 @@ public enum GPUQueryType
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpusamplerbindingtype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUSamplerBindingType")]
 public enum GPUSamplerBindingType
 {
@@ -1173,6 +1177,7 @@ public enum GPUSamplerBindingType
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustenciloperation">WebGPU: 10.3.6 Depth/Stencil State</see>
 /// </remarks>
+[String]
 [ESName("GPUStencilOperation")]
 public enum GPUStencilOperation
 {
@@ -1255,6 +1260,7 @@ public enum GPUStencilOperation
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustoragetextureaccess">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUStorageTextureAccess")]
 public enum GPUStorageTextureAccess
 {
@@ -1292,6 +1298,7 @@ public enum GPUStorageTextureAccess
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustoreop">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
 /// </remarks>
+[String]
 [ESName("GPUStoreOp")]
 public enum GPUStoreOp
 {
@@ -1320,6 +1327,7 @@ public enum GPUStoreOp
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureaspect">WebGPU: 6.2.1 Texture View Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUTextureAspect")]
 public enum GPUTextureAspect
 {
@@ -1357,6 +1365,7 @@ public enum GPUTextureAspect
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputexturedimension">WebGPU: 6.1.1 GPUTextureDescriptor</see>
 /// </remarks>
+[String]
 [ESName("GPUTextureDimension")]
 public enum GPUTextureDimension
 {
@@ -1394,6 +1403,7 @@ public enum GPUTextureDimension
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureformat">WebGPU: 6.3 Texture Formats</see>
 /// </remarks>
+[String]
 [ESName("GPUTextureFormat")]
 public enum GPUTextureFormat
 {
@@ -1659,7 +1669,7 @@ public enum GPUTextureFormat
     Rgb9e5ufloat = 28,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 字符串取值 “rgb10a2uint”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgb10a2uint">WebGPU: 6.3 Texture Formats</see>
@@ -1668,7 +1678,7 @@ public enum GPUTextureFormat
     Rgb10a2uint = 29,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 字符串取值 “rgb10a2unorm”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgb10a2unorm">WebGPU: 6.3 Texture Formats</see>
@@ -1677,7 +1687,7 @@ public enum GPUTextureFormat
     Rgb10a2unorm = 30,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 mixed component width, 32 bits per texel (4-byte render target component alignment) rgb10a2uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8 rgb10a2unorm &quot;float&quot;, &quot;unfilterable-float&quot; ✓ ✓ ✓ ✓ If &quot;texture-formats-tier1&quot; is enabled 4 8 rg11b10ufloat &quot;float&quot;, &quot;unfilterable-float&quot; If &quot;rg11b10ufloat-renderable&quot; is enabled If &quot;texture-formats-tier1&quot; is enabled 4 8
+    /// JavaScript 字符串取值 “rg11b10ufloat”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg11b10ufloat">WebGPU: 6.3 Texture Formats</see>
@@ -1686,7 +1696,7 @@ public enum GPUTextureFormat
     Rg11b10ufloat = 31,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “rg32uint”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32uint">WebGPU: 6.3 Texture Formats</see>
@@ -1695,7 +1705,7 @@ public enum GPUTextureFormat
     Rg32uint = 32,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “rg32sint”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32sint">WebGPU: 6.3 Texture Formats</see>
@@ -1704,7 +1714,7 @@ public enum GPUTextureFormat
     Rg32sint = 33,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “rg32float”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32float">WebGPU: 6.3 Texture Formats</see>
@@ -1758,7 +1768,7 @@ public enum GPUTextureFormat
     Rgba16float = 39,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled 8 rgba32uint &quot;uint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32sint &quot;sint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32float
+    /// JavaScript 字符串取值 “rgba32uint”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32uint">WebGPU: 6.3 Texture Formats</see>
@@ -1767,7 +1777,7 @@ public enum GPUTextureFormat
     Rgba32uint = 40,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled 8 rgba32uint &quot;uint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32sint &quot;sint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32float
+    /// JavaScript 字符串取值 “rgba32sint”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32sint">WebGPU: 6.3 Texture Formats</see>
@@ -1776,7 +1786,7 @@ public enum GPUTextureFormat
     Rgba32sint = 41,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled 8 rgba32uint &quot;uint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32sint &quot;sint&quot; ✓ ✓ ✓ If &quot;texture-formats-tier2&quot; is enabled 16 rgba32float
+    /// JavaScript 字符串取值 “rgba32float”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32float">WebGPU: 6.3 Texture Formats</see>
@@ -1785,7 +1795,7 @@ public enum GPUTextureFormat
     Rgba32float = 42,
 
     /// <summary>
-    /// The depth component of the &quot;depth24plus&quot; and &quot;depth24plus-stencil8&quot; formats may be implemented as either a 24-bit depth value or a &quot;depth32float&quot; value.
+    /// JavaScript 字符串取值 “stencil8”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8">WebGPU: 6.3 Texture Formats</see>
@@ -1803,7 +1813,7 @@ public enum GPUTextureFormat
     Depth16unorm = 44,
 
     /// <summary>
-    /// The depth component of the &quot;depth24plus&quot; and &quot;depth24plus-stencil8&quot; formats may be implemented as either a 24-bit depth value or a &quot;depth32float&quot; value.
+    /// JavaScript 字符串取值 “depth24plus”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth24plus">WebGPU: 6.3 Texture Formats</see>
@@ -1812,7 +1822,7 @@ public enum GPUTextureFormat
     Depth24plus = 45,
 
     /// <summary>
-    /// The depth component of the &quot;depth24plus&quot; and &quot;depth24plus-stencil8&quot; formats may be implemented as either a 24-bit depth value or a &quot;depth32float&quot; value.
+    /// JavaScript 字符串取值 “depth24plus-stencil8”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth24plus-stencil8">WebGPU: 6.3 Texture Formats</see>
@@ -1821,7 +1831,7 @@ public enum GPUTextureFormat
     Depth24plusStencil8 = 46,
 
     /// <summary>
-    /// The depth component of the &quot;depth24plus&quot; and &quot;depth24plus-stencil8&quot; formats may be implemented as either a 24-bit depth value or a &quot;depth32float&quot; value.
+    /// JavaScript 字符串取值 “depth32float”；属于 GPUTextureFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth32float">WebGPU: 6.3 Texture Formats</see>
@@ -2313,11 +2323,12 @@ public enum GPUTextureFormat
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputexturesampletype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUTextureSampleType")]
 public enum GPUTextureSampleType
 {
     /// <summary>
-    /// &quot;float&quot; if &quot;float32-filterable&quot; is enabled
+    /// JavaScript 字符串取值 “float”；属于 GPUTextureSampleType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-float">WebGPU: 8.1.1 Bind Group Layout Creation</see>
@@ -2326,7 +2337,7 @@ public enum GPUTextureSampleType
     Float = 0,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “unfilterable-float”；属于 GPUTextureSampleType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-unfilterable-float">WebGPU: 8.1.1 Bind Group Layout Creation</see>
@@ -2344,7 +2355,7 @@ public enum GPUTextureSampleType
     Depth = 2,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “sint”；属于 GPUTextureSampleType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-sint">WebGPU: 8.1.1 Bind Group Layout Creation</see>
@@ -2353,7 +2364,7 @@ public enum GPUTextureSampleType
     Sint = 3,
 
     /// <summary>
-    /// &quot;unfilterable-float&quot; ✓ If &quot;float32-blendable&quot; is enabled If &quot;core-features-and-limits&quot; is enabled ✓ ✓ ✓ 4 rg32uint &quot;uint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32sint &quot;sint&quot; ✓ If &quot;core-features-and-limits&quot; is enabled 8 rg32float
+    /// JavaScript 字符串取值 “uint”；属于 GPUTextureSampleType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-uint">WebGPU: 8.1.1 Bind Group Layout Creation</see>
@@ -2368,6 +2379,7 @@ public enum GPUTextureSampleType
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureviewdimension">WebGPU: 6.2.1 Texture View Creation</see>
 /// </remarks>
+[String]
 [ESName("GPUTextureViewDimension")]
 public enum GPUTextureViewDimension
 {
@@ -2432,6 +2444,7 @@ public enum GPUTextureViewDimension
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuvertexformat">WebGPU: 10.3.7.1 Vertex Formats</see>
 /// </remarks>
+[String]
 [ESName("GPUVertexFormat")]
 public enum GPUVertexFormat
 {
@@ -2820,6 +2833,7 @@ public enum GPUVertexFormat
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuvertexstepmode">WebGPU: 10.3.7.1 Vertex Formats</see>
 /// </remarks>
+[String]
 [ESName("GPUVertexStepMode")]
 public enum GPUVertexStepMode
 {

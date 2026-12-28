@@ -30,7 +30,8 @@ internal sealed partial class ILAstTranslation
         var locals = function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.StackSlot &&
             v.StackType is IL.StackType.I4 or IL.StackType.I8 or IL.StackType.F4 or IL.StackType.F8 or IL.StackType.Obj).ToArray();
         var returnType = kind == StateMachineKind.Async ? AsyncResultType(input.ReturnType) : TypeInfo.Void;
-        var returnMarshal = MarshallingTable.For(returnType);
+        // 恢复的 async 方法直接返回结果，沿用入口对 Promise 结果确定的边界表示。
+        var returnMarshal = input.ReturnMarshal.PromiseResult ?? MarshallingTable.For(returnType);
         // Boolean task exports expose their normalized completion value both
         // through await and the managed task's $result. A native async function
         // cannot attach state to the promise created by its caller.

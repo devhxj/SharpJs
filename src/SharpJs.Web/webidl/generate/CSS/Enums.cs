@@ -6,6 +6,7 @@ namespace SharpJs.Web.CSS;
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-blockfragmentationtype">CSS Layout API Level 1: 4.4 Layout Constraints</see>
 /// </remarks>
+[String]
 [ESName("BlockFragmentationType")]
 public enum BlockFragmentationType
 {
@@ -52,6 +53,7 @@ public enum BlockFragmentationType
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-breaktype">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
 /// </remarks>
+[String]
 [ESName("BreakType")]
 public enum BreakType
 {
@@ -107,6 +109,7 @@ public enum BreakType
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#enumdef-cssmathoperator">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
 /// </remarks>
+[String]
 [ESName("CSSMathOperator")]
 public enum CSSMathOperator
 {
@@ -180,6 +183,7 @@ public enum CSSMathOperator
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#enumdef-cssnumericbasetype">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
 /// </remarks>
+[String]
 [ESName("CSSNumericBaseType")]
 public enum CSSNumericBaseType
 {
@@ -253,6 +257,7 @@ public enum CSSNumericBaseType
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-childdisplaytype">CSS Layout API Level 1: 3.2 Registering A Layout</see>
 /// </remarks>
+[String]
 [ESName("ChildDisplayType")]
 public enum ChildDisplayType
 {
@@ -281,11 +286,12 @@ public enum ChildDisplayType
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-highlight-api-1/#enumdef-highlighttype">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
 /// </remarks>
+[String]
 [ESName("HighlightType")]
 public enum HighlightType
 {
     /// <summary>
-    /// Set highlight&apos;s type to highlight.
+    /// JavaScript 字符串取值 “highlight”；属于 HighlightType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlighttype-highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
@@ -318,6 +324,7 @@ public enum HighlightType
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-layoutsizingmode">CSS Layout API Level 1: 3.2 Registering A Layout</see>
 /// </remarks>
+[String]
 [ESName("LayoutSizingMode")]
 public enum LayoutSizingMode
 {

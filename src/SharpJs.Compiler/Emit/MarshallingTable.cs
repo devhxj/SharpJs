@@ -28,11 +28,47 @@ public enum ValueKind
 /// Single-source-of-truth boundary contract row derived from GOAL §4.3. Drives default field initializers,
 /// JS boundary wrappers, internal stack coercion, and <c>.d.ts</c> rendering.
 /// </summary>
-public sealed record MarshalSpec(ValueKind Kind, string DtsType, bool NeedsBoundaryWrapper = false);
+public sealed record MarshalSpec(ValueKind Kind, string DtsType, bool NeedsBoundaryWrapper = false)
+{
+    internal EnumProjection? TextEnum { get; init; }
+    internal MarshalSpec? ArrayElement { get; init; }
+    internal MarshalSpec? PromiseResult { get; init; }
+    internal bool ProjectsEnum => TextEnum != null || ArrayElement != null || PromiseResult != null;
+}
 
 /// <summary>把已解码的签名映射为 JS 边界转换和对应的 TypeScript 类型。</summary>
 public static class MarshallingTable
 {
+    /// <summary>只在签名已闭合时判定枚举值域。内部槽与算术继续使用整数。</summary>
+    internal static MarshalSpec Boundary(TypeInfo type, TypeNameFormatter formatter)
+    {
+        if (NullableTypeInfo.TryGetUnderlying(type, out var underlying))
+        {
+            var inner = Boundary(underlying, formatter);
+            return new MarshalSpec(ValueKind.Object, inner.DtsType + " | null", inner.TextEnum != null)
+                { TextEnum = inner.TextEnum };
+        }
+        if (TypeShapeInfo.IsSZArray(type, out var element) && Boundary(element, formatter) is { TextEnum: not null } item)
+            return new MarshalSpec(ValueKind.Other, $"Array<{item.DtsType}>", true) { ArrayElement = item };
+        if (type.Args is [var result] && SuspensionShape.Classify(type).Kind == StateMachineKind.Async)
+        {
+            var projected = Boundary(result, formatter);
+            return new MarshalSpec(ValueKind.Object, $"Promise<{projected.DtsType}>", projected.ProjectsEnum)
+                { PromiseResult = projected.ProjectsEnum ? projected : null };
+        }
+        if (formatter.EnumStorage(type) is not { } storage) return For(type);
+        return EnumProjection.Read(type, formatter) is { } projection
+            ? new MarshalSpec(ValueKind.Other, "string", true) { TextEnum = projection }
+            : For(storage);
+    }
+
+    /// <summary>公开标量字段是 ES 模块的实时绑定。可变数组仍保留同一份托管存储和引用身份。</summary>
+    internal static MarshalSpec Field(TypeInfo type, TypeNameFormatter formatter, bool exported)
+    {
+        var scalar = NullableTypeInfo.TryGetUnderlying(type, out var value) ? value : type;
+        return exported && formatter.EnumStorage(scalar) != null ? Boundary(type, formatter) : For(type);
+    }
+
     /// <summary>只对恢复成功的原生生成器声明迭代接口。托管迭代器沿用普通对象边界。</summary>
     internal static string IteratorInterface(SuspensionShape shape) => shape switch
     {

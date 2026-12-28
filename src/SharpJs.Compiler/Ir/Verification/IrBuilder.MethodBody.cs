@@ -67,7 +67,8 @@ public static partial class IrBuilder
             var isStruct = !isByRef && TypeFacts.IsStructType(set, pType, formatter);
             var isF32 = pType.Display == "float32";
             var st = isStruct ? StackType.ValueType : StorageStack(formatter, pType);
-            parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, MarshallingTable.For(pType), isStruct, isByRef, isF32));
+            var marshal = ownerModule == null ? MarshallingTable.For(pType) : MarshallingTable.Boundary(pType, formatter);
+            parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, marshal, isStruct, isByRef, isF32));
         }
         return parameters.MoveToImmutable();
     }

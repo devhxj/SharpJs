@@ -32,7 +32,7 @@ internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instr
                 ?? throw new InvalidOperationException("方法指针的操作数与已验证的调用不一致。");
             if (i == operations.Length - 1)
             {
-                if (op is BoundCall { Target: IrHostCallTarget host })
+                if (op is BoundCall { Target.Web: { Arguments.IsDefault: false } host })
                     for (int j = 0; j < host.Arguments.Length; j++)
                         if (BoundOperation.HostConversion(host.Arguments[j]) is { } conversion)
                             step.Children[j] = new Instruction(conversion, conversion.Representation, [step.Children[j]], null);

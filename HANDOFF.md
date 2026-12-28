@@ -1,5 +1,30 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## Web 原生映射与结构化记录
+
+2026-12-28，基于 `4fabefe`，参照 Jazor `10dc49ac`。本轮新增的公开特性只有 `[String]`、`[Spread]` 和 `[Boundary]`。业务程序集仍只引用 `SharpJs.Web`。见[声明归属](docs/JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)及[业务引用测试](tests/SharpJs.Analyzer.Tests/AnalyzerTests.cs)。
+
+**成员解析。** [HostNames](src/SharpJs.Compiler/Metadata/HostNames.cs) 遇到 `[Boundary]` 就停止拼接名称。[WebProjection](src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台映像和内部宿主标记，按成员决定如何处理调用。`Global.TypeOf` 在调用处投影，`Global.GetAwaiter` 的实现进入 ILSpy。虚调用由接收者和虚槽共同解析。继承的静态方法从 `where TArray : TypedArray<T, TArray>` 取得具体构造器。传给 `BigInt64Array.Of` 的原生值在数组写入、切片和复制时保留原值，向 `BigInt[]` 写入日期仍抛出类型不匹配异常。
+
+**边界表示。** 枚举在 CIL 中保留整数，`[String]` 控制 JS 文本表示，成员的 `[ESName]` 可指定空串。验证了可空值、数组参数或返回值、异步返回、跨模块标量字段和原生调用。`Intl.RelativeTimeFormat` 的构造及 `day` 参数已与 JS 直接调用对照。[纯数据记录](src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs)支持对象字面量、按顺序展开和 `with` 浅复制。额外的构造逻辑或已使用的托管相等性需要保留托管布局。
+
+**调用方变更。** 请重新编译依赖 Web 声明的程序集。`ArrayBufferOption` 从 record struct 改为 record class。`PromiseResult` 和泛型版本移除了 `IAsyncResult` 和同步等待占位成员，调用方直接使用 `await`。生成的联合类型使用 readonly struct，构造、转换和读取按实际 JS 值投影。字典的继承、必填性和形参顺序有调整，已有的位置参数调用应核对原义，优先采用命名参数。
+
+**复验。** Linux x64，SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.12.0、LibNode 26.3.28（Node 26.15.0）、独立 Node 26.15.1 和 Firefox 162。执行[路线图命令](ROADMAP.md#复现与验证命令)，本地输出根目录为 `out/web-work/`。采集使用 `--skip-spec-prose` 跳过在线规范正文，锁定 `@webref/idl@3.88.3`。手写声明另执行 `dotnet run --file scripts/csharp/sync-ecmascript.cs -c Release -- --check ../Jazor/src/ECMAScript/internal`。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 构建 0 警告、0 错误。编译器 4,518 项、分析器 25 项，合计 4,543 项通过，无跳过 |
+| 生成与审计 | ECMAScript 同步 34 个文件，框架资源检查通过。契约审计 382 个文件、0 违规。采集器自测 2 项通过。[清单](src/SharpJs.Web/webidl/webidl.inventory.md)含 350 个文件、3,730 条声明，离线再生成 22 个 C# 文件逐字节一致 |
+| [Web 专项](scripts/csharp/check-web.cs) | 核对清单中的 404 个枚举和 575 个必填字段。开关优化各执行 1,822 个枚举导出及 472 个联合类型的 1,447 个隐式转换，同时核对枚举的类型声明。已接入 CI |
+| [原生调用](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs) | 遍历宿主上公开的无方法体成员，校验模板、原生投影和泛型基类的闭合实例。在 LibNode 验证 Promise、异步遍历提前退出、集合、虚调用、WebIDL 字典、枚举、事件及 WebAssembly 等样例 |
+| 浏览器抽查 | 本地临时工具用回环 HTTP 服务向无头 Firefox 提供实际编译产物。31 个已有样例加 1 个流异步遍历样例，两种配置合计 64/64 通过。其中 6 组还与浏览器内直接 JS 调用对照。证据在 `firefox.json`，浏览器抽查未纳入 CI |
+| 差分和生成质量 | CoreCLR 对 LibNode 的优化与 Source Map 四种组合各 27 组、3,339 步，模块图、声明和确定性均通过。两种优化配置各 132 个模块，含依赖的 JS 从 1,598,259 降至 1,596,329 字节。两次 ESTree 度量的 3,423 个方法体结果逐字节一致，语料访问 90/98 种有效 ILSpy 节点，合并回归后 98/98 |
+| 独立对照 | 语言样本 287/287。大应用和 Fastenshtein 各三轮通过，独立 Node 复验一致。IL 语料自检通过，36 个 DLL、23,829 个方法、310,126 条指令、406 个异常区域，0 差异、0 未核对 |
+| 串行动态插桩 | 4,518 项编译器测试通过。行 14,487 / 15,231（95.12%），分支 16,789 / 18,962（88.54%）。**分支未达 95%**，分母不变时还需覆盖 1,225 个分支。报告为 `TestResults/web-projections.cobertura.xml` |
+
+**已知边界。** 声明检查不能证明每个重载均在浏览器中可执行。没有跨浏览器、跨 JS 全局环境或 Windows、macOS、ARM 的本地复验。JS 形状相同的联合分支无法无损区分。结构化记录数组缺少名义构造器，只按对象形态检查。公开可变枚举数组字段保留引用身份，不复制为文本数组。装箱枚举和 `System.Enum` 的格式化另见[当前推进](ROADMAP.md#当前推进)。
+
 ## 工程输入与调用点映射
 
 2026-12-28，基于 `99d1de1`，参照 Jazor `10dc49ac`。[工程目标](src/SharpJs.Compiler/build/SharpJs.targets)传入共享框架，CLI 从入口目录、显式引用和工程资产组织输入。直接使用编译器库时，调用方通过 [AssemblySet.Open](src/SharpJs.Compiler/Metadata/AssemblySet.cs) 提供依赖目录。[ILSpy 解析器](src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs)借用同一批映像，按同一顺序核对程序集名和显式公钥标记。只为构建类型系统而打开的映像不会增加业务入口。没有 IL 的声明自身没有 ILAst。宿主和 VM 的映射解释调用方已有的操作。
@@ -25,7 +50,7 @@
 | 生成与契约 | 契约审计 375 个文件、0 违规。资源、BCL 和 ECMAScript 同步检查通过。离线再生成 332 份 WebIDL 输入，生成目录无差异 |
 | 串行动态插桩 | 4,509 项编译器测试通过。行 14,173 / 14,910（95.06%），分支 16,273 / 18,439（88.25%）。**分支未达 95%**，按本次分母仍需覆盖 1,245 个分支。报告为 `TestResults/web17.cobertura.xml` |
 
-**范围限制。** 从 Web 映像枚举公开非委托类型声明的公开无方法体成员，按模板和原生投影分别核对。13,575 个成员中有 12,241 个模板、1,283 个原生映射、51 个未直接映射，含 TypedArray 静态成员、Array 转换、PromiseResult、Number 的 decimal 转换与部分记录克隆。此清点只反映声明，不能推算可执行业务场景的比例。空 `params` 展开后仍可能保留数组初始化依赖。未重做全 BCL 和枚举调查，未在 Windows、macOS 或 ARM 复验。
+**历史范围。** 当时清点的 13,575 个无方法体成员有 51 个未直接映射。此后部分成员有了托管实现，部分占位声明已删除，分母随之变化。当前验证见[Web 原生映射与结构化记录](#web-原生映射与结构化记录)。
 
 ## 前端依赖与框架内建方法
 
@@ -132,7 +157,7 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 - **统计范围**。176 个参考程序集共 4,302 个公开可见类型和 52,070 个公开方法定义，含构造器和访问器。7,222 个公开字段未做调用测试。计入平台和硬件专用成员以及 §2 非目标。27 个差分项目与 287 个语言样本共直接引用其中 635 个方法定义。静态引用量和编译器自身的代码覆盖率都不能衡量 BCL 行为覆盖率。
 - **编译探测**。每个方法分别尝试一种默认初始化的调用形态，泛型尝试用 `int` 闭合，关闭可选优化。46,009 个受阻，4,750 个生成 JS，1 个触发编译器异常，1,310 个未能构造探针。生成结果中 175 个包含直接自调用的可疑实现。合成入口未执行。首条错误集中在实例成员、构造、闭合签名与局部量表示，需沿实际依赖确认原因。
 - **定向差分**。同一程序集分别开关优化。117 个场景中 60 个受阻，1 个编译器异常，1 个只编译，48 个在所测输入上一致，7 个结果有差异。两种配置下均复现四个位运算场景栈溢出、`ToUpperInvariant` 对 ß 的处理差异、JSON 转义差异以及装箱枚举的格式化差异。优先排查 VM 递归占位和静默错译。
-- **枚举**。`DayOfWeek.Tuesday` 直接导出 `2`，直接格式化得到 `"Tuesday"`。经 `object` 形参调用得到 `"2"`，经 `System.Enum` 形参调用触发编译器 `BadImageFormatException`。另按 [Jazor 字符串枚举契约](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)独立核对了 Web 投影的 1,797 个导出，未计入 BCL 分母。两个 `ESInline` 对照都收到数字 `1`。调用 `Intl.RelativeTimeFormat` 时构造器缺失，在处理单位前即发生 `TypeError`。
+- **枚举**。`DayOfWeek.Tuesday` 直接导出 `2`，直接格式化得到 `"Tuesday"`。经 `object` 形参调用得到 `"2"`，经 `System.Enum` 形参调用触发编译器 `BadImageFormatException`。Web 投影未计入 BCL 分母，文本枚举和 `Intl.RelativeTimeFormat` 的新结果见[Web 专项复验](#web-原生映射与结构化记录)。
 
 ## D6 与 D8 内部自举重构（2026-12-27 至 2026-12-28）
 

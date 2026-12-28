@@ -4,26 +4,34 @@ namespace SharpJs.Web.GPUBufferUsage;
 [ESHost]
 [System.Runtime.CompilerServices.Union]
 [System.Runtime.CompilerServices.CollectionBuilder(typeof(GPUColorCollectionBuilder), nameof(GPUColorCollectionBuilder.Create))]
-public readonly union GPUColor(double[], GPUColorDict) : IEnumerable<double>
+public readonly struct GPUColor : System.Runtime.CompilerServices.IUnion, IEnumerable<double>
 {
-
-    /// <summary>读取 double[] 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public double[]? AsDoubleArray => Value is double[] value ? value : default(double[]?);
-
-    /// <summary>读取 GPUColorDict 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUColorDict? AsGPUColorDict => Value is GPUColorDict value ? value : default(GPUColorDict?);
-
+    /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUColor(double[] value);
+    /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern double[]? AsDoubleArray { [ESInline("Array.isArray(__arg1) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUColor(double[] value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUColor(double[] value);
 
     /// <summary>将 GPUColorDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUColor(GPUColorDict value);
+    /// <summary>按 JS 可观察的值域读取 GPUColorDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUColorDict? AsGPUColorDict { [ESInline("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUColorDict 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUColor(GPUColorDict value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUColor(GPUColorDict value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 
     IEnumerator<double> IEnumerable<double>.GetEnumerator()
         => ((IEnumerable<double>)(AsDoubleArray ?? Array.Empty<double>())).GetEnumerator();
@@ -47,26 +55,34 @@ public static class GPUColorCollectionBuilder
 [ESHost]
 [System.Runtime.CompilerServices.Union]
 [System.Runtime.CompilerServices.CollectionBuilder(typeof(GPUExtent3DCollectionBuilder), nameof(GPUExtent3DCollectionBuilder.Create))]
-public readonly union GPUExtent3D(GPUIntegerCoordinate[], GPUExtent3DDict) : IEnumerable<GPUIntegerCoordinate>
+public readonly struct GPUExtent3D : System.Runtime.CompilerServices.IUnion, IEnumerable<GPUIntegerCoordinate>
 {
-
-    /// <summary>读取 GPUIntegerCoordinate[] 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray => Value is GPUIntegerCoordinate[] value ? value : default(GPUIntegerCoordinate[]?);
-
-    /// <summary>读取 GPUExtent3DDict 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUExtent3DDict? AsGPUExtent3DDict => Value is GPUExtent3DDict value ? value : default(GPUExtent3DDict?);
-
+    /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUExtent3D(GPUIntegerCoordinate[] value);
+    /// <summary>按 JS 可观察的值域读取 GPUIntegerCoordinate[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray { [ESInline("Array.isArray(__arg1) ? __arg1 : null")] get; }
     /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUExtent3D(GPUIntegerCoordinate[] value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUExtent3D(GPUIntegerCoordinate[] value);
 
     /// <summary>将 GPUExtent3DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUExtent3D(GPUExtent3DDict value);
+    /// <summary>按 JS 可观察的值域读取 GPUExtent3DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUExtent3DDict? AsGPUExtent3DDict { [ESInline("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUExtent3DDict 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUExtent3D(GPUExtent3DDict value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUExtent3D(GPUExtent3DDict value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 
     IEnumerator<GPUIntegerCoordinate> IEnumerable<GPUIntegerCoordinate>.GetEnumerator()
         => ((IEnumerable<GPUIntegerCoordinate>)(AsGPUIntegerCoordinateArray ?? Array.Empty<GPUIntegerCoordinate>())).GetEnumerator();
@@ -90,26 +106,34 @@ public static class GPUExtent3DCollectionBuilder
 [ESHost]
 [System.Runtime.CompilerServices.Union]
 [System.Runtime.CompilerServices.CollectionBuilder(typeof(GPUOrigin2DCollectionBuilder), nameof(GPUOrigin2DCollectionBuilder.Create))]
-public readonly union GPUOrigin2D(GPUIntegerCoordinate[], GPUOrigin2DDict) : IEnumerable<GPUIntegerCoordinate>
+public readonly struct GPUOrigin2D : System.Runtime.CompilerServices.IUnion, IEnumerable<GPUIntegerCoordinate>
 {
-
-    /// <summary>读取 GPUIntegerCoordinate[] 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray => Value is GPUIntegerCoordinate[] value ? value : default(GPUIntegerCoordinate[]?);
-
-    /// <summary>读取 GPUOrigin2DDict 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUOrigin2DDict? AsGPUOrigin2DDict => Value is GPUOrigin2DDict value ? value : default(GPUOrigin2DDict?);
-
+    /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUOrigin2D(GPUIntegerCoordinate[] value);
+    /// <summary>按 JS 可观察的值域读取 GPUIntegerCoordinate[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray { [ESInline("Array.isArray(__arg1) ? __arg1 : null")] get; }
     /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUOrigin2D(GPUIntegerCoordinate[] value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUOrigin2D(GPUIntegerCoordinate[] value);
 
     /// <summary>将 GPUOrigin2DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUOrigin2D(GPUOrigin2DDict value);
+    /// <summary>按 JS 可观察的值域读取 GPUOrigin2DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUOrigin2DDict? AsGPUOrigin2DDict { [ESInline("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUOrigin2DDict 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUOrigin2D(GPUOrigin2DDict value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUOrigin2D(GPUOrigin2DDict value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 
     IEnumerator<GPUIntegerCoordinate> IEnumerable<GPUIntegerCoordinate>.GetEnumerator()
         => ((IEnumerable<GPUIntegerCoordinate>)(AsGPUIntegerCoordinateArray ?? Array.Empty<GPUIntegerCoordinate>())).GetEnumerator();
@@ -133,26 +157,34 @@ public static class GPUOrigin2DCollectionBuilder
 [ESHost]
 [System.Runtime.CompilerServices.Union]
 [System.Runtime.CompilerServices.CollectionBuilder(typeof(GPUOrigin3DCollectionBuilder), nameof(GPUOrigin3DCollectionBuilder.Create))]
-public readonly union GPUOrigin3D(GPUIntegerCoordinate[], GPUOrigin3DDict) : IEnumerable<GPUIntegerCoordinate>
+public readonly struct GPUOrigin3D : System.Runtime.CompilerServices.IUnion, IEnumerable<GPUIntegerCoordinate>
 {
-
-    /// <summary>读取 GPUIntegerCoordinate[] 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray => Value is GPUIntegerCoordinate[] value ? value : default(GPUIntegerCoordinate[]?);
-
-    /// <summary>读取 GPUOrigin3DDict 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUOrigin3DDict? AsGPUOrigin3DDict => Value is GPUOrigin3DDict value ? value : default(GPUOrigin3DDict?);
-
+    /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUOrigin3D(GPUIntegerCoordinate[] value);
+    /// <summary>按 JS 可观察的值域读取 GPUIntegerCoordinate[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUIntegerCoordinate[]? AsGPUIntegerCoordinateArray { [ESInline("Array.isArray(__arg1) ? __arg1 : null")] get; }
     /// <summary>将 GPUIntegerCoordinate[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUOrigin3D(GPUIntegerCoordinate[] value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUOrigin3D(GPUIntegerCoordinate[] value);
 
     /// <summary>将 GPUOrigin3DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUOrigin3D(GPUOrigin3DDict value);
+    /// <summary>按 JS 可观察的值域读取 GPUOrigin3DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUOrigin3DDict? AsGPUOrigin3DDict { [ESInline("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUOrigin3DDict 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUOrigin3D(GPUOrigin3DDict value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUOrigin3D(GPUOrigin3DDict value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 
     IEnumerator<GPUIntegerCoordinate> IEnumerable<GPUIntegerCoordinate>.GetEnumerator()
         => ((IEnumerable<GPUIntegerCoordinate>)(AsGPUIntegerCoordinateArray ?? Array.Empty<GPUIntegerCoordinate>())).GetEnumerator();
@@ -175,330 +207,437 @@ public static class GPUOrigin3DCollectionBuilder
 /// <summary>WebIDL 联合值：GPUSampler、GPUTexture、GPUTextureView、GPUBuffer、GPUBufferBinding、GPUExternalTexture。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUBindingResource(GPUSampler, GPUTexture, GPUTextureView, GPUBuffer, GPUBufferBinding, GPUExternalTexture)
+public readonly struct GPUBindingResource : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUSampler 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUSampler? AsGPUSampler => Value is GPUSampler value ? value : default(GPUSampler?);
-
-    /// <summary>读取 GPUTexture 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTexture? AsGPUTexture => Value is GPUTexture value ? value : default(GPUTexture?);
-
-    /// <summary>读取 GPUTextureView 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTextureView? AsGPUTextureView => Value is GPUTextureView value ? value : default(GPUTextureView?);
-
-    /// <summary>读取 GPUBuffer 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUBuffer? AsGPUBuffer => Value is GPUBuffer value ? value : default(GPUBuffer?);
-
-    /// <summary>读取 GPUBufferBinding 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUBufferBinding? AsGPUBufferBinding => Value is GPUBufferBinding value ? value : default(GPUBufferBinding?);
-
-    /// <summary>读取 GPUExternalTexture 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUExternalTexture? AsGPUExternalTexture => Value is GPUExternalTexture value ? value : default(GPUExternalTexture?);
-
+    /// <summary>将 GPUSampler 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUSampler value);
+    /// <summary>按 JS 可观察的值域读取 GPUSampler。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUSampler? AsGPUSampler { [ESInline("typeof GPUSampler === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUSampler ? __arg1 : null")] get; }
     /// <summary>将 GPUSampler 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUSampler value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUSampler value);
 
     /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUTexture value);
+    /// <summary>按 JS 可观察的值域读取 GPUTexture。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTexture? AsGPUTexture { [ESInline("typeof GPUTexture === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTexture ? __arg1 : null")] get; }
+    /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUTexture value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUTexture value);
 
     /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUTextureView value);
+    /// <summary>按 JS 可观察的值域读取 GPUTextureView。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTextureView? AsGPUTextureView { [ESInline("typeof GPUTextureView === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTextureView ? __arg1 : null")] get; }
+    /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUTextureView value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUTextureView value);
 
     /// <summary>将 GPUBuffer 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUBuffer value);
+    /// <summary>按 JS 可观察的值域读取 GPUBuffer。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUBuffer? AsGPUBuffer { [ESInline("typeof GPUBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUBuffer ? __arg1 : null")] get; }
+    /// <summary>将 GPUBuffer 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUBuffer value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUBuffer value);
 
     /// <summary>将 GPUBufferBinding 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUBufferBinding value);
+    /// <summary>按 JS 可观察的值域读取 GPUBufferBinding。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUBufferBinding? AsGPUBufferBinding { [ESInline("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUBufferBinding 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUBufferBinding value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUBufferBinding value);
 
     /// <summary>将 GPUExternalTexture 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUBindingResource(GPUExternalTexture value);
+    /// <summary>按 JS 可观察的值域读取 GPUExternalTexture。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUExternalTexture? AsGPUExternalTexture { [ESInline("typeof GPUExternalTexture === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUExternalTexture ? __arg1 : null")] get; }
+    /// <summary>将 GPUExternalTexture 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUBindingResource(GPUExternalTexture value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUBindingResource(GPUExternalTexture value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：HTMLCanvasElement、OffscreenCanvas。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUCanvasContextCanvas(HTMLCanvasElement, OffscreenCanvas)
+public readonly struct GPUCanvasContextCanvas : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 HTMLCanvasElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLCanvasElement? AsHTMLCanvasElement => Value is HTMLCanvasElement value ? value : default(HTMLCanvasElement?);
-
-    /// <summary>读取 OffscreenCanvas 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public OffscreenCanvas? AsOffscreenCanvas => Value is OffscreenCanvas value ? value : default(OffscreenCanvas?);
-
+    /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCanvasContextCanvas(HTMLCanvasElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLCanvasElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLCanvasElement? AsHTMLCanvasElement { [ESInline("typeof HTMLCanvasElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLCanvasElement ? __arg1 : null")] get; }
     /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCanvasContextCanvas(HTMLCanvasElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCanvasContextCanvas(HTMLCanvasElement value);
 
     /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCanvasContextCanvas(OffscreenCanvas value);
+    /// <summary>按 JS 可观察的值域读取 OffscreenCanvas。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern OffscreenCanvas? AsOffscreenCanvas { [ESInline("typeof OffscreenCanvas === \u0027function\u0027 \u0026\u0026 __arg1 instanceof OffscreenCanvas ? __arg1 : null")] get; }
+    /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCanvasContextCanvas(OffscreenCanvas value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCanvasContextCanvas(OffscreenCanvas value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：ImageBitmap、ImageData、HTMLImageElement、HTMLVideoElement、VideoFrame、HTMLCanvasElement、OffscreenCanvas。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUCopyExternalImageSource(ImageBitmap, ImageData, HTMLImageElement, HTMLVideoElement, VideoFrame, HTMLCanvasElement, OffscreenCanvas)
+public readonly struct GPUCopyExternalImageSource : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 ImageBitmap 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public ImageBitmap? AsImageBitmap => Value is ImageBitmap value ? value : default(ImageBitmap?);
-
-    /// <summary>读取 ImageData 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public ImageData? AsImageData => Value is ImageData value ? value : default(ImageData?);
-
-    /// <summary>读取 HTMLImageElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLImageElement? AsHTMLImageElement => Value is HTMLImageElement value ? value : default(HTMLImageElement?);
-
-    /// <summary>读取 HTMLVideoElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLVideoElement? AsHTMLVideoElement => Value is HTMLVideoElement value ? value : default(HTMLVideoElement?);
-
-    /// <summary>读取 VideoFrame 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public VideoFrame? AsVideoFrame => Value is VideoFrame value ? value : default(VideoFrame?);
-
-    /// <summary>读取 HTMLCanvasElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLCanvasElement? AsHTMLCanvasElement => Value is HTMLCanvasElement value ? value : default(HTMLCanvasElement?);
-
-    /// <summary>读取 OffscreenCanvas 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public OffscreenCanvas? AsOffscreenCanvas => Value is OffscreenCanvas value ? value : default(OffscreenCanvas?);
-
+    /// <summary>将 ImageBitmap 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(ImageBitmap value);
+    /// <summary>按 JS 可观察的值域读取 ImageBitmap。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern ImageBitmap? AsImageBitmap { [ESInline("typeof ImageBitmap === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ImageBitmap ? __arg1 : null")] get; }
     /// <summary>将 ImageBitmap 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(ImageBitmap value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(ImageBitmap value);
 
     /// <summary>将 ImageData 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(ImageData value);
+    /// <summary>按 JS 可观察的值域读取 ImageData。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern ImageData? AsImageData { [ESInline("typeof ImageData === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ImageData ? __arg1 : null")] get; }
+    /// <summary>将 ImageData 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(ImageData value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(ImageData value);
 
     /// <summary>将 HTMLImageElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(HTMLImageElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLImageElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLImageElement? AsHTMLImageElement { [ESInline("typeof HTMLImageElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLImageElement ? __arg1 : null")] get; }
+    /// <summary>将 HTMLImageElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(HTMLImageElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(HTMLImageElement value);
 
     /// <summary>将 HTMLVideoElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(HTMLVideoElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLVideoElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLVideoElement? AsHTMLVideoElement { [ESInline("typeof HTMLVideoElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLVideoElement ? __arg1 : null")] get; }
+    /// <summary>将 HTMLVideoElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(HTMLVideoElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(HTMLVideoElement value);
 
     /// <summary>将 VideoFrame 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(VideoFrame value);
+    /// <summary>按 JS 可观察的值域读取 VideoFrame。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern VideoFrame? AsVideoFrame { [ESInline("typeof VideoFrame === \u0027function\u0027 \u0026\u0026 __arg1 instanceof VideoFrame ? __arg1 : null")] get; }
+    /// <summary>将 VideoFrame 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(VideoFrame value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(VideoFrame value);
 
     /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(HTMLCanvasElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLCanvasElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLCanvasElement? AsHTMLCanvasElement { [ESInline("typeof HTMLCanvasElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLCanvasElement ? __arg1 : null")] get; }
+    /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(HTMLCanvasElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(HTMLCanvasElement value);
 
     /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUCopyExternalImageSource(OffscreenCanvas value);
+    /// <summary>按 JS 可观察的值域读取 OffscreenCanvas。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern OffscreenCanvas? AsOffscreenCanvas { [ESInline("typeof OffscreenCanvas === \u0027function\u0027 \u0026\u0026 __arg1 instanceof OffscreenCanvas ? __arg1 : null")] get; }
+    /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUCopyExternalImageSource(OffscreenCanvas value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUCopyExternalImageSource(OffscreenCanvas value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：HTMLVideoElement、VideoFrame。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUExternalTextureDescriptorSource(HTMLVideoElement, VideoFrame)
+public readonly struct GPUExternalTextureDescriptorSource : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 HTMLVideoElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLVideoElement? AsHTMLVideoElement => Value is HTMLVideoElement value ? value : default(HTMLVideoElement?);
-
-    /// <summary>读取 VideoFrame 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public VideoFrame? AsVideoFrame => Value is VideoFrame value ? value : default(VideoFrame?);
-
+    /// <summary>将 HTMLVideoElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUExternalTextureDescriptorSource(HTMLVideoElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLVideoElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLVideoElement? AsHTMLVideoElement { [ESInline("typeof HTMLVideoElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLVideoElement ? __arg1 : null")] get; }
     /// <summary>将 HTMLVideoElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUExternalTextureDescriptorSource(HTMLVideoElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUExternalTextureDescriptorSource(HTMLVideoElement value);
 
     /// <summary>将 VideoFrame 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUExternalTextureDescriptorSource(VideoFrame value);
+    /// <summary>按 JS 可观察的值域读取 VideoFrame。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern VideoFrame? AsVideoFrame { [ESInline("typeof VideoFrame === \u0027function\u0027 \u0026\u0026 __arg1 instanceof VideoFrame ? __arg1 : null")] get; }
+    /// <summary>将 VideoFrame 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUExternalTextureDescriptorSource(VideoFrame value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUExternalTextureDescriptorSource(VideoFrame value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：GPUPipelineLayout、GPUAutoLayoutMode。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUPipelineDescriptorBaseLayout(GPUPipelineLayout, GPUAutoLayoutMode)
+public readonly struct GPUPipelineDescriptorBaseLayout : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUPipelineLayout 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUPipelineLayout? AsGPUPipelineLayout => Value is GPUPipelineLayout value ? value : default(GPUPipelineLayout?);
-
-    /// <summary>读取 GPUAutoLayoutMode 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUAutoLayoutMode? AsGPUAutoLayoutMode => Value is GPUAutoLayoutMode value ? value : default(GPUAutoLayoutMode?);
-
+    /// <summary>将 GPUPipelineLayout 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUPipelineDescriptorBaseLayout(GPUPipelineLayout value);
+    /// <summary>按 JS 可观察的值域读取 GPUPipelineLayout。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUPipelineLayout? AsGPUPipelineLayout { [ESInline("typeof GPUPipelineLayout === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUPipelineLayout ? __arg1 : null")] get; }
     /// <summary>将 GPUPipelineLayout 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUPipelineDescriptorBaseLayout(GPUPipelineLayout value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUPipelineDescriptorBaseLayout(GPUPipelineLayout value);
 
     /// <summary>将 GPUAutoLayoutMode 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUPipelineDescriptorBaseLayout(GPUAutoLayoutMode value);
+    /// <summary>按 JS 可观察的值域读取 GPUAutoLayoutMode。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUAutoLayoutMode? AsGPUAutoLayoutMode { [ESInline("[\u0022auto\u0022].includes(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUAutoLayoutMode 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUPipelineDescriptorBaseLayout(GPUAutoLayoutMode value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUPipelineDescriptorBaseLayout(GPUAutoLayoutMode value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：GPUTexture、GPUTextureView。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPURenderPassColorAttachmentResolveTarget(GPUTexture, GPUTextureView)
+public readonly struct GPURenderPassColorAttachmentResolveTarget : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUTexture 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTexture? AsGPUTexture => Value is GPUTexture value ? value : default(GPUTexture?);
-
-    /// <summary>读取 GPUTextureView 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTextureView? AsGPUTextureView => Value is GPUTextureView value ? value : default(GPUTextureView?);
-
+    /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassColorAttachmentResolveTarget(GPUTexture value);
+    /// <summary>按 JS 可观察的值域读取 GPUTexture。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTexture? AsGPUTexture { [ESInline("typeof GPUTexture === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTexture ? __arg1 : null")] get; }
     /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassColorAttachmentResolveTarget(GPUTexture value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassColorAttachmentResolveTarget(GPUTexture value);
 
     /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassColorAttachmentResolveTarget(GPUTextureView value);
+    /// <summary>按 JS 可观察的值域读取 GPUTextureView。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTextureView? AsGPUTextureView { [ESInline("typeof GPUTextureView === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTextureView ? __arg1 : null")] get; }
+    /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassColorAttachmentResolveTarget(GPUTextureView value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassColorAttachmentResolveTarget(GPUTextureView value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：GPUTexture、GPUTextureView。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPURenderPassColorAttachmentView(GPUTexture, GPUTextureView)
+public readonly struct GPURenderPassColorAttachmentView : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUTexture 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTexture? AsGPUTexture => Value is GPUTexture value ? value : default(GPUTexture?);
-
-    /// <summary>读取 GPUTextureView 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTextureView? AsGPUTextureView => Value is GPUTextureView value ? value : default(GPUTextureView?);
-
+    /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassColorAttachmentView(GPUTexture value);
+    /// <summary>按 JS 可观察的值域读取 GPUTexture。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTexture? AsGPUTexture { [ESInline("typeof GPUTexture === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTexture ? __arg1 : null")] get; }
     /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassColorAttachmentView(GPUTexture value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassColorAttachmentView(GPUTexture value);
 
     /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassColorAttachmentView(GPUTextureView value);
+    /// <summary>按 JS 可观察的值域读取 GPUTextureView。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTextureView? AsGPUTextureView { [ESInline("typeof GPUTextureView === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTextureView ? __arg1 : null")] get; }
+    /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassColorAttachmentView(GPUTextureView value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassColorAttachmentView(GPUTextureView value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：GPUTexture、GPUTextureView。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPURenderPassDepthStencilAttachmentView(GPUTexture, GPUTextureView)
+public readonly struct GPURenderPassDepthStencilAttachmentView : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUTexture 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTexture? AsGPUTexture => Value is GPUTexture value ? value : default(GPUTexture?);
-
-    /// <summary>读取 GPUTextureView 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUTextureView? AsGPUTextureView => Value is GPUTextureView value ? value : default(GPUTextureView?);
-
+    /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassDepthStencilAttachmentView(GPUTexture value);
+    /// <summary>按 JS 可观察的值域读取 GPUTexture。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTexture? AsGPUTexture { [ESInline("typeof GPUTexture === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTexture ? __arg1 : null")] get; }
     /// <summary>将 GPUTexture 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassDepthStencilAttachmentView(GPUTexture value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassDepthStencilAttachmentView(GPUTexture value);
 
     /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPURenderPassDepthStencilAttachmentView(GPUTextureView value);
+    /// <summary>按 JS 可观察的值域读取 GPUTextureView。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUTextureView? AsGPUTextureView { [ESInline("typeof GPUTextureView === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUTextureView ? __arg1 : null")] get; }
+    /// <summary>将 GPUTextureView 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPURenderPassDepthStencilAttachmentView(GPUTextureView value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPURenderPassDepthStencilAttachmentView(GPUTextureView value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：GPUPipelineLayout、GPUAutoLayoutMode。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union GPUShaderModuleCompilationHintLayout(GPUPipelineLayout, GPUAutoLayoutMode)
+public readonly struct GPUShaderModuleCompilationHintLayout : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 GPUPipelineLayout 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUPipelineLayout? AsGPUPipelineLayout => Value is GPUPipelineLayout value ? value : default(GPUPipelineLayout?);
-
-    /// <summary>读取 GPUAutoLayoutMode 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public GPUAutoLayoutMode? AsGPUAutoLayoutMode => Value is GPUAutoLayoutMode value ? value : default(GPUAutoLayoutMode?);
-
+    /// <summary>将 GPUPipelineLayout 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUShaderModuleCompilationHintLayout(GPUPipelineLayout value);
+    /// <summary>按 JS 可观察的值域读取 GPUPipelineLayout。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUPipelineLayout? AsGPUPipelineLayout { [ESInline("typeof GPUPipelineLayout === \u0027function\u0027 \u0026\u0026 __arg1 instanceof GPUPipelineLayout ? __arg1 : null")] get; }
     /// <summary>将 GPUPipelineLayout 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUShaderModuleCompilationHintLayout(GPUPipelineLayout value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUShaderModuleCompilationHintLayout(GPUPipelineLayout value);
 
     /// <summary>将 GPUAutoLayoutMode 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern GPUShaderModuleCompilationHintLayout(GPUAutoLayoutMode value);
+    /// <summary>按 JS 可观察的值域读取 GPUAutoLayoutMode。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern GPUAutoLayoutMode? AsGPUAutoLayoutMode { [ESInline("[\u0022auto\u0022].includes(__arg1) ? __arg1 : null")] get; }
+    /// <summary>将 GPUAutoLayoutMode 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator GPUShaderModuleCompilationHintLayout(GPUAutoLayoutMode value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator GPUShaderModuleCompilationHintLayout(GPUAutoLayoutMode value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>WebIDL 联合值：HTMLCanvasElement、OffscreenCanvas。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。</summary>
 [ESHost]
 [System.Runtime.CompilerServices.Union]
-public readonly union StructuralCache(HTMLCanvasElement, OffscreenCanvas)
+public readonly struct StructuralCache : System.Runtime.CompilerServices.IUnion
 {
-
-    /// <summary>读取 HTMLCanvasElement 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public HTMLCanvasElement? AsHTMLCanvasElement => Value is HTMLCanvasElement value ? value : default(HTMLCanvasElement?);
-
-    /// <summary>读取 OffscreenCanvas 分支；当前值不属于该分支时返回 null，不进行类型强制转换。</summary>
-    public OffscreenCanvas? AsOffscreenCanvas => Value is OffscreenCanvas value ? value : default(OffscreenCanvas?);
-
+    /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern StructuralCache(HTMLCanvasElement value);
+    /// <summary>按 JS 可观察的值域读取 HTMLCanvasElement。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern HTMLCanvasElement? AsHTMLCanvasElement { [ESInline("typeof HTMLCanvasElement === \u0027function\u0027 \u0026\u0026 __arg1 instanceof HTMLCanvasElement ? __arg1 : null")] get; }
     /// <summary>将 HTMLCanvasElement 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator StructuralCache(HTMLCanvasElement value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator StructuralCache(HTMLCanvasElement value);
 
     /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
+    [ESInline("__arg1")]
+    public extern StructuralCache(OffscreenCanvas value);
+    /// <summary>按 JS 可观察的值域读取 OffscreenCanvas。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
+    public extern OffscreenCanvas? AsOffscreenCanvas { [ESInline("typeof OffscreenCanvas === \u0027function\u0027 \u0026\u0026 __arg1 instanceof OffscreenCanvas ? __arg1 : null")] get; }
+    /// <summary>将 OffscreenCanvas 保存为联合值的对应分支，保留输入值。</summary>
+    /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
-    public static implicit operator StructuralCache(OffscreenCanvas value)
-        => new(value);
+    [ESInline("__arg1")]
+    public static extern implicit operator StructuralCache(OffscreenCanvas value);
+
+    /// <summary>读取传给 JS 的原始值。</summary>
+    public extern object? Value { [ESInline("__arg1")] get; }
 }

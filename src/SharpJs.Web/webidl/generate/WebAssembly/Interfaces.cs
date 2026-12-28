@@ -18,7 +18,7 @@ public class Exception
     /// <param name="exceptionTag"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-exceptiontag">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
     /// <param name="payload"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-payload">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
     /// <param name="options"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-options">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
-    [ESInline("new Exception(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [ESInline("new WebAssembly.Exception(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern Exception(Tag exceptionTag, object[] payload, ExceptionOptions? options = default);
 
     /// <summary>
@@ -72,7 +72,7 @@ public class Global
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-global-global-descriptor-v-descriptor">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
     /// <param name="v"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-global-global-descriptor-v-v">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
-    [ESInline("new Global(__arg1, (__arg2 ?? undefined))")]
+    [ESInline("new WebAssembly.Global(__arg1, (__arg2 ?? undefined))")]
     public extern Global(GlobalDescriptor descriptor, object? v = default);
 
     /// <summary>
@@ -116,7 +116,7 @@ public class Instance
     /// </remarks>
     /// <param name="module"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-instance-instance-module-importobject-module">WebAssembly JavaScript Interface: 5.2 Instances</see></param>
     /// <param name="importObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-instance-instance-module-importobject-importobject">WebAssembly JavaScript Interface: 5.2 Instances</see></param>
-    [ESInline("new Instance(__arg1, (__arg2 ?? undefined))")]
+    [ESInline("new WebAssembly.Instance(__arg1, (__arg2 ?? undefined))")]
     public extern Instance(Module module, object? importObject = default);
 
     /// <summary>
@@ -148,7 +148,7 @@ public class Memory
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-memory">WebAssembly JavaScript Interface: 5.3 Memories</see>
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-memory-descriptor-descriptor">WebAssembly JavaScript Interface: 5.3 Memories</see></param>
-    [ESInline("new Memory(__arg1)")]
+    [ESInline("new WebAssembly.Memory(__arg1)")]
     public extern Memory(MemoryDescriptor descriptor);
 
     /// <summary>
@@ -193,7 +193,7 @@ public class Memory
 }
 
 /// <summary>
-/// The maximum size of a module is 1,073,741,824 bytes (1 GiB).
+/// WebIDL interface Module。定义于 WebAssembly JavaScript Interface。
 /// </summary>
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#module">WebAssembly JavaScript Interface: 5.1 Modules</see>
@@ -202,34 +202,34 @@ public class Memory
 public class Module
 {
     /// <summary>
-    /// The maximum size of a module is 1,073,741,824 bytes (1 GiB).
+    /// 构造浏览器提供的 Module 对象；参数按对应 WebIDL 构造签名传递。
     /// </summary>
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-module">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
     /// <param name="bytes">WebIDL 参数 bytes：AllowSharedBufferSource。调用时必须传入。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-module">WebAssembly JavaScript Interface: bytes</see></param>
     /// <param name="options">WebIDL 参数 options：WebAssemblyCompileOptions。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-module">WebAssembly JavaScript Interface: options</see></param>
-    [ESInline("new Module(__arg1, (__arg2 ?? undefined))")]
+    [ESInline("new WebAssembly.Module(__arg1, (__arg2 ?? undefined))")]
     public extern Module(IAllowSharedBufferSource bytes, WebAssemblyCompileOptions? options = default);
 
     /// <summary>
-    /// The maximum number of exports declared in a module is 1,000,000.
+    /// JavaScript Module.exports(moduleObject) 的强类型绑定，WebIDL 返回类型为 sequence&lt;ModuleExportDescriptor&gt;。
     /// </summary>
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-exports">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-exports-moduleobject-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("Module.exports(__arg1)")]
+    [ESInline("WebAssembly.Module.exports(__arg1)")]
     public static extern ModuleExportDescriptor[] Exports(Module moduleObject);
 
     /// <summary>
-    /// The maximum number of imports declared in a module is 1,000,000.
+    /// JavaScript Module.imports(moduleObject) 的强类型绑定，WebIDL 返回类型为 sequence&lt;ModuleImportDescriptor&gt;。
     /// </summary>
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-imports">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-imports-moduleobject-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("Module.imports(__arg1)")]
+    [ESInline("WebAssembly.Module.imports(__arg1)")]
     public static extern ModuleImportDescriptor[] Imports(Module moduleObject);
 
     /// <summary>
@@ -240,7 +240,7 @@ public class Module
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-customsections-moduleobject-sectionname-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
     /// <param name="sectionName"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-customsections-moduleobject-sectionname-sectionname">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("Module.customSections(__arg1, __arg2)")]
+    [ESInline("WebAssembly.Module.customSections(__arg1, __arg2)")]
     public static extern ArrayBuffer[] CustomSections(Module moduleObject, string sectionName);
 }
 
@@ -261,7 +261,7 @@ public class Table
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-table-descriptor-value-descriptor">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
     /// <param name="value"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-table-descriptor-value-value">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
-    [ESInline("new Table(__arg1, (__arg2 ?? undefined))")]
+    [ESInline("new WebAssembly.Table(__arg1, (__arg2 ?? undefined))")]
     public extern Table(TableDescriptor descriptor, object? value = default);
 
     /// <summary>
@@ -325,6 +325,6 @@ public class Tag
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tag-tag">WebAssembly JavaScript Interface: 5.7.1 Tag types</see>
     /// </remarks>
     /// <param name="type"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tag-tag-type-type">WebAssembly JavaScript Interface: 5.7.1 Tag types</see></param>
-    [ESInline("new Tag(__arg1)")]
+    [ESInline("new WebAssembly.Tag(__arg1)")]
     public extern Tag(TagType type);
 }

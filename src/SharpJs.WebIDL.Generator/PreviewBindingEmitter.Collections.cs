@@ -5,6 +5,29 @@ namespace SharpJs.WebIDL.Generator;
 
 internal sealed partial class PreviewBindingEmitter
 {
+    private string EmitAsyncIterableMember(JsonElement member, string? namespaceName, WebIdlDocumentation? documentation)
+    {
+        var types = member.GetArray("idlType");
+        var element = types.Count == 1
+            ? ResolveInlineType(types[0], namespaceName, "AsyncIterableItem")
+            : $"({ResolveInlineType(types[0], namespaceName, "AsyncIterableKey")}, {ResolveInlineType(types[1], namespaceName, "AsyncIterableValue")})";
+        var builder = new StringBuilder();
+        AppendDocumentation(builder, documentation);
+        // await foreach 要求无参入口。显式迭代选项使用同一个 Symbol.asyncIterator 协议。
+        Emit([]);
+        if (member.GetArray("arguments") is { Count: > 0 } arguments)
+            Emit(BuildMethodParameters(arguments, namespaceName, "AsyncIterable"));
+        return builder.ToString();
+
+        void Emit(IReadOnlyList<MethodParameterEmission> parameters)
+        {
+            var call = $"({{iterator: __arg1[Symbol.asyncIterator]({BuildInlineArguments(2, parameters)})}})";
+            builder.AppendLine($"[ESInline({EscapeInlineTemplate(call)})]");
+            var signature = string.Join(", ", parameters.Select(p => $"{p.Type} {p.Name}"));
+            builder.AppendLine($"public extern AsyncIterator<{element}> GetAsyncEnumerator({signature});");
+        }
+    }
+
     private string EmitIterableMember(JsonElement member, string? namespaceName, WebIdlDocumentation? documentation)
     {
         var types = member.GetArray("idlType");

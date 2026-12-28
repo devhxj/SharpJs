@@ -6,7 +6,6 @@ internal sealed partial class PreviewBindingEmitter
 {
     private string EmitUnion(GeneratedUnionDefinition union)
     {
-        var supportsNativeUnionSyntax = SupportsNativeUnionSyntax(union.NamespaceName, union.Branches);
         var builder = new StringBuilder();
         AppendBridgeDocumentation(builder, $"WebIDL 联合值：{string.Join("、", union.Branches.Select(static branch => branch.Type))}。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。");
         builder.AppendLine("[ESHost]");
@@ -31,118 +30,94 @@ internal sealed partial class PreviewBindingEmitter
             interfaces.Add($"IEnumerable<{union.CollectionElementType}>");
         }
 
-        // 可空分支或存在继承关系的分支需要显式记录所选分支，不能仅靠运行时类型判断。
-        if (union.SupportsSystemUnionContract && supportsNativeUnionSyntax)
-        {
-            builder.Append($"public readonly union {union.Name}(");
-            builder.Append(string.Join(", ", union.Branches.Select(static branch => branch.Type)));
-            builder.Append(')');
-            if (union.CollectionElementType is not null)
-            {
-                builder.Append($" : IEnumerable<{union.CollectionElementType}>");
-            }
-
-            builder.AppendLine();
-            builder.AppendLine("{");
-
-            foreach (var branch in union.Branches)
-            {
-                builder.AppendLine();
-                AppendUnionProjectionDocumentation(builder, branch);
-                builder.AppendLine($"    public {ToOptionalType(branch.Type)} {branch.AccessorName} => Value {BuildNativeUnionAccessorExpression(branch.Type)};");
-            }
-
-            foreach (var branch in union.Branches)
-            {
-                builder.AppendLine();
-                AppendUnionConversionDocumentation(builder, branch.Type);
-                builder.AppendLine($"    public static implicit operator {union.Name}({branch.Type} value)");
-                builder.AppendLine("        => new(value);");
-            }
-
-            AppendUnionCollectionMembers(builder, union);
-            builder.Append('}');
-            AppendUnionCollectionBuilder(builder, union);
-            return builder.ToString();
-        }
-
+        // WebIDL 的联合类型在 JS 中没有包装对象。声明转换与构造表达式共享同一条恒等投影，
+        // 不把 CLR 的分支序号或装箱对象带到宿主调用中。
         builder.AppendLine(interfaces.Count == 0
             ? $"public readonly struct {union.Name}"
             : $"public readonly struct {union.Name} : {string.Join(", ", interfaces)}");
         builder.AppendLine("{");
-        builder.AppendLine("    private readonly byte _kind;");
+        var conversions = new HashSet<string>(StringComparer.Ordinal);
         foreach (var branch in union.Branches)
         {
-            builder.AppendLine($"    private readonly {ToOptionalType(branch.Type)} _value{branch.Kind};");
-        }
-
-        foreach (var branch in union.Branches)
-        {
-            builder.AppendLine();
             if (union.SupportsSystemUnionContract)
-                AppendUnionConversionDocumentation(builder, branch.Type, constructor: true);
-            builder.AppendLine($"    {GetUnionConstructorAccessibility(union)} {union.Name}({branch.Type} value)");
-            builder.AppendLine("    {");
-            builder.AppendLine($"        _kind = {branch.Kind};");
-            foreach (var fieldBranch in union.Branches)
             {
-                builder.AppendLine($"        _value{fieldBranch.Kind} = {(fieldBranch.Kind == branch.Kind ? "value" : "default")};");
+                AppendUnionConversionDocumentation(builder, branch.Type, constructor: true);
+                builder.AppendLine("    [ESInline(\"__arg1\")]");
+                builder.AppendLine($"    public extern {union.Name}({branch.Type} value);");
             }
-
-            builder.AppendLine("    }");
-        }
-
-        foreach (var branch in union.Branches)
-        {
-            builder.AppendLine();
             AppendUnionProjectionDocumentation(builder, branch);
-            builder.AppendLine($"    public {ToOptionalType(branch.Type)} {branch.AccessorName} => _kind == {branch.Kind} ? _value{branch.Kind} : default;");
+            var template = UnionGuard(union, branch.Type) + " ? __arg1 : null";
+            builder.AppendLine($"    public extern {ToOptionalType(branch.Type)} {branch.AccessorName} {{ [ESInline({EscapeInlineTemplate(template)})] get; }}");
+            if (branch.SupportsImplicitConversion)
+                Conversion(branch.Type);
+            else
+            {
+                AppendUnionConversionDocumentation(builder, branch.Type);
+                builder.AppendLine("    [ESInline(\"__arg1\")]");
+                builder.AppendLine($"    public static extern {union.Name} From{branch.AccessorName[2..]}({branch.Type} value);");
+                foreach (var concrete in GetForwardingImplicitConversionTypes(branch.Type)) Conversion(concrete);
+            }
+            // C# 不串联两次用户定义转换。外层联合直接接受嵌套 typedef 的每个合法输入。
+            if (NestedUnion(union, branch.Type) is { } nested)
+                foreach (var input in UnionInputs(nested)) Conversion(input);
+            builder.AppendLine();
         }
 
         if (union.SupportsSystemUnionContract)
         {
-            builder.AppendLine();
-            AppendBridgeDocumentation(builder, "读取当前分支保存的原始值；未初始化的联合值返回 null。此属性不进行分支转换。", 1);
-            builder.AppendLine("    public object? Value => _kind switch");
-            builder.AppendLine("    {");
-            foreach (var branch in union.Branches)
-            {
-                builder.AppendLine($"        {branch.Kind} => _value{branch.Kind},");
-            }
-
-            builder.AppendLine("        _ => default");
-            builder.AppendLine("    };");
+            AppendBridgeDocumentation(builder, "读取传给 JS 的原始值。", 1);
+            builder.AppendLine("    public extern object? Value { [ESInline(\"__arg1\")] get; }");
         }
-
-        foreach (var branch in union.Branches)
-        {
-            builder.AppendLine();
-            AppendUnionConversionDocumentation(builder, branch.Type);
-            if (branch.SupportsImplicitConversion)
-            {
-                builder.AppendLine($"    public static implicit operator {union.Name}({branch.Type} value)");
-                builder.AppendLine("        => new(value);");
-            }
-            else
-            {
-                builder.AppendLine($"    public static {union.Name} From{branch.AccessorName[2..]}({branch.Type} value)");
-                builder.AppendLine("        => new(value);");
-
-                foreach (var concreteType in GetForwardingImplicitConversionTypes(branch.Type))
-                {
-                    builder.AppendLine();
-                    AppendUnionConversionDocumentation(builder, concreteType);
-                    builder.AppendLine($"    public static implicit operator {union.Name}({concreteType} value)");
-                    builder.AppendLine("        => new(value);");
-                }
-            }
-        }
-
         AppendUnionCollectionMembers(builder, union);
         builder.Append('}');
         AppendUnionCollectionBuilder(builder, union);
-
         return builder.ToString();
+
+        void Conversion(string type)
+        {
+            if (!conversions.Add(type)) return;
+            AppendUnionConversionDocumentation(builder, type);
+            builder.AppendLine("    [ESInline(\"__arg1\")]");
+            builder.AppendLine($"    public static extern implicit operator {union.Name}({type} value);");
+        }
+    }
+
+    private GeneratedUnionDefinition? NestedUnion(GeneratedUnionDefinition owner, string type) =>
+        _generatedUnionDefinitionsByQualifiedName.GetValueOrDefault(GetQualifiedTypeName(owner.NamespaceName, type))
+        ?? _generatedUnionDefinitionsByQualifiedName.GetValueOrDefault(GetQualifiedTypeName(null, type));
+
+    private IEnumerable<string> UnionInputs(GeneratedUnionDefinition union)
+    {
+        foreach (var branch in union.Branches)
+        {
+            if (branch.SupportsImplicitConversion) yield return branch.Type;
+            else foreach (var concrete in GetForwardingImplicitConversionTypes(branch.Type)) yield return concrete;
+            if (NestedUnion(union, branch.Type) is { } nested)
+                foreach (var input in UnionInputs(nested)) yield return input;
+        }
+    }
+
+    // JS 只能区分运行时仍可观察的值域。结构化字典没有独立的构造器。
+    private string UnionGuard(GeneratedUnionDefinition owner, string type)
+    {
+        var key = type.TrimEnd('?');
+        if (NestedUnion(owner, key) is { } nested)
+            return "(" + string.Join(" || ", nested.Branches.Select(b => UnionGuard(nested, b.Type)).Distinct()) + ")";
+        return key switch
+        {
+            "string" => "typeof __arg1 === 'string'",
+            "bool" => "typeof __arg1 === 'boolean'",
+            "object" => "true",
+            "Number" => "typeof __arg1 === 'number'",
+            "BigInt" => "typeof __arg1 === 'bigint'",
+            _ when _typeMapper.IsEnumType(key) => $"{System.Text.Json.JsonSerializer.Serialize(_typeMapper.EnumTokens(key))}.includes(__arg1)",
+            _ when WebIdlTypeCatalog.BufferGuard(key) is { } buffer => buffer,
+            _ when _typeMapper.IsOptionalPrimitive(key) => "typeof __arg1 === 'number'",
+            _ when key.EndsWith("[]", StringComparison.Ordinal) => "Array.isArray(__arg1)",
+            _ when _callbackTypes.Contains(key) => "typeof __arg1 === 'function'",
+            _ when _hostPaths.TryGetValue(key, out var path) => $"typeof {path} === 'function' && __arg1 instanceof {path}",
+            _ => "__arg1 != null && typeof __arg1 === 'object' && !Array.isArray(__arg1)"
+        };
     }
 
     private static void AppendUnionCollectionMembers(StringBuilder builder, GeneratedUnionDefinition union)
@@ -182,7 +157,7 @@ internal sealed partial class PreviewBindingEmitter
             .Append(EscapeXmlDocumentation(text)).AppendLine("</summary>");
 
     private static void AppendUnionProjectionDocumentation(StringBuilder builder, GeneratedUnionBranch branch)
-        => AppendBridgeDocumentation(builder, $"读取 {branch.Type} 分支；当前值不属于该分支时返回 null，不进行类型强制转换。", 1);
+        => AppendBridgeDocumentation(builder, $"按 JS 可观察的值域读取 {branch.Type}。不匹配时返回 null，结构相同的分支可能同时匹配。", 1);
 
     private static void AppendUnionConversionDocumentation(StringBuilder builder, string type, bool constructor = false)
     {
@@ -192,74 +167,8 @@ internal sealed partial class PreviewBindingEmitter
             builder.AppendLine("    /// <returns>保存该分支值的联合值。</returns>");
     }
 
-    private static string BuildNativeUnionAccessorExpression(string type)
-        => $"is {type} value ? value : default({ToOptionalType(type)})";
-
     private static bool SupportsSystemUnionContract(IReadOnlyList<GeneratedUnionBranch> branches)
         => branches.All(static branch => branch.SupportsImplicitConversion);
-
-    private bool SupportsNativeUnionSyntax(string? namespaceName, IReadOnlyList<GeneratedUnionBranch> branches)
-        => branches.All(static branch => !branch.Type.Contains('?', StringComparison.Ordinal))
-           && !HasAssignableGeneratedInterfaceBranches(namespaceName, branches);
-
-    private bool HasAssignableGeneratedInterfaceBranches(string? namespaceName, IReadOnlyList<GeneratedUnionBranch> branches)
-    {
-        for (var leftIndex = 0; leftIndex < branches.Count; leftIndex++)
-        {
-            for (var rightIndex = leftIndex + 1; rightIndex < branches.Count; rightIndex++)
-            {
-                if (IsGeneratedInterfaceAssignable(namespaceName, branches[leftIndex].Type, branches[rightIndex].Type)
-                    || IsGeneratedInterfaceAssignable(namespaceName, branches[rightIndex].Type, branches[leftIndex].Type))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private bool IsGeneratedInterfaceAssignable(string? namespaceName, string sourceType, string targetType)
-    {
-        var sourceIsArray = sourceType.EndsWith("[]", StringComparison.Ordinal);
-        var targetIsArray = targetType.EndsWith("[]", StringComparison.Ordinal);
-        if (sourceIsArray || targetIsArray)
-        {
-            // An element is never assignable to its array; compare covariance only for two array branches.
-            return sourceIsArray
-                && targetIsArray
-                && IsGeneratedInterfaceAssignable(
-                    namespaceName,
-                    sourceType[..^2],
-                    targetType[..^2]);
-        }
-
-        var sourceKey = ResolveInterfaceKey(namespaceName, sourceType);
-        var targetKey = ResolveInterfaceKey(namespaceName, targetType);
-        if (sourceKey is null || targetKey is null)
-        {
-            return false;
-        }
-
-        while (true)
-        {
-            if (string.Equals(sourceKey, targetKey, StringComparison.Ordinal))
-            {
-                return true;
-            }
-
-            if (!_interfaceCachesByKey.TryGetValue(sourceKey, out var sourceCache)
-                || string.IsNullOrWhiteSpace(sourceCache.ParentKey))
-            {
-                return false;
-            }
-
-            sourceKey = sourceCache.ParentKey;
-        }
-    }
-
-    private static string GetUnionConstructorAccessibility(GeneratedUnionDefinition union)
-        => union.SupportsSystemUnionContract ? "public" : "private";
 
     private static bool SupportsImplicitConversion(string type)
     {

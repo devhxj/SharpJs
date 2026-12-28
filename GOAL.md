@@ -74,25 +74,30 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 ### 4.1 特性表与使用范围（O1 已关闭）
 
-业务项目的 SharpJs 编译引用只有 `SharpJs.Web`，使用下表的三个公开特性。CLI、分析器和 MSBuild 集成在工具侧运行。编译器、自举运行时和核心绑定程序集不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
+业务项目的 SharpJs 编译引用只有 `SharpJs.Web`。CLI、分析器和 MSBuild 集成在工具侧运行。编译器、自举运行时和核心绑定程序集不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
 
 | 特性 | 目标 | 语义 |
 | --- | --- | --- |
 | `SharpJs.Web.ESModuleAttribute("path.js")`（定义于 `SharpJs.Web`） | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
 | `SharpJs.Web.ESInlineAttribute("template")` | `extern` 方法、构造函数、访问器 | 声明单个 JS 表达式。参数占位符从 `__arg1` 开始，实例方法首个参数为接收者。不能替代已有 C# 实现 |
 | `SharpJs.Web.ESNameAttribute("name")` | 类、结构体、接口、枚举、方法、字段、属性、参数 | 指定模块成员拼写或宿主名称。模块属性的访问器命名见 §4.2。枚举项可保留空字符串 |
+| `[String]` | 枚举 | 按声明将枚举值投影为文本。`[ESName]` 只指定拼写 |
+| `[Boundary]` | 宿主容器 | 向外查找名称时在此停止，省略容器及其外层。它不授予宿主身份，也不改变方法可达性 |
+| `[Spread]` | 结构化记录的属性 | 将属性值的可枚举自有属性展开到外层对象，按声明顺序处理同名键 |
 
-**枚举投影（待接入）**。沿用 Jazor 的公开 `[String]` 契约。只有枚举类型上的标记能选择字符串表示。`[ESName]` 仅指定名称，不能单独改变值的类型。该标记属于 Web 投影，不赋予业务程序集声明白名单的能力。当前 SharpJs 只保留了成员名称，尚未保留类型标记。见[迁移对照](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)。
+**WebIDL**。从锁定的 WebRef 输入生成声明。字典保留原键、继承与必填性，联合值传递所选分支。省略可选参数的调用须能唯一解析。枚举的表示由声明决定，宿主调用、导出和类型声明共用同一事实。同步与异步迭代、Promise 和命名空间构造器以实际宿主行为验收。见[迁移对照](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)。
 
 **JS 原生映射**是编译器的基础语义。C# 已完成重载和扩展成员选择。SharpJs 按 CIL 引用解析出的声明映像、类型和成员解释 `SharpJs.Web`，在同一条 CIL → ILSpy ILAst → ESTree 链路中表达宿主操作。可达性、类型表示和调用翻译共用该判断。平台成员不进入 BCL 白名单，关闭可选优化仍须生成相同的宿主行为。
 
 例如 `Console.Log(a)` 的声明在 `SharpJs.Web.Global`，由宿主声明确定 `console.log` 和参数展开。`Console.WriteLine(a)` 的声明在 `System.Console`，对应重载由 §8 的内部模块适配。虽然二者可能生成相同的 JS，但换一个重载后仍要分别遵守各自的空值、格式化和调用契约。源码别名、扩展语法或已经被 C# 消去的默认实参信息不能靠方法名猜回。
 
+同一个 `Global` 同时带有 `[ESHost]` 和 `[Boundary]`。前者标明原生表示，后者省略路径中的容器名。编译器按成员决定是否追踪实现。`Global.TypeOf` 是宿主声明，`Global.GetAwaiter` 有 CIL，继续通过 ILSpy 编译。纯数据 record class 可以生成对象字面量和浅复制。构造器含额外逻辑、访问器有自定义行为或调用需要托管相等性等语义时，保留托管表示。
+
 下表记录当前框架内部契约。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明。绑定与运行时项目共用 `SharpJs.Bindings` 命名空间中的 [JazorContract.cs](src/SharpJs.Runtime/JazorContract.cs)。白名单只读取核心绑定和运行时的内部声明，规则见 §8。
 
 | 内部特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESHostAttribute` | 宿主投影类型/接口 | 标记 `SharpJs.Web` 宿主投影类/结构体/接口（含 WebIDL 生成类型），在宿主边界停止追踪，不生成托管类实现 |
+| `SharpJs.Web.ESHostAttribute` | 平台声明 | 经映像身份核实后采用原生值表示。原生声明由调用点投影，同类型内有 IL 的辅助方法仍走 ILSpy |
 | `SharpJs.Web.ESPreserveAttribute` | 宿主投影方法参数 | 标记传递给可迭代宿主 API 的数组参数，按整体数组保留而非展开为变长实参 |
 | `SharpJs.Bindings.JazorAttribute(Op op, string member, string? value = null, string? modulePath = null)` | 核心绑定和运行时程序集中的 `static` 方法 | `Import` 编译自举 C# 方法体，`Inline` 展开从 `__arg1` 开始的表达式模板，`Alias` 指定 JS 函数，`Compile` 交给编译器操作，`Discard` 排除优化，`Reject` 显式禁用。`Optimize` 为基础实现提供可选替换。声明范围、默认值工厂、附加实参和原始操作数约定见[契约与验证](docs/WHITELIST-DESIGN.md#契约与验证) |
 | `[Jazor(Op.Allowed, type)]` / `[Jazor(Op.Alias, type, alias)]` | 绑定程序集/类/结构 | 声明运行时投影类型与原生别名。成员仍须按签名独立匹配 |
@@ -141,7 +146,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 | `char` | `number`（UTF-16 code unit） | `string`（长度 1，边界 wrapper 转换） |
 | `string` | JS `string` | `string` |
 | 普通枚举 | CIL 按底层整数类型运算 | 默认 `number`。数值导出和显式 `ToString()` 分别验证 |
-| 带 `[String]` 的枚举（待接入） | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `ESName` 取值，缺省用成员名，保留显式空串 |
+| 带 `[String]` 的枚举 | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `ESName` 取值，缺省用成员名，保留显式空串 |
 | `Task` / `Task<T>` | `Promise` | `Promise` |
 | `delegate` | function / 绑定闭包 | function |
 | 基元数组 | `TypedArray`（`bool[]` 映射 `Array<boolean>`） | `TypedArray`（`bool[]` → `Array<boolean>`） |

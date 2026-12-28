@@ -26,6 +26,9 @@ jobs:
       - name: Check compiler contract boundaries
         run: dotnet run --file scripts/csharp/audit-contracts.cs -c Release
 
+      - name: Check WebIDL declarations and run Web projections in Node
+        run: dotnet run --file scripts/csharp/check-web.cs -c Release
+
       - name: Check generated neutral framework messages
         run: dotnet run --file scripts/csharp/sync-resources.cs -c Release -- --check
 

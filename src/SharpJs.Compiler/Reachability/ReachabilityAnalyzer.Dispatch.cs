@@ -77,7 +77,8 @@ internal static partial class ReachabilityAnalyzer
                 if (TypeFacts.IsValueTypeDefinition(set, type.Assembly, type.Handle, _formatter))
                 {
                     var receiver = new MethodDispatch.Owner(type.Assembly, type.Handle, new(constraint.Args, target.Inst.MethodArgs));
-                    if (MethodDispatch.Resolve(set, _formatter, receiver, target.Declaration) is { } direct)
+                    if (MethodDispatch.Resolve(set, _formatter, receiver, target.Declaration) is { } direct &&
+                        !WebProjection.IsNativeMember(direct.Owner.Assembly, direct.Owner.Type, direct.Handle))
                         EnqueueMethod(ResolvedMethod.From(direct), "constrained", item.Module);
                     return;
                 }

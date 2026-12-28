@@ -21,7 +21,10 @@ internal static partial class ReachabilityAnalyzer
             var receiver = opcode == ILOpCode.Callvirt ? constrainedType : null;
             // C# 已选定扩展实现所在的类型。原生声明没有需要追踪的托管实现，
             // 具体操作和实参形状由验证阶段按同一映像的 MethodDef 解释。
-            if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) && WebProjection.IsHost(image, type))
+            if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) && WebProjection.IsPlatform(image) &&
+                call.Resolve(image, type, _formatter) is { } member &&
+                (WebProjection.IsNativeMember(image, type, member) ||
+                 session.Records.Resolve(image, type, _formatter)?.Members.ContainsKey(member) == true))
             {
                 if (bindings.Restriction(set, call) is { } denied)
                     RecordBindingHit(call.FullSignature, denied, item.Module);

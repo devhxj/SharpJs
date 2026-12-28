@@ -90,17 +90,24 @@ public static partial class RuntimeModule
         return copy;
     }
 
+    // WebIDL 的键值迭代器直接返回 JS 数组。读取、赋值与取址必须引用同一份元素存储。
+    private static object? TupleItems(object? receiver)
+    {
+        var value = Deref(receiver);
+        return JsRuntime.IsArray(value) ? value : JsRuntime.Get(value, "$items");
+    }
+
     [Jazor(Op.Import, RuntimeOp.TupleGet)]
     public static object? TupleGet(object? receiver, int index) =>
-        JsRuntime.GetIndex(JsRuntime.Get(Deref(receiver), "$items"), index - 1);
+        JsRuntime.GetIndex(TupleItems(receiver), index - 1);
 
     [Jazor(Op.Import, RuntimeOp.TupleAddress)]
     public static object? TupleAddress(object? receiver, int index, bool clone) =>
-        ElementRef(JsRuntime.Get(Deref(receiver), "$items"), index - 1, clone, false);
+        ElementRef(TupleItems(receiver), index - 1, clone, false);
 
     [Jazor(Op.Import, RuntimeOp.TupleSet)]
     public static void TupleSet(object? receiver, int index, object? value, bool clone) =>
-        JsRuntime.SetIndex(JsRuntime.Get(Deref(receiver), "$items"), index - 1, clone ? Clone(value) : value);
+        JsRuntime.SetIndex(TupleItems(receiver), index - 1, clone ? Clone(value) : value);
 
     [Jazor(Op.Import, RuntimeOp.ValueEquals)]
     public static bool ValueEquals(object? left, object? right, string tag)

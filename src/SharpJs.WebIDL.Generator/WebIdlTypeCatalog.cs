@@ -154,6 +154,21 @@ internal static class WebIdlTypeCatalog
 
     public static bool IsOptionalPrimitive(string typeName) => OptionalPrimitiveTypeNames.Contains(typeName);
 
+    /// <summary>手写缓冲区及视图没有 WebIDL 构造器声明。与隐式转换共用同一份可接受类型清单。</summary>
+    public static string? BufferGuard(string typeName)
+    {
+        if (!HostTypesByName.TryGetValue(typeName, out var host)) return null;
+        if (host.IncludeArrayBufferViews)
+        {
+            var checks = new List<string> { "ArrayBuffer.isView(__arg1)" };
+            foreach (var ctor in host.ForwardingPrefixes ?? [])
+                checks.Add($"(typeof {ctor} === 'function' && __arg1 instanceof {ctor})");
+            return "(" + string.Join(" || ", checks) + ")";
+        }
+        return host.IsArrayBufferView || typeName is "ArrayBuffer" or "SharedArrayBuffer"
+            ? $"typeof {typeName} === 'function' && __arg1 instanceof {typeName}" : null;
+    }
+
     public static bool IsNonConstHostTypeName(string typeName)
         => (HostTypesByName.TryGetValue(typeName, out var hostType) && hostType.IsNonConst)
            || (HostTypesByQualifiedName.TryGetValue(typeName, out var qualifiedHostType) && qualifiedHostType.IsNonConst);

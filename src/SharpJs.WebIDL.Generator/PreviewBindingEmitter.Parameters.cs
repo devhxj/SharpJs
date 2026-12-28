@@ -146,10 +146,9 @@ internal sealed partial class PreviewBindingEmitter
                 CombineUnionBaseName(methodName, WebIdlNaming.ToPascalCase(lastArgumentName)));
             var typeKey = type.EndsWith("?", StringComparison.Ordinal) ? type[..^1] : type;
             var parameterType = _typeMapper.IsDictionaryType(typeKey) ? $"{typeKey}?" : type;
-            var signatureParts = priorParameters.Select(static parameter => parameter.Signature).ToList();
-            signatureParts.Add(_typeMapper.IsDictionaryType(typeKey)
-                ? $"{parameterType} {lastArgumentName} = default"
-                : $"{parameterType} {lastArgumentName}");
+            // 只有原始签名拥有省略尾参的调用。分支重载必须显式提供分支值。
+            var signatureParts = priorParameters.Select(static parameter => $"{parameter.Type} {parameter.Name}").ToList();
+            signatureParts.Add($"{parameterType} {lastArgumentName}");
 
             var builder = new StringBuilder();
             AppendDocumentation(builder, documentation?.Documentation);

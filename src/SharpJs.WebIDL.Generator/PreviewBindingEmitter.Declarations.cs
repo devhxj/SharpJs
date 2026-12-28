@@ -35,6 +35,7 @@ internal sealed partial class PreviewBindingEmitter
         var enumValues = payload.GetArray("values");
         var builder = new StringBuilder();
         AppendDocumentation(builder, declaration.Documentation);
+        builder.AppendLine("[String]");
         builder.AppendLine($"[ESName({JsonSerializer.Serialize(enumName)})]");
         builder.AppendLine($"public enum {WebIdlNaming.ToTypeName(enumName)}");
         builder.AppendLine("{");

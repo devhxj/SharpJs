@@ -195,8 +195,10 @@ public abstract partial class BigInt
 
     /// <summary>Returns the JavaScript bigint remainder. 返回 JavaScript bigint 余数。</summary>
     [ESInline("__arg1 % __arg2")] public extern static BigInt operator %(BigInt x, BigInt y);
+    [ESInline("__arg1 === __arg2")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override bool Equals(object? obj);
+    [ESInline("Number(BigInt.asIntN(32, __arg1))")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override int GetHashCode();
 }

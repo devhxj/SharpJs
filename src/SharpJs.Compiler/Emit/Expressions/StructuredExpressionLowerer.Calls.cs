@@ -88,10 +88,10 @@ public static partial class JsEmitter
                     children is [Instruction { Operation: BoundMakeRef reference }]:
                     return Binary(Operator.Inequality, ResolveReference(reference.Target), Null());
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableValue } required when
-                    children is [Instruction { Operation: BoundMakeRef address }]:
+                    children is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } address }]:
                     return Clone(imports.RuntimeCall(required.Operation, ResolveReference(address.Target)), required.CloneReturn);
                 case BoundRuntimeCall { Operation: RuntimeOp.NullableDefault, CloneReturn: false } when
-                    children is [Instruction { Operation: BoundMakeRef cell }, Instruction { Operation: BoundLoadConst }]:
+                    children is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } cell }, Instruction { Operation: BoundLoadConst }]:
                     // Only compiler-created primitive defaults may become lazy.
                     return Logical(Operator.NullishCoalescing, ResolveReference(cell.Target), Lower(children[1]));
                 case BoundRuntimeCall { Operation: RuntimeOp.RectangularArray } shape:

@@ -56,7 +56,7 @@ public sealed class RegExpResult : IArray<string?>
     public extern Number Length { get; }
 
     /// <summary>Returns an enumerator over the match and capture values. 返回枚举匹配及捕获值的枚举器。</summary>
-    public extern IEnumerator GetEnumerator();
+    public IEnumerator GetEnumerator() => ((IEnumerable)this).GetEnumerator();
 }
 
 /// <summary>
@@ -83,5 +83,5 @@ public sealed class RegExpIndices : IArray<Array<Number>?>
     public extern Number Length { get; }
 
     /// <summary>Returns an enumerator over capture index pairs. 返回枚举捕获索引对的枚举器。</summary>
-    public extern IEnumerator GetEnumerator();
+    public IEnumerator GetEnumerator() => ((IEnumerable)this).GetEnumerator();
 }

@@ -158,7 +158,8 @@ public static partial class RuntimeModule
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 
     [Jazor(Op.Import, RuntimeOp.NewArr)]
-    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory)
+    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory,
+        object? hostConstructor = null, bool nativeValue = false)
     {
         if (length < 0) throw new OverflowException();
         if (ctor is not null)
@@ -182,6 +183,9 @@ public static partial class RuntimeModule
         }
         var refArray = JsRuntime.ArrayFilled(length, null);
         JsRuntime.Set(refArray, "$type", JsRuntime.Concat2(elemTag, "[]"));
+        // 联合值在 JS 中使用原始分支。它们既没有引用协变，也不能像托管结构体一样复制分支对象。
+        if (nativeValue) return refArray;
+        if (JsRuntime.IsNotNullish(hostConstructor)) JsRuntime.Set(refArray, "$elemHost", hostConstructor);
         JsRuntime.Set(refArray, "$elemType", elemTag);
         JsRuntime.SetBoolean(refArray, "$isRefArray", true);
         return refArray;
@@ -213,11 +217,18 @@ public static partial class RuntimeModule
         return null;
     }
 
+    /// <summary>普通写入和 Array.Copy 共用目标数组的元素表示，调用方保留各自的异常类型。</summary>
+    private static bool AcceptsReference(object? array, object? value)
+    {
+        if (JsRuntime.IsNullish(value)) return true;
+        var host = JsRuntime.Get(array, "$elemHost");
+        if (JsRuntime.IsNotNullish(host)) return JsRuntime.MatchesHostElement(value!, host!);
+        return IsInstance(value, JsRuntime.GetText(array, "$elemType")) is not null;
+    }
+
     private static void StoreElement(object? arr, int i, bool cloneStruct, object? value)
     {
-        if (JsRuntime.GetBoolean(arr, "$isRefArray") && JsRuntime.IsNotNullish(value) &&
-            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), "System.Object") &&
-            IsInstance(value, JsRuntime.GetText(arr, "$elemType")) is null)
+        if (JsRuntime.GetBoolean(arr, "$isRefArray") && !AcceptsReference(arr, value))
             throw new ArrayTypeMismatchException();
         JsRuntime.SetIndex(arr, i, cloneStruct ? Clone(value) : value);
     }

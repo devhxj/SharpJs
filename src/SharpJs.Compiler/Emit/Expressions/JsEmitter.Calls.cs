@@ -11,6 +11,16 @@ public static partial class JsEmitter
 {
     private static Expression RenderCall(BoundCall call, ModuleScope imports, Expression[] args)
     {
+        var web = call.Target.Web;
+        if (web != null)
+        {
+            for (int i = 0; i < web.Parameters.Length && i + web.Offset < args.Length; i++)
+            {
+                var spec = web.Parameters[i];
+                if (spec.ProjectsEnum)
+                    args[i + web.Offset] = ProjectEnum(args[i + web.Offset], spec, inbound: false);
+            }
+        }
         Expression value = call.Target switch
         {
             IrBoundCallTarget b => Helper(imports.BindingMember(b.Binding), args),
@@ -20,6 +30,8 @@ public static partial class JsEmitter
             IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
             _ => throw new InvalidOperationException($"Unknown call target {call.Target.GetType().Name}"),
         };
+        if (web?.Result is { ProjectsEnum: true } result)
+            return ProjectEnum(value, result, inbound: true);
         return call.Target is IrBoundCallTarget { TaskType: { } task } ?
             imports.RuntimeCall(RuntimeOp.TagTask, value, Literal(task)) : value;
     }
@@ -31,6 +43,30 @@ public static partial class JsEmitter
 
     private static Expression HostCall(HostMember target, Expression[] args)
     {
+        if (target.Entries is { } entries)
+        {
+            var members = new List<Node>();
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var (key, spread, optional) = entries[i];
+                var value = args[i];
+                if (spread) members.Add(new SpreadElement(value));
+                else
+                {
+                    if (optional && value is NullLiteral) continue;
+                    if (optional && value is not (StringLiteral or BooleanLiteral or NumericLiteral))
+                        value = Logical(Operator.NullishCoalescing, value, Unary(Operator.Void, Integer(0)));
+                    Expression nameNode = key != "__proto__" && JsIdentifier.Escape(key) == key ? new Identifier(key) : Literal(key);
+                    members.Add(new ObjectProperty(PropertyKind.Init, nameNode, value,
+                        computed: key == "__proto__", shorthand: false, method: false));
+                }
+            }
+            return new ObjectExpression(NodeList.From(members));
+        }
+        if (target.Operation == HostOperation.Copy)
+            return new ObjectExpression(NodeList.From<Node>(new SpreadElement(args[0])));
+        if (target.Operation == HostOperation.Spread)
+            return Invoke(Member(new Identifier("Object"), "assign"), args);
         var firstOptional = args.Length - target.OptionalCount;
         var count = args.Length;
         while (count > firstOptional && args[count - 1] is NullLiteral) count--;
@@ -46,7 +82,8 @@ public static partial class JsEmitter
             ? new MemberExpression(owner, args[1], computed: true, optional: false)
             : target.Name.StartsWith("@@", StringComparison.Ordinal)
                 ? new MemberExpression(owner, Member(new Identifier("Symbol"), target.Name[2..]), computed: true, optional: false)
-                : Member(owner, target.Name);
+                : JsIdentifier.ModuleMember(target.Name) == target.Name ? Member(owner, target.Name)
+                : new MemberExpression(owner, Literal(target.Name), computed: true, optional: false);
         return target.Operation switch
         {
             HostOperation.Read => member,
@@ -54,12 +91,23 @@ public static partial class JsEmitter
             HostOperation.Invoke => Invoke(member, target.Global is null ? args[1..] : args),
             _ => throw new InvalidOperationException(),
         };
+    }
 
-        static Expression HostPath(string name)
-        {
-            var separator = name.LastIndexOf('.');
-            return separator < 0 ? new Identifier(name) : Member(HostPath(name[..separator]), name[(separator + 1)..]);
-        }
+    private static Expression HostPath(string name, bool optional = false)
+    {
+        var parts = name.Split('.');
+        Expression owner = new Identifier(optional ? "globalThis" : parts[0]);
+        for (int i = optional ? 0 : 1; i < parts.Length; i++)
+            owner = new MemberExpression(owner, new Identifier(parts[i]), computed: false, optional);
+        return optional ? new ChainExpression(owner) : owner;
+    }
+
+    // 仅分配数组时，宿主可能没有暴露对应的全局接口。此时与记录一样按结构化对象处理。
+    private static Expression HostElementConstructor(string? path)
+    {
+        var structural = new Identifier("Object");
+        if (path == null) return structural;
+        return Logical(Operator.NullishCoalescing, HostPath(path, optional: true), structural);
     }
 
     private static MemberExpression PrototypeCall(string type, string method) =>

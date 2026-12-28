@@ -527,6 +527,7 @@ public sealed class Date
     /// <summary>
     /// Kept only to satisfy C#'s operator contract for == and != on the host type. 日期相等判断应使用已绑定的运算符。
     /// </summary>
+    [ESInline("__arg1 === __arg2")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override bool Equals(object? obj);
 
@@ -535,7 +536,7 @@ public sealed class Date
     /// Kept only to satisfy C#'s operator contract for == and != on the host type. 此成员不是 JavaScript Date 的公开运行时方法。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern override int GetHashCode();
+    public override int GetHashCode() => ReferenceIdentity.Hash(this);
 
     /// <summary>
     /// Converts a date and time to a string by using the current or specified locale.

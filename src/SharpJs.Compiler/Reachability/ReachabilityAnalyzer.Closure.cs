@@ -78,6 +78,7 @@ internal static partial class ReachabilityAnalyzer
             _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
 
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
+            session.Records.Observe(target.Assembly, target.DeclaringType, target.Handle, _formatter);
             if (FrameworkAssembly.IsFramework(target.Assembly))
             {
                 // 虚槽声明不一定有实现。只有实际进入闭包的定义才申请方法体和初始化依赖。
@@ -104,7 +105,8 @@ internal static partial class ReachabilityAnalyzer
 
             // A static call may be the only reference to its owning type. No newobj or
             // field token will register that type or pull in its static initializer.
-            if (module is null && method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static)
+            if (module is null && (method.Attributes.HasFlag(System.Reflection.MethodAttributes.Static) ||
+                WebProjection.IsHost(target.Assembly, target.DeclaringType))
                 && !FrameworkAssembly.IsFramework(target.Assembly))
                 MarkOwner(target.Declaration.Owner, fromModule);
             _queue.Enqueue(new MethodItem(target.Assembly, target.Handle, target.DeclaringType, target.Inst, module ?? fromModule));

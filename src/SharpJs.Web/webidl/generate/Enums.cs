@@ -1,11 +1,12 @@
 namespace SharpJs.Web;
 
 /// <summary>
-/// Configures the format of output EncodedAudioChunks. See AacBitstreamFormat.
+/// WebIDL enum AacBitstreamFormat。定义于 AAC WebCodecs Registration。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#enumdef-aacbitstreamformat">AAC WebCodecs Registration: 5.2 AacBitstreamFormat</see>
+/// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#enumdef-aacbitstreamformat">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
 /// </remarks>
+[String]
 [ESName("AacBitstreamFormat")]
 public enum AacBitstreamFormat
 {
@@ -13,7 +14,7 @@ public enum AacBitstreamFormat
     /// JavaScript 字符串取值 “aac”；属于 AacBitstreamFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-aac">AAC WebCodecs Registration: 5.2 AacBitstreamFormat</see>
+    /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-aac">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
     /// </remarks>
     [ESName("aac")]
     Aac = 0,
@@ -22,7 +23,7 @@ public enum AacBitstreamFormat
     /// JavaScript 字符串取值 “adts”；属于 AacBitstreamFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-adts">AAC WebCodecs Registration: 5.2 AacBitstreamFormat</see>
+    /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-adts">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
     /// </remarks>
     [ESName("adts")]
     Adts = 1
@@ -34,6 +35,7 @@ public enum AacBitstreamFormat
 /// <remarks>
 /// <see href="https://w3c.github.io/accelerometer/#enumdef-accelerometerlocalcoordinatesystem">Accelerometer: 7.1 The Accelerometer Interface</see>
 /// </remarks>
+[String]
 [ESName("AccelerometerLocalCoordinateSystem")]
 public enum AccelerometerLocalCoordinateSystem
 {
@@ -62,6 +64,7 @@ public enum AccelerometerLocalCoordinateSystem
 /// <remarks>
 /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#enumdef-activationblockersmixinblockerreason">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
 /// </remarks>
+[String]
 [ESName("ActivationBlockersMixinBlockerReason")]
 public enum ActivationBlockersMixinBlockerReason
 {
@@ -153,6 +156,7 @@ public enum ActivationBlockersMixinBlockerReason
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-alignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
+[String]
 [ESName("AlignSetting")]
 public enum AlignSetting
 {
@@ -208,6 +212,7 @@ public enum AlignSetting
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-alphaoption">WebCodecs: 7.10 Alpha Option</see>
 /// </remarks>
+[String]
 [ESName("AlphaOption")]
 public enum AlphaOption
 {
@@ -221,7 +226,7 @@ public enum AlphaOption
     Keep = 0,
 
     /// <summary>
-    /// Whether the alpha component of the VideoFrame inputs SHOULD be kept or discarded prior to encoding. If alpha is equal to discard, alpha data is always discarded, regardless of a VideoFrame&apos;s format.
+    /// JavaScript 字符串取值 “discard”；属于 AlphaOption 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-alphaoption-discard">WebCodecs: 7.10 Alpha Option</see>
@@ -236,6 +241,7 @@ public enum AlphaOption
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-animationplaystate">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
 /// </remarks>
+[String]
 [ESName("AnimationPlayState")]
 public enum AnimationPlayState
 {
@@ -282,6 +288,7 @@ public enum AnimationPlayState
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-animationreplacestate">Web Animations Module Level 1: 6.4.2 The AnimationReplaceState enumeration</see>
 /// </remarks>
+[String]
 [ESName("AnimationReplaceState")]
 public enum AnimationReplaceState
 {
@@ -314,11 +321,12 @@ public enum AnimationReplaceState
 }
 
 /// <summary>
-/// WebIDL enum AnimationTriggerBehavior。定义于 Web Animations Module Level 2。
+/// WebIDL enum AnimationTriggerBehavior。定义于 Animation Triggers。
 /// </summary>
 /// <remarks>
-/// <see href="https://drafts.csswg.org/web-animations-2/">Web Animations Module Level 2: AnimationTriggerBehavior</see>
+/// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior</see>
 /// </remarks>
+[String]
 [ESName("AnimationTriggerBehavior")]
 public enum AnimationTriggerBehavior
 {
@@ -326,7 +334,7 @@ public enum AnimationTriggerBehavior
     /// JavaScript 字符串取值 “once”；属于 AnimationTriggerBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://drafts.csswg.org/web-animations-2/">Web Animations Module Level 2: AnimationTriggerBehavior.once</see>
+    /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.once</see>
     /// </remarks>
     [ESName("once")]
     Once = 0,
@@ -335,7 +343,7 @@ public enum AnimationTriggerBehavior
     /// JavaScript 字符串取值 “repeat”；属于 AnimationTriggerBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://drafts.csswg.org/web-animations-2/">Web Animations Module Level 2: AnimationTriggerBehavior.repeat</see>
+    /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.repeat</see>
     /// </remarks>
     [ESName("repeat")]
     Repeat = 1,
@@ -344,7 +352,7 @@ public enum AnimationTriggerBehavior
     /// JavaScript 字符串取值 “alternate”；属于 AnimationTriggerBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://drafts.csswg.org/web-animations-2/">Web Animations Module Level 2: AnimationTriggerBehavior.alternate</see>
+    /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.alternate</see>
     /// </remarks>
     [ESName("alternate")]
     Alternate = 2,
@@ -353,23 +361,24 @@ public enum AnimationTriggerBehavior
     /// JavaScript 字符串取值 “state”；属于 AnimationTriggerBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://drafts.csswg.org/web-animations-2/">Web Animations Module Level 2: AnimationTriggerBehavior.state</see>
+    /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.state</see>
     /// </remarks>
     [ESName("state")]
     State = 3
 }
 
 /// <summary>
-/// The AppBannerPromptOutcome enum&apos;s values represent the outcomes from presenting an install prompt.
+/// WebIDL enum AppBannerPromptOutcome。定义于 Manifest Incubations。
 /// </summary>
 /// <remarks>
 /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
 /// </remarks>
+[String]
 [ESName("AppBannerPromptOutcome")]
 public enum AppBannerPromptOutcome
 {
     /// <summary>
-    /// Show some user-agent-specific UI, asking the user whether to proceed with installing the app. The result of this choice is either &quot;accepted&quot; or &quot;dismissed&quot;.
+    /// JavaScript 字符串取值 “accepted”；属于 AppBannerPromptOutcome 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome-accepted">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
@@ -378,7 +387,7 @@ public enum AppBannerPromptOutcome
     Accepted = 0,
 
     /// <summary>
-    /// Show some user-agent-specific UI, asking the user whether to proceed with installing the app. The result of this choice is either &quot;accepted&quot; or &quot;dismissed&quot;.
+    /// JavaScript 字符串取值 “dismissed”；属于 AppBannerPromptOutcome 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome-dismissed">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
@@ -388,16 +397,17 @@ public enum AppBannerPromptOutcome
 }
 
 /// <summary>
-/// mode of type AppendMode
+/// WebIDL enum AppendMode。定义于 Media Source Extensions™。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-source/#dom-appendmode">Media Source Extensions™: 5 SourceBuffer interface</see>
 /// </remarks>
+[String]
 [ESName("AppendMode")]
 public enum AppendMode
 {
     /// <summary>
-    /// If buffer&apos;s generate timestamps flag is true, set buffer&apos;s mode to &quot;sequence&quot;. Otherwise, set buffer&apos;s mode to &quot;segments&quot;.
+    /// JavaScript 字符串取值 “segments”；属于 AppendMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-appendmode-segments">Media Source Extensions™: 5 SourceBuffer interface</see>
@@ -406,7 +416,7 @@ public enum AppendMode
     Segments = 0,
 
     /// <summary>
-    /// If buffer&apos;s generate timestamps flag is true, set buffer&apos;s mode to &quot;sequence&quot;. Otherwise, set buffer&apos;s mode to &quot;segments&quot;.
+    /// JavaScript 字符串取值 “sequence”；属于 AppendMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-appendmode-sequence">Media Source Extensions™: 5 SourceBuffer interface</see>
@@ -421,6 +431,7 @@ public enum AppendMode
 /// <remarks>
 /// <see href="https://w3c.github.io/aria/#dom-arianotifypriority">Accessible Rich Internet Applications (WAI-ARIA) 1.3: 10.2 Interface Mixin ARIANotifyMixin</see>
 /// </remarks>
+[String]
 [ESName("AriaNotifyPriority")]
 public enum AriaNotifyPriority
 {
@@ -447,8 +458,9 @@ public enum AriaNotifyPriority
 /// WebIDL enum AttestationConveyancePreference。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-attestationconveyancepreference">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-attestationconveyancepreference">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
 /// </remarks>
+[String]
 [ESName("AttestationConveyancePreference")]
 public enum AttestationConveyancePreference
 {
@@ -456,7 +468,7 @@ public enum AttestationConveyancePreference
     /// JavaScript 字符串取值 “none”；属于 AttestationConveyancePreference 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-attestationconveyancepreference-none">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-none">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
     [ESName("none")]
     None = 0,
@@ -465,7 +477,7 @@ public enum AttestationConveyancePreference
     /// JavaScript 字符串取值 “indirect”；属于 AttestationConveyancePreference 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-attestationconveyancepreference-indirect">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-indirect">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
     [ESName("indirect")]
     Indirect = 1,
@@ -474,7 +486,7 @@ public enum AttestationConveyancePreference
     /// JavaScript 字符串取值 “direct”；属于 AttestationConveyancePreference 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-attestationconveyancepreference-direct">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-direct">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
     [ESName("direct")]
     Direct = 2,
@@ -483,7 +495,7 @@ public enum AttestationConveyancePreference
     /// JavaScript 字符串取值 “enterprise”；属于 AttestationConveyancePreference 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-attestationconveyancepreference-enterprise">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-enterprise">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
     [ESName("enterprise")]
     Enterprise = 3
@@ -495,11 +507,12 @@ public enum AttestationConveyancePreference
 /// <remarks>
 /// <see href="https://w3c.github.io/attribution/#enumdef-attributionaggregationprotocol">Attribution Level 1: 3.3 Finding a Supported Aggregation Service</see>
 /// </remarks>
+[String]
 [ESName("AttributionAggregationProtocol")]
 public enum AttributionAggregationProtocol
 {
     /// <summary>
-    /// The URL for &quot;dap-18-histogram&quot; is expected to identify the DAP Leader role. Implementations need to obtain HPKE configuration for both Aggregators statically; see #unconfigured.
+    /// JavaScript 字符串取值 “dap-18-histogram”；属于 AttributionAggregationProtocol 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/attribution/#dom-attributionaggregationprotocol-dap-18-histogram">Attribution Level 1: 3.3 Finding a Supported Aggregation Service</see>
@@ -514,6 +527,7 @@ public enum AttributionAggregationProtocol
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/AudioContext">MDN Web Docs: AudioContextLatencyCategory</see>
 /// </remarks>
+[String]
 [ESName("AudioContextLatencyCategory")]
 public enum AudioContextLatencyCategory
 {
@@ -551,6 +565,7 @@ public enum AudioContextLatencyCategory
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiocontextrendersizecategory">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
 /// </remarks>
+[String]
 [ESName("AudioContextRenderSizeCategory")]
 public enum AudioContextRenderSizeCategory
 {
@@ -579,6 +594,7 @@ public enum AudioContextRenderSizeCategory
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiocontextstate">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
 /// </remarks>
+[String]
 [ESName("AudioContextState")]
 public enum AudioContextState
 {
@@ -601,7 +617,7 @@ public enum AudioContextState
     Running = 1,
 
     /// <summary>
-    /// If the control thread state on the OfflineAudioContext is closed, reject promise with InvalidStateError and abort these steps.
+    /// JavaScript 字符串取值 “closed”；属于 AudioContextState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextstate-closed">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
@@ -625,6 +641,7 @@ public enum AudioContextState
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-audiosampleformat">WebCodecs: 9.3 Audio Sample Format</see>
 /// </remarks>
+[String]
 [ESName("AudioSampleFormat")]
 public enum AudioSampleFormat
 {
@@ -702,11 +719,12 @@ public enum AudioSampleFormat
 }
 
 /// <summary>
-/// audioSelection of type AudioSelectionPreferenceEnum
+/// WebIDL enum AudioSelectionPreferenceEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-audioselectionpreferenceenum">Screen Capture: 5.4.9 AudioSelectionPreferenceEnum</see>
 /// </remarks>
+[String]
 [ESName("AudioSelectionPreferenceEnum")]
 public enum AudioSelectionPreferenceEnum
 {
@@ -726,6 +744,7 @@ public enum AudioSelectionPreferenceEnum
 /// <remarks>
 /// <see href="https://w3c.github.io/audio-session/#enumdef-audiosessionstate">Audio Session: 3.2 Audio session states</see>
 /// </remarks>
+[String]
 [ESName("AudioSessionState")]
 public enum AudioSessionState
 {
@@ -763,11 +782,12 @@ public enum AudioSessionState
 /// <remarks>
 /// <see href="https://w3c.github.io/audio-session/#enumdef-audiosessiontype">Audio Session: 3.1 Audio session types</see>
 /// </remarks>
+[String]
 [ESName("AudioSessionType")]
 public enum AudioSessionType
 {
     /// <summary>
-    /// Auto lets the user agent choose the best audio session type according the use of audio by the web page. This is the default type of AudioSession.
+    /// JavaScript 字符串取值 “auto”；属于 AudioSessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-auto">Audio Session: 3.1 Audio session types</see>
@@ -785,7 +805,7 @@ public enum AudioSessionType
     Playback = 1,
 
     /// <summary>
-    /// transient-solo
+    /// JavaScript 字符串取值 “transient”；属于 AudioSessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-transient">Audio Session: 3.1 Audio session types</see>
@@ -794,7 +814,7 @@ public enum AudioSessionType
     Transient = 2,
 
     /// <summary>
-    /// transient-solo
+    /// JavaScript 字符串取值 “transient-solo”；属于 AudioSessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-transient-solo">Audio Session: 3.1 Audio session types</see>
@@ -812,7 +832,7 @@ public enum AudioSessionType
     Ambient = 4,
 
     /// <summary>
-    /// play-and-record
+    /// JavaScript 字符串取值 “play-and-record”；属于 AudioSessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-play-and-record">Audio Session: 3.1 Audio session types</see>
@@ -827,6 +847,7 @@ public enum AudioSessionType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiosinktype">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
 /// </remarks>
+[String]
 [ESName("AudioSinkType")]
 public enum AudioSinkType
 {
@@ -844,8 +865,9 @@ public enum AudioSinkType
 /// WebIDL enum AuthenticatorAttachment。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-authenticatorattachment">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-authenticatorattachment">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
 /// </remarks>
+[String]
 [ESName("AuthenticatorAttachment")]
 public enum AuthenticatorAttachment
 {
@@ -853,7 +875,7 @@ public enum AuthenticatorAttachment
     /// JavaScript 字符串取值 “platform”；属于 AuthenticatorAttachment 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatorattachment-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatorattachment-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
     /// </remarks>
     [ESName("platform")]
     Platform = 0,
@@ -862,7 +884,7 @@ public enum AuthenticatorAttachment
     /// JavaScript 字符串取值 “cross-platform”；属于 AuthenticatorAttachment 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatorattachment-cross-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatorattachment-cross-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
     /// </remarks>
     [ESName("cross-platform")]
     CrossPlatform = 1
@@ -872,8 +894,9 @@ public enum AuthenticatorAttachment
 /// WebIDL enum AuthenticatorTransport。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-authenticatortransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-authenticatortransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
 /// </remarks>
+[String]
 [ESName("AuthenticatorTransport")]
 public enum AuthenticatorTransport
 {
@@ -881,7 +904,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “usb”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-usb">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-usb">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("usb")]
     Usb = 0,
@@ -890,7 +913,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “nfc”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-nfc">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-nfc">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("nfc")]
     Nfc = 1,
@@ -899,7 +922,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “ble”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-ble">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-ble">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("ble")]
     Ble = 2,
@@ -908,7 +931,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “smart-card”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-smart-card">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-smart-card">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("smart-card")]
     SmartCard = 3,
@@ -917,7 +940,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “hybrid”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("hybrid")]
     Hybrid = 4,
@@ -926,7 +949,7 @@ public enum AuthenticatorTransport
     /// JavaScript 字符串取值 “internal”；属于 AuthenticatorTransport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-authenticatortransport-internal">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-internal">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
     [ESName("internal")]
     Internal = 5
@@ -938,6 +961,7 @@ public enum AuthenticatorTransport
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-autokeyword">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
+[String]
 [ESName("AutoKeyword")]
 public enum AutoKeyword
 {
@@ -957,6 +981,7 @@ public enum AutoKeyword
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-automationrate">Web Audio API 1.1: 1.6 The AudioParam Interface</see>
 /// </remarks>
+[String]
 [ESName("AutomationRate")]
 public enum AutomationRate
 {
@@ -985,6 +1010,7 @@ public enum AutomationRate
 /// <remarks>
 /// <see href="https://w3c.github.io/autoplay/#enumdef-autoplaypolicy">Autoplay Policy Detection: 2.1 Autoplay Policy Enum</see>
 /// </remarks>
+[String]
 [ESName("AutoplayPolicy")]
 public enum AutoplayPolicy
 {
@@ -1022,11 +1048,12 @@ public enum AutoplayPolicy
 /// <remarks>
 /// <see href="https://w3c.github.io/autoplay/#enumdef-autoplaypolicymediatype">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
 /// </remarks>
+[String]
 [ESName("AutoplayPolicyMediaType")]
 public enum AutoplayPolicyMediaType
 {
     /// <summary>
-    /// If type is mediaelement, return a result that represents the current status for HTMLMediaElement and its extensions, such as HTMLVideoElement and HTMLAudioElement, which exist in the document contained in the Window object associated with the queried Navigator object.
+    /// JavaScript 字符串取值 “mediaelement”；属于 AutoplayPolicyMediaType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicymediatype-mediaelement">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
@@ -1035,7 +1062,7 @@ public enum AutoplayPolicyMediaType
     Mediaelement = 0,
 
     /// <summary>
-    /// If type is audiocontext, return a result that represents the current status for AudioContext, which exist in the document contained in the Window object associated with the queried Navigator object.
+    /// JavaScript 字符串取值 “audiocontext”；属于 AutoplayPolicyMediaType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicymediatype-audiocontext">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
@@ -1045,11 +1072,12 @@ public enum AutoplayPolicyMediaType
 }
 
 /// <summary>
-/// If the actual number of bytes necessary to download is 0, but the user agent is faking a download for the reasons described in #privacy (notably #privacy-language-availability), then set this number to an implementation-defined value that helps with the download faking.
+/// WebIDL enum Availability。定义于 Writing Assistance APIs。
 /// </summary>
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-availability">Writing Assistance APIs: 5.1 Common APIs</see>
 /// </remarks>
+[String]
 [ESName("Availability")]
 public enum Availability
 {
@@ -1063,7 +1091,7 @@ public enum Availability
     Unavailable = 0,
 
     /// <summary>
-    /// If document stops being Document/fully active, this loop does not terminate, and the user agent should not cancel the download, for the reasons explained in #privacy-availability-cancelation. It could pause the download, effectively meaning that the loop will never again have observable effects such as firing downloadprogress events. But even in such a case, future calls to getAvailability given options need to return &quot;downloading&quot; instead of &quot;downloadable&quot;, and the material downloaded so far needs to persist even across user agent restarts.
+    /// JavaScript 字符串取值 “downloadable”；属于 Availability 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-downloadable">Writing Assistance APIs: 5.1 Common APIs</see>
@@ -1072,7 +1100,7 @@ public enum Availability
     Downloadable = 1,
 
     /// <summary>
-    /// If document stops being Document/fully active, this loop does not terminate, and the user agent should not cancel the download, for the reasons explained in #privacy-availability-cancelation. It could pause the download, effectively meaning that the loop will never again have observable effects such as firing downloadprogress events. But even in such a case, future calls to getAvailability given options need to return &quot;downloading&quot; instead of &quot;downloadable&quot;, and the material downloaded so far needs to persist even across user agent restarts.
+    /// JavaScript 字符串取值 “downloading”；属于 Availability 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-downloading">Writing Assistance APIs: 5.1 Common APIs</see>
@@ -1091,57 +1119,12 @@ public enum Availability
 }
 
 /// <summary>
-/// WebIDL enum AvailabilityStatus。定义于 Web Speech API。
-/// </summary>
-/// <remarks>
-/// <see href="https://webaudio.github.io/web-speech-api/#enumdef-availabilitystatus">Web Speech API: 4.1 The SpeechRecognition Interface</see>
-/// </remarks>
-[ESName("AvailabilityStatus")]
-public enum AvailabilityStatus
-{
-    /// <summary>
-    /// &quot;unavailable&quot;
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://webaudio.github.io/web-speech-api/#dom-availabilitystatus-unavailable">Web Speech API: 4.1.3 AvailabilityStatus Enum Values</see>
-    /// </remarks>
-    [ESName("unavailable")]
-    Unavailable = 0,
-
-    /// <summary>
-    /// &quot;downloadable&quot;
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://webaudio.github.io/web-speech-api/#dom-availabilitystatus-downloadable">Web Speech API: 4.1.3 AvailabilityStatus Enum Values</see>
-    /// </remarks>
-    [ESName("downloadable")]
-    Downloadable = 1,
-
-    /// <summary>
-    /// &quot;downloading&quot;
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://webaudio.github.io/web-speech-api/#dom-availabilitystatus-downloading">Web Speech API: 4.1.3 AvailabilityStatus Enum Values</see>
-    /// </remarks>
-    [ESName("downloading")]
-    Downloading = 2,
-
-    /// <summary>
-    /// The available method returns a Promise that resolves to a AvailabilityStatus indicating the recognition availability matching the SpeechRecognitionOptions argument, including the requested quality level. Access to this method is gated behind the policy-controlled feature &quot;on-device-speech-recognition&quot;, which has a policy-controlled feature/default allowlist of default allowlist/&apos;self&apos;.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://webaudio.github.io/web-speech-api/#dom-availabilitystatus-available">Web Speech API: 4.1.3 AvailabilityStatus Enum Values</see>
-    /// </remarks>
-    [ESName("available")]
-    Available = 3
-}
-
-/// <summary>
-/// Configures the format of output EncodedVideoChunks. See AvcBitstreamFormat.
+/// WebIDL enum AvcBitstreamFormat。定义于 AVC (H.264) WebCodecs Registration。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#enumdef-avcbitstreamformat">AVC (H.264) WebCodecs Registration: 5.2 AvcBitstreamFormat</see>
 /// </remarks>
+[String]
 [ESName("AvcBitstreamFormat")]
 public enum AvcBitstreamFormat
 {
@@ -1170,6 +1153,7 @@ public enum AvcBitstreamFormat
 /// <remarks>
 /// <see href="https://wicg.github.io/background-fetch/#enumdef-backgroundfetchfailurereason">Background Fetch: 6.4 BackgroundFetchRegistration</see>
 /// </remarks>
+[String]
 [ESName("BackgroundFetchFailureReason")]
 public enum BackgroundFetchFailureReason
 {
@@ -1234,6 +1218,7 @@ public enum BackgroundFetchFailureReason
 /// <remarks>
 /// <see href="https://wicg.github.io/background-fetch/#enumdef-backgroundfetchresult">Background Fetch: 6.4 BackgroundFetchRegistration</see>
 /// </remarks>
+[String]
 [ESName("BackgroundFetchResult")]
 public enum BackgroundFetchResult
 {
@@ -1271,6 +1256,7 @@ public enum BackgroundFetchResult
 /// <remarks>
 /// <see href="https://wicg.github.io/shape-detection-api/#enumdef-barcodeformat">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
 /// </remarks>
+[String]
 [ESName("BarcodeFormat")]
 public enum BarcodeFormat
 {
@@ -1407,11 +1393,12 @@ public enum BarcodeFormat
 /// <remarks>
 /// <see href="https://websockets.spec.whatwg.org/#enumdef-binarytype">WebSockets Standard: 3.1 Interface definition</see>
 /// </remarks>
+[String]
 [ESName("BinaryType")]
 public enum BinaryType
 {
     /// <summary>
-    /// User agents can use the WebSocket/binary type as a hint for how to handle incoming binary data: if it is &quot;blob&quot;, it is safe to spool it to disk, and if it is &quot;arraybuffer&quot;, it is likely more efficient to keep the data in memory. Naturally, user agents are encouraged to use more subtle heuristics to decide whether to keep incoming data in memory or not, e.g. based on how big the data is or how common it is for a script to change the attribute at the last minute....
+    /// JavaScript 字符串取值 “blob”；属于 BinaryType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://websockets.spec.whatwg.org/#dom-binarytype-blob">WebSockets Standard: 4 Feedback from the protocol</see>
@@ -1423,7 +1410,7 @@ public enum BinaryType
     Blob = 0,
 
     /// <summary>
-    /// User agents can use the WebSocket/binary type as a hint for how to handle incoming binary data: if it is &quot;blob&quot;, it is safe to spool it to disk, and if it is &quot;arraybuffer&quot;, it is likely more efficient to keep the data in memory. Naturally, user agents are encouraged to use more subtle heuristics to decide whether to keep incoming data in memory or not, e.g. based on how big the data is or how common it is for a script to change the attribute at the last minute....
+    /// JavaScript 字符串取值 “arraybuffer”；属于 BinaryType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://websockets.spec.whatwg.org/#dom-binarytype-arraybuffer">WebSockets Standard: 4 Feedback from the protocol</see>
@@ -1441,6 +1428,7 @@ public enum BinaryType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-biquadfiltertype">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
 /// </remarks>
+[String]
 [ESName("BiquadFilterType")]
 public enum BiquadFilterType
 {
@@ -1518,11 +1506,12 @@ public enum BiquadFilterType
 }
 
 /// <summary>
-/// If recorder supports the BitrateMode specified by the value of options&apos; audioBitrateMode member, then initialize recorder&apos;s audioBitrateMode attribute to the value of options&apos; audioBitrateMode member, else initialize recorder&apos;s audioBitrateMode attribute to the value &quot;variable&quot;.
+/// WebIDL enum BitrateMode。定义于 MediaStream Recording。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-record/#enumdef-bitratemode">MediaStream Recording: 2.6 BitrateMode</see>
 /// </remarks>
+[String]
 [ESName("BitrateMode")]
 public enum BitrateMode
 {
@@ -1536,7 +1525,7 @@ public enum BitrateMode
     Constant = 0,
 
     /// <summary>
-    /// If recorder supports the BitrateMode specified by the value of options&apos; audioBitrateMode member, then initialize recorder&apos;s audioBitrateMode attribute to the value of options&apos; audioBitrateMode member, else initialize recorder&apos;s audioBitrateMode attribute to the value &quot;variable&quot;.
+    /// JavaScript 字符串取值 “variable”；属于 BitrateMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-bitratemode-variable">MediaStream Recording: 2.6.1 Values</see>
@@ -1551,6 +1540,7 @@ public enum BitrateMode
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-cssboxtype">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
 /// </remarks>
+[String]
 [ESName("CSSBoxType")]
 public enum CSSBoxType
 {
@@ -1597,6 +1587,7 @@ public enum CSSBoxType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#canplaytyperesult">HTML Standard: 4.8.11 Media elements</see>
 /// </remarks>
+[String]
 [ESName("CanPlayTypeResult")]
 public enum CanPlayTypeResult
 {
@@ -1610,7 +1601,7 @@ public enum CanPlayTypeResult
     Empty = 0,
 
     /// <summary>
-    /// The canPlayType(type) method must return the empty string if type is a type that the user agent knows it cannot render or is the type &quot;application/octet-stream&quot;; it must return &quot;probably&quot; if the user agent is confident that the type represents a media resource that it can render if used with this audio or video element; and it must return &quot;maybe&quot; otherwise. Implementers are encouraged to return &quot;maybe&quot; unless the type can be confidently established as being supported or not. Generally, a user agent should never return &quot;probably&quot; for a type that allows the codecs parameter if that parameter is not present.
+    /// JavaScript 字符串取值 “maybe”；属于 CanPlayTypeResult 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-canplaytyperesult-maybe">HTML Standard: 4.8.11.3 MIME types</see>
@@ -1619,7 +1610,7 @@ public enum CanPlayTypeResult
     Maybe = 1,
 
     /// <summary>
-    /// The canPlayType(type) method must return the empty string if type is a type that the user agent knows it cannot render or is the type &quot;application/octet-stream&quot;; it must return &quot;probably&quot; if the user agent is confident that the type represents a media resource that it can render if used with this audio or video element; and it must return &quot;maybe&quot; otherwise. Implementers are encouraged to return &quot;maybe&quot; unless the type can be confidently established as being supported or not. Generally, a user agent should never return &quot;probably&quot; for a type that allows the codecs parameter if that parameter is not present.
+    /// JavaScript 字符串取值 “probably”；属于 CanPlayTypeResult 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-canplaytyperesult-probably">HTML Standard: 4.8.11.3 MIME types</see>
@@ -1629,16 +1620,17 @@ public enum CanPlayTypeResult
 }
 
 /// <summary>
-/// The CanvasColorType enumeration is used to specify the color type of the canvas&apos;s backing store.
+/// WebIDL enum CanvasColorType。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvascolortype">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasColorType")]
 public enum CanvasColorType
 {
     /// <summary>
-    /// The &quot;unorm8&quot; value indicates that the type for all color components is 8-bit unsigned normalized.
+    /// JavaScript 字符串取值 “unorm8”；属于 CanvasColorType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvascolortype-unorm8">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -1647,7 +1639,7 @@ public enum CanvasColorType
     Unorm8 = 0,
 
     /// <summary>
-    /// The &quot;float16&quot; value indicates that the type for all color components is 16-bit floating point.
+    /// JavaScript 字符串取值 “float16”；属于 CanvasColorType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvascolortype-float16">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -1662,6 +1654,7 @@ public enum CanvasColorType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasdirection">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasDirection")]
 public enum CanvasDirection
 {
@@ -1694,16 +1687,17 @@ public enum CanvasDirection
 }
 
 /// <summary>
-/// The CanvasFillRule enumeration is used to select the fill rule algorithm by which to determine if a point is inside or outside a path.
+/// WebIDL enum CanvasFillRule。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfillrule">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasFillRule")]
 public enum CanvasFillRule
 {
     /// <summary>
-    /// The &quot;nonzero&quot; value indicates the nonzero winding rule, wherein
+    /// JavaScript 字符串取值 “nonzero”；属于 CanvasFillRule 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrule-nonzero">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -1712,7 +1706,7 @@ public enum CanvasFillRule
     Nonzero = 0,
 
     /// <summary>
-    /// The &quot;evenodd&quot; value indicates the even-odd rule, wherein
+    /// JavaScript 字符串取值 “evenodd”；属于 CanvasFillRule 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrule-evenodd">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -1727,6 +1721,7 @@ public enum CanvasFillRule
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontkerning">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasFontKerning")]
 public enum CanvasFontKerning
 {
@@ -1764,11 +1759,12 @@ public enum CanvasFontKerning
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontstretch">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasFontStretch")]
 public enum CanvasFontStretch
 {
     /// <summary>
-    /// ultra-condensed
+    /// JavaScript 字符串取值 “ultra-condensed”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-ultra-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1777,7 +1773,7 @@ public enum CanvasFontStretch
     UltraCondensed = 0,
 
     /// <summary>
-    /// extra-condensed
+    /// JavaScript 字符串取值 “extra-condensed”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-extra-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1786,7 +1782,7 @@ public enum CanvasFontStretch
     ExtraCondensed = 1,
 
     /// <summary>
-    /// ultra-condensed
+    /// JavaScript 字符串取值 “condensed”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1795,7 +1791,7 @@ public enum CanvasFontStretch
     Condensed = 2,
 
     /// <summary>
-    /// semi-condensed
+    /// JavaScript 字符串取值 “semi-condensed”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-semi-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1813,7 +1809,7 @@ public enum CanvasFontStretch
     Normal = 4,
 
     /// <summary>
-    /// semi-expanded
+    /// JavaScript 字符串取值 “semi-expanded”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-semi-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1822,7 +1818,7 @@ public enum CanvasFontStretch
     SemiExpanded = 5,
 
     /// <summary>
-    /// semi-expanded
+    /// JavaScript 字符串取值 “expanded”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1831,7 +1827,7 @@ public enum CanvasFontStretch
     Expanded = 6,
 
     /// <summary>
-    /// extra-expanded
+    /// JavaScript 字符串取值 “extra-expanded”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-extra-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1840,7 +1836,7 @@ public enum CanvasFontStretch
     ExtraExpanded = 7,
 
     /// <summary>
-    /// ultra-expanded
+    /// JavaScript 字符串取值 “ultra-expanded”；属于 CanvasFontStretch 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-ultra-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1855,6 +1851,7 @@ public enum CanvasFontStretch
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontvariantcaps">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasFontVariantCaps")]
 public enum CanvasFontVariantCaps
 {
@@ -1868,7 +1865,7 @@ public enum CanvasFontVariantCaps
     Normal = 0,
 
     /// <summary>
-    /// all-small-caps
+    /// JavaScript 字符串取值 “small-caps”；属于 CanvasFontVariantCaps 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-small-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1877,7 +1874,7 @@ public enum CanvasFontVariantCaps
     SmallCaps = 1,
 
     /// <summary>
-    /// all-small-caps
+    /// JavaScript 字符串取值 “all-small-caps”；属于 CanvasFontVariantCaps 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-all-small-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1886,7 +1883,7 @@ public enum CanvasFontVariantCaps
     AllSmallCaps = 2,
 
     /// <summary>
-    /// all-petite-caps
+    /// JavaScript 字符串取值 “petite-caps”；属于 CanvasFontVariantCaps 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-petite-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1895,7 +1892,7 @@ public enum CanvasFontVariantCaps
     PetiteCaps = 3,
 
     /// <summary>
-    /// all-petite-caps
+    /// JavaScript 字符串取值 “all-petite-caps”；属于 CanvasFontVariantCaps 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-all-petite-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1913,7 +1910,7 @@ public enum CanvasFontVariantCaps
     Unicase = 5,
 
     /// <summary>
-    /// titling-caps
+    /// JavaScript 字符串取值 “titling-caps”；属于 CanvasFontVariantCaps 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-titling-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -1928,6 +1925,7 @@ public enum CanvasFontVariantCaps
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvaslinecap">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasLineCap")]
 public enum CanvasLineCap
 {
@@ -1965,6 +1963,7 @@ public enum CanvasLineCap
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvaslinejoin">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasLineJoin")]
 public enum CanvasLineJoin
 {
@@ -2002,6 +2001,7 @@ public enum CanvasLineJoin
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextalign">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasTextAlign")]
 public enum CanvasTextAlign
 {
@@ -2057,6 +2057,7 @@ public enum CanvasTextAlign
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextbaseline">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasTextBaseline")]
 public enum CanvasTextBaseline
 {
@@ -2121,6 +2122,7 @@ public enum CanvasTextBaseline
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextrendering">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("CanvasTextRendering")]
 public enum CanvasTextRendering
 {
@@ -2134,7 +2136,7 @@ public enum CanvasTextRendering
     Auto = 0,
 
     /// <summary>
-    /// optimizeSpeed
+    /// JavaScript 字符串取值 “optimizeSpeed”；属于 CanvasTextRendering 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-optimizespeed">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -2143,7 +2145,7 @@ public enum CanvasTextRendering
     OptimizeSpeed = 1,
 
     /// <summary>
-    /// optimizeLegibility
+    /// JavaScript 字符串取值 “optimizeLegibility”；属于 CanvasTextRendering 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-optimizelegibility">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -2152,7 +2154,7 @@ public enum CanvasTextRendering
     OptimizeLegibility = 2,
 
     /// <summary>
-    /// geometricPrecision
+    /// JavaScript 字符串取值 “geometricPrecision”；属于 CanvasTextRendering 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-geometricprecision">HTML Standard: 4.12.5.1.5 Text styles</see>
@@ -2162,11 +2164,41 @@ public enum CanvasTextRendering
 }
 
 /// <summary>
+/// WebIDL enum CanvasToneMappingMode。定义于 HTML Standard。
+/// </summary>
+/// <remarks>
+/// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastonemappingmode">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
+/// </remarks>
+[String]
+[ESName("CanvasToneMappingMode")]
+public enum CanvasToneMappingMode
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “standard”；属于 CanvasToneMappingMode 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvastonemappingmode-standard">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
+    /// </remarks>
+    [ESName("standard")]
+    Standard = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “extended”；属于 CanvasToneMappingMode 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvastonemappingmode-extended">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
+    /// </remarks>
+    [ESName("extended")]
+    Extended = 1
+}
+
+/// <summary>
 /// WebIDL enum CaptureAction。定义于 The Capture-Handle Actions Mechanism。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
 /// </remarks>
+[String]
 [ESName("CaptureAction")]
 public enum CaptureAction
 {
@@ -2213,11 +2245,12 @@ public enum CaptureAction
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-capturestartfocusbehavior">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
 /// </remarks>
+[String]
 [ESName("CaptureStartFocusBehavior")]
 public enum CaptureStartFocusBehavior
 {
     /// <summary>
-    /// If focusBehavior is &quot;focus-capturing-application&quot;, focus the display surface representing the capturing document.
+    /// JavaScript 字符串取值 “focus-capturing-application”；属于 CaptureStartFocusBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CaptureStartFocusBehavior.focus-capturing-application">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
@@ -2226,7 +2259,7 @@ public enum CaptureStartFocusBehavior
     FocusCapturingApplication = 0,
 
     /// <summary>
-    /// If focusBehavior is &quot;focus-captured-surface&quot;, focus the display surface referred to by controller.Source.
+    /// JavaScript 字符串取值 “focus-captured-surface”；属于 CaptureStartFocusBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CaptureStartFocusBehavior.focus-captured-surface">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
@@ -2250,6 +2283,7 @@ public enum CaptureStartFocusBehavior
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-channelcountmode">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
 /// </remarks>
+[String]
 [ESName("ChannelCountMode")]
 public enum ChannelCountMode
 {
@@ -2287,6 +2321,7 @@ public enum ChannelCountMode
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-channelinterpretation">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
 /// </remarks>
+[String]
 [ESName("ChannelInterpretation")]
 public enum ChannelInterpretation
 {
@@ -2313,8 +2348,9 @@ public enum ChannelInterpretation
 /// WebIDL enum ClientCapability。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-clientcapability">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-clientcapability">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
 /// </remarks>
+[String]
 [ESName("ClientCapability")]
 public enum ClientCapability
 {
@@ -2322,7 +2358,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “conditionalCreate”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-conditionalcreate">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-conditionalcreate">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("conditionalCreate")]
     ConditionalCreate = 0,
@@ -2331,7 +2367,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “conditionalGet”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-conditionalget">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-conditionalget">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("conditionalGet")]
     ConditionalGet = 1,
@@ -2340,7 +2376,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “hybridTransport”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-hybridtransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-hybridtransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("hybridTransport")]
     HybridTransport = 2,
@@ -2349,7 +2385,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “passkeyPlatformAuthenticator”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-passkeyplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-passkeyplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("passkeyPlatformAuthenticator")]
     PasskeyPlatformAuthenticator = 3,
@@ -2358,7 +2394,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “userVerifyingPlatformAuthenticator”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-userverifyingplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-userverifyingplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("userVerifyingPlatformAuthenticator")]
     UserVerifyingPlatformAuthenticator = 4,
@@ -2367,7 +2403,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “relatedOrigins”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-relatedorigins">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-relatedorigins">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("relatedOrigins")]
     RelatedOrigins = 5,
@@ -2376,7 +2412,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “signalAllAcceptedCredentials”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-signalallacceptedcredentials">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalallacceptedcredentials">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("signalAllAcceptedCredentials")]
     SignalAllAcceptedCredentials = 6,
@@ -2385,7 +2421,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “signalCurrentUserDetails”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-signalcurrentuserdetails">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalcurrentuserdetails">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("signalCurrentUserDetails")]
     SignalCurrentUserDetails = 7,
@@ -2394,7 +2430,7 @@ public enum ClientCapability
     /// JavaScript 字符串取值 “signalUnknownCredential”；属于 ClientCapability 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-clientcapability-signalunknowncredential">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalunknowncredential">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
     [ESName("signalUnknownCredential")]
     SignalUnknownCredential = 8
@@ -2406,6 +2442,7 @@ public enum ClientCapability
 /// <remarks>
 /// <see href="https://wicg.github.io/page-lifecycle/#enumdef-clientlifecyclestate">Page Lifecycle: 5.3.1 Client</see>
 /// </remarks>
+[String]
 [ESName("ClientLifecycleState")]
 public enum ClientLifecycleState
 {
@@ -2434,6 +2471,7 @@ public enum ClientLifecycleState
 /// <remarks>
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-clienttype">Service Workers Nightly: 4.3 Clients</see>
 /// </remarks>
+[String]
 [ESName("ClientType")]
 public enum ClientType
 {
@@ -2480,11 +2518,12 @@ public enum ClientType
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-codecstate">WebCodecs: 7.15 CodecState</see>
 /// </remarks>
+[String]
 [ESName("CodecState")]
 public enum CodecState
 {
     /// <summary>
-    /// unconfigured
+    /// JavaScript 字符串取值 “unconfigured”；属于 CodecState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-codecstate-unconfigured">WebCodecs: 7.15 CodecState</see>
@@ -2517,11 +2556,12 @@ public enum CodecState
 /// <remarks>
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-colorgamut">Media Capabilities: 2.1.6 ColorGamut</see>
 /// </remarks>
+[String]
 [ESName("ColorGamut")]
 public enum ColorGamut
 {
     /// <summary>
-    /// srgb, representing the !sRGB color gamut.
+    /// JavaScript 字符串取值 “srgb”；属于 ColorGamut 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-colorgamut-srgb">Media Capabilities: 2.1.6 ColorGamut</see>
@@ -2539,7 +2579,7 @@ public enum ColorGamut
     P3 = 1,
 
     /// <summary>
-    /// rec2020, representing the ITU-R Recommendation BT.2020 color gamut. This color gamut includes the p3 gamut.
+    /// JavaScript 字符串取值 “rec2020”；属于 ColorGamut 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-colorgamut-rec2020">Media Capabilities: 2.1.6 ColorGamut</see>
@@ -2554,11 +2594,12 @@ public enum ColorGamut
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#colorspaceconversion">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
+[String]
 [ESName("ColorSpaceConversion")]
 public enum ColorSpaceConversion
 {
     /// <summary>
-    /// If val is &quot;none&quot;, output must be decoded without performing any color space conversions. This means that the image decoding algorithm must ignore color profile metadata embedded in the source data as well as the display device color profile.
+    /// JavaScript 字符串取值 “none”；属于 ColorSpaceConversion 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-colorspaceconversion-none">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -2567,7 +2608,7 @@ public enum ColorSpaceConversion
     None = 0,
 
     /// <summary>
-    /// If val is &quot;default&quot;, the color space conversion behavior is implementation-specific, and should be chosen according to the default color space that the implementation uses for drawing images onto the canvas.
+    /// JavaScript 字符串取值 “default”；属于 ColorSpaceConversion 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-colorspaceconversion-default">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -2582,6 +2623,7 @@ public enum ColorSpaceConversion
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-compositeoperation">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
 /// </remarks>
+[String]
 [ESName("CompositeOperation")]
 public enum CompositeOperation
 {
@@ -2619,6 +2661,7 @@ public enum CompositeOperation
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-compositeoperationorauto">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
 /// </remarks>
+[String]
 [ESName("CompositeOperationOrAuto")]
 public enum CompositeOperationOrAuto
 {
@@ -2665,6 +2708,7 @@ public enum CompositeOperationOrAuto
 /// <remarks>
 /// <see href="https://compression.spec.whatwg.org/#enumdef-compressionformat">Compression Standard: 4 Interface CompressionStream</see>
 /// </remarks>
+[String]
 [ESName("CompressionFormat")]
 public enum CompressionFormat
 {
@@ -2709,8 +2753,9 @@ public enum CompressionFormat
 /// WebIDL enum ConnectionAllowlistDisposition。定义于 Connection Allowlists。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/connection-allowlists/#enumdef-connectionallowlistdisposition">Connection Allowlists: 3.3 Reporting</see>
+/// <see href="https://w3c.github.io/connection-allowlists/#enumdef-connectionallowlistdisposition">Connection Allowlists: 3.3 Reporting</see>
 /// </remarks>
+[String]
 [ESName("ConnectionAllowlistDisposition")]
 public enum ConnectionAllowlistDisposition
 {
@@ -2718,7 +2763,7 @@ public enum ConnectionAllowlistDisposition
     /// JavaScript 字符串取值 “enforce”；属于 ConnectionAllowlistDisposition 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/connection-allowlists/#dom-connectionallowlistdisposition-enforce">Connection Allowlists: 3.3 Reporting</see>
+    /// <see href="https://w3c.github.io/connection-allowlists/#dom-connectionallowlistdisposition-enforce">Connection Allowlists: 3.3 Reporting</see>
     /// </remarks>
     [ESName("enforce")]
     Enforce = 0,
@@ -2727,7 +2772,7 @@ public enum ConnectionAllowlistDisposition
     /// JavaScript 字符串取值 “report”；属于 ConnectionAllowlistDisposition 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/connection-allowlists/#dom-connectionallowlistdisposition-report">Connection Allowlists: 3.3 Reporting</see>
+    /// <see href="https://w3c.github.io/connection-allowlists/#dom-connectionallowlistdisposition-report">Connection Allowlists: 3.3 Reporting</see>
     /// </remarks>
     [ESName("report")]
     Report = 1
@@ -2739,6 +2784,7 @@ public enum ConnectionAllowlistDisposition
 /// <remarks>
 /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype">Network Information API: 4.2 ConnectionType enum</see>
 /// </remarks>
+[String]
 [ESName("ConnectionType")]
 public enum ConnectionType
 {
@@ -2830,6 +2876,7 @@ public enum ConnectionType
 /// <remarks>
 /// <see href="https://w3c.github.io/contact-picker/#enumdef-contactproperty">Contact Picker API: 6.2 ContactProperty</see>
 /// </remarks>
+[String]
 [ESName("ContactProperty")]
 public enum ContactProperty
 {
@@ -2837,7 +2884,7 @@ public enum ContactProperty
     /// JavaScript 字符串取值 “address”；属于 ContactProperty 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-address">Contact Picker API: Contact Picker API</see>
+    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-address">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
     [ESName("address")]
     Address = 0,
@@ -2846,7 +2893,7 @@ public enum ContactProperty
     /// JavaScript 字符串取值 “email”；属于 ContactProperty 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-email">Contact Picker API: Contact Picker API</see>
+    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-email">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
     [ESName("email")]
     Email = 1,
@@ -2855,7 +2902,7 @@ public enum ContactProperty
     /// JavaScript 字符串取值 “icon”；属于 ContactProperty 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-icon">Contact Picker API: Contact Picker API</see>
+    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-icon">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
     [ESName("icon")]
     Icon = 2,
@@ -2864,7 +2911,7 @@ public enum ContactProperty
     /// JavaScript 字符串取值 “name”；属于 ContactProperty 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-name">Contact Picker API: Contact Picker API</see>
+    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-name">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
     [ESName("name")]
     Name = 3,
@@ -2873,7 +2920,7 @@ public enum ContactProperty
     /// JavaScript 字符串取值 “tel”；属于 ContactProperty 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-tel">Contact Picker API: Contact Picker API</see>
+    /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-tel">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
     [ESName("tel")]
     Tel = 4
@@ -2885,6 +2932,7 @@ public enum ContactProperty
 /// <remarks>
 /// <see href="https://wicg.github.io/content-index/spec/#enumdef-contentcategory">Content Index: 5.3 ContentIndex</see>
 /// </remarks>
+[String]
 [ESName("ContentCategory")]
 public enum ContentCategory
 {
@@ -2940,6 +2988,7 @@ public enum ContentCategory
 /// <remarks>
 /// <see href="https://cookiestore.spec.whatwg.org/#enumdef-cookiesamesite">Cookie Store API Standard: 3 The CookieStore interface</see>
 /// </remarks>
+[String]
 [ESName("CookieSameSite")]
 public enum CookieSameSite
 {
@@ -2972,11 +3021,12 @@ public enum CookieSameSite
 }
 
 /// <summary>
-/// The proofread result should contain a list of corrections where each ProofreadCorrection, defined by its range from startIndex to endIndex, should describe the types of errors that are corrected according to the CorrectionType enumeration. &quot;false&quot;
+/// WebIDL enum CorrectionType。定义于 Proofreader API。
 /// </summary>
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/proofreader-api/#enumdef-correctiontype">Proofreader API: 3 The proofreader API</see>
 /// </remarks>
+[String]
 [ESName("CorrectionType")]
 public enum CorrectionType
 {
@@ -3023,6 +3073,7 @@ public enum CorrectionType
 /// <remarks>
 /// <see href="https://w3c.github.io/webappsec-credential-management/#enumdef-credentialmediationrequirement">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
 /// </remarks>
+[String]
 [ESName("CredentialMediationRequirement")]
 public enum CredentialMediationRequirement
 {
@@ -3069,6 +3120,7 @@ public enum CredentialMediationRequirement
 /// <remarks>
 /// <see href="https://w3c.github.io/webappsec-credential-management/#enumdef-credentialuimode">Credential Management Level 1: 2.3.3 UI Mode</see>
 /// </remarks>
+[String]
 [ESName("CredentialUiMode")]
 public enum CredentialUiMode
 {
@@ -3083,11 +3135,12 @@ public enum CredentialUiMode
 }
 
 /// <summary>
-/// Assumes values from the CursorCaptureConstraint enumeration that determines if and when the cursor is included in the captured display surface.
+/// WebIDL enum CursorCaptureConstraint。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-cursorcaptureconstraint">Screen Capture: 5.4.16 CursorCaptureConstraint</see>
 /// </remarks>
+[String]
 [ESName("CursorCaptureConstraint")]
 public enum CursorCaptureConstraint
 {
@@ -3125,6 +3178,7 @@ public enum CursorCaptureConstraint
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#domparsersupportedtype">HTML Standard: 8.5.1 The DOMParser interface</see>
 /// </remarks>
+[String]
 [ESName("DOMParserSupportedType")]
 public enum DOMParserSupportedType
 {
@@ -3175,16 +3229,17 @@ public enum DOMParserSupportedType
 }
 
 /// <summary>
-/// In the API, the posture values are represented by the DevicePostureType enum values.
+/// WebIDL enum DevicePostureType。定义于 Device Posture API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype">Device Posture API: 4 The DevicePosture interface</see>
 /// </remarks>
+[String]
 [ESName("DevicePostureType")]
 public enum DevicePostureType
 {
     /// <summary>
-    /// The API exposes a high-level abstraction referred to as a posture that can be either &quot;continuous&quot; or &quot;folded&quot;. Devices that do not support different postures default to &quot;continuous&quot;. This means at most one bit of entropy is added to the fingerprint. At most, because revealing this one bit will require a significant, explicit physical action by the user to manipulate the physical posture of the device required to trigger a change.
+    /// JavaScript 字符串取值 “continuous”；属于 DevicePostureType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype-continuous">Device Posture API: 4 The DevicePosture interface</see>
@@ -3193,7 +3248,7 @@ public enum DevicePostureType
     Continuous = 0,
 
     /// <summary>
-    /// The API exposes a high-level abstraction referred to as a posture that can be either &quot;continuous&quot; or &quot;folded&quot;. Devices that do not support different postures default to &quot;continuous&quot;. This means at most one bit of entropy is added to the fingerprint. At most, because revealing this one bit will require a significant, explicit physical action by the user to manipulate the physical posture of the device required to trigger a change.
+    /// JavaScript 字符串取值 “folded”；属于 DevicePostureType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype-folded">Device Posture API: 4 The DevicePosture interface</see>
@@ -3203,11 +3258,12 @@ public enum DevicePostureType
 }
 
 /// <summary>
-/// If protocolString does not equal any enumeration value in DigitalCredentialIssuanceProtocol, return failure.
+/// WebIDL enum DigitalCredentialIssuanceProtocol。定义于 Digital Credentials。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialissuanceprotocol">Digital Credentials: 7.8.3 The DigitalCredentialIssuanceProtocol enumeration</see>
 /// </remarks>
+[String]
 [ESName("DigitalCredentialIssuanceProtocol")]
 public enum DigitalCredentialIssuanceProtocol
 {
@@ -3222,11 +3278,12 @@ public enum DigitalCredentialIssuanceProtocol
 }
 
 /// <summary>
-/// If protocolString does not equal any enumeration value in DigitalCredentialPresentationProtocol, return failure.
+/// WebIDL enum DigitalCredentialPresentationProtocol。定义于 Digital Credentials。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol">Digital Credentials: 7.8.2 The DigitalCredentialPresentationProtocol enumeration</see>
 /// </remarks>
+[String]
 [ESName("DigitalCredentialPresentationProtocol")]
 public enum DigitalCredentialPresentationProtocol
 {
@@ -3273,6 +3330,7 @@ public enum DigitalCredentialPresentationProtocol
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-directionsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
+[String]
 [ESName("DirectionSetting")]
 public enum DirectionSetting
 {
@@ -3305,11 +3363,12 @@ public enum DirectionSetting
 }
 
 /// <summary>
-/// The type of display surface that is being captured. This assumes values from the DisplayCaptureSurfaceType enumeration.
+/// WebIDL enum DisplayCaptureSurfaceType。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-displaycapturesurfacetype">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
 /// </remarks>
+[String]
 [ESName("DisplayCaptureSurfaceType")]
 public enum DisplayCaptureSurfaceType
 {
@@ -3323,7 +3382,7 @@ public enum DisplayCaptureSurfaceType
     Monitor = 0,
 
     /// <summary>
-    /// If this.DisplaySurfaceType is neither &quot;browser&quot; nor &quot;window&quot;, exception/throw an &quot;InvalidStateError&quot; DOMException.
+    /// JavaScript 字符串取值 “window”；属于 DisplayCaptureSurfaceType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-DisplayCaptureSurfaceType.window">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
@@ -3332,7 +3391,7 @@ public enum DisplayCaptureSurfaceType
     Window = 1,
 
     /// <summary>
-    /// If this.DisplaySurfaceType is neither &quot;browser&quot; nor &quot;window&quot;, exception/throw an &quot;InvalidStateError&quot; DOMException.
+    /// JavaScript 字符串取值 “browser”；属于 DisplayCaptureSurfaceType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-DisplayCaptureSurfaceType.browser">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
@@ -3347,6 +3406,7 @@ public enum DisplayCaptureSurfaceType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-distancemodeltype">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
 /// </remarks>
+[String]
 [ESName("DistanceModelType")]
 public enum DistanceModelType
 {
@@ -3384,6 +3444,7 @@ public enum DistanceModelType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/dom.html#documentreadystate">HTML Standard: 3.1.1 The Document object</see>
 /// </remarks>
+[String]
 [ESName("DocumentReadyState")]
 public enum DocumentReadyState
 {
@@ -3421,6 +3482,7 @@ public enum DocumentReadyState
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/dom.html#documentvisibilitystate">HTML Standard: 3.1.1 The Document object</see>
 /// </remarks>
+[String]
 [ESName("DocumentVisibilityState")]
 public enum DocumentVisibilityState
 {
@@ -3444,11 +3506,12 @@ public enum DocumentVisibilityState
 }
 
 /// <summary>
-/// If the source cannot do echo cancellation a single false MUST be the only element in the list. If the source can do echo cancellation, then true MUST be included in the list. If the script can control the feature, the list MUST include at least both true and false. Additionally, if the source allows controlling which audio sources will be cancelled, it must include any supported values from the EchoCancellationModeEnum enum. If true or false are included in the list, they must appear before any value from EchoCancellationModeEnum. See echoCancellation for additional details.
+/// WebIDL enum EchoCancellationModeEnum。定义于 Media Capture and Streams。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+/// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
+[String]
 [ESName("EchoCancellationModeEnum")]
 public enum EchoCancellationModeEnum
 {
@@ -3456,16 +3519,16 @@ public enum EchoCancellationModeEnum
     /// JavaScript 字符串取值 “all”；属于 EchoCancellationModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-all">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-all">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("all")]
     All = 0,
 
     /// <summary>
-    /// In addition to the values from EchoCancellationModeEnum, the echoCancellation constrainable property also accepts the values true and false. false means that no echo cancellation will take place. true means that the UA decides what audio will be removed from the signals recorded by the microphone. true MUST attempt to cancel at least as much as &quot;remote-only&quot; and SHOULD attempt to cancel as much as &quot;all&quot;.
+    /// JavaScript 字符串取值 “remote-only”；属于 EchoCancellationModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-remote-only">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-remote-only">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("remote-only")]
     RemoteOnly = 1
@@ -3477,6 +3540,7 @@ public enum EchoCancellationModeEnum
 /// <remarks>
 /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype">Network Information API: 4.4 EffectiveConnectionType enum</see>
 /// </remarks>
+[String]
 [ESName("EffectiveConnectionType")]
 public enum EffectiveConnectionType
 {
@@ -3518,11 +3582,12 @@ public enum EffectiveConnectionType
 }
 
 /// <summary>
-/// Run these steps: 1. For each output in outputs: 1. Let chunkInit be an EncodedAudioChunkInit with the following keys: 1. Let data contain the encoded audio data from output. 2. Let type be the EncodedAudioChunkType of output. 3. Let timestamp be the timestamp from the AudioData associated with output. 4. Let duration be the duration from the AudioData associated with output. 2. Let chunk be a new EncodedAudioChunk constructed with chunkInit. 3. Let chunkMetadata be a new EncodedAudioChunkMetadata. 4. Let encoderConfig be the active encoder config. 5. Let outputConfig be a new AudioDecoderConfig that describes output....
+/// WebIDL enum EncodedAudioChunkType。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-encodedaudiochunktype">WebCodecs: 8.1 EncodedAudioChunk Interface</see>
 /// </remarks>
+[String]
 [ESName("EncodedAudioChunkType")]
 public enum EncodedAudioChunkType
 {
@@ -3546,11 +3611,12 @@ public enum EncodedAudioChunkType
 }
 
 /// <summary>
-/// Run these steps: 1. For each output in outputs: 1. Let chunkInit be an EncodedVideoChunkInit with the following keys: 1. Let data contain the encoded video data from output. 2. Let type be the EncodedVideoChunkType of output. 3. Let timestamp be the timestamp from the VideoFrame associated with output. 4. Let duration be the duration from the VideoFrame associated with output. 2. Let chunk be a new EncodedVideoChunk constructed with chunkInit. 3. Let chunkMetadata be a new EncodedVideoChunkMetadata. 4. Let encoderConfig be the active encoder config. 5. Let outputConfig be a VideoDecoderConfig that describes output....
+/// WebIDL enum EncodedVideoChunkType。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-encodedvideochunktype">WebCodecs: 8.2 EncodedVideoChunk Interface</see>
 /// </remarks>
+[String]
 [ESName("EncodedVideoChunkType")]
 public enum EncodedVideoChunkType
 {
@@ -3574,16 +3640,17 @@ public enum EncodedVideoChunkType
 }
 
 /// <summary>
-/// Run the end of stream algorithm with the error parameter set to error:EndOfStreamError.
+/// WebIDL enum EndOfStreamError。定义于 Media Source Extensions™。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror">Media Source Extensions™: 3 MediaSource interface</see>
 /// </remarks>
+[String]
 [ESName("EndOfStreamError")]
 public enum EndOfStreamError
 {
     /// <summary>
-    /// If error is set to &quot;&quot;network&quot;&quot;
+    /// JavaScript 字符串取值 “network”；属于 EndOfStreamError 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror-network">Media Source Extensions™: 3 MediaSource interface</see>
@@ -3592,7 +3659,7 @@ public enum EndOfStreamError
     Network = 0,
 
     /// <summary>
-    /// This algorithm gets called when the application signals the end of stream via an endOfStream() call or an algorithm needs to signal a decode error. This algorithm takes an error:EndOfStreamError parameter that indicates whether an error will be signalled.
+    /// JavaScript 字符串取值 “decode”；属于 EndOfStreamError 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror-decode">Media Source Extensions™: 3 MediaSource interface</see>
@@ -3607,6 +3674,7 @@ public enum EndOfStreamError
 /// <remarks>
 /// <see href="https://w3c.github.io/FileAPI/#enumdef-endingtype">File API: 3 The Blob Interface and Binary Data</see>
 /// </remarks>
+[String]
 [ESName("EndingType")]
 public enum EndingType
 {
@@ -3635,6 +3703,7 @@ public enum EndingType
 /// <remarks>
 /// <see href="https://w3c.github.io/webextensions/specification/#enumdef-executionworld">Web Extensions: 13.2.13 ExecutionWorld enum</see>
 /// </remarks>
+[String]
 [ESName("ExecutionWorld")]
 public enum ExecutionWorld
 {
@@ -3663,6 +3732,7 @@ public enum ExecutionWorld
 /// <remarks>
 /// <see href="https://wicg.github.io/fenced-frame/#enumdef-fencereportingdestination">Fenced Frame: 2.4 The Fence interface</see>
 /// </remarks>
+[String]
 [ESName("FenceReportingDestination")]
 public enum FenceReportingDestination
 {
@@ -3718,6 +3788,7 @@ public enum FenceReportingDestination
 /// <remarks>
 /// <see href="https://fs.spec.whatwg.org/#enumdef-filesystemhandlekind">File System Standard: 2.2 The FileSystemHandle interface</see>
 /// </remarks>
+[String]
 [ESName("FileSystemHandleKind")]
 public enum FileSystemHandleKind
 {
@@ -3746,6 +3817,7 @@ public enum FileSystemHandleKind
 /// <remarks>
 /// <see href="https://wicg.github.io/file-system-access/#enumdef-filesystempermissionmode">File System Access: 2.2 Permissions</see>
 /// </remarks>
+[String]
 [ESName("FileSystemPermissionMode")]
 public enum FileSystemPermissionMode
 {
@@ -3780,6 +3852,7 @@ public enum FileSystemPermissionMode
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-filllightmode">MediaStream Image Capture: 8 FillLightMode</see>
 /// </remarks>
+[String]
 [ESName("FillLightMode")]
 public enum FillLightMode
 {
@@ -3817,6 +3890,7 @@ public enum FillLightMode
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-fillmode">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
 /// </remarks>
+[String]
 [ESName("FillMode")]
 public enum FillMode
 {
@@ -3867,11 +3941,12 @@ public enum FillMode
 }
 
 /// <summary>
-/// WebIDL enum FlowControlType。定义于 Web Serial API。
+/// WebIDL enum FlowControlType。定义于 WebSerial Standard。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/serial/#dom-flowcontroltype">Web Serial API: 4.4.1.2 FlowControlType enum</see>
+/// <see href="https://serial.spec.whatwg.org/#enumdef-flowcontroltype">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
 /// </remarks>
+[String]
 [ESName("FlowControlType")]
 public enum FlowControlType
 {
@@ -3879,7 +3954,7 @@ public enum FlowControlType
     /// JavaScript 字符串取值 “none”；属于 FlowControlType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/serial/#dom-flowcontroltype-none">Web Serial API: 4.4.1.2 FlowControlType enum</see>
+    /// <see href="https://serial.spec.whatwg.org/#dom-flowcontroltype-none">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
     /// </remarks>
     [ESName("none")]
     None = 0,
@@ -3888,7 +3963,7 @@ public enum FlowControlType
     /// JavaScript 字符串取值 “hardware”；属于 FlowControlType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/serial/#dom-flowcontroltype-hardware">Web Serial API: 4.4.1.2 FlowControlType enum</see>
+    /// <see href="https://serial.spec.whatwg.org/#dom-flowcontroltype-hardware">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
     /// </remarks>
     [ESName("hardware")]
     Hardware = 1
@@ -3900,6 +3975,7 @@ public enum FlowControlType
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#enumdef-focusableareasearchmode">CSS Spatial Navigation Module Level 1: 5.2 Low level APIs</see>
 /// </remarks>
+[String]
 [ESName("FocusableAreaSearchMode")]
 public enum FocusableAreaSearchMode
 {
@@ -3928,6 +4004,7 @@ public enum FocusableAreaSearchMode
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-font-loading-3/#enumdef-fontfaceloadstatus">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
 /// </remarks>
+[String]
 [ESName("FontFaceLoadStatus")]
 public enum FontFaceLoadStatus
 {
@@ -3974,6 +4051,7 @@ public enum FontFaceLoadStatus
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-font-loading-3/#enumdef-fontfacesetloadstatus">CSS Font Loading Module Level 3: 3 The FontFaceSet Interface</see>
 /// </remarks>
+[String]
 [ESName("FontFaceSetLoadStatus")]
 public enum FontFaceSetLoadStatus
 {
@@ -4002,6 +4080,7 @@ public enum FontFaceSetLoadStatus
 /// <remarks>
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-frametype">Service Workers Nightly: 4.2 Client</see>
 /// </remarks>
+[String]
 [ESName("FrameType")]
 public enum FrameType
 {
@@ -4048,6 +4127,7 @@ public enum FrameType
 /// <remarks>
 /// <see href="https://fullscreen.spec.whatwg.org/#enumdef-fullscreenkeyboardlock">Fullscreen API Standard: 3 API</see>
 /// </remarks>
+[String]
 [ESName("FullscreenKeyboardLock")]
 public enum FullscreenKeyboardLock
 {
@@ -4076,6 +4156,7 @@ public enum FullscreenKeyboardLock
 /// <remarks>
 /// <see href="https://fullscreen.spec.whatwg.org/#enumdef-fullscreennavigationui">Fullscreen API Standard: 3 API</see>
 /// </remarks>
+[String]
 [ESName("FullscreenNavigationUI")]
 public enum FullscreenNavigationUI
 {
@@ -4108,53 +4189,17 @@ public enum FullscreenNavigationUI
 }
 
 /// <summary>
-/// An enumeration, GamepadHand, that indicates which hand the controller is being held in or is most likely to be held in.
-/// </summary>
-/// <remarks>
-/// <see href="https://w3c.github.io/gamepad/extensions.html#dom-gamepadhand">Gamepad Extensions: 3 GamepadHand Enum</see>
-/// </remarks>
-[ESName("GamepadHand")]
-public enum GamepadHand
-{
-    /// <summary>
-    /// JavaScript 字符串取值 “”；属于 GamepadHand 的规范取值域。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://w3c.github.io/gamepad/extensions.html">Gamepad Extensions: GamepadHand.</see>
-    /// </remarks>
-    [ESName("")]
-    Empty = 0,
-
-    /// <summary>
-    /// JavaScript 字符串取值 “left”；属于 GamepadHand 的规范取值域。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://w3c.github.io/gamepad/extensions.html#dom-gamepadhand-left">Gamepad Extensions: 3 GamepadHand Enum</see>
-    /// </remarks>
-    [ESName("left")]
-    Left = 1,
-
-    /// <summary>
-    /// JavaScript 字符串取值 “right”；属于 GamepadHand 的规范取值域。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://w3c.github.io/gamepad/extensions.html#dom-gamepadhand-right">Gamepad Extensions: 3 GamepadHand Enum</see>
-    /// </remarks>
-    [ESName("right")]
-    Right = 2
-}
-
-/// <summary>
 /// WebIDL enum GamepadHapticEffectType。定义于 Gamepad。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype">Gamepad: 10. GamepadHapticEffectType Enum</see>
 /// </remarks>
+[String]
 [ESName("GamepadHapticEffectType")]
 public enum GamepadHapticEffectType
 {
     /// <summary>
-    /// &quot;dual-rumble&quot;
+    /// JavaScript 字符串取值 “dual-rumble”；属于 GamepadHapticEffectType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype-dual-rumble">Gamepad: 10. GamepadHapticEffectType Enum</see>
@@ -4163,7 +4208,7 @@ public enum GamepadHapticEffectType
     DualRumble = 0,
 
     /// <summary>
-    /// &quot;trigger-rumble&quot;
+    /// JavaScript 字符串取值 “trigger-rumble”；属于 GamepadHapticEffectType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype-trigger-rumble">Gamepad: 10. GamepadHapticEffectType Enum</see>
@@ -4178,11 +4223,12 @@ public enum GamepadHapticEffectType
 /// <remarks>
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult">Gamepad: 9 GamepadHapticsResult Enum</see>
 /// </remarks>
+[String]
 [ESName("GamepadHapticsResult")]
 public enum GamepadHapticsResult
 {
     /// <summary>
-    /// Resolve this.playingEffectPromise with &quot;complete&quot;.
+    /// JavaScript 字符串取值 “complete”；属于 GamepadHapticsResult 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult-complete">Gamepad: 9 GamepadHapticsResult Enum</see>
@@ -4191,7 +4237,7 @@ public enum GamepadHapticsResult
     Complete = 0,
 
     /// <summary>
-    /// Queue a global task on the gamepad task source with the relevant global object of this to resolve effectPromise with &quot;preempted&quot;.
+    /// JavaScript 字符串取值 “preempted”；属于 GamepadHapticsResult 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult-preempted">Gamepad: 9 GamepadHapticsResult Enum</see>
@@ -4201,11 +4247,12 @@ public enum GamepadHapticsResult
 }
 
 /// <summary>
-/// The mapping in use for this device. If the user agent has knowledge of the layout of the device, then it SHOULD indicate that a mapping is in use by setting mapping to the corresponding GamepadMappingType value.
+/// WebIDL enum GamepadMappingType。定义于 Gamepad。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype">Gamepad: 7 GamepadMappingType Enum</see>
 /// </remarks>
+[String]
 [ESName("GamepadMappingType")]
 public enum GamepadMappingType
 {
@@ -4219,7 +4266,7 @@ public enum GamepadMappingType
     Empty = 0,
 
     /// <summary>
-    /// If the button and axis layout of the gamepad device corresponds with the Standard Gamepad layout, then return &quot;standard&quot;.
+    /// JavaScript 字符串取值 “standard”；属于 GamepadMappingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype-standard">Gamepad: 7 GamepadMappingType Enum</see>
@@ -4228,7 +4275,7 @@ public enum GamepadMappingType
     Standard = 1,
 
     /// <summary>
-    /// The Gamepad&apos;s controls have been mapped to the &quot;xr-standard&quot; gamepad mapping. This mapping is reserved for use by the [webxr-gamepads-module-1]. Gamepad objects returned by getGamepads() MUST NOT report a mapping of &quot;xr-standard&quot;.
+    /// JavaScript 字符串取值 “xr-standard”；属于 GamepadMappingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype-xr-standard">Gamepad: 7 GamepadMappingType Enum</see>
@@ -4238,11 +4285,12 @@ public enum GamepadMappingType
 }
 
 /// <summary>
-/// defaultSemantics of type GetUserMediaSemantics, readonly
+/// WebIDL enum GetUserMediaSemantics。定义于 Media Capture and Streams Extensions。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-getusermediasemantics">Media Capture and Streams Extensions: 4.5 GetUserMediaSemantics enum</see>
 /// </remarks>
+[String]
 [ESName("GetUserMediaSemantics")]
 public enum GetUserMediaSemantics
 {
@@ -4271,6 +4319,7 @@ public enum GetUserMediaSemantics
 /// <remarks>
 /// <see href="https://w3c.github.io/gyroscope/#enumdef-gyroscopelocalcoordinatesystem">Gyroscope: 7.1 The Gyroscope Interface</see>
 /// </remarks>
+[String]
 [ESName("GyroscopeLocalCoordinateSystem")]
 public enum GyroscopeLocalCoordinateSystem
 {
@@ -4294,84 +4343,86 @@ public enum GyroscopeLocalCoordinateSystem
 }
 
 /// <summary>
-/// A HIDUnitSystem enum value specifying the unit system for the unit definition, or &quot;none&quot; if the item has no unit definition.
+/// WebIDL enum HIDUnitSystem。定义于 WebHID Standard。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem">WebHID API: 13. HIDUnitSystem enum</see>
+/// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem">WebHID Standard: 13. HIDUnitSystem enum</see>
 /// </remarks>
+[String]
 [ESName("HIDUnitSystem")]
 public enum HIDUnitSystem
 {
     /// <summary>
-    /// A HIDUnitSystem enum value specifying the unit system for the unit definition, or &quot;none&quot; if the item has no unit definition.
+    /// JavaScript 字符串取值 “none”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-none">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-none">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("none")]
     None = 0,
 
     /// <summary>
-    /// 1, then set globalState[&quot;unitSystem&quot;] to &quot;si-linear&quot;
+    /// JavaScript 字符串取值 “si-linear”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-si-linear">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-si-linear">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("si-linear")]
     SiLinear = 1,
 
     /// <summary>
-    /// 2, then set globalState[&quot;unitSystem&quot;] to &quot;si-rotation&quot;
+    /// JavaScript 字符串取值 “si-rotation”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-si-rotation">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-si-rotation">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("si-rotation")]
     SiRotation = 2,
 
     /// <summary>
-    /// 3, then set globalState[&quot;unitSystem&quot;] to &quot;english-linear&quot;
+    /// JavaScript 字符串取值 “english-linear”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-english-linear">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-english-linear">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("english-linear")]
     EnglishLinear = 3,
 
     /// <summary>
-    /// 4, then set globalState[&quot;unitSystem&quot;] to &quot;english-rotation&quot;
+    /// JavaScript 字符串取值 “english-rotation”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-english-rotation">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-english-rotation">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("english-rotation")]
     EnglishRotation = 4,
 
     /// <summary>
-    /// -1, then set globalState[&quot;unitSystem&quot;] to &quot;vendor-defined&quot;
+    /// JavaScript 字符串取值 “vendor-defined”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-vendor-defined">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-vendor-defined">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("vendor-defined")]
     VendorDefined = 5,
 
     /// <summary>
-    /// Otherwise, set globalState[&quot;unitSystem&quot;] to &quot;reserved&quot;
+    /// JavaScript 字符串取值 “reserved”；属于 HIDUnitSystem 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webhid/#dom-hidunitsystem-reserved">WebHID API: 13. HIDUnitSystem enum</see>
+    /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-reserved">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
     [ESName("reserved")]
     Reserved = 6
 }
 
 /// <summary>
-/// A list of HandwritingInputType enums describing how the drawing is made.
+/// WebIDL enum HandwritingInputType。定义于 Handwriting Recognition API。
 /// </summary>
 /// <remarks>
 /// <see href="https://wicg.github.io/handwriting-recognition/#enumdef-handwritinginputtype">Handwriting Recognition API: 3 Feature Query</see>
 /// </remarks>
+[String]
 [ESName("HandwritingInputType")]
 public enum HandwritingInputType
 {
@@ -4404,16 +4455,17 @@ public enum HandwritingInputType
 }
 
 /// <summary>
-/// A list of HandwritingRecognitionType enums describing the type of text that is likely to be drawn.
+/// WebIDL enum HandwritingRecognitionType。定义于 Handwriting Recognition API。
 /// </summary>
 /// <remarks>
 /// <see href="https://wicg.github.io/handwriting-recognition/#enumdef-handwritingrecognitiontype">Handwriting Recognition API: 3 Feature Query</see>
 /// </remarks>
+[String]
 [ESName("HandwritingRecognitionType")]
 public enum HandwritingRecognitionType
 {
     /// <summary>
-    /// A list of HandwritingRecognitionType enums describing the type of text that is likely to be drawn.
+    /// JavaScript 字符串取值 “text”；属于 HandwritingRecognitionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritingrecognitiontype-text">Handwriting Recognition API: 3 Feature Query</see>
@@ -4432,16 +4484,17 @@ public enum HandwritingRecognitionType
 }
 
 /// <summary>
-/// hardwareAcceleration
+/// WebIDL enum HardwareAcceleration。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-hardwareacceleration">WebCodecs: 7.9 Hardware Acceleration</see>
 /// </remarks>
+[String]
 [ESName("HardwareAcceleration")]
 public enum HardwareAcceleration
 {
     /// <summary>
-    /// no-preference
+    /// JavaScript 字符串取值 “no-preference”；属于 HardwareAcceleration 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-no-preference">WebCodecs: 7.9 Hardware Acceleration</see>
@@ -4450,7 +4503,7 @@ public enum HardwareAcceleration
     NoPreference = 0,
 
     /// <summary>
-    /// prefer-hardware
+    /// JavaScript 字符串取值 “prefer-hardware”；属于 HardwareAcceleration 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-prefer-hardware">WebCodecs: 7.9 Hardware Acceleration</see>
@@ -4459,7 +4512,7 @@ public enum HardwareAcceleration
     PreferHardware = 1,
 
     /// <summary>
-    /// prefer-software
+    /// JavaScript 字符串取值 “prefer-software”；属于 HardwareAcceleration 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-prefer-software">WebCodecs: 7.9 Hardware Acceleration</see>
@@ -4469,16 +4522,17 @@ public enum HardwareAcceleration
 }
 
 /// <summary>
-/// If present, the hdrMetadataType member represents that the video track includes the specified HDR metadata type, which the UA needs to be capable of interpreting for tone mapping the HDR content to a color volume and luminance of the output device. Valid inputs are defined by HdrMetadataType. hdrMetadataType is only applicable to MediaDecodingConfiguration for types media-source and file.
+/// WebIDL enum HdrMetadataType。定义于 Media Capabilities。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-hdrmetadatatype">Media Capabilities: 2.1.5 HdrMetadataType</see>
 /// </remarks>
+[String]
 [ESName("HdrMetadataType")]
 public enum HdrMetadataType
 {
     /// <summary>
-    /// smpteSt2086, representing the static metadata type defined by !SMPTE-ST-2086.
+    /// JavaScript 字符串取值 “smpteSt2086”；属于 HdrMetadataType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2086">Media Capabilities: 2.1.5 HdrMetadataType</see>
@@ -4487,7 +4541,7 @@ public enum HdrMetadataType
     SmpteSt2086 = 0,
 
     /// <summary>
-    /// smpteSt2094-10, representing the dynamic metadata type defined by !SMPTE-ST-2094.
+    /// JavaScript 字符串取值 “smpteSt2094-10”；属于 HdrMetadataType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2094-10">Media Capabilities: 2.1.5 HdrMetadataType</see>
@@ -4496,7 +4550,7 @@ public enum HdrMetadataType
     SmpteSt209410 = 1,
 
     /// <summary>
-    /// smpteSt2094-40, representing the dynamic metadata type defined by !SMPTE-ST-2094.
+    /// JavaScript 字符串取值 “smpteSt2094-40”；属于 HdrMetadataType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2094-40">Media Capabilities: 2.1.5 HdrMetadataType</see>
@@ -4506,11 +4560,12 @@ public enum HdrMetadataType
 }
 
 /// <summary>
-/// Configures the format of output EncodedVideoChunks. See HevcBitstreamFormat.
+/// WebIDL enum HevcBitstreamFormat。定义于 HEVC (H.265) WebCodecs Registration。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#enumdef-hevcbitstreamformat">HEVC (H.265) WebCodecs Registration: 5.2 HevcBitstreamFormat</see>
 /// </remarks>
+[String]
 [ESName("HevcBitstreamFormat")]
 public enum HevcBitstreamFormat
 {
@@ -4534,11 +4589,12 @@ public enum HevcBitstreamFormat
 }
 
 /// <summary>
-/// The sequence of supported face detection modes. Each string MUST be one of the members of HumanFaceDetectionModeEnum. See humanFaceDetectionMode for additional details.
+/// WebIDL enum HumanFaceDetectionModeEnum。定义于 Media Capture and Streams Extensions。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum">Media Capture and Streams Extensions: 17.7 HumanFaceDetectionModeEnum</see>
 /// </remarks>
+[String]
 [ESName("HumanFaceDetectionModeEnum")]
 public enum HumanFaceDetectionModeEnum
 {
@@ -4552,7 +4608,7 @@ public enum HumanFaceDetectionModeEnum
     None = 0,
 
     /// <summary>
-    /// With this setting, the source sets a superset of the metadata compared to the &quot;bounding-box&quot; setting. The source sets the same metadata and additionally metadata related to human face landmarks (all other SegmentTypes except &quot;human-face&quot;) including center point information in the member centerPoint of each Segment related to a detected landmark. As an input, this is interpreted as a command to enable the setting of human face and face landmark detection and to set bounding box related information to face segment metadata and to set the center point information of each detected face landmark.
+    /// JavaScript 字符串取值 “bounding-box”；属于 HumanFaceDetectionModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum-bounding-box">Media Capture and Streams Extensions: HumanFaceDetectionModeEnum Enumeration Description</see>
@@ -4576,6 +4632,7 @@ public enum HumanFaceDetectionModeEnum
 /// <remarks>
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbcursordirection">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
 /// </remarks>
+[String]
 [ESName("IDBCursorDirection")]
 public enum IDBCursorDirection
 {
@@ -4622,6 +4679,7 @@ public enum IDBCursorDirection
 /// <remarks>
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbrequestreadystate">Indexed Database API 3.0: 4.1 The IDBRequest interface</see>
 /// </remarks>
+[String]
 [ESName("IDBRequestReadyState")]
 public enum IDBRequestReadyState
 {
@@ -4650,6 +4708,7 @@ public enum IDBRequestReadyState
 /// <remarks>
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbtransactiondurability">Indexed Database API 3.0: 4.4 The IDBDatabase interface</see>
 /// </remarks>
+[String]
 [ESName("IDBTransactionDurability")]
 public enum IDBTransactionDurability
 {
@@ -4687,6 +4746,7 @@ public enum IDBTransactionDurability
 /// <remarks>
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbtransactionmode">Indexed Database API 3.0: 4.10 The IDBTransaction interface</see>
 /// </remarks>
+[String]
 [ESName("IDBTransactionMode")]
 public enum IDBTransactionMode
 {
@@ -4724,6 +4784,7 @@ public enum IDBTransactionMode
 /// <remarks>
 /// <see href="https://wicg.github.io/local-network-access/#enumdef-ipaddressspace">Local Network Access: 2.1 IP Address Space</see>
 /// </remarks>
+[String]
 [ESName("IPAddressSpace")]
 public enum IPAddressSpace
 {
@@ -4737,7 +4798,7 @@ public enum IPAddressSpace
     Public = 0,
 
     /// <summary>
-    /// Set request&apos;s targetAddressSpace to IP address space/local.
+    /// JavaScript 字符串取值 “local”；属于 IPAddressSpace 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/local-network-access/#dom-ipaddressspace-local">Local Network Access: 2.1 IP Address Space</see>
@@ -4761,6 +4822,7 @@ public enum IPAddressSpace
 /// <remarks>
 /// <see href="https://w3c-fedid.github.io/FedCM/#enumdef-identitycredentialrequestoptionscontext">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
 /// </remarks>
+[String]
 [ESName("IdentityCredentialRequestOptionsContext")]
 public enum IdentityCredentialRequestOptionsContext
 {
@@ -4807,6 +4869,7 @@ public enum IdentityCredentialRequestOptionsContext
 /// <remarks>
 /// <see href="https://w3c-fedid.github.io/FedCM/#enumdef-identitycredentialrequestoptionsmode">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
 /// </remarks>
+[String]
 [ESName("IdentityCredentialRequestOptionsMode")]
 public enum IdentityCredentialRequestOptionsMode
 {
@@ -4830,16 +4893,17 @@ public enum IdentityCredentialRequestOptionsMode
 }
 
 /// <summary>
-/// The ImageDataPixelFormat enumeration is used to specify type of the data attribute of an ImageData and the arrangement and numerical representation of the color components for each pixel.
+/// WebIDL enum ImageDataPixelFormat。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedatapixelformat">HTML Standard: 8.11.1 The ImageData interface</see>
 /// </remarks>
+[String]
 [ESName("ImageDataPixelFormat")]
 public enum ImageDataPixelFormat
 {
     /// <summary>
-    /// Let bytesPerPixel be 4 if settings[&quot;pixelFormat&quot;] is &quot;rgba-unorm8&quot;; otherwise 8.
+    /// JavaScript 字符串取值 “rgba-unorm8”；属于 ImageDataPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedatapixelformat-rgba-unorm8">HTML Standard: 8.11.1 The ImageData interface</see>
@@ -4848,7 +4912,7 @@ public enum ImageDataPixelFormat
     RgbaUnorm8 = 0,
 
     /// <summary>
-    /// If settings[&quot;pixelFormat&quot;] is &quot;rgba-float16&quot; and source is not a Float16Array, then throw an &quot;InvalidStateError&quot; DOMException.
+    /// JavaScript 字符串取值 “rgba-float16”；属于 ImageDataPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedatapixelformat-rgba-float16">HTML Standard: 8.11.1 The ImageData interface</see>
@@ -4863,11 +4927,12 @@ public enum ImageDataPixelFormat
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imageorientation">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
+[String]
 [ESName("ImageOrientation")]
 public enum ImageOrientation
 {
     /// <summary>
-    /// There used to be a &quot;none&quot; enum value. It was renamed to &quot;from-image&quot;. In the future, &quot;none&quot; will be added back with a different meaning.
+    /// JavaScript 字符串取值 “from-image”；属于 ImageOrientation 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imageorientation-from-image">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -4876,7 +4941,7 @@ public enum ImageOrientation
     FromImage = 0,
 
     /// <summary>
-    /// If the value of the imageOrientation member of options is &quot;flipY&quot;, output must be flipped vertically, disregarding any image orientation metadata of the source (such as EXIF metadata), if any. EXIF
+    /// JavaScript 字符串取值 “flipY”；属于 ImageOrientation 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imageorientation-flipy">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -4886,16 +4951,17 @@ public enum ImageOrientation
 }
 
 /// <summary>
-/// The ImageSmoothingQuality enumeration is used to express a preference for the interpolation quality to use when smoothing images.
+/// WebIDL enum ImageSmoothingQuality。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#imagesmoothingquality">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
+[String]
 [ESName("ImageSmoothingQuality")]
 public enum ImageSmoothingQuality
 {
     /// <summary>
-    /// The &quot;low&quot; value indicates a preference for a low level of image interpolation quality. Low-quality image interpolation may be more computationally efficient than higher settings.
+    /// JavaScript 字符串取值 “low”；属于 ImageSmoothingQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality-low">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -4904,7 +4970,7 @@ public enum ImageSmoothingQuality
     Low = 0,
 
     /// <summary>
-    /// The &quot;medium&quot; value indicates a preference for a medium level of image interpolation quality.
+    /// JavaScript 字符串取值 “medium”；属于 ImageSmoothingQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality-medium">HTML Standard: 4.12.5.1 The 2D rendering context</see>
@@ -4923,11 +4989,50 @@ public enum ImageSmoothingQuality
 }
 
 /// <summary>
+/// WebIDL enum InstallResult。定义于 Web Install。
+/// </summary>
+/// <remarks>
+/// <see href="https://wicg.github.io/install-element/#dom-installresult">Web Install: 13. The &lt;install&gt; element</see>
+/// </remarks>
+[String]
+[ESName("InstallResult")]
+public enum InstallResult
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “success”；属于 InstallResult 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/install-element/#dom-installresult-success">Web Install: 13. The &lt;install&gt; element</see>
+    /// </remarks>
+    [ESName("success")]
+    Success = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “aborted”；属于 InstallResult 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/install-element/#dom-installresult-aborted">Web Install: 13. The &lt;install&gt; element</see>
+    /// </remarks>
+    [ESName("aborted")]
+    Aborted = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “invalid-data”；属于 InstallResult 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/install-element/#dom-installresult-invalid-data">Web Install: 13. The &lt;install&gt; element</see>
+    /// </remarks>
+    [ESName("invalid-data")]
+    InvalidData = 2
+}
+
+/// <summary>
 /// WebIDL enum ItemType。定义于 Digital Goods API。
 /// </summary>
 /// <remarks>
 /// <see href="https://wicg.github.io/digital-goods/#enumdef-itemtype">Digital Goods API: 2.2 DigitalGoodsService interface</see>
 /// </remarks>
+[String]
 [ESName("ItemType")]
 public enum ItemType
 {
@@ -4956,6 +5061,7 @@ public enum ItemType
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-2/#enumdef-iterationcompositeoperation">Web Animations Module Level 2: 4.11 The IterationCompositeOperation enumeration</see>
 /// </remarks>
+[String]
 [ESName("IterationCompositeOperation")]
 public enum IterationCompositeOperation
 {
@@ -4984,11 +5090,12 @@ public enum IterationCompositeOperation
 /// <remarks>
 /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
 /// </remarks>
+[String]
 [ESName("KeyFormat")]
 public enum KeyFormat
 {
     /// <summary>
-    /// For all existing asymmetric algorithms in webcrypto, &quot;raw-public&quot; acts as an alias of &quot;raw&quot;.
+    /// JavaScript 字符串取值 “raw-public”；属于 KeyFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-public">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
@@ -5015,7 +5122,7 @@ public enum KeyFormat
     RawSeed = 2,
 
     /// <summary>
-    /// For all existing symmetric algorithms in webcrypto, &quot;raw-secret&quot; acts as an alias of &quot;raw&quot;.
+    /// JavaScript 字符串取值 “raw-secret”；属于 KeyFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-secret">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
@@ -5024,7 +5131,7 @@ public enum KeyFormat
     RawSecret = 3,
 
     /// <summary>
-    /// For all existing symmetric algorithms in webcrypto, &quot;raw-secret&quot; acts as an alias of &quot;raw&quot;.
+    /// JavaScript 字符串取值 “raw”；属于 KeyFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
@@ -5066,6 +5173,7 @@ public enum KeyFormat
 /// <remarks>
 /// <see href="https://w3c.github.io/webcrypto/#dom-keytype">Web Cryptography API Level 2: 13.2 Key interface data types</see>
 /// </remarks>
+[String]
 [ESName("KeyType")]
 public enum KeyType
 {
@@ -5103,6 +5211,7 @@ public enum KeyType
 /// <remarks>
 /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
 /// </remarks>
+[String]
 [ESName("KeyUsage")]
 public enum KeyUsage
 {
@@ -5221,6 +5330,7 @@ public enum KeyUsage
 /// <remarks>
 /// <see href="https://wicg.github.io/shape-detection-api/#enumdef-landmarktype">Accelerated Shape Detection in Images: 2.2.2 DetectedFace</see>
 /// </remarks>
+[String]
 [ESName("LandmarkType")]
 public enum LandmarkType
 {
@@ -5258,6 +5368,7 @@ public enum LandmarkType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelmessagerole">Prompt API: 3 The API</see>
 /// </remarks>
+[String]
 [ESName("LanguageModelMessageRole")]
 public enum LanguageModelMessageRole
 {
@@ -5295,6 +5406,7 @@ public enum LanguageModelMessageRole
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelmessagetype">Prompt API: 3 The API</see>
 /// </remarks>
+[String]
 [ESName("LanguageModelMessageType")]
 public enum LanguageModelMessageType
 {
@@ -5350,6 +5462,7 @@ public enum LanguageModelMessageType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelsamplingmode">Prompt API: 3 The API</see>
 /// </remarks>
+[String]
 [ESName("LanguageModelSamplingMode")]
 public enum LanguageModelSamplingMode
 {
@@ -5418,11 +5531,59 @@ public enum LanguageModelSamplingMode
 }
 
 /// <summary>
+/// WebIDL enum LanguageModelToolResultType。定义于 Prompt API。
+/// </summary>
+/// <remarks>
+/// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodeltoolresulttype">Prompt API: 3 The API</see>
+/// </remarks>
+[String]
+[ESName("LanguageModelToolResultType")]
+public enum LanguageModelToolResultType
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “text”；属于 LanguageModelToolResultType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-text">Prompt API: 3 The API</see>
+    /// </remarks>
+    [ESName("text")]
+    Text = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “image”；属于 LanguageModelToolResultType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-image">Prompt API: 3 The API</see>
+    /// </remarks>
+    [ESName("image")]
+    Image = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “audio”；属于 LanguageModelToolResultType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-audio">Prompt API: 3 The API</see>
+    /// </remarks>
+    [ESName("audio")]
+    Audio = 2,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “object”；属于 LanguageModelToolResultType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-object">Prompt API: 3 The API</see>
+    /// </remarks>
+    [ESName("object")]
+    Object = 3
+}
+
+/// <summary>
 /// WebIDL enum LargeBlobSupport。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-largeblobsupport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-largeblobsupport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
 /// </remarks>
+[String]
 [ESName("LargeBlobSupport")]
 public enum LargeBlobSupport
 {
@@ -5430,7 +5591,7 @@ public enum LargeBlobSupport
     /// JavaScript 字符串取值 “required”；属于 LargeBlobSupport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-largeblobsupport-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-largeblobsupport-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
     /// </remarks>
     [ESName("required")]
     Required = 0,
@@ -5439,18 +5600,19 @@ public enum LargeBlobSupport
     /// JavaScript 字符串取值 “preferred”；属于 LargeBlobSupport 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-largeblobsupport-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-largeblobsupport-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
     /// </remarks>
     [ESName("preferred")]
     Preferred = 1
 }
 
 /// <summary>
-/// The expected frame rate in frames per second, if known. This value, along with the frame timestamp, SHOULD be used by the video encoder to calculate the optimal byte length for each encoded frame. Additionally, the value SHOULD be considered a target deadline for outputting encoding chunks when latencyMode is set to realtime.
+/// WebIDL enum LatencyMode。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-latencymode">WebCodecs: 7.11 Latency Mode</see>
 /// </remarks>
+[String]
 [ESName("LatencyMode")]
 public enum LatencyMode
 {
@@ -5464,7 +5626,7 @@ public enum LatencyMode
     Quality = 0,
 
     /// <summary>
-    /// The expected frame rate in frames per second, if known. This value, along with the frame timestamp, SHOULD be used by the video encoder to calculate the optimal byte length for each encoded frame. Additionally, the value SHOULD be considered a target deadline for outputting encoding chunks when latencyMode is set to realtime.
+    /// JavaScript 字符串取值 “realtime”；属于 LatencyMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-latencymode-realtime">WebCodecs: 7.11 Latency Mode</see>
@@ -5479,6 +5641,7 @@ public enum LatencyMode
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-linealignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
+[String]
 [ESName("LineAlignSetting")]
 public enum LineAlignSetting
 {
@@ -5516,6 +5679,7 @@ public enum LineAlignSetting
 /// <remarks>
 /// <see href="https://w3c.github.io/web-locks/#enumdef-lockmode">Web Locks API: 3.2 LockManager class</see>
 /// </remarks>
+[String]
 [ESName("LockMode")]
 public enum LockMode
 {
@@ -5544,6 +5708,7 @@ public enum LockMode
 /// <remarks>
 /// <see href="https://w3c-fedid.github.io/login-status/#enumdef-loginstatus">Login Status API: 5 JavaScript API</see>
 /// </remarks>
+[String]
 [ESName("LoginStatus")]
 public enum LoginStatus
 {
@@ -5572,11 +5737,12 @@ public enum LoginStatus
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
 /// </remarks>
+[String]
 [ESName("MIDIPortConnectionState")]
 public enum MIDIPortConnectionState
 {
     /// <summary>
-    /// If open() is called on a port that is &quot;disconnected&quot;, the port&apos;s .connection will transition to &quot;pending&quot;, until the port becomes &quot;connected&quot; or all references to it are dropped.
+    /// JavaScript 字符串取值 “open”；属于 MIDIPortConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-open">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
@@ -5585,7 +5751,7 @@ public enum MIDIPortConnectionState
     Open = 0,
 
     /// <summary>
-    /// If the port is already closed (its .connection is &quot;closed&quot; - e.g. the port has not yet been implicitly or explicitly opened, or close() has already been called on this MIDIPort), jump to the step labeled closed below.
+    /// JavaScript 字符串取值 “closed”；属于 MIDIPortConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-closed">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
@@ -5594,7 +5760,7 @@ public enum MIDIPortConnectionState
     Closed = 1,
 
     /// <summary>
-    /// If open() is called on a port that is &quot;disconnected&quot;, the port&apos;s .connection will transition to &quot;pending&quot;, until the port becomes &quot;connected&quot; or all references to it are dropped.
+    /// JavaScript 字符串取值 “pending”；属于 MIDIPortConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-pending">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
@@ -5609,11 +5775,12 @@ public enum MIDIPortConnectionState
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
 /// </remarks>
+[String]
 [ESName("MIDIPortDeviceState")]
 public enum MIDIPortDeviceState
 {
     /// <summary>
-    /// If open() is called on a port that is &quot;disconnected&quot;, the port&apos;s .connection will transition to &quot;pending&quot;, until the port becomes &quot;connected&quot; or all references to it are dropped.
+    /// JavaScript 字符串取值 “disconnected”；属于 MIDIPortDeviceState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate-disconnected">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
@@ -5622,7 +5789,7 @@ public enum MIDIPortDeviceState
     Disconnected = 0,
 
     /// <summary>
-    /// If the port device has a state of &quot;connected&quot;, when access to the port has been obtained (and the port is ready for input or output), the vended Promise is resolved.
+    /// JavaScript 字符串取值 “connected”；属于 MIDIPortDeviceState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate-connected">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
@@ -5637,6 +5804,7 @@ public enum MIDIPortDeviceState
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiporttype">Web MIDI API: 5.4.3 MIDIPortType Enum</see>
 /// </remarks>
+[String]
 [ESName("MIDIPortType")]
 public enum MIDIPortType
 {
@@ -5665,6 +5833,7 @@ public enum MIDIPortType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlconv2dfilteroperandlayout">Web Neural Network API: 8.9.10 conv2d</see>
 /// </remarks>
+[String]
 [ESName("MLConv2dFilterOperandLayout")]
 public enum MLConv2dFilterOperandLayout
 {
@@ -5711,6 +5880,7 @@ public enum MLConv2dFilterOperandLayout
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlconvtranspose2dfilteroperandlayout">Web Neural Network API: 8.9.11 convTranspose2d</see>
 /// </remarks>
+[String]
 [ESName("MLConvTranspose2dFilterOperandLayout")]
 public enum MLConvTranspose2dFilterOperandLayout
 {
@@ -5748,6 +5918,7 @@ public enum MLConvTranspose2dFilterOperandLayout
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlgruweightlayout">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
+[String]
 [ESName("MLGruWeightLayout")]
 public enum MLGruWeightLayout
 {
@@ -5776,6 +5947,7 @@ public enum MLGruWeightLayout
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlinputoperandlayout">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
 /// </remarks>
+[String]
 [ESName("MLInputOperandLayout")]
 public enum MLInputOperandLayout
 {
@@ -5804,6 +5976,7 @@ public enum MLInputOperandLayout
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlinterpolationmode">Web Neural Network API: 8.9.41 resample2d</see>
 /// </remarks>
+[String]
 [ESName("MLInterpolationMode")]
 public enum MLInterpolationMode
 {
@@ -5832,6 +6005,7 @@ public enum MLInterpolationMode
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mllstmweightlayout">Web Neural Network API: 8.9.33 lstm</see>
 /// </remarks>
+[String]
 [ESName("MLLstmWeightLayout")]
 public enum MLLstmWeightLayout
 {
@@ -5860,6 +6034,7 @@ public enum MLLstmWeightLayout
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mloperanddatatype">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
 /// </remarks>
+[String]
 [ESName("MLOperandDataType")]
 public enum MLOperandDataType
 {
@@ -5933,7 +6108,25 @@ public enum MLOperandDataType
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-uint8">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
     [ESName("uint8")]
-    Uint8 = 7
+    Uint8 = 7,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “bfloat16”；属于 MLOperandDataType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-bfloat16">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
+    /// </remarks>
+    [ESName("bfloat16")]
+    Bfloat16 = 8,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “float8e4m3”；属于 MLOperandDataType 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-float8e4m3">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
+    /// </remarks>
+    [ESName("float8e4m3")]
+    Float8e4m3 = 9
 }
 
 /// <summary>
@@ -5942,6 +6135,7 @@ public enum MLOperandDataType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlpaddingmode">Web Neural Network API: 8.9.36 pad</see>
 /// </remarks>
+[String]
 [ESName("MLPaddingMode")]
 public enum MLPaddingMode
 {
@@ -5979,6 +6173,7 @@ public enum MLPaddingMode
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlpowerpreference">Web Neural Network API: 8.2.1 MLContextOptions</see>
 /// </remarks>
+[String]
 [ESName("MLPowerPreference")]
 public enum MLPowerPreference
 {
@@ -6011,11 +6206,12 @@ public enum MLPowerPreference
 }
 
 /// <summary>
-/// Replace MLActivation with MLRecurrentNetworkActivation for a more specific type for recurrent network activations (#718)
+/// WebIDL enum MLRecurrentNetworkActivation。定义于 Web Neural Network API。
 /// </summary>
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlrecurrentnetworkactivation">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
+[String]
 [ESName("MLRecurrentNetworkActivation")]
 public enum MLRecurrentNetworkActivation
 {
@@ -6053,6 +6249,7 @@ public enum MLRecurrentNetworkActivation
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlrecurrentnetworkdirection">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
+[String]
 [ESName("MLRecurrentNetworkDirection")]
 public enum MLRecurrentNetworkDirection
 {
@@ -6085,11 +6282,12 @@ public enum MLRecurrentNetworkDirection
 }
 
 /// <summary>
-/// Simplify operand layout support of conv2d and pool2d operations, remove MLRoundingType from pool2d, simplify layout support (#770)
+/// WebIDL enum MLRoundingType。定义于 Web Neural Network API。
 /// </summary>
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlroundingtype">Web Neural Network API: 8.9.37 Pooling operations</see>
 /// </remarks>
+[String]
 [ESName("MLRoundingType")]
 public enum MLRoundingType
 {
@@ -6118,6 +6316,7 @@ public enum MLRoundingType
 /// <remarks>
 /// <see href="https://w3c.github.io/magnetometer/#enumdef-magnetometerlocalcoordinatesystem">Magnetometer: 6.1 The Magnetometer Interface</see>
 /// </remarks>
+[String]
 [ESName("MagnetometerLocalCoordinateSystem")]
 public enum MagnetometerLocalCoordinateSystem
 {
@@ -6141,16 +6340,37 @@ public enum MagnetometerLocalCoordinateSystem
 }
 
 /// <summary>
-/// If an optional member is specified for a MediaDecodingType or MediaEncodingType to which it&apos;s not applicable, return false and abort these steps. See applicability rules in the member definitions below.
+/// WebIDL enum MakeupGainOptions。定义于 Web Audio API 1.1。
+/// </summary>
+/// <remarks>
+/// <see href="https://webaudio.github.io/web-audio-api/#enumdef-makeupgainoptions">Web Audio API 1.1: 1.19 The DynamicsCompressorNode Interface</see>
+/// </remarks>
+[String]
+[ESName("MakeupGainOptions")]
+public enum MakeupGainOptions
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “automatic”；属于 MakeupGainOptions 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webaudio.github.io/web-audio-api/#dom-makeupgainoptions-automatic">Web Audio API 1.1: 1.19 The DynamicsCompressorNode Interface</see>
+    /// </remarks>
+    [ESName("automatic")]
+    Automatic = 0
+}
+
+/// <summary>
+/// WebIDL enum MediaDecodingType。定义于 Media Capabilities。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-mediadecodingtype">Media Capabilities: 2.1.2 MediaDecodingType</see>
 /// </remarks>
+[String]
 [ESName("MediaDecodingType")]
 public enum MediaDecodingType
 {
     /// <summary>
-    /// file is used to represent a configuration that is meant to be used for playback of media sources other than MediaSource as defined in media-source and RTCPeerConnection as defined in webrtc.
+    /// JavaScript 字符串取值 “file”；属于 MediaDecodingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-file">Media Capabilities: 2.1.2 MediaDecodingType</see>
@@ -6159,7 +6379,7 @@ public enum MediaDecodingType
     File = 0,
 
     /// <summary>
-    /// file is used to represent a configuration that is meant to be used for playback of media sources other than MediaSource as defined in media-source and RTCPeerConnection as defined in webrtc.
+    /// JavaScript 字符串取值 “media-source”；属于 MediaDecodingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-media-source">Media Capabilities: 2.1.2 MediaDecodingType</see>
@@ -6168,7 +6388,7 @@ public enum MediaDecodingType
     MediaSource = 1,
 
     /// <summary>
-    /// file is used to represent a configuration that is meant to be used for playback of media sources other than MediaSource as defined in media-source and RTCPeerConnection as defined in webrtc.
+    /// JavaScript 字符串取值 “webrtc”；属于 MediaDecodingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-webrtc">Media Capabilities: 2.1.2 MediaDecodingType</see>
@@ -6183,6 +6403,7 @@ public enum MediaDecodingType
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-mediadevicekind">Media Capture and Streams: 9.3 Device Info</see>
 /// </remarks>
+[String]
 [ESName("MediaDeviceKind")]
 public enum MediaDeviceKind
 {
@@ -6215,16 +6436,17 @@ public enum MediaDeviceKind
 }
 
 /// <summary>
-/// If an optional member is specified for a MediaDecodingType or MediaEncodingType to which it&apos;s not applicable, return false and abort these steps. See applicability rules in the member definitions below.
+/// WebIDL enum MediaEncodingType。定义于 Media Capabilities。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-mediaencodingtype">Media Capabilities: 2.1.3 MediaEncodingType</see>
 /// </remarks>
+[String]
 [ESName("MediaEncodingType")]
 public enum MediaEncodingType
 {
     /// <summary>
-    /// record is used to represent a configuration for recording of media, e.g., using MediaRecorder as defined in mediastream-recording.
+    /// JavaScript 字符串取值 “record”；属于 MediaEncodingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediaencodingtype-record">Media Capabilities: 2.1.3 MediaEncodingType</see>
@@ -6233,7 +6455,7 @@ public enum MediaEncodingType
     Record = 0,
 
     /// <summary>
-    /// webrtc is used to represent a configuration that is meant to be transmitted using RTCPeerConnection as defined in webrtc).
+    /// JavaScript 字符串取值 “webrtc”；属于 MediaEncodingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediaencodingtype-webrtc">Media Capabilities: 2.1.3 MediaEncodingType</see>
@@ -6243,16 +6465,17 @@ public enum MediaEncodingType
 }
 
 /// <summary>
-/// Let message type be the appropriate MediaKeyMessageType for the message.
+/// WebIDL enum MediaKeyMessageType。定义于 Encrypted Media Extensions。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
 /// </remarks>
+[String]
 [ESName("MediaKeyMessageType")]
 public enum MediaKeyMessageType
 {
     /// <summary>
-    /// Generates a license request based on the initData. A message of type &quot;license-request&quot; or &quot;individualization-request&quot; will always be queued if the algorithm succeeds and the promise is resolved.
+    /// JavaScript 字符串取值 “license-request”；属于 MediaKeyMessageType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-license-request">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
@@ -6270,7 +6493,7 @@ public enum MediaKeyMessageType
     LicenseRenewal = 1,
 
     /// <summary>
-    /// Sessions of this type can only be created if the configuration associated with the MediaKeySystemAccess object that created this object has a persistentState value of &quot;required&quot;. The session MUST be loadable via its Session ID once update() is called successfully. A message of type &quot;license-release&quot; containing the record of license destruction will be generated when remove() is called until the record is acknowledged by a response passed to update().
+    /// JavaScript 字符串取值 “license-release”；属于 MediaKeyMessageType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-license-release">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
@@ -6279,7 +6502,7 @@ public enum MediaKeyMessageType
     LicenseRelease = 2,
 
     /// <summary>
-    /// Generates a license request based on the initData. A message of type &quot;license-request&quot; or &quot;individualization-request&quot; will always be queued if the algorithm succeeds and the promise is resolved.
+    /// JavaScript 字符串取值 “individualization-request”；属于 MediaKeyMessageType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-individualization-request">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
@@ -6294,11 +6517,12 @@ public enum MediaKeyMessageType
 /// <remarks>
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
 /// </remarks>
+[String]
 [ESName("MediaKeySessionClosedReason")]
 public enum MediaKeySessionClosedReason
 {
     /// <summary>
-    /// If cdm has become unavailable for any other reason, queue a task to run the CDM Unavailable algorithm with reason &quot;internal-error&quot;.
+    /// JavaScript 字符串取值 “internal-error”；属于 MediaKeySessionClosedReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-internal-error">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
@@ -6307,7 +6531,7 @@ public enum MediaKeySessionClosedReason
     InternalError = 0,
 
     /// <summary>
-    /// The returned promise is resolved when the request has been processed, and the closed attribute promise is resolved with &quot;closed-by-application&quot; when the session is closed.
+    /// JavaScript 字符串取值 “closed-by-application”；属于 MediaKeySessionClosedReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-closed-by-application">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
@@ -6316,7 +6540,7 @@ public enum MediaKeySessionClosedReason
     ClosedByApplication = 1,
 
     /// <summary>
-    /// Run the Session Closed algorithm on this object with reason &quot;release-acknowledged&quot;.
+    /// JavaScript 字符串取值 “release-acknowledged”；属于 MediaKeySessionClosedReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-release-acknowledged">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
@@ -6325,7 +6549,7 @@ public enum MediaKeySessionClosedReason
     ReleaseAcknowledged = 2,
 
     /// <summary>
-    /// If cdm has become unavailable due to a hardware context reset, queue a task to run the CDM Unavailable algorithm with reason &quot;hardware-context-reset&quot;.
+    /// JavaScript 字符串取值 “hardware-context-reset”；属于 MediaKeySessionClosedReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-hardware-context-reset">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
@@ -6349,11 +6573,12 @@ public enum MediaKeySessionClosedReason
 /// <remarks>
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype">Encrypted Media Extensions: 5 MediaKeys Interface</see>
 /// </remarks>
+[String]
 [ESName("MediaKeySessionType")]
 public enum MediaKeySessionType
 {
     /// <summary>
-    /// Let session types be [ &quot;temporary&quot; ].
+    /// JavaScript 字符串取值 “temporary”；属于 MediaKeySessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype-temporary">Encrypted Media Extensions: 5 MediaKeys Interface</see>
@@ -6362,7 +6587,7 @@ public enum MediaKeySessionType
     Temporary = 0,
 
     /// <summary>
-    /// &quot;persistent-license&quot;
+    /// JavaScript 字符串取值 “persistent-license”；属于 MediaKeySessionType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype-persistent-license">Encrypted Media Extensions: 5 MediaKeys Interface</see>
@@ -6377,11 +6602,12 @@ public enum MediaKeySessionType
 /// <remarks>
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
 /// </remarks>
+[String]
 [ESName("MediaKeyStatus")]
 public enum MediaKeyStatus
 {
     /// <summary>
-    /// Add &quot;usable-in-future&quot; to MediaKeyStatus for keys that are not yet usable for decryption.
+    /// JavaScript 字符串取值 “usable”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-usable">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6390,7 +6616,7 @@ public enum MediaKeyStatus
     Usable = 0,
 
     /// <summary>
-    /// The map entries and their values may be updated whenever the event loop spins. The map will never be inconsistent or partially updated, but it may change between accesses if the event loop spins in between the accesses. Key IDs may be added as the result of a load() or update() call. Key IDs may be removed as the result of a update() call that removes knowledge of existing keys (or replaces the existing set of keys with a new set). Key IDs are not removed if they became unusable, such as due to expiration. Instead, such keys MUST be given an appropriate status, such as &quot;expired&quot;.
+    /// JavaScript 字符串取值 “expired”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-expired">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6399,7 +6625,7 @@ public enum MediaKeyStatus
     Expired = 1,
 
     /// <summary>
-    /// Run the Update Key Statuses algorithm on the session, providing all key ID(s) in the session along with the &quot;released&quot; MediaKeyStatus value for each.
+    /// JavaScript 字符串取值 “released”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-released">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6408,7 +6634,7 @@ public enum MediaKeyStatus
     Released = 2,
 
     /// <summary>
-    /// If the CDM would block presentation of decrypted media data for the dictionary member, then resolve promise with &quot;output-restricted&quot; and abort these steps.
+    /// JavaScript 字符串取值 “output-restricted”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-output-restricted">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6417,7 +6643,7 @@ public enum MediaKeyStatus
     OutputRestricted = 3,
 
     /// <summary>
-    /// For example, if a key has output requirements that cannot currently be met, the key&apos;s status should be &quot;output-downscaled&quot; or &quot;output-restricted&quot;, as appropriate, regardless of whether that key has been or is currently needed to decrypt media data.
+    /// JavaScript 字符串取值 “output-downscaled”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-output-downscaled">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6426,7 +6652,7 @@ public enum MediaKeyStatus
     OutputDownscaled = 4,
 
     /// <summary>
-    /// Add &quot;usable-in-future&quot; to MediaKeyStatus for keys that are not yet usable for decryption.
+    /// JavaScript 字符串取值 “usable-in-future”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-usable-in-future">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6435,7 +6661,7 @@ public enum MediaKeyStatus
     UsableInFuture = 5,
 
     /// <summary>
-    /// Should additional processing be necessary to determine with certainty the status of a key, use &quot;status-pending&quot;. Once the additional processing for one or more keys has completed, run the Update Key Statuses algorithm again with the actual status(es).
+    /// JavaScript 字符串取值 “status-pending”；属于 MediaKeyStatus 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-status-pending">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
@@ -6459,11 +6685,12 @@ public enum MediaKeyStatus
 /// <remarks>
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
 /// </remarks>
+[String]
 [ESName("MediaKeysRequirement")]
 public enum MediaKeysRequirement
 {
     /// <summary>
-    /// distinctiveIdentifier controls whether Distinctive Permanent Identifiers may be used. Specifically, Distinctive Permanent Identifiers may only be used when the value of the distinctiveIdentifier member of the MediaKeySystemAccess used to create the MediaKeys object is &quot;required&quot;.
+    /// JavaScript 字符串取值 “required”；属于 MediaKeysRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-required">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
@@ -6472,7 +6699,7 @@ public enum MediaKeysRequirement
     Required = 0,
 
     /// <summary>
-    /// If distinctive identifier requirement is &quot;optional&quot; and Distinctive Identifiers are not allowed according to restrictions, set distinctive identifier requirement to &quot;not-allowed&quot;.
+    /// JavaScript 字符串取值 “optional”；属于 MediaKeysRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-optional">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
@@ -6481,7 +6708,7 @@ public enum MediaKeysRequirement
     Optional = 1,
 
     /// <summary>
-    /// If distinctive identifier requirement is &quot;optional&quot; and Distinctive Identifiers are not allowed according to restrictions, set distinctive identifier requirement to &quot;not-allowed&quot;.
+    /// JavaScript 字符串取值 “not-allowed”；属于 MediaKeysRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-not-allowed">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
@@ -6496,11 +6723,12 @@ public enum MediaKeysRequirement
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaSession/setActionHandler">MDN Web Docs: MediaSessionAction</see>
 /// </remarks>
+[String]
 [ESName("MediaSessionAction")]
 public enum MediaSessionAction
 {
     /// <summary>
-    /// In order to make play and pause actions work properly, the user agent SHOULD be able to determine if a /browsing context of the active media session is playing media or not, which is called the guessed playback state. The RECOMMENDED way for determining the guessed playback state is to monitor the media elements whose node document&apos;s Document/browsing context is the /browsing context. The /browsing context&apos;s guessed playback state is &quot;playing&quot; if any of them is media element/potentially playing and not media element/muted, and is &quot;paused&quot; otherwise. Other information SHOULD also be considered, such as WebAudio and plugins.
+    /// JavaScript 字符串取值 “play”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-play">Media Session: 4.4 Actions</see>
@@ -6509,7 +6737,7 @@ public enum MediaSessionAction
     Play = 0,
 
     /// <summary>
-    /// In order to make play and pause actions work properly, the user agent SHOULD be able to determine if a /browsing context of the active media session is playing media or not, which is called the guessed playback state. The RECOMMENDED way for determining the guessed playback state is to monitor the media elements whose node document&apos;s Document/browsing context is the /browsing context. The /browsing context&apos;s guessed playback state is &quot;playing&quot; if any of them is media element/potentially playing and not media element/muted, and is &quot;paused&quot; otherwise. Other information SHOULD also be considered, such as WebAudio and plugins.
+    /// JavaScript 字符串取值 “pause”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-pause">Media Session: 4.4 Actions</see>
@@ -6518,7 +6746,7 @@ public enum MediaSessionAction
     Pause = 1,
 
     /// <summary>
-    /// seekbackward: the action&apos;s intent is to move the playback time backward by a short period (eg. a few seconds).
+    /// JavaScript 字符串取值 “seekbackward”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekbackward">Media Session: 4.4 Actions</see>
@@ -6527,7 +6755,7 @@ public enum MediaSessionAction
     Seekbackward = 2,
 
     /// <summary>
-    /// seekforward: the action&apos;s intent is to move the playback time forward by a short period (eg. a few seconds).
+    /// JavaScript 字符串取值 “seekforward”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekforward">Media Session: 4.4 Actions</see>
@@ -6536,7 +6764,7 @@ public enum MediaSessionAction
     Seekforward = 3,
 
     /// <summary>
-    /// previoustrack: the action&apos;s intent is to either start the current playback from the beginning if the playback has a notion of beginning, or move to the previous item in the playlist if the playback has a notion of playlist.
+    /// JavaScript 字符串取值 “previoustrack”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-previoustrack">Media Session: 4.4 Actions</see>
@@ -6545,7 +6773,7 @@ public enum MediaSessionAction
     Previoustrack = 4,
 
     /// <summary>
-    /// nexttrack: the action&apos;s intent is to move to the playback to the next item in the playlist if the playback has a notion of playlist.
+    /// JavaScript 字符串取值 “nexttrack”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-nexttrack">Media Session: 4.4 Actions</see>
@@ -6554,7 +6782,7 @@ public enum MediaSessionAction
     Nexttrack = 5,
 
     /// <summary>
-    /// skipad: the action&apos;s intent is to skip the advertisement that is currently playing.
+    /// JavaScript 字符串取值 “skipad”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-skipad">Media Session: 4.4 Actions</see>
@@ -6572,7 +6800,7 @@ public enum MediaSessionAction
     Stop = 7,
 
     /// <summary>
-    /// seekto: the action&apos;s intent is to move the playback time to a specific time.
+    /// JavaScript 字符串取值 “seekto”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekto">Media Session: 4.4 Actions</see>
@@ -6581,7 +6809,7 @@ public enum MediaSessionAction
     Seekto = 8,
 
     /// <summary>
-    /// togglemicrophone: the action&apos;s intent is to mute or unmute the user&apos;s microphone.
+    /// JavaScript 字符串取值 “togglemicrophone”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglemicrophone">Media Session: 4.4 Actions</see>
@@ -6590,7 +6818,7 @@ public enum MediaSessionAction
     Togglemicrophone = 9,
 
     /// <summary>
-    /// togglecamera: the action&apos;s intent is to turn the user&apos;s active camera on or off.
+    /// JavaScript 字符串取值 “togglecamera”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglecamera">Media Session: 4.4 Actions</see>
@@ -6599,7 +6827,7 @@ public enum MediaSessionAction
     Togglecamera = 10,
 
     /// <summary>
-    /// togglescreenshare: the action&apos;s intent is to turn the user&apos;s active screenshare on or off.
+    /// JavaScript 字符串取值 “togglescreenshare”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglescreenshare">Media Session: 4.4 Actions</see>
@@ -6608,7 +6836,7 @@ public enum MediaSessionAction
     Togglescreenshare = 11,
 
     /// <summary>
-    /// hangup: the action&apos;s intent is to end a call.
+    /// JavaScript 字符串取值 “hangup”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-hangup">Media Session: 4.4 Actions</see>
@@ -6617,7 +6845,7 @@ public enum MediaSessionAction
     Hangup = 12,
 
     /// <summary>
-    /// previousslide: the action&apos;s intent is to go back to the previous slide when presenting slides.
+    /// JavaScript 字符串取值 “previousslide”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-previousslide">Media Session: 4.4 Actions</see>
@@ -6626,7 +6854,7 @@ public enum MediaSessionAction
     Previousslide = 13,
 
     /// <summary>
-    /// nextslide: the action&apos;s intent is to go to the next slide when presenting slides.
+    /// JavaScript 字符串取值 “nextslide”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-nextslide">Media Session: 4.4 Actions</see>
@@ -6635,7 +6863,7 @@ public enum MediaSessionAction
     Nextslide = 14,
 
     /// <summary>
-    /// enterpictureinpicture: the action&apos;s intent is to open the media session in a picture-in-picture window.
+    /// JavaScript 字符串取值 “enterpictureinpicture”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-enterpictureinpicture">Media Session: 4.4 Actions</see>
@@ -6644,7 +6872,7 @@ public enum MediaSessionAction
     Enterpictureinpicture = 15,
 
     /// <summary>
-    /// voiceactivity: the action&apos;s intent is to notify the web page that voice activity has been detected by the microphone.
+    /// JavaScript 字符串取值 “voiceactivity”；属于 MediaSessionAction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-voiceactivity">Media Session: 4.4 Actions</see>
@@ -6659,11 +6887,12 @@ public enum MediaSessionAction
 /// <remarks>
 /// <see href="https://w3c.github.io/mediasession/#enumdef-mediasessionenterpictureinpicturereason">Media Session: 5 The MediaSession interface</see>
 /// </remarks>
+[String]
 [ESName("MediaSessionEnterPictureInPictureReason")]
 public enum MediaSessionEnterPictureInPictureReason
 {
     /// <summary>
-    /// other: the reason for entering picture-in-picture is not one of the existing enum values
+    /// JavaScript 字符串取值 “other”；属于 MediaSessionEnterPictureInPictureReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-other">Media Session: 10. The MediaSessionActionDetails dictionary</see>
@@ -6672,7 +6901,7 @@ public enum MediaSessionEnterPictureInPictureReason
     Other = 0,
 
     /// <summary>
-    /// useraction: the user has taken an explicit action to enter picture-in-picture (e.g. clicking a picture-in-picture button in the user agent UI)
+    /// JavaScript 字符串取值 “useraction”；属于 MediaSessionEnterPictureInPictureReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-useraction">Media Session: 10. The MediaSessionActionDetails dictionary</see>
@@ -6681,7 +6910,7 @@ public enum MediaSessionEnterPictureInPictureReason
     Useraction = 1,
 
     /// <summary>
-    /// contentoccluded: the user agent is requesting picture-in-picture because the page has become occluded. This can happen in various cases like tab switching or tab minimization.
+    /// JavaScript 字符串取值 “contentoccluded”；属于 MediaSessionEnterPictureInPictureReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-contentoccluded">Media Session: 10. The MediaSessionActionDetails dictionary</see>
@@ -6696,11 +6925,12 @@ public enum MediaSessionEnterPictureInPictureReason
 /// <remarks>
 /// <see href="https://w3c.github.io/mediasession/#enumdef-mediasessionplaybackstate">Media Session: 5 The MediaSession interface</see>
 /// </remarks>
+[String]
 [ESName("MediaSessionPlaybackState")]
 public enum MediaSessionPlaybackState
 {
     /// <summary>
-    /// The playbackState attribute represents the declared playback state of the media session, by which the session declares whether its /browsing context is playing media or not. The initial value is none. On setting, the user agent MUST set the IDL attribute to the new value if it is a valid MediaSessionPlaybackState value. On getting, the user agent MUST return the last valid value that was set. The playbackState attribute is a hint for the user agent to determine whether the /browsing context is playing or paused.
+    /// JavaScript 字符串取值 “none”；属于 MediaSessionPlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-none">Media Session: 5 The MediaSession interface</see>
@@ -6709,7 +6939,7 @@ public enum MediaSessionPlaybackState
     None = 0,
 
     /// <summary>
-    /// In order to make play and pause actions work properly, the user agent SHOULD be able to determine if a /browsing context of the active media session is playing media or not, which is called the guessed playback state. The RECOMMENDED way for determining the guessed playback state is to monitor the media elements whose node document&apos;s Document/browsing context is the /browsing context. The /browsing context&apos;s guessed playback state is &quot;playing&quot; if any of them is media element/potentially playing and not media element/muted, and is &quot;paused&quot; otherwise. Other information SHOULD also be considered, such as WebAudio and plugins.
+    /// JavaScript 字符串取值 “paused”；属于 MediaSessionPlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-paused">Media Session: 5 The MediaSession interface</see>
@@ -6718,7 +6948,7 @@ public enum MediaSessionPlaybackState
     Paused = 1,
 
     /// <summary>
-    /// In order to make play and pause actions work properly, the user agent SHOULD be able to determine if a /browsing context of the active media session is playing media or not, which is called the guessed playback state. The RECOMMENDED way for determining the guessed playback state is to monitor the media elements whose node document&apos;s Document/browsing context is the /browsing context. The /browsing context&apos;s guessed playback state is &quot;playing&quot; if any of them is media element/potentially playing and not media element/muted, and is &quot;paused&quot; otherwise. Other information SHOULD also be considered, such as WebAudio and plugins.
+    /// JavaScript 字符串取值 “playing”；属于 MediaSessionPlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-playing">Media Session: 5 The MediaSession interface</see>
@@ -6728,16 +6958,17 @@ public enum MediaSessionPlaybackState
 }
 
 /// <summary>
-/// readyState of type MediaStreamTrackState, readonly
+/// WebIDL enum MediaStreamTrackState。定义于 Media Capture and Streams。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-mediastreamtrackstate">Media Capture and Streams: 4.3.3 Interface Definition</see>
 /// </remarks>
+[String]
 [ESName("MediaStreamTrackState")]
 public enum MediaStreamTrackState
 {
     /// <summary>
-    /// \ReadyState, initialized to &quot;live&quot;.
+    /// JavaScript 字符串取值 “live”；属于 MediaStreamTrackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaStreamTrackState.live">Media Capture and Streams: 4.3.3 Interface Definition</see>
@@ -6746,7 +6977,7 @@ public enum MediaStreamTrackState
     Live = 0,
 
     /// <summary>
-    /// For each MediaStreamTrack object track whose relevant global object is globalObject, set track&apos;s ReadyState to &quot;ended&quot;.
+    /// JavaScript 字符串取值 “ended”；属于 MediaStreamTrackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaStreamTrackState.ended">Media Capture and Streams: 4.3.3 Interface Definition</see>
@@ -6761,6 +6992,7 @@ public enum MediaStreamTrackState
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-meteringmode">MediaStream Image Capture: 11. MeteringMode</see>
 /// </remarks>
+[String]
 [ESName("MeteringMode")]
 public enum MeteringMode
 {
@@ -6807,6 +7039,7 @@ public enum MeteringMode
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-automation/#dom-mockcapturepromptresult">Media Capture Automation: 3.1.1 Set capture prompt result</see>
 /// </remarks>
+[String]
 [ESName("MockCapturePromptResult")]
 public enum MockCapturePromptResult
 {
@@ -6830,11 +7063,12 @@ public enum MockCapturePromptResult
 }
 
 /// <summary>
-/// monitorTypeSurfaces of type MonitorTypeSurfacesEnum
+/// WebIDL enum MonitorTypeSurfacesEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-monitortypesurfacesenum">Screen Capture: 5.4.8 MonitorTypeSurfacesEnum</see>
 /// </remarks>
+[String]
 [ESName("MonitorTypeSurfacesEnum")]
 public enum MonitorTypeSurfacesEnum
 {
@@ -6858,16 +7092,17 @@ public enum MonitorTypeSurfacesEnum
 }
 
 /// <summary>
-/// Each NavigateEvent has a focus reset behavior, a NavigationFocusReset-or-null, initially null.
+/// WebIDL enum NavigationFocusReset。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationfocusreset">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
 /// </remarks>
+[String]
 [ESName("NavigationFocusReset")]
 public enum NavigationFocusReset
 {
     /// <summary>
-    /// If it was left as null, then we treat that as &quot;after-transition&quot;, and continue onward.
+    /// JavaScript 字符串取值 “after-transition”；属于 NavigationFocusReset 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationfocusreset-after-transition">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
@@ -6876,7 +7111,7 @@ public enum NavigationFocusReset
     AfterTransition = 0,
 
     /// <summary>
-    /// By default, using this method will cause focus to reset when any handlers&apos; returned promises settle. Focus will be reset to the first element with the autofocus attribute set, or the body element if the attribute isn&apos;t present. The focusReset option can be set to &quot;manual&quot; to avoid this behavior.
+    /// JavaScript 字符串取值 “manual”；属于 NavigationFocusReset 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationfocusreset-manual">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
@@ -6891,6 +7126,7 @@ public enum NavigationFocusReset
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationhistorybehavior">HTML Standard: 7.2.6.2 The Navigation interface</see>
 /// </remarks>
+[String]
 [ESName("NavigationHistoryBehavior")]
 public enum NavigationHistoryBehavior
 {
@@ -6913,7 +7149,7 @@ public enum NavigationHistoryBehavior
     Push = 1,
 
     /// <summary>
-    /// After the refresh has come due (as defined below), if the user has not canceled the redirect and, if meta is given, document&apos;s active sandboxing flag set does not have the sandboxed automatic features browsing context flag set, then navigate document&apos;s node navigable to urlRecord using document, with historyHandling set to &quot;replace&quot;.
+    /// JavaScript 字符串取值 “replace”；属于 NavigationHistoryBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigationhistorybehavior-replace">HTML Standard: 7.4.2.1 Supporting concepts</see>
@@ -6923,16 +7159,17 @@ public enum NavigationHistoryBehavior
 }
 
 /// <summary>
-/// Each NavigateEvent has a scroll behavior, a NavigationScrollBehavior-or-null, initially null.
+/// WebIDL enum NavigationScrollBehavior。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationscrollbehavior">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
 /// </remarks>
+[String]
 [ESName("NavigationScrollBehavior")]
 public enum NavigationScrollBehavior
 {
     /// <summary>
-    /// If called more than once, or called after automatic post-transition scroll processing has happened due to the scroll option being left as &quot;after-transition&quot;, or called before the navigation has committed, this method will throw an &quot;InvalidStateError&quot; DOMException.
+    /// JavaScript 字符串取值 “after-transition”；属于 NavigationScrollBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationscrollbehavior-after-transition">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
@@ -6941,7 +7178,7 @@ public enum NavigationScrollBehavior
     AfterTransition = 0,
 
     /// <summary>
-    /// By default, using this method will delay the browser&apos;s scroll restoration logic for &quot;traverse&quot; or &quot;reload&quot; navigations, or its scroll-reset/scroll-to-a-fragment logic for &quot;push&quot; or &quot;replace&quot; navigations, until any handlers&apos; returned promises settle. The scroll option can be set to &quot;manual&quot; to turn off any browser-driven scroll behavior entirely for this navigation, or scroll() can be called before the promise settles to trigger this behavior early.
+    /// JavaScript 字符串取值 “manual”；属于 NavigationScrollBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationscrollbehavior-manual">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
@@ -6956,11 +7193,12 @@ public enum NavigationScrollBehavior
 /// <remarks>
 /// <see href="https://w3c.github.io/navigation-timing/#enumdef-navigationtimingtype">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
 /// </remarks>
+[String]
 [ESName("NavigationTimingType")]
 public enum NavigationTimingType
 {
     /// <summary>
-    /// Client-side redirects, such as those using the Refresh pragma directive|Refresh pragma directive, are not considered redirect status|HTTP redirects by this spec. In those cases, the type attribute SHOULD return appropriate value, such as reload if reloading the current page, or navigate if navigating to a new URL.
+    /// JavaScript 字符串取值 “navigate”；属于 NavigationTimingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-navigationtimingtype-navigate">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
@@ -6969,7 +7207,7 @@ public enum NavigationTimingType
     Navigate = 0,
 
     /// <summary>
-    /// Client-side redirects, such as those using the Refresh pragma directive|Refresh pragma directive, are not considered redirect status|HTTP redirects by this spec. In those cases, the type attribute SHOULD return appropriate value, such as reload if reloading the current page, or navigate if navigating to a new URL.
+    /// JavaScript 字符串取值 “reload”；属于 NavigationTimingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-navigationtimingtype-reload">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
@@ -6993,11 +7231,12 @@ public enum NavigationTimingType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype">HTML Standard: 7.2.6.3 Core infrastructure</see>
 /// </remarks>
+[String]
 [ESName("NavigationType")]
 public enum NavigationType
 {
     /// <summary>
-    /// Let continue be the result of firing a push/replace/reload navigate event at navigation with navigationType set to historyHandling, isSameDocument set to true, destinationURL set to newURL, and classicHistoryAPIState set to serializedData.
+    /// JavaScript 字符串取值 “push”；属于 NavigationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push">HTML Standard: 7.2.6.3 Core infrastructure</see>
@@ -7006,7 +7245,7 @@ public enum NavigationType
     Push = 0,
 
     /// <summary>
-    /// Let continue be the result of firing a push/replace/reload navigate event at navigation with navigationType set to historyHandling, isSameDocument set to true, destinationURL set to newURL, and classicHistoryAPIState set to serializedData.
+    /// JavaScript 字符串取值 “replace”；属于 NavigationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace">HTML Standard: 7.2.6.3 Core infrastructure</see>
@@ -7015,7 +7254,7 @@ public enum NavigationType
     Replace = 1,
 
     /// <summary>
-    /// Let continue be the result of firing a push/replace/reload navigate event at navigation with navigationType set to historyHandling, isSameDocument set to true, destinationURL set to newURL, and classicHistoryAPIState set to serializedData.
+    /// JavaScript 字符串取值 “reload”；属于 NavigationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-reload">HTML Standard: 7.2.6.3 Core infrastructure</see>
@@ -7024,7 +7263,7 @@ public enum NavigationType
     Reload = 2,
 
     /// <summary>
-    /// The cancelable property will be false for some &quot;traverse&quot; navigations, such as those taking place inside child navigables, those crossing to new origins, or when the user attempts to traverse again shortly after a previous call to preventDefault() prevented them from doing so.
+    /// JavaScript 字符串取值 “traverse”；属于 NavigationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-traverse">HTML Standard: 7.2.6.3 Core infrastructure</see>
@@ -7039,11 +7278,12 @@ public enum NavigationType
 /// <remarks>
 /// <see href="https://notifications.spec.whatwg.org/#enumdef-notificationdirection">Notifications API Standard: 3 API</see>
 /// </remarks>
+[String]
 [ESName("NotificationDirection")]
 public enum NotificationDirection
 {
     /// <summary>
-    /// User agents are expected to honor the Unicode semantics of the text of a notification&apos;s title, body, and the title of each of its actions. Each is expected to be treated as an independent set of one or more bidirectional algorithm paragraphs when displayed, as defined by the bidirectional algorithm&apos;s rules P1, P2, and P3, including, for instance, supporting the paragraph-breaking behavior of U+000A LINE FEED (LF) characters. For each paragraph of the title, body and the title of each of the actions, the notification&apos;s direction provides the higher-level override of rules P2 and P3 if it has a value other than &quot;auto&quot;. !BIDI
+    /// JavaScript 字符串取值 “auto”；属于 NotificationDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationdirection-auto">Notifications API Standard: 3 API</see>
@@ -7076,6 +7316,7 @@ public enum NotificationDirection
 /// <remarks>
 /// <see href="https://notifications.spec.whatwg.org/#enumdef-notificationpermission">Notifications API Standard: 3 API</see>
 /// </remarks>
+[String]
 [ESName("NotificationPermission")]
 public enum NotificationPermission
 {
@@ -7113,6 +7354,7 @@ public enum NotificationPermission
 /// <remarks>
 /// <see href="https://wicg.github.io/web-otp/#enumdef-otpcredentialtransporttype">WebOTP API: 2.4 OTPCredentialTransportType</see>
 /// </remarks>
+[String]
 [ESName("OTPCredentialTransportType")]
 public enum OTPCredentialTransportType
 {
@@ -7132,6 +7374,7 @@ public enum OTPCredentialTransportType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#offscreenrenderingcontextid">HTML Standard: 4.12.5.3 The OffscreenCanvas interface</see>
 /// </remarks>
+[String]
 [ESName("OffscreenRenderingContextId")]
 public enum OffscreenRenderingContextId
 {
@@ -7187,6 +7430,7 @@ public enum OffscreenRenderingContextId
 /// <remarks>
 /// <see href="https://wicg.github.io/fenced-frame/#enumdef-opaqueproperty">Fenced Frame: 2.3.5 The FencedFrameConfig interface</see>
 /// </remarks>
+[String]
 [ESName("OpaqueProperty")]
 public enum OpaqueProperty
 {
@@ -7206,6 +7450,7 @@ public enum OpaqueProperty
 /// <remarks>
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-operationtype">Private State Token API: Private State Token API</see>
 /// </remarks>
+[String]
 [ESName("OperationType")]
 public enum OperationType
 {
@@ -7238,11 +7483,12 @@ public enum OperationType
 }
 
 /// <summary>
-/// Specificies the encoder&apos;s intended application. See OpusApplication.
+/// WebIDL enum OpusApplication。定义于 Opus WebCodecs Registration。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusapplication">Opus WebCodecs Registration: 5.4 OpusApplication</see>
+/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusapplication">Opus WebCodecs Registration: 6.4 OpusApplication</see>
 /// </remarks>
+[String]
 [ESName("OpusApplication")]
 public enum OpusApplication
 {
@@ -7250,7 +7496,7 @@ public enum OpusApplication
     /// JavaScript 字符串取值 “voip”；属于 OpusApplication 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-voip">Opus WebCodecs Registration: 5.4 OpusApplication</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-voip">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
     [ESName("voip")]
     Voip = 0,
@@ -7259,7 +7505,7 @@ public enum OpusApplication
     /// JavaScript 字符串取值 “audio”；属于 OpusApplication 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-audio">Opus WebCodecs Registration: 5.4 OpusApplication</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-audio">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
     [ESName("audio")]
     Audio = 1,
@@ -7268,18 +7514,19 @@ public enum OpusApplication
     /// JavaScript 字符串取值 “lowdelay”；属于 OpusApplication 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-lowdelay">Opus WebCodecs Registration: 5.4 OpusApplication</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-lowdelay">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
     [ESName("lowdelay")]
     Lowdelay = 2
 }
 
 /// <summary>
-/// Configures the format of output EncodedAudioChunks. See OpusBitstreamFormat.
+/// WebIDL enum OpusBitstreamFormat。定义于 Opus WebCodecs Registration。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusbitstreamformat">Opus WebCodecs Registration: 5.2 OpusBitstreamFormat</see>
+/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusbitstreamformat">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
 /// </remarks>
+[String]
 [ESName("OpusBitstreamFormat")]
 public enum OpusBitstreamFormat
 {
@@ -7287,7 +7534,7 @@ public enum OpusBitstreamFormat
     /// JavaScript 字符串取值 “opus”；属于 OpusBitstreamFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-opus">Opus WebCodecs Registration: 5.2 OpusBitstreamFormat</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-opus">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
     /// </remarks>
     [ESName("opus")]
     Opus = 0,
@@ -7296,18 +7543,19 @@ public enum OpusBitstreamFormat
     /// JavaScript 字符串取值 “ogg”；属于 OpusBitstreamFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-ogg">Opus WebCodecs Registration: 5.2 OpusBitstreamFormat</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-ogg">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
     /// </remarks>
     [ESName("ogg")]
     Ogg = 1
 }
 
 /// <summary>
-/// Specificies the type of audio signal being encoded. See OpusSignal.
+/// WebIDL enum OpusSignal。定义于 Opus WebCodecs Registration。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opussignal">Opus WebCodecs Registration: 5.3 OpusSignal</see>
+/// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opussignal">Opus WebCodecs Registration: 6.3 OpusSignal</see>
 /// </remarks>
+[String]
 [ESName("OpusSignal")]
 public enum OpusSignal
 {
@@ -7315,7 +7563,7 @@ public enum OpusSignal
     /// JavaScript 字符串取值 “auto”；属于 OpusSignal 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-auto">Opus WebCodecs Registration: 5.3 OpusSignal</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-auto">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
     [ESName("auto")]
     Auto = 0,
@@ -7324,7 +7572,7 @@ public enum OpusSignal
     /// JavaScript 字符串取值 “music”；属于 OpusSignal 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-music">Opus WebCodecs Registration: 5.3 OpusSignal</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-music">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
     [ESName("music")]
     Music = 1,
@@ -7333,18 +7581,19 @@ public enum OpusSignal
     /// JavaScript 字符串取值 “voice”；属于 OpusSignal 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-voice">Opus WebCodecs Registration: 5.3 OpusSignal</see>
+    /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-voice">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
     [ESName("voice")]
     Voice = 2
 }
 
 /// <summary>
-/// The OrientationLockType enum represents the screen orientations to which a screen can be potentially locked.
+/// WebIDL enum OrientationLockType。定义于 Screen Orientation。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype">Screen Orientation: 6 OrientationLockType enum</see>
 /// </remarks>
+[String]
 [ESName("OrientationLockType")]
 public enum OrientationLockType
 {
@@ -7367,7 +7616,7 @@ public enum OrientationLockType
     Natural = 1,
 
     /// <summary>
-    /// To lock the screen orientation to an OrientationLockType orientation means that the screen can only be rotated by the user to a specific screen orientation - possibly at the exclusion of other orientations. The possible orientations to which the screen can be rotated is determined by the user agent, a user preference, the operating system&apos;s conventions, or the screen itself. For example, locking the orientation to landscape means that the screen can be rotated by the user to landscape-primary and maybe landscape-secondary if the system allows it, but won&apos;t change the orientation to portrait-secondary orientation.
+    /// JavaScript 字符串取值 “landscape”；属于 OrientationLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape">Screen Orientation: 6 OrientationLockType enum</see>
@@ -7376,7 +7625,7 @@ public enum OrientationLockType
     Landscape = 2,
 
     /// <summary>
-    /// To lock the screen orientation to an OrientationLockType orientation means that the screen can only be rotated by the user to a specific screen orientation - possibly at the exclusion of other orientations. The possible orientations to which the screen can be rotated is determined by the user agent, a user preference, the operating system&apos;s conventions, or the screen itself. For example, locking the orientation to landscape means that the screen can be rotated by the user to landscape-primary and maybe landscape-secondary if the system allows it, but won&apos;t change the orientation to portrait-secondary orientation.
+    /// JavaScript 字符串取值 “portrait”；属于 OrientationLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-portrait">Screen Orientation: 6 OrientationLockType enum</see>
@@ -7394,7 +7643,7 @@ public enum OrientationLockType
     PortraitPrimary = 4,
 
     /// <summary>
-    /// To lock the screen orientation to an OrientationLockType orientation means that the screen can only be rotated by the user to a specific screen orientation - possibly at the exclusion of other orientations. The possible orientations to which the screen can be rotated is determined by the user agent, a user preference, the operating system&apos;s conventions, or the screen itself. For example, locking the orientation to landscape means that the screen can be rotated by the user to landscape-primary and maybe landscape-secondary if the system allows it, but won&apos;t change the orientation to portrait-secondary orientation.
+    /// JavaScript 字符串取值 “portrait-secondary”；属于 OrientationLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-portrait-secondary">Screen Orientation: 6 OrientationLockType enum</see>
@@ -7403,7 +7652,7 @@ public enum OrientationLockType
     PortraitSecondary = 5,
 
     /// <summary>
-    /// To lock the screen orientation to an OrientationLockType orientation means that the screen can only be rotated by the user to a specific screen orientation - possibly at the exclusion of other orientations. The possible orientations to which the screen can be rotated is determined by the user agent, a user preference, the operating system&apos;s conventions, or the screen itself. For example, locking the orientation to landscape means that the screen can be rotated by the user to landscape-primary and maybe landscape-secondary if the system allows it, but won&apos;t change the orientation to portrait-secondary orientation.
+    /// JavaScript 字符串取值 “landscape-primary”；属于 OrientationLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape-primary">Screen Orientation: 6 OrientationLockType enum</see>
@@ -7412,7 +7661,7 @@ public enum OrientationLockType
     LandscapePrimary = 6,
 
     /// <summary>
-    /// To lock the screen orientation to an OrientationLockType orientation means that the screen can only be rotated by the user to a specific screen orientation - possibly at the exclusion of other orientations. The possible orientations to which the screen can be rotated is determined by the user agent, a user preference, the operating system&apos;s conventions, or the screen itself. For example, locking the orientation to landscape means that the screen can be rotated by the user to landscape-primary and maybe landscape-secondary if the system allows it, but won&apos;t change the orientation to portrait-secondary orientation.
+    /// JavaScript 字符串取值 “landscape-secondary”；属于 OrientationLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape-secondary">Screen Orientation: 6 OrientationLockType enum</see>
@@ -7427,6 +7676,7 @@ public enum OrientationLockType
 /// <remarks>
 /// <see href="https://w3c.github.io/orientation-sensor/#enumdef-orientationsensorlocalcoordinatesystem">Orientation Sensor: 6.1 The OrientationSensor Interface</see>
 /// </remarks>
+[String]
 [ESName("OrientationSensorLocalCoordinateSystem")]
 public enum OrientationSensorLocalCoordinateSystem
 {
@@ -7450,16 +7700,17 @@ public enum OrientationSensorLocalCoordinateSystem
 }
 
 /// <summary>
-/// The OrientationType enum values are used to represent the screen&apos;s Screen/current orientation type.
+/// WebIDL enum OrientationType。定义于 Screen Orientation。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype">Screen Orientation: 7 OrientationType enum</see>
 /// </remarks>
+[String]
 [ESName("OrientationType")]
 public enum OrientationType
 {
     /// <summary>
-    /// Restrict the possible return values of the type getter to &quot;portrait-primary&quot; or &quot;landscape-primary&quot;. The screen aspect ratio determines which is returned.
+    /// JavaScript 字符串取值 “portrait-primary”；属于 OrientationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-portrait-primary">Screen Orientation: 7 OrientationType enum</see>
@@ -7477,7 +7728,7 @@ public enum OrientationType
     PortraitSecondary = 1,
 
     /// <summary>
-    /// Restrict the possible return values of the type getter to &quot;portrait-primary&quot; or &quot;landscape-primary&quot;. The screen aspect ratio determines which is returned.
+    /// JavaScript 字符串取值 “landscape-primary”；属于 OrientationType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-landscape-primary">Screen Orientation: 7 OrientationType enum</see>
@@ -7501,6 +7752,7 @@ public enum OrientationType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-oscillatortype">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
 /// </remarks>
+[String]
 [ESName("OscillatorType")]
 public enum OscillatorType
 {
@@ -7556,6 +7808,7 @@ public enum OscillatorType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-oversampletype">Web Audio API 1.1: 1.31 The WaveShaperNode Interface</see>
 /// </remarks>
+[String]
 [ESName("OverSampleType")]
 public enum OverSampleType
 {
@@ -7593,6 +7846,7 @@ public enum OverSampleType
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-panningmodeltype">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
 /// </remarks>
+[String]
 [ESName("PanningModelType")]
 public enum PanningModelType
 {
@@ -7616,11 +7870,12 @@ public enum PanningModelType
 }
 
 /// <summary>
-/// WebIDL enum ParityType。定义于 Web Serial API。
+/// WebIDL enum ParityType。定义于 WebSerial Standard。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/serial/#dom-paritytype">Web Serial API: 4.4.1.1 ParityType enum</see>
+/// <see href="https://serial.spec.whatwg.org/#enumdef-paritytype">WebSerial Standard: 4.4.1.1 ParityType enum</see>
 /// </remarks>
+[String]
 [ESName("ParityType")]
 public enum ParityType
 {
@@ -7628,7 +7883,7 @@ public enum ParityType
     /// JavaScript 字符串取值 “none”；属于 ParityType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/serial/#dom-paritytype-none">Web Serial API: 4.4.1.1 ParityType enum</see>
+    /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-none">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
     [ESName("none")]
     None = 0,
@@ -7637,7 +7892,7 @@ public enum ParityType
     /// JavaScript 字符串取值 “even”；属于 ParityType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/serial/#dom-paritytype-even">Web Serial API: 4.4.1.1 ParityType enum</see>
+    /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-even">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
     [ESName("even")]
     Even = 1,
@@ -7646,7 +7901,7 @@ public enum ParityType
     /// JavaScript 字符串取值 “odd”；属于 ParityType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/serial/#dom-paritytype-odd">Web Serial API: 4.4.1.1 ParityType enum</see>
+    /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-odd">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
     [ESName("odd")]
     Odd = 2
@@ -7658,6 +7913,7 @@ public enum ParityType
 /// <remarks>
 /// <see href="https://w3c.github.io/payment-request/#dom-paymentcomplete">Payment Request API: 12. PaymentComplete enum</see>
 /// </remarks>
+[String]
 [ESName("PaymentComplete")]
 public enum PaymentComplete
 {
@@ -7690,11 +7946,12 @@ public enum PaymentComplete
 }
 
 /// <summary>
-/// This method allows a Web-based payment handler to asynchronously declare its supported PaymentDelegation list.
+/// WebIDL enum PaymentDelegation。定义于 Web-based Payment Handler API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
 /// </remarks>
+[String]
 [ESName("PaymentDelegation")]
 public enum PaymentDelegation
 {
@@ -7736,16 +7993,17 @@ public enum PaymentDelegation
 }
 
 /// <summary>
-/// A PaymentRequest&apos;s shippingType attribute is the type of shipping used to fulfill the transaction. Its value is either a PaymentShippingType enum value, or null if none is provided by the developer during PaymentRequest.PaymentRequest()|construction (see PaymentOptions&apos;s shippingType member).
+/// WebIDL enum PaymentShippingType。定义于 Payment Request API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype">Payment Request API: 8 PaymentShippingType enum</see>
 /// </remarks>
+[String]
 [ESName("PaymentShippingType")]
 public enum PaymentShippingType
 {
     /// <summary>
-    /// A PaymentRequest&apos;s shippingType attribute is the type of shipping used to fulfill the transaction. Its value is either a PaymentShippingType enum value, or null if none is provided by the developer during PaymentRequest.PaymentRequest()|construction (see PaymentOptions&apos;s shippingType member).
+    /// JavaScript 字符串取值 “shipping”；属于 PaymentShippingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-shipping">Payment Request API: 8 PaymentShippingType enum</see>
@@ -7754,7 +8012,7 @@ public enum PaymentShippingType
     Shipping = 0,
 
     /// <summary>
-    /// A PaymentShippingType enum value. Some transactions require an physical address|address for delivery but the term &quot;shipping&quot; isn&apos;t appropriate. For example, &quot;pizza delivery&quot; not &quot;pizza shipping&quot; and &quot;laundry pickup&quot; not &quot;laundry shipping&quot;. If requestShipping is set to true, then the shippingType member can influence the way the user agent presents the user interface for gathering the shipping address.
+    /// JavaScript 字符串取值 “delivery”；属于 PaymentShippingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-delivery">Payment Request API: 8 PaymentShippingType enum</see>
@@ -7763,7 +8021,7 @@ public enum PaymentShippingType
     Delivery = 1,
 
     /// <summary>
-    /// A PaymentShippingType enum value. Some transactions require an physical address|address for delivery but the term &quot;shipping&quot; isn&apos;t appropriate. For example, &quot;pizza delivery&quot; not &quot;pizza shipping&quot; and &quot;laundry pickup&quot; not &quot;laundry shipping&quot;. If requestShipping is set to true, then the shippingType member can influence the way the user agent presents the user interface for gathering the shipping address.
+    /// JavaScript 字符串取值 “pickup”；属于 PaymentShippingType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-pickup">Payment Request API: 8 PaymentShippingType enum</see>
@@ -7778,6 +8036,7 @@ public enum PaymentShippingType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-performancepreference">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
+[String]
 [ESName("PerformancePreference")]
 public enum PerformancePreference
 {
@@ -7810,16 +8069,17 @@ public enum PerformancePreference
 }
 
 /// <summary>
-/// Let underlying be this&apos;s underlying confidence value, a PerformanceTimingConfidenceValue.
+/// WebIDL enum PerformanceTimingConfidenceValue。定义于 Navigation Timing Level 2。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/navigation-timing/#enumdef-performancetimingconfidencevalue">Navigation Timing Level 2: 3.3.3 The PerformanceTimingConfidenceValue enum</see>
 /// </remarks>
+[String]
 [ESName("PerformanceTimingConfidenceValue")]
 public enum PerformanceTimingConfidenceValue
 {
     /// <summary>
-    /// If s equals 0, return high.
+    /// JavaScript 字符串取值 “high”；属于 PerformanceTimingConfidenceValue 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-performancetimingconfidencevalue-high">Navigation Timing Level 2: 3.3.3 The PerformanceTimingConfidenceValue enum</see>
@@ -7838,16 +8098,17 @@ public enum PerformanceTimingConfidenceValue
 }
 
 /// <summary>
-/// To get the current permission state, given a powerful feature/name name and an optional environment settings object settings, run the following steps. This algorithm returns a PermissionState enum value.
+/// WebIDL enum PermissionState。定义于 Permissions。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/permissions/#dom-permissionstate">Permissions: 6.3 PermissionStatus interface</see>
 /// </remarks>
+[String]
 [ESName("PermissionState")]
 public enum PermissionState
 {
     /// <summary>
-    /// The &quot;granted&quot;, &quot;denied&quot;, and &quot;prompt&quot; enum values represent the concepts of permission/&quot;granted&quot;, permission/&quot;denied&quot;, and permission/&quot;prompt&quot; respectively.
+    /// JavaScript 字符串取值 “granted”；属于 PermissionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-granted">Permissions: 6.3 PermissionStatus interface</see>
@@ -7856,7 +8117,7 @@ public enum PermissionState
     Granted = 0,
 
     /// <summary>
-    /// The &quot;granted&quot;, &quot;denied&quot;, and &quot;prompt&quot; enum values represent the concepts of permission/&quot;granted&quot;, permission/&quot;denied&quot;, and permission/&quot;prompt&quot; respectively.
+    /// JavaScript 字符串取值 “denied”；属于 PermissionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-denied">Permissions: 6.3 PermissionStatus interface</see>
@@ -7865,7 +8126,7 @@ public enum PermissionState
     Denied = 1,
 
     /// <summary>
-    /// The &quot;granted&quot;, &quot;denied&quot;, and &quot;prompt&quot; enum values represent the concepts of permission/&quot;granted&quot;, permission/&quot;denied&quot;, and permission/&quot;prompt&quot; respectively.
+    /// JavaScript 字符串取值 “prompt”；属于 PermissionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-prompt">Permissions: 6.3 PermissionStatus interface</see>
@@ -7880,6 +8141,7 @@ public enum PermissionState
 /// <remarks>
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-playbackdirection">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
 /// </remarks>
+[String]
 [ESName("PlaybackDirection")]
 public enum PlaybackDirection
 {
@@ -7926,6 +8188,7 @@ public enum PlaybackDirection
 /// <remarks>
 /// <see href="https://drafts.csswg.org/pointer-animations-1/#enumdef-pointeraxis">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
 /// </remarks>
+[String]
 [ESName("PointerAxis")]
 public enum PointerAxis
 {
@@ -7972,6 +8235,7 @@ public enum PointerAxis
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-positionalignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
+[String]
 [ESName("PositionAlignSetting")]
 public enum PositionAlignSetting
 {
@@ -8013,16 +8277,17 @@ public enum PositionAlignSetting
 }
 
 /// <summary>
-/// The PredefinedColorSpace enumeration is used to specify the color space of the canvas&apos;s backing store.
+/// WebIDL enum PredefinedColorSpace。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#predefinedcolorspace">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
 /// </remarks>
+[String]
 [ESName("PredefinedColorSpace")]
 public enum PredefinedColorSpace
 {
     /// <summary>
-    /// The &quot;srgb&quot; value indicates the &apos;srgb&apos; color space.
+    /// JavaScript 字符串取值 “srgb”；属于 PredefinedColorSpace 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-srgb">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
@@ -8031,7 +8296,7 @@ public enum PredefinedColorSpace
     Srgb = 0,
 
     /// <summary>
-    /// The &quot;srgb-linear&quot; value indicates the &apos;srgb-linear&apos; color space.
+    /// JavaScript 字符串取值 “srgb-linear”；属于 PredefinedColorSpace 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-srgb-linear">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
@@ -8040,7 +8305,7 @@ public enum PredefinedColorSpace
     SrgbLinear = 1,
 
     /// <summary>
-    /// The &quot;display-p3&quot; value indicates the &apos;display-p3&apos; color space.
+    /// JavaScript 字符串取值 “display-p3”；属于 PredefinedColorSpace 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-display-p3">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
@@ -8049,7 +8314,7 @@ public enum PredefinedColorSpace
     DisplayP3 = 2,
 
     /// <summary>
-    /// The &quot;display-p3-linear&quot; value indicates the &apos;display-p3-linear&apos; color space.
+    /// JavaScript 字符串取值 “display-p3-linear”；属于 PredefinedColorSpace 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-display-p3-linear">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
@@ -8059,16 +8324,17 @@ public enum PredefinedColorSpace
 }
 
 /// <summary>
-/// If options is provided, the ImageBitmap object&apos;s bitmap data is modified according to options. For example, if the premultiplyAlpha option is set to &quot;premultiply&quot;, the bitmap data&apos;s non-alpha color components are premultiplied by the alpha component.
+/// WebIDL enum PremultiplyAlpha。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#premultiplyalpha">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
+[String]
 [ESName("PremultiplyAlpha")]
 public enum PremultiplyAlpha
 {
     /// <summary>
-    /// If val is &quot;none&quot;, the output that is not premultiplied by alpha must be left untouched and that is premultiplied by alpha must have its color components divided by alpha.
+    /// JavaScript 字符串取值 “none”；属于 PremultiplyAlpha 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-none">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -8077,7 +8343,7 @@ public enum PremultiplyAlpha
     None = 0,
 
     /// <summary>
-    /// If options is provided, the ImageBitmap object&apos;s bitmap data is modified according to options. For example, if the premultiplyAlpha option is set to &quot;premultiply&quot;, the bitmap data&apos;s non-alpha color components are premultiplied by the alpha component.
+    /// JavaScript 字符串取值 “premultiply”；属于 PremultiplyAlpha 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-premultiply">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -8086,7 +8352,7 @@ public enum PremultiplyAlpha
     Premultiply = 1,
 
     /// <summary>
-    /// If val is &quot;default&quot;, the alpha premultiplication behavior is implementation-specific, and should be chosen according to implementation deems optimal for drawing images onto the canvas.
+    /// JavaScript 字符串取值 “default”；属于 PremultiplyAlpha 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-default">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -8101,11 +8367,12 @@ public enum PremultiplyAlpha
 /// <remarks>
 /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
 /// </remarks>
+[String]
 [ESName("PresentationConnectionCloseReason")]
 public enum PresentationConnectionCloseReason
 {
     /// <summary>
-    /// If the next step fails, abort all remaining steps and close the presentation connection S with error as closeReason, and a human readable message describing the failure as closeMessage.
+    /// JavaScript 字符串取值 “error”；属于 PresentationConnectionCloseReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-error">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
@@ -8114,7 +8381,7 @@ public enum PresentationConnectionCloseReason
     Error = 0,
 
     /// <summary>
-    /// When the close method is called on a PresentationConnection S, the user agent MUST start closing the presentation connection S with closed as closeReason and an empty message as closeMessage.
+    /// JavaScript 字符串取值 “closed”；属于 PresentationConnectionCloseReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-closed">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
@@ -8123,7 +8390,7 @@ public enum PresentationConnectionCloseReason
     Closed = 1,
 
     /// <summary>
-    /// When a PresentationConnection object S is discarded (because the document owning it is navigating or is closed) while the presentation connection state of S is connecting or connected, the user agent MUST start closing the presentation connection S with wentaway as closeReason and an empty closeMessage.
+    /// JavaScript 字符串取值 “wentaway”；属于 PresentationConnectionCloseReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-wentaway">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
@@ -8138,11 +8405,12 @@ public enum PresentationConnectionCloseReason
 /// <remarks>
 /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate">Presentation API: 6.5 Interface PresentationConnection</see>
 /// </remarks>
+[String]
 [ESName("PresentationConnectionState")]
 public enum PresentationConnectionState
 {
     /// <summary>
-    /// Set the presentation connection state of S to connecting.
+    /// JavaScript 字符串取值 “connecting”；属于 PresentationConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-connecting">Presentation API: 6.5 Interface PresentationConnection</see>
@@ -8151,7 +8419,7 @@ public enum PresentationConnectionState
     Connecting = 0,
 
     /// <summary>
-    /// Since the the controlling page may connect to and disconnect from multiple presentations during its lifetime, it&apos;s helpful to keep track of the current PresentationConnection and its state. Messages can only be sent and received on connections in a connected state.
+    /// JavaScript 字符串取值 “connected”；属于 PresentationConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-connected">Presentation API: 6.5 Interface PresentationConnection</see>
@@ -8160,7 +8428,7 @@ public enum PresentationConnectionState
     Connected = 1,
 
     /// <summary>
-    /// When a PresentationConnection object S is discarded (because the document owning it is navigating or is closed) while the presentation connection state of S is connecting or connected, the user agent MUST start closing the presentation connection S with wentaway as closeReason and an empty closeMessage.
+    /// JavaScript 字符串取值 “closed”；属于 PresentationConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-closed">Presentation API: 6.5 Interface PresentationConnection</see>
@@ -8169,7 +8437,7 @@ public enum PresentationConnectionState
     Closed = 2,
 
     /// <summary>
-    /// Its presentation connection state is not terminated
+    /// JavaScript 字符串取值 “terminated”；属于 PresentationConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-terminated">Presentation API: 6.5 Interface PresentationConnection</see>
@@ -8184,6 +8452,7 @@ public enum PresentationConnectionState
 /// <remarks>
 /// <see href="https://w3c.github.io/clipboard-apis/#enumdef-presentationstyle">Clipboard API and events: 7.2 ClipboardItem Interface</see>
 /// </remarks>
+[String]
 [ESName("PresentationStyle")]
 public enum PresentationStyle
 {
@@ -8221,11 +8490,12 @@ public enum PresentationStyle
 /// <remarks>
 /// <see href="https://w3c.github.io/compute-pressure/#dom-pressuresource">Compute Pressure Level 1: 3.2 Pressure sources</see>
 /// </remarks>
+[String]
 [ESName("PressureSource")]
 public enum PressureSource
 {
     /// <summary>
-    /// &quot;cpu&quot; represents the average pressure of the central processing unit across all its cores.
+    /// JavaScript 字符串取值 “cpu”；属于 PressureSource 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressuresource-cpu">Compute Pressure Level 1: 3.2 Pressure sources</see>
@@ -8240,11 +8510,12 @@ public enum PressureSource
 /// <remarks>
 /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate">Compute Pressure Level 1: 8 Pressure States</see>
 /// </remarks>
+[String]
 [ESName("PressureState")]
 public enum PressureState
 {
     /// <summary>
-    /// &quot;nominal&quot;: The conditions of the target device are at an acceptable level with no noticeable adverse effects on the user.
+    /// JavaScript 字符串取值 “nominal”；属于 PressureState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-nominal">Compute Pressure Level 1: 8 Pressure States</see>
@@ -8253,7 +8524,7 @@ public enum PressureState
     Nominal = 0,
 
     /// <summary>
-    /// &quot;fair&quot;: Target device pressure, temperature and/or energy usage are slightly elevated, potentially resulting in reduced battery-life, as well as fans (or systems with fans) becoming active and audible. Apart from that the target device is running flawlessly and can take on additional work.
+    /// JavaScript 字符串取值 “fair”；属于 PressureState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-fair">Compute Pressure Level 1: 8 Pressure States</see>
@@ -8262,7 +8533,7 @@ public enum PressureState
     Fair = 1,
 
     /// <summary>
-    /// &quot;serious&quot;: Target device pressure, temperature and/or energy usage is consistently highly elevated. The system may be throttling as a countermeasure to reduce thermals.
+    /// JavaScript 字符串取值 “serious”；属于 PressureState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-serious">Compute Pressure Level 1: 8 Pressure States</see>
@@ -8271,7 +8542,7 @@ public enum PressureState
     Serious = 2,
 
     /// <summary>
-    /// &quot;critical&quot;: The temperature of the target device or system is significantly elevated and it requires cooling down to avoid any potential issues.
+    /// JavaScript 字符串取值 “critical”；属于 PressureState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-critical">Compute Pressure Level 1: 8 Pressure States</see>
@@ -8281,11 +8552,77 @@ public enum PressureState
 }
 
 /// <summary>
+/// WebIDL enum ProfilerMarker。定义于 JS Self-Profiling API。
+/// </summary>
+/// <remarks>
+/// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+/// </remarks>
+[String]
+[ESName("ProfilerMarker")]
+public enum ProfilerMarker
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “script”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-script">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("script")]
+    Script = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “gc”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-gc">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("gc")]
+    Gc = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “style”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-style">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("style")]
+    Style = 2,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “layout”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-layout">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("layout")]
+    Layout = 3,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “paint”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-paint">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("paint")]
+    Paint = 4,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “other”；属于 ProfilerMarker 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-other">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
+    /// </remarks>
+    [ESName("other")]
+    Other = 5
+}
+
+/// <summary>
 /// WebIDL enum PublicKeyCredentialHint。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-publickeycredentialhint">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-publickeycredentialhint">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
 /// </remarks>
+[String]
 [ESName("PublicKeyCredentialHint")]
 public enum PublicKeyCredentialHint
 {
@@ -8293,7 +8630,7 @@ public enum PublicKeyCredentialHint
     /// JavaScript 字符串取值 “security-key”；属于 PublicKeyCredentialHint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-publickeycredentialhint-security-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-security-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
     [ESName("security-key")]
     SecurityKey = 0,
@@ -8302,7 +8639,7 @@ public enum PublicKeyCredentialHint
     /// JavaScript 字符串取值 “client-device”；属于 PublicKeyCredentialHint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-publickeycredentialhint-client-device">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-client-device">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
     [ESName("client-device")]
     ClientDevice = 1,
@@ -8311,7 +8648,7 @@ public enum PublicKeyCredentialHint
     /// JavaScript 字符串取值 “hybrid”；属于 PublicKeyCredentialHint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-publickeycredentialhint-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
     [ESName("hybrid")]
     Hybrid = 2
@@ -8321,8 +8658,9 @@ public enum PublicKeyCredentialHint
 /// WebIDL enum PublicKeyCredentialType。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-publickeycredentialtype">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-publickeycredentialtype">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
 /// </remarks>
+[String]
 [ESName("PublicKeyCredentialType")]
 public enum PublicKeyCredentialType
 {
@@ -8330,18 +8668,19 @@ public enum PublicKeyCredentialType
     /// JavaScript 字符串取值 “public-key”；属于 PublicKeyCredentialType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-publickeycredentialtype-public-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialtype-public-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
     /// </remarks>
     [ESName("public-key")]
     PublicKey = 0
 }
 
 /// <summary>
-/// Encryption keys used for push message encryption are provided to a web application through the getKey() method or the serializer of PushSubscription. Each key is named using a value from the PushEncryptionKeyName enumeration.
+/// WebIDL enum PushEncryptionKeyName。定义于 Push API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/push-api/#dom-pushencryptionkeyname">Push API: 8.1 PushEncryptionKeyName enumeration</see>
 /// </remarks>
+[String]
 [ESName("PushEncryptionKeyName")]
 public enum PushEncryptionKeyName
 {
@@ -8365,16 +8704,17 @@ public enum PushEncryptionKeyName
 }
 
 /// <summary>
-/// bundlePolicy of type RTCBundlePolicy, defaulting to &quot;balanced&quot;.
+/// WebIDL enum RTCBundlePolicy。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCBundlePolicy")]
 public enum RTCBundlePolicy
 {
     /// <summary>
-    /// bundlePolicy of type RTCBundlePolicy, defaulting to &quot;balanced&quot;.
+    /// JavaScript 字符串取值 “balanced”；属于 RTCBundlePolicy 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy-balanced">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
@@ -8402,16 +8742,46 @@ public enum RTCBundlePolicy
 }
 
 /// <summary>
-/// readyState of type RTCDataChannelState, readonly
+/// WebIDL enum RTCConfigurationTargetLatency。定义于 WebRTC Extensions。
+/// </summary>
+/// <remarks>
+/// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency">WebRTC Extensions: 18. RTCConfiguration target latency extension</see>
+/// </remarks>
+[String]
+[ESName("RTCConfigurationTargetLatency")]
+public enum RTCConfigurationTargetLatency
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “lowest”；属于 RTCConfigurationTargetLatency 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency-lowest">WebRTC Extensions: 18.1 RTCConfiguration target latency extension</see>
+    /// </remarks>
+    [ESName("lowest")]
+    Lowest = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “none”；属于 RTCConfigurationTargetLatency 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency-none">WebRTC Extensions: 18.1 RTCConfiguration target latency extension</see>
+    /// </remarks>
+    [ESName("none")]
+    None = 1
+}
+
+/// <summary>
+/// WebIDL enum RTCDataChannelState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
 /// </remarks>
+[String]
 [ESName("RTCDataChannelState")]
 public enum RTCDataChannelState
 {
     /// <summary>
-    /// An RTCDataChannel, created with createDataChannel or dispatched via an RTCDataChannelEvent, MUST initially be in the &quot;connecting&quot; state. When the RTCDataChannel object&apos;s underlying data transport is ready, the user agent MUST announce the RTCDataChannel as open .
+    /// JavaScript 字符串取值 “connecting”；属于 RTCDataChannelState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-connecting">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
@@ -8420,7 +8790,7 @@ public enum RTCDataChannelState
     Connecting = 0,
 
     /// <summary>
-    /// An RTCDataChannel, created with createDataChannel or dispatched via an RTCDataChannelEvent, MUST initially be in the &quot;connecting&quot; state. When the RTCDataChannel object&apos;s underlying data transport is ready, the user agent MUST announce the RTCDataChannel as open .
+    /// JavaScript 字符串取值 “open”；属于 RTCDataChannelState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-open">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
@@ -8429,7 +8799,7 @@ public enum RTCDataChannelState
     Open = 1,
 
     /// <summary>
-    /// If channel.ReadyState is &quot;closing&quot; or &quot;closed&quot;, abort these steps.
+    /// JavaScript 字符串取值 “closing”；属于 RTCDataChannelState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-closing">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
@@ -8438,7 +8808,7 @@ public enum RTCDataChannelState
     Closing = 2,
 
     /// <summary>
-    /// Give channel a new ID generated according to RFC8832. If no available ID could be generated, set channel.ReadyState to &quot;closed&quot;, and add channnel to errorList.
+    /// JavaScript 字符串取值 “closed”；属于 RTCDataChannelState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-closed">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
@@ -8448,16 +8818,17 @@ public enum RTCDataChannelState
 }
 
 /// <summary>
-/// degradationPreference of type RTCDegradationPreference.
+/// WebIDL enum RTCDegradationPreference。定义于 MediaStreamTrack Content Hints。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
 /// </remarks>
+[String]
 [ESName("RTCDegradationPreference")]
 public enum RTCDegradationPreference
 {
     /// <summary>
-    /// For a video track with the attribute value &quot;motion&quot;, use &quot;maintain-framerate&quot;.
+    /// JavaScript 字符串取值 “maintain-framerate”；属于 RTCDegradationPreference 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-maintain-framerate">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
@@ -8466,7 +8837,7 @@ public enum RTCDegradationPreference
     MaintainFramerate = 0,
 
     /// <summary>
-    /// For a video track with the attribute value &quot;detail&quot;, use &quot;maintain-resolution&quot;.
+    /// JavaScript 字符串取值 “maintain-resolution”；属于 RTCDegradationPreference 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-maintain-resolution">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
@@ -8494,16 +8865,17 @@ public enum RTCDegradationPreference
 }
 
 /// <summary>
-/// dtlsRole of type RTCDtlsRole
+/// WebIDL enum RTCDtlsRole。定义于 Identifiers for WebRTC&apos;s Statistics API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
 /// </remarks>
+[String]
 [ESName("RTCDtlsRole")]
 public enum RTCDtlsRole
 {
     /// <summary>
-    /// &quot;client&quot; or &quot;server&quot; depending on the DTLS role. &quot;unknown&quot; before the DTLS negotiation starts.
+    /// JavaScript 字符串取值 “client”；属于 RTCDtlsRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-client">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
@@ -8512,7 +8884,7 @@ public enum RTCDtlsRole
     Client = 0,
 
     /// <summary>
-    /// &quot;client&quot; or &quot;server&quot; depending on the DTLS role. &quot;unknown&quot; before the DTLS negotiation starts.
+    /// JavaScript 字符串取值 “server”；属于 RTCDtlsRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-server">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
@@ -8521,7 +8893,7 @@ public enum RTCDtlsRole
     Server = 1,
 
     /// <summary>
-    /// &quot;client&quot; or &quot;server&quot; depending on the DTLS role. &quot;unknown&quot; before the DTLS negotiation starts.
+    /// JavaScript 字符串取值 “unknown”；属于 RTCDtlsRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-unknown">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
@@ -8531,16 +8903,17 @@ public enum RTCDtlsRole
 }
 
 /// <summary>
-/// state of type RTCDtlsTransportState, readonly
+/// WebIDL enum RTCDtlsTransportState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCDtlsTransportState")]
 public enum RTCDtlsTransportState
 {
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “new”；属于 RTCDtlsTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-new">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
@@ -8549,7 +8922,7 @@ public enum RTCDtlsTransportState
     New = 0,
 
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “connecting”；属于 RTCDtlsTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-connecting">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
@@ -8558,7 +8931,7 @@ public enum RTCDtlsTransportState
     Connecting = 1,
 
     /// <summary>
-    /// If newState is connected then let newRemoteCertificates be the certificate chain in use by the remote side, with each certificate encoded in binary Distinguished Encoding Rules (DER) !X690, and set transport.RemoteCertificates to newRemoteCertificates.
+    /// JavaScript 字符串取值 “connected”；属于 RTCDtlsTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-connected">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
@@ -8567,7 +8940,7 @@ public enum RTCDtlsTransportState
     Connected = 2,
 
     /// <summary>
-    /// Set the DtlsTransportState slot of each of connection&apos;s RTCDtlsTransports to &quot;closed&quot;.
+    /// JavaScript 字符串取值 “closed”；属于 RTCDtlsTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-closed">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
@@ -8576,7 +8949,7 @@ public enum RTCDtlsTransportState
     Closed = 3,
 
     /// <summary>
-    /// If the state of transport is already &quot;failed&quot;, abort these steps.
+    /// JavaScript 字符串取值 “failed”；属于 RTCDtlsTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-failed">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
@@ -8586,16 +8959,17 @@ public enum RTCDtlsTransportState
 }
 
 /// <summary>
-/// Fire an event named error using the RTCErrorEvent interface with its errorDetail attribute set to either &quot;dtls-failure&quot; or &quot;fingerprint-failure&quot;, as appropriate, and other fields set as described under the RTCErrorDetailType enum description, at transport.
+/// WebIDL enum RTCErrorDetailType。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCErrorDetailType")]
 public enum RTCErrorDetailType
 {
     /// <summary>
-    /// For each channel in errorList, fire an event named error using the RTCErrorEvent interface with the errorDetail attribute set to &quot;data-channel-failure&quot; at channel.
+    /// JavaScript 字符串取值 “data-channel-failure”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-data-channel-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8604,7 +8978,7 @@ public enum RTCErrorDetailType
     DataChannelFailure = 0,
 
     /// <summary>
-    /// Fire an event named error using the RTCErrorEvent interface with its errorDetail attribute set to either &quot;dtls-failure&quot; or &quot;fingerprint-failure&quot;, as appropriate, and other fields set as described under the RTCErrorDetailType enum description, at transport.
+    /// JavaScript 字符串取值 “dtls-failure”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-dtls-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8613,7 +8987,7 @@ public enum RTCErrorDetailType
     DtlsFailure = 1,
 
     /// <summary>
-    /// Fire an event named error using the RTCErrorEvent interface with its errorDetail attribute set to either &quot;dtls-failure&quot; or &quot;fingerprint-failure&quot;, as appropriate, and other fields set as described under the RTCErrorDetailType enum description, at transport.
+    /// JavaScript 字符串取值 “fingerprint-failure”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-fingerprint-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8622,7 +8996,7 @@ public enum RTCErrorDetailType
     FingerprintFailure = 2,
 
     /// <summary>
-    /// If the underlying data transport | transport was closed with an error, fire an event named error using the RTCErrorEvent interface with its errorDetail attribute set to &quot;sctp-failure&quot; at channel.
+    /// JavaScript 字符串取值 “sctp-failure”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-sctp-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8631,7 +9005,7 @@ public enum RTCErrorDetailType
     SctpFailure = 3,
 
     /// <summary>
-    /// If the process to apply description failed to parse the SDP as defined in !RFC9429 Section 5.8. including session-level parsing (5.8.1.) and media-level parsing (5.8.2.), but excluding semantics verification (5.8.3.), then reject p with an RTCError (with errorDetail set to &quot;sdp-syntax-error&quot; and the sdpLineNumber attribute set to the line number in the SDP where the syntax error was detected) and abort these steps.
+    /// JavaScript 字符串取值 “sdp-syntax-error”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-sdp-syntax-error">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8640,7 +9014,7 @@ public enum RTCErrorDetailType
     SdpSyntaxError = 4,
 
     /// <summary>
-    /// If an error occurred due to hardware resources not being available, reject p with a newly created RTCError whose errorDetail is set to &quot;hardware-encoder-not-available&quot; and abort these steps.
+    /// JavaScript 字符串取值 “hardware-encoder-not-available”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-hardware-encoder-not-available">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8649,7 +9023,7 @@ public enum RTCErrorDetailType
     HardwareEncoderNotAvailable = 5,
 
     /// <summary>
-    /// If an error occurred due to a hardware encoder not supporting parameters, reject p with a newly created RTCError whose errorDetail is set to &quot;hardware-encoder-error&quot; and abort these steps.
+    /// JavaScript 字符串取值 “hardware-encoder-error”；属于 RTCErrorDetailType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-hardware-encoder-error">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
@@ -8664,6 +9038,7 @@ public enum RTCErrorDetailType
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCErrorDetailTypeIdp")]
 public enum RTCErrorDetailTypeIdp
 {
@@ -8741,11 +9116,12 @@ public enum RTCErrorDetailTypeIdp
 }
 
 /// <summary>
-/// type of type RTCIceCandidateType, readonly, nullable
+/// WebIDL enum RTCIceCandidateType。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceCandidateType")]
 public enum RTCIceCandidateType
 {
@@ -8787,16 +9163,17 @@ public enum RTCIceCandidateType
 }
 
 /// <summary>
-/// component of type RTCIceComponent, readonly, nullable
+/// WebIDL enum RTCIceComponent。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceComponent")]
 public enum RTCIceComponent
 {
     /// <summary>
-    /// The assigned network component of the candidate (&quot;rtp&quot; or &quot;rtcp&quot;). This corresponds to the component-id field in candidate-attribute , decoded to the string representation as defined in RTCIceComponent.
+    /// JavaScript 字符串取值 “rtp”；属于 RTCIceComponent 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent-rtp">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
@@ -8805,7 +9182,7 @@ public enum RTCIceComponent
     Rtp = 0,
 
     /// <summary>
-    /// The assigned network component of the candidate (&quot;rtp&quot; or &quot;rtcp&quot;). This corresponds to the component-id field in candidate-attribute , decoded to the string representation as defined in RTCIceComponent.
+    /// JavaScript 字符串取值 “rtcp”；属于 RTCIceComponent 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent-rtcp">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
@@ -8815,16 +9192,17 @@ public enum RTCIceComponent
 }
 
 /// <summary>
-/// Set connection.IceConnectionState to the value of deriving a new state value as described by the RTCIceConnectionState enum.
+/// WebIDL enum RTCIceConnectionState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceConnectionState")]
 public enum RTCIceConnectionState
 {
     /// <summary>
-    /// Set connection.IceConnectionState to &quot;closed&quot;. This does not fire any event.
+    /// JavaScript 字符串取值 “closed”；属于 RTCIceConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
@@ -8833,7 +9211,7 @@ public enum RTCIceConnectionState
     Closed = 0,
 
     /// <summary>
-    /// Performing an ICE restart is recommended when iceConnectionState transitions to &quot;failed&quot;. An application may additionally choose to listen for the iceConnectionState transition to &quot;disconnected&quot; and then use other sources of information (such as using getStats to measure if the number of bytes sent or received over the next couple of seconds increases) to determine whether an ICE restart is advisable.
+    /// JavaScript 字符串取值 “failed”；属于 RTCIceConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-failed">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
@@ -8842,7 +9220,7 @@ public enum RTCIceConnectionState
     Failed = 1,
 
     /// <summary>
-    /// Performing an ICE restart is recommended when iceConnectionState transitions to &quot;failed&quot;. An application may additionally choose to listen for the iceConnectionState transition to &quot;disconnected&quot; and then use other sources of information (such as using getStats to measure if the number of bytes sent or received over the next couple of seconds increases) to determine whether an ICE restart is advisable.
+    /// JavaScript 字符串取值 “disconnected”；属于 RTCIceConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-disconnected">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
@@ -8888,11 +9266,12 @@ public enum RTCIceConnectionState
 }
 
 /// <summary>
-/// gatheringState of type RTCIceGathererState, readonly
+/// WebIDL enum RTCIceGathererState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceGathererState")]
 public enum RTCIceGathererState
 {
@@ -8906,7 +9285,7 @@ public enum RTCIceGathererState
     New = 0,
 
     /// <summary>
-    /// Set transport.IceGathererState to gathering.
+    /// JavaScript 字符串取值 “gathering”；属于 RTCIceGathererState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate-gathering">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
@@ -8915,7 +9294,7 @@ public enum RTCIceGathererState
     Gathering = 1,
 
     /// <summary>
-    /// Set transport.IceGathererState to complete.
+    /// JavaScript 字符串取值 “complete”；属于 RTCIceGathererState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate-complete">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
@@ -8925,11 +9304,12 @@ public enum RTCIceGathererState
 }
 
 /// <summary>
-/// Set connection.IceGatheringState to the value of deriving a new state value as described by the RTCIceGatheringState enum.
+/// WebIDL enum RTCIceGatheringState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceGatheringState")]
 public enum RTCIceGatheringState
 {
@@ -8952,7 +9332,7 @@ public enum RTCIceGatheringState
     Gathering = 1,
 
     /// <summary>
-    /// All RTCIceTransports have finished gathering candidates, and the RTCPeerConnection&apos;s RTCIceGatheringState has transitioned to &quot;complete&quot;. This is indicated by the candidate member of the event being set to null. This only exists for backwards compatibility, and this event does not need to be signaled to the remote peer. It&apos;s equivalent to an icegatheringstatechange event with the &quot;complete&quot; state.
+    /// JavaScript 字符串取值 “complete”；属于 RTCIceGatheringState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate-complete">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
@@ -8962,16 +9342,17 @@ public enum RTCIceGatheringState
 }
 
 /// <summary>
-/// protocol of type RTCIceProtocol, readonly, nullable
+/// WebIDL enum RTCIceProtocol。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceProtocol")]
 public enum RTCIceProtocol
 {
     /// <summary>
-    /// The protocol of the candidate (&quot;udp&quot;/&quot;tcp&quot;). This corresponds to the transport field in candidate-attribute .
+    /// JavaScript 字符串取值 “udp”；属于 RTCIceProtocol 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol-udp">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
@@ -8980,7 +9361,7 @@ public enum RTCIceProtocol
     Udp = 0,
 
     /// <summary>
-    /// The protocol of the candidate (&quot;udp&quot;/&quot;tcp&quot;). This corresponds to the transport field in candidate-attribute .
+    /// JavaScript 字符串取值 “tcp”；属于 RTCIceProtocol 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol-tcp">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
@@ -8990,16 +9371,17 @@ public enum RTCIceProtocol
 }
 
 /// <summary>
-/// role of type RTCIceRole, readonly
+/// WebIDL enum RTCIceRole。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceRole")]
 public enum RTCIceRole
 {
     /// <summary>
-    /// If IceRole is not unknown, do not modify IceRole.
+    /// JavaScript 字符串取值 “unknown”；属于 RTCIceRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-unknown">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
@@ -9008,7 +9390,7 @@ public enum RTCIceRole
     Unknown = 0,
 
     /// <summary>
-    /// If description is a local offer, set it to controlling.
+    /// JavaScript 字符串取值 “controlling”；属于 RTCIceRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-controlling">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
@@ -9017,7 +9399,7 @@ public enum RTCIceRole
     Controlling = 1,
 
     /// <summary>
-    /// If description is a remote offer, and does not contain a=ice-lite, set IceRole to controlled.
+    /// JavaScript 字符串取值 “controlled”；属于 RTCIceRole 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-controlled">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
@@ -9027,11 +9409,12 @@ public enum RTCIceRole
 }
 
 /// <summary>
-/// relayProtocol of type RTCIceServerTransportProtocol, readonly, nullable
+/// WebIDL enum RTCIceServerTransportProtocol。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceservertransportprotocol">WebRTC: Real-Time Communication in Browsers: 4.8.1.5 RTCIceServerTransportProtocol Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceServerTransportProtocol")]
 public enum RTCIceServerTransportProtocol
 {
@@ -9064,16 +9447,17 @@ public enum RTCIceServerTransportProtocol
 }
 
 /// <summary>
-/// tcpType of type RTCIceTcpCandidateType, readonly, nullable
+/// WebIDL enum RTCIceTcpCandidateType。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceTcpCandidateType")]
 public enum RTCIceTcpCandidateType
 {
     /// <summary>
-    /// The user agent will typically only gather active ICE TCP candidates.
+    /// JavaScript 字符串取值 “active”；属于 RTCIceTcpCandidateType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype-active">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
@@ -9101,16 +9485,17 @@ public enum RTCIceTcpCandidateType
 }
 
 /// <summary>
-/// iceTransportPolicy of type RTCIceTransportPolicy, defaulting to &quot;all&quot;.
+/// WebIDL enum RTCIceTransportPolicy。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceTransportPolicy")]
 public enum RTCIceTransportPolicy
 {
     /// <summary>
-    /// If the iceTransportPolicy member of the RTCConfiguration is relay, candidates requiring external resolution, such as mDNS candidates and DNS candidates, MUST be prohibited.
+    /// JavaScript 字符串取值 “relay”；属于 RTCIceTransportPolicy 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy-relay">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
@@ -9119,7 +9504,7 @@ public enum RTCIceTransportPolicy
     Relay = 0,
 
     /// <summary>
-    /// iceTransportPolicy of type RTCIceTransportPolicy, defaulting to &quot;all&quot;.
+    /// JavaScript 字符串取值 “all”；属于 RTCIceTransportPolicy 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy-all">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
@@ -9129,16 +9514,17 @@ public enum RTCIceTransportPolicy
 }
 
 /// <summary>
-/// The RTCIceTransportState of an RTCIceTransport may change because a candidate pair with a usable connection was found and selected or it may change without the selected candidate pair changing. The selected pair and RTCIceTransportState are related and are handled in the same task.
+/// WebIDL enum RTCIceTransportState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCIceTransportState")]
 public enum RTCIceTransportState
 {
     /// <summary>
-    /// Set the IceTransportState slot of each of connection&apos;s RTCIceTransports to &quot;closed&quot;.
+    /// JavaScript 字符串取值 “closed”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-closed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9147,7 +9533,7 @@ public enum RTCIceTransportState
     Closed = 0,
 
     /// <summary>
-    /// The &quot;failed&quot; and &quot;completed&quot; states require an indication that there are no additional remote candidates. This can be indicated by calling addIceCandidate with a candidate value whose candidate property is set to an empty string or by canTrickleIceCandidates being set to false.
+    /// JavaScript 字符串取值 “failed”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-failed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9156,7 +9542,7 @@ public enum RTCIceTransportState
     Failed = 1,
 
     /// <summary>
-    /// An ICE restart causes candidate gathering and connectivity checks to begin anew, causing a transition to &quot;connected&quot; if begun in the &quot;completed&quot; state. If begun in the transient &quot;disconnected&quot; state, it causes a transition to &quot;checking&quot;, effectively forgetting that connectivity was previously lost.
+    /// JavaScript 字符串取值 “disconnected”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-disconnected">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9165,7 +9551,7 @@ public enum RTCIceTransportState
     Disconnected = 2,
 
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “new”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-new">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9174,7 +9560,7 @@ public enum RTCIceTransportState
     New = 3,
 
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “checking”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-checking">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9183,7 +9569,7 @@ public enum RTCIceTransportState
     Checking = 4,
 
     /// <summary>
-    /// The most common transitions for a successful call will be new -&gt; checking -&gt; connected -&gt; completed, but under specific circumstances (only the last checked candidate succeeds, and gathering and the no-more candidates indication both occur prior to success), the state can transition directly from &quot;checking&quot; to &quot;completed&quot;.
+    /// JavaScript 字符串取值 “completed”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-completed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9192,7 +9578,7 @@ public enum RTCIceTransportState
     Completed = 5,
 
     /// <summary>
-    /// The most common transitions for a successful call will be new -&gt; checking -&gt; connected -&gt; completed, but under specific circumstances (only the last checked candidate succeeds, and gathering and the no-more candidates indication both occur prior to success), the state can transition directly from &quot;checking&quot; to &quot;completed&quot;.
+    /// JavaScript 字符串取值 “connected”；属于 RTCIceTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-connected">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
@@ -9202,16 +9588,17 @@ public enum RTCIceTransportState
 }
 
 /// <summary>
-/// Let newState be the value of deriving a new state value as described by the RTCPeerConnectionState enum.
+/// WebIDL enum RTCPeerConnectionState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCPeerConnectionState")]
 public enum RTCPeerConnectionState
 {
     /// <summary>
-    /// Set connection.ConnectionState to &quot;closed&quot;. This does not fire any event.
+    /// JavaScript 字符串取值 “closed”；属于 RTCPeerConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
@@ -9238,7 +9625,7 @@ public enum RTCPeerConnectionState
     Disconnected = 2,
 
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “new”；属于 RTCPeerConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-new">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
@@ -9247,7 +9634,7 @@ public enum RTCPeerConnectionState
     New = 3,
 
     /// <summary>
-    /// In the &quot;connecting&quot; state, one or more RTCIceTransports are in the &quot;new&quot; or &quot;checking&quot; state, or one or more RTCDtlsTransports are in the &quot;new&quot; or &quot;connecting&quot; state.
+    /// JavaScript 字符串取值 “connecting”；属于 RTCPeerConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-connecting">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
@@ -9256,7 +9643,7 @@ public enum RTCPeerConnectionState
     Connecting = 4,
 
     /// <summary>
-    /// If connection&apos;s RTCPeerConnectionState is not &quot;connected&quot; return false.
+    /// JavaScript 字符串取值 “connected”；属于 RTCPeerConnectionState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-connected">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
@@ -9271,6 +9658,7 @@ public enum RTCPeerConnectionState
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-priority/#enumdef-rtcprioritytype">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCPriorityType")]
 public enum RTCPriorityType
 {
@@ -9312,16 +9700,17 @@ public enum RTCPriorityType
 }
 
 /// <summary>
-/// qualityLimitationReason of type RTCQualityLimitationReason
+/// WebIDL enum RTCQualityLimitationReason。定义于 Identifiers for WebRTC&apos;s Statistics API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
 /// </remarks>
+[String]
 [ESName("RTCQualityLimitationReason")]
 public enum RTCQualityLimitationReason
 {
     /// <summary>
-    /// MUST NOT map/exist for audio. The current reason for limiting the resolution and/or framerate, or &quot;none&quot; if not limited.
+    /// JavaScript 字符串取值 “none”；属于 RTCQualityLimitationReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-none">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
@@ -9348,7 +9737,7 @@ public enum RTCQualityLimitationReason
     Bandwidth = 2,
 
     /// <summary>
-    /// MUST NOT map/exist for audio. The number of times that the resolution has changed because we are quality limited (qualityLimitationReason has a value other than &quot;none&quot;). The counter is initially zero and increases when the resolution goes up or down. For example, if a 720p track is sent as 480p for some time and then recovers to 720p, qualityLimitationResolutionChanges will have the value 2.
+    /// JavaScript 字符串取值 “other”；属于 RTCQualityLimitationReason 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-other">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
@@ -9358,16 +9747,17 @@ public enum RTCQualityLimitationReason
 }
 
 /// <summary>
-/// rtcpMuxPolicy of type RTCRtcpMuxPolicy, defaulting to &quot;require&quot;.
+/// WebIDL enum RTCRtcpMuxPolicy。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtcpmuxpolicy">WebRTC: Real-Time Communication in Browsers: 4.2.5 RTCRtcpMuxPolicy Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCRtcpMuxPolicy")]
 public enum RTCRtcpMuxPolicy
 {
     /// <summary>
-    /// rtcpMuxPolicy of type RTCRtcpMuxPolicy, defaulting to &quot;require&quot;.
+    /// JavaScript 字符串取值 “require”；属于 RTCRtcpMuxPolicy 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtcpmuxpolicy-require">WebRTC: Real-Time Communication in Browsers: 4.2.5 RTCRtcpMuxPolicy Enum</see>
@@ -9377,11 +9767,50 @@ public enum RTCRtcpMuxPolicy
 }
 
 /// <summary>
+/// WebIDL enum RTCRtpHeaderEncryptionPolicy。定义于 WebRTC Extensions。
+/// </summary>
+/// <remarks>
+/// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
+/// </remarks>
+[String]
+[ESName("RTCRtpHeaderEncryptionPolicy")]
+public enum RTCRtpHeaderEncryptionPolicy
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “disable”；属于 RTCRtpHeaderEncryptionPolicy 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-disable">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
+    /// </remarks>
+    [ESName("disable")]
+    Disable = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “negotiate”；属于 RTCRtpHeaderEncryptionPolicy 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-negotiate">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
+    /// </remarks>
+    [ESName("negotiate")]
+    Negotiate = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “require”；属于 RTCRtpHeaderEncryptionPolicy 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-require">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
+    /// </remarks>
+    [ESName("require")]
+    Require = 2
+}
+
+/// <summary>
 /// WebIDL enum RTCRtpScriptTransformType。定义于 WebRTC Encoded Transform。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-rtcrtpscripttransformtype">WebRTC Encoded Transform: 5 RTCRtpScriptTransform interface</see>
 /// </remarks>
+[String]
 [ESName("RTCRtpScriptTransformType")]
 public enum RTCRtpScriptTransformType
 {
@@ -9396,16 +9825,17 @@ public enum RTCRtpScriptTransformType
 }
 
 /// <summary>
-/// Let direction be an RTCRtpTransceiverDirection value representing the direction from the media description .
+/// WebIDL enum RTCRtpTransceiverDirection。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
 /// </remarks>
+[String]
 [ESName("RTCRtpTransceiverDirection")]
 public enum RTCRtpTransceiverDirection
 {
     /// <summary>
-    /// If direction is &quot;sendrecv&quot; or &quot;recvonly&quot;, set transceiver.Receptive to true, otherwise set it to false.
+    /// JavaScript 字符串取值 “sendrecv”；属于 RTCRtpTransceiverDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-sendrecv">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
@@ -9414,7 +9844,7 @@ public enum RTCRtpTransceiverDirection
     Sendrecv = 0,
 
     /// <summary>
-    /// If the direction is &quot;sendonly&quot; or &quot;inactive&quot;, the receiver is not prepared to receive anything, and the list will be empty.
+    /// JavaScript 字符串取值 “sendonly”；属于 RTCRtpTransceiverDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-sendonly">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
@@ -9423,7 +9853,7 @@ public enum RTCRtpTransceiverDirection
     Sendonly = 1,
 
     /// <summary>
-    /// If direction is &quot;sendrecv&quot; or &quot;recvonly&quot;, set transceiver.Receptive to true, otherwise set it to false.
+    /// JavaScript 字符串取值 “recvonly”；属于 RTCRtpTransceiverDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-recvonly">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
@@ -9432,7 +9862,7 @@ public enum RTCRtpTransceiverDirection
     Recvonly = 2,
 
     /// <summary>
-    /// If the direction is &quot;sendonly&quot; or &quot;inactive&quot;, the receiver is not prepared to receive anything, and the list will be empty.
+    /// JavaScript 字符串取值 “inactive”；属于 RTCRtpTransceiverDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-inactive">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
@@ -9441,7 +9871,7 @@ public enum RTCRtpTransceiverDirection
     Inactive = 3,
 
     /// <summary>
-    /// For each non-stopped &quot;sendrecv&quot; transceiver of RTCRtpTransceiver/transceiver kind kind, set transceiver.Direction to &quot;sendonly&quot;.
+    /// JavaScript 字符串取值 “stopped”；属于 RTCRtpTransceiverDirection 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-stopped">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
@@ -9451,16 +9881,17 @@ public enum RTCRtpTransceiverDirection
 }
 
 /// <summary>
-/// state of type RTCSctpTransportState, readonly
+/// WebIDL enum RTCSctpTransportState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsctptransportstate">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCSctpTransportState")]
 public enum RTCSctpTransportState
 {
     /// <summary>
-    /// If description is of type &quot;offer&quot;, and it describes an SCTP association as defined in RFC8841 Section 10.2, and connection.SctpTransport is null, set connection.SctpTransport to the result of create an RTCSctpTransport|creating an RTCSctpTransport with an initial state of &quot;connecting&quot;.
+    /// JavaScript 字符串取值 “connecting”；属于 RTCSctpTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.connecting">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
@@ -9469,7 +9900,7 @@ public enum RTCSctpTransportState
     Connecting = 0,
 
     /// <summary>
-    /// If the DataChannelId slot is not null, transport is in the &quot;connected&quot; state and DataChannelId is greater or equal to transport.MaxChannels, exception/throw an OperationError.
+    /// JavaScript 字符串取值 “connected”；属于 RTCSctpTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.connected">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
@@ -9478,7 +9909,7 @@ public enum RTCSctpTransportState
     Connected = 1,
 
     /// <summary>
-    /// If connection.SctpTransport is not null, tear down the underlying SCTP association by sending an SCTP ABORT chunk and set the SctpTransportState to &quot;closed&quot;.
+    /// JavaScript 字符串取值 “closed”；属于 RTCSctpTransportState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.closed">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
@@ -9488,16 +9919,17 @@ public enum RTCSctpTransportState
 }
 
 /// <summary>
-/// The RTCSdpType enum describes the type of an RTCSessionDescriptionInit, RTCLocalSessionDescriptionInit, or RTCSessionDescription instance.
+/// WebIDL enum RTCSdpType。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
 /// </remarks>
+[String]
 [ESName("RTCSdpType")]
 public enum RTCSdpType
 {
     /// <summary>
-    /// If remote is true and description is of type &quot;offer&quot;, then if any addTrack() methods on connection succeeded during the process to apply description, abort these steps and start the process over as if they had succeeded prior, to include the extra transceiver(s) in the process.
+    /// JavaScript 字符串取值 “offer”；属于 RTCSdpType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-offer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
@@ -9506,7 +9938,7 @@ public enum RTCSdpType
     Offer = 0,
 
     /// <summary>
-    /// If description.type is &quot;rollback&quot; and connection.SignalingState is either &quot;stable&quot;, &quot;have-local-pranswer&quot;, or &quot;have-remote-pranswer&quot;, then reject p with a newly exception/created InvalidStateError and abort these steps.
+    /// JavaScript 字符串取值 “pranswer”；属于 RTCSdpType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-pranswer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
@@ -9515,7 +9947,7 @@ public enum RTCSdpType
     Pranswer = 1,
 
     /// <summary>
-    /// The RTCAnswerOptions dictionary describe options specific to session description of type &quot;answer&quot; (none in this version of the specification).
+    /// JavaScript 字符串取值 “answer”；属于 RTCSdpType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-answer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
@@ -9524,7 +9956,7 @@ public enum RTCSdpType
     Answer = 2,
 
     /// <summary>
-    /// If description.type is &quot;rollback&quot; and connection.SignalingState is either &quot;stable&quot;, &quot;have-local-pranswer&quot;, or &quot;have-remote-pranswer&quot;, then reject p with a newly exception/created InvalidStateError and abort these steps.
+    /// JavaScript 字符串取值 “rollback”；属于 RTCSdpType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-rollback">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
@@ -9534,11 +9966,12 @@ public enum RTCSdpType
 }
 
 /// <summary>
-/// signalingState of type RTCSignalingState, readonly
+/// WebIDL enum RTCSignalingState。定义于 WebRTC: Real-Time Communication in Browsers。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
 /// </remarks>
+[String]
 [ESName("RTCSignalingState")]
 public enum RTCSignalingState
 {
@@ -9552,7 +9985,7 @@ public enum RTCSignalingState
     Stable = 0,
 
     /// <summary>
-    /// If description is of type &quot;offer&quot;, set connection.PendingLocalDescription to a new RTCSessionDescription object constructed from description, set connection.SignalingState to &quot;have-local-offer&quot;, and release early candidates .
+    /// JavaScript 字符串取值 “have-local-offer”；属于 RTCSignalingState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-local-offer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
@@ -9561,7 +9994,7 @@ public enum RTCSignalingState
     HaveLocalOffer = 1,
 
     /// <summary>
-    /// If description is of type &quot;offer&quot;, set connection.PendingRemoteDescription attribute to a new RTCSessionDescription object constructed from description, and set connection.SignalingState to &quot;have-remote-offer&quot;.
+    /// JavaScript 字符串取值 “have-remote-offer”；属于 RTCSignalingState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-remote-offer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
@@ -9570,7 +10003,7 @@ public enum RTCSignalingState
     HaveRemoteOffer = 2,
 
     /// <summary>
-    /// If description.type is &quot;rollback&quot; and connection.SignalingState is either &quot;stable&quot;, &quot;have-local-pranswer&quot;, or &quot;have-remote-pranswer&quot;, then reject p with a newly exception/created InvalidStateError and abort these steps.
+    /// JavaScript 字符串取值 “have-local-pranswer”；属于 RTCSignalingState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-local-pranswer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
@@ -9579,7 +10012,7 @@ public enum RTCSignalingState
     HaveLocalPranswer = 3,
 
     /// <summary>
-    /// If description.type is &quot;rollback&quot; and connection.SignalingState is either &quot;stable&quot;, &quot;have-local-pranswer&quot;, or &quot;have-remote-pranswer&quot;, then reject p with a newly exception/created InvalidStateError and abort these steps.
+    /// JavaScript 字符串取值 “have-remote-pranswer”；属于 RTCSignalingState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-remote-pranswer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
@@ -9588,7 +10021,7 @@ public enum RTCSignalingState
     HaveRemotePranswer = 4,
 
     /// <summary>
-    /// Set connection.SignalingState to &quot;closed&quot;. This does not fire any event.
+    /// JavaScript 字符串取值 “closed”；属于 RTCSignalingState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
@@ -9598,11 +10031,12 @@ public enum RTCSignalingState
 }
 
 /// <summary>
-/// state of type RTCStatsIceCandidatePairState
+/// WebIDL enum RTCStatsIceCandidatePairState。定义于 Identifiers for WebRTC&apos;s Statistics API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
 /// </remarks>
+[String]
 [ESName("RTCStatsIceCandidatePairState")]
 public enum RTCStatsIceCandidatePairState
 {
@@ -9653,11 +10087,12 @@ public enum RTCStatsIceCandidatePairState
 }
 
 /// <summary>
-/// The object MUST define a new value in the RTCStatsType enum, and MUST define the syntax of the stats object it returns either by reference to an existing sub-dictionary of RTCStats or by defining a new sub-dictionary of RTCStats.
+/// WebIDL enum RTCStatsType。定义于 Identifiers for WebRTC&apos;s Statistics API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
 /// </remarks>
+[String]
 [ESName("RTCStatsType")]
 public enum RTCStatsType
 {
@@ -9671,7 +10106,7 @@ public enum RTCStatsType
     Codec = 0,
 
     /// <summary>
-    /// For all subclasses of RTCRtpStreamStats, it MUST include ssrc and kind. When stats exist for both sides of a connection, in the form of an &quot;inbound-rtp&quot; / &quot;remote-outbound-rtp&quot; pair or an &quot;outbound-rtp&quot; / &quot;remote-inbound-rtp&quot; pair, the members remoteId and localId MUST also be present.
+    /// JavaScript 字符串取值 “inbound-rtp”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-inbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9680,7 +10115,7 @@ public enum RTCStatsType
     InboundRtp = 1,
 
     /// <summary>
-    /// For all subclasses of RTCRtpStreamStats, it MUST include ssrc and kind. When stats exist for both sides of a connection, in the form of an &quot;inbound-rtp&quot; / &quot;remote-outbound-rtp&quot; pair or an &quot;outbound-rtp&quot; / &quot;remote-inbound-rtp&quot; pair, the members remoteId and localId MUST also be present.
+    /// JavaScript 字符串取值 “outbound-rtp”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-outbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9689,7 +10124,7 @@ public enum RTCStatsType
     OutboundRtp = 2,
 
     /// <summary>
-    /// For all subclasses of RTCRtpStreamStats, it MUST include ssrc and kind. When stats exist for both sides of a connection, in the form of an &quot;inbound-rtp&quot; / &quot;remote-outbound-rtp&quot; pair or an &quot;outbound-rtp&quot; / &quot;remote-inbound-rtp&quot; pair, the members remoteId and localId MUST also be present.
+    /// JavaScript 字符串取值 “remote-inbound-rtp”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-inbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9698,7 +10133,7 @@ public enum RTCStatsType
     RemoteInboundRtp = 3,
 
     /// <summary>
-    /// For all subclasses of RTCRtpStreamStats, it MUST include ssrc and kind. When stats exist for both sides of a connection, in the form of an &quot;inbound-rtp&quot; / &quot;remote-outbound-rtp&quot; pair or an &quot;outbound-rtp&quot; / &quot;remote-inbound-rtp&quot; pair, the members remoteId and localId MUST also be present.
+    /// JavaScript 字符串取值 “remote-outbound-rtp”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-outbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9707,7 +10142,7 @@ public enum RTCStatsType
     RemoteOutboundRtp = 4,
 
     /// <summary>
-    /// Media source objects are of either subdictionary RTCAudioSourceStats or RTCVideoSourceStats. The type is the same (&quot;media-source&quot;) but kind is different (&quot;audio&quot; or &quot;video&quot;) depending on the kind of track.
+    /// JavaScript 字符串取值 “media-source”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-media-source">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9761,7 +10196,7 @@ public enum RTCStatsType
     CandidatePair = 10,
 
     /// <summary>
-    /// The type member, of type RTCStatsType, indicates the type of the object that the RTCStats object represents. An object with a given type can have only one IDL dictionary type, but multiple type values may indicate the same IDL dictionary type; for example, &quot;local-candidate&quot; and &quot;remote-candidate&quot; both use the IDL dictionary type RTCIceCandidateStats.
+    /// JavaScript 字符串取值 “local-candidate”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-local-candidate">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9770,7 +10205,7 @@ public enum RTCStatsType
     LocalCandidate = 11,
 
     /// <summary>
-    /// The type member, of type RTCStatsType, indicates the type of the object that the RTCStats object represents. An object with a given type can have only one IDL dictionary type, but multiple type values may indicate the same IDL dictionary type; for example, &quot;local-candidate&quot; and &quot;remote-candidate&quot; both use the IDL dictionary type RTCIceCandidateStats.
+    /// JavaScript 字符串取值 “remote-candidate”；属于 RTCStatsType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-candidate">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
@@ -9794,11 +10229,12 @@ public enum RTCStatsType
 /// <remarks>
 /// <see href="https://streams.spec.whatwg.org/#enumdef-readablestreamreadermode">Streams Standard: 4.2.1 Interface definition</see>
 /// </remarks>
+[String]
 [ESName("ReadableStreamReaderMode")]
 public enum ReadableStreamReaderMode
 {
     /// <summary>
-    /// This is equivalent to calling stream.getReader({ mode: &quot;byob&quot; }).
+    /// JavaScript 字符串取值 “byob”；属于 ReadableStreamReaderMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://streams.spec.whatwg.org/#dom-readablestreamreadermode-byob">Streams Standard: 4.2.1 Interface definition</see>
@@ -9816,11 +10252,12 @@ public enum ReadableStreamReaderMode
 /// <remarks>
 /// <see href="https://streams.spec.whatwg.org/#enumdef-readablestreamtype">Streams Standard: 4.2.3 The underlying source API</see>
 /// </remarks>
+[String]
 [ESName("ReadableStreamType")]
 public enum ReadableStreamType
 {
     /// <summary>
-    /// Can be set to &quot;bytes&quot; to signal that the constructed ReadableStream is a readable byte stream. This ensures that the resulting ReadableStream will successfully be able to vend BYOB readers via its getReader() method. It also affects the controller argument passed to the start() and pull() methods; see below.
+    /// JavaScript 字符串取值 “bytes”；属于 ReadableStreamType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://streams.spec.whatwg.org/#dom-readablestreamtype-bytes">Streams Standard: 4.2.3 The underlying source API</see>
@@ -9830,16 +10267,17 @@ public enum ReadableStreamType
 }
 
 /// <summary>
-/// The MediaSource interface represents a source of media data for an HTMLMediaElement. It keeps track of the readyState for this source as well as a list of SourceBuffer objects that can be used to add media data to the presentation. MediaSource objects are created by the web application and then attached to an HTMLMediaElement. The application uses the SourceBuffer objects in sourceBuffers to add media data to this source. The HTMLMediaElement fetches this media data from the MediaSource object when it is needed during playback.
+/// WebIDL enum ReadyState。定义于 Media Source Extensions™。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-source/#dom-readystate">Media Source Extensions™: 3 MediaSource interface</see>
 /// </remarks>
+[String]
 [ESName("ReadyState")]
 public enum ReadyState
 {
     /// <summary>
-    /// Contains the list of SourceBuffer objects associated with this MediaSource. When MediaSource&apos;s readyState equals &quot;&quot;closed&quot;&quot; this list will be empty. Once readyState transitions to &quot;&quot;open&quot;&quot; SourceBuffer objects can be added to this list by using addSourceBuffer().
+    /// JavaScript 字符串取值 “closed”；属于 ReadyState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-closed">Media Source Extensions™: 3 MediaSource interface</see>
@@ -9848,7 +10286,7 @@ public enum ReadyState
     Closed = 0,
 
     /// <summary>
-    /// Contains the list of SourceBuffer objects associated with this MediaSource. When MediaSource&apos;s readyState equals &quot;&quot;closed&quot;&quot; this list will be empty. Once readyState transitions to &quot;&quot;open&quot;&quot; SourceBuffer objects can be added to this list by using addSourceBuffer().
+    /// JavaScript 字符串取值 “open”；属于 ReadyState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-open">Media Source Extensions™: 3 MediaSource interface</see>
@@ -9857,7 +10295,7 @@ public enum ReadyState
     Open = 1,
 
     /// <summary>
-    /// If the readyState attribute is &quot;&quot;ended&quot;&quot; and the new playback position is within a TimeRanges currently in HTMLMediaElement&apos;s buffered, then the seek operation must continue to completion here even if one or more currently selected or enabled track buffers&apos; largest range end timestamp is less than |new playback position|. This condition should only occur due to logic in buffered when readyState is &quot;&quot;ended&quot;&quot;.
+    /// JavaScript 字符串取值 “ended”；属于 ReadyState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-ended">Media Source Extensions™: 3 MediaSource interface</see>
@@ -9872,6 +10310,7 @@ public enum ReadyState
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-record/#enumdef-recordingstate">MediaStream Recording: 2.7 RecordingState</see>
 /// </remarks>
+[String]
 [ESName("RecordingState")]
 public enum RecordingState
 {
@@ -9909,6 +10348,7 @@ public enum RecordingState
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-redeyereduction">MediaStream Image Capture: 7 RedEyeReduction</see>
 /// </remarks>
+[String]
 [ESName("RedEyeReduction")]
 public enum RedEyeReduction
 {
@@ -9946,6 +10386,7 @@ public enum RedEyeReduction
 /// <remarks>
 /// <see href="https://w3c.github.io/webappsec-referrer-policy/#enumdef-referrerpolicy">Referrer Policy: 3 Referrer Policies</see>
 /// </remarks>
+[String]
 [ESName("ReferrerPolicy")]
 public enum ReferrerPolicy
 {
@@ -10037,6 +10478,7 @@ public enum ReferrerPolicy
 /// <remarks>
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-refreshpolicy">Private State Token API: 6.1 Definitions</see>
 /// </remarks>
+[String]
 [ESName("RefreshPolicy")]
 public enum RefreshPolicy
 {
@@ -10060,16 +10502,17 @@ public enum RefreshPolicy
 }
 
 /// <summary>
-/// The RemotePlaybackState enum represents possible connection states to a remote playback device.
+/// WebIDL enum RemotePlaybackState。定义于 Remote Playback API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate">Remote Playback API: 5.2 RemotePlayback interface</see>
 /// </remarks>
+[String]
 [ESName("RemotePlaybackState")]
 public enum RemotePlaybackState
 {
     /// <summary>
-    /// Set the state of the remote:RemotePlayback object to connecting.
+    /// JavaScript 字符串取值 “connecting”；属于 RemotePlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-connecting">Remote Playback API: 5.2.3 The state attribute</see>
@@ -10078,7 +10521,7 @@ public enum RemotePlaybackState
     Connecting = 0,
 
     /// <summary>
-    /// connected means that the transition from local to remote playback has finished and all media commands now take effect on the remote playback state.
+    /// JavaScript 字符串取值 “connected”；属于 RemotePlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-connected">Remote Playback API: 5.2.3 The state attribute</see>
@@ -10087,7 +10530,7 @@ public enum RemotePlaybackState
     Connected = 1,
 
     /// <summary>
-    /// disconnected means that the remote playback has not been initiated, has failed to initiate or has been stopped. All media commands will take effect on the local playback state. The remote playback can be initiated through a call to prompt().
+    /// JavaScript 字符串取值 “disconnected”；属于 RemotePlaybackState 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-disconnected">Remote Playback API: 5.2.3 The state attribute</see>
@@ -10097,19 +10540,20 @@ public enum RemotePlaybackState
 }
 
 /// <summary>
-/// A PerformanceResourceTiming has an associated RenderBlockingStatusType render-blocking status.
+/// WebIDL enum RenderBlockingStatusType。定义于 Resource Timing。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/resource-timing/#enumdef-renderblockingstatustype">Resource Timing: 3.3.1 RenderBlockingStatusType enum</see>
+/// <see href="https://w3c.github.io/resource-timing/#enumdef-renderblockingstatustype">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
 /// </remarks>
+[String]
 [ESName("RenderBlockingStatusType")]
 public enum RenderBlockingStatusType
 {
     /// <summary>
-    /// A PerformanceResourceTiming has an associated RenderBlockingStatusType render-blocking status.
+    /// JavaScript 字符串取值 “blocking”；属于 RenderBlockingStatusType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-blocking">Resource Timing: 3.3.1 RenderBlockingStatusType enum</see>
+    /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-blocking">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
     /// </remarks>
     [ESName("blocking")]
     Blocking = 0,
@@ -10118,7 +10562,7 @@ public enum RenderBlockingStatusType
     /// JavaScript 字符串取值 “non-blocking”；属于 RenderBlockingStatusType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-non-blocking">Resource Timing: 3.3.1 RenderBlockingStatusType enum</see>
+    /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-non-blocking">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
     /// </remarks>
     [ESName("non-blocking")]
     NonBlocking = 1
@@ -10130,11 +10574,12 @@ public enum RenderBlockingStatusType
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#requestcache">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestCache")]
 public enum RequestCache
 {
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “default”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-default">Fetch Standard: 5.4 Request class</see>
@@ -10143,7 +10588,7 @@ public enum RequestCache
     Default = 0,
 
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “no-store”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-no-store">Fetch Standard: 5.4 Request class</see>
@@ -10152,7 +10597,7 @@ public enum RequestCache
     NoStore = 1,
 
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “reload”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-reload">Fetch Standard: 5.4 Request class</see>
@@ -10161,7 +10606,7 @@ public enum RequestCache
     Reload = 2,
 
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “no-cache”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-no-cache">Fetch Standard: 5.4 Request class</see>
@@ -10170,7 +10615,7 @@ public enum RequestCache
     NoCache = 3,
 
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “force-cache”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-force-cache">Fetch Standard: 5.4 Request class</see>
@@ -10179,7 +10624,7 @@ public enum RequestCache
     ForceCache = 4,
 
     /// <summary>
-    /// A request has an associated cache mode, which is &quot;default&quot;, &quot;no-store&quot;, &quot;reload&quot;, &quot;no-cache&quot;, &quot;force-cache&quot;, or &quot;only-if-cached&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “only-if-cached”；属于 RequestCache 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-only-if-cached">Fetch Standard: 5.4 Request class</see>
@@ -10194,11 +10639,12 @@ public enum RequestCache
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#requestcredentials">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestCredentials")]
 public enum RequestCredentials
 {
     /// <summary>
-    /// A request has an associated credentials mode, which is &quot;omit&quot;, &quot;same-origin&quot;, or &quot;include&quot;. Unless stated otherwise, it is &quot;same-origin&quot;.
+    /// JavaScript 字符串取值 “omit”；属于 RequestCredentials 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-omit">Fetch Standard: 5.4 Request class</see>
@@ -10207,7 +10653,7 @@ public enum RequestCredentials
     Omit = 0,
 
     /// <summary>
-    /// A request has an associated credentials mode, which is &quot;omit&quot;, &quot;same-origin&quot;, or &quot;include&quot;. Unless stated otherwise, it is &quot;same-origin&quot;.
+    /// JavaScript 字符串取值 “same-origin”；属于 RequestCredentials 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-same-origin">Fetch Standard: 5.4 Request class</see>
@@ -10216,7 +10662,7 @@ public enum RequestCredentials
     SameOrigin = 1,
 
     /// <summary>
-    /// A request has an associated credentials mode, which is &quot;omit&quot;, &quot;same-origin&quot;, or &quot;include&quot;. Unless stated otherwise, it is &quot;same-origin&quot;.
+    /// JavaScript 字符串取值 “include”；属于 RequestCredentials 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-include">Fetch Standard: 5.4 Request class</see>
@@ -10226,11 +10672,12 @@ public enum RequestCredentials
 }
 
 /// <summary>
-/// &quot;serviceworker&quot; is omitted from RequestDestination as it cannot be observed from JavaScript. Implementations will still need to support it as a destination. &quot;websocket&quot; and &quot;webtransport&quot; are omitted from RequestMode as they cannot be used or observed from JavaScript.
+/// WebIDL enum RequestDestination。定义于 Fetch Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#requestdestination">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestDestination")]
 public enum RequestDestination
 {
@@ -10253,7 +10700,7 @@ public enum RequestDestination
     Audio = 1,
 
     /// <summary>
-    /// A request&apos;s destination is script-like if it is &quot;audioworklet&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “audioworklet”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-audioworklet">Fetch Standard: 5.4 Request class</see>
@@ -10262,7 +10709,7 @@ public enum RequestDestination
     Audioworklet = 2,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “document”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-document">Fetch Standard: 5.4 Request class</see>
@@ -10271,7 +10718,7 @@ public enum RequestDestination
     Document = 3,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “embed”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-embed">Fetch Standard: 5.4 Request class</see>
@@ -10280,7 +10727,7 @@ public enum RequestDestination
     Embed = 4,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “font”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-font">Fetch Standard: 5.4 Request class</see>
@@ -10289,7 +10736,7 @@ public enum RequestDestination
     Font = 5,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “frame”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-frame">Fetch Standard: 5.4 Request class</see>
@@ -10298,7 +10745,7 @@ public enum RequestDestination
     Frame = 6,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “iframe”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-iframe">Fetch Standard: 5.4 Request class</see>
@@ -10307,7 +10754,7 @@ public enum RequestDestination
     Iframe = 7,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “image”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-image">Fetch Standard: 5.4 Request class</see>
@@ -10316,7 +10763,7 @@ public enum RequestDestination
     Image = 8,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “json”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-json">Fetch Standard: 5.4 Request class</see>
@@ -10325,7 +10772,7 @@ public enum RequestDestination
     Json = 9,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “manifest”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-manifest">Fetch Standard: 5.4 Request class</see>
@@ -10334,7 +10781,7 @@ public enum RequestDestination
     Manifest = 10,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “object”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-object">Fetch Standard: 5.4 Request class</see>
@@ -10343,7 +10790,7 @@ public enum RequestDestination
     Object = 11,
 
     /// <summary>
-    /// A request&apos;s destination is script-like if it is &quot;audioworklet&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “paintworklet”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-paintworklet">Fetch Standard: 5.4 Request class</see>
@@ -10352,7 +10799,7 @@ public enum RequestDestination
     Paintworklet = 12,
 
     /// <summary>
-    /// A non-subresource request is a request whose destination is &quot;document&quot;, &quot;embed&quot;, &quot;frame&quot;, &quot;iframe&quot;, &quot;object&quot;, &quot;report&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “report”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-report">Fetch Standard: 5.4 Request class</see>
@@ -10361,7 +10808,7 @@ public enum RequestDestination
     Report = 13,
 
     /// <summary>
-    /// A request&apos;s destination is script-like if it is &quot;audioworklet&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “script”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-script">Fetch Standard: 5.4 Request class</see>
@@ -10370,7 +10817,7 @@ public enum RequestDestination
     Script = 14,
 
     /// <summary>
-    /// A request&apos;s destination is script-like if it is &quot;audioworklet&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;serviceworker&quot;, &quot;sharedworker&quot;, or &quot;worker&quot;.
+    /// JavaScript 字符串取值 “sharedworker”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-sharedworker">Fetch Standard: 5.4 Request class</see>
@@ -10379,7 +10826,7 @@ public enum RequestDestination
     Sharedworker = 15,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “style”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-style">Fetch Standard: 5.4 Request class</see>
@@ -10388,7 +10835,7 @@ public enum RequestDestination
     Style = 16,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “text”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-text">Fetch Standard: 5.4 Request class</see>
@@ -10397,7 +10844,7 @@ public enum RequestDestination
     Text = 17,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “track”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-track">Fetch Standard: 5.4 Request class</see>
@@ -10406,7 +10853,7 @@ public enum RequestDestination
     Track = 18,
 
     /// <summary>
-    /// A subresource request is a request whose destination is &quot;audio&quot;, &quot;audioworklet&quot;, &quot;font&quot;, &quot;image&quot;, &quot;json&quot;, &quot;manifest&quot;, &quot;paintworklet&quot;, &quot;script&quot;, &quot;style&quot;, &quot;text&quot;, &quot;track&quot;, &quot;video&quot;, &quot;xslt&quot;, or the empty string.
+    /// JavaScript 字符串取值 “video”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-video">Fetch Standard: 5.4 Request class</see>
@@ -10424,7 +10871,7 @@ public enum RequestDestination
     Worker = 20,
 
     /// <summary>
-    /// Algorithms that use script-like should also consider &quot;xslt&quot; as that too can cause script execution. It is not included in the list as it is not always relevant and might require different behavior.
+    /// JavaScript 字符串取值 “xslt”；属于 RequestDestination 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-xslt">Fetch Standard: 5.4 Request class</see>
@@ -10439,6 +10886,7 @@ public enum RequestDestination
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#enumdef-requestduplex">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestDuplex")]
 public enum RequestDuplex
 {
@@ -10453,16 +10901,17 @@ public enum RequestDuplex
 }
 
 /// <summary>
-/// &quot;serviceworker&quot; is omitted from RequestDestination as it cannot be observed from JavaScript. Implementations will still need to support it as a destination. &quot;websocket&quot; and &quot;webtransport&quot; are omitted from RequestMode as they cannot be used or observed from JavaScript.
+/// WebIDL enum RequestMode。定义于 Fetch Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#requestmode">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestMode")]
 public enum RequestMode
 {
     /// <summary>
-    /// A request has an associated mode, which is &quot;same-origin&quot;, &quot;cors&quot;, &quot;no-cors&quot;, &quot;navigate&quot;, &quot;websocket&quot;, or &quot;webtransport&quot;. Unless stated otherwise, it is &quot;no-cors&quot;.
+    /// JavaScript 字符串取值 “navigate”；属于 RequestMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-navigate">Fetch Standard: 5.4 Request class</see>
@@ -10471,7 +10920,7 @@ public enum RequestMode
     Navigate = 0,
 
     /// <summary>
-    /// A request has an associated mode, which is &quot;same-origin&quot;, &quot;cors&quot;, &quot;no-cors&quot;, &quot;navigate&quot;, &quot;websocket&quot;, or &quot;webtransport&quot;. Unless stated otherwise, it is &quot;no-cors&quot;.
+    /// JavaScript 字符串取值 “same-origin”；属于 RequestMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-same-origin">Fetch Standard: 5.4 Request class</see>
@@ -10480,7 +10929,7 @@ public enum RequestMode
     SameOrigin = 1,
 
     /// <summary>
-    /// A request has an associated mode, which is &quot;same-origin&quot;, &quot;cors&quot;, &quot;no-cors&quot;, &quot;navigate&quot;, &quot;websocket&quot;, or &quot;webtransport&quot;. Unless stated otherwise, it is &quot;no-cors&quot;.
+    /// JavaScript 字符串取值 “no-cors”；属于 RequestMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-no-cors">Fetch Standard: 5.4 Request class</see>
@@ -10489,7 +10938,7 @@ public enum RequestMode
     NoCors = 2,
 
     /// <summary>
-    /// A request has an associated mode, which is &quot;same-origin&quot;, &quot;cors&quot;, &quot;no-cors&quot;, &quot;navigate&quot;, &quot;websocket&quot;, or &quot;webtransport&quot;. Unless stated otherwise, it is &quot;no-cors&quot;.
+    /// JavaScript 字符串取值 “cors”；属于 RequestMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-cors">Fetch Standard: 5.4 Request class</see>
@@ -10504,11 +10953,12 @@ public enum RequestMode
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#enumdef-requestpriority">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestPriority")]
 public enum RequestPriority
 {
     /// <summary>
-    /// A request has an associated priority, which is &quot;high&quot;, &quot;low&quot;, or &quot;auto&quot;. Unless stated otherwise it is &quot;auto&quot;.
+    /// JavaScript 字符串取值 “high”；属于 RequestPriority 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-high">Fetch Standard: 5.4 Request class</see>
@@ -10517,7 +10967,7 @@ public enum RequestPriority
     High = 0,
 
     /// <summary>
-    /// A request has an associated priority, which is &quot;high&quot;, &quot;low&quot;, or &quot;auto&quot;. Unless stated otherwise it is &quot;auto&quot;.
+    /// JavaScript 字符串取值 “low”；属于 RequestPriority 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-low">Fetch Standard: 5.4 Request class</see>
@@ -10526,7 +10976,7 @@ public enum RequestPriority
     Low = 1,
 
     /// <summary>
-    /// A request has an associated priority, which is &quot;high&quot;, &quot;low&quot;, or &quot;auto&quot;. Unless stated otherwise it is &quot;auto&quot;.
+    /// JavaScript 字符串取值 “auto”；属于 RequestPriority 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-auto">Fetch Standard: 5.4 Request class</see>
@@ -10541,11 +10991,12 @@ public enum RequestPriority
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#requestredirect">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
+[String]
 [ESName("RequestRedirect")]
 public enum RequestRedirect
 {
     /// <summary>
-    /// Fetch uses any response in the HTTP cache matching the request, not paying attention to staleness. If there was no response, it returns a network error. (Can only be used when request&apos;s mode is &quot;same-origin&quot;. Any cached redirects will be followed assuming request&apos;s redirect mode is &quot;follow&quot; and the redirects do not violate request&apos;s mode.)
+    /// JavaScript 字符串取值 “follow”；属于 RequestRedirect 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-follow">Fetch Standard: 5.4 Request class</see>
@@ -10554,7 +11005,7 @@ public enum RequestRedirect
     Follow = 0,
 
     /// <summary>
-    /// Fetch uses any response in the HTTP cache matching the request, not paying attention to staleness. If there was no response, it returns a network error. (Can only be used when request&apos;s mode is &quot;same-origin&quot;. Any cached redirects will be followed assuming request&apos;s redirect mode is &quot;follow&quot; and the redirects do not violate request&apos;s mode.)
+    /// JavaScript 字符串取值 “error”；属于 RequestRedirect 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-error">Fetch Standard: 5.4 Request class</see>
@@ -10563,7 +11014,7 @@ public enum RequestRedirect
     Error = 1,
 
     /// <summary>
-    /// A request has an associated redirect mode, which is &quot;follow&quot;, &quot;error&quot;, or &quot;manual&quot;. Unless stated otherwise, it is &quot;follow&quot;.
+    /// JavaScript 字符串取值 “manual”；属于 RequestRedirect 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-manual">Fetch Standard: 5.4 Request class</see>
@@ -10576,8 +11027,9 @@ public enum RequestRedirect
 /// WebIDL enum ResidentKeyRequirement。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-residentkeyrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-residentkeyrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
 /// </remarks>
+[String]
 [ESName("ResidentKeyRequirement")]
 public enum ResidentKeyRequirement
 {
@@ -10585,7 +11037,7 @@ public enum ResidentKeyRequirement
     /// JavaScript 字符串取值 “discouraged”；属于 ResidentKeyRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-residentkeyrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
     [ESName("discouraged")]
     Discouraged = 0,
@@ -10594,7 +11046,7 @@ public enum ResidentKeyRequirement
     /// JavaScript 字符串取值 “preferred”；属于 ResidentKeyRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-residentkeyrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
     [ESName("preferred")]
     Preferred = 1,
@@ -10603,7 +11055,7 @@ public enum ResidentKeyRequirement
     /// JavaScript 字符串取值 “required”；属于 ResidentKeyRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-residentkeyrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
     [ESName("required")]
     Required = 2
@@ -10615,6 +11067,7 @@ public enum ResidentKeyRequirement
 /// <remarks>
 /// <see href="https://drafts.csswg.org/resize-observer-1/#enumdef-resizeobserverboxoptions">Resize Observer Module Level 1: 2.1 ResizeObserver interface</see>
 /// </remarks>
+[String]
 [ESName("ResizeObserverBoxOptions")]
 public enum ResizeObserverBoxOptions
 {
@@ -10647,16 +11100,17 @@ public enum ResizeObserverBoxOptions
 }
 
 /// <summary>
-/// The ResizeQuality enumeration is used to express a preference for the interpolation quality to use when scaling images.
+/// WebIDL enum ResizeQuality。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#resizequality">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
+[String]
 [ESName("ResizeQuality")]
 public enum ResizeQuality
 {
     /// <summary>
-    /// The &quot;pixelated&quot; value indicates a preference for scaling the image to preserve the pixelation of the original as much as possible, with minor smoothing as necessary to avoid distorting the image when the target size is not a clean multiple of the original.
+    /// JavaScript 字符串取值 “pixelated”；属于 ResizeQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-pixelated">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -10665,7 +11119,7 @@ public enum ResizeQuality
     Pixelated = 0,
 
     /// <summary>
-    /// The &quot;low&quot; value indicates a preference for a low level of image interpolation quality. Low-quality image interpolation may be more computationally efficient than higher settings.
+    /// JavaScript 字符串取值 “low”；属于 ResizeQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-low">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -10674,7 +11128,7 @@ public enum ResizeQuality
     Low = 1,
 
     /// <summary>
-    /// The &quot;medium&quot; value indicates a preference for a medium level of image interpolation quality.
+    /// JavaScript 字符串取值 “medium”；属于 ResizeQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-medium">HTML Standard: 8.11.2 The ImageBitmap interface</see>
@@ -10698,11 +11152,12 @@ public enum ResizeQuality
 /// <remarks>
 /// <see href="https://fetch.spec.whatwg.org/#responsetype">Fetch Standard: 5.5 Response class</see>
 /// </remarks>
+[String]
 [ESName("ResponseType")]
 public enum ResponseType
 {
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “basic”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-basic">Fetch Standard: 5.5 Response class</see>
@@ -10711,7 +11166,7 @@ public enum ResponseType
     Basic = 0,
 
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “cors”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-cors">Fetch Standard: 5.5 Response class</see>
@@ -10720,7 +11175,7 @@ public enum ResponseType
     Cors = 1,
 
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “default”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-default">Fetch Standard: 5.5 Response class</see>
@@ -10729,7 +11184,7 @@ public enum ResponseType
     Default = 2,
 
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “error”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-error">Fetch Standard: 5.5 Response class</see>
@@ -10738,7 +11193,7 @@ public enum ResponseType
     Error = 3,
 
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “opaque”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-opaque">Fetch Standard: 5.5 Response class</see>
@@ -10747,7 +11202,7 @@ public enum ResponseType
     Opaque = 4,
 
     /// <summary>
-    /// A response has an associated type which is &quot;basic&quot;, &quot;cors&quot;, &quot;default&quot;, &quot;error&quot;, &quot;opaque&quot;, or &quot;opaqueredirect&quot;. Unless stated otherwise, it is &quot;default&quot;.
+    /// JavaScript 字符串取值 “opaqueredirect”；属于 ResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-opaqueredirect">Fetch Standard: 5.5 Response class</see>
@@ -10762,6 +11217,7 @@ public enum ResponseType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewriterformat">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
+[String]
 [ESName("RewriterFormat")]
 public enum RewriterFormat
 {
@@ -10775,7 +11231,7 @@ public enum RewriterFormat
     AsIs = 0,
 
     /// <summary>
-    /// The rewriting should preserve the format of the original text. &quot;plain-text&quot;
+    /// JavaScript 字符串取值 “plain-text”；属于 RewriterFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterformat-plain-text">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10784,7 +11240,7 @@ public enum RewriterFormat
     PlainText = 1,
 
     /// <summary>
-    /// The rewriting should convert the text to plain text, removing any formatting or markup language that may be present in the original. &quot;markdown&quot;
+    /// JavaScript 字符串取值 “markdown”；属于 RewriterFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterformat-markdown">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10799,6 +11255,7 @@ public enum RewriterFormat
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewriterlength">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
+[String]
 [ESName("RewriterLength")]
 public enum RewriterLength
 {
@@ -10812,7 +11269,7 @@ public enum RewriterLength
     AsIs = 0,
 
     /// <summary>
-    /// The rewriting should aim to preserve the approximate length of the original text. &quot;shorter&quot;
+    /// JavaScript 字符串取值 “shorter”；属于 RewriterLength 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterlength-shorter">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10821,7 +11278,7 @@ public enum RewriterLength
     Shorter = 1,
 
     /// <summary>
-    /// The rewriting should make the text more concise than the original, omitting or shortening as necessary such that the end result is shorter. &quot;longer&quot;
+    /// JavaScript 字符串取值 “longer”；属于 RewriterLength 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterlength-longer">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10836,6 +11293,7 @@ public enum RewriterLength
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewritertone">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
+[String]
 [ESName("RewriterTone")]
 public enum RewriterTone
 {
@@ -10849,7 +11307,7 @@ public enum RewriterTone
     AsIs = 0,
 
     /// <summary>
-    /// The rewriting should preserve the tone of the original text. &quot;more-formal&quot;
+    /// JavaScript 字符串取值 “more-formal”；属于 RewriterTone 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewritertone-more-formal">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10858,7 +11316,7 @@ public enum RewriterTone
     MoreFormal = 1,
 
     /// <summary>
-    /// The rewriting should make the text more formal than the original, using more precise terminology, avoiding contractions and slang, and employing a more professional tone suitable for academic, business, or official contexts. &quot;more-casual&quot;
+    /// JavaScript 字符串取值 “more-casual”；属于 RewriterTone 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewritertone-more-casual">Writing Assistance APIs: 4.4.3 Options</see>
@@ -10873,6 +11331,7 @@ public enum RewriterTone
 /// <remarks>
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-routersourceenum">Service Workers Nightly: 4.5 InstallEvent</see>
 /// </remarks>
+[String]
 [ESName("RouterSourceEnum")]
 public enum RouterSourceEnum
 {
@@ -10919,6 +11378,7 @@ public enum RouterSourceEnum
 /// <remarks>
 /// <see href="https://w3c.github.io/webextensions/specification/#enumdef-runat">Web Extensions: 13.2.12 RunAt enum</see>
 /// </remarks>
+[String]
 [ESName("RunAt")]
 public enum RunAt
 {
@@ -10956,6 +11416,7 @@ public enum RunAt
 /// <remarks>
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-runningstatus">Service Workers Nightly: 4.5 InstallEvent</see>
 /// </remarks>
+[String]
 [ESName("RunningStatus")]
 public enum RunningStatus
 {
@@ -10984,6 +11445,7 @@ public enum RunningStatus
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframeciphersuite">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
+[String]
 [ESName("SFrameCipherSuite")]
 public enum SFrameCipherSuite
 {
@@ -11066,6 +11528,7 @@ public enum SFrameCipherSuite
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframetransformerroreventtype">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
+[String]
 [ESName("SFrameTransformErrorEventType")]
 public enum SFrameTransformErrorEventType
 {
@@ -11103,6 +11566,7 @@ public enum SFrameTransformErrorEventType
 /// <remarks>
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframetype">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
+[String]
 [ESName("SFrameType")]
 public enum SFrameType
 {
@@ -11131,6 +11595,7 @@ public enum SFrameType
 /// <remarks>
 /// <see href="https://privacycg.github.io/saa-non-cookie-storage/#enumdef-samesitecookiestype">Extending Storage Access API (SAA) to non-cookie storage: 2.3.9 Shared Workers</see>
 /// </remarks>
+[String]
 [ESName("SameSiteCookiesType")]
 public enum SameSiteCookiesType
 {
@@ -11159,11 +11624,12 @@ public enum SameSiteCookiesType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#sanitizerpresets">HTML Standard: 8.5 DOM parsing and serialization APIs</see>
 /// </remarks>
+[String]
 [ESName("SanitizerPresets")]
 public enum SanitizerPresets
 {
     /// <summary>
-    /// Assert: configuration is &quot;default&quot;.
+    /// JavaScript 字符串取值 “default”；属于 SanitizerPresets 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizerpresets-default">HTML Standard: 8.6.3.1 Configuration invariants</see>
@@ -11178,6 +11644,7 @@ public enum SanitizerPresets
 /// <remarks>
 /// <see href="https://wicg.github.io/idle-detection/#enumdef-screenidlestate">Idle Detection API: 2.1.2 The ScreenIdleState enum</see>
 /// </remarks>
+[String]
 [ESName("ScreenIdleState")]
 public enum ScreenIdleState
 {
@@ -11206,6 +11673,7 @@ public enum ScreenIdleState
 /// <remarks>
 /// <see href="https://w3c.github.io/long-animation-frames/#enumdef-scriptinvokertype">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
 /// </remarks>
+[String]
 [ESName("ScriptInvokerType")]
 public enum ScriptInvokerType
 {
@@ -11270,6 +11738,7 @@ public enum ScriptInvokerType
 /// <remarks>
 /// <see href="https://w3c.github.io/long-animation-frames/#enumdef-scriptwindowattribution">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
 /// </remarks>
+[String]
 [ESName("ScriptWindowAttribution")]
 public enum ScriptWindowAttribution
 {
@@ -11325,6 +11794,7 @@ public enum ScriptWindowAttribution
 /// <remarks>
 /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#enumdef-scriptingpolicyviolationtype">Scripting Policy: 2.7 Reporting Violations</see>
 /// </remarks>
+[String]
 [ESName("ScriptingPolicyViolationType")]
 public enum ScriptingPolicyViolationType
 {
@@ -11371,6 +11841,7 @@ public enum ScriptingPolicyViolationType
 /// <remarks>
 /// <see href="https://drafts.csswg.org/scroll-animations-1/#enumdef-scrollaxis">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollAxis")]
 public enum ScrollAxis
 {
@@ -11417,11 +11888,12 @@ public enum ScrollAxis
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrollbehavior">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollBehavior")]
 public enum ScrollBehavior
 {
     /// <summary>
-    /// behavior is &quot;auto&quot; and element is not null and its computed value of the &apos;scroll-behavior&apos; property is &apos;&apos;scroll-behavior/smooth&apos;&apos;, or
+    /// JavaScript 字符串取值 “auto”；属于 ScrollBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollbehavior-auto">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
@@ -11439,7 +11911,7 @@ public enum ScrollBehavior
     Instant = 1,
 
     /// <summary>
-    /// behavior is &quot;auto&quot; and element is not null and its computed value of the &apos;scroll-behavior&apos; property is &apos;&apos;scroll-behavior/smooth&apos;&apos;, or
+    /// JavaScript 字符串取值 “smooth”；属于 ScrollBehavior 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollbehavior-smooth">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
@@ -11454,6 +11926,7 @@ public enum ScrollBehavior
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrollintoviewcontainer">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollIntoViewContainer")]
 public enum ScrollIntoViewContainer
 {
@@ -11482,6 +11955,7 @@ public enum ScrollIntoViewContainer
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrolllogicalposition">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollLogicalPosition")]
 public enum ScrollLogicalPosition
 {
@@ -11528,11 +12002,12 @@ public enum ScrollLogicalPosition
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#scrollrestoration">HTML Standard: 7.2.5 The History interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollRestoration")]
 public enum ScrollRestoration
 {
     /// <summary>
-    /// scroll restoration mode, a scroll restoration mode, initially &quot;auto&quot;.
+    /// JavaScript 字符串取值 “auto”；属于 ScrollRestoration 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#dom-scrollrestoration-auto">HTML Standard: 7.4.1.1 Session history entries</see>
@@ -11541,7 +12016,7 @@ public enum ScrollRestoration
     Auto = 0,
 
     /// <summary>
-    /// By default, using this method will delay the browser&apos;s scroll restoration logic for &quot;traverse&quot; or &quot;reload&quot; navigations, or its scroll-reset/scroll-to-a-fragment logic for &quot;push&quot; or &quot;replace&quot; navigations, until any handlers&apos; returned promises settle. The scroll option can be set to &quot;manual&quot; to turn off any browser-driven scroll behavior entirely for this navigation, or scroll() can be called before the promise settles to trigger this behavior early.
+    /// JavaScript 字符串取值 “manual”；属于 ScrollRestoration 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#dom-scrollrestoration-manual">HTML Standard: 7.4.1.1 Session history entries</see>
@@ -11556,6 +12031,7 @@ public enum ScrollRestoration
 /// <remarks>
 /// <see href="https://w3c.github.io/webvtt/#enumdef-scrollsetting">WebVTT: The Web Video Text Tracks Format: 9.2 The VTTRegion interface</see>
 /// </remarks>
+[String]
 [ESName("ScrollSetting")]
 public enum ScrollSetting
 {
@@ -11584,6 +12060,7 @@ public enum ScrollSetting
 /// <remarks>
 /// <see href="https://w3c.github.io/secure-payment-confirmation/#enumdef-securepaymentconfirmationavailability">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
 /// </remarks>
+[String]
 [ESName("SecurePaymentConfirmationAvailability")]
 public enum SecurePaymentConfirmationAvailability
 {
@@ -11639,6 +12116,7 @@ public enum SecurePaymentConfirmationAvailability
 /// <remarks>
 /// <see href="https://w3c.github.io/secure-payment-confirmation/#enumdef-securepaymentconfirmationcapability">Secure Payment Confirmation: 4.7.1 SecurePaymentConfirmationCapability Enumeration</see>
 /// </remarks>
+[String]
 [ESName("SecurePaymentConfirmationCapability")]
 public enum SecurePaymentConfirmationCapability
 {
@@ -11658,6 +12136,7 @@ public enum SecurePaymentConfirmationCapability
 /// <remarks>
 /// <see href="https://w3c.github.io/webappsec-csp/#enumdef-securitypolicyviolationeventdisposition">Content Security Policy Level 3: 5.1 Violation DOM Events</see>
 /// </remarks>
+[String]
 [ESName("SecurityPolicyViolationEventDisposition")]
 public enum SecurityPolicyViolationEventDisposition
 {
@@ -11681,11 +12160,12 @@ public enum SecurityPolicyViolationEventDisposition
 }
 
 /// <summary>
-/// This MediaStreamTrack source does not set metadata in VideoFrameMetadata of VideoFrames related to human faces or human face landmarks, that is, to any Segment which has the type set to any of the alternatives listed in enumeration SegmentType. As an input, this is interpreted as a command to turn off the setting of human face and landmark detection.
+/// WebIDL enum SegmentType。定义于 Media Capture and Streams Extensions。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype">Media Capture and Streams Extensions: 17.2 Segment</see>
 /// </remarks>
+[String]
 [ESName("SegmentType")]
 public enum SegmentType
 {
@@ -11741,11 +12221,12 @@ public enum SegmentType
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#selectionmode">HTML Standard: 4.10.20 APIs for the text control selections</see>
 /// </remarks>
+[String]
 [ESName("SelectionMode")]
 public enum SelectionMode
 {
     /// <summary>
-    /// If the fourth argument&apos;s value is &quot;select&quot;
+    /// JavaScript 字符串取值 “select”；属于 SelectionMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-select">HTML Standard: 4.10.20 APIs for the text control selections</see>
@@ -11754,7 +12235,7 @@ public enum SelectionMode
     Select = 0,
 
     /// <summary>
-    /// If the fourth argument&apos;s value is &quot;start&quot;
+    /// JavaScript 字符串取值 “start”；属于 SelectionMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-start">HTML Standard: 4.10.20 APIs for the text control selections</see>
@@ -11763,7 +12244,7 @@ public enum SelectionMode
     Start = 1,
 
     /// <summary>
-    /// If the fourth argument&apos;s value is &quot;end&quot;
+    /// JavaScript 字符串取值 “end”；属于 SelectionMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-end">HTML Standard: 4.10.20 APIs for the text control selections</see>
@@ -11772,7 +12253,7 @@ public enum SelectionMode
     End = 2,
 
     /// <summary>
-    /// If the fourth argument&apos;s value is &quot;preserve&quot;
+    /// JavaScript 字符串取值 “preserve”；属于 SelectionMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-preserve">HTML Standard: 4.10.20 APIs for the text control selections</see>
@@ -11782,11 +12263,12 @@ public enum SelectionMode
 }
 
 /// <summary>
-/// selfBrowserSurface of type SelfCapturePreferenceEnum
+/// WebIDL enum SelfCapturePreferenceEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-selfcapturepreferenceenum">Screen Capture: 5.4.4 SelfCapturePreferenceEnum</see>
 /// </remarks>
+[String]
 [ESName("SelfCapturePreferenceEnum")]
 public enum SelfCapturePreferenceEnum
 {
@@ -11815,6 +12297,7 @@ public enum SelfCapturePreferenceEnum
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker/state">MDN Web Docs: ServiceWorkerState</see>
 /// </remarks>
+[String]
 [ESName("ServiceWorkerState")]
 public enum ServiceWorkerState
 {
@@ -11879,6 +12362,7 @@ public enum ServiceWorkerState
 /// <remarks>
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-serviceworkerupdateviacache">Service Workers Nightly: 3.2 ServiceWorkerRegistration</see>
 /// </remarks>
+[String]
 [ESName("ServiceWorkerUpdateViaCache")]
 public enum ServiceWorkerUpdateViaCache
 {
@@ -11916,11 +12400,12 @@ public enum ServiceWorkerUpdateViaCache
 /// <remarks>
 /// <see href="https://dom.spec.whatwg.org/#enumdef-shadowrootmode">DOM Standard: 4.8 Interface ShadowRoot</see>
 /// </remarks>
+[String]
 [ESName("ShadowRootMode")]
 public enum ShadowRootMode
 {
     /// <summary>
-    /// If open is true and shadow&apos;s mode is not &quot;open&quot;, then return null.
+    /// JavaScript 字符串取值 “open”；属于 ShadowRootMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-shadowrootmode-open">DOM Standard: 4.8 Interface ShadowRoot</see>
@@ -11929,7 +12414,7 @@ public enum ShadowRootMode
     Open = 0,
 
     /// <summary>
-    /// Returns the invocation target objects of event&apos;s path (objects on which listeners will be invoked), except for any nodes in shadow trees of which the shadow root&apos;s mode is &quot;closed&quot; that are not reachable from event&apos;s currentTarget.
+    /// JavaScript 字符串取值 “closed”；属于 ShadowRootMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-shadowrootmode-closed">DOM Standard: 4.8 Interface ShadowRoot</see>
@@ -11944,6 +12429,7 @@ public enum ShadowRootMode
 /// <remarks>
 /// <see href="https://dom.spec.whatwg.org/#enumdef-slotassignmentmode">DOM Standard: 4.8 Interface ShadowRoot</see>
 /// </remarks>
+[String]
 [ESName("SlotAssignmentMode")]
 public enum SlotAssignmentMode
 {
@@ -11972,6 +12458,7 @@ public enum SlotAssignmentMode
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#enumdef-spatialnavigationdirection">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
 /// </remarks>
+[String]
 [ESName("SpatialNavigationDirection")]
 public enum SpatialNavigationDirection
 {
@@ -12013,11 +12500,59 @@ public enum SpatialNavigationDirection
 }
 
 /// <summary>
+/// WebIDL enum SpeechRecognitionAvailabilityStatus。定义于 Web Speech API。
+/// </summary>
+/// <remarks>
+/// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionavailabilitystatus">Web Speech API: 4.1 The SpeechRecognition Interface</see>
+/// </remarks>
+[String]
+[ESName("SpeechRecognitionAvailabilityStatus")]
+public enum SpeechRecognitionAvailabilityStatus
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “unavailable”；属于 SpeechRecognitionAvailabilityStatus 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-unavailable">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
+    /// </remarks>
+    [ESName("unavailable")]
+    Unavailable = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “downloadable”；属于 SpeechRecognitionAvailabilityStatus 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-downloadable">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
+    /// </remarks>
+    [ESName("downloadable")]
+    Downloadable = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “downloading”；属于 SpeechRecognitionAvailabilityStatus 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-downloading">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
+    /// </remarks>
+    [ESName("downloading")]
+    Downloading = 2,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “available”；属于 SpeechRecognitionAvailabilityStatus 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-available">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
+    /// </remarks>
+    [ESName("available")]
+    Available = 3
+}
+
+/// <summary>
 /// WebIDL enum SpeechRecognitionErrorCode。定义于 Web Speech API。
 /// </summary>
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionerrorcode">Web Speech API: 4.1 The SpeechRecognition Interface</see>
 /// </remarks>
+[String]
 [ESName("SpeechRecognitionErrorCode")]
 public enum SpeechRecognitionErrorCode
 {
@@ -12040,7 +12575,7 @@ public enum SpeechRecognitionErrorCode
     Aborted = 1,
 
     /// <summary>
-    /// &quot;audio-capture&quot;
+    /// JavaScript 字符串取值 “audio-capture”；属于 SpeechRecognitionErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-audio-capture">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
@@ -12058,7 +12593,7 @@ public enum SpeechRecognitionErrorCode
     Network = 3,
 
     /// <summary>
-    /// &quot;not-allowed&quot;
+    /// JavaScript 字符串取值 “not-allowed”；属于 SpeechRecognitionErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-not-allowed">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
@@ -12067,7 +12602,7 @@ public enum SpeechRecognitionErrorCode
     NotAllowed = 4,
 
     /// <summary>
-    /// &quot;service-not-allowed&quot;
+    /// JavaScript 字符串取值 “service-not-allowed”；属于 SpeechRecognitionErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-service-not-allowed">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
@@ -12076,7 +12611,7 @@ public enum SpeechRecognitionErrorCode
     ServiceNotAllowed = 5,
 
     /// <summary>
-    /// &quot;language-not-supported&quot;
+    /// JavaScript 字符串取值 “language-not-supported”；属于 SpeechRecognitionErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-language-not-supported">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
@@ -12085,7 +12620,7 @@ public enum SpeechRecognitionErrorCode
     LanguageNotSupported = 6,
 
     /// <summary>
-    /// &quot;phrases-not-supported&quot;
+    /// JavaScript 字符串取值 “phrases-not-supported”；属于 SpeechRecognitionErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-phrases-not-supported">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
@@ -12100,6 +12635,7 @@ public enum SpeechRecognitionErrorCode
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionquality">Web Speech API: 4.1 The SpeechRecognition Interface</see>
 /// </remarks>
+[String]
 [ESName("SpeechRecognitionQuality")]
 public enum SpeechRecognitionQuality
 {
@@ -12122,7 +12658,7 @@ public enum SpeechRecognitionQuality
     Dictation = 1,
 
     /// <summary>
-    /// &quot;conversation&quot;
+    /// JavaScript 字符串取值 “conversation”；属于 SpeechRecognitionQuality 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionquality-conversation">Web Speech API: 4.1.4 SpeechRecognitionQuality Enum Values</see>
@@ -12137,6 +12673,7 @@ public enum SpeechRecognitionQuality
 /// <remarks>
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechsynthesiserrorcode">Web Speech API: 4.2 The SpeechSynthesis Interface</see>
 /// </remarks>
+[String]
 [ESName("SpeechSynthesisErrorCode")]
 public enum SpeechSynthesisErrorCode
 {
@@ -12150,7 +12687,7 @@ public enum SpeechSynthesisErrorCode
     Canceled = 0,
 
     /// <summary>
-    /// &quot;interrupted&quot;
+    /// JavaScript 字符串取值 “interrupted”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-interrupted">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12159,7 +12696,7 @@ public enum SpeechSynthesisErrorCode
     Interrupted = 1,
 
     /// <summary>
-    /// &quot;audio-busy&quot;
+    /// JavaScript 字符串取值 “audio-busy”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-audio-busy">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12168,7 +12705,7 @@ public enum SpeechSynthesisErrorCode
     AudioBusy = 2,
 
     /// <summary>
-    /// &quot;audio-hardware&quot;
+    /// JavaScript 字符串取值 “audio-hardware”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-audio-hardware">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12186,7 +12723,7 @@ public enum SpeechSynthesisErrorCode
     Network = 4,
 
     /// <summary>
-    /// &quot;synthesis-unavailable&quot;
+    /// JavaScript 字符串取值 “synthesis-unavailable”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-synthesis-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12195,7 +12732,7 @@ public enum SpeechSynthesisErrorCode
     SynthesisUnavailable = 5,
 
     /// <summary>
-    /// &quot;synthesis-failed&quot;
+    /// JavaScript 字符串取值 “synthesis-failed”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-synthesis-failed">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12204,7 +12741,7 @@ public enum SpeechSynthesisErrorCode
     SynthesisFailed = 6,
 
     /// <summary>
-    /// &quot;language-unavailable&quot;
+    /// JavaScript 字符串取值 “language-unavailable”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-language-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12213,7 +12750,7 @@ public enum SpeechSynthesisErrorCode
     LanguageUnavailable = 7,
 
     /// <summary>
-    /// &quot;voice-unavailable&quot;
+    /// JavaScript 字符串取值 “voice-unavailable”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-voice-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12222,7 +12759,7 @@ public enum SpeechSynthesisErrorCode
     VoiceUnavailable = 8,
 
     /// <summary>
-    /// &quot;text-too-long&quot;
+    /// JavaScript 字符串取值 “text-too-long”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-text-too-long">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12231,7 +12768,7 @@ public enum SpeechSynthesisErrorCode
     TextTooLong = 9,
 
     /// <summary>
-    /// &quot;invalid-argument&quot;
+    /// JavaScript 字符串取值 “invalid-argument”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-invalid-argument">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12240,7 +12777,7 @@ public enum SpeechSynthesisErrorCode
     InvalidArgument = 10,
 
     /// <summary>
-    /// &quot;not-allowed&quot;
+    /// JavaScript 字符串取值 “not-allowed”；属于 SpeechSynthesisErrorCode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-not-allowed">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
@@ -12255,6 +12792,7 @@ public enum SpeechSynthesisErrorCode
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizerformat">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
+[String]
 [ESName("SummarizerFormat")]
 public enum SummarizerFormat
 {
@@ -12268,7 +12806,7 @@ public enum SummarizerFormat
     PlainText = 0,
 
     /// <summary>
-    /// The summary should not contain any formatting or markup language. &quot;markdown&quot;
+    /// JavaScript 字符串取值 “markdown”；属于 SummarizerFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerformat-markdown">Writing Assistance APIs: 2.4.3 Options</see>
@@ -12283,6 +12821,7 @@ public enum SummarizerFormat
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizerlength">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
+[String]
 [ESName("SummarizerLength")]
 public enum SummarizerLength
 {
@@ -12320,6 +12859,7 @@ public enum SummarizerLength
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizertype">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
+[String]
 [ESName("SummarizerType")]
 public enum SummarizerType
 {
@@ -12333,7 +12873,7 @@ public enum SummarizerType
     Tldr = 0,
 
     /// <summary>
-    /// The summary should be short and to the point, providing a quick overview of the input, suitable for a busy reader. &quot;teaser&quot;
+    /// JavaScript 字符串取值 “teaser”；属于 SummarizerType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-teaser">Writing Assistance APIs: 2.4.3 Options</see>
@@ -12342,7 +12882,7 @@ public enum SummarizerType
     Teaser = 1,
 
     /// <summary>
-    /// The summary should focus on the most interesting or intriguing parts of the input, designed to draw the reader in to read more. &quot;key-points&quot;
+    /// JavaScript 字符串取值 “key-points”；属于 SummarizerType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-key-points">Writing Assistance APIs: 2.4.3 Options</see>
@@ -12351,7 +12891,7 @@ public enum SummarizerType
     KeyPoints = 2,
 
     /// <summary>
-    /// The summary should extract the most important points from the input, presented as a bulleted list. &quot;headline&quot;
+    /// JavaScript 字符串取值 “headline”；属于 SummarizerType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-headline">Writing Assistance APIs: 2.4.3 Options</see>
@@ -12361,11 +12901,12 @@ public enum SummarizerType
 }
 
 /// <summary>
-/// surfaceSwitching of type SurfaceSwitchingPreferenceEnum
+/// WebIDL enum SurfaceSwitchingPreferenceEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-surfaceswitchingpreferenceenum">Screen Capture: 5.4.7 SurfaceSwitchingPreferenceEnum</see>
 /// </remarks>
+[String]
 [ESName("SurfaceSwitchingPreferenceEnum")]
 public enum SurfaceSwitchingPreferenceEnum
 {
@@ -12389,11 +12930,12 @@ public enum SurfaceSwitchingPreferenceEnum
 }
 
 /// <summary>
-/// systemAudio of type SystemAudioPreferenceEnum
+/// WebIDL enum SystemAudioPreferenceEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-systemaudiopreferenceenum">Screen Capture: 5.4.5 SystemAudioPreferenceEnum</see>
 /// </remarks>
+[String]
 [ESName("SystemAudioPreferenceEnum")]
 public enum SystemAudioPreferenceEnum
 {
@@ -12422,6 +12964,7 @@ public enum SystemAudioPreferenceEnum
 /// <remarks>
 /// <see href="https://wicg.github.io/scheduling-apis/#enumdef-taskpriority">Prioritized Task Scheduling: 2.1 Task and Continuation Priorities</see>
 /// </remarks>
+[String]
 [ESName("TaskPriority")]
 public enum TaskPriority
 {
@@ -12459,6 +13002,7 @@ public enum TaskPriority
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#texttrackkind">HTML Standard: 4.8.11.11.5 Text track API</see>
 /// </remarks>
+[String]
 [ESName("TextTrackKind")]
 public enum TextTrackKind
 {
@@ -12514,11 +13058,12 @@ public enum TextTrackKind
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#texttrackmode">HTML Standard: 4.8.11.11.5 Text track API</see>
 /// </remarks>
+[String]
 [ESName("TextTrackMode")]
 public enum TextTrackMode
 {
     /// <summary>
-    /// When the user agent is required to populate the list of pending text tracks of a media element, the user agent must add to the element&apos;s list of pending text tracks each text track in the element&apos;s list of text tracks whose text track mode is not disabled and whose text track readiness state is loading.
+    /// JavaScript 字符串取值 “disabled”；属于 TextTrackMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-disabled">HTML Standard: 4.8.11.11.5 Text track API</see>
@@ -12527,7 +13072,7 @@ public enum TextTrackMode
     Disabled = 0,
 
     /// <summary>
-    /// If there are any text tracks in the media element&apos;s list of text tracks whose text track kind is chapters or metadata that correspond to track elements with a default attribute set whose text track mode is set to disabled, then set the text track mode of all such tracks to hidden.
+    /// JavaScript 字符串取值 “hidden”；属于 TextTrackMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-hidden">HTML Standard: 4.8.11.11.5 Text track API</see>
@@ -12536,7 +13081,7 @@ public enum TextTrackMode
     Hidden = 1,
 
     /// <summary>
-    /// The user agent must synchronously unset this flag whenever the text track cue is removed from its text track&apos;s text track list of cues; whenever the text track itself is removed from its media element&apos;s list of text tracks or has its text track mode changed to disabled; and whenever the media element&apos;s readyState is changed back to HAVE_NOTHING. When the flag is unset in this way for one or more cues in text tracks that were showing prior to the relevant incident, the user agent must, after having unset the flag for all the affected cues, apply the rules for updating the text track rendering of those text tracks....
+    /// JavaScript 字符串取值 “showing”；属于 TextTrackMode 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-showing">HTML Standard: 4.8.11.11.5 Text track API</see>
@@ -12549,8 +13094,9 @@ public enum TextTrackMode
 /// WebIDL enum TokenBindingStatus。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-tokenbindingstatus">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-tokenbindingstatus">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
 /// </remarks>
+[String]
 [ESName("TokenBindingStatus")]
 public enum TokenBindingStatus
 {
@@ -12558,7 +13104,7 @@ public enum TokenBindingStatus
     /// JavaScript 字符串取值 “present”；属于 TokenBindingStatus 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-tokenbindingstatus-present">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-tokenbindingstatus-present">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
     /// </remarks>
     [ESName("present")]
     Present = 0,
@@ -12567,7 +13113,7 @@ public enum TokenBindingStatus
     /// JavaScript 字符串取值 “supported”；属于 TokenBindingStatus 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-tokenbindingstatus-supported">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-tokenbindingstatus-supported">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
     /// </remarks>
     [ESName("supported")]
     Supported = 1
@@ -12579,6 +13125,7 @@ public enum TokenBindingStatus
 /// <remarks>
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-tokenversion">Private State Token API: Private State Token API</see>
 /// </remarks>
+[String]
 [ESName("TokenVersion")]
 public enum TokenVersion
 {
@@ -12593,11 +13140,12 @@ public enum TokenVersion
 }
 
 /// <summary>
-/// Add touchType, altitudeAngle, azimuthAngle (Safari iOS 10.3 extensions for stylus)
+/// WebIDL enum TouchType。定义于 Touch Events - Level 2。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/touch-events/#dom-touchtype">Touch Events - Level 2: 3 Touch Interface</see>
 /// </remarks>
+[String]
 [ESName("TouchType")]
 public enum TouchType
 {
@@ -12611,7 +13159,7 @@ public enum TouchType
     Direct = 0,
 
     /// <summary>
-    /// Add touchType, altitudeAngle, azimuthAngle (Safari iOS 10.3 extensions for stylus)
+    /// JavaScript 字符串取值 “stylus”；属于 TouchType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/touch-events/#dom-touchtype-stylus">Touch Events - Level 2: 3 Touch Interface</see>
@@ -12621,16 +13169,17 @@ public enum TouchType
 }
 
 /// <summary>
-/// If present, the transferFunction member represents that the video track requires the specified transfer function to be understood by the UA. Transfer function describes the electro-optical algorithm supported by the rendering capabilities of a user agent, independent of the display, to map the source colors in the decoded media into the colors to be displayed. Valid inputs are defined by TransferFunction. transferFunction is only applicable to MediaDecodingConfiguration for types media-source and file.
+/// WebIDL enum TransferFunction。定义于 Media Capabilities。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-transferfunction">Media Capabilities: 2.1.7 TransferFunction</see>
 /// </remarks>
+[String]
 [ESName("TransferFunction")]
 public enum TransferFunction
 {
     /// <summary>
-    /// srgb, representing the transfer function defined by !sRGB.
+    /// JavaScript 字符串取值 “srgb”；属于 TransferFunction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-transferfunction-srgb">Media Capabilities: 2.1.7 TransferFunction</see>
@@ -12648,7 +13197,7 @@ public enum TransferFunction
     Pq = 1,
 
     /// <summary>
-    /// hlg, representing the &quot;Hybrid Log Gamma&quot; transfer function defined by BT.2100.
+    /// JavaScript 字符串取值 “hlg”；属于 TransferFunction 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-transferfunction-hlg">Media Capabilities: 2.1.7 TransferFunction</see>
@@ -12661,8 +13210,9 @@ public enum TransferFunction
 /// WebIDL enum USBDirection。定义于 WebUSB API。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webusb/#enumdef-usbdirection">WebUSB API: 6.6 The USBEndpoint Interface</see>
+/// <see href="https://usb.spec.whatwg.org/#enumdef-usbdirection">WebUSB API: 6.6 The USBEndpoint Interface</see>
 /// </remarks>
+[String]
 [ESName("USBDirection")]
 public enum USBDirection
 {
@@ -12670,7 +13220,7 @@ public enum USBDirection
     /// JavaScript 字符串取值 “in”；属于 USBDirection 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbdirection-in">WebUSB API: 6.6 The USBEndpoint Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbdirection-in">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
     [ESName("in")]
     In = 0,
@@ -12679,7 +13229,7 @@ public enum USBDirection
     /// JavaScript 字符串取值 “out”；属于 USBDirection 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbdirection-out">WebUSB API: 6.6 The USBEndpoint Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbdirection-out">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
     [ESName("out")]
     Out = 1
@@ -12689,8 +13239,9 @@ public enum USBDirection
 /// WebIDL enum USBEndpointType。定义于 WebUSB API。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webusb/#enumdef-usbendpointtype">WebUSB API: 6.6 The USBEndpoint Interface</see>
+/// <see href="https://usb.spec.whatwg.org/#enumdef-usbendpointtype">WebUSB API: 6.6 The USBEndpoint Interface</see>
 /// </remarks>
+[String]
 [ESName("USBEndpointType")]
 public enum USBEndpointType
 {
@@ -12698,7 +13249,7 @@ public enum USBEndpointType
     /// JavaScript 字符串取值 “bulk”；属于 USBEndpointType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbendpointtype-bulk">WebUSB API: 6.6 The USBEndpoint Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-bulk">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
     [ESName("bulk")]
     Bulk = 0,
@@ -12707,7 +13258,7 @@ public enum USBEndpointType
     /// JavaScript 字符串取值 “interrupt”；属于 USBEndpointType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbendpointtype-interrupt">WebUSB API: 6.6 The USBEndpoint Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-interrupt">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
     [ESName("interrupt")]
     Interrupt = 1,
@@ -12716,7 +13267,7 @@ public enum USBEndpointType
     /// JavaScript 字符串取值 “isochronous”；属于 USBEndpointType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbendpointtype-isochronous">WebUSB API: 6.6 The USBEndpoint Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-isochronous">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
     [ESName("isochronous")]
     Isochronous = 2
@@ -12726,8 +13277,9 @@ public enum USBEndpointType
 /// WebIDL enum USBRecipient。定义于 WebUSB API。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webusb/#enumdef-usbrecipient">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+/// <see href="https://usb.spec.whatwg.org/#enumdef-usbrecipient">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
 /// </remarks>
+[String]
 [ESName("USBRecipient")]
 public enum USBRecipient
 {
@@ -12735,7 +13287,7 @@ public enum USBRecipient
     /// JavaScript 字符串取值 “device”；属于 USBRecipient 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrecipient-device">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-device">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("device")]
     Device = 0,
@@ -12744,7 +13296,7 @@ public enum USBRecipient
     /// JavaScript 字符串取值 “interface”；属于 USBRecipient 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrecipient-interface">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-interface">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("interface")]
     Interface = 1,
@@ -12753,7 +13305,7 @@ public enum USBRecipient
     /// JavaScript 字符串取值 “endpoint”；属于 USBRecipient 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrecipient-endpoint">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-endpoint">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("endpoint")]
     Endpoint = 2,
@@ -12762,7 +13314,7 @@ public enum USBRecipient
     /// JavaScript 字符串取值 “other”；属于 USBRecipient 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrecipient-other">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-other">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("other")]
     Other = 3
@@ -12772,8 +13324,9 @@ public enum USBRecipient
 /// WebIDL enum USBRequestType。定义于 WebUSB API。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webusb/#enumdef-usbrequesttype">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+/// <see href="https://usb.spec.whatwg.org/#enumdef-usbrequesttype">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
 /// </remarks>
+[String]
 [ESName("USBRequestType")]
 public enum USBRequestType
 {
@@ -12781,7 +13334,7 @@ public enum USBRequestType
     /// JavaScript 字符串取值 “standard”；属于 USBRequestType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrequesttype-standard">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-standard">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("standard")]
     Standard = 0,
@@ -12790,7 +13343,7 @@ public enum USBRequestType
     /// JavaScript 字符串取值 “class”；属于 USBRequestType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrequesttype-class">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-class">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("class")]
     Class = 1,
@@ -12799,7 +13352,7 @@ public enum USBRequestType
     /// JavaScript 字符串取值 “vendor”；属于 USBRequestType 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbrequesttype-vendor">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-vendor">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
     [ESName("vendor")]
     Vendor = 2
@@ -12809,8 +13362,9 @@ public enum USBRequestType
 /// WebIDL enum USBTransferStatus。定义于 WebUSB API。
 /// </summary>
 /// <remarks>
-/// <see href="https://wicg.github.io/webusb/#enumdef-usbtransferstatus">WebUSB API: 6.1 The USBDevice Interface</see>
+/// <see href="https://usb.spec.whatwg.org/#enumdef-usbtransferstatus">WebUSB API: 6.1 The USBDevice Interface</see>
 /// </remarks>
+[String]
 [ESName("USBTransferStatus")]
 public enum USBTransferStatus
 {
@@ -12818,7 +13372,7 @@ public enum USBTransferStatus
     /// JavaScript 字符串取值 “ok”；属于 USBTransferStatus 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbtransferstatus-ok">WebUSB API: 6.1 The USBDevice Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-ok">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
     [ESName("ok")]
     Ok = 0,
@@ -12827,7 +13381,7 @@ public enum USBTransferStatus
     /// JavaScript 字符串取值 “stall”；属于 USBTransferStatus 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbtransferstatus-stall">WebUSB API: 6.1 The USBDevice Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-stall">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
     [ESName("stall")]
     Stall = 1,
@@ -12836,18 +13390,19 @@ public enum USBTransferStatus
     /// JavaScript 字符串取值 “babble”；属于 USBTransferStatus 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://wicg.github.io/webusb/#dom-usbtransferstatus-babble">WebUSB API: 6.1 The USBDevice Interface</see>
+    /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-babble">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
     [ESName("babble")]
     Babble = 2
 }
 
 /// <summary>
-/// underline style, a UnderlineStyle which is the preferred underline style of the decorated text range.
+/// WebIDL enum UnderlineStyle。定义于 EditContext API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle">EditContext API: 4.2 TextFormatUpdateEvent</see>
 /// </remarks>
+[String]
 [ESName("UnderlineStyle")]
 public enum UnderlineStyle
 {
@@ -12898,11 +13453,12 @@ public enum UnderlineStyle
 }
 
 /// <summary>
-/// underline thickness, a UnderlineThickness which is the preferred underline thickness of the decorated text range.
+/// WebIDL enum UnderlineThickness。定义于 EditContext API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/edit-context/#dom-underlinethickness">EditContext API: 4.2 TextFormatUpdateEvent</see>
 /// </remarks>
+[String]
 [ESName("UnderlineThickness")]
 public enum UnderlineThickness
 {
@@ -12940,6 +13496,7 @@ public enum UnderlineThickness
 /// <remarks>
 /// <see href="https://wicg.github.io/idle-detection/#enumdef-useridlestate">Idle Detection API: 2.1.1 The UserIdleState enum</see>
 /// </remarks>
+[String]
 [ESName("UserIdleState")]
 public enum UserIdleState
 {
@@ -12966,8 +13523,9 @@ public enum UserIdleState
 /// WebIDL enum UserVerificationRequirement。定义于 Web Authentication: An API for accessing Public Key Credentials - Level 3。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webauthn/#enumdef-userverificationrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
+/// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-userverificationrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
 /// </remarks>
+[String]
 [ESName("UserVerificationRequirement")]
 public enum UserVerificationRequirement
 {
@@ -12975,7 +13533,7 @@ public enum UserVerificationRequirement
     /// JavaScript 字符串取值 “required”；属于 UserVerificationRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-userverificationrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
     [ESName("required")]
     Required = 0,
@@ -12984,7 +13542,7 @@ public enum UserVerificationRequirement
     /// JavaScript 字符串取值 “preferred”；属于 UserVerificationRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-userverificationrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
     [ESName("preferred")]
     Preferred = 1,
@@ -12993,7 +13551,7 @@ public enum UserVerificationRequirement
     /// JavaScript 字符串取值 “discouraged”；属于 UserVerificationRequirement 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webauthn/#dom-userverificationrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
+    /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
     [ESName("discouraged")]
     Discouraged = 2
@@ -13003,8 +13561,9 @@ public enum UserVerificationRequirement
 /// WebIDL enum VideoColorPrimaries。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/#enumdef-videocolorprimaries">WebCodecs: 9.10 Video Color Primaries</see>
+/// <see href="https://w3c.github.io/webcodecs/#enumdef-videocolorprimaries">WebCodecs: 9.11 Video Color Primaries</see>
 /// </remarks>
+[String]
 [ESName("VideoColorPrimaries")]
 public enum VideoColorPrimaries
 {
@@ -13012,7 +13571,7 @@ public enum VideoColorPrimaries
     /// JavaScript 字符串取值 “bt709”；属于 VideoColorPrimaries 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt709">WebCodecs: 9.10 Video Color Primaries</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt709">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
     [ESName("bt709")]
     Bt709 = 0,
@@ -13021,7 +13580,7 @@ public enum VideoColorPrimaries
     /// JavaScript 字符串取值 “bt470bg”；属于 VideoColorPrimaries 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt470bg">WebCodecs: 9.10 Video Color Primaries</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt470bg">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
     [ESName("bt470bg")]
     Bt470bg = 1,
@@ -13030,7 +13589,7 @@ public enum VideoColorPrimaries
     /// JavaScript 字符串取值 “smpte170m”；属于 VideoColorPrimaries 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte170m">WebCodecs: 9.10 Video Color Primaries</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte170m">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
     [ESName("smpte170m")]
     Smpte170m = 2,
@@ -13039,7 +13598,7 @@ public enum VideoColorPrimaries
     /// JavaScript 字符串取值 “bt2020”；属于 VideoColorPrimaries 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt2020">WebCodecs: 9.10 Video Color Primaries</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt2020">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
     [ESName("bt2020")]
     Bt2020 = 3,
@@ -13048,18 +13607,19 @@ public enum VideoColorPrimaries
     /// JavaScript 字符串取值 “smpte432”；属于 VideoColorPrimaries 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte432">WebCodecs: 9.10 Video Color Primaries</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte432">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
     [ESName("smpte432")]
     Smpte432 = 4
 }
 
 /// <summary>
-/// Configures encoding to use one of the rate control modes specified by VideoEncoderBitrateMode.
+/// WebIDL enum VideoEncoderBitrateMode。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videoencoderbitratemode">WebCodecs: 7.14 VideoEncoderBitrateMode</see>
 /// </remarks>
+[String]
 [ESName("VideoEncoderBitrateMode")]
 public enum VideoEncoderBitrateMode
 {
@@ -13095,16 +13655,17 @@ public enum VideoEncoderBitrateMode
 /// WebIDL enum VideoFacingModeEnum。定义于 Media Capture and Streams。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+/// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
+[String]
 [ESName("VideoFacingModeEnum")]
 public enum VideoFacingModeEnum
 {
     /// <summary>
-    /// A camera can report multiple facing modes. For example, in a high-end telepresence solution with several cameras facing the user, a camera to the left of the user can report both &quot;left&quot; and &quot;user&quot;. See facingMode for additional details.
+    /// JavaScript 字符串取值 “user”；属于 VideoFacingModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-user">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-user">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("user")]
     User = 0,
@@ -13113,16 +13674,16 @@ public enum VideoFacingModeEnum
     /// JavaScript 字符串取值 “environment”；属于 VideoFacingModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-environment">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-environment">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("environment")]
     Environment = 1,
 
     /// <summary>
-    /// A camera can report multiple facing modes. For example, in a high-end telepresence solution with several cameras facing the user, a camera to the left of the user can report both &quot;left&quot; and &quot;user&quot;. See facingMode for additional details.
+    /// JavaScript 字符串取值 “left”；属于 VideoFacingModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-left">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-left">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("left")]
     Left = 2,
@@ -13131,7 +13692,7 @@ public enum VideoFacingModeEnum
     /// JavaScript 字符串取值 “right”；属于 VideoFacingModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-right">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-right">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("right")]
     Right = 3
@@ -13141,8 +13702,9 @@ public enum VideoFacingModeEnum
 /// WebIDL enum VideoMatrixCoefficients。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/#enumdef-videomatrixcoefficients">WebCodecs: 9.12 Video Matrix Coefficients</see>
+/// <see href="https://w3c.github.io/webcodecs/#enumdef-videomatrixcoefficients">WebCodecs: 9.13 Video Matrix Coefficients</see>
 /// </remarks>
+[String]
 [ESName("VideoMatrixCoefficients")]
 public enum VideoMatrixCoefficients
 {
@@ -13150,7 +13712,7 @@ public enum VideoMatrixCoefficients
     /// JavaScript 字符串取值 “rgb”；属于 VideoMatrixCoefficients 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-rgb">WebCodecs: 9.12 Video Matrix Coefficients</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-rgb">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
     [ESName("rgb")]
     Rgb = 0,
@@ -13159,7 +13721,7 @@ public enum VideoMatrixCoefficients
     /// JavaScript 字符串取值 “bt709”；属于 VideoMatrixCoefficients 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt709">WebCodecs: 9.12 Video Matrix Coefficients</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt709">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
     [ESName("bt709")]
     Bt709 = 1,
@@ -13168,7 +13730,7 @@ public enum VideoMatrixCoefficients
     /// JavaScript 字符串取值 “bt470bg”；属于 VideoMatrixCoefficients 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt470bg">WebCodecs: 9.12 Video Matrix Coefficients</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt470bg">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
     [ESName("bt470bg")]
     Bt470bg = 2,
@@ -13177,7 +13739,7 @@ public enum VideoMatrixCoefficients
     /// JavaScript 字符串取值 “smpte170m”；属于 VideoMatrixCoefficients 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-smpte170m">WebCodecs: 9.12 Video Matrix Coefficients</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-smpte170m">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
     [ESName("smpte170m")]
     Smpte170m = 3,
@@ -13186,7 +13748,7 @@ public enum VideoMatrixCoefficients
     /// JavaScript 字符串取值 “bt2020-ncl”；属于 VideoMatrixCoefficients 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt2020-ncl">WebCodecs: 9.12 Video Matrix Coefficients</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt2020-ncl">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
     [ESName("bt2020-ncl")]
     Bt2020Ncl = 4
@@ -13196,8 +13758,9 @@ public enum VideoMatrixCoefficients
 /// WebIDL enum VideoPixelFormat。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/#enumdef-videopixelformat">WebCodecs: 9.8 Pixel Format</see>
+/// <see href="https://w3c.github.io/webcodecs/#enumdef-videopixelformat">WebCodecs: 9.9 Pixel Format</see>
 /// </remarks>
+[String]
 [ESName("VideoPixelFormat")]
 public enum VideoPixelFormat
 {
@@ -13205,7 +13768,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420")]
     I420 = 0,
@@ -13214,7 +13777,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420P10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420P10")]
     I420P10 = 1,
@@ -13223,7 +13786,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420P12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420P12")]
     I420P12 = 2,
@@ -13232,7 +13795,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420A”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420a">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420A")]
     I420A = 3,
@@ -13241,7 +13804,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420AP10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420AP10")]
     I420AP10 = 4,
@@ -13250,7 +13813,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I420AP12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I420AP12")]
     I420AP12 = 5,
@@ -13259,7 +13822,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422")]
     I422 = 6,
@@ -13268,7 +13831,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422P10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422P10")]
     I422P10 = 7,
@@ -13277,7 +13840,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422P12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422P12")]
     I422P12 = 8,
@@ -13286,7 +13849,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422A”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422a">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422A")]
     I422A = 9,
@@ -13295,7 +13858,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422AP10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422AP10")]
     I422AP10 = 10,
@@ -13304,7 +13867,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I422AP12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I422AP12")]
     I422AP12 = 11,
@@ -13313,7 +13876,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444")]
     I444 = 12,
@@ -13322,7 +13885,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444P10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444P10")]
     I444P10 = 13,
@@ -13331,7 +13894,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444P12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444P12")]
     I444P12 = 14,
@@ -13340,7 +13903,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444A”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444a">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444A")]
     I444A = 15,
@@ -13349,7 +13912,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444AP10”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap10">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444AP10")]
     I444AP10 = 16,
@@ -13358,7 +13921,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “I444AP12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("I444AP12")]
     I444AP12 = 17,
@@ -13367,7 +13930,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “NV12”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-nv12">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-nv12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("NV12")]
     NV12 = 18,
@@ -13376,7 +13939,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “RGBA”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgba">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgba">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("RGBA")]
     RGBA = 19,
@@ -13385,7 +13948,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “RGBX”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgbx">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgbx">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("RGBX")]
     RGBX = 20,
@@ -13394,7 +13957,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “BGRA”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgra">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgra">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("BGRA")]
     BGRA = 21,
@@ -13403,7 +13966,7 @@ public enum VideoPixelFormat
     /// JavaScript 字符串取值 “BGRX”；属于 VideoPixelFormat 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgrx">WebCodecs: 9.8 Pixel Format</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgrx">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
     [ESName("BGRX")]
     BGRX = 22
@@ -13413,25 +13976,26 @@ public enum VideoPixelFormat
 /// WebIDL enum VideoResizeModeEnum。定义于 Media Capture and Streams。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/mediacapture-main/#dom-videoresizemodeenum">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+/// <see href="https://w3c.github.io/mediacapture-main/#dom-videoresizemodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
+[String]
 [ESName("VideoResizeModeEnum")]
 public enum VideoResizeModeEnum
 {
     /// <summary>
-    /// For every settings dictionary with resizeMode set to &quot;none&quot;, the User Agent MUST include another otherwise identical settings dictionary with resizeMode set to &quot;crop-and-scale&quot;. Constraining around non-native modes is not supported.
+    /// JavaScript 字符串取值 “none”；属于 VideoResizeModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.none">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.none">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("none")]
     None = 0,
 
     /// <summary>
-    /// For every settings dictionary with resizeMode set to &quot;none&quot;, the User Agent MUST include another otherwise identical settings dictionary with resizeMode set to &quot;crop-and-scale&quot;. Constraining around non-native modes is not supported.
+    /// JavaScript 字符串取值 “crop-and-scale”；属于 VideoResizeModeEnum 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.cropandscale">Media Capture and Streams: 4.3.8 Constrainable Properties</see>
+    /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.cropandscale">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
     [ESName("crop-and-scale")]
     CropAndScale = 1
@@ -13441,8 +14005,9 @@ public enum VideoResizeModeEnum
 /// WebIDL enum VideoTransferCharacteristics。定义于 WebCodecs。
 /// </summary>
 /// <remarks>
-/// <see href="https://w3c.github.io/webcodecs/#enumdef-videotransfercharacteristics">WebCodecs: 9.11 Video Transfer Characteristics</see>
+/// <see href="https://w3c.github.io/webcodecs/#enumdef-videotransfercharacteristics">WebCodecs: 9.12 Video Transfer Characteristics</see>
 /// </remarks>
+[String]
 [ESName("VideoTransferCharacteristics")]
 public enum VideoTransferCharacteristics
 {
@@ -13450,7 +14015,7 @@ public enum VideoTransferCharacteristics
     /// JavaScript 字符串取值 “bt709”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-bt709">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-bt709">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("bt709")]
     Bt709 = 0,
@@ -13459,16 +14024,16 @@ public enum VideoTransferCharacteristics
     /// JavaScript 字符串取值 “smpte170m”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-smpte170m">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-smpte170m">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("smpte170m")]
     Smpte170m = 1,
 
     /// <summary>
-    /// iec61966-2-1
+    /// JavaScript 字符串取值 “iec61966-2-1”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-iec61966-2-1">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-iec61966-2-1">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("iec61966-2-1")]
     Iec6196621 = 2,
@@ -13477,7 +14042,7 @@ public enum VideoTransferCharacteristics
     /// JavaScript 字符串取值 “linear”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-linear">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-linear">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("linear")]
     Linear = 3,
@@ -13486,7 +14051,7 @@ public enum VideoTransferCharacteristics
     /// JavaScript 字符串取值 “pq”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-pq">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-pq">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("pq")]
     Pq = 4,
@@ -13495,23 +14060,24 @@ public enum VideoTransferCharacteristics
     /// JavaScript 字符串取值 “hlg”；属于 VideoTransferCharacteristics 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-hlg">WebCodecs: 9.11 Video Transfer Characteristics</see>
+    /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-hlg">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
     [ESName("hlg")]
     Hlg = 5
 }
 
 /// <summary>
-/// In the API, the wake lock types are represented by the WakeLockType enum values.
+/// WebIDL enum WakeLockType。定义于 Screen Wake Lock API。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/screen-wake-lock/#dom-wakelocktype">Screen Wake Lock API: 10. The WakeLockType enum</see>
 /// </remarks>
+[String]
 [ESName("WakeLockType")]
 public enum WakeLockType
 {
     /// <summary>
-    /// Run release a wake lock with document, lock, and &quot;screen&quot;.
+    /// JavaScript 字符串取值 “screen”；属于 WakeLockType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-wake-lock/#dom-wakelocktype-screen">Screen Wake Lock API: 10. The WakeLockType enum</see>
@@ -13526,6 +14092,7 @@ public enum WakeLockType
 /// <remarks>
 /// <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLPowerPreference</see>
 /// </remarks>
+[String]
 [ESName("WebGLPowerPreference")]
 public enum WebGLPowerPreference
 {
@@ -13563,6 +14130,7 @@ public enum WebGLPowerPreference
 /// <remarks>
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransportcongestioncontrol">WebTransport: 6.9 Configuration</see>
 /// </remarks>
+[String]
 [ESName("WebTransportCongestionControl")]
 public enum WebTransportCongestionControl
 {
@@ -13600,6 +14168,7 @@ public enum WebTransportCongestionControl
 /// <remarks>
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransporterrorsource">WebTransport: 12. WebTransportError Interface</see>
 /// </remarks>
+[String]
 [ESName("WebTransportErrorSource")]
 public enum WebTransportErrorSource
 {
@@ -13628,6 +14197,7 @@ public enum WebTransportErrorSource
 /// <remarks>
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransportreliabilitymode">WebTransport: 6 WebTransport Interface</see>
 /// </remarks>
+[String]
 [ESName("WebTransportReliabilityMode")]
 public enum WebTransportReliabilityMode
 {
@@ -13665,6 +14235,7 @@ public enum WebTransportReliabilityMode
 /// <remarks>
 /// <see href="https://wicg.github.io/file-system-access/#enumdef-wellknowndirectory">File System Access: 3.2.2 Starting Directory</see>
 /// </remarks>
+[String]
 [ESName("WellKnownDirectory")]
 public enum WellKnownDirectory
 {
@@ -13724,11 +14295,12 @@ public enum WellKnownDirectory
 }
 
 /// <summary>
-/// windowAudio of type WindowAudioPreferenceEnum
+/// WebIDL enum WindowAudioPreferenceEnum。定义于 Screen Capture。
 /// </summary>
 /// <remarks>
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-windowaudiopreferenceenum">Screen Capture: 5.4.6 WindowAudioPreferenceEnum</see>
 /// </remarks>
+[String]
 [ESName("WindowAudioPreferenceEnum")]
 public enum WindowAudioPreferenceEnum
 {
@@ -13761,11 +14333,12 @@ public enum WindowAudioPreferenceEnum
 }
 
 /// <summary>
-/// The type argument has to exactly match these values; we do not perform an ASCII case-insensitive match. This is different from how type content attribute values are treated, and how DOMTokenList&apos;s supports() method works, but it aligns with the WorkerType enumeration used in the Worker() constructor.
+/// WebIDL enum WorkerType。定义于 HTML Standard。
 /// </summary>
 /// <remarks>
 /// <see href="https://html.spec.whatwg.org/multipage/workers.html#workertype">HTML Standard: 10.2.6.3 Dedicated workers and the Worker interface</see>
 /// </remarks>
+[String]
 [ESName("WorkerType")]
 public enum WorkerType
 {
@@ -13794,6 +14367,7 @@ public enum WorkerType
 /// <remarks>
 /// <see href="https://fs.spec.whatwg.org/#enumdef-writecommandtype">File System Standard: 2.5 The FileSystemWritableFileStream interface</see>
 /// </remarks>
+[String]
 [ESName("WriteCommandType")]
 public enum WriteCommandType
 {
@@ -13840,11 +14414,12 @@ public enum WriteCommandType
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writerformat">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
+[String]
 [ESName("WriterFormat")]
 public enum WriterFormat
 {
     /// <summary>
-    /// The rewriting should preserve the format of the original text. &quot;plain-text&quot;
+    /// JavaScript 字符串取值 “plain-text”；属于 WriterFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerformat-plain-text">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13853,7 +14428,7 @@ public enum WriterFormat
     PlainText = 0,
 
     /// <summary>
-    /// The writing should not contain any formatting or markup language. &quot;markdown&quot;
+    /// JavaScript 字符串取值 “markdown”；属于 WriterFormat 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerformat-markdown">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13868,6 +14443,7 @@ public enum WriterFormat
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writerlength">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
+[String]
 [ESName("WriterLength")]
 public enum WriterLength
 {
@@ -13881,7 +14457,7 @@ public enum WriterLength
     Short = 0,
 
     /// <summary>
-    /// The writing should be concise and to the point, using no more than 100 words. &quot;medium&quot;
+    /// JavaScript 字符串取值 “medium”；属于 WriterLength 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerlength-medium">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13890,7 +14466,7 @@ public enum WriterLength
     Medium = 1,
 
     /// <summary>
-    /// The writing should be moderately detailed, using no more than 300 words. &quot;long&quot;
+    /// JavaScript 字符串取值 “long”；属于 WriterLength 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerlength-long">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13905,11 +14481,12 @@ public enum WriterLength
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writertone">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
+[String]
 [ESName("WriterTone")]
 public enum WriterTone
 {
     /// <summary>
-    /// The writing should use formal language, employing precise terminology, avoiding contractions and slang, and maintaining a professional tone suitable for academic, business, or official contexts. &quot;neutral&quot;
+    /// JavaScript 字符串取值 “formal”；属于 WriterTone 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-formal">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13918,7 +14495,7 @@ public enum WriterTone
     Formal = 0,
 
     /// <summary>
-    /// The writing should use formal language, employing precise terminology, avoiding contractions and slang, and maintaining a professional tone suitable for academic, business, or official contexts. &quot;neutral&quot;
+    /// JavaScript 字符串取值 “neutral”；属于 WriterTone 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-neutral">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13927,7 +14504,7 @@ public enum WriterTone
     Neutral = 1,
 
     /// <summary>
-    /// The writing should use a balanced, moderate tone that is neither overly formal nor casual, suitable for general audiences and informational contexts. &quot;casual&quot;
+    /// JavaScript 字符串取值 “casual”；属于 WriterTone 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-casual">Writing Assistance APIs: 3.4.3 Options</see>
@@ -13942,6 +14519,7 @@ public enum WriterTone
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/responseType">MDN Web Docs: XMLHttpRequestResponseType</see>
 /// </remarks>
+[String]
 [ESName("XMLHttpRequestResponseType")]
 public enum XMLHttpRequestResponseType
 {
@@ -13973,7 +14551,7 @@ public enum XMLHttpRequestResponseType
     Blob = 2,
 
     /// <summary>
-    /// Throws an &quot;InvalidStateError!!exception&quot; DOMException if responseType is not the empty string or &quot;document&quot;.
+    /// JavaScript 字符串取值 “document”；属于 XMLHttpRequestResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-document">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
@@ -13991,7 +14569,7 @@ public enum XMLHttpRequestResponseType
     Json = 4,
 
     /// <summary>
-    /// Throws an &quot;InvalidStateError!!exception&quot; DOMException if responseType is not the empty string or &quot;text&quot;.
+    /// JavaScript 字符串取值 “text”；属于 XMLHttpRequestResponseType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-text">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
@@ -14006,6 +14584,7 @@ public enum XMLHttpRequestResponseType
 /// <remarks>
 /// <see href="https://immersive-web.github.io/body-tracking/#enumdef-xrbodyjoint">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
 /// </remarks>
+[String]
 [ESName("XRBodyJoint")]
 public enum XRBodyJoint
 {
@@ -14763,6 +15342,7 @@ public enum XRBodyJoint
 /// <remarks>
 /// <see href="https://immersive-web.github.io/dom-overlays/#enumdef-xrdomoverlaytype">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see>
 /// </remarks>
+[String]
 [ESName("XRDOMOverlayType")]
 public enum XRDOMOverlayType
 {
@@ -14800,6 +15380,7 @@ public enum XRDOMOverlayType
 /// <remarks>
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthdataformat">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
+[String]
 [ESName("XRDepthDataFormat")]
 public enum XRDepthDataFormat
 {
@@ -14837,6 +15418,7 @@ public enum XRDepthDataFormat
 /// <remarks>
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthtype">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
+[String]
 [ESName("XRDepthType")]
 public enum XRDepthType
 {
@@ -14865,6 +15447,7 @@ public enum XRDepthType
 /// <remarks>
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthusage">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
+[String]
 [ESName("XRDepthUsage")]
 public enum XRDepthUsage
 {
@@ -14893,6 +15476,7 @@ public enum XRDepthUsage
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/environmentBlendMode">MDN Web Docs: XREnvironmentBlendMode</see>
 /// </remarks>
+[String]
 [ESName("XREnvironmentBlendMode")]
 public enum XREnvironmentBlendMode
 {
@@ -14930,6 +15514,7 @@ public enum XREnvironmentBlendMode
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRView/eye">MDN Web Docs: XREye</see>
 /// </remarks>
+[String]
 [ESName("XREye")]
 public enum XREye
 {
@@ -14962,11 +15547,59 @@ public enum XREye
 }
 
 /// <summary>
+/// WebIDL enum XRFisheyeModel。定义于 WebXR Layers API Level 1。
+/// </summary>
+/// <remarks>
+/// <see href="https://immersive-web.github.io/layers/#enumdef-xrfisheyemodel">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
+/// </remarks>
+[String]
+[ESName("XRFisheyeModel")]
+public enum XRFisheyeModel
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “equidistant”；属于 XRFisheyeModel 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-equidistant">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
+    /// </remarks>
+    [ESName("equidistant")]
+    Equidistant = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “equisolid”；属于 XRFisheyeModel 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-equisolid">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
+    /// </remarks>
+    [ESName("equisolid")]
+    Equisolid = 1,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “polynomial”；属于 XRFisheyeModel 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-polynomial">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
+    /// </remarks>
+    [ESName("polynomial")]
+    Polynomial = 2,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “omnidirectional”；属于 XRFisheyeModel 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-omnidirectional">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
+    /// </remarks>
+    [ESName("omnidirectional")]
+    Omnidirectional = 3
+}
+
+/// <summary>
 /// WebIDL enum XRHandJoint。定义于 WebXR Hand Input Module - Level 1。
 /// </summary>
 /// <remarks>
 /// <see href="https://immersive-web.github.io/webxr-hand-input/#enumdef-xrhandjoint">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
 /// </remarks>
+[String]
 [ESName("XRHandJoint")]
 public enum XRHandJoint
 {
@@ -14974,7 +15607,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “wrist”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-wrist">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-wrist">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("wrist")]
     Wrist = 0,
@@ -14983,7 +15616,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “thumb-metacarpal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-metacarpal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("thumb-metacarpal")]
     ThumbMetacarpal = 1,
@@ -14992,7 +15625,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “thumb-phalanx-proximal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-proximal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("thumb-phalanx-proximal")]
     ThumbPhalanxProximal = 2,
@@ -15001,7 +15634,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “thumb-phalanx-distal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-distal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("thumb-phalanx-distal")]
     ThumbPhalanxDistal = 3,
@@ -15010,7 +15643,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “thumb-tip”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-tip">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("thumb-tip")]
     ThumbTip = 4,
@@ -15019,7 +15652,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “index-finger-metacarpal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-metacarpal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("index-finger-metacarpal")]
     IndexFingerMetacarpal = 5,
@@ -15028,7 +15661,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “index-finger-phalanx-proximal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("index-finger-phalanx-proximal")]
     IndexFingerPhalanxProximal = 6,
@@ -15037,7 +15670,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “index-finger-phalanx-intermediate”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("index-finger-phalanx-intermediate")]
     IndexFingerPhalanxIntermediate = 7,
@@ -15046,7 +15679,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “index-finger-phalanx-distal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-distal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("index-finger-phalanx-distal")]
     IndexFingerPhalanxDistal = 8,
@@ -15055,7 +15688,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “index-finger-tip”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-tip">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("index-finger-tip")]
     IndexFingerTip = 9,
@@ -15064,7 +15697,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “middle-finger-metacarpal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-metacarpal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("middle-finger-metacarpal")]
     MiddleFingerMetacarpal = 10,
@@ -15073,7 +15706,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “middle-finger-phalanx-proximal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("middle-finger-phalanx-proximal")]
     MiddleFingerPhalanxProximal = 11,
@@ -15082,7 +15715,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “middle-finger-phalanx-intermediate”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("middle-finger-phalanx-intermediate")]
     MiddleFingerPhalanxIntermediate = 12,
@@ -15091,7 +15724,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “middle-finger-phalanx-distal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-distal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("middle-finger-phalanx-distal")]
     MiddleFingerPhalanxDistal = 13,
@@ -15100,7 +15733,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “middle-finger-tip”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-tip">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("middle-finger-tip")]
     MiddleFingerTip = 14,
@@ -15109,7 +15742,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “ring-finger-metacarpal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-metacarpal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("ring-finger-metacarpal")]
     RingFingerMetacarpal = 15,
@@ -15118,7 +15751,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “ring-finger-phalanx-proximal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("ring-finger-phalanx-proximal")]
     RingFingerPhalanxProximal = 16,
@@ -15127,7 +15760,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “ring-finger-phalanx-intermediate”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("ring-finger-phalanx-intermediate")]
     RingFingerPhalanxIntermediate = 17,
@@ -15136,7 +15769,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “ring-finger-phalanx-distal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-distal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("ring-finger-phalanx-distal")]
     RingFingerPhalanxDistal = 18,
@@ -15145,7 +15778,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “ring-finger-tip”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-tip">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("ring-finger-tip")]
     RingFingerTip = 19,
@@ -15154,7 +15787,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “pinky-finger-metacarpal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-metacarpal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("pinky-finger-metacarpal")]
     PinkyFingerMetacarpal = 20,
@@ -15163,7 +15796,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “pinky-finger-phalanx-proximal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("pinky-finger-phalanx-proximal")]
     PinkyFingerPhalanxProximal = 21,
@@ -15172,7 +15805,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “pinky-finger-phalanx-intermediate”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("pinky-finger-phalanx-intermediate")]
     PinkyFingerPhalanxIntermediate = 22,
@@ -15181,7 +15814,7 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “pinky-finger-phalanx-distal”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-distal">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("pinky-finger-phalanx-distal")]
     PinkyFingerPhalanxDistal = 23,
@@ -15190,10 +15823,39 @@ public enum XRHandJoint
     /// JavaScript 字符串取值 “pinky-finger-tip”；属于 XRHandJoint 的规范取值域。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-tip">WebXR Hand Input Module - Level 1: WebXR Hand Input Module - Level 1</see>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
     [ESName("pinky-finger-tip")]
     PinkyFingerTip = 24
+}
+
+/// <summary>
+/// WebIDL enum XRHandTrackingFrequencyHint。定义于 WebXR Hand Input Module - Level 1。
+/// </summary>
+/// <remarks>
+/// <see href="https://immersive-web.github.io/webxr-hand-input/#enumdef-xrhandtrackingfrequencyhint">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
+/// </remarks>
+[String]
+[ESName("XRHandTrackingFrequencyHint")]
+public enum XRHandTrackingFrequencyHint
+{
+    /// <summary>
+    /// JavaScript 字符串取值 “default”；属于 XRHandTrackingFrequencyHint 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandtrackingfrequencyhint-default">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
+    /// </remarks>
+    [ESName("default")]
+    Default = 0,
+
+    /// <summary>
+    /// JavaScript 字符串取值 “high”；属于 XRHandTrackingFrequencyHint 的规范取值域。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandtrackingfrequencyhint-high">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
+    /// </remarks>
+    [ESName("high")]
+    High = 1
 }
 
 /// <summary>
@@ -15202,6 +15864,7 @@ public enum XRHandJoint
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRInputSource/handedness">MDN Web Docs: XRHandedness</see>
 /// </remarks>
+[String]
 [ESName("XRHandedness")]
 public enum XRHandedness
 {
@@ -15239,11 +15902,12 @@ public enum XRHandedness
 /// <remarks>
 /// <see href="https://immersive-web.github.io/hit-test/#enumdef-xrhittesttrackabletype">WebXR Hit Test Module: WebXR Hit Test Module</see>
 /// </remarks>
+[String]
 [ESName("XRHitTestTrackableType")]
 public enum XRHitTestTrackableType
 {
     /// <summary>
-    /// If nativeEntityType contains type that corresponds to &quot;point&quot;
+    /// JavaScript 字符串取值 “point”；属于 XRHitTestTrackableType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-point">WebXR Hit Test Module: WebXR Hit Test Module</see>
@@ -15252,7 +15916,7 @@ public enum XRHitTestTrackableType
     Point = 0,
 
     /// <summary>
-    /// Else, if nativeEntityType contains type that corresponds to &quot;plane&quot;
+    /// JavaScript 字符串取值 “plane”；属于 XRHitTestTrackableType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-plane">WebXR Hit Test Module: WebXR Hit Test Module</see>
@@ -15261,7 +15925,7 @@ public enum XRHitTestTrackableType
     Plane = 1,
 
     /// <summary>
-    /// Else, if nativeEntityType contains type that corresponds to &quot;mesh&quot;
+    /// JavaScript 字符串取值 “mesh”；属于 XRHitTestTrackableType 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-mesh">WebXR Hit Test Module: WebXR Hit Test Module</see>
@@ -15276,6 +15940,7 @@ public enum XRHitTestTrackableType
 /// <remarks>
 /// <see href="https://immersive-web.github.io/webxr-ar-module/#enumdef-xrinteractionmode">WebXR Augmented Reality Module - Level 1: 2.3 XRInteractionMode</see>
 /// </remarks>
+[String]
 [ESName("XRInteractionMode")]
 public enum XRInteractionMode
 {
@@ -15304,11 +15969,12 @@ public enum XRInteractionMode
 /// <remarks>
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrlayerlayout">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
 /// </remarks>
+[String]
 [ESName("XRLayerLayout")]
 public enum XRLayerLayout
 {
     /// <summary>
-    /// Initialize layer&apos;s ignoreDepthValues to true 1. Initialize layer&apos;s fixedFoveation to 0. 1. let layout be the result of determine the layout attributedetermining the layout attribute with init&apos;s textureType, context| and &quot;default&quot;. 1. Let maximum scalefactor be the result of determine the maximum scalefactordetermining the maximum scalefactor with session, context and layout|. 1. If scaleFactor is larger than maximum scalefactor, set scaleFactor to maximum scalefactor. 1. Initialize layer&apos;s layout to layout. 1. Initialize layer&apos;s needsRedraw to true. 1....
+    /// JavaScript 字符串取值 “default”；属于 XRLayerLayout 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-default">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
@@ -15326,7 +15992,7 @@ public enum XRLayerLayout
     Mono = 1,
 
     /// <summary>
-    /// Return array and abort these steps. 1. If the session&apos;s viewviews in the list of views don&apos;t all have the same recommended WebGL color texture resolution excluding the secondary viewsecondary views, throw a NotSupportedError and abort these steps. 1. If layer&apos;s layout is stereo-left-right, initialize array with 1 new instance of opaque texture in the relevant realm of context created as a textureType texture using context , textureFormat, numViews multiplied by width and height. 1....
+    /// JavaScript 字符串取值 “stereo”；属于 XRLayerLayout 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
@@ -15335,7 +16001,7 @@ public enum XRLayerLayout
     Stereo = 2,
 
     /// <summary>
-    /// Return array and abort these steps. 1. If the session&apos;s viewviews in the list of views don&apos;t all have the same recommended WebGL color texture resolution excluding the secondary viewsecondary views, throw a NotSupportedError and abort these steps. 1. If layer&apos;s layout is stereo-left-right, initialize array with 1 new instance of opaque texture in the relevant realm of context created as a textureType texture using context , textureFormat, numViews multiplied by width and height. 1....
+    /// JavaScript 字符串取值 “stereo-left-right”；属于 XRLayerLayout 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo-left-right">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
@@ -15344,7 +16010,7 @@ public enum XRLayerLayout
     StereoLeftRight = 3,
 
     /// <summary>
-    /// Return array and abort these steps. 1. If layer&apos;s layout is stereo-left-right, initialize array with 1 new instance of an opaque texture in the relevant realm of context created as a textureType texture using context and init&apos;s colorFormat, mipLevels, double of viewPixelWidth and viewPixelHeight values. 1. If layer&apos;s layout is stereo-top-bottom, initialize array with 1 new instance of an opaque texture in the relevant realm of context created as a textureType texture using context and init&apos;s colorFormat, mipLevels, viewPixelWidth and double of viewPixelHeight values. 1. return array.
+    /// JavaScript 字符串取值 “stereo-top-bottom”；属于 XRLayerLayout 的规范取值域。
     /// </summary>
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo-top-bottom">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
@@ -15359,6 +16025,7 @@ public enum XRLayerLayout
 /// <remarks>
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrlayerquality">WebXR Layers API Level 1: 3.3 XRLayerQuality</see>
 /// </remarks>
+[String]
 [ESName("XRLayerQuality")]
 public enum XRLayerQuality
 {
@@ -15396,6 +16063,7 @@ public enum XRLayerQuality
 /// <remarks>
 /// <see href="https://immersive-web.github.io/plane-detection/#enumdef-xrplaneorientation">WebXR Plane Detection Module: 3.1 XRPlaneOrientation</see>
 /// </remarks>
+[String]
 [ESName("XRPlaneOrientation")]
 public enum XRPlaneOrientation
 {
@@ -15424,6 +16092,7 @@ public enum XRPlaneOrientation
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestReferenceSpace">MDN Web Docs: XRReferenceSpaceType</see>
 /// </remarks>
+[String]
 [ESName("XRReferenceSpaceType")]
 public enum XRReferenceSpaceType
 {
@@ -15479,6 +16148,7 @@ public enum XRReferenceSpaceType
 /// <remarks>
 /// <see href="https://immersive-web.github.io/lighting-estimation/#enumdef-xrreflectionformat">WebXR Lighting Estimation API Level 1: 2.2 XRReflectionFormat</see>
 /// </remarks>
+[String]
 [ESName("XRReflectionFormat")]
 public enum XRReflectionFormat
 {
@@ -15507,6 +16177,7 @@ public enum XRReflectionFormat
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSystem/requestSession">MDN Web Docs: XRSessionMode</see>
 /// </remarks>
+[String]
 [ESName("XRSessionMode")]
 public enum XRSessionMode
 {
@@ -15544,6 +16215,7 @@ public enum XRSessionMode
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRInputSource/targetRayMode">MDN Web Docs: XRTargetRayMode</see>
 /// </remarks>
+[String]
 [ESName("XRTargetRayMode")]
 public enum XRTargetRayMode
 {
@@ -15590,6 +16262,7 @@ public enum XRTargetRayMode
 /// <remarks>
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrtexturetype">WebXR Layers API Level 1: 5.3 XRTextureType</see>
 /// </remarks>
+[String]
 [ESName("XRTextureType")]
 public enum XRTextureType
 {
@@ -15618,6 +16291,7 @@ public enum XRTextureType
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/visibilityState">MDN Web Docs: XRVisibilityState</see>
 /// </remarks>
+[String]
 [ESName("XRVisibilityState")]
 public enum XRVisibilityState
 {

@@ -127,21 +127,27 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Fact]
-    public void UnmappedWebConversionIdentifiesTheCallerAndTheActualOverload()
+    public void BoundaryAloneDoesNotProvideAnExternConversion()
     {
         var result = Compile("""
             using SharpJs.Web;
+            [Boundary]
+            public class LocalValue
+            {
+                public static extern implicit operator LocalValue(decimal value);
+                public static implicit operator LocalValue(int value) => new LocalValue();
+            }
             [ESModule("entry.js")]
             public static class Entry
             {
-                public static Number Convert(decimal value) => value;
+                public static LocalValue Convert(decimal value) => value;
             }
             """);
         Assert.Empty(result.Files);
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
         Assert.Contains("Convert", error.Message);
         Assert.Contains("IL_", error.Message);
-        Assert.Contains("SharpJs.Web.Number::op_Implicit(System.Decimal)", error.Message);
+        Assert.Contains("LocalValue::op_Implicit(System.Decimal)", error.Message);
     }
 
     [Fact]

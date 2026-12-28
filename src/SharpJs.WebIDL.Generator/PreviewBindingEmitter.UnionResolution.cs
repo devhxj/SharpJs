@@ -74,10 +74,9 @@ internal sealed partial class PreviewBindingEmitter
             .ToArray();
 
         var branchDefinitions = branches
-            .Select((item, index) => new GeneratedUnionBranch(
+            .Select(item => new GeneratedUnionBranch(
                 item.MappedType,
                 $"As{BuildTypeMemberSuffix(item.MappedType)}",
-                index + 1,
                 SupportsImplicitConversion(item.MappedType)))
             .ToArray();
 
@@ -220,7 +219,6 @@ internal sealed partial class PreviewBindingEmitter
     private sealed record GeneratedUnionBranch(
         string Type,
         string AccessorName,
-        int Kind,
         bool SupportsImplicitConversion);
 
     private sealed record UnionAnalysis(

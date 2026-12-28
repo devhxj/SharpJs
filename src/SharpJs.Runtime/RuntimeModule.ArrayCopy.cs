@@ -57,8 +57,7 @@ public static partial class RuntimeModule
             var value = JsRuntime.GetIndex(source, sourceIndex + offset);
             if (srcReference && !dstReference) value = UnboxAny(value, JsRuntime.SliceText(dst, 0, JsRuntime.StringLength(dst) - 2), true);
             if (!srcReference && dstReference) value = Box(JsRuntime.SliceText(src, 0, JsRuntime.StringLength(src) - 2), value, true);
-            if (dstReference && JsRuntime.IsNotNullish(value) && !JsRuntime.Equal(dst, "System.Object[]") &&
-                IsInstance(value, JsRuntime.GetText(destination, "$elemType")) is null)
+            if (dstReference && !AcceptsReference(destination, value))
                 throw new InvalidCastException();
             JsRuntime.SetIndex(destination, destinationIndex + offset, clone ? Clone(value) : value);
         }

@@ -387,30 +387,8 @@ public interface IPromise<T> : IPromise
 /// 它用于把 JavaScript Promise 接入 C# await/awaiter 编写，不代表同步执行 Promise。</remarks>
 [ESHost]
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class PromiseResult : IAsyncResult
+public sealed class PromiseResult
 {
-    /// <summary>CLR async bridge state; not a JavaScript Promise property. CLR 异步桥接状态，不是 JavaScript Promise 属性。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern object AsyncState { get; }
-
-    /// <summary>CLR async bridge wait handle; not a JavaScript Promise property. CLR 异步桥接等待句柄，不是 JavaScript Promise 属性。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern WaitHandle AsyncWaitHandle { get; }
-
-    /// <summary>CLR async bridge completion flag. CLR 异步桥接完成标记。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern bool CompletedSynchronously { get; }
-
-    /// <summary>CLR async bridge completion state. CLR 异步桥接完成状态。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern bool IsCompleted { get; }
-
-    /// <summary>
-    /// Bridge-only completed sentinel used by async lowering.
-    /// async lowering 使用的已完成桥接哨兵值，不对应 JavaScript 运行时成员。
-    /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern static PromiseResult Completed { get; }
 }
 
 /// <summary>
@@ -421,30 +399,8 @@ public sealed class PromiseResult : IAsyncResult
 /// <summary>Awaiter adapter carrier for a typed Promise result. 带结果值的 Promise await 适配载体。</summary>
 [ESHost]
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class PromiseResult<TResult> : IAsyncResult
+public sealed class PromiseResult<TResult>
 {
-    /// <summary>CLR async bridge state; not a JavaScript Promise property. CLR 异步桥接状态，不是 JavaScript Promise 属性。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern object AsyncState { get; }
-
-    /// <summary>CLR async bridge wait handle; not a JavaScript Promise property. CLR 异步桥接等待句柄，不是 JavaScript Promise 属性。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern WaitHandle AsyncWaitHandle { get; }
-
-    /// <summary>CLR async bridge completion flag. CLR 异步桥接完成标记。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern bool CompletedSynchronously { get; }
-
-    /// <summary>CLR async bridge completion state. CLR 异步桥接完成状态。</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern bool IsCompleted { get; }
-
-    /// <summary>
-    /// Bridge-only completed sentinel used by async lowering.
-    /// async lowering 使用的已完成桥接哨兵值，不对应 JavaScript 运行时成员。
-    /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public extern static PromiseResult<TResult> Completed { get; }
 }
 
 /// <summary>

@@ -77,6 +77,10 @@ internal static partial class JsRuntime
     [ESInline("new __arg1((__arg2) | 0)")]
     public static extern object? Construct(object? ctor, int length);
 
+    // Object(value) 让原始的 number、bigint 等也能用它们的构造器判断。只在判断时包装，数组保留原值。
+    [ESInline("typeof __arg2 === 'function' && __arg2.prototype && __arg2 !== Object ? Object(__arg1) instanceof __arg2 : typeof __arg1 === 'object' || typeof __arg1 === 'function'")]
+    internal static extern bool MatchesHostElement(object value, object ctor);
+
     [ESInline("new Array((__arg1) | 0).fill(__arg2)")]
     public static extern object? ArrayFilled(int length, object? value);
 

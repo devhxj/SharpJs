@@ -20,6 +20,7 @@ SharpJs 的输入是编译后的程序集。保留 CIL 能证明的声明和泛�
 | `Global.Clear()` | `SharpJs.Web.Global.Clear` | 宿主声明直接指向 `console.clear` |
 | `Console.Clear()`、`Console.WriteLine(a)` | `System.Console` 的实际重载 | BCL 内部声明或托管方法体，保持相应的 .NET 语义 |
 | `new Intl.NumberFormat(...)` | 嵌套的 Web 类型及其构造器 | 外层和当前类型的名称组成原生构造路径 |
+| `Uint16Array.Of(7, 470)` | `TypedArray<ushort, Uint16Array>.Of` | 基类的 `where TArray : TypedArray<T, TArray>` 指明自身类型，从闭合实参取得 `Uint16Array.of` |
 | `map[key]` 等单键索引器 | 属性元数据关联的访问器 | 对接收者进行计算属性读写 |
 
 编译器核实 Web 映像身份，按需读取宿主类型、方法、属性、参数和模板。构建期只需向分析器和编译器共享用于避免名称冲突的全局根名。Web 类型与成员不生成白名单行。业务 `extern` 可显式声明 `ESInline`，同名业务类型或伪造的内部特性不能获得宿主身份。两类声明都在调用方解释模板。构造时 `__arg1` 是首个显式实参，实例访问时它是接收者。
@@ -45,21 +46,39 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 
 两边的策略名字和消费模型并非完全等价。Jazor 的 `Allowed`、`Compile` 和模块资源信息需按 SharpJs 的 CIL 语义逐项核对。自举模块调用 Web 成员时，使用与业务代码相同的 JS 原生映射。
 
+## 原生声明的归属
+
+Jazor `10dc49ac` 的 `src/ECMAScript.Contract/attribute/BoundaryAttribute.cs` 说明，宿主名称从容器的子类型开始。`src/Jazor.Compiler/Util.cs` 分别通过 `HasNameResolutionBoundary` 和 `IsECMAScriptHostType` 判断名称边界与宿主身份。后者检查 `[ECMAScript]`。`core/SemanticWalker.cs.Reference.cs` 遇到 `HasBoundary` 就停止拼接外层名称。Jazor 的 `Global` 同时声明了这两个特性。
+
+SharpJs 在三个位置分别回答这些问题。
+
+| 问题 | 依据 | 示例 |
+| --- | --- | --- |
+| JS 路径从哪里开始 | [HostNames](../src/SharpJs.Compiler/Metadata/HostNames.cs) 处理 `[Boundary]`、`[ESName]` 和嵌套关系 | 省略 `Global`，保留 `Intl.NumberFormat` 中的 `Intl` |
+| JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名、模块版本标识和内部 `[ESHost]` | `Date` 由宿主提供实例。业务类单独标注 `[Boundary]` 仍是托管类型 |
+| 是否继续追踪方法体 | 可达性与调用绑定共享已解析的成员及其虚槽。宿主上没有方法体的声明在调用点投影，有实现的辅助方法进入 ILSpy | `Global.TypeOf` 直接使用 JS 表达式。[同一容器的 GetAwaiter](../src/SharpJs.Web/PromiseExtensions.cs) 有 CIL。修改日期也不会改变托管重写 `Date.GetHashCode` 分配的引用散列码 |
+
+[纯数据 record class](../src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs) 可以直接生成对象字面量。`[Spread]` 保留求值和覆盖顺序，`with` 浅复制后再更新属性。业务构造器需要证明参数与自动属性一一对应。自定义校验、交换赋值和已调用的托管相等性等行为保留托管实现。
+
+托管数组仍携带元素类型。宿主实例和原始 JS 值没有 CLR 类型标签，[数组写入和复制](../src/SharpJs.Runtime/RuntimeModule.Objects.cs)使用声明提供的 JS 构造器校验元素，检查基元时的临时包装不会写回数组。例如 `BigInt64Array.Of(BigInt.One)` 可以通过 `BigInt[]` 传入 `1n`，同一数组经 `object[]` 写入日期则抛出 `ArrayTypeMismatchException`。无公开构造器的结构化对象只能按对象形态检查。擦除的联合值沿用分支原值，不提供数组引用协变。
+
+Jazor 的 `ECMAScript.Contract.PropsAttribute` 和 `EmitsAttribute` 是内部组件契约。前者从指定泛型实参推导公开属性名，后者从指定 setup 回调推导静态事件名。Jazor 的测试用配置类型演示这两个协议。SharpJs.Web 的 WebIDL 没有这样的组件声明，不向业务暴露它们，也不根据属性名猜测 Vue 语义。
+
 ## 枚举投影
 
 Jazor `10dc49ac` 的 `src/ECMAScript/attribute/StringAttribute.cs` 公开一个只能标在枚举上的特性。`SemanticWalker.cs` 默认选择 `Number`，显式标注 `[String]` 才选择 `String`。`SemanticWalker.cs.Reference.cs` 优先使用成员的 `ECMAScriptName`，其次取 `Description("@#…")` 的文本，最后回退到成员名。显式空串是有效值。字符串枚举的 `default` 需要已声明的零值成员。这个投影只依赖类型和成员的元数据，业务代码无需引用内部的 `JazorAttribute` 或 `Op`。
 
-SharpJs **尚未接入**这条契约。[同步脚本](../scripts/csharp/sync-ecmascript.cs)在 `VisitAttributeList` 中跳过了 `String`。[WebIDL 生成器](../src/SharpJs.WebIDL.Generator/PreviewBindingEmitter.Declarations.cs)的 `EmitEnum` 保留了 `ESName`，但缺少选择字符串表示的类型标记。两条输入应产生同一种投影声明。翻译器须从解析后的签名确定常量的目标类型，并让 JS 导出、宿主调用和类型声明共用这一事实。不能依靠 `ESName` 的有无、硬编码的类型列表或可选白名单来决定。
+[同步脚本](../scripts/csharp/sync-ecmascript.cs)和 [WebIDL 生成器](../src/SharpJs.WebIDL.Generator/PreviewBindingEmitter.Declarations.cs)产生同一种投影声明。SharpJs 在 CIL 内部保留数值，按解析后的签名在 JS 边界转换。仅标注 `[ESName]` 只改变名称。JS 导出、宿主调用和类型声明共用这一事实。
 
-| 取值 | Jazor 期望的 JS 值 | SharpJs 当前直接导出 |
+| 取值 | JS 导出值 | `.d.mts` 返回类型 |
 | --- | --- | --- |
-| `Intl.CollatorUsage.Search` | `"search"` | `1` |
-| `Intl.LocaleMatcher.BestFit` | `"best fit"` | `1` |
-| `CSS.BlockFragmentationType.Page` | `"page"` | `1` |
-| `RequestDestination.Empty` | `""` | `0` |
-| `Intl.FractionalSecondDigits.One`（无标记） | `1` | `1` |
+| `Intl.CollatorUsage.Search` | `"search"` | `string` |
+| `Intl.LocaleMatcher.BestFit` | `"best fit"` | `string` |
+| `CSS.BlockFragmentationType.Page` | `"page"` | `string` |
+| `RequestDestination.Empty` | `""` | `string` |
+| `Intl.FractionalSecondDigits.One`（无标记） | `1` | `number` |
 
-2026-12-28 以 431 个公开枚举的全部成员为输入，每个成员各生成一个以该枚举为返回类型的无参导出。分别开关可选优化，在 Node 中逐个执行。397 个 WebIDL 和 33 个 Intl 字符串枚举的 1,794 个成员全部返回数字，包含 12 个应返回空串的成员。唯一的数值枚举 `Intl.FractionalSecondDigits` 三个成员均返回预期数字。所有导出的 `.d.mts` 返回类型均为 `unknown`。对照值来自上游声明，直接比较 CoreCLR 默认 JSON 序列化的枚举数字会漏掉这类错误。
+[check-web.cs](../scripts/csharp/check-web.cs) 从锁定清单核对枚举文本和字典必填字段，再从发布的映像为每个公开枚举成员生成一个带类型的导出。脚本检查 `.d.mts`，在 Node 中分别启用和关闭优化，执行枚举导出和联合类型的隐式转换。联合值保留所选分支的 JS 表示。两个分支在 JS 中具有同一形状时，不能仅凭运行时值恢复原始 C# 分支。
 
 普通枚举的格式化单独验证。例如 `DayOfWeek.Tuesday` 导出 `2`，其 `ToString()` 应返回 `"Tuesday"`，经 `object` 或 `System.Enum` 参数调用时也应保留这个结果。详见 [GOAL §4.3](../GOAL.md#43-编组表边界默认值o3-已关闭)。
 

@@ -1,4 +1,28 @@
 {
+  "RecordOptions": { "ArrayBufferOption": { "MaxByteLength": "maxByteLength" } },
+  "ManagedMethods": {
+    "Date.GetHashCode()": "ReferenceIdentity.Hash(this)",
+    "Array.CopyTo(T[],int)": "System.Array.Copy((T[])this, 0, array, arrayIndex, ((T[])this).Length)",
+    "RegExpResult.GetEnumerator()": "((IEnumerable)this).GetEnumerator()",
+    "RegExpIndices.GetEnumerator()": "((IEnumerable)this).GetEnumerator()"
+  },
+  "UnionGuards": {
+    "string": "typeof __arg1 === 'string'",
+    "Number": "typeof __arg1 === 'number'",
+    "BigInt": "typeof __arg1 === 'bigint'",
+    "Symbol": "typeof __arg1 === 'symbol'",
+    "bool": "typeof __arg1 === 'boolean'",
+    "Promise<string>": "__arg1 instanceof Promise",
+    "Date": "__arg1 instanceof Date"
+  },
+  "ManagedConversions": {
+    "Number|Number|decimal": "(Number)(double)__arg1",
+    "Number|decimal|Number": "(decimal)(double)__arg1",
+    "Array|List<T>|Array<T>": "CopyToList(__arg1)",
+    "Array|Array<T>|List<T>": "CopyFrom(__arg1)",
+    "Array|Array<T>|ReadOnlyCollection<T>": "CopyFrom(__arg1)",
+    "Array|Array<T>|ReadOnlySet<T>": "CopyFrom(__arg1)"
+  },
   "StaticExtensionOwners": {
     "string": "String",
     "object": "Object",
@@ -18,13 +42,23 @@
     "ISearchPattern.SymbolSearch/1": "@@search",
     "ISplitPattern.SymbolSplit/2": "@@split"
   },
+  "GetterTemplates": {
+    "IReadOnly.Value": "__arg1"
+  },
   "MethodTemplates": {
+    "Number.Equals(object?)": "__arg1 === __arg2 || (Number.isNaN(__arg1) && Number.isNaN(__arg2))",
+    "Number.GetHashCode()": "__arg1 | 0",
+    "BigInt.Equals(object?)": "__arg1 === __arg2",
+    "BigInt.GetHashCode()": "Number(BigInt.asIntN(32, __arg1))",
+    "Date.Equals(object?)": "__arg1 === __arg2",
+    "NumberFormat.GetFormat(Type?)": "null",
     "IArray.IsArray/1": "Array.isArray(__arg1)",
     "Global.Undefined/0": "void 0",
     "Global.TypeOf/1": "typeof __arg1",
     "Array.Clear/0": "__arg1.length = 0",
     "Array.Add/1": "__arg1.push(__arg2)",
-    "Array.Contains/1": "__arg1.includes(__arg2)"
+    "Array.Contains/1": "__arg1.includes(__arg2)",
+    "Array.Remove/1": "(index => index >= 0 && __arg1.splice(index, 1).length === 1)(__arg1.indexOf(__arg2))"
   },
   "ConstructorTemplates": {
     "Intl.Collator(CollatorOptions)": "new Intl.Collator(void 0, __arg1)",
@@ -60,8 +94,8 @@
     "Number|Number|uint": "__arg1",
     "Number|Number|float": "__arg1",
     "Number|Number|double": "__arg1",
-    "Number|Number|long": "__arg1",
-    "Number|Number|ulong": "__arg1",
+    "Number|Number|long": "Number(__arg1)",
+    "Number|Number|ulong": "Number(__arg1)",
     "Number|double|Number": "__arg1",
     "Number|int|Number": "__arg1 | 0",
     "Number|uint|Number": "__arg1 >>> 0",
@@ -76,10 +110,6 @@
     "Date|Number|Date": "Number(__arg1)",
     "Date|string|Date": "String(__arg1)",
     "NullableValue|*|*": "__arg1",
-    "PropertyKeyRef|*|*": "__arg1",
-    "DatePrimitive|*|*": "__arg1",
-    "IntlNumberInput|*|*": "__arg1",
-    "IntlDateTimeInput|*|*": "__arg1",
     "Array|T[]|*": "__arg1",
     "Array|Array<T>|T[]": "__arg1",
     "Array|Array<T>|Array": "__arg1"

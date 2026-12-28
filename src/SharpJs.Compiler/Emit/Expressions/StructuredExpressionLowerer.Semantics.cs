@@ -18,8 +18,9 @@ public static partial class JsEmitter
                 case BoundLoadConst c: return Constant(c.Value);
                 case BoundLoadException: return new Identifier(CaughtException);
                 case BoundLoadStaticField f:
-                    return Clone(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
+                    var loaded = Clone(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
                         : new Identifier(imports.ModuleMember(f.FromModulePath, f.JsName)), f.NeedsClone);
+                    return f.Projection == null ? loaded : ProjectEnum(loaded, f.Projection, inbound: true);
                 case BoundStoreStaticField f:
                     if (f.FromModulePath is { } target)
                         return Helper(imports.ModuleMember(target, JsNaming.SetterName(f.FieldName)), Child(0));
@@ -38,7 +39,9 @@ public static partial class JsEmitter
                 case BoundMakeRef r:
                     return MakeReference(imports, ResolveReference(r.Target), r.NeedsClone, r.Marshal);
                 case BoundMakeModuleFieldRef r:
-                    var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName)), true, false);
+                    Expression targetField = new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName));
+                    if (r.Projection != null) targetField = ProjectEnum(targetField, r.Projection, inbound: true);
+                    var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), targetField, true, false);
                     var setter = new Identifier(r.SetterName is { } name ? imports.ModuleMember(r.FromModulePath, name) : "undefined");
                     return imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);
                 case BoundMakeFieldRef f:
@@ -74,7 +77,12 @@ public static partial class JsEmitter
                     Expression factory = a.NullableElements ? new ArrowFunctionExpression(NodeList.Empty<Node>(), Null(), true, false) :
                         a.StructTypeJs is { } type ? new ArrowFunctionExpression(NodeList.Empty<Node>(),
                         NewExpressionOf(type), true, false) : Null();
-                    var array = imports.RuntimeCall(RuntimeOp.NewArr, ctor, Child(0), Literal(a.ElemTypeTag), factory);
+                    Expression[] allocation = [ctor, Child(0), Literal(a.ElemTypeTag), factory];
+                    if (a.NativeElement is { } native)
+                        allocation = native.IsValueType
+                            ? [.. allocation, Null(), ExprBoolean(true)]
+                            : [.. allocation, HostElementConstructor(native.Constructor)];
+                    var array = imports.RuntimeCall(RuntimeOp.NewArr, allocation);
                     return a.CovariantTags.IsDefaultOrEmpty ? array : imports.RuntimeCall(RuntimeOp.TagArray, array,
                         new ArrayExpression(NodeList.From<Expression?>(a.CovariantTags.Select(t => (Expression?)Literal(t)).ToArray())));
                 case BoundArrayLength: return imports.RuntimeCall(RuntimeOp.LdLen, Child(0));
@@ -126,7 +134,8 @@ public static partial class JsEmitter
 
         private static Expression MakeReference(ModuleScope imports, Expression target, bool clone, MarshalSpec spec)
         {
-            var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), target, true, false);
+            var read = spec.TextEnum == null ? target : ProjectEnum(target, spec, inbound: true);
+            var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), read, true, false);
             var parameter = new Identifier("$v");
             var value = clone ? imports.RuntimeCall(RuntimeOp.CopyValue, parameter) : CoerceForField(parameter, spec);
             var body = BodyOf([new NonSpecialExpressionStatement(Assign(target, value))]);

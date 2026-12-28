@@ -1,6 +1,7 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -8,6 +9,33 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
+    private static WebSignature ProjectSignature(ref LowerContext ctx, ResolvedMethod method, bool create,
+        bool spreadLast = false)
+    {
+        var formatter = ctx.Formatter;
+        var signature = method.Signature;
+        var offset = !create && signature.Header.IsInstance ? 1 : 0;
+        var conversions = new HostArgument[signature.ParameterTypes.Length + offset];
+        // ldloca 传入的引用单元只在读取接收者时解引用一次，与其他参数一起进入同一个宿主调用。
+        if (offset == 1 && ctx.Stack.Count >= conversions.Length &&
+            ctx.Stack[^conversions.Length] is { Type: StackType.ManagedRef, IsDirectRef: false })
+            conversions[0] = HostArgument.Dereference;
+        for (int i = offset; i < conversions.Length; i++)
+        {
+            var type = signature.ParameterTypes[i - offset];
+            conversions[i] = TypeShapeInfo.PrimitiveCode(type) switch
+            {
+                PrimitiveTypeCode.Boolean => HostArgument.Boolean,
+                PrimitiveTypeCode.Object => HostArgument.Value,
+                _ when spreadLast && i == conversions.Length - 1 && TypeShapeInfo.IsSZArray(type, out var element)
+                    && TypeShapeInfo.IsPrimitive(element, PrimitiveTypeCode.Object) => HostArgument.SpreadValues,
+                _ => HostArgument.Pass
+            };
+        }
+        return new([.. signature.ParameterTypes.Select(type => MarshallingTable.Boundary(type, formatter))],
+            MarshallingTable.Boundary(signature.ReturnType, formatter), offset, [.. conversions]);
+    }
+
     /// <summary>在调用方解释 Web 和业务 extern 上的 ESInline。newobj 的第一个占位符属于显式实参。</summary>
     private static bool? TryLowerInlineMember(ref LowerContext ctx, IlInstruction insn, ResolvedMethod method, bool create)
     {
@@ -16,9 +44,11 @@ public static partial class IrBuilder
         if (method.Declaration.Definition.RelativeVirtualAddress != 0)
             return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{method.FullSignature} 的 [ESInline] 只能标在 extern 成员上。");
         var count = create ? method.Signature.ParameterTypes.Length : ArgumentCount(method.Signature);
+        // 自举模块的原语会直接读取 CLR 装箱身份，不能再次套用对外边界。
+        var web = ctx.Bindings.Sources.Contains(method.Assembly) ? null : ProjectSignature(ref ctx, method, create);
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
         return LowerInline(ref ctx, insn, method.FullSignature, template, args,
-            create ? method.OwnerType(closed: true) : method.Signature.ReturnType, create);
+            create ? method.OwnerType(closed: true) : method.Signature.ReturnType, create, web: web);
     }
 
     /// <summary>直接调用和方法指针共用宿主访问规则。newobj 的接收者由 JS 分配，实例访问的接收者来自栈。</summary>
@@ -30,24 +60,11 @@ public static partial class IrBuilder
         if (TryLowerInlineMember(ref ctx, insn, method, create) is bool inline) return inline;
         var count = create ? signature.ParameterTypes.Length : ArgumentCount(signature);
         var type = create ? method.OwnerType(closed: true) : signature.ReturnType;
-        if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
-        if (WebProjection.Resolve(assembly, handle, ctx.Formatter) is not { } member)
+        var projection = ctx.Session.Records.Resolve(assembly, method.DeclaringType, ctx.Formatter);
+        if ((projection?.Members.GetValueOrDefault(handle) ?? WebProjection.Resolve(assembly, handle, ctx.Formatter, method.Inst)) is not { } member)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了缺少映射的宿主成员 {fullSignature}。");
-        var conversions = new HostArgument[count];
-        var offset = count - signature.ParameterTypes.Length;
-        for (int i = offset; i < count; i++)
-        {
-            var typeInfo = signature.ParameterTypes[i - offset];
-            conversions[i] = TypeShapeInfo.PrimitiveCode(typeInfo) switch
-            {
-                PrimitiveTypeCode.Boolean => HostArgument.Boolean,
-                PrimitiveTypeCode.Object => HostArgument.Value,
-                _ when member.SpreadLast && i == count - 1 && TypeShapeInfo.IsSZArray(typeInfo, out var element)
-                    && TypeShapeInfo.IsPrimitive(element, PrimitiveTypeCode.Object) => HostArgument.SpreadValues,
-                _ => HostArgument.Pass
-            };
-        }
-        var target = new IrHostCallTarget(member, [.. conversions]);
+        var target = new IrHostCallTarget(member) { Web = ProjectSignature(ref ctx, method, create, member.SpreadLast) };
+        if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
         if (type.Display == "void")
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
         else

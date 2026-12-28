@@ -2,6 +2,8 @@
 
 ## Architecture and hardcoding
 
+新增任何 C# 特性（Attribute）前，先说明用途、使用方和现有元数据无法表达的原因，取得用户明确确认后再实现。公开、内部及由生成器引入的特性都适用。
+
 **Solve problems through architecture. Avoid hardcoding wherever possible.** Apply this principle to new features, bug fixes, and refactoring across the repository.
 
 - Follow [GOAL.md D6 and D8](GOAL.md) and the [ILAst optimization guide](docs/CIL-FIRST.md). Use one CIL → ILAst → ESTree pipeline for compilable managed code, including BCL bodies. Prefer a general transformation. Apply optional whitelist rewrites only to semantically resolved ILAst nodes before ESTree lowering. Never use the optimization index to prune reachability, reject a call, or emit JS through a separate path.

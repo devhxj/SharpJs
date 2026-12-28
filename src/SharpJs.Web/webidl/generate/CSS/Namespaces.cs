@@ -45,7 +45,7 @@ public static partial class CSS
     public static extern bool Supports(string conditionText);
 
     /// <summary>
-    /// The highlight overlays of the custom highlights are below those of the built-in highlight pseudo-elements in the stacking order described in css-pseudo-4#highlight-painting.
+    /// JavaScript 属性 CSS.highlights：HighlightRegistry。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-css-highlights">CSS Custom Highlight API Module Level 1: 3.2 Registering Custom Highlights</see>
@@ -818,7 +818,7 @@ public static partial class CSS
     public static extern CSSUnitValue Fr(double value);
 
     /// <summary>
-    /// The CSS.escape() static method is introduced.
+    /// JavaScript CSS.escape(ident) 的强类型绑定，WebIDL 返回类型为 CSSOMString。
     /// </summary>
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-css-escape">CSS Object Model (CSSOM) Module Level 1: 8.1 The CSS.escape() Method</see>

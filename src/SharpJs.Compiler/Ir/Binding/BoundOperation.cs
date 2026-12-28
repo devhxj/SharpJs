@@ -11,6 +11,7 @@ internal abstract record BoundOperation
     internal static BoundOperation? HostConversion(HostArgument argument) => argument switch
     {
         HostArgument.Boolean => new BoundUnary(StackType.Int32, IrUnaryOp.ToBoolean, false),
+        HostArgument.Dereference => new BoundLoadIndirect(StackType.Object, false),
         HostArgument.Value => new BoundRuntimeCall(StackType.Object, RuntimeOp.HostValue, 1, false),
         HostArgument.SpreadValues => new BoundRuntimeCall(StackType.Object, RuntimeOp.HostArguments, 1, false),
         _ => null
@@ -72,11 +73,11 @@ internal abstract record BoundOperation
         IrLoadLocal op => new BoundLoadLocal(op.Type, op.Index, op.NeedsClone),
         IrStoreLocal op => new BoundStoreLocal(op.Index, op.Type, op.NeedsClone),
         IrMakeRef op => new BoundMakeRef(op.Target, op.Marshal, op.TypeJsName, op.NeedsClone),
-        IrMakeModuleFieldRef op => new BoundMakeModuleFieldRef(op.FromModulePath, op.JsName, op.SetterName),
+        IrMakeModuleFieldRef op => new BoundMakeModuleFieldRef(op.FromModulePath, op.JsName, op.SetterName, op.Projection),
         IrMakeFieldRef op => new BoundMakeFieldRef(op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.FieldIsStruct, op.Marshal),
         IrLoadIndirect op => new BoundLoadIndirect(op.Type, op.NeedsClone),
         IrStoreIndirect op => new BoundStoreIndirect(op.NeedsClone, op.Marshal),
-        IrLoadStaticField op => new BoundLoadStaticField(op.Type, op.JsName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeJsName, op.NeedsClone),
+        IrLoadStaticField op => new BoundLoadStaticField(op.Type, op.JsName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeJsName, op.NeedsClone, op.Projection),
         IrStoreStaticField op => new BoundStoreStaticField(op.JsName, op.FieldName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeJsName, op.Type, op.FieldMarshal, op.NeedsClone),
         IrLoadField op => new BoundLoadField(op.Type, op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.NeedsClone),
         IrStoreField op => new BoundStoreField(op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.NeedsClone, op.FieldMarshal),
@@ -102,7 +103,7 @@ internal abstract record BoundOperation
             BoundInvocation.Bind(op.Invocation, op.IsInstance)),
         IrNewDelegate op => new BoundNewDelegate(op.TypeTag, op.InvokeArity),
         IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn),
-        IrNewArray op => new BoundNewArray(op.TypedArrayCtor, op.ElemTypeTag, op.StructTypeJs, op.NullableElements, op.CovariantTags),
+        IrNewArray op => new BoundNewArray(op.TypedArrayCtor, op.ElemTypeTag, op.StructTypeJs, op.NullableElements, op.CovariantTags, op.NativeElement),
         IrArrayLength => new BoundArrayLength(),
         IrLoadElem op => new BoundLoadElem(op.Type, op.CloneStruct, op.CoerceKind),
         IrStoreElem op => new BoundStoreElem(op.CloneStruct, op.Marshal),
@@ -123,11 +124,11 @@ internal sealed record BoundStoreArg(int Index, string ArgName, StackType Type, 
 internal sealed record BoundLoadLocal(StackType Type, int Index, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreLocal(int Index, StackType Type, bool NeedsClone) : BoundOperation;
 internal sealed record BoundMakeRef(IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName, bool NeedsClone) : BoundOperation;
-internal sealed record BoundMakeModuleFieldRef(string FromModulePath, string JsName, string? SetterName) : BoundOperation;
+internal sealed record BoundMakeModuleFieldRef(string FromModulePath, string JsName, string? SetterName, MarshalSpec? Projection = null) : BoundOperation;
 internal sealed record BoundMakeFieldRef(string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : BoundOperation;
 internal sealed record BoundLoadIndirect(StackType Type, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreIndirect(bool NeedsClone, MarshalSpec Marshal) : BoundOperation;
-internal sealed record BoundLoadStaticField(StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone) : BoundOperation;
+internal sealed record BoundLoadStaticField(StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone, MarshalSpec? Projection = null) : BoundOperation;
 internal sealed record BoundStoreStaticField(string JsName, string FieldName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : BoundOperation;
 internal sealed record BoundLoadField(StackType Type, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreField(string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone, MarshalSpec FieldMarshal) : BoundOperation;
@@ -206,7 +207,7 @@ internal sealed record BoundLoadFunction(string MethodKey, bool IsVirtual, int A
 internal sealed record BoundNewDelegate(string TypeTag, int InvokeArity) : BoundOperation;
 internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation;
 internal sealed record BoundNewArray(string? TypedArrayCtor, string ElemTypeTag, string? StructTypeJs,
-    bool NullableElements = false, ImmutableArray<string> CovariantTags = default) : BoundOperation;
+    bool NullableElements = false, ImmutableArray<string> CovariantTags = default, NativeArrayElement? NativeElement = null) : BoundOperation;
 internal sealed record BoundArrayLength() : BoundOperation;
 internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind) : BoundOperation;
 internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal) : BoundOperation;

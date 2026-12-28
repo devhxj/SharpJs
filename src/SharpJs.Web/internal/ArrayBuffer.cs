@@ -12,7 +12,7 @@ namespace SharpJs.Web;
 /// 构造可调整大小的 JavaScript <c>ArrayBuffer</c> 时使用的选项。
 /// </summary>
 /// <param name="MaxByteLength">Maximum capacity allowed for a resizable buffer. 可调整缓冲区允许的最大字节容量。</param>
-public record struct ArrayBufferOption(Number? MaxByteLength = null);
+public record ArrayBufferOption([property: ESName("maxByteLength")] Number? MaxByteLength = null);
 
 /// <summary>
 /// Marker for JavaScript values accepted where a binary buffer source is required.

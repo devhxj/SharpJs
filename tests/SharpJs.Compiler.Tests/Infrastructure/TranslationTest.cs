@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SharpJs.Compiler.Metadata;
+using SharpJs.NodeHost;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests.Infrastructure;
@@ -8,6 +9,18 @@ namespace SharpJs.Compiler.Tests.Infrastructure;
 /// <summary>Roslyn supplies a Release implementation assembly. Only the tests depend on it.</summary>
 public abstract class TranslationTest
 {
+    /// <summary>每次执行使用独立目录，防止 Node 的模块缓存让不同优化配置共享已加载的模块。</summary>
+    protected static async Task Execute(DirectoryInfo dir, CompilationResult result, string code)
+    {
+        var output = dir.CreateSubdirectory(Guid.NewGuid().ToString("N"));
+        result.WriteTo(output.FullName);
+        var check = Path.Combine(output.FullName, "check.mjs");
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(check, code, token);
+        var run = await NodeHostClient.RunFileAsync(check, cancellationToken: token);
+        Assert.True(run.ExitCode == 0, run.Stderr);
+    }
+
     protected static string CompileAndEmit(string code, string modulePath) =>
         CompileAndEmitAll(code)[modulePath];
 

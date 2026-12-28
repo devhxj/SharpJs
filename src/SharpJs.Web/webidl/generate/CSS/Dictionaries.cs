@@ -20,7 +20,7 @@ public record BreakTokenOptions(
 /// </remarks>
 /// <param name="Is2D">CSSMatrixComponentOptions 字典中的 is2D 成员，WebIDL 类型为 boolean。可省略。 <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmatrixcomponentoptions-is2d">CSS Typed OM Level 1: 4.4 CSSTransformValue objects</see></param>
 public record CSSMatrixComponentOptions(
-    [property: ESName("is2D")] bool Is2D = default);
+    [property: ESName("is2D")] bool? Is2D = default);
 
 /// <summary>
 /// WebIDL dictionary CSSNumericType。定义于 CSS Typed OM Level 1。
@@ -37,13 +37,13 @@ public record CSSMatrixComponentOptions(
 /// <param name="Percent">CSSNumericType 字典中的 percent 成员，WebIDL 类型为 long。可省略。 <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumerictype-percent">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
 /// <param name="PercentHint">CSSNumericType 字典中的 percentHint 成员，WebIDL 类型为 CSSNumericBaseType。可省略。 <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumerictype-percenthint">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
 public record CSSNumericType(
-    [property: ESName("length")] int Length = default,
-    [property: ESName("angle")] int Angle = default,
-    [property: ESName("time")] int Time = default,
-    [property: ESName("frequency")] int Frequency = default,
-    [property: ESName("resolution")] int Resolution = default,
-    [property: ESName("flex")] int Flex = default,
-    [property: ESName("percent")] int Percent = default,
+    [property: ESName("length")] int? Length = default,
+    [property: ESName("angle")] int? Angle = default,
+    [property: ESName("time")] int? Time = default,
+    [property: ESName("frequency")] int? Frequency = default,
+    [property: ESName("resolution")] int? Resolution = default,
+    [property: ESName("flex")] int? Flex = default,
+    [property: ESName("percent")] int? Percent = default,
     [property: ESName("percentHint")] CSSNumericBaseType? PercentHint = default);
 
 /// <summary>
@@ -62,9 +62,9 @@ public record CSSParserOptions(
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#dictdef-cssstylesheetinit">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see>
 /// </remarks>
-/// <param name="BaseURL">Set sheet&apos;s stylesheet base URL to the baseURL attribute value from options. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-baseurl">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
-/// <param name="Media">If the media attribute of options is a string, create a MediaList object from the string and assign it as sheet&apos;s CSSStyleSheet/media. Otherwise, serialize a media query list from the attribute and then create a MediaList object from the resulting string and set it as sheet&apos;s CSSStyleSheet/media. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-media">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
-/// <param name="Disabled">If the disabled attribute of options is true, set sheet&apos;s CSSStyleSheet/disabled flag. <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-disabled">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
+/// <param name="BaseURL">CSSStyleSheetInit 字典中的 baseURL 成员，WebIDL 类型为 DOMString?。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;null&quot;&#10;                }。 <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-baseurl">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
+/// <param name="Media">CSSStyleSheetInit 字典中的 media 成员，WebIDL 类型为 MediaList, DOMString。可省略。WebIDL 默认值：。 <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-media">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
+/// <param name="Disabled">CSSStyleSheetInit 字典中的 disabled 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheetinit-disabled">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
 public record CSSStyleSheetInit(
     [property: ESName("baseURL")] string? BaseURL = null,
     [property: ESName("media")] CSSStyleSheetInitMedia? Media = default,
@@ -121,8 +121,8 @@ public record HighlightsFromPointOptions(
 /// <param name="MaxContentSize">IntrinsicSizesResultOptions 字典中的 maxContentSize 成员，WebIDL 类型为 double。可省略。 <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-intrinsicsizesresultoptions-maxcontentsize">CSS Layout API Level 1: 6.2 Performing Layout</see></param>
 /// <param name="MinContentSize">IntrinsicSizesResultOptions 字典中的 minContentSize 成员，WebIDL 类型为 double。可省略。 <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-intrinsicsizesresultoptions-mincontentsize">CSS Layout API Level 1: 6.2 Performing Layout</see></param>
 public record IntrinsicSizesResultOptions(
-    [property: ESName("maxContentSize")] double MaxContentSize = default,
-    [property: ESName("minContentSize")] double MinContentSize = default);
+    [property: ESName("maxContentSize")] double? MaxContentSize = default,
+    [property: ESName("minContentSize")] double? MinContentSize = default);
 
 /// <summary>
 /// WebIDL dictionary LayoutConstraintsOptions。定义于 CSS Layout API Level 1。
@@ -140,13 +140,13 @@ public record IntrinsicSizesResultOptions(
 /// <param name="BlockFragmentationType">LayoutConstraintsOptions 字典中的 blockFragmentationType 成员，WebIDL 类型为 BlockFragmentationType。可省略。WebIDL 默认值：none。 <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutconstraintsoptions-blockfragmentationtype">CSS Layout API Level 1: 4.4.1 Constraints for Layout Children</see></param>
 /// <param name="Data">LayoutConstraintsOptions 字典中的 data 成员，WebIDL 类型为 any。可省略。 <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutconstraintsoptions-data">CSS Layout API Level 1: 4.4.1 Constraints for Layout Children</see></param>
 public record LayoutConstraintsOptions(
-    [property: ESName("availableInlineSize")] double AvailableInlineSize = default,
-    [property: ESName("availableBlockSize")] double AvailableBlockSize = default,
-    [property: ESName("fixedInlineSize")] double FixedInlineSize = default,
-    [property: ESName("fixedBlockSize")] double FixedBlockSize = default,
-    [property: ESName("percentageInlineSize")] double PercentageInlineSize = default,
-    [property: ESName("percentageBlockSize")] double PercentageBlockSize = default,
-    [property: ESName("blockFragmentationOffset")] double BlockFragmentationOffset = default,
+    [property: ESName("availableInlineSize")] double? AvailableInlineSize = default,
+    [property: ESName("availableBlockSize")] double? AvailableBlockSize = default,
+    [property: ESName("fixedInlineSize")] double? FixedInlineSize = default,
+    [property: ESName("fixedBlockSize")] double? FixedBlockSize = default,
+    [property: ESName("percentageInlineSize")] double? PercentageInlineSize = default,
+    [property: ESName("percentageBlockSize")] double? PercentageBlockSize = default,
+    [property: ESName("blockFragmentationOffset")] double? BlockFragmentationOffset = default,
     [property: ESName("blockFragmentationType")] BlockFragmentationType BlockFragmentationType = BlockFragmentationType.None,
     [property: ESName("data")] object? Data = default);
 
@@ -183,7 +183,7 @@ public record PaintRenderingContext2DSettings(
 /// <param name="Inherits">PropertyDefinition 字典中的 inherits 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: true&#10;                }。 <see href="https://drafts.css-houdini.org/css-properties-values-api-1/#dom-propertydefinition-inherits">CSS Properties and Values API Level 1: 4.2 The PropertyDefinition Dictionary</see></param>
 /// <param name="InitialValue">PropertyDefinition 字典中的 initialValue 成员，WebIDL 类型为 DOMString。可省略。 <see href="https://drafts.css-houdini.org/css-properties-values-api-1/#dom-propertydefinition-initialvalue">CSS Properties and Values API Level 1: 4.2 The PropertyDefinition Dictionary</see></param>
 public record PropertyDefinition(
-    [property: ESName("name")] string? Name = default,
+    [property: ESName("name")] string Name,
     [property: ESName("syntax")] string? Syntax = default,
     [property: ESName("inherits")] bool Inherits = false,
     [property: ESName("initialValue")] string? InitialValue = default);

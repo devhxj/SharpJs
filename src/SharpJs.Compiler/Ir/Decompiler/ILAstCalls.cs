@@ -113,7 +113,7 @@ internal sealed partial class ILAstTranslation
                 return Expand(call, site, Arguments(nodes, prefix), prefix);
             if (!IsCallTarget(op))
                 throw new Rejected(call, "invalid verified call target");
-            if (site is [BoundCall { Target: IrHostCallTarget host } invocation])
+            if (site is [BoundCall { Target.Web: { Arguments.IsDefault: false } host } invocation])
                 return HostInvocation(call, invocation, host, nodes, prefix);
             var values = Arguments(nodes, prefix, op);
             // A direct RVA initializer needs only the bytes. Do not embed the

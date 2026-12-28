@@ -10,7 +10,7 @@
 | ILSpy 负责什么，哪些检查仍依赖原始指令 | [IL 读取与验证](CIL-FIRST.md#il-读取与验证)，含带警告的栈合并示例 |
 | 通用翻译、必要适配和可选优化如何取舍 | [CIL 与 ILAst](CIL-FIRST.md)，含[框架方法的现有检查](CIL-FIRST.md#框架-il-的当前边界)和[验收矩阵](CIL-FIRST.md#验收矩阵) |
 | 自举实现、导出名和模块路径由谁提供 | [内部声明与生成索引](WHITELIST-DESIGN.md#声明索引与消费) |
-| 如何同步宿主投影，怎样生成内部骨架 | [Jazor 迁移对照](JAZOR-ECMASCRIPT-REUSE.md)，含[尚未接入的字符串枚举](JAZOR-ECMASCRIPT-REUSE.md#枚举投影) |
+| 如何同步宿主投影，怎样生成内部骨架 | [Jazor 迁移对照](JAZOR-ECMASCRIPT-REUSE.md)，含[原生声明的归属](JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)和[枚举投影](JAZOR-ECMASCRIPT-REUSE.md#枚举投影) |
 | 如何在仓库内工作 | [AGENTS.md](../AGENTS.md) |
 
 ## 里程碑报告与回归依据（M8–M16）

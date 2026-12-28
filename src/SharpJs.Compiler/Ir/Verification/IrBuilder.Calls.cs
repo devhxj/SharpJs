@@ -6,15 +6,16 @@ using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn)
+    private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn, ILAstSites sites)
     {
         bool isVirtual = insn.OpCode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn;
-        if (!ResolveCallSite(ref ctx, insn, isVirtual, out var raw, out var resolved, out var lookup)) return false;
+        if (!ResolveCallSite(ref ctx, insn, sites, isVirtual, out var raw, out var resolved, out var lookup)) return false;
         if (insn.OpCode is ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
             return LowerLoadFunction(ref ctx, insn, raw, resolved, lookup, isVirtual);
         return LowerResolvedInvocation(ref ctx, insn, raw, resolved, lookup, isVirtual, out _);
@@ -27,7 +28,7 @@ public static partial class IrBuilder
     {
         staticImplementation = null;
         bool create = insn.OpCode == ILOpCode.Newobj;
-        if (resolved is { } native && WebProjection.IsHost(native.Assembly, native.DeclaringType))
+        if (resolved is { } native && ctx.NativeMember(native))
             return LowerWebMember(ref ctx, insn, native, create);
         if (isVirtual) ctx.DispatchSlot = DispatchSlot(ref ctx, resolved, lookup);
         try
@@ -47,19 +48,27 @@ public static partial class IrBuilder
 
     /// <summary>直接调用和取方法指针共享闭合签名、声明范围、禁项和继承解析。</summary>
     /// <remarks>ldvirtftn 的栈顶只有接收者。其余实参要等到委托调用时才存在。</remarks>
-    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, bool isVirtual, out RawCall? raw,
+    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, ILAstSites sites, bool isVirtual, out RawCall? raw,
         out ResolvedMethod? resolved, out WhiteListLookup.Result lookup)
     {
         var call = ctx.Members.Method(insn.Entity);
         raw = call.Definition.IsNil ? call : null;
-        resolved = ResolveMethod(ref ctx, call);
-        if (resolved is { } native && WebProjection.IsHost(native.Assembly, native.DeclaringType))
+        var signature = call.Signature;
+        if (isVirtual && WebProjection.ResolveOverride(ctx.Set, ctx.OwnerAssembly, call, sites.HostReceiver(insn.NextOffset),
+            ctx.ConstrainedType, ctx.Formatter) is { } host)
+        {
+            var owner = host.Owner;
+            raw = null;
+            resolved = new(owner.Assembly, host.Handle, host.Name, signature, owner.Type, owner.Inst,
+                owner.Assembly.MethodDisplayName(host.Handle, ctx.Formatter, owner.Inst));
+        }
+        else resolved = ResolveMethod(ref ctx, call);
+        if (resolved is { } native && (WebProjection.IsHost(native.Assembly, native.DeclaringType) || ctx.NativeMember(native)))
         {
             lookup = new(native.FullSignature);
             return ctx.Bindings.Restriction(ctx.Set, call) is not { } denied ||
                 RefuseBinding(ref ctx, insn, denied, call.FullSignature);
         }
-        var signature = call.Signature;
         var receiver = DereferenceReceiver(insn.OpCode == ILOpCode.Ldvirtftn
             ? ctx.Stack.LastOrDefault().ExactType : ReceiverType(ref ctx, isVirtual, signature));
         lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, call, receiver, ctx.ConstrainedType != null);
@@ -224,7 +233,13 @@ public static partial class IrBuilder
             {
                 var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
                 var jsName = TypePlan.ModuleMethodName(targetModule, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
-                target = new IrModuleCallTarget(targetAsm, targetHandle, jsName, isCross ? targetModule.OutputPath : null, isCross, MarshallingTable.For(sig.ReturnType), [.. sig.ParameterTypes.Select(MarshallingTable.For)]);
+                var result = MarshallingTable.Boundary(sig.ReturnType, ctx.Formatter);
+                target = new IrModuleCallTarget(targetAsm, targetHandle, jsName, isCross ? targetModule.OutputPath : null, isCross,
+                    result, [.. sig.ParameterTypes.Select(MarshallingTable.For)])
+                {
+                    Web = result.NeedsBoundaryWrapper && ModuleRecord.IsExport(method.Declaration.Definition)
+                        ? new WebSignature([], result, 0) : null
+                };
             }
             else
             {
@@ -306,7 +321,8 @@ public static partial class IrBuilder
                 constrainedNeedsBox, constrainedTag, methodName == ".ctor",
                 (managedFrameworkBody || !FrameworkAssembly.IsFramework(targetAsm)))
             {
-                RequiresNullCheck = effectiveVirtual
+                RequiresNullCheck = effectiveVirtual,
+                NativeReceiver = WebProjection.IsHost(targetAsm, declaringType)
             };
         }
 

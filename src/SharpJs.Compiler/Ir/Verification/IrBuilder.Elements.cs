@@ -111,7 +111,8 @@ public static partial class IrBuilder
         }
         if (!ctx.TryPop(insn, out var lenSlot, out _)) return false;
         var elemTag = TypeFacts.RuntimeTypeTag(elemType);
-        var typedCtor = PrimitiveStorage.FromType(elemType).TypedArray;
+        // 枚举数组仍以枚举标识运行时类型，元素存储遵守其整数宽度。引用数组检查不适用于枚举。
+        var typedCtor = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(elemType) ?? elemType).TypedArray;
         var isStruct = typedCtor is null && TypeFacts.IsStructType(ctx.Set, elemType, ctx.Formatter);
         string? structTypeJs = null;
         if (isStruct)
@@ -121,9 +122,20 @@ public static partial class IrBuilder
             structTypeJs = TypePlan.InternalTypeJsName(sAsm, sDef, elemType.Args);
         }
 
+        NativeArrayElement? native = null;
+        if (typedCtor == null && !isStruct && elemType.IsNamed &&
+            TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var owner, out var definition))
+        {
+            if (WebProjection.IsHost(owner, definition))
+                native = new(HostNames.Path(owner, definition, ctx.Formatter),
+                    TypeFacts.IsValueTypeDefinition(ctx.Set, owner, definition, ctx.Formatter));
+            else if (ctx.Session.Records.Resolve(owner, definition, ctx.Formatter) != null)
+                native = new(null, false);
+        }
         ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: arrTypeInfo), lenSlot, typedCtor, elemTag, structTypeJs)
             {
                 NullableElements = NullableTypeInfo.IsNullable(elemType),
+                NativeElement = native,
                 CovariantTags = typedCtor == null && !isStruct ? CovariantArrayTags(ref ctx, elemType) : []
             });
         return true;

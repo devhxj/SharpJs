@@ -7,7 +7,7 @@ namespace SharpJs.WebIDL.Generator;
 internal sealed class WebIdlTypeMapper
 {
     private readonly Dictionary<string, string> _typedefValueByName = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _enumTypeNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string[]> _enumTokens = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _enumValuesByTypeName = new(StringComparer.Ordinal);
     private readonly HashSet<string> _dictionaryTypeNames = new(StringComparer.Ordinal);
     public Func<NamedUnionRequest, string>? NamedUnionResolver { get; set; }
@@ -38,14 +38,14 @@ internal sealed class WebIdlTypeMapper
 
     public void RegisterEnum(string enumName, IEnumerable<string> values)
     {
-        _enumTypeNames.Add(enumName);
+        _enumTokens[enumName] = [.. values];
         if (!_enumValuesByTypeName.TryGetValue(enumName, out var enumValues))
         {
             enumValues = new HashSet<string>(StringComparer.Ordinal);
             _enumValuesByTypeName.Add(enumName, enumValues);
         }
 
-        foreach (var value in values)
+        foreach (var value in _enumTokens[enumName])
         {
             enumValues.Add(WebIdlNaming.ToPascalCase(string.IsNullOrEmpty(value) ? "Empty" : value));
         }
@@ -89,8 +89,10 @@ internal sealed class WebIdlTypeMapper
 
     public bool IsEnumType(string typeName)
     {
-        return _enumTypeNames.Contains(typeName);
+        return _enumTokens.ContainsKey(typeName);
     }
+
+    public IReadOnlyList<string> EnumTokens(string typeName) => _enumTokens[typeName];
 
     public bool HasEnumValue(string enumTypeName, string enumValue)
     {

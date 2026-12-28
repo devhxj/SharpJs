@@ -13,7 +13,7 @@ namespace SharpJs.Web;
 public interface IReadOnly<T>
 {
     /// <summary>Gets the projected value. 获取投影后的值。</summary>
-    T Value { get; }
+    T Value { [ESInline("__arg1")] get; }
 }
 
 /// <summary>Host binding contract for JavaScript <c>Object</c>. JavaScript <c>Object</c> 的宿主绑定契约。</summary>

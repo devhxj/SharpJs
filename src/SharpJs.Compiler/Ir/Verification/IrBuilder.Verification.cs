@@ -107,7 +107,7 @@ public static partial class IrBuilder
             var ctx = new LowerContext(
                 set, ownerModule, members, moduleByType, bindings, scope,
                 display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
-                maxStackSlots, diagnostics) { IsConstructor = isConstructor, ReturnsValue = signature.ReturnType != TypeInfo.Void };
+                maxStackSlots, diagnostics) { Session = frontend.Session, IsConstructor = isConstructor, ReturnsValue = signature.ReturnType != TypeInfo.Void };
             var block = LowerBlock(ref ctx, irBlocks.Count, instructions, erasedExport,
                 exceptionEntryBlocks.Contains(irBlocks.Count), points, sites, inputs);
             if (block is null) return null;
@@ -129,7 +129,7 @@ public static partial class IrBuilder
             IsConstructor = isConstructor,
             GenericParameterCount = genericCount,
             ReturnType = signature.ReturnType,
-            ReturnMarshal = MarshallingTable.For(signature.ReturnType),
+            ReturnMarshal = ownerModule == null ? MarshallingTable.For(signature.ReturnType) : MarshallingTable.Boundary(signature.ReturnType, formatter),
             Parameters = paramList,
             Locals = localList,
             MaxStackSlots = maxStackSlots,

@@ -75,7 +75,7 @@ public readonly partial struct Number : IEquatable<Number>, IComparable, ICompar
     [ESInline("__arg1")] public extern static implicit operator Number(double value);
 
     /// <summary>Implicitly projects a CLR decimal value to JavaScript Number. 将 CLR decimal 隐式投影为 JavaScript Number。</summary>
-    public extern static implicit operator Number(decimal value);
+    public static implicit operator Number(decimal value) => (Number)(double)value;
 
     /// <summary>Projects a JavaScript Number to an unsigned byte according to the compiler/runtime conversion contract. 按编译器/运行时转换契约将 JavaScript Number 投影为无符号字节。</summary>
     [ESInline("__arg1 & 255")] public extern static implicit operator byte(Number value);
@@ -108,7 +108,7 @@ public readonly partial struct Number : IEquatable<Number>, IComparable, ICompar
     [ESInline("__arg1")] public extern static implicit operator double(Number value);
 
     /// <summary>Projects a JavaScript Number to a CLR decimal value. 将 JavaScript Number 投影为 CLR decimal。</summary>
-    public extern static implicit operator decimal(Number value);
+    public static implicit operator decimal(Number value) => (decimal)(double)value;
 
     /// <summary>Adds two JavaScript numbers. 按 JavaScript Number 语义相加两个数值。</summary>
     [ESInline("__arg1 + __arg2")] public extern static Number operator +(Number a, Number b);
@@ -340,10 +340,12 @@ public readonly partial struct Number : IEquatable<Number>, IComparable, ICompar
     internal double Value { get; }
 
     /// <summary>CLR object-equality bridge; JavaScript equality operators remain the normal authoring surface. CLR 对象相等性桥接；正常编写应使用 JavaScript 相等运算符表面。</summary>
+    [ESInline("__arg1 === __arg2 || (Number.isNaN(__arg1) && Number.isNaN(__arg2))")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override bool Equals(object? obj);
 
     /// <summary>CLR hash-code bridge; it does not introduce a JavaScript <c>Number</c> member. CLR 哈希码桥接，不会引入 JavaScript <c>Number</c> 成员。</summary>
+    [ESInline("__arg1 | 0")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override int GetHashCode();
 

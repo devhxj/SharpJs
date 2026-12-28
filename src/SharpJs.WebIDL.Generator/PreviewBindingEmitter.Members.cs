@@ -28,10 +28,10 @@ internal sealed partial class PreviewBindingEmitter
         var isReadOnly = attribute.GetBooleanOrNull("readonly") == true;
         var inheritanceModifier = inheritanceDisposition == InheritanceDisposition.New ? "new " : string.Empty;
         var getterExpr = isStatic
-            ? FormatMemberAccess(context.OwnerName, originalName)
+            ? FormatMemberAccess(context.HostPath, originalName)
             : FormatMemberAccess("(__arg1)", originalName);
         var setterExpr = isStatic
-            ? $"({FormatMemberAccess(context.OwnerName, originalName)} = __arg1)"
+            ? $"({FormatMemberAccess(context.HostPath, originalName)} = __arg1)"
             : $"({FormatMemberAccess("(__arg1)", originalName)} = __arg2)";
         var builder = new StringBuilder();
         AppendDocumentation(builder, documentation);
@@ -51,6 +51,7 @@ internal sealed partial class PreviewBindingEmitter
     private string EmitConstructor(
         JsonElement constructor,
         string ownerName,
+        string hostPath,
         string? namespaceName,
         WebIdlMemberDocumentation? documentation)
     {
@@ -60,7 +61,7 @@ internal sealed partial class PreviewBindingEmitter
         var builder = new StringBuilder();
         AppendDocumentation(builder, documentation?.Documentation);
         AppendParameterDocumentation(builder, parameters);
-        var ctorExpr = $"new {ownerName}({BuildInlineArguments(1, parameters)})";
+        var ctorExpr = $"new {hostPath}({BuildInlineArguments(1, parameters)})";
         builder.AppendLine($"[ESInline({EscapeInlineTemplate(ctorExpr)})]");
         builder.Append($"public extern {WebIdlNaming.ToTypeName(ownerName)}({string.Join(", ", parameters.Select(static parameter => parameter.Signature))});");
         return builder.ToString();
@@ -132,7 +133,7 @@ internal sealed partial class PreviewBindingEmitter
         if (returnType != "void" && !string.IsNullOrWhiteSpace(documentation?.Returns))
             builder.Append("/// <returns>").Append(EscapeXmlDocumentation(documentation.Returns)).AppendLine("</returns>");
         var callExpr = isStatic
-            ? $"{FormatMemberAccess(context.OwnerName, operationName)}({BuildInlineArguments(1, parameters)})"
+            ? $"{FormatMemberAccess(context.HostPath, operationName)}({BuildInlineArguments(1, parameters)})"
             : $"{FormatMemberAccess("(__arg1)", operationName)}({BuildInlineArguments(2, parameters)})";
         builder.AppendLine($"[ESInline({EscapeInlineTemplate(callExpr)})]");
         builder.Append($"public {inheritanceModifier}{(isStatic ? "static " : string.Empty)}extern {returnType} {methodName}({string.Join(", ", parameters.Select(static parameter => parameter.Signature))});");
@@ -148,7 +149,7 @@ internal sealed partial class PreviewBindingEmitter
                 WebIdlNaming.ToPascalCase(lastArgument.GetStringOrNull("name") ?? string.Empty)))
         {
             var overloads = EmitUnionTailOverloads(
-                context.OwnerName,
+                context.HostPath,
                 operationName,
                 methodName,
                 returnType,

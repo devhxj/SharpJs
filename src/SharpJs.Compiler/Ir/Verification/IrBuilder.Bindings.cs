@@ -189,13 +189,13 @@ public static partial class IrBuilder
     }
 
     private static bool LowerInline(ref LowerContext ctx, IlInstruction insn, string signature, string source,
-        int[] args, TypeInfo returnType, bool isConstructor, bool alias = false)
+        int[] args, TypeInfo returnType, bool isConstructor, bool alias = false, WebSignature? web = null)
     {
         if (!ctx.Scope.TryGetTemplate(source, args.Length, alias, out var template, out var error))
             return ctx.Error(DiagnosticIds.InvalidInlineTemplate,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {signature} 时发现无效的 JS 内联表达式（{error}）。");
 
-        var target = new IrInlineCallTarget(template);
+        var target = new IrInlineCallTarget(template) { Web = web };
         if (!isConstructor && returnType.Display == "void")
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
         else

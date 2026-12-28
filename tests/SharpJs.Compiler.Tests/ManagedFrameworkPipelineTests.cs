@@ -5,7 +5,6 @@ using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
-using SharpJs.NodeHost;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
@@ -921,17 +920,6 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 """);
         }
         finally { directory.Delete(recursive: true); }
-    }
-
-    private static async Task Execute(DirectoryInfo dir, CompilationResult result, string code)
-    {
-        var output = dir.CreateSubdirectory(Guid.NewGuid().ToString("N"));
-        result.WriteTo(output.FullName);
-        var check = Path.Combine(output.FullName, "check.mjs");
-        var token = TestContext.Current.CancellationToken;
-        await File.WriteAllTextAsync(check, code, token);
-        var run = await NodeHostClient.RunFileAsync(check, cancellationToken: token);
-        Assert.True(run.ExitCode == 0, run.Stderr);
     }
 
     // 回调返回后原节点可能被就地改写。在此读取实际操作、签名、类型、来源与子项顺序，不保留树引用。

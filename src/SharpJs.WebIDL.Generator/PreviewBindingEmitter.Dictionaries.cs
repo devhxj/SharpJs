@@ -5,6 +5,8 @@ namespace SharpJs.WebIDL.Generator;
 
 internal sealed partial class PreviewBindingEmitter
 {
+    private Dictionary<string, WebIdlDeclarationInventory[]> _dictionaryGroups = new(StringComparer.Ordinal);
+
     private string EmitDictionary(IReadOnlyList<WebIdlDeclarationInventory> declarations, string? namespaceName)
     {
         var name = declarations[0].Name ?? throw new InvalidOperationException("Dictionary name is required.");
@@ -15,7 +17,10 @@ internal sealed partial class PreviewBindingEmitter
             .Select(static inheritance => WebIdlNaming.ToTypeName(inheritance!))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
-        var inheritanceClause = inheritances.Length > 0 ? $" : {string.Join(", ", inheritances)}" : string.Empty;
+        var parent = declarations.Select(d => d.Inheritance).FirstOrDefault(n => !string.IsNullOrEmpty(n));
+        var inherited = parent == null ? [] : DictionaryParameters(parent, namespaceName);
+        var inheritanceClause = inheritances.Length > 0
+            ? $" : {inheritances.Single()}({string.Join(", ", inherited.Select(p => p.PascalName))})" : string.Empty;
 
         var parameterGroups = declarations
             .Select(declaration => declaration.Payload.GetArray("members")
@@ -27,24 +32,14 @@ internal sealed partial class PreviewBindingEmitter
                 .ToArray())
             .ToArray();
 
-        if (parameterGroups.Length == 1 && parameterGroups[0].Length == 0)
-        {
-            var emptyDictionary = new StringBuilder();
-            AppendDocumentation(emptyDictionary, SelectDocumentation(declarations));
-            emptyDictionary.Append($"public abstract record {recordName}();");
-            return emptyDictionary.ToString();
-        }
-
         var builder = new StringBuilder();
         AppendDocumentation(builder, SelectDocumentation(declarations));
-        AppendDictionaryParameterDocumentation(builder, parameterGroups.SelectMany(static group => group));
-        // Multi-group dictionaries expose the existing extern Optional* construction protocol.
-        // Ordinary data records need no host marker merely to participate in compilation.
-        if (parameterGroups.Length > 1)
-            builder.AppendLine("[ESHost]");
+        var parameters = parameterGroups.SelectMany(g => g).Concat(inherited)
+            .DistinctBy(p => p.PascalName).OrderByDescending(p => p.Required).ToArray();
+        AppendDictionaryParameterDocumentation(builder, parameters);
         builder.AppendLine($"public record {recordName}(");
         builder.Append("    ");
-        builder.Append(string.Join("," + Environment.NewLine + "    ", parameterGroups.SelectMany(static group => group).Select(static parameter => parameter.Code)));
+        builder.Append(string.Join("," + Environment.NewLine + "    ", parameters.Select(p => p.PropertyDeclaration)));
         builder.Append($"){inheritanceClause}");
 
         if (parameterGroups.Length == 1)
@@ -62,10 +57,12 @@ internal sealed partial class PreviewBindingEmitter
                 builder.AppendLine();
             }
 
-            var group = parameterGroups[index];
-            var methodNameSuffix = group.Length > 3
-                ? $"{string.Concat(group.Take(3).Select(static item => item.PascalName))}{group.Length}"
-                : string.Concat(group.Select(static item => item.PascalName));
+            var original = parameterGroups[index];
+            var group = original.Concat(parameters.Where(p => p.Required)).DistinctBy(p => p.PascalName)
+                .OrderByDescending(p => p.Required).ToArray();
+            var methodNameSuffix = original.Length > 3
+                ? $"{string.Concat(original.Take(3).Select(static item => item.PascalName))}{original.Length}"
+                : string.Concat(original.Select(static item => item.PascalName));
             AppendBridgeDocumentation(builder, "仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。", 1);
             AppendDictionaryParameterDocumentation(builder, group, 1, factory: true);
             builder.AppendLine("    /// <returns>包含本组已指定成员的字典对象。</returns>");
@@ -95,6 +92,18 @@ internal sealed partial class PreviewBindingEmitter
         return builder.ToString();
     }
 
+    // 派生记录转发基类参数。属性与原键仍由基类声明，避免在派生类型上生成同名存储。
+    private DictionaryParameterEmission[] DictionaryParameters(string name, string? namespaceName)
+    {
+        var declarations = _dictionaryGroups[name];
+        var parent = declarations.Select(d => d.Inheritance).FirstOrDefault(n => !string.IsNullOrEmpty(n));
+        return declarations.SelectMany(d => d.Payload.GetArray("members").Select((m, i) =>
+                EmitDictionaryParameter(m, WebIdlNaming.ToTypeName(name), namespaceName, GetMemberDocumentation(d, i)?.Documentation)))
+            .Concat(parent == null ? [] : DictionaryParameters(parent, namespaceName))
+            .DistinctBy(p => p.PascalName).OrderByDescending(p => p.Required)
+            .Select(p => p with { Inherited = true }).ToArray();
+    }
+
     private DictionaryParameterEmission EmitDictionaryParameter(
         JsonElement member,
         string ownerName,
@@ -110,6 +119,14 @@ internal sealed partial class PreviewBindingEmitter
         var isEnumType = _typeMapper.IsEnumType(typeKey);
         var isNullable = idlType.GetBooleanOrNull("nullable") == true;
         var isRequired = member.GetBooleanOrNull("required") == true;
+
+        if (isRequired)
+        {
+            var requiredType = isNullable ? ToOptionalType(type) : typeKey;
+            return new DictionaryParameterEmission(memberName, requiredType == "bool", false, pascalName, pascalName.TrimStart('@'),
+                $"{requiredType} {pascalName}",
+                $"[ESName({JsonSerializer.Serialize(memberName)})] {requiredType} {pascalName}", documentation, Required: true);
+        }
 
         if (hasDefault)
         {
@@ -143,17 +160,17 @@ internal sealed partial class PreviewBindingEmitter
                 memberName, type == "bool", value == "default" && !isNullable && type.EndsWith('?'),
                 pascalName,
                 argumentName.TrimStart('@'),
-                $"[property: ESName({JsonSerializer.Serialize(memberName)})] {type} {pascalName} = {value}",
+                $"{type} {pascalName} = {value}",
                 $"[ESName({JsonSerializer.Serialize(memberName)})] {type} {argumentName} = {value}",
                 documentation);
         }
 
-        var propertyType = _typeMapper.IsOptionalPrimitive(typeKey) ? typeKey : $"{typeKey}?";
+        var propertyType = ToOptionalType(typeKey);
         return new DictionaryParameterEmission(
             memberName, propertyType == "bool", !isNullable && propertyType.EndsWith('?'),
             pascalName,
             pascalName.TrimStart('@'),
-            $"[property: ESName({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
+            $"{propertyType} {pascalName} = default",
             $"[ESName({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
             documentation);
     }
@@ -164,7 +181,13 @@ internal sealed partial class PreviewBindingEmitter
         bool OmitNull,
         string PascalName,
         string ArgumentName,
-        string Code,
+        string Parameter,
         string ArgumentCode,
-        WebIdlDocumentation? Documentation);
+        WebIdlDocumentation? Documentation,
+        bool Required = false,
+        bool Inherited = false)
+    {
+        public string PropertyDeclaration => Inherited ? Parameter :
+            $"[property: ESName({JsonSerializer.Serialize(WireName)})] {Parameter}";
+    }
 }

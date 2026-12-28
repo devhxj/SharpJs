@@ -6,6 +6,7 @@ namespace SharpJs.Web.WebAssembly;
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-addresstype">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
+[String]
 [ESName("AddressType")]
 public enum AddressType
 {
@@ -34,6 +35,7 @@ public enum AddressType
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-importexportkind">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
+[String]
 [ESName("ImportExportKind")]
 public enum ImportExportKind
 {
@@ -89,6 +91,7 @@ public enum ImportExportKind
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-tablekind">WebAssembly JavaScript Interface: 5.4 Tables</see>
 /// </remarks>
+[String]
 [ESName("TableKind")]
 public enum TableKind
 {
@@ -117,6 +120,7 @@ public enum TableKind
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-valuetype">WebAssembly JavaScript Interface: 5.5 Globals</see>
 /// </remarks>
+[String]
 [ESName("ValueType")]
 public enum ValueType
 {

@@ -24,6 +24,7 @@ internal sealed class ILAstSession : IDisposable
     public ILAstSession(AssemblySet set, bool symbols = false, bool execution = false)
     {
         this.set = set;
+        Records = new RecordProjection(this, set);
         resolver = new ILSpyImageResolver(set);
         this.symbols = symbols;
         this.execution = execution;
@@ -31,6 +32,7 @@ internal sealed class ILAstSession : IDisposable
 
     /// <summary>已创建流水线的映像数。引用模块可以共享主模块的类型系统。</summary>
     internal int PipelineCount => pipelines.Count;
+    internal RecordProjection Records { get; }
     internal int ResolverOpenCount => resolver.OpenCount;
     internal int ResolverProbeCount => resolver.ProbeCount;
 

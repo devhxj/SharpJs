@@ -18,6 +18,7 @@ public static partial class JsEmitter
     /// <summary>返回导出入口所需的转换。无需转换时返回 null，避免生成多余的参数自赋值。</summary>
     private static Expression? WrapInboundExpr(Expression value, MarshalSpec spec) => spec.Kind switch
     {
+        _ when spec.ProjectsEnum => ProjectEnum(value, spec, inbound: true),
         // Internal callers already hold the UTF-16 code unit, while boundary callers pass a 1-char string.
         // Making the unwrap idempotent lets exported methods be called from inside the same module.
         ValueKind.Char => new ConditionalExpression(
@@ -61,6 +62,7 @@ public static partial class JsEmitter
 
     private static Expression WrapOutbound(Expression value, MarshalSpec spec) => spec.Kind switch
     {
+        _ when spec.ProjectsEnum => ProjectEnum(value, spec, inbound: false),
         ValueKind.Boolean => BooleanValue(value),
         ValueKind.Char => Invoke(Member(new Identifier("String"), "fromCharCode"), value),
         ValueKind.UInt32 => Binary(Operator.UnsignedRightShift, value, Integer(0)),
@@ -71,6 +73,7 @@ public static partial class JsEmitter
 
     private static Expression CoerceForField(Expression value, MarshalSpec spec) => spec.Kind switch
     {
+        _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
         ValueKind.Boolean => BooleanValue(value),
         _ => CoerceNumericInput(value, spec.Kind) ?? value,
     };

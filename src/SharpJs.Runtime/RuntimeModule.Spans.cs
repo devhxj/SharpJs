@@ -130,6 +130,8 @@ public static partial class RuntimeModule
         {
             JsRuntime.SetBoolean(copy, "$isRefArray", true);
             JsRuntime.Set(copy, "$elemType", JsRuntime.Get(source, "$elemType"));
+            var host = JsRuntime.Get(source, "$elemHost");
+            if (JsRuntime.IsNotNullish(host)) JsRuntime.Set(copy, "$elemHost", host);
         }
         if (JsRuntime.GetBoolean(source, "$elemIsStruct"))
         {
