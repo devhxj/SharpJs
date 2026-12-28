@@ -19,7 +19,7 @@
 | 优化和 Source Map 分别开关 | 四种配置各 27 组、3,315 步。执行、模块图、声明和确定性均通过。与 `out/d6/pointers/` 对应配置逐字节比较，无映射各 254 个文件，有映射各 386 个文件，均一致 |
 | 语言、应用与第三方库 | 语言样本 287/287。大应用与 Fastenshtein 各运行三轮，LibNode 和独立 Node 对照均通过 |
 | ESTree 与 ILSpy 节点 | 3,307 个方法体的两次度量逐字节一致。语料访问 90/98 种有效节点，合并测试后 98/98 |
-| 编译器覆盖率 | 串行复跑 4,461 项通过，行 98.25%，分支 95.54%，两项均达到 95% |
+| 编译器覆盖率 | 串行复跑 4,461 项通过。默认采集曾报告行 98.25%、分支 95.54%，存在跨进程误计，以[动态插桩复验](#覆盖率采集复验)为准 |
 | 声明与资源 | 同一输入重新生成的白名单逐字节一致。契约审计 372 个文件，0 违规。资源同步检查通过 |
 
 ### GitHub Actions 跨平台复验
@@ -31,7 +31,20 @@
 | [Ubuntu](https://github.com/devhxj/SharpJs/actions/runs/52220480897/job/161484976961) | 97.92% | 95.05% | 全部通过，36 个 DLL 的前端对照无差异 |
 | [Windows](https://github.com/devhxj/SharpJs/actions/runs/52220480897/job/161484977368) | 95.69% | 87.73% | 分支覆盖率低于 95% 门槛，后续前端对照未运行 |
 
-Windows 和 Linux 的覆盖率差异在[早期复验](docs/WHITELIST-DESIGN.md#103-覆盖率门禁windows-x64-历史记录)中也出现过，原因尚未确定。未运行 macOS 或 ARM。下方 BCL 探针未重跑，前端回归结果不能推断 BCL 支持率。
+### 覆盖率采集复验
+
+在 `8c0ba85` 的编译器和 4,461 项测试上，[默认与静态插桩对照](https://github.com/devhxj/SharpJs/actions/runs/52226200880)的四份报告均包含 625 个类、2,092 个方法和 18,113 个分支。仅静态插桩时，Ubuntu 命中 15,876 个分支，Windows 命中 15,866 个。该配置未完整计入 CLI 子进程。
+
+Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 的 `ManifestCli_ExpandsBaseMembersOnlyOnRequestAndWritesStableFiles` 和 [进程内编译测试](tests/SharpJs.Compiler.Tests/CoverageDeepTests.cs) 的 `Compile_AllCorpora_ExercisesCompilerPathsInCoverageProcess` 复现误计。按[覆盖率命令](ROADMAP.md#复现与验证命令)在默认配置下用 `--filter-method '*方法名'` 单独执行各项，再同时传入两个过滤条件。两项单跑均未命中 [NoModules 错误](src/SharpJs.Compiler/Compiler.cs#L66)，合跑却记为命中。只用动态插桩合跑后恢复为零，同时仍能记录 CLI 清单生成逻辑。
+
+[动态插桩复验](https://github.com/devhxj/SharpJs/actions/runs/52227576403)使用 Microsoft.Testing.Extensions.CodeCoverage 18.12.0，测试进程和 CLI 子进程使用相同的插桩方式。两端编译器测试均通过，分支均未达标。按此版本的分母，至少需要命中 17,208 个分支。
+
+| 环境 | 行 | 分支 | 距 95% 还差的分支数 |
+| --- | ---: | ---: | ---: |
+| Ubuntu 与本地 Linux x64 | 18,338 / 19,165（95.68%） | 15,891 / 18,113（87.73%） | 1,317 |
+| Windows x64 | 18,343 / 19,170（95.69%） | 15,890 / 18,113（87.73%） | 1,318 |
+
+两份 Linux 报告逐行一致。Windows 少命中的分支是 [OutputDirectory 的目标链接检查](src/SharpJs.Compiler/Artifacts/OutputDirectory.cs#L32)。CI 在覆盖率验收前完成 IL 对照，按平台保留 Cobertura 报告。历史覆盖率保留为当时采集结果，不能代替本次复验。未运行 macOS 或 ARM。下方 BCL 探针未重跑，前端回归结果不能推断 BCL 支持率。
 
 ## BCL 与枚举缺口排查（2026-12-28）
 

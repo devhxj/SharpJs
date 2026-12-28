@@ -16,7 +16,7 @@ var lineRate = ReadRate(target, "line-rate");
 var branchRate = ReadRate(target, "branch-rate");
 
 Console.WriteLine(
-    $"SharpJs.Compiler coverage: line {lineRate:P2}, branch {branchRate:P2}");
+    $"SharpJs.Compiler coverage: line {lineRate:P2}{Counts("lines")}, branch {branchRate:P2}{Counts("branches")}");
 if (lineRate < ToolingContract.Gates.MinimumLineRate || branchRate < ToolingContract.Gates.MinimumBranchRate)
 {
     Console.Error.WriteLine(
@@ -25,6 +25,11 @@ if (lineRate < ToolingContract.Gates.MinimumLineRate || branchRate < ToolingCont
     return 1;
 }
 return 0;
+
+// Cobertura 只在根节点提供命中数。合并报告的总数不能当作单个程序集的分母。
+string Counts(string metric) =>
+    packages.Count == 1 && root.Attribute($"{metric}-covered") is { } covered && root.Attribute($"{metric}-valid") is { } valid
+        ? $" ({covered.Value}/{valid.Value})" : "";
 
 static double ReadRate(XElement package, string attribute)
 {

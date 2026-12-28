@@ -8,6 +8,7 @@
 
 | 问题 | 优先验证的假设 | 如何判断取得进展 |
 | --- | --- | --- |
+| 编译器分支覆盖率 | [跨进程复验](HANDOFF.md#覆盖率采集复验)发现默认采集误计。按两端逐行报告优先检查调用、局部函数和高层语句恢复的边界 | 用可执行的正反例验证副作用、回退和诊断。CI 中每个平台的行、分支分别达到 95% |
 | 位运算栈溢出与编译器异常 | 四个位运算场景在两种优化配置都溢出。沿调用链区分 VM 占位与正常递归。另查 `System.Enum` 基类被当成具体枚举的路径 | 无编译器崩溃。可支持的调用与 CoreCLR 一致，真实缺失的 VM 能力有可定位诊断。合法递归仍能执行 |
 | 普通枚举与宿主字符串枚举 | 分开追踪装箱后的具体类型和宿主边界的目标类型。检查两条生成路径是否保留[枚举标记](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影) | 普通枚举默认 `number`，装箱后格式化保留成员名。仅标记 `[String]` 的枚举输出文本。核对别名、空串、同值整数和类型声明。宿主构造器缺失独立复现 |
 | Unicode 大写与 JSON 转义 | 分别定位托管算法和 JS 原语首次产生差异的位置 | 对照实际文本及邻近字符，保留大小写、转义和异常行为。不能通过修改比较器消除差异 |
@@ -91,7 +92,7 @@ dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Releas
 # 用独立 Node 对照
 dotnet run --file scripts/csharp/check-engines.cs -c Release -- artifacts/app artifacts/library node=node
 
-# 采集编译器覆盖率并执行两个 95% 门槛
+# 用动态插桩同时采集测试进程与 CLI 子进程，分别检查行和分支的 95% 门槛
 DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj \
   -c Release --no-build --parallel none \
   --coverage --coverage-settings tests/SharpJs.Compiler.Tests/coverage.settings.xml \
