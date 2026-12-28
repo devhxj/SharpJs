@@ -2,7 +2,7 @@
 
 ## IL 前端审查（2026-12-28）
 
-输入为 `b50e3b6` 加本轮本地前端改动。Linux x64，.NET SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、ILDAsm 11.0.1、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。按[复验命令](ROADMAP.md#复现与验证命令)执行，产物目录换为 `out/il-front/`。
+输入为 [`56791a6`](https://github.com/devhxj/SharpJs/commit/56791a66603a138a0f73205bd9a35e5c64e383ac) 的前端代码。Linux x64，.NET SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、ILDAsm 11.0.1、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。按[复验命令](ROADMAP.md#复现与验证命令)执行，产物目录换为 `out/il-front/`。
 
 - [读取与验证](docs/CIL-FIRST.md#il-读取与验证)复用 ILSpy 的操作码、索引与分支解码，直接使用 SRM 句柄、异常区域和特性解码。删除独立 IL reader、反射指令表、重复操作数模型和测试中的第二份解码器。扫描与验证共用原始站点，结构恢复用 ILSpy 的 `ILFunction`。ILSpy 能恢复的栈合并冲突随树进入翻译，警告保留在逐方法记录中。
 - [成员解析](src/SharpJs.Compiler/Metadata/MemberContext.cs)统一扫描、框架方法检查、绑定与验证的实参替换。用 [`Box<int>` 的两个 `Set` 重载](tests/SharpJs.Compiler.Tests/MetadataBoundaryTests.cs)检验闭合签名相同时能否定位原定义。[内部声明测试](tests/SharpJs.Compiler.Tests/WhiteListLookupTests.cs)直接用元数据核对 `Start(object)` 与 `Start<T>(object)`，去掉手填的查表键。
@@ -10,19 +10,28 @@
 
 **低层 API 有破坏性变更。** 删除 `IlReader`、`OpCodeTable`、`IlOpCode`、`IlOperand`、`OperandKind`、`IlExceptionRegion` 和 `IlFormatException`。用 `new IlMethodBody(assembly, method)` 读取方法，解码错误捕获 `BadImageFormatException`。`IlInstruction` 改用 `ILOpCode`、`Handle` 和原始常量位，局部签名与异常表使用 SRM 类型。`IrConvKind` 改用对应指令的数值。直接依赖旧模型或数值的调用方需更新并重新编译，未保留兼容层。
 
-前端审查首轮的复验结果如下。随后将扫描和绑定接入同一份 ILSpy 可达块与方法树，删除独立的块划分、后继推导和栈合并。更新后 Release 构建无警告、无错误，编译器 4,461 项、分析器 25 项全部通过，无跳过。默认配置差分 27 组、3,315 步通过，254 个产物与基线逐字节一致。栈深冲突和跨分支整数宽度调整另用 LibNode 验证。
+扫描和绑定共用 ILSpy 的可达块与方法树，删除了独立的块划分、后继推导和栈合并。栈深冲突和跨分支整数宽度调整另用 LibNode 验证，见[原始 IL 用例](tests/SharpJs.Compiler.Tests/M1CompilerTests.cs)。
 
-| 首轮复验 | 结果 |
+| 本地复验 | 结果 |
 | --- | --- |
-| Release 构建与回归 | 0 警告、0 错误。编译器 4,459 项、分析器 25 项全部通过，无跳过 |
+| Release 构建与回归 | 0 警告、0 错误。编译器 4,461 项、分析器 25 项，共 4,486 项全部通过，无跳过 |
 | CIL 语料自检、ildasm、字节回写与 ILSpy 结构 | 36 个 DLL、26,680 个方法、319,493 条指令、404 个异常区域，0 差异、0 未核对。`Exceptions.dll` 的 CLI 反汇编与改动前一致 |
 | 优化和 Source Map 分别开关 | 四种配置各 27 组、3,315 步。执行、模块图、声明和确定性均通过。与 `out/d6/pointers/` 对应配置逐字节比较，无映射各 254 个文件，有映射各 386 个文件，均一致 |
 | 语言、应用与第三方库 | 语言样本 287/287。大应用与 Fastenshtein 各运行三轮，LibNode 和独立 Node 对照均通过 |
 | ESTree 与 ILSpy 节点 | 3,307 个方法体的两次度量逐字节一致。语料访问 90/98 种有效节点，合并测试后 98/98 |
-| 编译器覆盖率 | 串行复跑 4,459 项通过，行 98.27%，分支 95.55%，两项均达到 95% |
+| 编译器覆盖率 | 串行复跑 4,461 项通过，行 98.25%，分支 95.54%，两项均达到 95% |
 | 声明与资源 | 同一输入重新生成的白名单逐字节一致。契约审计 372 个文件，0 违规。资源同步检查通过 |
 
-本轮未运行远端 CI、Windows、macOS 或 ARM。下方 BCL 探针未重跑，前端回归结果不能推断 BCL 支持率。
+### GitHub Actions 跨平台复验
+
+[首轮 CI](https://github.com/devhxj/SharpJs/actions/runs/52220480897) 在 Ubuntu 和 Windows 上都通过了 4,486 项回归测试、四种配置的差分、287 个语言样本和 98 种有效 ILSpy 节点的访问检查。两端串行采集覆盖率时，4,461 项编译器测试均通过。
+
+| 环境 | 行覆盖率 | 分支覆盖率 | 验收结果 |
+| --- | ---: | ---: | --- |
+| [Ubuntu](https://github.com/devhxj/SharpJs/actions/runs/52220480897/job/161484976961) | 97.92% | 95.05% | 全部通过，36 个 DLL 的前端对照无差异 |
+| [Windows](https://github.com/devhxj/SharpJs/actions/runs/52220480897/job/161484977368) | 95.69% | 87.73% | 分支覆盖率低于 95% 门槛，后续前端对照未运行 |
+
+Windows 和 Linux 的覆盖率差异在[早期复验](docs/WHITELIST-DESIGN.md#103-覆盖率门禁windows-x64-历史记录)中也出现过，原因尚未确定。未运行 macOS 或 ARM。下方 BCL 探针未重跑，前端回归结果不能推断 BCL 支持率。
 
 ## BCL 与枚举缺口排查（2026-12-28）
 
