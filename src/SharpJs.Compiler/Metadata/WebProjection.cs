@@ -13,7 +13,7 @@ internal static class WebProjection
 {
     private sealed class Cache
     {
-        internal readonly ConcurrentDictionary<TypeDefinitionHandle, bool> Hosts = new();
+        internal readonly ConcurrentDictionary<TypeDefinitionHandle, HostDeclaration?> Hosts = new();
         internal readonly ConcurrentDictionary<MethodDefinitionHandle, HostMember?> Members = new();
     }
 
@@ -24,15 +24,15 @@ internal static class WebProjection
     internal static bool IsPlatform(string name, MetadataReader metadata) =>
         name == ContractNames.WebAssembly && metadata.GetGuid(metadata.GetModuleDefinition().Mvid) == WebPlatform.ModuleId;
 
-    internal static bool IsHost(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
-        IsPlatform(assembly) && Images.GetOrCreateValue(assembly).Hosts.GetOrAdd(handle, static (type, image) =>
-            image.Metadata.GetTypeDefinition(type).GetCustomAttributes().Any(attribute =>
-                image.AttributeTypeName(image.Metadata.GetCustomAttribute(attribute).Constructor) == ContractNames.ESHostAttribute),
-            assembly);
+    internal static HostDeclaration? Host(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
+        IsPlatform(assembly) ? Images.GetOrCreateValue(assembly).Hosts.GetOrAdd(handle,
+            static (type, image) => HostDeclaration.Resolve(image, type), assembly) : null;
+
+    internal static bool IsHost(LoadedAssembly assembly, TypeDefinitionHandle handle) => Host(assembly, handle) != null;
 
     /// <summary>宿主身份只确定值的表示。普通托管方法仍然要进入同一条 ILSpy 管线。</summary>
     internal static bool IsNativeMember(LoadedAssembly image, TypeDefinitionHandle type, MethodDefinitionHandle method) =>
-        IsHost(image, type) && image.Metadata.GetMethodDefinition(method).RelativeVirtualAddress == 0;
+        IsHost(image, type) && HostDeclaration.IsNative(image.Metadata.GetMethodDefinition(method));
 
     /// <summary>按虚槽和接收者确定实际的 Web 重写，供可达性与调用绑定共用。接口调用保留原有协议。</summary>
     internal static MethodDispatch.Method? ResolveOverride(AssemblySet set, LoadedAssembly from, RawCall call,
@@ -72,8 +72,7 @@ internal static class WebProjection
         if (instantiation == null || instantiation.TypeArgs.IsDefaultOrEmpty || index >= instantiation.TypeArgs.Length ||
             formatter.ResolveDefinition(instantiation.TypeArgs[index]) is not
                 { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } concrete } ||
-            !IsHost(owner, (TypeDefinitionHandle)concrete) ||
-            HostNames.Path(owner, (TypeDefinitionHandle)concrete, formatter) is not { } path) return null;
+            Host(owner, (TypeDefinitionHandle)concrete)?.Path(formatter) is not { } path) return null;
         return member with { Global = path };
     }
 
@@ -106,8 +105,7 @@ internal static class WebProjection
         var reader = assembly.Metadata;
         var method = reader.GetMethodDefinition(handle);
         var type = method.GetDeclaringType();
-        if (!IsNativeMember(assembly, type, handle) ||
-            (method.Attributes & MethodAttributes.MemberAccessMask) != MethodAttributes.Public) return null;
+        if (Host(assembly, type) is not { } host || !HostDeclaration.IsPublicNative(method)) return null;
 
         var constructor = reader.StringComparer.Equals(method.Name, ".ctor");
         var operation = constructor ? HostOperation.Construct : HostOperation.Invoke;
@@ -135,15 +133,10 @@ internal static class WebProjection
         if (constructor || method.Attributes.HasFlag(MethodAttributes.Static))
         {
             // 只有静态操作和 new 需要可寻址的全局对象。匿名结果对象只允许通过已有实例访问。
-            global = HostNames.Path(assembly, type, formatter);
+            global = host.Path(formatter);
             if (global == null) parameterIndex = SelfTypeParameter(assembly, type, formatter);
-            if (global == null && parameterIndex == null || constructor && global == "globalThis") return null;
-            if (global == "globalThis" && name.LastIndexOf('.') is > 0 and var separator)
-            {
-                var receiver = name[..separator];
-                global = receiver == "this" ? null : receiver;
-                name = name[(separator + 1)..];
-            }
+            if (global == null && parameterIndex == null || constructor && global == HostDeclaration.GlobalObject) return null;
+            (global, name) = HostDeclaration.StaticMember(global, name);
         }
 
         var spread = false;
@@ -161,6 +154,6 @@ internal static class WebProjection
         return new(operation, global, name, computed, spread, optional, parameterIndex);
 
         string? Name(EntityHandle member) =>
-            HostNames.Name(assembly, member, formatter) is { Length: > 0 } value ? value : null;
+            AttributeDecoder.ESName(assembly, member, formatter) is { Length: > 0 } value ? value : null;
     }
 }

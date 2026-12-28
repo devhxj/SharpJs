@@ -126,8 +126,8 @@ public static partial class IrBuilder
         if (typedCtor == null && !isStruct && elemType.IsNamed &&
             TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var owner, out var definition))
         {
-            if (WebProjection.IsHost(owner, definition))
-                native = new(HostNames.Path(owner, definition, ctx.Formatter),
+            if (WebProjection.Host(owner, definition) is { } host)
+                native = new(host.Path(ctx.Formatter),
                     TypeFacts.IsValueTypeDefinition(ctx.Set, owner, definition, ctx.Formatter));
             else if (ctx.Session.Records.Resolve(owner, definition, ctx.Formatter) != null)
                 native = new(null, false);

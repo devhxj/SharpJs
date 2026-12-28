@@ -1,6 +1,5 @@
 using System.Reflection.Metadata;
 using System.Text.Json;
-using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Bindings.Generator;
@@ -14,16 +13,14 @@ internal static class WebPlatformWriter
         var globals = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var handle in metadata.TypeDefinitions)
         {
-            var type = metadata.GetTypeDefinition(handle);
-            if (!AttributeDecoder.Decode(web, type.GetCustomAttributes(), formatter, ContractNames.ESHostAttribute).Any() ||
-                HostNames.Path(web, handle, formatter) is not { } name) continue;
+            if (HostDeclaration.Resolve(web, handle)?.Path(formatter) is not { } name) continue;
             globals.Add(name.Split('.')[0]);
-            // 只有 globalThis 上的扩展可以引入独立的全局接收者。this.* 使用调用者传入的实例。
-            if (name != "globalThis") continue;
+            if (name != HostDeclaration.GlobalObject) continue;
+            var type = metadata.GetTypeDefinition(handle);
             foreach (var member in type.GetMethods().Select(h => (EntityHandle)h)
                          .Concat(type.GetProperties().Select(h => (EntityHandle)h)))
-                if (HostNames.Name(web, member, formatter) is { } path && path.IndexOf('.') is > 0 and var separator &&
-                    path[..separator] is not "this" and var root) globals.Add(root);
+                if (AttributeDecoder.ESName(web, member, formatter) is { } path &&
+                    HostDeclaration.StaticMember(name, path).Receiver is { } receiver) globals.Add(receiver.Split('.')[0]);
         }
 
         return $$"""

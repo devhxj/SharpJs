@@ -18,7 +18,6 @@ internal static class ContractNames
     public const string ESNameAttribute = WebNamespace + nameof(ESNameAttribute);
     public const string StringAttribute = WebNamespace + nameof(StringAttribute);
     public const string SpreadAttribute = WebNamespace + nameof(SpreadAttribute);
-    public const string BoundaryAttribute = WebNamespace + nameof(BoundaryAttribute);
     public const string ESInlineAttribute = WebNamespace + nameof(ESInlineAttribute);
     public const string ESHostAttribute = WebNamespace + nameof(ESHostAttribute);
     public const string ESPreserveAttribute = WebNamespace + nameof(ESPreserveAttribute);

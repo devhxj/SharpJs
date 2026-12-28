@@ -1,10 +1,30 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 宿主作用域
+
+2026-12-28，基于 `a8a7cf9`，参照 Jazor `10dc49ac`。平台清单生成器和编译器共用 [HostDeclaration](src/SharpJs.Compiler/Metadata/HostDeclaration.cs)。最外层的内部 `[ESHost]` 同时确定原生作用域和名称起点。`Global` 显式命名为 `globalThis`。`Intl` 和 `JSON` 分别移除 19 处和 2 处嵌套标记。[回归测试](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)区分具名构造器、仅由实例访问的结果对象、枚举、选项记录、委托和扩展辅助类型。
+
+**调用方变更。** 删除公开的 `BoundaryAttribute`。使用过它的业务代码需移除标注并重新编译。业务程序集不能用 `ESName` 或同名特性获得宿主身份。
+
+**对照。** 用临时 C# 程序读取改动前后的 Release 程序集，按元数据全名对照旧版直接标记与新版作用域解析结果。新版有 1,742 个根。两版均识别 1,763 个宿主，63 条具名路径逐项相同。生成清单的 49 个全局名一致。公开类型、方法和字段的签名集合仅移除上述特性和它的构造函数。
+
+**复验。** Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、LibNode 26.3.28。执行[路线图命令](ROADMAP.md#复现与验证命令)，手写声明按下节命令核对。日志在本地 `out/host-scope/`。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 构建 0 警告、0 错误。编译器 4,521 项、分析器 25 项，合计 4,546 项通过，无跳过 |
+| 同步与 Web | 契约审计 382 个文件、0 违规。框架资源和 34 个手写同步文件核对通过。采集器自测 2 项通过，离线再生 22 个文件逐字节一致。两种优化配置各执行 1,822 个枚举导出和 472 个联合类型的 1,447 个隐式转换 |
+| 产物与差分 | 四种配置各 27 组、3,339 步通过。开关优化各 132 个模块，JS 及声明与上轮输出逐字节一致。两次 ESTree 度量的 3,423 个方法体结果相同，合并回归访问 98/98 种有效 ILSpy 节点 |
+| 独立对照 | 语言样本 287/287。大应用和 Fastenshtein 各三轮通过，独立 Node 结果一致。IL 自检及 36 个 DLL 对照通过，23,828 个方法、310,123 条指令、406 个异常区域，0 差异、0 未核对 |
+| 串行动态插桩 | 编译器 4,521 项通过。`HostDeclaration` 行和分支均 100%。编译器整体行 14,495 / 15,239（95.12%），分支 16,801 / 18,974（88.55%）。**分支未达 95%**。报告为 `TestResults/host-scope.cobertura.xml` |
+
+**范围。** 重新编译上轮 Firefox 的 32 组样例，两种配置共生成 154 个文件，与上轮对应文件逐字节一致。旧输出目录另有两份入口未引用的 `runtime.mjs`。本轮未重跑浏览器。选项记录中部分未设置的可选值会保留值为 `undefined` 的自有属性，按键枚举时可观察到。
+
 ## Web 原生映射与结构化记录
 
-2026-12-28，基于 `4fabefe`，参照 Jazor `10dc49ac`。本轮新增的公开特性只有 `[String]`、`[Spread]` 和 `[Boundary]`。业务程序集仍只引用 `SharpJs.Web`。见[声明归属](docs/JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)及[业务引用测试](tests/SharpJs.Analyzer.Tests/AnalyzerTests.cs)。
+2026-12-28，基于 `4fabefe`，参照 Jazor `10dc49ac`。业务程序集仍只引用 `SharpJs.Web`。见[声明归属](docs/JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)及[业务引用测试](tests/SharpJs.Analyzer.Tests/AnalyzerTests.cs)。
 
-**成员解析。** [HostNames](src/SharpJs.Compiler/Metadata/HostNames.cs) 遇到 `[Boundary]` 就停止拼接名称。[WebProjection](src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台映像和内部宿主标记，按成员决定如何处理调用。`Global.TypeOf` 在调用处投影，`Global.GetAwaiter` 的实现进入 ILSpy。虚调用由接收者和虚槽共同解析。继承的静态方法从 `where TArray : TypedArray<T, TArray>` 取得具体构造器。传给 `BigInt64Array.Of` 的原生值在数组写入、切片和复制时保留原值，向 `BigInt[]` 写入日期仍抛出类型不匹配异常。
+**成员解析。** [WebProjection](src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台映像和内部宿主标记，按成员决定如何处理调用。`Global.TypeOf` 在调用处投影，`Global.GetAwaiter` 的实现进入 ILSpy。虚调用由接收者和虚槽共同解析。继承的静态方法从 `where TArray : TypedArray<T, TArray>` 取得具体构造器。传给 `BigInt64Array.Of` 的原生值在数组写入、切片和复制时保留原值，向 `BigInt[]` 写入日期仍抛出类型不匹配异常。
 
 **边界表示。** 枚举在 CIL 中保留整数，`[String]` 控制 JS 文本表示，成员的 `[ESName]` 可指定空串。验证了可空值、数组参数或返回值、异步返回、跨模块标量字段和原生调用。`Intl.RelativeTimeFormat` 的构造及 `day` 参数已与 JS 直接调用对照。[纯数据记录](src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs)支持对象字面量、按顺序展开和 `with` 浅复制。额外的构造逻辑或已使用的托管相等性需要保留托管布局。
 

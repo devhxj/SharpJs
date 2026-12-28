@@ -147,7 +147,15 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                     .WithName(SyntaxFactory.IdentifierName("ESName")));
                 continue;
             }
-            if (!AttributeNames.ContainsKey(name) && name is not ("String" or "Spread" or "Boundary" or "ESInline" or "ESName" or "Category" or
+            // Jazor 的全局容器省略自身名称。SharpJs 的路径包含宿主根，直接声明它的 JS 接收者。
+            if (name == "Boundary" && node.Parent is ClassDeclarationSyntax container &&
+                container.Modifiers.Any(SyntaxKind.StaticKeyword) &&
+                container.AttributeLists.SelectMany(list => list.Attributes).Any(a => a.Name.ToString() == "ECMAScript"))
+            {
+                attributes.Add(Annotation("ESName", "globalThis"));
+                continue;
+            }
+            if (!AttributeNames.ContainsKey(name) && name is not ("String" or "Spread" or "ESInline" or "ESName" or "Category" or
                 "EditorBrowsable" or "System.ComponentModel.EditorBrowsable" or "System.Diagnostics.CodeAnalysis.NotNullIfNotNull"))
                 throw new InvalidDataException($"Unreviewed annotation {attribute}.");
             attributes.Add((AttributeSyntax)VisitAttribute(attribute)!);
@@ -249,18 +257,6 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
             var end = result.TypeParameterList?.GetLastToken() ?? result.Identifier;
             return result.ReplaceToken(end, end.WithTrailingTrivia(SyntaxFactory.LineFeed))
                 .WithBaseList(null).WithMembers(default);
-        }
-        // Jazor 在外层声明 ECMAScript 边界。嵌套的 extern 类也属于这个宿主，
-        // 包括没有全局名称、只能从宿主方法返回的结果对象。普通选项记录不受影响。
-        if (node.Parent is ClassDeclarationSyntax outer &&
-            outer.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString() == "ECMAScript") &&
-            node.Members.Any(m => m.Modifiers.Any(SyntaxKind.ExternKeyword)) &&
-            !result.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString() == "ESHost"))
-        {
-            var host = List(SyntaxFactory.Attribute(SyntaxFactory.IdentifierName("ESHost"))).WithTrailingTrivia(
-                SyntaxFactory.LineFeed, SyntaxFactory.Tab);
-            var declaration = result.WithoutLeadingTrivia();
-            result = declaration.WithAttributeLists(declaration.AttributeLists.Insert(0, host)).WithLeadingTrivia(result.GetLeadingTrivia());
         }
         return adaptations.PartialTypes.Contains(node.Identifier.Text) ? result.AddModifiers(Partial()) : result;
     }

@@ -127,11 +127,11 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Fact]
-    public void BoundaryAloneDoesNotProvideAnExternConversion()
+    public void ESNameAloneDoesNotProvideAnExternConversion()
     {
         var result = Compile("""
             using SharpJs.Web;
-            [Boundary]
+            [ESName("Number")]
             public class LocalValue
             {
                 public static extern implicit operator LocalValue(decimal value);
@@ -220,6 +220,11 @@ public sealed class ContractTests : TranslationTest
                 {
                     {{(mapped ? "[ESName(\"sqrt\")]" : "")}}
                     public static extern double Root(double x);
+                    [ESName("Nested")]
+                    public static class Nested
+                    {
+                        [ESName("abs")] public static extern double Abs(double x);
+                    }
                 }
                 [ESModule("app.js")]
                 public static class App
@@ -228,6 +233,8 @@ public sealed class ContractTests : TranslationTest
                 }
                 """);
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            Assert.True(set.Main.TryFindType("ExternalMath/Nested", out var nested));
+            Assert.False(WebProjection.IsHost(set.Main, nested));
             var result = SharpJsCompiler.Compile(set);
             Assert.Empty(result.Files);
             Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("ExternalMath::Root", StringComparison.Ordinal));

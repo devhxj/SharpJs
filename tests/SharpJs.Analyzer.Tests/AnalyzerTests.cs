@@ -317,7 +317,7 @@ public sealed partial class AnalyzerTests
     public void ConsumerContract_ExposesWebDeclarationsAndKeepsCompilerContractsInternal()
     {
         var web = typeof(ESModuleAttribute).Assembly;
-        Assert.Equal(["BoundaryAttribute", "ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute",
+        Assert.Equal(["ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute",
             "SpreadAttribute", "StringAttribute"],
             web.GetExportedTypes().Where(t => typeof(Attribute).IsAssignableFrom(t))
                 .Select(t => t.Name).Order(StringComparer.Ordinal));

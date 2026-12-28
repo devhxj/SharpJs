@@ -8,10 +8,6 @@ public sealed class StringAttribute : Attribute;
 [AttributeUsage(AttributeTargets.Property, Inherited = false)]
 public sealed class SpreadAttribute : Attribute;
 
-/// <summary>嵌套宿主的全局名称从本容器之下开始，忽略容器本身与所有外层名称。</summary>
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface, Inherited = false)]
-public sealed class BoundaryAttribute : Attribute;
-
 /// <summary>
 /// Declares a single-expression JS primitive inline on an <c>extern</c> constructor, method, or property accessor.
 /// Placeholders are 1-based (<c>__arg1</c>, <c>__arg2</c>, ...; <c>__arg1</c> is <c>this</c> for instance members),
@@ -24,14 +20,11 @@ public sealed class ESInlineAttribute(string template) : Attribute
     public string Template { get; } = template;
 }
 
-/// <summary>
-/// 声明由 JavaScript 提供实例布局的宿主类型。编译器只在核实 SharpJs.Web 映像后解释此标记。
-/// </summary>
-/// <remarks>原生声明在调用点投影。同一类型中的托管辅助方法仍会编译，名称查找范围由 Boundary 决定。</remarks>
+/// <summary>在 SharpJs.Web 最外层宿主声明上标记原生作用域和 JS 名称的起点。</summary>
+/// <remarks>嵌套的原生声明沿声明链共用此根。路径包含根自身的 ESName。
+/// 枚举和记录保留各自的表示，托管辅助方法仍按其 CIL 编译。</remarks>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface, Inherited = false)]
-internal sealed class ESHostAttribute : Attribute
-{
-}
+internal sealed class ESHostAttribute : Attribute;
 
 /// <summary>
 /// Names a host type, module member or parameter, or preserves a WebIDL wire name.

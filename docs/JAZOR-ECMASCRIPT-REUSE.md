@@ -48,14 +48,12 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 
 ## 原生声明的归属
 
-Jazor `10dc49ac` 的 `src/ECMAScript.Contract/attribute/BoundaryAttribute.cs` 说明，宿主名称从容器的子类型开始。`src/Jazor.Compiler/Util.cs` 分别通过 `HasNameResolutionBoundary` 和 `IsECMAScriptHostType` 判断名称边界与宿主身份。后者检查 `[ECMAScript]`。`core/SemanticWalker.cs.Reference.cs` 遇到 `HasBoundary` 就停止拼接外层名称。Jazor 的 `Global` 同时声明了这两个特性。
-
-SharpJs 在三个位置分别回答这些问题。
+[同步脚本](../scripts/csharp/sync-ecmascript.cs)将 Jazor `10dc49ac` 的全局容器映射为 `[ESHost]` 和 `[ESName("globalThis")]`。SharpJs 在原生声明的最外层标记一次 `[ESHost]`。平台清单与调用翻译共用[宿主声明解析](../src/SharpJs.Compiler/Metadata/HostDeclaration.cs)，沿元数据中的声明类型链确定作用域。
 
 | 问题 | 依据 | 示例 |
 | --- | --- | --- |
-| JS 路径从哪里开始 | [HostNames](../src/SharpJs.Compiler/Metadata/HostNames.cs) 处理 `[Boundary]`、`[ESName]` 和嵌套关系 | 省略 `Global`，保留 `Intl.NumberFormat` 中的 `Intl` |
-| JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名、模块版本标识和内部 `[ESHost]` | `Date` 由宿主提供实例。业务类单独标注 `[Boundary]` 仍是托管类型 |
+| JS 路径从哪里开始 | 从宿主根到当前类型逐级使用 `[ESName]`。缺少名称的类型没有可推导的全局路径 | `Intl.NumberFormat` 保留两级名称。`JSON.ParseContext` 通过回调参数读取 `source` |
+| JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名和模块版本标识。JS 提供根类型和声明了公开原生成员的嵌套类型的表示。委托由 CLR 提供的成员不算原生声明 | `Intl.FormatPart` 由 JS 返回。相邻的 `Intl.LocaleMatcher` 和 `Intl.NumberFormatOptions` 分别按枚举和记录处理 |
 | 是否继续追踪方法体 | 可达性与调用绑定共享已解析的成员及其虚槽。宿主上没有方法体的声明在调用点投影，有实现的辅助方法进入 ILSpy | `Global.TypeOf` 直接使用 JS 表达式。[同一容器的 GetAwaiter](../src/SharpJs.Web/PromiseExtensions.cs) 有 CIL。修改日期也不会改变托管重写 `Date.GetHashCode` 分配的引用散列码 |
 
 [纯数据 record class](../src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs) 可以直接生成对象字面量。`[Spread]` 保留求值和覆盖顺序，`with` 浅复制后再更新属性。业务构造器需要证明参数与自动属性一一对应。自定义校验、交换赋值和已调用的托管相等性等行为保留托管实现。

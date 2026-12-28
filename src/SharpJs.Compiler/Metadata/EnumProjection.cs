@@ -22,7 +22,7 @@ internal sealed record EnumProjection(IReadOnlyList<(object Number, string Text)
             if (!field.Attributes.HasFlag(FieldAttributes.Literal) || field.GetDefaultValue().IsNil) continue;
             var constant = metadata.GetConstant(field.GetDefaultValue());
             var value = metadata.GetBlobReader(constant.Value).ReadConstant(constant.TypeCode)!;
-            values.Add((value, HostNames.Name(image, fieldHandle, formatter) ?? metadata.GetString(field.Name)));
+            values.Add((value, AttributeDecoder.ESName(image, fieldHandle, formatter) ?? metadata.GetString(field.Name)));
         }
         return new(values);
     }

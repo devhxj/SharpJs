@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
@@ -9,6 +11,45 @@ namespace SharpJs.Compiler.Tests;
 /// <summary>宿主声明、托管辅助方法和业务数据在同一模块中协作。以 Node 的实际值验证边界。</summary>
 public sealed class WebProjectionTests : TranslationTest
 {
+    [Fact]
+    public void OnlyOuterDeclarationsMarkHostScopes()
+    {
+        using var set = AssemblySet.Open(typeof(Web.Global).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        var image = set.Main;
+        var formatter = new TypeNameFormatter(set);
+        foreach (var handle in image.Metadata.TypeDefinitions)
+        {
+            var type = image.Metadata.GetTypeDefinition(handle);
+            if (!type.IsNested) continue;
+            Assert.Empty(AttributeDecoder.Decode(image, type.GetCustomAttributes(), formatter, ContractNames.ESHostAttribute));
+        }
+
+        CheckHost(typeof(Web.Global), typeof(Web.Global), "globalThis");
+        CheckHost(typeof(Web.Intl.NumberFormat), typeof(Web.Intl), "Intl.NumberFormat");
+        CheckHost(typeof(Web.Intl.FormatPart), typeof(Web.Intl), null);
+        CheckHost(typeof(Web.JSON.ParseContext), typeof(Web.JSON), null);
+        CheckHost(typeof(Web.JSON.RawValue), typeof(Web.JSON), null);
+        Assert.False(WebProjection.IsHost(image, Handle(typeof(Web.Intl.LocaleMatcher))));
+        Assert.False(WebProjection.IsHost(image, Handle(typeof(Web.Intl.NumberFormatOptions))));
+        var callback = image.Metadata.GetTypeDefinition(Handle(typeof(Web.HandleEventCallback)));
+        foreach (var member in callback.GetMethods())
+            Assert.False(HostDeclaration.IsNative(image.Metadata.GetMethodDefinition(member)));
+        // C# 扩展块在 Global 下生成带 ExtensionAttribute 的辅助类型，实际调用仍指向 Global 的方法。
+        var extensions = typeof(Web.Global).GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic)
+            .Where(t => t.IsDefined(typeof(System.Runtime.CompilerServices.ExtensionAttribute), false)).ToArray();
+        Assert.NotEmpty(extensions);
+        Assert.All(extensions, t => Assert.False(WebProjection.IsHost(image, Handle(t)), t.FullName));
+
+        static TypeDefinitionHandle Handle(Type type) => (TypeDefinitionHandle)MetadataTokens.EntityHandle(type.MetadataToken);
+
+        void CheckHost(Type type, Type root, string? path)
+        {
+            var host = Assert.NotNull(WebProjection.Host(image, Handle(type)));
+            Assert.Equal(Handle(root), host.Root);
+            Assert.Equal(path, host.Path(formatter));
+        }
+    }
+
     [Fact]
     public void PublicNativeDeclarationsHaveAValidProjection()
     {
@@ -50,12 +91,44 @@ public sealed class WebProjectionTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task BoundaryDoesNotHideManagedImplementations(bool optimize)
+    public async Task HostNamesFollowTheDeclaringTypeAndAnonymousResultsUseTheirInstance(bool optimize)
+    {
+        var result = Translate("""
+            using SharpJs.Web;
+            [ESModule("host.mjs")]
+            public static class Host
+            {
+                public static bool Matches(string value) => Global.RegExp("^ok$").Test(value);
+                public static string[] Locales() => Intl.NumberFormat.SupportedLocalesOf("en");
+                public static Intl.NumberFormatOptions Options() => new(LocaleMatcher: Intl.LocaleMatcher.BestFit);
+                public static string Part() => new Intl.NumberFormat("en", Options()).FormatToParts((Number)123)[0].Value;
+                public static string Raw() => JSON.RawJSON("123").RawJSON;
+                public static string Source(JSON.ParseContext context) => context.Source;
+            }
+            """, optimize);
+        await Check(result, """
+            assert.equal(p.Matches("ok"), true);
+            assert.equal(p.Matches("no"), false);
+            assert.deepEqual(p.Locales(), Intl.NumberFormat.supportedLocalesOf("en"));
+            const options = p.Options();
+            assert.equal(Object.getPrototypeOf(options), Object.prototype);
+            assert.equal(options.localeMatcher, "best fit");
+            assert.equal(options.style, undefined);
+            assert.equal(p.Part(), new Intl.NumberFormat("en").formatToParts(123)[0].value);
+            assert.equal(p.Raw(), JSON.rawJSON("123").rawJSON);
+            assert.equal(JSON.parse("1e3", (key, value, context) => p.Source(context)), "1e3");
+            """);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HostScopePreservesManagedImplementations(bool optimize)
     {
         var result = Translate("""
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [Boundary]
+            [ESName("globalThis")]
             public static class Local
             {
                 public static int Read() => 17;

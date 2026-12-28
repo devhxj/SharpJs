@@ -69,7 +69,7 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
                 continue;
             if (!Generated(accessors.Getter) || accessors.Setter.IsNil || !Generated(accessors.Setter)) return Managed();
             var name = metadata.GetString(property.Name);
-            var key = HostNames.Name(image, propertyHandle, formatter) ?? name;
+            var key = AttributeDecoder.ESName(image, propertyHandle, formatter) ?? name;
             var spread = AttributeDecoder.Decode(image, property.GetCustomAttributes(), formatter, ContractNames.SpreadAttribute).Any();
             shape.Properties[name] = new(key, spread, false);
             shape.Members[accessors.Getter] = new(HostOperation.Read, null, key);

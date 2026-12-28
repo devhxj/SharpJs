@@ -11,7 +11,7 @@ namespace SharpJs.Web;
 /// API 应尽量保持 JavaScript 运行时形状；这些调整只是宿主语言适配，不代表另一套运行时模型。
 /// </summary>
 [ESHost]
-[Boundary]
+[ESName("globalThis")]
 public static partial class Global
 {
     /// <summary>
