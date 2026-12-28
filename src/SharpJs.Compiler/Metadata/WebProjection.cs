@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Dispatching;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -34,30 +33,14 @@ internal static class WebProjection
     internal static bool IsNativeMember(LoadedAssembly image, TypeDefinitionHandle type, MethodDefinitionHandle method) =>
         IsHost(image, type) && HostDeclaration.IsNative(image.Metadata.GetMethodDefinition(method));
 
-    /// <summary>按虚槽和接收者确定实际的 Web 重写，供可达性与调用绑定共用。接口调用保留原有协议。</summary>
-    internal static MethodDispatch.Method? ResolveOverride(AssemblySet set, LoadedAssembly from, RawCall call,
-        TypeDefinitionHandle receiver, TypeInfo? constraint, TypeNameFormatter formatter)
+    /// <summary>把 ILSpy 从唯一来源取得的宿主接收者与当前编译的平台映像关联。</summary>
+    internal static LoadedAssembly? ReceiverImage(AssemblySet set, TypeDefinitionHandle receiver)
     {
-        MethodDispatch.Owner candidate;
-        if (constraint != null)
-        {
-            if (!TypeFacts.TryResolve(set, from, constraint, out var image, out var type) || !IsHost(image, type)) return null;
-            candidate = new(image, type, new(constraint.Args, call.MethodArgs));
-        }
-        else
-        {
-            if (receiver.IsNil || set.ResolveImage(ContractNames.WebAssembly, null) is not { } image || !IsHost(image, receiver))
-                return null;
-            // 入口参数可以是整个模块对平台的唯一引用。此时 ILSpy 已借用映像，闭包尚未登记它。
-            if (set.Find(image.Name) == null) set.LoadFile(image.Path);
-            candidate = new(image, receiver, new([], call.MethodArgs));
-        }
-        if (!TypeFacts.TryResolve(set, from, call.Parent, out var owner, out var declaring) ||
-            TypeFacts.IsInterfaceDefinition(owner, declaring) ||
-            call.Resolve(owner, declaring, formatter) is not { } method) return null;
-        var slot = new MethodDispatch.Method(new(owner, declaring, call.Context), method);
-        return slot.IsVirtual && MethodDispatch.Resolve(set, formatter, candidate, slot) is { } target &&
-            IsHost(target.Owner.Assembly, target.Owner.Type) ? target : null;
+        if (receiver.IsNil || set.ResolveImage(ContractNames.WebAssembly, null) is not { } image || !IsHost(image, receiver))
+            return null;
+        // 入口参数可以是整个模块对平台的唯一引用。此时 ILSpy 已借用映像，闭包尚未登记它。
+        if (set.Find(image.Name) == null) set.LoadFile(image.Path);
+        return image;
     }
 
     /// <summary>只解释已核实的宿主成员。调用者先处理显式的 extern 表达式模板。</summary>

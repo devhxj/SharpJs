@@ -1,6 +1,7 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
@@ -58,6 +59,15 @@ internal static partial class ReachabilityAnalyzer
                         $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} {kind} IL_{instruction.Offset:X4} 解码失败：{exception.Message}"));
                 }
             }
+            if (sites.IdentityReceivers != null)
+                foreach (var receiver in sites.IdentityReceivers)
+                {
+                    if (receiver is not { ParentModule: { } module, MetadataToken.Kind: HandleKind.TypeDefinition } ||
+                        receiver.KnownTypeCode == ICSharpCode.Decompiler.TypeSystem.KnownTypeCode.Object ||
+                        set.Find(module.AssemblyName) is not { } image || !ILSpyImageResolver.Matches(module.MetadataFile, image))
+                        _unknownIdentity = true;
+                    else ObserveIdentity(image, (TypeDefinitionHandle)receiver.MetadataToken);
+                }
         }
 
         private void FollowReference(MethodItem item, MemberContext members, ILAstSites sites, IlInstruction instruction)
@@ -89,13 +99,13 @@ internal static partial class ReachabilityAnalyzer
                     var constrainedType = members.Constraint(instruction.Constraint);
                     var call = members.Method(handle);
                     if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn &&
-                        WebProjection.ResolveOverride(set, item.Assembly, call, sites.HostReceiver(instruction.NextOffset),
-                            constrainedType, _formatter) is { } host)
+                        MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, sites.HostReceiver(instruction.NextOffset),
+                            constrainedType, _formatter) is { } implementation)
                     {
                         if (bindings.Restriction(set, call) is { } denied)
                             RecordBindingHit(call.FullSignature, denied, item.Module);
-                        else if (!WebProjection.IsNativeMember(host.Owner.Assembly, host.Owner.Type, host.Handle))
-                            EnqueueMethod(ResolvedMethod.From(host), "host-override", item.Module);
+                        else if (!WebProjection.IsNativeMember(implementation.Owner.Assembly, implementation.Owner.Type, implementation.Handle))
+                            EnqueueMethod(ResolvedMethod.From(implementation), "override", item.Module);
                         break;
                     }
                     if (ResolveMethod(item, call, constrainedType, opcode) is { } target)
@@ -127,8 +137,15 @@ internal static partial class ReachabilityAnalyzer
         private void FollowType(MethodItem item, EntityHandle handle, ILOpCode opcode)
         {
             var type = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
-            if (opcode is ILOpCode.Isinst or ILOpCode.Castclass && !type.Args.IsEmpty)
-                _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
+            if (opcode is ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Unbox_any)
+            {
+                if (!type.Args.IsEmpty) _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
+                // 字面量没有 CLR 类型标签。数组的元素类型和接口测试也会观察到这一差别。
+                var target = type;
+                while (TypeShapeInfo.IsSZArray(target, out var element)) target = element;
+                if (DefinitionOf(target, item.Assembly.Metadata) is { } tested)
+                    ObserveIdentity(tested.Assembly, tested.Handle);
+            }
             if (opcode == ILOpCode.Initobj && RecordConstructedDefault(type, item.Module)) return;
             if (opcode == ILOpCode.Newarr && FrameworkTypeInfo.IsValueTuple(type))
                 RecordConstructedDefault(type, item.Module);

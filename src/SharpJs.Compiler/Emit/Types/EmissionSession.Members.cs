@@ -15,8 +15,8 @@ public static partial class JsEmitter
     {
         // 默认值工厂可能需要导入，必须等模块局部别名确定后再生成表达式。
         public Expression InitExpression { get; private set; } = null!;
-        public void Initialize(ModuleScope imports) => InitExpression = StructName != null
-            ? NewExpressionOf(StructName) : imports.Initializer(Type, MarshallingTable.For(Type));
+        public void Initialize(ModuleScope imports, TypeNameFormatter formatter) => InitExpression = StructName != null
+            ? NewExpressionOf(StructName) : imports.Initializer(Type, MarshallingTable.Storage(Type, formatter));
     }
 
     private sealed partial class EmissionSession

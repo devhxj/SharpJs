@@ -1,7 +1,7 @@
 {
   "RecordOptions": { "ArrayBufferOption": { "MaxByteLength": "maxByteLength" } },
   "ManagedMethods": {
-    "Date.GetHashCode()": "ReferenceIdentity.Hash(this)",
+    "Date.GetHashCode()": "base.GetHashCode()",
     "Array.CopyTo(T[],int)": "System.Array.Copy((T[])this, 0, array, arrayIndex, ((T[])this).Length)",
     "RegExpResult.GetEnumerator()": "((IEnumerable)this).GetEnumerator()",
     "RegExpIndices.GetEnumerator()": "((IEnumerable)this).GetEnumerator()"

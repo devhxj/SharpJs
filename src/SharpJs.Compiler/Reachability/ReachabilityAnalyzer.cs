@@ -159,6 +159,7 @@ internal static partial class ReachabilityAnalyzer
                 if (_dynamicNames.Count == 0 && _dynamicTypes.Count == 0) break;
                 DiscoverDynamicMembers();
             }
+            ResolveRecordIdentities();
         }
 
         public ReachabilityResult BuildResult() => new()

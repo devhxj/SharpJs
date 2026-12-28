@@ -196,6 +196,8 @@ public static partial class JsEmitter
             LdLoc { Variable: { Kind: VariableKind.Parameter, Index: 0, StoreCount: 0, AddressCount: 0 } }
                 when writer.NonNullThis => true,
             Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadConst { Value: string } } or
+                Instruction { Operation: BoundCall { Target: IrHostCallTarget
+                    { Member.Operation: Metadata.HostOperation.Literal or Metadata.HostOperation.Copy } } } or
                 DelegateValue or LdLoc { NonNull: true } => true,
             OrderedValue ordered => KnownNonNull(ordered.Children[^1], depth + 1),
             NullCoalescingStore or NullCoalescingValue => KnownNonNull(value.Children[1], depth + 1),

@@ -9,6 +9,7 @@ public static partial class JsEmitter
     private static Expression DefaultValue(MarshalSpec spec) => spec.Kind switch
     {
         ValueKind.Void => new Identifier("undefined"),
+        ValueKind.Other when spec.TextEnum != null => ProjectEnum(Integer(0), spec, inbound: false),
         ValueKind.Boolean => ExprBoolean(false),
         ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => Integer(0),
         ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => BigIntegerValue(0),

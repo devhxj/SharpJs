@@ -80,7 +80,7 @@ public static partial class IrBuilder
             ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeJsName(asm, def, type.Args), false));
         else
         {
-            object? zero = MarshallingTable.For(type).Kind switch
+            object? zero = MarshallingTable.Storage(type, ctx.Formatter).Kind switch
             {
                 ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => 0L,
                 ValueKind.Boolean => false,

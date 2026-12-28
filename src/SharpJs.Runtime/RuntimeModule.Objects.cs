@@ -15,11 +15,16 @@ public static partial class RuntimeModule
         // A generated struct already carries its closed type, interface tags
         // and dispatch prototype. The fresh copy is the box. Mutations via
         // two interface references share this copy, never the source local.
+        object? boxed;
         if (value is not null && JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
-            return Clone(value);
-        var boxed = JsRuntime.NewObject();
-        JsRuntime.Set(boxed, "$type", typeName);
-        JsRuntime.Set(boxed, "value", Clone(value));
+            boxed = Clone(value);
+        else
+        {
+            boxed = JsRuntime.NewObject();
+            JsRuntime.Set(boxed, "$type", typeName);
+            JsRuntime.Set(boxed, "value", Clone(value));
+        }
+        // 元组等自带复制操作的值也会装箱。经 object 调用比较和散列时仍要识别这些值。
         if (_boxes is null) _boxes = JsRuntime.NewWeakSet();
         JsRuntime.WeakSetAdd(_boxes!, boxed);
         return boxed;
@@ -31,6 +36,7 @@ public static partial class RuntimeModule
     {
         var boxes = _boxes;
         if (boxes is null || !JsRuntime.WeakSetHas(boxes, value)) return value;
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return value;
         var payload = JsRuntime.Get(value, "value");
         var tag = JsRuntime.GetText(value, "$type");
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(JsRuntime.Truthy(payload));

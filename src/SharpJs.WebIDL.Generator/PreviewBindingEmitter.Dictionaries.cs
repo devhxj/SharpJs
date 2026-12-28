@@ -66,15 +66,8 @@ internal sealed partial class PreviewBindingEmitter
             AppendBridgeDocumentation(builder, "仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。", 1);
             AppendDictionaryParameterDocumentation(builder, group, 1, factory: true);
             builder.AppendLine("    /// <returns>包含本组已指定成员的字典对象。</returns>");
-            // 分组工厂只构造当前组。使用原始 WebIDL 键，避免把 C# 的转义、重命名带给宿主。
-            var fields = group.Select((p, i) =>
-            {
-                var value = $"__arg{i + 1}";
-                if (p.IsBoolean) value = "!!" + value;
-                if (p.OmitNull) value += " ?? void 0";
-                return $"{JsonSerializer.Serialize(p.WireName)}: {value}";
-            });
-            builder.AppendLine($"    [ESInline({EscapeInlineTemplate("({ " + string.Join(", ", fields) + " })")})]");
+            // 分组工厂的参数以 ESName 声明当前组的键。编译器与主构造器共用记录投影，
+            // 未列出的组没有实参，即使其 WebIDL 默认值非空也不写入对象。
             builder.Append($"    public extern static {recordName} Optional{methodNameSuffix}(");
             if (group.Length == 0)
             {
@@ -123,7 +116,7 @@ internal sealed partial class PreviewBindingEmitter
         if (isRequired)
         {
             var requiredType = isNullable ? ToOptionalType(type) : typeKey;
-            return new DictionaryParameterEmission(memberName, requiredType == "bool", false, pascalName, pascalName.TrimStart('@'),
+            return new DictionaryParameterEmission(memberName, pascalName, pascalName.TrimStart('@'),
                 $"{requiredType} {pascalName}",
                 $"[ESName({JsonSerializer.Serialize(memberName)})] {requiredType} {pascalName}", documentation, Required: true);
         }
@@ -157,7 +150,7 @@ internal sealed partial class PreviewBindingEmitter
 
             var argumentName = WebIdlNaming.ToCamelCase(memberName);
             return new DictionaryParameterEmission(
-                memberName, type == "bool", value == "default" && !isNullable && type.EndsWith('?'),
+                memberName,
                 pascalName,
                 argumentName.TrimStart('@'),
                 $"{type} {pascalName} = {value}",
@@ -167,7 +160,7 @@ internal sealed partial class PreviewBindingEmitter
 
         var propertyType = ToOptionalType(typeKey);
         return new DictionaryParameterEmission(
-            memberName, propertyType == "bool", !isNullable && propertyType.EndsWith('?'),
+            memberName,
             pascalName,
             pascalName.TrimStart('@'),
             $"{propertyType} {pascalName} = default",
@@ -177,8 +170,6 @@ internal sealed partial class PreviewBindingEmitter
 
     private sealed record DictionaryParameterEmission(
         string WireName,
-        bool IsBoolean,
-        bool OmitNull,
         string PascalName,
         string ArgumentName,
         string Parameter,

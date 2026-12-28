@@ -100,7 +100,7 @@ public static partial class IrBuilder
                 });
             }
             var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
-            locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
+            locals.Add(new IrLocal(i, lt, st, MarshallingTable.Storage(lt, formatter), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
         }
         return locals.MoveToImmutable();
     }

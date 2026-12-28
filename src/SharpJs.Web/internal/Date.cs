@@ -536,7 +536,7 @@ public sealed class Date
     /// Kept only to satisfy C#'s operator contract for == and != on the host type. 此成员不是 JavaScript Date 的公开运行时方法。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public override int GetHashCode() => ReferenceIdentity.Hash(this);
+    public override int GetHashCode() => base.GetHashCode();
 
     /// <summary>
     /// Converts a date and time to a string by using the current or specified locale.

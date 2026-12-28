@@ -1,9 +1,12 @@
 using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
+using FieldAttributes = System.Reflection.FieldAttributes;
 using MethodAttributes = System.Reflection.MethodAttributes;
+using ParameterAttributes = System.Reflection.ParameterAttributes;
 
 namespace SharpJs.Compiler.Ir;
 
@@ -16,7 +19,7 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
         // 基类访问器和派生构造器操作同一对象。只要一方需要托管原型，整条继承链统一表示。
         internal Shape Root => parent?.Root ?? this;
         internal bool Managed { get; set; }
-        internal Dictionary<string, RecordEntry> Properties { get; } = parent == null
+        internal Dictionary<string, (RecordEntry Entry, TypeInfo Type)> Properties { get; } = parent == null
             ? new(StringComparer.Ordinal) : new(parent.Properties, StringComparer.Ordinal);
         internal Dictionary<MethodDefinitionHandle, HostMember> Members { get; } = [];
     }
@@ -57,8 +60,16 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
             super = inherited;
         }
         var shape = new Shape(super);
+        var platform = WebProjection.IsPlatform(image);
         shape.Members[clone] = new(HostOperation.Copy, null, "");
 
+        // 公共字段的读写直接引用 CLR 存储，无法由自动属性的访问器投影接管。
+        if (!platform && definition.GetFields().Any(field =>
+            (metadata.GetFieldDefinition(field).Attributes & (FieldAttributes.Static |
+                FieldAttributes.FieldAccessMask)) == FieldAttributes.Public))
+            return Managed();
+
+        var optional = platform ? OptionalProperties(definition, metadata, formatter) : null;
         foreach (var propertyHandle in definition.GetProperties())
         {
             var property = metadata.GetPropertyDefinition(propertyHandle);
@@ -71,26 +82,56 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
             var name = metadata.GetString(property.Name);
             var key = AttributeDecoder.ESName(image, propertyHandle, formatter) ?? name;
             var spread = AttributeDecoder.Decode(image, property.GetCustomAttributes(), formatter, ContractNames.SpreadAttribute).Any();
-            shape.Properties[name] = new(key, spread, false);
-            shape.Members[accessors.Getter] = new(HostOperation.Read, null, key);
-            shape.Members[accessors.Setter] = new(spread ? HostOperation.Spread : HostOperation.Write, null, key);
+            var propertyType = property.DecodeSignature(formatter, Instantiation.Empty).ReturnType;
+            if (!platform && (shape.Properties.ContainsKey(name) || !spread &&
+                shape.Properties.Values.Any(p => !p.Entry.Spread && p.Entry.Key == key))) return Managed();
+            var omitNull = optional?.Contains(name) == true;
+            shape.Properties[name] = (new(key, spread, omitNull), propertyType);
+            // 展开后没有原对象，宿主 object 值也已失去装箱身份。仅在实际读取时由 Observe
+            // 要求托管布局，让只构造和导出的记录仍能使用字面量。
+            if (platform || !spread && !propertyType.IsGenericParameter && !FrameworkTypeInfo.IsObject(set, image, propertyType))
+                shape.Members[accessors.Getter] = new(omitNull ? HostOperation.ReadOptional : HostOperation.Read, null, key);
+            shape.Members[accessors.Setter] = new(spread ? HostOperation.Spread :
+                omitNull ? HostOperation.WriteOptional : HostOperation.Write, null, key);
         }
 
         foreach (var handle in definition.GetMethods())
         {
             var method = metadata.GetMethodDefinition(handle);
+            if (platform && HostDeclaration.IsPublicNative(method) && method.Attributes.HasFlag(MethodAttributes.Static) &&
+                method.DecodeSignature(formatter, Instantiation.Empty).ReturnType.Handle == type)
+            {
+                // WebIDL 分组工厂以参数上的 ESName 选取主记录的一部分，未选择的键永远缺省。
+                if (FactoryEntries(image, method, shape, formatter) is { } group)
+                    shape.Members[handle] = new(HostOperation.Literal, null, "", Entries: group);
+                continue;
+            }
             if (!metadata.StringComparer.Equals(method.Name, ".ctor") || Generated(handle)) continue;
             var entries = new List<RecordEntry>();
+            var remaining = new Dictionary<string, (RecordEntry Entry, TypeInfo Type)>(shape.Properties);
             foreach (var paramHandle in method.GetParameters())
             {
                 var parameter = metadata.GetParameter(paramHandle);
                 if (parameter.SequenceNumber == 0) continue;
-                if (!shape.Properties.TryGetValue(metadata.GetString(parameter.Name), out var entry)) return Managed();
-                entries.Add(entry with { Optional = WebProjection.IsPlatform(image) &&
-                    parameter.Attributes.HasFlag(System.Reflection.ParameterAttributes.Optional) });
+                if (!remaining.Remove(metadata.GetString(parameter.Name), out var property)) return Managed();
+                entries.Add(property.Entry);
             }
             // 自动生成的构造器只允许参数赋值和基类初始化。拒绝略去初始化器、校验或其他副作用。
-            if (!WebProjection.IsPlatform(image) && !IsDataConstructor(image, handle, entries.Count)) return Managed();
+            if (!platform && !IsDataConstructor(image, handle, entries.Count)) return Managed();
+            // new R(x) 仍会把未在构造器中赋值的属性初始化为 CLR 默认值。
+            // 只有无须构造工厂、值复制或闭合泛型实参的默认值才能直接补进字面量。
+            foreach (var (entry, propertyType) in remaining.Values)
+            {
+                if (platform || entry.Spread || propertyType.IsGenericParameter ||
+                    TypeFacts.IsValueType(set, propertyType, formatter) && !TypeFacts.IsPrimitiveValueType(propertyType) &&
+                    !NullableTypeInfo.IsNullable(propertyType) && formatter.EnumStorage(propertyType) == null)
+                    return Managed();
+                var spec = MarshallingTable.Boundary(propertyType, formatter);
+                // 没有声明零值时，不存在可往返的默认文本。仍需让托管代码读到整数零。
+                if (spec.TextEnum is { } text && !NullableTypeInfo.IsNullable(propertyType) &&
+                    !text.Values.Any(v => Convert.ToDecimal(v.Number) == 0)) return Managed();
+                entries.Add(entry with { Default = spec });
+            }
             shape.Members[handle] = new(HostOperation.Literal, null, "", Entries: entries);
         }
         return shape;
@@ -103,6 +144,42 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
 
         bool Generated(MethodDefinitionHandle method) => AttributeDecoder.Decode(image,
             metadata.GetMethodDefinition(method).GetCustomAttributes(), formatter, typeof(CompilerGeneratedAttribute).FullName).Any();
+    }
+
+    /// <summary>平台构造器的可选参数定义缺省约定。必填的可空属性仍应写入显式 null。</summary>
+    private HashSet<string> OptionalProperties(TypeDefinition type, MetadataReader metadata, TypeNameFormatter formatter)
+    {
+        var optional = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var handle in type.GetMethods())
+        {
+            var method = metadata.GetMethodDefinition(handle);
+            if (!metadata.StringComparer.Equals(method.Name, ".ctor")) continue;
+            var signature = method.DecodeSignature(formatter, Instantiation.Empty);
+            foreach (var param in method.GetParameters())
+            {
+                var parameter = metadata.GetParameter(param);
+                if (parameter.SequenceNumber == 0 || !parameter.Attributes.HasFlag(ParameterAttributes.Optional)) continue;
+                var value = signature.ParameterTypes[parameter.SequenceNumber - 1];
+                if (NullableTypeInfo.IsNullable(value) || !TypeFacts.IsValueType(set, value, formatter))
+                    optional.Add(metadata.GetString(parameter.Name));
+            }
+        }
+        return optional;
+    }
+
+    private static List<RecordEntry>? FactoryEntries(LoadedAssembly image, MethodDefinition method, Shape shape,
+        TypeNameFormatter formatter)
+    {
+        var entries = new List<RecordEntry>();
+        foreach (var handle in method.GetParameters())
+        {
+            if (image.Metadata.GetParameter(handle).SequenceNumber == 0) continue;
+            var key = AttributeDecoder.ESName(image, handle, formatter);
+            var entry = shape.Properties.Values.FirstOrDefault(p => p.Entry.Key == key).Entry;
+            if (entry.Key == null) return null;
+            entries.Add(entry);
+        }
+        return entries;
     }
 
     private bool IsDataConstructor(LoadedAssembly image, MethodDefinitionHandle handle, int parameterCount)

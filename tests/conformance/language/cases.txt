@@ -254,6 +254,7 @@ objects-members/MonitorProbe.cs
 objects-members/ObjectGetType.cs
 objects-members/ObjectToString.cs
 objects-members/PlainObject.cs
+objects-members/RecordObject.cs
 objects-members/StaticInit.cs
 objects-members/StructPropertyCopy.cs
 objects-members/StructToString.cs

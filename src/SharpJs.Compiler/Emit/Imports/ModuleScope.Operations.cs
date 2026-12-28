@@ -156,7 +156,8 @@ public static partial class JsEmitter
                 case BoundConv c:
                     if (c.RequiredHelper is { } ch) UseHelper(ch);
                     break;
-                case BoundCall { Target.Web: { Arguments.IsDefault: false } host }:
+                case BoundCall { Target: { Web: { Arguments.IsDefault: false } host } target }:
+                    if (target is IrHostCallTarget { RequiresNullCheck: true }) UseHelper(RuntimeOp.NullCheck);
                     // 数组展开后只对单个动态值投影。最终 ESTree 未引用的名字由 RuntimeImports 删除。
                     foreach (var argument in host.Arguments)
                     {

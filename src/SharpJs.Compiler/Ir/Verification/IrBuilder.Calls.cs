@@ -54,18 +54,20 @@ public static partial class IrBuilder
         var call = ctx.Members.Method(insn.Entity);
         raw = call.Definition.IsNil ? call : null;
         var signature = call.Signature;
-        if (isVirtual && WebProjection.ResolveOverride(ctx.Set, ctx.OwnerAssembly, call, sites.HostReceiver(insn.NextOffset),
-            ctx.ConstrainedType, ctx.Formatter) is { } host)
+        var known = isVirtual ? MethodDispatch.ResolveKnownOverride(ctx.Set, ctx.OwnerAssembly, call,
+            sites.HostReceiver(insn.NextOffset), ctx.ConstrainedType, ctx.Formatter) : null;
+        if (known is { } implementation)
         {
-            var owner = host.Owner;
+            var owner = implementation.Owner;
             raw = null;
-            resolved = new(owner.Assembly, host.Handle, host.Name, signature, owner.Type, owner.Inst,
-                owner.Assembly.MethodDisplayName(host.Handle, ctx.Formatter, owner.Inst));
+            resolved = new(owner.Assembly, implementation.Handle, implementation.Name, signature, owner.Type, owner.Inst,
+                owner.Assembly.MethodDisplayName(implementation.Handle, ctx.Formatter, owner.Inst));
         }
         else resolved = ResolveMethod(ref ctx, call);
-        if (resolved is { } native && (WebProjection.IsHost(native.Assembly, native.DeclaringType) || ctx.NativeMember(native)))
+        if (resolved is { } target && (known != null ||
+            WebProjection.IsHost(target.Assembly, target.DeclaringType) || ctx.NativeMember(target)))
         {
-            lookup = new(native.FullSignature);
+            lookup = new(target.FullSignature);
             return ctx.Bindings.Restriction(ctx.Set, call) is not { } denied ||
                 RefuseBinding(ref ctx, insn, denied, call.FullSignature);
         }
@@ -121,8 +123,10 @@ public static partial class IrBuilder
             if (MemoryCall(ref ctx, insn, call, create) is bool memory) return memory;
             if (call.IsFramework && ConfiguredAsyncCall(ref ctx, insn, call) is bool asyncResult) return asyncResult;
             if (CollectionCall(ref ctx, insn, call, create) is bool collection) return collection;
-            if (LanguageCall(ref ctx, insn, call, create, isVirtual) is bool language) return language;
         }
+        // constrained. 的元组等值类型自有相等、散列及格式化语义，Object 的适配只适用于其基实现。
+        if ((!bound || ctx.ConstrainedType != null && FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, call.Parent)) &&
+            LanguageCall(ref ctx, insn, call, create, isVirtual) is bool language) return language;
 
         // 多维数组的 Get/Set/Address 是 CIL 伪方法，沿用数组指令语义，不经过普通成员分派。
         if (RectangularCall(ref ctx, insn, call, create) is bool rectangular) return rectangular;

@@ -92,7 +92,9 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 `[ESHost]` 在最外层声明原生作用域，也是 JS 名称路径的根。嵌套类型沿声明关系找到根，路径包含根自身的 `[ESName]`。`Global` 显式命名为 `globalThis`，`Intl.NumberFormat` 按两级名称构造，`Intl.FormatPart` 仅通过已有实例访问。独立的 WebIDL 顶层类型分别声明宿主身份。命名空间和基类不传播这一身份。
 
-编译器按成员决定是否追踪实现。`Global.TypeOf` 是宿主声明，`Global.GetAwaiter` 有 CIL，继续通过 ILSpy 编译。作用域内的枚举、委托、记录和编译器生成的辅助类型保留各自的表示。纯数据 record class 可以生成对象字面量和浅复制。构造器含额外逻辑、访问器有自定义行为或调用需要托管相等性等语义时，保留托管表示。
+编译器按成员决定是否追踪实现。`Global.TypeOf` 是宿主声明，`Global.GetAwaiter` 有 CIL，继续通过 ILSpy 编译。作用域内的枚举、委托、记录和编译器生成的辅助类型保留各自的表示。
+
+纯数据 `record class` 可以生成对象字面量。`with` 对非空接收者做浅复制，随后依序更新。业务属性保留 CLR 默认值。构造、访问、相等比较或类型测试需要托管语义时，整条记录继承链采用一致的托管表示。`record struct` 遵循值类型复制规则。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影)说明平台选项的缺省约定。
 
 下表记录当前框架内部契约。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明。绑定与运行时项目共用 `SharpJs.Bindings` 命名空间中的 [JazorContract.cs](src/SharpJs.Runtime/JazorContract.cs)。白名单只读取核心绑定和运行时的内部声明，规则见 §8。
 

@@ -113,7 +113,7 @@ internal sealed record IrInlineCallTarget(InlineTemplate Template) : IrCallTarge
 /// <summary>按闭合参数决定原生边界的转换。实例接收者占第一项，动态 params 必须保留原数组。</summary>
 internal enum HostArgument { Pass, Boolean, Value, SpreadValues, Dereference }
 
-internal sealed record IrHostCallTarget(HostMember Member) : IrCallTarget;
+internal sealed record IrHostCallTarget(HostMember Member, bool RequiresNullCheck = false) : IrCallTarget;
 
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,

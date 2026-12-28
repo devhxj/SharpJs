@@ -17,16 +17,28 @@ internal sealed class ILAstSites
     internal readonly List<Input> Inputs = [];
     private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
     private Dictionary<int, TypeDefinitionHandle>? hostReceivers;
+    /// <summary>Object.GetType 的静态接收类型。没有唯一类型定义时由闭包保守保留可能的业务记录。</summary>
+    internal List<ITypeDefinition?>? IdentityReceivers { get; private set; }
 
     /// <summary>虚调用的令牌可能只指向基类。保留 ILSpy 确认的封闭宿主接收者，供闭包和调用绑定共用。</summary>
     /// <remarks>原始栈槽只保存栈类别。沿唯一写入取实际类型，合流处不假定某个分支的具体类型。</remarks>
     private void ObserveReceiver(int end, IL.ILInstruction value, IMethod slot)
     {
-        if (!slot.IsVirtual || slot.DeclaringType.Kind == TypeKind.Interface) return;
+        // Object.GetType 不走虚槽，但也会观察到接收者的具体类型。与虚调用共用
+        // ILSpy 的来源和类型推断，避免把同名业务方法或相邻的记录都当作目标。
+        var identity = !slot.IsStatic && slot.DeclaringType.IsKnownType(KnownTypeCode.Object) &&
+            slot.Name == nameof(object.GetType) && slot.Parameters.Count == 0 && slot.ReturnType.IsKnownType(KnownTypeCode.Type);
+        if (!identity && (!slot.IsVirtual || slot.DeclaringType.Kind == TypeKind.Interface)) return;
         if (value is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot, StoreCount: 1 } variable } &&
             variable.StoreInstructions.FirstOrDefault() is IL.StLoc source) value = source.Value;
         var type = value.InferType(slot.Compilation);
         if (type is ByReferenceType address) type = address.ElementType;
+        if (identity)
+        {
+            if (type.Kind is TypeKind.Class or TypeKind.Interface or TypeKind.TypeParameter or TypeKind.Unknown)
+                (IdentityReceivers ??= []).Add(type.GetDefinition());
+            return;
+        }
         if (type.GetDefinition() is not
             { TypeParameterCount: 0, MetadataToken: { Kind: HandleKind.TypeDefinition } token,
               ParentModule: { AssemblyName: var name, MetadataFile.Metadata: var metadata } } ||
@@ -49,6 +61,10 @@ internal sealed class ILAstSites
         {
             case IL.CallVirt { Arguments.Count: > 0 } call:
                 ObserveReceiver(call.EndILOffset, call.Arguments[0], call.Method);
+                break;
+            case IL.Call { Arguments.Count: > 0, Method.IsStatic: false } direct when
+                direct.Method.DeclaringType.IsKnownType(KnownTypeCode.Object):
+                ObserveReceiver(direct.EndILOffset, direct.Arguments[0], direct.Method);
                 break;
             case IL.LdVirtFtn pointer:
                 ObserveReceiver(pointer.EndILOffset, pointer.Argument, pointer.Method);

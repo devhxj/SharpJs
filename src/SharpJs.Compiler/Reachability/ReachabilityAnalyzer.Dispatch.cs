@@ -15,6 +15,27 @@ internal static partial class ReachabilityAnalyzer
         private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst, ModuleRecord Module)> _allocatedTypes = [];
         private readonly Dictionary<string, VirtualSlot> _virtualSlots = [];
         private readonly HashSet<DispatchBridge> _bridges = [];
+        private readonly HashSet<(LoadedAssembly Assembly, TypeDefinitionHandle Handle)> _testedInterfaces = [];
+
+        private bool _unknownIdentity;
+
+        private void ObserveIdentity(LoadedAssembly assembly, TypeDefinitionHandle handle)
+        {
+            if (TypeFacts.IsInterfaceDefinition(assembly, handle))
+                _testedInterfaces.Add((assembly, handle));
+            else if (!WebProjection.IsPlatform(assembly) && session.Records.Resolve(assembly, handle, _formatter) is { } record)
+                record.Root.Managed = true;
+        }
+
+        /// <summary>接口测试和构造可能以任意顺序进入闭包。接收者退化为 object 时，任何已分配的业务记录都可能被观察。</summary>
+        private void ResolveRecordIdentities()
+        {
+            if (!_unknownIdentity && _testedInterfaces.Count == 0) return;
+            foreach (var (assembly, handle, _, _) in _allocatedTypes)
+                if (!WebProjection.IsPlatform(assembly) && session.Records.Resolve(assembly, handle, _formatter) is { } record &&
+                    (_unknownIdentity || _testedInterfaces.Any(i => IsAssignableTo(assembly, handle, i.Assembly, i.Handle))))
+                    record.Root.Managed = true;
+        }
 
         /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
         private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, ILOpCode opcode, TypeInfo? constrainedType)
@@ -138,6 +159,9 @@ internal static partial class ReachabilityAnalyzer
             var receiver = new MethodDispatch.Owner(candidateAsm, candidateType,
                 new(candidateInst.TypeArgs, contract.Inst.MethodArgs));
             if (MethodDispatch.Resolve(set, _formatter, receiver, declaration) is not { } impl) return;
+            // 即使实现仅为自动属性，接口调用仍须通过类型上的分派桥访问它。
+            if (slot.Bridge != null && session.Records.Resolve(candidateAsm, candidateType, _formatter) is { } record)
+                record.Root.Managed = true;
             // 未重写的框架成员继续由载体提供。把原始声明入队会拉入 CoreLib IL，且生成不存在的用户方法。
             if (slot.Bridge != null && impl == declaration && !TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type)) return;
             EnqueueMethod(ResolvedMethod.From(impl), "virtual", fromModule);

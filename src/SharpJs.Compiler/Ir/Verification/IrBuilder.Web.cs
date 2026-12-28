@@ -63,7 +63,9 @@ public static partial class IrBuilder
         var projection = ctx.Session.Records.Resolve(assembly, method.DeclaringType, ctx.Formatter);
         if ((projection?.Members.GetValueOrDefault(handle) ?? WebProjection.Resolve(assembly, handle, ctx.Formatter, method.Inst)) is not { } member)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了缺少映射的宿主成员 {fullSignature}。");
-        var target = new IrHostCallTarget(member) { Web = ProjectSignature(ref ctx, method, create, member.SpreadLast) };
+        // record 的访问器和克隆仍是 CLR 实例调用。对象展开会忽略 null，JS 属性访问则抛 TypeError。
+        var target = new IrHostCallTarget(member, RequiresNullCheck: projection != null && insn.OpCode == ILOpCode.Callvirt)
+            { Web = ProjectSignature(ref ctx, method, create, member.SpreadLast) };
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
         if (type.Display == "void")
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));

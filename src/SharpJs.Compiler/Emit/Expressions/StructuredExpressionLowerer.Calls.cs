@@ -130,7 +130,10 @@ public static partial class JsEmitter
                         : Invoke(PrototypeCall(target.DeclaringTypeJsName, target.MethodJsName), [receiver, .. arguments]);
                     return Clone(call, instance.CloneReturn);
                 case BoundCall other:
-                    return Clone(RenderCall(other, imports, Arguments(instruction, 0)), other.CloneReturn);
+                    var operands = Arguments(instruction, 0);
+                    if (other.Target is IrHostCallTarget { RequiresNullCheck: true } && !KnownNonNull(children[0]))
+                        operands[0] = imports.RuntimeCall(RuntimeOp.NullCheck, operands[0]);
+                    return Clone(RenderCall(other, imports, operands), other.CloneReturn);
                 default:
                     throw new InvalidOperationException($"Unexpected call instruction {instruction.Operation.GetType().Name}.");
             }

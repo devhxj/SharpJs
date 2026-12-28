@@ -62,11 +62,16 @@ public static class MarshallingTable
             : For(storage);
     }
 
+    /// <summary>托管存储按枚举的底层整数类型初始化，包括使用文本投影的枚举。Nullable 自身仍以 null 初始化。</summary>
+    internal static MarshalSpec Storage(TypeInfo type, TypeNameFormatter formatter) =>
+        For(formatter.EnumStorage(type) ?? type);
+
     /// <summary>公开标量字段是 ES 模块的实时绑定。可变数组仍保留同一份托管存储和引用身份。</summary>
     internal static MarshalSpec Field(TypeInfo type, TypeNameFormatter formatter, bool exported)
     {
+        if (!exported) return Storage(type, formatter);
         var scalar = NullableTypeInfo.TryGetUnderlying(type, out var value) ? value : type;
-        return exported && formatter.EnumStorage(scalar) != null ? Boundary(type, formatter) : For(type);
+        return formatter.EnumStorage(scalar) != null ? Boundary(type, formatter) : For(type);
     }
 
     /// <summary>只对恢复成功的原生生成器声明迭代接口。托管迭代器沿用普通对象边界。</summary>

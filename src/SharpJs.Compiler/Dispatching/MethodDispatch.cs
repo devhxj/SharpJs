@@ -88,6 +88,32 @@ internal static partial class MethodDispatch
         return simple;
     }
 
+    /// <summary>在选择基类适配之前解析已确定的重写。闭包与调用绑定共享同一目标，接口保留原有分派协议。</summary>
+    /// <remarks>constrained. 调用用户结构体的重写时，接收者是原值的地址。先绑定 Object 会丢失重写和地址语义。</remarks>
+    internal static Method? ResolveKnownOverride(AssemblySet set, LoadedAssembly from, RawCall call,
+        TypeDefinitionHandle hostReceiver, TypeInfo? constraint, TypeNameFormatter formatter)
+    {
+        Owner candidate;
+        if (constraint != null)
+        {
+            if (!TypeFacts.TryResolve(set, from, constraint, out var image, out var type) ||
+                !WebProjection.IsHost(image, type) && (FrameworkAssembly.IsFramework(image) ||
+                    !TypeFacts.IsValueTypeDefinition(set, image, type, formatter))) return null;
+            candidate = new(image, type, new(constraint.Args, call.MethodArgs));
+        }
+        else
+        {
+            if (WebProjection.ReceiverImage(set, hostReceiver) is not { } image) return null;
+            candidate = new(image, hostReceiver, new([], call.MethodArgs));
+        }
+        if (!TypeFacts.TryResolve(set, from, call.Parent, out var owner, out var declaring) ||
+            TypeFacts.IsInterfaceDefinition(owner, declaring) ||
+            call.Resolve(owner, declaring, formatter) is not { } method) return null;
+        var slot = new Method(new(owner, declaring, call.Context), method);
+        if (!slot.IsVirtual || Resolve(set, formatter, candidate, slot) is not { } target) return null;
+        return target.Owner == candidate || WebProjection.IsHost(target.Owner.Assembly, target.Owner.Type) ? target : null;
+    }
+
     /// <summary>在已知接收类型上查找实例实现。缺少接口映射或可执行的默认体时返回 null。</summary>
     /// <remarks>每层先检查 MethodImpl，再匹配公开方法。只有类层次没有实现时才考虑默认接口体。</remarks>
     internal static Method? Resolve(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Method declaration)

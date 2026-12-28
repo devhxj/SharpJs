@@ -112,8 +112,8 @@ public sealed class WebProjectionTests : TranslationTest
             assert.deepEqual(p.Locales(), Intl.NumberFormat.supportedLocalesOf("en"));
             const options = p.Options();
             assert.equal(Object.getPrototypeOf(options), Object.prototype);
-            assert.equal(options.localeMatcher, "best fit");
-            assert.equal(options.style, undefined);
+            assert.deepEqual(options, { localeMatcher: "best fit" });
+            assert.equal(({ style: "currency", ...options }).style, "currency");
             assert.equal(p.Part(), new Intl.NumberFormat("en").formatToParts(123)[0].value);
             assert.equal(p.Raw(), JSON.rawJSON("123").rawJSON);
             assert.equal(JSON.parse("1e3", (key, value, context) => p.Source(context)), "1e3");
@@ -352,6 +352,198 @@ public sealed class WebProjectionTests : TranslationTest
             assert.equal(p.Reordered(), 2);
             assert.equal(p.Equal(), true);
             """);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RecordDefaultsCopiesAndTypeTestsKeepClrSemantics(bool optimize)
+    {
+        var result = Translate("""
+            using SharpJs.Web;
+            public record Row(int X) { public int Count { get; init; } public string Text { get; init; } }
+            public record Empty { public bool Done { get; init; } }
+            public record Nested(Row Child);
+            public record View([property: Spread] Row Original, int X);
+            public record Boxed(object Payload);
+            public record Validated(int X) { protected Validated(Validated from) { X = from.X + 1; } }
+            public record Marked(int X);
+            public record Identified(int X);
+            public record Other(int X);
+            public interface IValue { int X { get; } }
+            public record Value(int X) : IValue;
+            public interface IMarker { }
+            public record Tagged(int X) : IMarker;
+            public record struct Cell(int X);
+            public record Holder(Cell Cell);
+            public record FieldOwner(int X) { public int State; }
+            public record Child(int X, int Y) : FieldOwner(X);
+            public record Colliding([property: ESName("v")] int A, [property: ESName("v")] int B);
+            public record Computed(int X) { public int Twice => 2 * X; }
+            public record DefaultCell { public Cell Value { get; init; } }
+            [String] public enum Mode { First, Second }
+            [String] public enum NoZero { Ready = 1 }
+            public record DefaultMode { public Mode Mode { get; init; } public Mode? Optional { get; init; } }
+            public record StoredMode { public Mode Mode { get; init; } public NoZero Code { get; init; } }
+            [ESModule("host.mjs")]
+            public static class Host
+            {
+                public static Row Default() => new Row(1);
+                public static Empty Empty() => new();
+                public static Nested Clone(Nested item) => item with { };
+                public static int SpreadRead() => new View(new Row(1), 2).Original.X;
+                public static int Unbox() => (int)new Boxed(12).Payload;
+                public static int CustomCopy() => (new Validated(4) with { }).X;
+                public static int CopyInheritedField()
+                {
+                    var original = new Child(1, 2) { State = 3 };
+                    var copy = original with { Y = 5 };
+                    return copy.X * 100 + copy.Y * 10 + copy.State;
+                }
+                public static int ReadBoth()
+                {
+                    var pair = new Colliding(2, 4);
+                    return pair.A * 10 + pair.B;
+                }
+                public static int Getter() => new Computed(5).Twice;
+                public static int StructDefault() => new DefaultCell().Value.X;
+                public static Mode EnumDefault() => new DefaultMode().Mode;
+                public static DefaultMode LiteralDefault() => new();
+                public static bool TupleHash(int n) => (n, 2).GetHashCode() == (n, 2).GetHashCode();
+                public static bool StoredDefault()
+                {
+                    var item = new StoredMode();
+                    return item.Mode == Mode.First && (int)item.Code == 0;
+                }
+                public static bool IsMarked(object value) => value is Marked;
+                public static bool Identity() => new Identified(4).GetType() == typeof(Identified);
+                public static bool IsTagged(object value) => value is IMarker;
+                public static int Read(IValue value) => value.X;
+                public static bool Test() => IsMarked(new Marked(4)) && !IsMarked(new Other(4))
+                    && IsTagged(new Tagged(4)) && !IsTagged(new Other(4)) && Read(new Value(4)) == 4;
+                public static bool NullCopy(Row row)
+                {
+                    int n = 0;
+                    try { var copy = row with { Count = ++n }; return false; }
+                    catch (System.NullReferenceException) { return n == 0; }
+                }
+                public static int NullRead(Row row)
+                {
+                    try { return row.X; }
+                    catch (System.NullReferenceException) { return -1; }
+                }
+                public static int CopyCell()
+                {
+                    var cell = new Cell(3);
+                    var item = new Holder(cell);
+                    cell.X++;
+                    var local = item.Cell;
+                    local.X++;
+                    return item.Cell.X;
+                }
+            }
+            """, optimize);
+        await Check(result, """
+            const row = p.Default();
+            assert.deepEqual(row, { X: 1, Count: 0, Text: null });
+            assert.deepEqual(p.Empty(), { Done: false });
+            const source = { Child: row };
+            const copy = p.Clone(source);
+            assert.notEqual(copy, source);
+            assert.equal(copy.Child, source.Child);
+            assert.equal(p.SpreadRead(), 1);
+            assert.equal(p.Unbox(), 12);
+            assert.equal(p.CustomCopy(), 5);
+            assert.equal(p.CopyInheritedField(), 153);
+            assert.equal(p.ReadBoth(), 24);
+            assert.equal(p.Getter(), 10);
+            assert.equal(p.StructDefault(), 0);
+            assert.equal(p.EnumDefault(), "First");
+            assert.equal(p.TupleHash(7), true);
+            assert.deepEqual(p.LiteralDefault(), { Mode: "First", Optional: null });
+            assert.equal(p.StoredDefault(), true);
+            assert.equal(p.Identity(), true);
+            assert.equal(p.Test(), true);
+            assert.equal(p.NullCopy(null), true);
+            assert.equal(p.NullCopy(row), false);
+            assert.equal(p.NullRead(null), -1);
+            assert.equal(p.NullRead(row), 1);
+            assert.equal(p.CopyCell(), 3);
+            """);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DictionaryKeysFollowTheParameterContract(bool optimize)
+    {
+        var result = Translate("""
+            using SharpJs.Web;
+            [ESModule("host.mjs")]
+            public static class Host
+            {
+                public static int Calls;
+                private static string Next(string text) { Calls++; return text; }
+                public static ImageEncodeOptions Build(string type) => new(Next(type), 0);
+                public static ImageEncodeOptions Replace(ImageEncodeOptions item, string type) => item with { Type = Next(type) };
+                public static string Read(ImageEncodeOptions item) => item.Type;
+                public static DetectedFace Required(DOMRectReadOnly box) => new(box, null);
+                public static AddEventListenerOptions Inherited() => new(Passive: false, Capture: true);
+                public static AddEventListenerOptions Clear() => Inherited() with { Passive = null };
+                public static AuthenticationExtensionsClientInputs Group() => AuthenticationExtensionsClientInputs.OptionalGetCredBlob(false);
+                public static AuthenticationExtensionsClientInputs Empty() => AuthenticationExtensionsClientInputs.OptionalGetCredBlob();
+            }
+            """, optimize);
+        await Check(result, """
+            assert.deepEqual(p.Build(null), { quality: 0 });
+            assert.equal(p.Calls, 1);
+            const original = p.Build("");
+            assert.deepEqual(original, { type: "", quality: 0 });
+            const cleared = p.Replace(original, null);
+            assert.deepEqual(cleared, { quality: 0 });
+            assert.equal(p.Read(cleared), null);
+            assert.equal(original.type, "");
+            assert.deepEqual(p.Replace(cleared, "png"), { type: "png", quality: 0 });
+            assert.equal(p.Calls, 4);
+            const box = {};
+            assert.deepEqual(p.Required(box), { boundingBox: box, landmarks: null });
+            assert.deepEqual(p.Inherited(), { passive: false, once: false, capture: true });
+            assert.deepEqual(p.Clear(), { once: false, capture: true });
+            assert.deepEqual(p.Group(), { getCredBlob: false });
+            assert.deepEqual(p.Empty(), {});
+            """);
+    }
+
+    [Fact]
+    public void DictionaryFactoriesProjectExactlyTheirDeclaredKeys()
+    {
+        using var set = AssemblySet.Open(typeof(Web.ESModuleAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var session = new Ir.ILAstSession(set);
+        var image = set.Main;
+        var metadata = image.Metadata;
+        var formatter = new TypeNameFormatter(set);
+        var factories = 0;
+        foreach (var type in metadata.TypeDefinitions)
+        {
+            var definition = metadata.GetTypeDefinition(type);
+            if (!definition.GetMethods().Any(m => metadata.StringComparer.Equals(metadata.GetMethodDefinition(m).Name, "<Clone>$")))
+                continue;
+            foreach (var handle in definition.GetMethods())
+            {
+                var method = metadata.GetMethodDefinition(handle);
+                if (!HostDeclaration.IsPublicNative(method) || !method.Attributes.HasFlag(MethodAttributes.Static)) continue;
+                var shape = session.Records.Resolve(image, type, formatter);
+                Assert.NotNull(shape);
+                Assert.True(shape.Members.TryGetValue(handle, out var factory), image.MethodDisplayName(handle, formatter, Instantiation.Empty));
+                Assert.Equal(HostOperation.Literal, factory.Operation);
+                var keys = method.GetParameters().Where(p => metadata.GetParameter(p).SequenceNumber > 0)
+                    .Select(p => AttributeDecoder.ESName(image, p, formatter));
+                Assert.NotNull(factory.Entries);
+                Assert.Equal(keys, factory.Entries.Select(e => e.Key));
+                factories++;
+            }
+        }
+        Assert.True(factories > 0);
     }
 
     [Theory]

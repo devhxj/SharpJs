@@ -71,6 +71,16 @@ internal static class StringBuilderModule
         return sb;
     }
 
+    /// <summary>记录的 PrintMembers 用此重载追加引用成员。null 不产生文本，其余值遵循托管 ToString。</summary>
+    [Jazor(Op.Import,
+        "instance System.Text.StringBuilder System.Text.StringBuilder::Append(object)",
+        DifferentialCase = "language:objects-members/RecordObject.cs")]
+    public static object AppendObject(object sb, object? value)
+    {
+        if (sb is null) throw new NullReferenceException();
+        return value is null ? sb : _7c5a93b3187a7702(sb, value.ToString());
+    }
+
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)</summary>
     [Jazor(Op.Import,
         "instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)",

@@ -76,12 +76,24 @@ internal static class CopyPropagation
             // Stack definitions are block-local. A real local may be replaced
             // only when every load follows this store in the same block.
             var copies = new Dictionary<ILVariable, ILVariable>();
+            Dictionary<ILVariable, BoundLoadConst>? literals = null;
             var stores = block.Statements;
             var retained = 0;
             for (var index = 0; index < stores.Count; index++)
             {
                 var store = stores[index];
+                // 多个 default(Nullable<T>) 可以共用同一局部，各次实参读取分别保存到栈槽。
+                // 只在同一基本块的无别名存储上追踪当前常量。嵌套控制流可能改写任意局部。
+                if (literals is { Count: > 0 } && (store.Value.Flags & InstructionFlags.MayWriteLocals) != 0)
+                    literals.Clear();
                 Rewrite(store);
+                if (store.Variable is { Kind: VariableKind.StackSlot or VariableKind.Local, AddressCount: 0 } slot)
+                {
+                    if (store.Value is Instruction { Operation: BoundLoadConst literal } &&
+                        (literal.Value == null || slot.Kind == VariableKind.StackSlot && literal.Value is int))
+                        (literals ??= [])[slot] = literal;
+                    else literals?.Remove(slot);
+                }
                 if (store is { Variable: { IsSingleDefinition: true } target, Value: LdLoc { Variable: var source } } &&
                     source.StackType == target.StackType && target.StackType is not (StackType.ValueType or StackType.ManagedRef) &&
                     CanCopy(target, source) &&
@@ -95,13 +107,24 @@ internal static class CopyPropagation
                 stores[retained++] = store;
             }
             stores.RemoveRange(retained, stores.Count - retained);
+            if (literals is { Count: > 0 } && (block.Exit.Flags & InstructionFlags.MayWriteLocals) != 0)
+                literals.Clear();
             Rewrite(block.Exit);
 
             void Rewrite(ILInstruction node)
             {
-                foreach (var child in node.Children)
+                for (var i = 0; i < node.Children.Length; i++)
                 {
-                    if (child is LdLoc load && copies.TryGetValue(load.Variable, out var replacement))
+                    var child = node.Children[i];
+                    if (child is LdLoc { IsAddress: false } read &&
+                        node is StLoc { Variable.Kind: VariableKind.StackSlot } or Instruction { Operation: BoundCall { Target.Web: not null } } &&
+                        literals != null && literals.TryGetValue(read.Variable, out var literal))
+                    {
+                        read.Variable.LoadCount--;
+                        node.Children[i] = new Instruction(literal, literal.Type, [], read.Origin);
+                        function.Rewrites++;
+                    }
+                    else if (child is LdLoc load && copies.TryGetValue(load.Variable, out var replacement))
                     {
                         load.Variable.LoadCount--;
                         load.Variable = replacement;

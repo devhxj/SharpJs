@@ -45,8 +45,8 @@ public static partial class JsEmitter
             Expression init = field.Literal ?? (field.StructTypeJs is { } stj
                 ? NewExpressionOf(stj)
                 : plan.Imports.Initializer(field.Type, field.Marshal));
-            if (field.Marshal.TextEnum != null)
-                init = ProjectEnum(field.Literal ?? (field.Marshal.Kind == ValueKind.Object ? Null() : Integer(0)), field.Marshal, inbound: false);
+            if (field.Marshal.TextEnum != null && field.Literal != null)
+                init = ProjectEnum(field.Literal, field.Marshal, inbound: false);
             var declaration = new VariableDeclaration(
                 field.IsLiteral ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
                 NodeList.From(new[] { new VariableDeclarator(new Identifier(field.JsName), init) }));

@@ -56,7 +56,20 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 | JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名和模块版本标识。JS 提供根类型和声明了公开原生成员的嵌套类型的表示。委托由 CLR 提供的成员不算原生声明 | `Intl.FormatPart` 由 JS 返回。相邻的 `Intl.LocaleMatcher` 和 `Intl.NumberFormatOptions` 分别按枚举和记录处理 |
 | 是否继续追踪方法体 | 可达性与调用绑定共享已解析的成员及其虚槽。宿主上没有方法体的声明在调用点投影，有实现的辅助方法进入 ILSpy | `Global.TypeOf` 直接使用 JS 表达式。[同一容器的 GetAwaiter](../src/SharpJs.Web/PromiseExtensions.cs) 有 CIL。修改日期也不会改变托管重写 `Date.GetHashCode` 分配的引用散列码 |
 
-[纯数据 record class](../src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs) 可以直接生成对象字面量。`[Spread]` 保留求值和覆盖顺序，`with` 浅复制后再更新属性。业务构造器需要证明参数与自动属性一一对应。自定义校验、交换赋值和已调用的托管相等性等行为保留托管实现。
+### 记录投影
+
+[RecordProjection](../src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs) 从克隆协议识别 `record class`，再用构造器的 ILAst 和可达调用确定表示。`record struct` 继续走值类型路径。
+
+- 纯数据记录可用对象字面量表示。业务构造器的每个参数都要写入对应的自动属性，其他属性也要保留 CLR 初值。`with` 保留嵌套引用，接收者为 `null` 时先抛出 `NullReferenceException`。
+- 枚举在托管存储中按底层整数初始化。字面量里，`[String]` 枚举的默认值取零对应的名称，可空枚举的默认值为 `null`。如果没有声明零值，保留托管存储以便 C# 读回零。
+- `[Spread]` 按声明顺序把自有可枚举成员展开到外层。同名键以后写入的值为准。若托管代码还会读取展开前的对象，就需要保留原来的存储。同样，读取装箱身份、运行时类型测试、调用托管相等性或执行自定义构造逻辑时，记录及其基类须共用能表达这些行为的布局。
+- 平台选项用可选参数的 `null` 表示缺省。构造出的对象应省去键，避免展开时覆盖已有值。必填参数的 `null`、显式的 `false`、`0` 和空字符串都要保留。CIL 中已经补齐的非空默认实参与显式传入同一值无法区分。
+
+WebIDL 分组工厂是返回所属记录的公开静态 `extern` 方法。各参数用 `ESName` 指向同一记录的属性，只生成这一组的键。重置可选属性时，`with` 从副本上删除该键，原对象保持不变。
+
+**表示的影响范围**取决于整个编译闭包。`GetType()` 的接收者能从 ILSpy 确认时，只需保留相关类型的身份。接收者退化成 `object`，或虚槽可能分派到多个重写时，其他可达业务记录也可能需要托管布局。要求固定 JS 对象形状的接口应避免让同一业务记录承担这些行为。
+
+### 宿主数组和组件契约
 
 托管数组仍携带元素类型。宿主实例和原始 JS 值没有 CLR 类型标签，[数组写入和复制](../src/SharpJs.Runtime/RuntimeModule.Objects.cs)使用声明提供的 JS 构造器校验元素，检查基元时的临时包装不会写回数组。例如 `BigInt64Array.Of(BigInt.One)` 可以通过 `BigInt[]` 传入 `1n`，同一数组经 `object[]` 写入日期则抛出 `ArrayTypeMismatchException`。无公开构造器的结构化对象只能按对象形态检查。擦除的联合值沿用分支原值，不提供数组引用协变。
 

@@ -1,5 +1,35 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 记录投影复验
+
+2026-12-28，基于 `c06f5d3`。当前规则见[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影)。[回归样例](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)在开启和关闭可选优化时检查 JS 自有键、异常顺序、引用身份和值复制。[语言对照](tests/conformance/language/objects-members/RecordObject.cs)覆盖经 `object` 调用的相等比较、散列和格式化，以及结构体直接调用与装箱后的重写。
+
+**已复现并修正的行为**
+
+| 输入 | 修正前 | 当前结果 |
+| --- | --- | --- |
+| 记录中未显式赋值的 `int` 自动属性 | 读取为 `undefined` | 读取为 `0`。另验证布尔、引用、嵌套值类型、文本枚举及可空枚举 |
+| 在空引用上使用 `with` 或属性访问器 | 展开时未抛异常，读取时抛 JS `TypeError` | 可捕获 `NullReferenceException`，`with` 的初始化表达式尚未执行 |
+| 读取展开前的原对象、把 `object` 属性拆箱、判断运行时类型 | 读取失败、拆箱失败或类型不匹配 | 对需要原始存储、分派和类型身份的业务记录保留托管布局 |
+| 只设置 `Intl.NumberFormatOptions.LocaleMatcher` | 另有 16 个值为 `undefined` 的自有键，`Options()` 函数为 2,504 字节 | 只有 `localeMatcher`。两种配置的函数均为 70 字节，按函数声明至右花括号含换行计 |
+
+**实现范围。** WebIDL 的 233 个分组工厂共用主构造器的记录投影，删除对应的内联模板。构造时省略可选空值，`with` 重置时删除副本的键。非空默认参数在编译为 CIL 时已补齐。需要保持固定键集合的业务导出还应注意，接收者退化为 `object` 或虚调用存在多种可能实现时，同一闭包中其他业务记录也可能保留托管表示。已验证受约束的元组散列不会扩大该范围。
+
+**复验环境。** Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28、独立 Node 26.15.1、Firefox 162。执行[路线图命令](ROADMAP.md#复现与验证命令)，输出根目录为本地 `out/record-work/`，手写声明用 `dotnet run --file scripts/csharp/sync-ecmascript.cs -c Release -- --check ../Jazor/src/ECMAScript/internal` 核对 Jazor `10dc49ac`。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 与回归 | 0 警告、0 错误。编译器 4,527 项、分析器 25 项，合计 4,552 项通过，无跳过 |
+| 声明与生成 | 契约审计 381 个文件、0 违规。框架资源和 34 个手写文件同步检查通过。采集器自测 2 项通过，从 350 个 WebIDL 文件的清单再生 22 个文件逐字节一致 |
+| Web 专项 | 核对 404 个枚举和 575 个必填字段。开关优化各执行 1,822 个枚举导出和 472 个联合类型的 1,447 个隐式转换。临时回环 HTTP 服务在无头 Firefox 上各运行 12 项检查，包含 `Intl.NumberFormat` 和 DOM 事件的 `passive` 选项，24/24 通过。结果见本地 `browser-on/firefox.json` 和 `browser-off/firefox.json` |
+| 差分与生成质量 | 优化与 Source Map 四种组合各 27 组、3,339 步通过。模块图、声明、确定性通过。两次 ESTree 度量的 3,423 个方法体结果一致，语料访问 90/98 种有效 ILSpy 节点，合并回归后 98/98 |
+| 独立对照 | 语言样本 288/288。大应用和 Fastenshtein 各三轮通过，独立 Node 复验一致。IL 自检及 36 个 DLL、23,829 个方法、310,210 条指令、406 个异常区域对照通过，0 差异、0 未核对 |
+| 串行动态插桩 | 4,527 项编译器测试通过。`RecordProjection` 行 98.21%、分支 96.63%。编译器整体行 14,631 / 15,377（95.15%），分支 17,087 / 19,258（88.73%）。**整体分支未达 95%**。报告在 `TestResults/record-final.cobertura.xml` |
+
+**产物成本。** 开关优化各 132 个模块，JS 分别为 1,599,018 和 1,600,948 字节。相对上轮 `out/host-scope/` 各增加 2,689 字节。装箱身份处理分布在 25 个语料的 `runtime.mjs` 中，`m12-types` 删除两个多余的虚调用桥。现有差分语料不包含上述 `Options()` 探针。
+
+**独立缺口。** `static string IntText(int value) => value.ToString();` 在 `IL_0002` 报 `SJS0009`，目标为 `System.Int32::ToString()`。记录的 `PrintMembers` 和插值使用不同调用路径。这里的格式化对照不覆盖全部数字重载。
+
 ## 宿主作用域
 
 2026-12-28，基于 `a8a7cf9`，参照 Jazor `10dc49ac`。平台清单生成器和编译器共用 [HostDeclaration](src/SharpJs.Compiler/Metadata/HostDeclaration.cs)。最外层的内部 `[ESHost]` 同时确定原生作用域和名称起点。`Global` 显式命名为 `globalThis`。`Intl` 和 `JSON` 分别移除 19 处和 2 处嵌套标记。[回归测试](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)区分具名构造器、仅由实例访问的结果对象、枚举、选项记录、委托和扩展辅助类型。
@@ -18,7 +48,7 @@
 | 独立对照 | 语言样本 287/287。大应用和 Fastenshtein 各三轮通过，独立 Node 结果一致。IL 自检及 36 个 DLL 对照通过，23,828 个方法、310,123 条指令、406 个异常区域，0 差异、0 未核对 |
 | 串行动态插桩 | 编译器 4,521 项通过。`HostDeclaration` 行和分支均 100%。编译器整体行 14,495 / 15,239（95.12%），分支 16,801 / 18,974（88.55%）。**分支未达 95%**。报告为 `TestResults/host-scope.cobertura.xml` |
 
-**范围。** 重新编译上轮 Firefox 的 32 组样例，两种配置共生成 154 个文件，与上轮对应文件逐字节一致。旧输出目录另有两份入口未引用的 `runtime.mjs`。本轮未重跑浏览器。选项记录中部分未设置的可选值会保留值为 `undefined` 的自有属性，按键枚举时可观察到。
+**范围。** 重新编译上轮 Firefox 的 32 组样例，两种配置共生成 154 个文件，与上轮对应文件逐字节一致。旧输出目录另有两份入口未引用的 `runtime.mjs`。当时未重跑浏览器。该版本的选项记录会保留部分值为 `undefined` 的自有属性，后续修复和浏览器检查见[记录投影复验](#记录投影复验)。
 
 ## Web 原生映射与结构化记录
 

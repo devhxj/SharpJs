@@ -87,6 +87,39 @@ public static partial class RuntimeModule
         return "System.Object";
     }
 
+    /// <summary>用户的 Equals(object) 重写由虚槽调用。基类实现比较引用，装箱基元保留类型和值。</summary>
+    /// <remarks>不能把任意 IEquatable&lt;T&gt; 当作 Equals(object) 重写，尤其是显式调用 base.Equals 时。</remarks>
+    [Jazor(Op.Import, "instance bool System.Object::Equals(object)", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    public static bool ObjectEquals(object? receiver, object? other)
+    {
+        if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
+        var boxes = _boxes;
+        return boxes != null && JsRuntime.WeakSetHas(boxes, receiver)
+            ? JsRuntime.WeakSetHas(boxes, other) && ValueEquals(receiver, other, "")
+            : JsRuntime.StrictEquals(receiver, other);
+    }
+
+    private static WeakMap<object, int>? _identityHashes;
+    private static int _lastHash;
+
+    /// <summary>虚槽优先选择用户重写。基类为引用分配稳定散列码，装箱基元按值散列。</summary>
+    /// <remarks>WeakMap 不持有强引用，也不会给冻结的对象写入额外属性。散列值只在当前运行期间有效。</remarks>
+    [Jazor(Op.Import, "instance int32 System.Object::GetHashCode()", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    public static int ObjectHash(object? receiver)
+    {
+        if (receiver is null) throw new NullReferenceException();
+        var boxes = _boxes;
+        if (boxes != null && JsRuntime.WeakSetHas(boxes, receiver))
+            return ValueHash(JsRuntime.Payload(receiver), TypeNameOf(receiver));
+        var kind = JsRuntime.TypeOf(receiver);
+        if (!JsRuntime.Equal(kind, "object") && !JsRuntime.Equal(kind, "function")) return ValueHash(receiver, "");
+        var hashes = _identityHashes ??= new WeakMap<object, int>();
+        if (hashes.Has(receiver)) return hashes.Get(receiver);
+        var hash = unchecked(++_lastHash);
+        hashes.Set(receiver, hash);
+        return hash;
+    }
+
     [Jazor(Op.Compile, RuntimeOp.ObjectString, "instance string System.Object::ToString()", RawStack = true, DifferentialCase = "language:objects-members/ObjectToString.cs")]
     public static string ObjectString(object? receiver)
     {

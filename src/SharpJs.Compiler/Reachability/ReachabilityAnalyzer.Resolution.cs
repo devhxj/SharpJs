@@ -136,7 +136,10 @@ internal static partial class ReachabilityAnalyzer
             }
             if (TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
                 ProcessVirtualCall(item, ResolvedMethod.From(declaration), constrainedType);
-            else if (declaration.BoundClassSlot(set, _formatter) is { } slot)
+            // 值类型的直接重写已经由 ResolveKnownOverride 解析。其余 constrained. 调用只可能
+            // 使用该值的协议或基实现。登记全局虚槽会让无关记录也被迫生成重写和托管布局。
+            else if ((constrainedType == null || !TypeFacts.IsValueType(set, constrainedType, _formatter)) &&
+                declaration.BoundClassSlot(set, _formatter) is { } slot)
                 RecordVirtualSlot(declaration, slot);
         }
 

@@ -115,7 +115,7 @@ public static partial class JsEmitter
                 var preciseInitialization = item.PreciseInitialization;
                 var instanceFields = item.InstanceFields;
                 var staticFields = item.StaticFields;
-                foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports);
+                foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports, formatter);
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
                 if (hasLayout)
