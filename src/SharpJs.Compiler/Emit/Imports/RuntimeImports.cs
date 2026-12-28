@@ -84,16 +84,34 @@ internal static class RuntimeImports
         return doc with { Program = new Module(NodeList.From(kept)), LeadingTrivia = trivia };
     }
 
-    /// <summary>只回收经证明可省略且无人使用的实现。导入别名和模块内部引用都能保留原实现。</summary>
-    internal static void PruneBindings(List<ModuleDocument> documents, string path, IReadOnlySet<string> candidates)
+    /// <summary>按最终 ESTree 回收自举导出。常量分支和通用变换都可能消去调用，与是否命中白名单优化无关。</summary>
+    /// <remarks>调用方已确认本模块只有函数和常量。其他依赖的求值可能有副作用，
+    /// 额外的具名导出也需要保留。只裁剪至多导入运行时、仅导出函数的实现模块。</remarks>
+    internal static void PruneBindings(List<ModuleDocument> documents, string path, string runtime)
     {
-        if (candidates.Count == 0) return;
         var index = documents.FindIndex(document => document.Path == path);
         if (index < 0) return;
-        var required = new SortedSet<string>(candidates, StringComparer.Ordinal);
-        Prune(documents, path, required);
         var module = documents[index];
         var body = module.Program.Body;
+        var specifier = JsNaming.RelativeSpecifier(path, runtime);
+        var candidates = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var statement in body)
+        {
+            if (statement is ExportNamedDeclaration { Declaration: FunctionDeclaration { Id: { } id } })
+                candidates.Add(id.Name);
+            else if (statement is ExportNamedDeclaration or ExportAllDeclaration ||
+                statement is ImportDeclaration import && import.Source.Value != specifier) return;
+        }
+        if (candidates.Count == 0) return;
+        var required = new SortedSet<string>(candidates, StringComparer.Ordinal);
+        Prune(documents, path, required);
+        if (required.Count == 0)
+        {
+            // 私有常量及函数间的相互引用不能使一个无人导入的纯模块存活。
+            documents.RemoveAt(index);
+            return;
+        }
+        if (required.Count == candidates.Count) return;
         var pending = new Stack<Node>();
         foreach (var statement in body)
         {
@@ -107,11 +125,9 @@ internal static class RuntimeImports
             }
         }
         if (candidates.All(required.Contains)) return;
-        var next = Filter(module, statement => statement is ExportNamedDeclaration
+        documents[index] = Filter(module, statement => statement is ExportNamedDeclaration
             { Declaration: FunctionDeclaration { Id: { } id } } && candidates.Contains(id.Name) &&
             !required.Contains(id.Name) ? null : statement);
-        if (next.Program.Body.All(s => s is ImportDeclaration)) documents.RemoveAt(index);
-        else documents[index] = next;
     }
 
     // 收集求值位置。obj.name、{ name: value } 和方法名都不会读取局部变量 name。

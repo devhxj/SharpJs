@@ -30,9 +30,15 @@ public static partial class IrBuilder
         if (site.Resolve(fieldAsm, declaringType, ctx.Formatter) is not { } fieldHandle)
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 未找到字段 {site.Parent.Display}::{fieldName} : {fieldType.Display}。");
 
+        if (op == ILOpCode.Ldsflda && fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress() is > 0 and var rva)
+        {
+            if (!ReadRva(ref ctx, fieldAsm, rva, fieldType, out var bytes)) return false;
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.NativeInt), StackType.NativeInt, RuntimeOp.MemoryRvaPointer, [])
+                { ElementTag = bytes });
+            return true;
+        }
         if (FrameworkAssembly.IsFramework(fieldAsm) &&
-            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, site.Context.Key) != true &&
-            !(op == ILOpCode.Ldsflda && fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress() != 0))
+            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, site.Context.Key) != true)
             return ctx.Error(DiagnosticIds.UnmappedApi,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
         if (op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda)
@@ -62,18 +68,21 @@ public static partial class IrBuilder
         return true;
     }
 
+    /// <summary>字段地址和令牌使用相同的字节范围。Roslyn 也会用原语字段存放短的常量数据。</summary>
+    private static bool ReadRva(ref LowerContext ctx, LoadedAssembly assembly, int rva, TypeInfo type, out string bytes)
+    {
+        bytes = "";
+        if (MemoryLayout.Resolve(ctx.Set, assembly, type, ctx.Formatter) is not { Size: var size })
+            return ctx.Error(DiagnosticIds.UnsupportedIL, $"无法确定 RVA 字段类型 {type.Display} 的布局。");
+        var data = assembly.PE.GetSectionData(rva);
+        if (size > data.Length) return ctx.Error(DiagnosticIds.UnsupportedIL, "Invalid RVA field extent.");
+        bytes = System.Text.Encoding.Latin1.GetString(data.GetContent(0, size).AsSpan());
+        return true;
+    }
+
     private static bool LowerStaticFieldAddress(ref LowerContext ctx, LoadedAssembly fieldAsm, FieldDefinitionHandle fieldHandle,
         string fieldName, TypeInfo fieldType, TypeDefinitionHandle declaringType, ImmutableArray<TypeInfo> declaringTypeArgs)
     {
-        int rva = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress();
-        if (rva != 0 && TypeFacts.TryResolve(ctx.Set, fieldAsm, fieldType, out var layout, out var definition) &&
-            layout.Metadata.GetTypeDefinition(definition).GetLayout().Size is > 0 and var length)
-        {
-            var bytes = fieldAsm.PE.GetSectionData(rva).GetContent(0, length);
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.NativeInt), StackType.NativeInt, RuntimeOp.MemoryRvaPointer, [])
-                { ElementTag = System.Text.Encoding.Latin1.GetString(bytes.AsSpan()) });
-            return true;
-        }
         var isStruct = TypeFacts.IsStructType(ctx.Set, fieldType, ctx.Formatter);
         var fieldMarshal = MarshallingTable.For(fieldType);
         var slot = ctx.Push(StackType.ManagedRef, exactType: fieldType);

@@ -13,7 +13,6 @@ internal sealed class BindingFacts
     private readonly Dictionary<BindingEntry, VerifiedBindingFacts> implementations = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(LoadedAssembly, System.Reflection.Metadata.MethodDefinitionHandle), VerifiedBindingFacts> managed = [];
     internal bool HasCandidates => implementations.Count > 0 || managed.Count > 0;
-    internal IEnumerable<SelfHostedBinding> VerifiedExports => implementations.Keys.Select(entry => entry.SelfHosted!);
     internal VerifiedBindingFacts Managed(IrInternalStaticCallTarget target) =>
         managed.GetValueOrDefault((target.Assembly, target.Handle));
 

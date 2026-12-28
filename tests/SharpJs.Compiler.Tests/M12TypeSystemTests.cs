@@ -25,6 +25,9 @@ public sealed class M12TypeSystemTests : TranslationTest
         const string path = "type-scenarios.js";
         var file = Assert.Single(Compiled.Value.Files, f => f.RelativePath == path);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), file.Content);
+        // ILSpy 已将唯一的 Decimal 构造调用恢复为常量，不应残留构造器的导入或模块。
+        Assert.DoesNotContain(Compiled.Value.ModuleDependencies, d => d.ToModule == "clr/DecimalModule.js");
+        Assert.DoesNotContain(Compiled.Value.Files, f => f.RelativePath == "clr/DecimalModule.js");
     }
 
     [Fact]

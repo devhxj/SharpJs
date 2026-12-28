@@ -69,6 +69,36 @@ call CompareEq("a", "b")
 # @scenario bcl-bindings.strings.compareeq.null-null | Strings.CompareEq with arguments null, null matches CoreCLR.
 call CompareEq(null, null)
 module: MathOps
+# @scenario bcl-bindings.mathops.popcount32.seven | Count the three low bits through Int32.
+call PopCount32(7)
+# @scenario bcl-bindings.mathops.popcount32.all | Signed input keeps all 32 bits.
+call PopCount32(-1)
+# @scenario bcl-bindings.mathops.popcount64.all | Count all bits without narrowing to Number.
+call PopCount64(18446744073709551615UL)
+# @scenario bcl-bindings.mathops.popcount64.halves | Count bits across the two halves.
+call PopCount64(4294967297UL)
+# @scenario bcl-bindings.mathops.leadingzeros32.zero | Zero has a full word of leading zeros.
+call LeadingZeros32(0)
+# @scenario bcl-bindings.mathops.leadingzeros32.seven | Select the software lookup for a positive int.
+call LeadingZeros32(7)
+# @scenario bcl-bindings.mathops.leadingzeros32.sign | The sign bit is set.
+call LeadingZeros32(-2147483648)
+# @scenario bcl-bindings.mathops.leadingzeros64.zero | Zero has 64 leading zeros.
+call LeadingZeros64(0UL)
+# @scenario bcl-bindings.mathops.leadingzeros64.high | The first bit of the high half is set.
+call LeadingZeros64(4294967296UL)
+# @scenario bcl-bindings.mathops.log2bits32.zero | Integer log2 defines zero as zero.
+call Log2Bits32(0)
+# @scenario bcl-bindings.mathops.log2bits32.seven | Integer log2 rounds down.
+call Log2Bits32(7)
+# @scenario bcl-bindings.mathops.log2bits32.high | The sign bit of an unsigned input contributes to log2.
+call Log2Bits32(2147483648)
+# @scenario bcl-bindings.mathops.log2bits64.low | Read the low half when the high half is zero.
+call Log2Bits64(4294967295UL)
+# @scenario bcl-bindings.mathops.log2bits64.high | Count through the top bit.
+call Log2Bits64(9223372036854775808UL)
+# @scenario bcl-bindings.mathops.unsupported-platform | Catch platform failures through the base exception and read the default message.
+call UnsupportedPlatform()
 # @scenario bcl-bindings.mathops.absi32.n42 | MathOps.AbsI32 with arguments -42 matches CoreCLR.
 call AbsI32(-42)
 # @scenario bcl-bindings.mathops.absi32.17 | MathOps.AbsI32 with arguments 17 matches CoreCLR.

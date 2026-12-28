@@ -14,6 +14,7 @@ internal sealed class ILAstSession : IDisposable
     private readonly bool symbols;
     private readonly bool execution;
     private readonly Dictionary<LoadedAssembly, ILAstPipeline> pipelines = [];
+    private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle, Instantiation), MemberContext> contexts = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodInput> pending = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), (IlMethodBody Body, ILAstSites Sites)> genericSites = [];
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
@@ -35,6 +36,17 @@ internal sealed class ILAstSession : IDisposable
 
     /// <summary>只查询已有流水线，避免为检查或恢复候选隐式创建执行流水线。</summary>
     internal ILAstPipeline? GetPipeline(LoadedAssembly assembly) => pipelines.GetValueOrDefault(assembly);
+
+    /// <summary>在相同的元数据作用域内复用解码结果。泛型实参保留原始映像身份，不以显示名合并。</summary>
+    internal MemberContext Members(LoadedAssembly assembly, TypeDefinitionHandle caller, Instantiation inst,
+        TypeNameFormatter formatter)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var key = (assembly, caller, inst);
+        if (!contexts.TryGetValue(key, out var members))
+            contexts.Add(key, members = new MemberContext(assembly, caller, inst, formatter));
+        return members;
+    }
 
     /// <summary>站点属于方法定义。绑定时每个实例独占变换后的树。</summary>
     internal sealed record MethodInput(IlMethodBody Body, ILAstSites Sites, ILAstMethodResult Tree);
@@ -141,6 +153,7 @@ internal sealed class ILAstSession : IDisposable
         disposed = true;
         pending.Clear();
         genericSites.Clear();
+        contexts.Clear();
         pipelines.Clear();
         symbolWarnings.Clear();
         foreach (var reader in readers) reader.Dispose();

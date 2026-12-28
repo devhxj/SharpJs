@@ -41,8 +41,8 @@ public static partial class JsEmitter
         var function = imports.Frontend.Run(ir, plan, imports.NestedFunctions?.Projections.GetValueOrDefault(ir), isExport);
         nativeAsync = function.Suspension == StateMachineKind.Async;
         var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
-        var scoped = !iterator && imports.MemoryScopes.Contains(ir);
-        var body = iterator || scoped ? new StatementBuilder() : w;
+        var body = iterator ? new StatementBuilder() : w;
+        int start = body.Items.Count;
         var writer = new MethodWriter(function, imports, isExport && !iterator)
         {
             NonNullThis = ir.IsInstance && ir.Assembly != null &&
@@ -50,14 +50,17 @@ public static partial class JsEmitter
         };
         writer.DeclareVariables(body);
         writer.RenderFlow(body, function.Body!);
-        if (scoped)
+        if (!iterator && writer.NeedsMemoryScope)
         {
-            // 方法可能提前返回或抛出，释放动作必须覆盖每条退出路径。生成器跨 yield 存活，
-            // 不能在返回游标时释放其内存。
+            // ILSpy 可以把 RVA 指针折成 UTF-8 常量。只为仍分配地址的函数包裹 finally，
+            // 保留参数转换与局部函数的位置。生成器的地址可能跨 yield 存活。
+            var guarded = Block([.. w.Items.Skip(start)]);
+            w.Items.RemoveRange(start, w.Items.Count - start);
+            w.Origin = null;
             var mark = new Identifier("$memoryMark");
             w.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
                 new VariableDeclarator(mark, imports.RuntimeCall(RuntimeOp.MemoryMark)))));
-            w.Add(new TryStatement(Block([.. body.Items]), null, Block(
+            w.Add(new TryStatement(guarded, null, Block(
                 new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
         }
         if (iterator)

@@ -27,5 +27,7 @@ public static partial class JsEmitter
         bool IsEntry = false)
     {
         public List<Statement> Classes { get; } = [];
+        // 只有编译期常量可以随最后一个引用消失。类的静态块和依赖在完成规划后另行核对。
+        public bool HasInitializer => Cctor != null || HasTopLevelAwait || Fields.Any(f => !f.IsLiteral);
     }
 }

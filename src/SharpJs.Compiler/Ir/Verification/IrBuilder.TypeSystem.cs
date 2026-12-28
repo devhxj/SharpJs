@@ -54,16 +54,16 @@ public static partial class IrBuilder
             var image = ctx.OwnerAssembly.Metadata;
             tag = $"{image.GetGuid(image.GetModuleDefinition().Mvid):N}:{instruction.Token:X8}:" +
                 TokenResolver.Describe(ctx.OwnerAssembly, instruction.Token, ctx.Formatter, ctx.Inst);
-            if (handle.Kind == HandleKind.FieldDefinition)
+            if (handle.Kind == HandleKind.FieldDefinition ||
+                handle.Kind == HandleKind.MemberReference && image.GetMemberReference((MemberReferenceHandle)handle).GetKind() == MemberReferenceKind.Field)
             {
-                var field = image.GetFieldDefinition((FieldDefinitionHandle)handle);
-                int rva = field.GetRelativeVirtualAddress();
-                if (rva != 0 && MemoryLayout.Resolve(ctx.Set, ctx.OwnerAssembly,
-                    field.DecodeSignature(ctx.Formatter, ctx.Inst), ctx.Formatter) is { Size: var size })
+                var field = ctx.Members.Field(handle);
+                if (TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, field.Parent, out var assembly, out var owner) &&
+                    field.Resolve(assembly, owner, ctx.Formatter) is { } definition &&
+                    assembly.Metadata.GetFieldDefinition(definition).GetRelativeVirtualAddress() is > 0 and var rva)
                 {
-                    var data = ctx.OwnerAssembly.PE.GetSectionData(rva);
-                    if (size > data.Length) return ctx.Error(DiagnosticIds.UnsupportedIL, "Invalid RVA field extent.");
-                    tag += "\0" + System.Text.Encoding.Latin1.GetString(data.GetContent(0, size).AsSpan());
+                    if (!ReadRva(ref ctx, assembly, rva, field.Type, out var bytes)) return false;
+                    tag += "\0" + bytes;
                 }
             }
         }

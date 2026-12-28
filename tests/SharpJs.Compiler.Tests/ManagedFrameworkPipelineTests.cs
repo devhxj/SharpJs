@@ -322,6 +322,229 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Fact]
+    public async Task IdenticalRvaTokensKeepTheirDefiningImages()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            // 两个程序集的首个字段都是四字节的 int32。按主映像解释另一个令牌也不会越界，
+            // 需要核对实际数据才能识别静默错译。
+            var library = Path.Combine(dir.FullName, "Data.dll");
+            var app = Path.Combine(dir.FullName, "Read.dll");
+            EmitAssembly(library, true, """
+                public static class Data
+                {
+                    public static int Read(int i) { System.ReadOnlySpan<byte> data = "xyz"u8; return data[i]; }
+                }
+                """);
+            EmitAssembly(app, true, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(library)], """
+                [SharpJs.Web.ESModule("read.mjs")]
+                public static class Entry
+                {
+                    public static int Other(int i) => Data.Read(i);
+                    public static int Local(int i) { System.ReadOnlySpan<byte> data = "abc"u8; return data[i]; }
+                }
+                """);
+            foreach (var enabled in new[] { false, true })
+            {
+                using var set = AssemblySet.Open(app, [dir.FullName, AssemblySet.FrameworkDirectory]);
+                var result = SharpJsCompiler.Compile(set, sourceMap: true, whitelistOptimizations: enabled);
+                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+                Assert.All(result.MethodTranslations, m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
+                Assert.Contains(result.MethodTranslations, m => m.Assembly == "Read" && m.VisitedNodes.Contains("LdStrUtf8"));
+                Assert.Contains(result.MethodTranslations, m => m.Assembly == "Data" && m.VisitedNodes.Contains("LdsFlda"));
+                var script = Assert.Single(result.Files, f => f.RelativePath == "read.mjs").Content;
+                Assert.DoesNotContain("PrivateImplementationDetails", script);
+                // 只有仍在使用原始地址的 Data.Read 需要回收内存，Local 已经恢复为 UTF-8 字面量。
+                Assert.Equal(1, script.Split("MemoryMark(").Length - 1);
+                Assert.Equal(1, script.Split("MemoryRelease(").Length - 1);
+                await Execute(dir, result, """
+                    import assert from "node:assert/strict";
+                    import { Local, Other } from "./read.mjs";
+                    assert.deepEqual([0, 1, 2].map(Local), [97, 98, 99]);
+                    assert.deepEqual([0, 1, 2].map(Other), [120, 121, 122]);
+                    """);
+            }
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task BitOperationsKeepManagedFallbackAndDropUnreachableHardwareImports()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "BitCounts.dll");
+            EmitAssembly(path, true, """
+                using System.Numerics;
+                [SharpJs.Web.ESModule("counts.mjs")]
+                public static class Counts
+                {
+                    public static int Count(uint n) => BitOperations.PopCount(n);
+                    public static int Leading(uint n) => BitOperations.LeadingZeroCount(n);
+                    public static int Log(uint n) => BitOperations.Log2(n);
+                    public static int CountWide(ulong n) => BitOperations.PopCount(n);
+                    public static int LeadingWide(ulong n) => BitOperations.LeadingZeroCount(n);
+                    public static int LogWide(ulong n) => BitOperations.Log2(n);
+                }
+                """);
+            var (baseline, optimized, _) = ComparePipelines(path, framework: true);
+            var random = new Random(104729);
+            var values = Enumerable.Range(0, 64).SelectMany(i => new[] { 1UL << i, (1UL << i) - 1 })
+                .Concat(Enumerable.Range(0, 128).Select(_ => unchecked((ulong)random.NextInt64(long.MinValue, long.MaxValue))))
+                .Append(ulong.MaxValue);
+            var rows = string.Join(",\n", values.Select(n =>
+                $"[{n}n,{uint.PopCount((uint)n)},{uint.LeadingZeroCount((uint)n)},{uint.Log2((uint)n)}," +
+                $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}]"));
+            foreach (var result in new[] { baseline, optimized })
+            {
+                Assert.Contains(result.MethodTranslations, m => m.Assembly == "System.Private.CoreLib" &&
+                    m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
+                Assert.All(result.MethodTranslations.Where(m => m.Method.Contains("BitOperations::")),
+                    m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
+                Assert.DoesNotContain(result.Files, f => f.RelativePath == "clr/X86Module.js");
+                var js = Assert.Single(result.Files, f => f.RelativePath == "counts.mjs").Content;
+                Assert.DoesNotContain("Unsupported32", js);
+                Assert.DoesNotContain("Unsupported64", js);
+                await Execute(dir, result, $$"""
+                    import assert from "node:assert/strict";
+                    import * as bits from "./counts.mjs";
+                    for (const [n, ...expected] of [{{rows}}]) {
+                      const lo = Number(BigInt.asUintN(32, n));
+                      assert.deepEqual([bits.Count(lo), bits.Leading(lo), bits.Log(lo),
+                          bits.CountWide(n), bits.LeadingWide(n), bits.LogWide(n)], expected, String(n));
+                    }
+                    """);
+            }
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task DirectHardwareCallsEvaluateArgumentsOnceAndThrowOnThePortableTarget()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Hardware.dll");
+            EmitAssembly(path, true, """
+                using System.Runtime.Intrinsics.X86;
+                [SharpJs.Web.ESModule("hardware.mjs")]
+                public static class Hardware
+                {
+                    static uint count;
+                    static uint Next() => ++count;
+                    public static bool Available() => Popcnt.IsSupported || Popcnt.X64.IsSupported ||
+                        Lzcnt.IsSupported || Lzcnt.X64.IsSupported || X86Base.IsSupported || X86Base.X64.IsSupported;
+                    public static uint Count() => Popcnt.PopCount(Next());
+                    public static ulong CountWide() => Popcnt.X64.PopCount(Next());
+                    public static uint Leading() => Lzcnt.LeadingZeroCount(Next());
+                    public static ulong LeadingWide() => Lzcnt.X64.LeadingZeroCount(Next());
+                    public static uint Calls() => count;
+                }
+                """);
+            var (baseline, optimized, _) = ComparePipelines(path, framework: true);
+            foreach (var result in new[] { baseline, optimized })
+            {
+                Assert.Contains(result.Files, f => f.RelativePath == "clr/X86Module.js");
+                await Execute(dir, result, """
+                    import assert from "node:assert/strict";
+                    import * as cpu from "./hardware.mjs";
+                    assert.equal(cpu.Available(), false);
+                    for (const invoke of [cpu.Count, cpu.CountWide, cpu.Leading, cpu.LeadingWide]) {
+                      const before = cpu.Calls();
+                      assert.throws(invoke, error => error.$type === "System.PlatformNotSupportedException");
+                      assert.equal(cpu.Calls(), before + 1);
+                    }
+                    """);
+            }
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData("return System.Runtime.Intrinsics.X86.Bmi1.IsSupported ? 1 : 0;", "Bmi1::get_IsSupported", "IL_0000")]
+    [InlineData("return (int)System.Runtime.Intrinsics.X86.Bmi1.AndNot(1, 2);", "Bmi1::AndNot", "IL_0002")]
+    [InlineData("System.Runtime.Intrinsics.X86.X86Base.Pause(); return 1;", "X86Base::Pause", "IL_0000")]
+    public void UnmappedX86PlaceholdersIdentifyTheExactCall(string body, string target, string offset)
+    {
+        // 非 x86 的 CoreLib 可以直接返回 false 或抛出平台异常，只有 x86 映像含这些递归占位体。
+        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture is not
+            (System.Runtime.InteropServices.Architecture.X64 or System.Runtime.InteropServices.Architecture.X86)) return;
+        var code = $$"""
+            [SharpJs.Web.ESModule("hardware.mjs")]
+            public static class Hardware { public static int Run() { {{body}} } }
+            """;
+        CompilationResult Run(bool enabled) =>
+            CompileApplication(code, set => SharpJsCompiler.Compile(set, whitelistOptimizations: enabled));
+        var baseline = Run(false);
+        var optimized = Run(true);
+        Assert.Empty(baseline.Files);
+        Assert.Empty(optimized.Files);
+        Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
+        Assert.Contains(baseline.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains(target) &&
+            d.Message.Contains(offset + " 是需要 VM 替换的递归内建占位体"));
+    }
+
+    [Fact]
+    public void CoreLibIntrinsicThrowStubIsNotAManagedFallback()
+    {
+        const string code = """
+            [SharpJs.Web.ESModule("unsafe.mjs")]
+            public static class Reinterpret
+            {
+                public static float Bits(int x) => System.Runtime.CompilerServices.Unsafe.As<int, float>(ref x);
+            }
+            """;
+        CompilationResult Run(bool enabled) =>
+            CompileApplication(code, set => SharpJsCompiler.Compile(set, whitelistOptimizations: enabled));
+        var baseline = Run(false);
+        var optimized = Run(true);
+        Assert.Empty(baseline.Files);
+        Assert.Empty(optimized.Files);
+        Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
+        Assert.Contains(baseline.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As") &&
+            d.Message.Contains("异常占位体"));
+    }
+
+    [Fact]
+    public async Task ApplicationLookalikesKeepTheirOwnCapabilityAndTerminatingRecursion()
+    {
+        var result = Compile("""
+            namespace System.Runtime.CompilerServices { class IntrinsicAttribute : Attribute {} }
+            namespace System.Runtime.Intrinsics.X86
+            {
+                [CompilerServices.Intrinsic]
+                static class Popcnt
+                {
+                    internal static bool IsSupported => true;
+                    internal static uint PopCount(uint value) => value == 0 ? 10 : PopCount(value - 1) + 1;
+                }
+            }
+            [SharpJs.Web.ESModule("local.mjs")]
+            public static class Local
+            {
+                public static uint Run(uint n) => System.Runtime.Intrinsics.X86.Popcnt.IsSupported
+                    ? System.Runtime.Intrinsics.X86.Popcnt.PopCount(n) : 0;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Empty(result.Reachability.BoundReferences);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./local.mjs";
+                assert.equal(Run(0), 10);
+                assert.equal(Run(7), 17);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task ClosedFrameworkStorageAndNestedCallsUseTheOrdinaryEmitter()
     {
         var result = Compile("""

@@ -42,8 +42,17 @@ public static partial class IrBuilder
         var signature = method.DecodeSignature(formatter, inst);
         var isInstance = signature.Header.IsInstance;
         var paramList = ReadParameters(set, ownerAssembly, ownerModule, method, signature, inst, formatter, scope);
-        var localList = ReadLocals(set, ownerAssembly, body, inst, formatter, display, diagnostics, scope);
-        if (localList.IsDefault) return null;
+        var members = frontend.Session.Members(ownerAssembly, method.GetDeclaringType(), inst, formatter);
+        ImmutableArray<IrLocal> localList;
+        try
+        {
+            localList = ReadLocals(set, ownerAssembly, members.Locals(body.LocalSignature), formatter, scope);
+        }
+        catch (BadImageFormatException exception)
+        {
+            diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{display} 局部变量签名解码失败：{exception.Message}"));
+            return null;
+        }
 
         // 变换失败仍可在翻译时以保守配置重读。只有原始读取失败才没有可绑定的站点。
         if (tree.Failure is { } failure && tree.CompletedStages.IsEmpty)
@@ -85,7 +94,6 @@ public static partial class IrBuilder
             ? TypePlan.ModuleMethodName(ownerModule, handle, methodName, inst.MethodArgs, formatter)
             : MethodDispatch.SlotName(set, ownerAssembly, handle, methodName, signature, inst, formatter);
 
-        var members = new MemberContext(ownerAssembly, method.GetDeclaringType(), inst, formatter);
         var inputs = sites.Inputs.Count == 0 ? null : new BlockInputs(sites.Inputs);
         foreach (var (start, end) in sites.Blocks)
         {

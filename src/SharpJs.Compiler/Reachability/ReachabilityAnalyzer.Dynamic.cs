@@ -13,11 +13,10 @@ internal static partial class ReachabilityAnalyzer
         private readonly HashSet<(LoadedAssembly Assembly, MethodDefinitionHandle Method, string Type)> _registrations = [];
         private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> _dynamicMethods = [];
 
-        /// <summary>同一方法可以多次引用 binder 工厂。每个定义只从已恢复的树中提取一次候选名。</summary>
+        /// <summary>同一方法可以多次引用 binder 工厂。每个定义只登记一次已恢复的动态站点。</summary>
         private void RecordDynamicSites(MethodItem site)
         {
-            if (!_dynamicMethods.Add((site.Assembly, site.Handle)) ||
-                session.BorrowInput(site.Assembly, site.Handle).Tree.Function is not { } function) return;
+            if (!_dynamicMethods.Add((site.Assembly, site.Handle))) return;
 
             // 动态构造和静态调用只携带类型标签，仍须让调用点依赖注册该类型的声明。
             void Register(string name)
@@ -25,7 +24,7 @@ internal static partial class ReachabilityAnalyzer
                 _dynamicTypes.Add(name);
                 _registrations.Add((site.Assembly, site.Handle, name));
             }
-            foreach (var node in function.Descendants)
+            foreach (var node in session.BorrowInput(site.Assembly, site.Handle).Tree.Dependencies.DynamicSites)
             {
                 switch (node)
                 {

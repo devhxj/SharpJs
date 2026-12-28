@@ -1,9 +1,9 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using IL = ICSharpCode.Decompiler.IL;
 using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
 
 namespace SharpJs.Compiler.Reachability;
@@ -148,30 +148,49 @@ internal sealed class FrameworkBodies
             return "框架方法的闭合签名缺少可用的值或引用表示";
         try
         {
-            var body = session.BorrowInput(assembly, handle).Body;
-            if (!body.LocalSignature.IsNil && !reader.GetStandaloneSignature(body.LocalSignature)
-                .DecodeLocalSignature(formatter, inst).All(CanRepresent))
+            var input = session.BorrowInput(assembly, handle);
+            var members = session.Members(assembly, owner, inst, formatter);
+            if (!members.Locals(input.Body.LocalSignature).All(CanRepresent))
                 return "框架方法的局部量缺少可用的值或引用表示";
-            // 只检查普通验证无法区分的 VM 占位体。其余指令、异常区域和传递依赖交给同一条验证管线。
-            if (method.GetCustomAttributes().Any(a => assembly.AttributeTypeName(reader.GetCustomAttribute(a).Constructor) ==
-                "System.Runtime.CompilerServices.IntrinsicAttribute"))
-            {
-                var members = new MemberContext(assembly, owner, inst, formatter);
-                foreach (var instruction in body.ReferenceSites)
-                {
-                    if (instruction.OpCode != ILOpCode.Call) continue;
-                    var call = members.Method(instruction.Entity);
-                    if (TypeFacts.TryResolve(set, assembly, call.Parent, out var target, out var type) &&
-                        target == assembly && type == owner && call.Resolve(target, type, formatter) == handle)
-                        return $"IL_{instruction.Offset:X4} 是需要 VM 替换的递归内建占位体";
-                }
-            }
+            return IntrinsicLimitation(assembly, method, input.Tree);
         }
         catch (BadImageFormatException)
         {
             // 标准 IL 读取路径负责报告 SJS0004 与方法位置。
             return null;
         }
-        return null;
+    }
+
+    /// <summary>只在已有的执行树上识别没有托管算法的 VM 占位体。普通递归和有软件后备的内建方法保留原树。</summary>
+    private static string? IntrinsicLimitation(LoadedAssembly assembly, MethodDefinition method, ILAstMethodResult tree)
+    {
+        if (tree.Function is not { Body: IL.BlockContainer { Blocks: [var block] } } function) return null;
+        // CoreLib 的 IntrinsicAttribute 是内部契约。方法或声明类型均可携带，不能让同名业务特性生效。
+        bool Marked(CustomAttributeHandleCollection attributes) => attributes.Any(a =>
+            assembly.AttributeTypeName(assembly.Metadata.GetCustomAttribute(a).Constructor) ==
+                "System.Runtime.CompilerServices.IntrinsicAttribute");
+
+        // 部分 VM 原语只有 throw 占位。允许构造平台异常后，不能把它们误当成可执行的托管实现。
+        if (block.Instructions is [IL.Throw { Argument: IL.NewObj { Arguments.Count: 0 } error }] &&
+            error.Method.DeclaringType.FullName == typeof(PlatformNotSupportedException).FullName &&
+            ILSpyImageResolver.Matches(error.Method.ParentModule?.MetadataFile, assembly) &&
+            FrameworkAssembly.IsCoreDefinition(assembly) && Marked(method.GetCustomAttributes()))
+            return $"IL_{error.StartILOffset:X4} 是需要 VM 替换的异常占位体";
+
+        var call = block.Instructions switch
+        {
+            [IL.Leave { IsLeavingFunction: true, Value: IL.Call value }] => value,
+            [IL.Call action, IL.Leave { IsLeavingFunction: true, Value: IL.Nop }] => action,
+            _ => null
+        };
+        if (call == null || !call.Method.Equals(function.Method)) return null;
+        // this 的参数索引为 -1。只有完整地按原顺序转交参数才是纯转发。
+        int first = call.Method.IsStatic ? 0 : -1;
+        for (int i = 0; i < call.Arguments.Count; i++)
+            if (call.Arguments[i] is not IL.LdLoc { Variable.Kind: IL.VariableKind.Parameter } arg ||
+                arg.Variable.Index != first + i) return null;
+        if (!Marked(method.GetCustomAttributes()) &&
+            !Marked(assembly.Metadata.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes())) return null;
+        return $"IL_{call.StartILOffset:X4} 是需要 VM 替换的递归内建占位体";
     }
 }

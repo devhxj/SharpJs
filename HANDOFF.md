@@ -1,5 +1,32 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 前端依赖与框架内建方法
+
+2026-12-28，基于 `85f6df1`。旧的框架检查又遍历了一次方法的引用站点，动态绑定和导入规划也分别遍历了恢复后的函数。现在[方法会话](src/SharpJs.Compiler/Ir/Decompiler/ILAstSession.cs)共享原始站点、成员、局部量和 `calli` 签名。[节点检查](src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs)同时记录动态站点和合成操作的依赖。[翻译管线](src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs)只消费已登记的树和绑定，运行时字段随调用依赖一起收集。独立预览、完整检查视图、多个泛型实例的可变树和保守重试仍有各自的读取需求。
+
+**跨映像数据。** ILSpy 在共享类型系统时用主映像的字段表展开数组初始化器。引用程序集中的同号字段可能越界，也可能读到另一组字节。现在跨映像访问保留原始站点，字段地址与令牌都按所属映像和托管布局读取 RVA。两个 DLL 的首个字段分别放 `"abc"u8` 和 `"xyz"u8`，[测试](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)核对六个字节，确认主映像仍恢复 UTF-8 字面量，只有使用原始指针的函数需要内存清理。
+
+**位运算。** [框架检查](src/SharpJs.Compiler/Reachability/FrameworkBodies.cs)按内建标记和已有的 ILSpy 函数识别完全自转发或仅抛平台异常的 VM 占位体。[X86Module](src/SharpJs.Bindings.Core/module/X86Module.cs)声明 ES2022 目标不具备相应指令集，直接调用要先求值实参再抛出平台异常。`BitOperations` 的软件算法仍取自 CoreLib。常量条件只输出选中的分支，最终引用决定能否移除无初始化副作用的自举导出。带静态初始化、其他模块依赖或顶层等待的模块保留求值。
+
+本地为 Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、ILDAsm 11.0.1、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。运行[复验命令](ROADMAP.md#复现与验证命令)，本地记录在 `out/il-front/intrinsics/`。
+
+| 检查 | 结果 |
+| --- | --- |
+| Release 构建与回归 | 0 警告、0 错误。编译器 4,493 项、分析器 25 项，共 4,518 项通过，无跳过 |
+| 依赖与编译 | 27 个语料 DLL，2,055 个方法实例、31,189 条指令。CLI 详细方法表与 `Analyze` 一致，四种配置共 108 次 `Compile` 的闭包与 `Analyze` 一致。另与改动前逐字节比较 `m12-types`、LargeApp 的详细报告，均一致 |
+| IL 对照 | CIL 自检通过。36 个 DLL、26,689 个方法、319,522 条指令、405 个异常区域，0 差异、0 未核对 |
+| 运行与产物 | 优化和 Source Map 四种组合各 27 组、3,330 步通过，包含模块图、声明与确定性。语言样本 287/287。大应用和 Fastenshtein 各三轮，LibNode 与独立 Node 均与 CoreCLR 一致 |
+| 结构与工具 | 两轮 ESTree 度量的 3,337 个方法体逐字节一致，语料访问 90/98 种有效 ILSpy 节点，合并测试为 98/98。契约审计 374 个文件、0 违规。资源同步通过。单轮编译度量完成 27 份输入的摘要检查，未作性能结论 |
+| 串行动态插桩 | 4,493 项编译器测试通过。行 18,432 / 19,245（95.78%），分支 15,953 / 18,153（87.88%）。**分支未达 95%**，当前分母下仍需命中 1,293 个分支。未命中较多的文件是 `ILAstCalls.cs`（95）、`LocalFunctionVerification.cs`（94）和 `ILAstHighLevel.cs`（94） |
+
+和 `out/il-front/followup/` 比较，未带映射时四组产物变化。新增的 `bcl-bindings` 方法使委托元数据令牌顺移，另三组 `m12-types`、`scenario-decimal`、`scenario-slices` 消除了多余的构造或默认值导入、导出。带映射时还包含源行位置变更。
+
+补充复验使用 `dotnet run --file` 的临时 C# 程序。前端对照从各组 `case.txt` 定位 DLL，按 `scan --framework --verbose` 核对方法表，再以同一输入对比模块、成员、绑定、外部引用、依赖边、诊断和指令计数。首次在默认禁用 JSON 反射的文件程序中生成 Source Map 时失败，改用与仓库度量脚本一致的 `#:property PublishAot=false` 后完成对照。尚未验证 Native AOT 下生成 Source Map。结果见 `frontends.log`、`stubs.log`、`proberun.log`。编译度量命令为 `DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 1`。
+
+复用[旧排查](#bcl-与枚举缺口排查2026-12-28)保存的 DLL，分别执行 `emit --framework` 和附加 `--no-whitelist-optimizations` 的版本，在独立 Node 中调用 `Run(7, "123")`。028、B006、B007、B009 从栈溢出变为 `3、3、29、2`，与 CoreCLR 一致。028 的 `probe.mjs` 从 1,271 字节降为 678 字节，无其他导入。B010 和 B011 仍返回 `false`、`1`。另以 257 组输入逐项核对 32 位和 64 位的 `PopCount`、`LeadingZeroCount`、`Log2`。
+
+**范围限制。** 逐项核对旧 `survey.tsv` 中 175 行记录涉及的 109 个不同递归目标。按 CoreLib 方法定义查询内置表和框架检查，6 个能力查询与 4 个指令入口有适配，其余 99 个可识别为递归占位体。只检查了目标方法，未重建 175 个合成入口，也未重跑整个 BCL 调查。B008 的 `TrailingZeroCount` 仍在 `Bmi1` 能力查询和 `MemoryMarshal.GetReference` 访问 Span 私有字段时报告 `SJS0009`。枚举、Unicode 和 JSON 缺口仍待处理。未在本地运行 Windows、macOS 或 ARM。
+
 ## 统一编译前端
 
 2026-12-28，基于 `a09d622`。旧 CLI 在 `scan` 中自行加载声明、查找入口、启动可达性分析，动态调用还另开 ILSpy 会话。现在 [CLI](src/SharpJs.Cli/InspectionCommands.cs) 只负责接收输入和打印报告。[编译会话](src/SharpJs.Compiler/Compiler.cs) 统一解析声明、发现模块并从导出和静态初始化器展开依赖。只查依赖用 `SharpJsCompiler.Analyze(set)`。需要文件就直接用 `SharpJsCompiler.Compile(set)`，结果的 `Reachability` 已含同一份分析。分析成功仍可能在绑定、翻译或发射时遇到错误。
@@ -18,6 +45,10 @@
 | 前端和应用 | CIL 自检通过。36 个 DLL、26,680 个方法、319,493 条指令、404 个异常区域，0 差异、0 未核对。语言样本 287/287。大应用和 Fastenshtein 各三轮，LibNode 和独立 Node 均与 CoreCLR 一致 |
 | 工具 | 契约审计 373 个文件，0 违规。资源同步检查通过。`DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 1` 完成 Greetings 和全部 27 份输入的编译与摘要检查，单轮结果只验证工具可用性 |
 | 串行动态插桩 | 编译器 4,469 项通过。行 18,361 / 19,180（95.73%），分支 15,852 / 18,053（87.81%）。**分支未达 95%**，按本次分母还需命中 1,299 个分支。采集方式见[跨进程复验](#覆盖率采集复验) |
+
+提交 `85f6df1` 后，另对照 27 个差分程序集的 CLI 详细方法列表、`Analyze` 和四种配置的 `Compile(...).Reachability`。共 2,034 个方法实例、30,898 条指令，108 次编译的闭包均一致。记录见 `out/il-front/followup/compare-frontends.log`。
+
+[GitHub Actions](https://github.com/devhxj/SharpJs/actions/runs/52233580979) 在 Ubuntu 和 Windows 均通过功能检查，仅分支覆盖率未达 95%。Ubuntu 与上表一致。Windows 行 18,366 / 19,185，分支 15,851 / 18,053（87.80%）。逐行对照差在 [OutputDirectory](src/SharpJs.Compiler/Artifacts/OutputDirectory.cs) 对目标路径链接的判断。
 
 本轮未重跑 BCL 探针、macOS、ARM 或其他 JS 引擎。应用回归仅覆盖上述输入。
 
@@ -69,7 +100,7 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 
 ## BCL 与枚举缺口排查（2026-12-28）
 
-以 `482aea3` 加下述 D6 工作区改动为输入。在 Linux x64 上使用 SDK 11.0.101、Microsoft.NETCore.App.Ref 和 CoreCLR 11.0.1、独立 Node 26.15.1。结果保存在本地 `out/d6/bcl-audit/`，打开 `index.html` 可筛选签名、首条诊断、实际差分和 Web 枚举成员。输入、命令和限制见同目录 `README.md`。本次排查未修改编译器，以下问题仍待修复。调查建议见[路线图](ROADMAP.md#当前推进)。
+以 `482aea3` 加下述 D6 工作区改动为输入。在 Linux x64 上使用 SDK 11.0.101、Microsoft.NETCore.App.Ref 和 CoreCLR 11.0.1、独立 Node 26.15.1。结果保存在本地 `out/d6/bcl-audit/`，打开 `index.html` 可筛选签名、首条诊断、实际差分和 Web 枚举成员。输入、命令和限制见同目录 `README.md`。以下为原始调查快照，位运算修复见[前端依赖与框架内建方法](#前端依赖与框架内建方法)。当前缺口见[路线图](ROADMAP.md#当前推进)。
 
 - **统计范围**。176 个参考程序集共 4,302 个公开可见类型和 52,070 个公开方法定义，含构造器和访问器。7,222 个公开字段未做调用测试。计入平台和硬件专用成员以及 §2 非目标。27 个差分项目与 287 个语言样本共直接引用其中 635 个方法定义。静态引用量和编译器自身的代码覆盖率都不能衡量 BCL 行为覆盖率。
 - **编译探测**。每个方法分别尝试一种默认初始化的调用形态，泛型尝试用 `int` 闭合，关闭可选优化。46,009 个受阻，4,750 个生成 JS，1 个触发编译器异常，1,310 个未能构造探针。生成结果中 175 个包含直接自调用的可疑实现。合成入口未执行。首条错误集中在实例成员、构造、闭合签名与局部量表示，需沿实际依赖确认原因。

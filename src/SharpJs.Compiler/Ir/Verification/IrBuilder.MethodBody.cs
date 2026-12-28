@@ -5,7 +5,6 @@ using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 
@@ -74,48 +73,35 @@ public static partial class IrBuilder
     }
 
     private static ImmutableArray<IrLocal> ReadLocals(AssemblySet set, LoadedAssembly ownerAssembly,
-        IlMethodBody body, Instantiation inst, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics,
-        LoweringScope scope)
+        ImmutableArray<TypeInfo> localTypes, TypeNameFormatter formatter, LoweringScope scope)
     {
-        var metadata = ownerAssembly.Metadata;
-        var locals = ImmutableArray.CreateBuilder<IrLocal>();
-        if (!body.LocalSignature.IsNil)
+        if (localTypes.IsEmpty) return [];
+        var locals = ImmutableArray.CreateBuilder<IrLocal>(localTypes.Length);
+        for (var i = 0; i < localTypes.Length; i++)
         {
-            try
+            var lt = localTypes[i];
+            var isByRef = TypeShapeInfo.HasByReferenceShape(lt);
+            var isStruct = !isByRef && TypeFacts.IsStructType(set, lt, formatter);
+            var isF32 = lt.Display == "float32";
+            string? initType = null;
+            var scalarClone = false;
+            if (isStruct && TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
+                (!FrameworkAssembly.IsFramework(sAsm) ||
+                 scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
             {
-                var localTypes = metadata.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(formatter, inst);
-                for (var i = 0; i < localTypes.Length; i++)
+                initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
+                var definition = sAsm.Metadata.GetTypeDefinition(sDef);
+                scalarClone = lt.Args.IsDefaultOrEmpty && definition.GetFields().All(field =>
                 {
-                    var lt = localTypes[i];
-                    var isByRef = TypeShapeInfo.HasByReferenceShape(lt);
-                    var isStruct = !isByRef && TypeFacts.IsStructType(set, lt, formatter);
-                    var isF32 = lt.Display == "float32";
-                    string? initType = null;
-                    var scalarClone = false;
-                    if (isStruct && TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
-                        (!FrameworkAssembly.IsFramework(sAsm) ||
-                         scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
-                    {
-                        initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
-                        var definition = sAsm.Metadata.GetTypeDefinition(sDef);
-                        scalarClone = lt.Args.IsDefaultOrEmpty && definition.GetFields().All(field =>
-                        {
-                            var member = sAsm.Metadata.GetFieldDefinition(field);
-                            return (member.Attributes & FieldAttributes.Static) != 0 ||
-                                TypeFacts.IsPrimitiveValueType(member.DecodeSignature(formatter, Instantiation.Empty));
-                        });
-                    }
-                    var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
-                    locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
-                }
+                    var member = sAsm.Metadata.GetFieldDefinition(field);
+                    return (member.Attributes & FieldAttributes.Static) != 0 ||
+                        TypeFacts.IsPrimitiveValueType(member.DecodeSignature(formatter, Instantiation.Empty));
+                });
             }
-            catch (BadImageFormatException exception)
-            {
-                diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{display} 局部变量签名解码失败：{exception.Message}"));
-                return default;
-            }
+            var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
+            locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
         }
-        return locals.ToImmutable();
+        return locals.MoveToImmutable();
     }
 
     private static string[] ReadParameterNames(MetadataReader metadata, MethodDefinition method, ModuleRecord? module)

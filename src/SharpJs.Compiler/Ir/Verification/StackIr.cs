@@ -354,7 +354,6 @@ public sealed partial class IrMethod
     {
         if (Context == null) return $"{DisplayName} verification-only blocks={Blocks.Length} slots={MaxStackSlots}";
         using var pipeline = new StructuredMethodPipeline(Context);
-        return pipeline.Run(this, ExceptionRegions.IsEmpty ? null :
-            MethodStructurer.PlanExceptionScopes(this, true), null).Describe();
+        return pipeline.Preview(this).Describe();
     }
 }

@@ -13,6 +13,7 @@ public static partial class JsEmitter
     {
         public StructuredMethodIr Function => function;
         public bool NonNullThis { get; init; }
+        public bool NeedsMemoryScope { get; set; }
         private readonly HashSet<ILVariable> _declared = [];
         private StructuredExpressionLowerer? _expressions;
         private StructuredExpressionLowerer Expressions => _expressions ??= new(function, imports, isExport, this);

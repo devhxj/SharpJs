@@ -76,8 +76,7 @@ public static partial class IrBuilder
 
     private static bool LowerCallIndirect(ref LowerContext ctx, IlInstruction insn)
     {
-        var signature = ctx.OwnerAssembly.Metadata.GetStandaloneSignature((StandaloneSignatureHandle)insn.Entity)
-            .DecodeMethodSignature(ctx.Formatter, ctx.Inst);
+        var signature = ctx.Members.IndirectCall((StandaloneSignatureHandle)insn.Entity);
         var count = ArgumentCount(signature);
         var args = new int[count + 1];
         if (!ctx.TryPop(insn, out args[0], out _)) return false;

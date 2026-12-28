@@ -54,6 +54,18 @@ public static class Strings
 [ESModule("math-ops.js")]
 public static class MathOps
 {
+    public static int PopCount32(int value) => int.PopCount(value);
+    public static int PopCount64(ulong value) => System.Numerics.BitOperations.PopCount(value);
+    public static int LeadingZeros32(int value) => int.LeadingZeroCount(value);
+    public static int LeadingZeros64(ulong value) => System.Numerics.BitOperations.LeadingZeroCount(value);
+    public static int Log2Bits32(uint value) => System.Numerics.BitOperations.Log2(value);
+    public static int Log2Bits64(ulong value) => System.Numerics.BitOperations.Log2(value);
+    public static string UnsupportedPlatform()
+    {
+        try { throw new PlatformNotSupportedException(); }
+        catch (NotSupportedException error) { return error.Message; }
+    }
+
     public static int AbsI32(int x) => Math.Abs(x);
     public static string AbsMessage(int x)
     {

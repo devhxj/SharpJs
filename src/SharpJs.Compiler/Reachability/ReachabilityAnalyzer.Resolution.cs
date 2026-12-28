@@ -136,7 +136,7 @@ internal static partial class ReachabilityAnalyzer
             TypeFacts.TryResolve(set, type.Owner ?? set[fallbackReader], type, out var assembly, out var definition)
                 ? (assembly, definition) : null;
 
-        private void ResolveFieldReference(MethodItem item, FieldSite field)
+        private void ResolveFieldReference(MethodItem item, FieldSite field, ILOpCode opcode)
         {
             if (DefinitionOf(field.Parent, item.Assembly.Metadata) is not { } definition)
             {
@@ -145,7 +145,7 @@ internal static partial class ReachabilityAnalyzer
             }
             var (assembly, typeHandle) = definition;
             if (field.Resolve(assembly, typeHandle, _formatter) is { } match)
-                MarkField(assembly, match, field.Context, item.Module);
+                FollowField(assembly, match, field.Context, item.Module, opcode);
             else External(assembly.Name, "field", assembly.TypeName(typeHandle) + "::" + field.Name + " : " + field.Type.Display);
         }
 

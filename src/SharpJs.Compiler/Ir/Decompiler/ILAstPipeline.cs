@@ -24,6 +24,7 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
     ImmutableArray<string> CompletedStages, ImmutableArray<string> Warnings, ILAstFailure? Failure)
 {
     internal RecoverySites? Recovery { get; init; }
+    internal RecoveredDependencies Dependencies { get; init; }
     internal IReadOnlyDictionary<int, IMember> OriginalMembers { get; init; } = new Dictionary<int, IMember>();
     internal Dictionary<ILInstruction, (int Start, int End)> OriginalRanges { get; init; } = new(ReferenceEqualityComparer.Instance);
 
@@ -130,16 +131,21 @@ internal sealed partial class ILAstPipeline
     /// <summary>Library pipeline order including block groups and repeated passes. Statement groups remain opaque.</summary>
     public static ImmutableArray<string> Stages { get; } = [.. CSharpDecompiler.GetILTransforms().SelectMany(Describe)];
 
-    private ILTransformContext CreateTransformContext(ILFunction function, bool conservative, CancellationToken cancellationToken)
+    private ILTransformContext CreateTransformContext(ILFunction function, bool conservative,
+        bool foreignStorage, CancellationToken cancellationToken)
     {
         if (execution)
         {
-            // 仅对当前方法恢复可空布尔运算。修改共享配置会改变后续方法的提升行为。
+            // 方法级设置不能污染会话中后续方法。
             var options = settings;
-            if (!conservative && IsNullableBoolean(function.ReturnType))
+            var lift = !conservative && IsNullableBoolean(function.ReturnType);
+            if (lift || foreignStorage)
             {
                 options = settings.Clone();
-                options.LiftNullables = true;
+                options.LiftNullables = lift;
+                // ILSpy 按主映像解析 Span 初始化器的字段令牌。引用模块共享类型系统时，
+                // 相同令牌可能指向无关数据。保留字段站点，由绑定器从所属映像读取 RVA。
+                options.ArrayInitializers = !foreignStorage;
             }
             return new ILTransformContext(function, types, debugInfo, options) { CancellationToken = cancellationToken };
         }
@@ -196,14 +202,21 @@ internal sealed partial class ILAstPipeline
             Dictionary<ILInstruction, (int, int)> ranges = new(execution ? Math.Clamp(function.CodeSize, 0, 2048) : 0, ReferenceEqualityComparer.Instance);
             Dictionary<int, IMember> members = [];
             var candidates = new HighLevelStatements.Candidates();
+            bool foreignStorage = false;
             HashSet<int>? conflicts = null;
             foreach (var node in function.Descendants)
             {
-                if (node is InvalidBranch or InvalidExpression) return Invalid(function)!;
+                if (node is InvalidBranch or InvalidExpression) return Invalid(node);
                 sites?.Observe(node);
                 if (straight && (node is Branch or IfInstruction or SwitchInstruction or TryInstruction ||
                     node is BlockContainer && node != function.Body)) straight = false;
-                if (execution && !conservative && !raw) candidates.Observe(node);
+                if (execution && !conservative && !raw)
+                {
+                    candidates.Observe(node);
+                    if (node is LdsFlda address && address.Field.ParentModule != types.MainModule ||
+                        node is LdMemberToken { Member: IField field } && field.ParentModule != types.MainModule)
+                        foreignStorage = true;
+                }
                 if (node.ILRangeIsEmpty) continue;
                 int offset = node.StartILOffset;
                 if (execution) ranges[node] = (offset, node.EndILOffset);
@@ -218,6 +231,7 @@ internal sealed partial class ILAstPipeline
             sites?.Complete();
             if (conflicts != null) foreach (var offset in conflicts) members.Remove(offset);
             var evidence = candidates.CreateSites();
+            var dependencies = new RecoveredDependencies();
             completed.Add(stage);
             Metrics.RecordMeasurement(stage, start);
             if (!raw)
@@ -226,7 +240,7 @@ internal sealed partial class ILAstPipeline
                 stage = "ResolveContext";
                 // Only the full C# inspection profile needs using scopes and
                 // namespace collection. The execution profile binds by metadata.
-                var context = CreateTransformContext(function, conservative, cancellationToken);
+                var context = CreateTransformContext(function, conservative, foreignStorage, cancellationToken);
                 Metrics.RecordMeasurement(stage, start);
                 var plan = GetTransformPlan(conservative);
                 recovery.Current = evidence;
@@ -248,10 +262,14 @@ internal sealed partial class ILAstPipeline
                 if (execution && !conservative && context.Settings.LiftNullables)
                     RecoverInvertedBooleanOperators(function);
                 stage = "ValidateILAst";
-                if (Invalid(function) is { } issue) return issue;
+                foreach (var node in function.Descendants)
+                {
+                    if (node is InvalidBranch or InvalidExpression) return Invalid(node);
+                    if (execution && !conservative) dependencies.Observe(node);
+                }
             }
             return new(method, function, completed.ToImmutable(), [.. function.Warnings], null)
-                { OriginalMembers = members, OriginalRanges = ranges, Recovery = evidence };
+                { OriginalMembers = members, OriginalRanges = ranges, Recovery = evidence, Dependencies = dependencies };
         }
         catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException or AccessViolationException))
         {
@@ -282,23 +300,17 @@ internal sealed partial class ILAstPipeline
             }
         }
 
-        ILAstMethodResult? Invalid(ILFunction tree)
+        ILAstMethodResult Invalid(ILInstruction node)
         {
-            foreach (var node in tree.Descendants)
-            {
-                if (node is InvalidBranch branch)
-                {
-                    // 缺省后继由 ILReader 合成，没有自己的范围。定位到产生该出口的指令。
-                    ILInstruction? origin = branch;
-                    while (origin is { ILRangeIsEmpty: true })
-                        origin = origin.Parent is Block block
-                            ? block.Instructions.LastOrDefault(i => !i.ILRangeIsEmpty) : origin.Parent;
-                    return Fail($"{nameof(InvalidBranch)}: {branch.Message ?? "Invalid branch"}", origin?.StartILOffset);
-                }
-                if (node is InvalidExpression expression)
-                    return Fail($"{nameof(InvalidExpression)}: {expression.Message ?? "Invalid expression"}", node.StartILOffset);
-            }
-            return null;
+            if (node is InvalidExpression expression)
+                return Fail($"{nameof(InvalidExpression)}: {expression.Message ?? "Invalid expression"}", node.StartILOffset);
+            // 缺省后继由 ILReader 合成，没有自己的范围。定位到产生该出口的指令。
+            var branch = (InvalidBranch)node;
+            ILInstruction? origin = branch;
+            while (origin is { ILRangeIsEmpty: true })
+                origin = origin.Parent is Block block
+                    ? block.Instructions.LastOrDefault(i => !i.ILRangeIsEmpty) : origin.Parent;
+            return Fail($"{nameof(InvalidBranch)}: {branch.Message ?? "Invalid branch"}", origin?.StartILOffset);
         }
 
         ILAstMethodResult Fail(string reason, int? offset = null) => new(method, null, completed.ToImmutable(),

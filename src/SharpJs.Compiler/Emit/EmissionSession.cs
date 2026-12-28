@@ -80,8 +80,9 @@ public static partial class JsEmitter
             RuntimeImports.PruneTypes(documents, catalog.TypeOwners, entries,
                 modulePlans.SelectMany(plan => plan.Imports.RecoveredMachines),
                 frontend.Optimizations?.RewrittenMethods ?? ImmutableHashSet<(string, string)>.Empty);
-            foreach (var group in frontend.Bindings.VerifiedExports.GroupBy(source => source.ModulePath))
-                RuntimeImports.PruneBindings(documents, group.Key, group.Select(source => source.ExportName).ToHashSet(StringComparer.Ordinal));
+            foreach (var plan in modulePlans)
+                if (!plan.IsEntry && !plan.HasInitializer && plan.Classes.Count == 0)
+                    RuntimeImports.PruneBindings(documents, plan.ModulePath, catalog.Outputs.Runtime);
             if (internalExportsByModule.TryGetValue(catalog.Outputs.Runtime, out var requested))
                 requirements.Helpers.UnionWith(requested);
             RuntimeImports.Prune(documents, catalog.Outputs.Runtime, requirements.Helpers);

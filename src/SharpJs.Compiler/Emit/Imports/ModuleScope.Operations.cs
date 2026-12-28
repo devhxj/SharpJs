@@ -42,24 +42,14 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.UnwindResume);
                 }
             }
-            foreach (var helper in Frontend.RecoveredHelpers(ir))
-            {
-                UseHelper(helper);
-                if (helper is RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryGetPinnableReference) UseMemoryScope(ir);
-            }
-            foreach (var site in Frontend.Prepare(ir).Sites.Values)
+            var (bound, helpers) = Frontend.Dependencies(ir);
+            foreach (var helper in helpers) UseHelper(helper);
+            foreach (var site in bound.Sites.Values)
                 foreach (var op in site)
-                    CollectOperation(ir, op, cctorFieldReads);
+                    CollectOperation(op, cctorFieldReads);
         }
 
-        private void UseMemoryScope(IrMethod ir)
-        {
-            if (!MemoryScopes.Add(ir)) return;
-            UseHelper(RuntimeOp.MemoryMark);
-            UseHelper(RuntimeOp.MemoryRelease);
-        }
-
-        private void CollectOperation(IrMethod ir, BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
+        private void CollectOperation(BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
         {
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
             {
@@ -120,6 +110,12 @@ public static partial class JsEmitter
                 case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
                     _imports.AddPeer(target, JsNaming.SetterName(name));
                     break;
+                case BoundLoadStaticField { IsInternalTypeField: false } load:
+                    RuntimeFields?.Add(load.JsName);
+                    break;
+                case BoundStoreStaticField { IsInternalTypeField: false } store:
+                    RuntimeFields?.Add(store.JsName);
+                    break;
                 case BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
                 case BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false }:
                     UseHelper(RuntimeOp.NullCheck);
@@ -176,8 +172,6 @@ public static partial class JsEmitter
                     break;
                 case BoundRuntimeCall rc:
                     UseHelper(rc.Operation);
-                    if (rc.Operation is RuntimeOp.MemoryLocAlloc or RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryRvaPointer)
-                        UseMemoryScope(ir);
                     if (rc.StructFactory is { } factoryType) ReferencedTypes.Add(factoryType);
                     if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (rc.CloneReturn) UseHelper(RuntimeOp.CopyValue);
@@ -188,10 +182,10 @@ public static partial class JsEmitter
                     foreach (var (name, value) in body.Prefix)
                     {
                         if (name != null) Reserve(name);
-                        CollectOperation(ir, value.Operation, null);
+                        CollectOperation(value.Operation, null);
                     }
                     if (body.Result is Instruction result)
-                        CollectOperation(ir, result.Operation, null, addressTaken: true);
+                        CollectOperation(result.Operation, null, addressTaken: true);
                     if (lf.IsVirtual) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewDelegate:

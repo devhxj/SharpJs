@@ -127,14 +127,21 @@ public static partial class JsEmitter
                     WriteStore(output, store);
                     break;
                 case Choice(var test, var yes, var no):
-                    // Roslyn frequently branches to the else arm on false. Keep a
-                    // positive condition when both arms are present.
                     var condition = Condition(test, yes is not null);
-                    if (yes is not null && no is not null &&
+                    var consequent = yes ?? no!;
+                    var alternate = yes is null ? null : no;
+                    // 条件已完成绑定和求值转换。仅布尔字面量可直接选臂，选中的块仍保留词法作用域。
+                    // 只有 else 时 Condition 已取反，因此真分支对应原来的 else。
+                    if (condition is BooleanLiteral constant)
+                    {
+                        var selected = constant.Value ? consequent : alternate;
+                        if (selected != null) output.Add(Nested(selected));
+                    }
+                    else if (alternate is not null &&
                         condition is UnaryExpression { Operator: Operator.LogicalNot } invertedCondition)
-                        output.Add(new IfStatement(invertedCondition.Argument, Nested(no), Alternate(yes)));
+                        output.Add(new IfStatement(invertedCondition.Argument, Nested(alternate), Alternate(consequent)));
                     else
-                        output.Add(new IfStatement(condition, Nested(yes ?? no!), yes is null || no is null ? null : Alternate(no)));
+                        output.Add(new IfStatement(condition, Nested(consequent), alternate is null ? null : Alternate(alternate)));
                     break;
                 case Forever(var body):
                     output.Origin = null;

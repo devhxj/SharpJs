@@ -55,6 +55,8 @@ public static partial class JsEmitter
         // before translating operands. Metadata has already resolved overloads.
         private Expression TranslateCall(Instruction instruction)
         {
+            if (instruction.Operation is BoundRuntimeCall memory && RegistersMemory(memory.Operation))
+                writer.NeedsMemoryScope = true;
             var children = instruction.Children;
             switch (instruction.Operation)
             {

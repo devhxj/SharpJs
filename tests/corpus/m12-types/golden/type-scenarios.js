@@ -1,4 +1,3 @@
-import { _de68b8617a069e13 } from "./clr/DecimalModule.js";
 import { _108a0cebdc4430d6 } from "./clr/StringModule.js";
 import { ArrayDimension, Clone, CreateArray, CreateException, CreateObject, CreateReference, DecimalConstant, GetArrayElement, IsInstance, LiftedAnd, LiftedOr, MonitorAcquire, MonitorExit, NullableValue, ObjectString, ObjectType, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray, TagTask, TaskFromResult, TypeEquals, TypeHandle } from "./runtime.mjs";
 

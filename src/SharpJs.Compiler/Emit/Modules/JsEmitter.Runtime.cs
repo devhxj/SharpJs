@@ -26,7 +26,8 @@ public static partial class JsEmitter
         // 与用户模块的依赖隔离。运行时方法若需要自举适配或类型，必须报告原始依赖，
         // 不能让它们变成新的编译入口。模块内的名字和异常计划仍由所有方法共享。
         var local = new RuntimeRequirements();
-        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, set, bindings, false, frontend, local);
+        var imports = new ModuleScope(catalog.Outputs.Runtime, catalog, set, bindings, false, frontend, local)
+            { RuntimeFields = fields };
         while (pending.TryDequeue(out var name))
         {
             if (compiled.ContainsKey(name)) continue;
@@ -54,11 +55,6 @@ public static partial class JsEmitter
                     $" types=[{string.Join(", ", types)}]" +
                     $" selfHosted=[{string.Join(", ", selfHosted)}] moduleImports={imports.HasImports}"));
                 return null;
-            }
-            foreach (var op in frontend.Prepare(ir).Sites.Values.SelectMany(static site => site))
-            {
-                if (op is BoundLoadStaticField { IsInternalTypeField: false } load) fields.Add(load.JsName);
-                if (op is BoundStoreStaticField { IsInternalTypeField: false } store) fields.Add(store.JsName);
             }
             foreach (var dependency in dependencies)
                 if (!compiled.ContainsKey(dependency)) pending.Enqueue(dependency);

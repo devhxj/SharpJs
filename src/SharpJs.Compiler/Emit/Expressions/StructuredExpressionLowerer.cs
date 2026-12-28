@@ -274,6 +274,11 @@ public static partial class JsEmitter
         {
             var missingFirst = conditional.Test.End is Predicate { ConditionType: StackType.Object, BranchWhenTrue: true };
             var condition = LowerCondition(conditional.Test, !missingFirst);
+            if (condition is BooleanLiteral literal)
+            {
+                var selected = literal.Value != missingFirst ? conditional.WhenTrue : conditional.WhenFalse;
+                return new(Translate(selected, use), conditional, use);
+            }
             var yes = Translate(conditional.WhenTrue, use);
             var no = Translate(conditional.WhenFalse, use);
             if (missingFirst) (yes, no) = (no, yes);

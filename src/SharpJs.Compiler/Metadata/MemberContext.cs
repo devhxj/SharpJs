@@ -5,11 +5,38 @@ namespace SharpJs.Compiler.Metadata;
 
 /// <summary>按调用方的作用域解码成员操作数。可达性、字段适配和验证共用同一套实参替换规则。</summary>
 /// <remarks>父 TypeSpec 和 MethodSpec 的实参在调用方中解释。成员签名中的 !0 和 !!0
-/// 分别来自闭合的声明类型和目标方法，不能再代入调用方的方法实参。</remarks>
-internal readonly record struct MemberContext(LoadedAssembly Assembly, TypeDefinitionHandle Caller,
-    Instantiation Context, TypeNameFormatter Formatter)
+/// 分别来自闭合的声明类型和目标方法，不能再代入调用方的方法实参。只缓存已成功解码的签名。
+/// 约束、接收者和派发依赖具体指令，不能随引用令牌缓存。</remarks>
+internal sealed class MemberContext(LoadedAssembly assembly, TypeDefinitionHandle caller,
+    Instantiation context, TypeNameFormatter formatter)
 {
+    internal LoadedAssembly Assembly { get; } = assembly;
+    internal Instantiation Context { get; } = context;
+    internal TypeNameFormatter Formatter { get; } = formatter;
     private MetadataReader Metadata => Assembly.Metadata;
+    private Dictionary<EntityHandle, RawCall>? methods;
+    private Dictionary<EntityHandle, FieldSite>? fields;
+    private Dictionary<StandaloneSignatureHandle, ImmutableArray<TypeInfo>>? locals;
+    private Dictionary<StandaloneSignatureHandle, MethodSignature<TypeInfo>>? indirectCalls;
+
+    /// <summary>calli 的独立签名使用调用方泛型实参，不能借用函数指针来源方法的上下文。</summary>
+    internal MethodSignature<TypeInfo> IndirectCall(StandaloneSignatureHandle signature)
+    {
+        indirectCalls ??= [];
+        if (!indirectCalls.TryGetValue(signature, out var result))
+            indirectCalls.Add(signature, result = Metadata.GetStandaloneSignature(signature).DecodeMethodSignature(Formatter, Context));
+        return result;
+    }
+
+    /// <summary>框架表示检查、依赖发现和站点绑定共享同一组闭合局部类型。</summary>
+    internal ImmutableArray<TypeInfo> Locals(StandaloneSignatureHandle signature)
+    {
+        if (signature.IsNil) return [];
+        locals ??= [];
+        if (!locals.TryGetValue(signature, out var types))
+            locals.Add(signature, types = Metadata.GetStandaloneSignature(signature).DecodeLocalSignature(Formatter, Context));
+        return types;
+    }
 
     internal TypeInfo? Constraint(EntityHandle handle) =>
         handle.IsNil ? null : TokenResolver.TypeOf(Assembly, handle, Formatter, Context);
@@ -23,7 +50,7 @@ internal readonly record struct MemberContext(LoadedAssembly Assembly, TypeDefin
         var target = (TypeDefinitionHandle)handle;
         int count = Metadata.GetTypeDefinition(target).GetGenericParameters().Count;
         if (count == 0 || count > Context.TypeArgs.Length) return type;
-        for (var owner = Caller; !owner.IsNil; owner = Metadata.GetTypeDefinition(owner).GetDeclaringType())
+        for (var owner = caller; !owner.IsNil; owner = Metadata.GetTypeDefinition(owner).GetDeclaringType())
             if (owner == target)
                 return Formatter.GetGenericInstantiation(type, count == Context.TypeArgs.Length
                     ? Context.TypeArgs : Context.TypeArgs[..count]);
@@ -31,6 +58,14 @@ internal readonly record struct MemberContext(LoadedAssembly Assembly, TypeDefin
     }
 
     internal RawCall Method(EntityHandle handle)
+    {
+        methods ??= [];
+        if (!methods.TryGetValue(handle, out var call))
+            methods.Add(handle, call = DecodeMethod(handle));
+        return call;
+    }
+
+    private RawCall DecodeMethod(EntityHandle handle)
     {
         bool specified = handle.Kind == HandleKind.MethodSpecification;
         ImmutableArray<TypeInfo> arguments = [];
@@ -58,6 +93,14 @@ internal readonly record struct MemberContext(LoadedAssembly Assembly, TypeDefin
     }
 
     internal FieldSite Field(EntityHandle handle)
+    {
+        fields ??= [];
+        if (!fields.TryGetValue(handle, out var field))
+            fields.Add(handle, field = DecodeField(handle));
+        return field;
+    }
+
+    private FieldSite DecodeField(EntityHandle handle)
     {
         if (handle.Kind == HandleKind.FieldDefinition)
         {

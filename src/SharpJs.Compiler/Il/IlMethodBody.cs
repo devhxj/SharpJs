@@ -38,7 +38,7 @@ public sealed class IlMethodBody
     public bool LocalVariablesInitialized { get; }
     public ImmutableArray<ExceptionRegion> ExceptionRegions { get; }
     public ImmutableArray<IlInstruction> Instructions { get; }
-    /// <summary>依赖发现和框架实现检查使用原指令中的引用子集，保留顺序和重复站点。</summary>
+    /// <summary>依赖发现使用原指令中的引用子集，保留顺序和重复站点。</summary>
     internal ImmutableArray<IlInstruction> ReferenceSites { get; }
     private readonly int[] blockEnds;
 

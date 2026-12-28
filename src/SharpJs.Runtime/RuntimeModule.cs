@@ -108,6 +108,8 @@ public static partial class RuntimeModule
         DifferentialCase = "ExceptionConstructors.ParameterAndCause")]
     [Jazor(Op.Compile, "instance void System.NotSupportedException::.ctor(string)", nameof(RuntimeOp.NewException),
         DifferentialCase = "ExceptionConstructors.UnsupportedOperation")]
+    [Jazor(Op.Compile, "instance void System.PlatformNotSupportedException::.ctor()", nameof(RuntimeOp.NewException),
+        DifferentialCase = "MathOps.UnsupportedPlatform")]
     public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
     {
         var error = new Error(FormatExceptionMessage(message, parameter));

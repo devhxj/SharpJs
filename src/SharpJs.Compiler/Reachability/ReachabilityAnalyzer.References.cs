@@ -32,24 +32,20 @@ internal static partial class ReachabilityAnalyzer
             if (!_hasExceptionFilters && !body.ExceptionRegions.IsDefaultOrEmpty)
                 _hasExceptionFilters = body.ExceptionRegions.Any(r => r.Kind == ExceptionRegionKind.Filter);
 
-            if (!body.LocalSignature.IsNil)
+            var members = session.Members(item.Assembly, item.DeclaringType, item.Inst, _formatter);
+            try
             {
-                try
+                foreach (var local in members.Locals(body.LocalSignature))
                 {
-                    var locals = metadata.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(_formatter, item.Inst);
-                    foreach (var local in locals)
-                    {
-                        RecordDefaultFactory(local, item.Module);
-                        MarkTypeInfo(local, metadata, item.Module);
-                    }
-                }
-                catch (BadImageFormatException exception)
-                {
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} 局部变量签名解码失败：{exception.Message}"));
+                    RecordDefaultFactory(local, item.Module);
+                    MarkTypeInfo(local, metadata, item.Module);
                 }
             }
+            catch (BadImageFormatException exception)
+            {
+                diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} 局部变量签名解码失败：{exception.Message}"));
+            }
 
-            var members = new MemberContext(item.Assembly, item.DeclaringType, item.Inst, _formatter);
             foreach (var instruction in body.ReferenceSites)
             {
                 try { FollowReference(item, members, instruction); }
@@ -82,8 +78,8 @@ internal static partial class ReachabilityAnalyzer
                     var field = members.Field(handle);
                     if (bindings.TryResolve(set, field, opcode, out var binding, out _))
                         RecordBindingHit(binding.FullSignature, binding, item.Module);
-                    else if (field.Definition.IsNil) ResolveFieldReference(item, field);
-                    else FollowField(item, field, opcode);
+                    else if (field.Definition.IsNil) ResolveFieldReference(item, field, opcode);
+                    else FollowField(item.Assembly, field.Definition, field.Context, item.Module, opcode);
                     break;
                 case HandleKind.MethodDefinition:
                 case HandleKind.MemberReference:
@@ -99,25 +95,20 @@ internal static partial class ReachabilityAnalyzer
                     FollowType(item, handle, opcode);
                     break;
                 case HandleKind.StandaloneSignature:
-                    var signature = metadata.GetStandaloneSignature((StandaloneSignatureHandle)handle).DecodeMethodSignature(_formatter, item.Inst);
+                    var signature = members.IndirectCall((StandaloneSignatureHandle)handle);
                     MarkTypeInfo(signature.ReturnType, metadata, item.Module);
                     foreach (var parameter in signature.ParameterTypes) MarkTypeInfo(parameter, metadata, item.Module);
                     break;
             }
         }
 
-        private void FollowField(MethodItem item, FieldSite site, ILOpCode opcode)
+        private void FollowField(LoadedAssembly assembly, FieldDefinitionHandle handle, Instantiation context,
+            Modules.ModuleRecord module, ILOpCode opcode)
         {
-            var metadata = item.Assembly.Metadata;
-            var field = metadata.GetFieldDefinition(site.Definition);
-            // ldtoken 直接引用 RVA 数据。ldsflda 只有在布局大小已知时才能从 PE 还原字节，
-            // 此时无需为编译器生成的布局类型保留 JS 存储和构造器。
-            if (opcode == ILOpCode.Ldtoken && field.GetRelativeVirtualAddress() != 0) return;
-            if (opcode == ILOpCode.Ldsflda && field.GetRelativeVirtualAddress() != 0 &&
-                TypeFacts.TryResolve(set, item.Assembly, site.Type,
-                    out var layout, out var definition) &&
-                layout.Metadata.GetTypeDefinition(definition).GetLayout().Size > 0) return;
-            MarkField(item.Assembly, site.Definition, site.Context, item.Module);
+            // RVA 数据由绑定器按托管布局读取。缺少布局时也不能替换成零初始化的 JS 字段。
+            if (opcode is ILOpCode.Ldtoken or ILOpCode.Ldsflda &&
+                assembly.Metadata.GetFieldDefinition(handle).GetRelativeVirtualAddress() != 0) return;
+            MarkField(assembly, handle, context, module);
         }
 
         private void FollowType(MethodItem item, EntityHandle handle, ILOpCode opcode)

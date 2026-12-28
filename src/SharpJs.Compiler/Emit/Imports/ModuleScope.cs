@@ -26,7 +26,7 @@ public static partial class JsEmitter
         bool hasFilters, StructuredMethodPipeline frontend, RuntimeRequirements requirements)
     {
         public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
-        internal readonly HashSet<IrMethod> MemoryScopes = new(ReferenceEqualityComparer.Instance);
+        internal HashSet<string>? RuntimeFields { get; init; }
         public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
         public List<string> RecoveredMachines { get; } = [];
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
@@ -58,7 +58,6 @@ public static partial class JsEmitter
         {
             _imports.Include(type._imports);
             ReferencedTypes.UnionWith(type.ReferencedTypes);
-            MemoryScopes.UnionWith(type.MemoryScopes);
             foreach (var pair in type.ExceptionPlans) ExceptionPlans.Add(pair.Key, pair.Value);
         }
 
@@ -94,6 +93,11 @@ public static partial class JsEmitter
             var name = Resolve(operation);
             _imports.AddPeer(Outputs.Runtime, name);
             requirements.Helpers.Add(name);
+            if (RegistersMemory(operation))
+            {
+                UseHelper(RuntimeOp.MemoryMark);
+                UseHelper(RuntimeOp.MemoryRelease);
+            }
         }
 
         public string Resolve(RuntimeOp operation) =>
@@ -102,6 +106,10 @@ public static partial class JsEmitter
         public CallExpression RuntimeCall(RuntimeOp operation, params Expression[] arguments) =>
             Helper(ModuleMember(catalog.Outputs.Runtime, Resolve(operation)), arguments);
     }
+
+    // 仅这三类操作会调用运行时的 RegisterBytes。普通 Span 视图和托管引用无需回收地址区间。
+    private static bool RegistersMemory(RuntimeOp operation) =>
+        operation is RuntimeOp.MemoryLocAlloc or RuntimeOp.MemoryPinnedReference or RuntimeOp.MemoryRvaPointer;
 
     private static void WriteImport(ModuleDocument.Builder output, string specifier, IEnumerable<ImportDeclarationSpecifier> bindings)
     {

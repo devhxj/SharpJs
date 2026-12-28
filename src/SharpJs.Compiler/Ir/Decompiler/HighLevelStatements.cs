@@ -15,10 +15,10 @@ internal sealed class RecoverySites
 }
 
 /// <summary>在块内挑选可恢复的语句，先保存操作身份，再交给 ILSpy 折叠。</summary>
-/// <remarks>方法级扫描只用于跳过无关方法。具体重写仍要通过块形状和访问器的绑定检查。</remarks>
+/// <remarks>读取时记录的候选只控制变换选择。具体重写仍要通过块形状和访问器的绑定检查。</remarks>
 internal sealed class HighLevelStatements : IBlockTransform
 {
-    // C# 解构和条件运算符的元数据名称。候选扫描和折叠后的绑定使用同一组规则。
+    // C# 解构和条件运算符的元数据名称。候选识别和折叠后的绑定使用同一组规则。
     private const string Deconstruct = "Deconstruct";
     private const string FalseOperator = "op_False";
     private const string TrueOperator = "op_True";

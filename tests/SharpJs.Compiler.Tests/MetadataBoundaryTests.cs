@@ -127,8 +127,9 @@ public sealed class MetadataBoundaryTests
         });
         var formatter = new TypeNameFormatter(set);
         var args = new Instantiation([formatter.GetPrimitiveType(PrimitiveTypeCode.Int32)], []);
-        var inner = new MemberContext(set.Main, nested, args, formatter);
-        var other = inner with { Caller = unrelated };
+        using var session = new Ir.ILAstSession(set, execution: true);
+        var inner = session.Members(set.Main, nested, args, formatter);
+        var other = session.Members(set.Main, unrelated, args, formatter);
         Assert.Equal("int32", inner.Field(field).Type.Display);
         Assert.Equal("!0", other.Field(field).Type.Display);
         foreach (EntityHandle target in new EntityHandle[] { method, reference })
@@ -136,6 +137,41 @@ public sealed class MetadataBoundaryTests
             Assert.Equal("int32", Assert.Single(inner.Method(target).Signature.ParameterTypes).Display);
             Assert.Equal("!0", Assert.Single(other.Method(target).Signature.ParameterTypes).Display);
         }
+    }
+
+    [Fact]
+    public void SharedStandaloneSignaturesRetainTypeAndMethodArgumentsInEachScope()
+    {
+        using var fixture = new MetadataFixture();
+        StandaloneSignatureHandle locals = default;
+        StandaloneSignatureHandle indirect = default;
+        TypeDefinitionHandle owner = default;
+        using var set = fixture.OpenSingle("Locals", b =>
+        {
+            // LOCAL_SIG (!0, !!0)
+            locals = b.AddStandaloneSignature([0x07, 0x02, 0x13, 0, 0x1e, 0]);
+            // DEFAULT !!0 (!0, !!0)
+            indirect = b.AddStandaloneSignature([0x00, 0x02, 0x1e, 0, 0x13, 0, 0x1e, 0]);
+            owner = b.AddStaticClass("", "Box`1", [], typeParams: ["T"], addModuleAttr: false);
+        });
+        using var session = new ILAstSession(set, execution: true);
+        var formatter = new TypeNameFormatter(set);
+        var number = formatter.GetPrimitiveType(PrimitiveTypeCode.Int32);
+        var text = formatter.GetPrimitiveType(PrimitiveTypeCode.String);
+        var args = new Instantiation([number], [text]);
+        var first = session.Members(set.Main, owner, args, formatter);
+        var types = first.Locals(locals);
+        Assert.Equal([number, text], types.ToArray());
+        Assert.True(types == session.Members(set.Main, owner, args, formatter).Locals(locals));
+        var other = session.Members(set.Main, owner, new([text], [number]), formatter);
+        Assert.Equal([text, number], other.Locals(locals).ToArray());
+        Assert.Empty(other.Locals(default));
+        var call = first.IndirectCall(indirect);
+        Assert.Equal(text, call.ReturnType);
+        Assert.Equal(types.ToArray(), call.ParameterTypes.ToArray());
+        Assert.True(call.ParameterTypes == first.IndirectCall(indirect).ParameterTypes);
+        Assert.Equal(number, other.IndirectCall(indirect).ReturnType);
+        Assert.Equal(other.Locals(locals).ToArray(), other.IndirectCall(indirect).ParameterTypes.ToArray());
     }
 
     [Fact]
@@ -163,7 +199,7 @@ public sealed class MetadataBoundaryTests
         Assert.Equal(first.FullSignature, second.FullSignature);
         Assert.Equal(methods[0], first.Resolve(set.Main, owner, formatter));
         Assert.Equal(methods[1], second.Resolve(set.Main, owner, formatter));
-        var direct = members with { Context = second.Context };
+        var direct = new MemberContext(set.Main, owner, second.Context, formatter);
         Assert.Equal(methods[1], direct.Method(methods[1]).Resolve(set.Main, owner, formatter));
     }
 

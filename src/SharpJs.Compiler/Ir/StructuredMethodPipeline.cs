@@ -55,50 +55,42 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     internal BindingFacts Bindings { get; } = new();
     public List<MethodTranslation> Translations { get; } = [];
 
-    // Dependency discovery and translation share a single binding pass.
-    // A captured local is projected after discovery, once its owner is known.
-    private readonly Dictionary<IrMethod, BoundMethod> prepared = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<IrMethod, ILAstMethodResult> recoveredTrees = new(ReferenceEqualityComparer.Instance);
+    // 依赖和翻译必须看到完全相同的树和绑定。捕获投影在局部函数归属确定后单独处理。
+    private readonly Dictionary<IrMethod, (ILAstMethodResult Tree, BoundMethod Bound)> pending =
+        new(ReferenceEqualityComparer.Instance);
 
     internal ILAstSession Session => session;
 
-    internal void Register(IrMethod method, ILAstMethodResult tree) => recoveredTrees.Add(method, tree);
+    internal void Register(IrMethod method, ILAstMethodResult tree) =>
+        pending.Add(method, (tree, new BoundMethod(method, null)));
 
-    // Some ILSpy transforms synthesize operations with no one-to-one CIL site.
-    // Discover their imports before module names are reserved, and consume
-    // exactly the same transformed tree during translation.
-    internal IEnumerable<RuntimeOp> RecoveredHelpers(IrMethod input)
+    /// <summary>导入规划读取已登记的绑定和 ILSpy 合成操作，不重读方法或再次遍历函数。</summary>
+    internal (BoundMethod Bound, IReadOnlyList<RuntimeOp> Helpers) Dependencies(IrMethod input)
     {
-        if (input.Assembly == null) return [];
-        if (!recoveredTrees.TryGetValue(input, out var tree))
-            recoveredTrees.Add(input, tree = session.Read(input.Assembly, input.MethodHandle));
-        return tree.Function == null ? [] : RecoveredDependencies.Collect(tree.Function);
-    }
-
-    internal BoundMethod Prepare(IrMethod input)
-    {
-        if (!prepared.TryGetValue(input, out var bound))
-            prepared.Add(input, bound = new BoundMethod(input, null));
-        return bound;
+        var method = pending[input];
+        return (method.Bound, method.Tree.Dependencies.Helpers);
     }
 
     internal sealed class TranslationFailure(string message) : Exception(message);
+
+    /// <summary>独立格式化已经离开原编译会话的验证结果。每次预览拥有独立的可变树。</summary>
+    internal StructuredMethodIr Preview(IrMethod input)
+    {
+        Register(input, session.Read(input.Assembly!, input.MethodHandle));
+        return Run(input, input.ExceptionRegions.IsEmpty ? null : MethodStructurer.PlanExceptionScopes(input, true), null);
+    }
 
     public StructuredMethodIr Run(IrMethod input, MethodStructurer.ExceptionPlan? plan, LocalFunctions.Projection? projection,
         bool isExport = false)
     {
         var trace = new TranslationTrace();
-        if (input.Assembly == null)
-            throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — missing input image");
-
-        var bound = prepared.Remove(input, out var existing) && projection == null
-            ? existing : new BoundMethod(input, projection);
-        var recoveredTree = recoveredTrees.Remove(input, out var cached)
-            ? cached : session.Read(input.Assembly, input.MethodHandle);
+        if (!pending.Remove(input, out var method) || input.Assembly == null)
+            throw new TranslationFailure($"{input.DisplayName} — 当前会话没有待翻译的方法树。");
+        var bound = projection == null ? method.Bound : new BoundMethod(input, projection);
 
         // A rejected visitor may have consumed parts of its ILFunction. Retry on a
         // fresh tree but preserve the binding proof and the first rejection reason.
-        var tree = Translate(recoveredTree, bound, plan, trace, ILAstPipeline.ExecutionProfile)
+        var tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile)
             ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true),
                 bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative")
             ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +

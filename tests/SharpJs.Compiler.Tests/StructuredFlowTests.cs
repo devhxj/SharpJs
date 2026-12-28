@@ -201,14 +201,17 @@ public sealed class StructuredFlowTests
                 LocalSignature: locals)], modulePath: "analysis.mjs");
         });
         var diagnostics = new List<Diagnostics.Diagnostic>();
-        var method = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
-            set.Main.Metadata.MethodDefinitions.Single(), new TypeNameFormatter(set), Bindings.BindingTable.Default, diagnostics);
+        using var pipeline = new StructuredMethodPipeline(set);
+        var method = IrBuilder.BuildInScope(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
+            set.Main.Metadata.MethodDefinitions.Single(), new TypeNameFormatter(set), Bindings.BindingTable.Default,
+            diagnostics, new IrBuilder.LoweringScope(), pipeline);
         Assert.Empty(diagnostics);
         Assert.NotNull(method);
         var original = method.Format();
-        using var pipeline = new StructuredMethodPipeline(set);
         var first = pipeline.Run(method, null, null);
-        var second = pipeline.Run(method, null, null);
+        Assert.Throws<StructuredMethodPipeline.TranslationFailure>(() => pipeline.Run(method, null, null));
+        Assert.Single(pipeline.Translations);
+        var second = pipeline.Preview(method);
         Assert.Equal(original, method.Format());
         Assert.Equal(first.Describe(), second.Describe());
         Assert.NotSame(first.Body, second.Body);
