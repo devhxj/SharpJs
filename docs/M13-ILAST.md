@@ -13,7 +13,7 @@
 
 ## 生产路径与八项实现
 
-[编译器](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 直接引用 ILSpy，CLI 经编译器使用。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 使用 ILSpy 的 ILReader、ILFunction 和分阶段变换。类型化栈槽和 CFG 用于验证 CIL、确定绑定、地址与值复制语义。[结构化方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 消费恢复后的 ILAst，SharpJs 通过 Acornima ESTree 生成 ES2022。运行生成模块无需 ILSpy。
+[编译器](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 直接引用 ILSpy，CLI 经编译器使用。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 使用 ILSpy 的 ILReader、ILFunction 和分阶段变换。ILSpy 负责栈合并与控制流恢复。SharpJs 确定绑定、地址与值复制语义。[结构化方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 消费恢复后的 ILAst，SharpJs 通过 Acornima ESTree 生成 ES2022。运行生成模块无需 ILSpy。
 
 | 领域 | 关键行为与实现入口 | 可复查输入 |
 |---|---|---|

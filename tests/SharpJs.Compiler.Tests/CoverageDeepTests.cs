@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
@@ -152,42 +153,75 @@ public sealed class CoverageDeepTests
     public void IlFormatter_RendersAllOperandKindsAndFloats()
     {
         using var fixture = new MetadataFixture();
-        using var set = fixture.OpenSingle("FormatMod", b => b.AddStaticClass("", "M",
-            [new("F", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], modulePath: "f.js"));
-        var formatter = new TypeNameFormatter(set);
-        var body = new IlMethodBody
+        using var set = fixture.OpenSingle("FormatMod", b =>
         {
-            MaxStack = 7, LocalVariablesInitialized = true, LocalSignatureToken = 0x11000001, Size = 12,
-            Instructions =
-            [
-                Ins(0, OperandKind.None),
-                Ins(1, OperandKind.Int8, -1),
-                Ins(2, OperandKind.Int32, 42),
-                Ins(3, OperandKind.Int64, 123),
-                Ins(4, OperandKind.Float32, floating: double.NaN),
-                Ins(5, OperandKind.Float64, floating: double.PositiveInfinity),
-                Ins(6, OperandKind.Float64, floating: double.NegativeInfinity),
-                Ins(7, OperandKind.Float64, floating: 1.5),
-                Ins(8, OperandKind.Var, 3),
-                Ins(9, OperandKind.BranchTarget, 0x10),
-                Ins(10, OperandKind.Switch, targets: [0x10, 0x20]),
-                Ins(11, OperandKind.Token, token: 0x01000001),
-            ],
-            ExceptionRegions =
-            [
-                new IlExceptionRegion(ExceptionRegionKind.Catch, 0, 1, 2, 3, -1, 0x01000001),
-                new IlExceptionRegion(ExceptionRegionKind.Filter, 0, 1, 2, 3, 4, 0),
-                new IlExceptionRegion(ExceptionRegionKind.Finally, 0, 1, 2, 3, -1, 0),
-            ],
-        };
-        var text = IlFormatter.FormatBody(set.Main, body, formatter);
+            var type = b.AddTypeRef(b.CoreLib, "System", "Exception");
+            var locals = b.AddStandaloneSignature([0x07, 0x01, 0x08]); // locals (int32)
+            b.AddStaticClass("", "M", [new("F", b.VoidMethodSig(false, 0), MaxStack: 7, LocalSignature: locals,
+                Body: enc =>
+                {
+                    var start = enc.DefineLabel();
+                    var filter = enc.DefineLabel();
+                    var handler = enc.DefineLabel();
+                    var other = enc.DefineLabel();
+                    var cleanup = enc.DefineLabel();
+                    var end = enc.DefineLabel();
+                    enc.MarkLabel(start);
+                    var second = enc.DefineLabel();
+                    enc.LoadConstantI4(-42);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.MarkLabel(second);
+                    enc.LoadConstantI4(1024);
+                    enc.OpCode(ILOpCode.Stloc_s);
+                    enc.CodeBuilder.WriteByte(0);
+                    enc.LoadConstantI8(123);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.LoadConstantR4(float.NaN);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.LoadConstantR8(double.PositiveInfinity);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.LoadConstantR8(double.NegativeInfinity);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.LoadConstantR8(1.5);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.OpCode(ILOpCode.Ldtoken);
+                    enc.Token(type);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.LoadConstantI4(2);
+                    var table = enc.Switch(2);
+                    table.Branch(start);
+                    table.Branch(second);
+                    enc.Branch(ILOpCode.Leave_s, end);
+                    enc.MarkLabel(filter);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.OpCode(ILOpCode.Ldc_i4_1);
+                    enc.OpCode(ILOpCode.Endfilter);
+                    enc.MarkLabel(handler);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.Branch(ILOpCode.Leave_s, end);
+                    enc.MarkLabel(other);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.Branch(ILOpCode.Leave_s, end);
+                    enc.MarkLabel(cleanup);
+                    enc.OpCode(ILOpCode.Endfinally);
+                    enc.MarkLabel(end);
+                    enc.OpCode(ILOpCode.Ret);
+                    enc.ControlFlowBuilder!.AddFilterRegion(start, filter, handler, other, filter);
+                    enc.ControlFlowBuilder.AddCatchRegion(start, filter, other, cleanup, type);
+                    enc.ControlFlowBuilder.AddFinallyRegion(start, cleanup, cleanup, end);
+                })], modulePath: "f.js");
+        });
+        var body = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1));
+        var text = IlFormatter.FormatBody(set.Main, body, new TypeNameFormatter(set));
         Assert.Contains(".maxstack 7", text, StringComparison.Ordinal);
-        Assert.Contains("init", text, StringComparison.Ordinal);
+        Assert.Contains(".locals init", text, StringComparison.Ordinal);
         Assert.Contains("NaN", text, StringComparison.Ordinal);
         Assert.Contains("Infinity", text, StringComparison.Ordinal);
         Assert.Contains("-Infinity", text, StringComparison.Ordinal);
-        Assert.Contains("filter IL_0004", text, StringComparison.Ordinal);
-        Assert.Contains("IL_0010, IL_0020", text, StringComparison.Ordinal);
+        Assert.Contains("filter IL_", text, StringComparison.Ordinal);
+        Assert.Contains("System.Exception", text, StringComparison.Ordinal);
+        Assert.Contains("finally IL_", text, StringComparison.Ordinal);
+        Assert.Contains("(IL_0000, IL_0003)", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -230,9 +264,6 @@ public sealed class CoverageDeepTests
         Assert.Equal("Int32Array", MarshallingTable.For(new TypeInfo("int32[]", TypeSource.Other, GenericArgs: [new TypeInfo("int32", TypeSource.Other)])).DtsType);
         Assert.Equal("Array<unknown>", MarshallingTable.For(new TypeInfo("int32[]", TypeSource.Other)).DtsType);
     }
-
-    private static IlInstruction Ins(int offset, OperandKind kind, long integer = 0, double floating = 0, ImmutableArray<int> targets = default, int token = 0)
-        => new(offset, new IlOpCode(0, "nop", System.Reflection.Emit.OperandType.InlineNone, 1), new IlOperand(kind, integer, floating, targets, token), offset + 1);
 
     [Fact]
     public void TypePlan_AndMarshallingTable_CoverBoundaryBranches()

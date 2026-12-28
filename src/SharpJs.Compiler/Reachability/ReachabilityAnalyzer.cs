@@ -3,6 +3,7 @@ using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 
@@ -80,7 +81,15 @@ public static partial class ReachabilityAnalyzer
     /// <remarks>启用 <paramref name="enableRta"/> 后，已分配类型与虚槽共同决定还需保留的实现。</remarks>
     public static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules, IEnumerable<Diagnostic>? priorDiagnostics = null, BindingTable? bindings = null, bool enableRta = false)
     {
-        var state = new State(set, modules, [.. priorDiagnostics ?? []], bindings, enableRta);
+        using var session = new ILAstSession(set);
+        return AnalyzeInScope(set, modules, priorDiagnostics, bindings, enableRta, session);
+    }
+
+    /// <summary>完整编译时沿用绑定与翻译的执行会话。独立扫描只读取变换前的树。</summary>
+    internal static ReachabilityResult AnalyzeInScope(AssemblySet set, IReadOnlyList<ModuleRecord> modules,
+        IEnumerable<Diagnostic>? priorDiagnostics, BindingTable? bindings, bool enableRta, ILAstSession session)
+    {
+        var state = new State(set, modules, [.. priorDiagnostics ?? []], bindings, enableRta, session);
         state.Run();
         return state.BuildResult();
     }
@@ -101,7 +110,8 @@ public static partial class ReachabilityAnalyzer
     private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge);
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
-    private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics, BindingTable? bindings, bool enableRta)
+    private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics,
+        BindingTable? bindings, bool enableRta, ILAstSession session)
     {
         private readonly TypeNameFormatter _formatter = new(set);
         private readonly FrameworkBodies _frameworkBodies = new();

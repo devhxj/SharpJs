@@ -1,12 +1,12 @@
-# IL reader 对照
+# CIL 读取与验证
 
-**断言什么**　SharpJs 的 IL reader 对语料库全部方法体逐 opcode 还原 ILSpy/ildasm 给出的指令流、偏移与异常区域（GOAL §10.2）。
+[GOAL §10.2](../../../GOAL.md#102-cil-读取与验证) 要求逐方法核对原始指令和异常区域。[IlReaderConformance](IlReaderConformance/ConformanceRun.cs) 对每个有方法体的定义执行以下检查。
 
-**状态**　M0 起落地并随各里程碑持续扩展至 M16。对照工具 `IlReaderConformance/` 直接引用 `Microsoft.NETCore.ILDAsm` 11.0.1（按 RID 自动还原）与 `ICSharpCode.Decompiler` 11.3.0.10298 双 oracle，CI 与本地验收共核对 35 个程序集。
+- [Microsoft ildasm](IlReaderConformance/MethodComparer.cs) 独立核对方法头、操作码、偏移、操作数和异常表。无法核对的操作数计入 `unverified`。
+- [字节回写](IlReaderConformance/IlSpyOracle.cs) 用 `InstructionEncoder` 和 `BlobBuilder` 将站点重新编码，逐字节与 PE 中的方法指令流比较。浮点常量保留原始位，分支和 `switch` 的绝对目标还原为相对偏移。
+- ILSpy 的 `SkipOperand`、`DecodeUserString` 和 `ILStructure` 分别核对指令边界、字符串和异常范围。这些检查与生产读取共用 ILSpy，独立的语义对照来自 `ildasm`。
 
 ## 语料 `corpus/`
-
-三个 C# 项目，来自 2026-12-21 废弃的旧目标（GOAL v0.10）。保留它们是因为编译产物覆盖大量 C# 降级形态，名称沿用旧目标。
 
 | 项目 | 目标框架 | 说明 |
 |---|---|---|
@@ -20,48 +20,13 @@
 
 ## 构建与运行
 
-需要 .NET SDK `11.0.100`（`global.json` 钉定）与 NuGet 还原；`IlReaderConformance` 会按 RID 自动还原 `Microsoft.NETCore.ILDAsm` 11.0.1（也可传 `--ildasm=<path>` 或设置 `ILDASM` 环境变量覆盖）。从仓库根目录运行：
+在仓库根目录运行以下单程序集示例。项目按 RID 还原 `Microsoft.NETCore.ILDAsm`，也可传 `--ildasm=<path>` 或设置 `ILDASM`。与 CI 一致的完整输入和命令见[路线图](../../../ROADMAP.md#复现与验证命令)，实际结果见[交接记录](../../../HANDOFF.md)。
 
 ```sh
 dotnet build SharpJs.slnx -c Release
-
-# 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
-
-# 双 oracle 对照（Microsoft ildasm 11.0.1 + ILSpy 11.3.0.10298，35 个 DLL，与 .github/workflows/ci.yml 同步）
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
-  src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
-  src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
-  src/SharpJs.Runtime/bin/Release/net11.0/SharpJs.Runtime.dll \
-  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
-  tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
-  tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \
-  tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll \
-  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll \
-  tests/conformance/real-library/RealLibrary/bin/Release/net11.0/Fastenshtein.dll \
-  tests/corpus/greetings/bin/Release/net11.0/Greetings.dll \
-  tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll \
-  tests/corpus/numerics-and-objects/bin/Release/net11.0/NumericsAndObjects.dll \
-  tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll \
-  tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll \
-  tests/corpus/bcl-bindings/bin/Release/net11.0/BclBindings.dll \
-  tests/corpus/extensions/bin/Release/net11.0/Extensions.dll \
-  tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll \
-  tests/corpus/ilspy-adoption/bin/Release/net11.0/ILSpyAdoption.dll \
-  tests/corpus/high-level/bin/Release/net11.0/HighLevel.dll \
-  tests/corpus/suspension/bin/Release/net11.0/Suspension.dll \
-  tests/corpus/m11-semantics/bin/Release/net11.0/m11-semantics.dll \
-  tests/corpus/m12-types/bin/Release/net11.0/m12-types.dll \
-  tests/corpus/async-m12/bin/Release/net11.0/async-m12.dll \
-  tests/corpus/m13-composition/bin/Release/net11.0/m13-composition.dll \
-  tests/corpus/scenario-*/bin/Release/net11.0/scenario-*.dll
+  tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll
 ```
 
-2026-12-25 M16 实测记录（35 个 DLL，`Microsoft.NETCore.ILDAsm` 11.0.1 + `ICSharpCode.Decompiler` 11.3.0.10298，见 [M16 规则清单](../../../docs/M16-CONTRACTS.md)）：26274 个方法、314858 条指令、380 个异常区域，`ildasm` 与 `ILSpy` 两条腿均 0 问题 0 未核对。
-
-## 用途与限制
-
-- **用途**：IL reader 对照的输入（M0）；异常区域形状参考（M3）。
-- **不能当差分语料**：这些类没有 `[ESModule]`，也调用了大量尚无绑定的 BCL API。差分语料放在 `tests/corpus/`。
-- **目标框架**：`SyntaxCases` / `GraphCases` 为 `net11.0`（与 O8 基线一致），`LegacyInterface` 保持 `netstandard2.0` 以覆盖跨框架接口元数据形态。
-- **自检不是验收证据**：运行通过只说明语料在 CoreCLR 上可构建、行为自洽。
+验收要求 `problems=0 unverified=0 ilspyProblems=0`。语料自检只验证 CoreCLR 上的行为。带 `[ESModule]` 的执行差分另见 [tests/corpus](../../corpus/)。畸形方法体与原始诊断位置由 [M1CompilerTests](../../SharpJs.Compiler.Tests/M1CompilerTests.cs) 覆盖。

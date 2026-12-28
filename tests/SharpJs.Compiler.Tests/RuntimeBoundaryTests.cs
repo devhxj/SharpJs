@@ -1,12 +1,11 @@
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using Acornima;
-using System.Reflection.PortableExecutable;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using Xunit;
 using MethodAttributes = System.Reflection.MethodAttributes;
@@ -338,22 +337,19 @@ public sealed class RuntimeBoundaryTests
     }
 
     [Fact]
-    public void OpCodeInventory_CoversBothWidthsAndDecodesLongArgumentIndexes()
+    public void RawSites_PreserveBothOpcodeWidthsAndLongArgumentIndexes()
     {
-        var codes = Enumerable.Range(0, 256).SelectMany(i => new[] { OpCodeTable.One((byte)i), OpCodeTable.Two((byte)i) })
-            .OfType<IlOpCode>().ToArray();
-        Assert.Equal(codes.Length, OpCodeTable.Count);
-        Assert.Equal(codes.Length, codes.DistinctBy(c => c.Value).Count());
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("WideArgs", b => b.AddStaticClass("", "Api",
             [new("Read", b.VoidMethodSig(false, 0, Enumerable.Repeat<Action<SignatureTypeEncoder>>(p => p.Int32(), 258).ToArray()),
                 Body: enc => { enc.LoadArgument(257); enc.OpCode(ILOpCode.Pop); enc.OpCode(ILOpCode.Ret); })], modulePath: "api.js"));
-        var definition = set.Main.Metadata.GetMethodDefinition(MetadataTokens.MethodDefinitionHandle(1));
-        var body = IlReader.Read(set.Main.PE.GetMethodBody(definition.RelativeVirtualAddress));
+        var body = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1));
         var load = body.Instructions[0];
-        Assert.Equal("ldarg", load.OpCode.Mnemonic);
-        Assert.Equal(257, load.Operand.Integer);
+        Assert.Equal("ldarg", load.Mnemonic);
+        Assert.Equal(257, load.Integer);
         Assert.Equal(4, load.Size);
+        Assert.Equal(ILOpCode.Pop, body.Instructions[1].OpCode);
+        Assert.Equal(1, body.Instructions[1].Size);
     }
 
     [Fact]

@@ -9,45 +9,40 @@ namespace SharpJs.Compiler.Ir;
 internal sealed record NumericConversion(IrConvKind Kind, StackType Stack, bool Overflow = false,
     bool UnsignedSource = false, BigInteger Minimum = default, BigInteger Maximum = default)
 {
-    private static readonly Dictionary<string, NumericConversion> Instructions = new(StringComparer.Ordinal);
     private static readonly Dictionary<(PrimitiveTypeCode, bool, bool), IrConvKind> Targets = [];
     private static readonly Dictionary<IrConvKind, NumericConversion> Operations = [];
 
     static NumericConversion()
     {
-        Integral(PrimitiveTypeCode.SByte, "i1", IrConvKind.I1, IrConvKind.OvfI1, IrConvKind.OvfI1Un, sbyte.MinValue, sbyte.MaxValue);
-        Integral(PrimitiveTypeCode.Byte, "u1", IrConvKind.U1, IrConvKind.OvfU1, IrConvKind.OvfU1Un, byte.MinValue, byte.MaxValue);
-        Integral(PrimitiveTypeCode.Int16, "i2", IrConvKind.I2, IrConvKind.OvfI2, IrConvKind.OvfI2Un, short.MinValue, short.MaxValue);
-        Integral(PrimitiveTypeCode.UInt16, "u2", IrConvKind.U2, IrConvKind.OvfU2, IrConvKind.OvfU2Un, ushort.MinValue, ushort.MaxValue);
-        Integral(PrimitiveTypeCode.Int32, "i4", IrConvKind.I4, IrConvKind.OvfI4, IrConvKind.OvfI4Un, int.MinValue, int.MaxValue);
-        Integral(PrimitiveTypeCode.UInt32, "u4", IrConvKind.U4, IrConvKind.OvfU4, IrConvKind.OvfU4Un, uint.MinValue, uint.MaxValue);
-        Integral(PrimitiveTypeCode.Int64, "i8", IrConvKind.I8, IrConvKind.OvfI8, IrConvKind.OvfI8Un, long.MinValue, long.MaxValue, StackType.Int64);
-        Integral(PrimitiveTypeCode.UInt64, "u8", IrConvKind.U8, IrConvKind.OvfU8, IrConvKind.OvfU8Un, ulong.MinValue, ulong.MaxValue, StackType.Int64);
-        Integral(PrimitiveTypeCode.IntPtr, "i", IrConvKind.I, IrConvKind.OvfI, IrConvKind.OvfIUn, long.MinValue, long.MaxValue, StackType.NativeInt);
-        Integral(PrimitiveTypeCode.UIntPtr, "u", IrConvKind.U, IrConvKind.OvfU, IrConvKind.OvfUUn, ulong.MinValue, ulong.MaxValue, StackType.NativeInt);
-        Register("conv.r4", new(IrConvKind.R4, StackType.Float64));
-        Register("conv.r8", new(IrConvKind.R8, StackType.Float64));
-        Register("conv.r.un", new(IrConvKind.RUn, StackType.Float64, UnsignedSource: true));
+        Integral(PrimitiveTypeCode.SByte, IrConvKind.I1, IrConvKind.OvfI1, IrConvKind.OvfI1Un, sbyte.MinValue, sbyte.MaxValue);
+        Integral(PrimitiveTypeCode.Byte, IrConvKind.U1, IrConvKind.OvfU1, IrConvKind.OvfU1Un, byte.MinValue, byte.MaxValue);
+        Integral(PrimitiveTypeCode.Int16, IrConvKind.I2, IrConvKind.OvfI2, IrConvKind.OvfI2Un, short.MinValue, short.MaxValue);
+        Integral(PrimitiveTypeCode.UInt16, IrConvKind.U2, IrConvKind.OvfU2, IrConvKind.OvfU2Un, ushort.MinValue, ushort.MaxValue);
+        Integral(PrimitiveTypeCode.Int32, IrConvKind.I4, IrConvKind.OvfI4, IrConvKind.OvfI4Un, int.MinValue, int.MaxValue);
+        Integral(PrimitiveTypeCode.UInt32, IrConvKind.U4, IrConvKind.OvfU4, IrConvKind.OvfU4Un, uint.MinValue, uint.MaxValue);
+        Integral(PrimitiveTypeCode.Int64, IrConvKind.I8, IrConvKind.OvfI8, IrConvKind.OvfI8Un, long.MinValue, long.MaxValue, StackType.Int64);
+        Integral(PrimitiveTypeCode.UInt64, IrConvKind.U8, IrConvKind.OvfU8, IrConvKind.OvfU8Un, ulong.MinValue, ulong.MaxValue, StackType.Int64);
+        Integral(PrimitiveTypeCode.IntPtr, IrConvKind.I, IrConvKind.OvfI, IrConvKind.OvfIUn, long.MinValue, long.MaxValue, StackType.NativeInt);
+        Integral(PrimitiveTypeCode.UIntPtr, IrConvKind.U, IrConvKind.OvfU, IrConvKind.OvfUUn, ulong.MinValue, ulong.MaxValue, StackType.NativeInt);
+        Register(new(IrConvKind.R4, StackType.Float64));
+        Register(new(IrConvKind.R8, StackType.Float64));
+        Register(new(IrConvKind.RUn, StackType.Float64, UnsignedSource: true));
     }
 
-    private static void Integral(PrimitiveTypeCode type, string suffix, IrConvKind plain, IrConvKind check,
+    private static void Integral(PrimitiveTypeCode type, IrConvKind plain, IrConvKind check,
         IrConvKind unsigned, BigInteger min, BigInteger max, StackType stack = StackType.Int32)
     {
-        Register($"conv.{suffix}", new(plain, stack, false, false, min, max));
-        Register($"conv.ovf.{suffix}", new(check, stack, true, false, min, max));
-        Register($"conv.ovf.{suffix}.un", new(unsigned, stack, true, true, min, max));
+        Register(new(plain, stack, false, false, min, max));
+        Register(new(check, stack, true, false, min, max));
+        Register(new(unsigned, stack, true, true, min, max));
         Targets.Add((type, false, false), plain);
         Targets.Add((type, true, false), check);
         Targets.Add((type, true, true), unsigned);
     }
 
-    private static void Register(string mnemonic, NumericConversion conversion)
-    {
-        Instructions.Add(mnemonic, conversion);
-        Operations.Add(conversion.Kind, conversion);
-    }
+    private static void Register(NumericConversion conversion) => Operations.Add(conversion.Kind, conversion);
 
-    internal static NumericConversion? Decode(string mnemonic) => Instructions.GetValueOrDefault(mnemonic);
+    internal static NumericConversion? Decode(ILOpCode code) => Operations.GetValueOrDefault((IrConvKind)code);
     internal static NumericConversion For(IrConvKind kind) => Operations[kind];
 
     internal static bool IsUnsigned(PrimitiveTypeCode type) => type is PrimitiveTypeCode.Byte or PrimitiveTypeCode.UInt16

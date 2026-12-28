@@ -8,7 +8,7 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    // ldind/ldelem 的短形式把元素类型编码在操作码中。按 OpCode.Value 查表，
+    // ldind/ldelem 的短形式把元素类型编码在操作码中。按 ILOpCode 取元素类型，
     // 再从同一 PrimitiveStorage 推导栈类别、宽度和浮点归一化。
     private static bool LowerIndirectLoad(ref LowerContext ctx, IlInstruction insn)
     {
@@ -41,7 +41,7 @@ public static partial class IrBuilder
         if (!ctx.TryPop(insn, out var refSlot, out var refState)) return false;
         var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
         var storage = PrimitiveStorage.FromType(typeInfo);
-        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, typeInfo);
+        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, typeInfo);
         var resultSlot = ctx.Push(st, storage.IsFloat32, isStruct, exactType: typeInfo);
         if (refState.IsDirectRef)
             ctx.Ops.Add(new IrCopy(resultSlot, st, refSlot));
@@ -62,13 +62,13 @@ public static partial class IrBuilder
     private static bool LowerArrayLoad(ref LowerContext ctx, IlInstruction insn)
     {
         // 带类型令牌的 ldelem 保留精确类型。短形式只给出栈类别及读取时的强制转换。
-        var type = insn.OpCode.OperandType == System.Reflection.Emit.OperandType.InlineType ? OperandType(ref ctx, insn) : null;
+        var type = insn.HasToken ? OperandType(ref ctx, insn) : null;
         if (!ctx.TryPop(insn, out var index, out _) || !ctx.TryPop(insn, out var array, out _)) return false;
         var clone = type is not null && TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter);
         var element = type ?? MemoryAccess.ElementType(insn.OpCode);
         var storage = PrimitiveStorage.FromType(element);
         var stack = type is null ? StackTypeOf(element) :
-            clone ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, type);
+            clone ? StackType.ValueType : StorageStack(ctx.Formatter, type);
         var slot = ctx.Push(stack, storage.IsFloat32, clone, exactType: type);
         ctx.Ops.Add(new IrLoadElem(slot, stack, array, index, clone, storage.LoadCoercion));
         return true;
@@ -76,7 +76,7 @@ public static partial class IrBuilder
 
     private static bool LowerArrayStore(ref LowerContext ctx, IlInstruction insn)
     {
-        var type = insn.OpCode.OperandType == System.Reflection.Emit.OperandType.InlineType ? OperandType(ref ctx, insn) : null;
+        var type = insn.HasToken ? OperandType(ref ctx, insn) : null;
         if (!ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var index, out _) ||
             !ctx.TryPop(insn, out var array, out var state)) return false;
         var clone = type is not null && TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter);

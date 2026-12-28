@@ -136,21 +136,10 @@ public static partial class ReachabilityAnalyzer
             var metadata = item.Assembly.Metadata;
             var method = metadata.GetMethodDefinition(item.Handle);
             if (method.GetGenericParameters().Count != 0) return false;
-            var result = method.DecodeSignature(_formatter, item.Inst).ReturnType;
-            if (SuspensionShape.Classify(result).Kind is not (StateMachineKind.Iterator or StateMachineKind.AsyncIterator))
-                return false;
-            // 返回协议只能筛出候选。特性里的 System.Type 使用反射嵌套名，须与实际构造的类型一致。
-            foreach (var handle in method.GetCustomAttributes())
-            {
-                var attr = metadata.GetCustomAttribute(handle);
-                if (Ir.StateMachineAdoption.AttributeTypeName(metadata, attr.Constructor) is not
-                    (Ir.StateMachineAdoption.IteratorAttribute or Ir.StateMachineAdoption.AsyncIteratorAttribute)) continue;
-                var blob = metadata.GetBlobReader(attr.Value);
-                if (blob.RemainingBytes >= 3 && blob.ReadUInt16() == 1 &&
-                    blob.ReadSerializedString() == item.Assembly.TypeName(target.DeclaringType).Replace('/', '+'))
-                    return true;
-            }
-            return false;
+            var kind = SuspensionShape.Classify(method.DecodeSignature(_formatter, item.Inst).ReturnType).Kind;
+            return kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator &&
+                StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is { } machine &&
+                machine.Kind == kind && machine.Type == target.DeclaringType;
         }
     }
 }

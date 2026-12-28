@@ -2,7 +2,6 @@ using FieldAttributes = System.Reflection.FieldAttributes;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
@@ -14,7 +13,7 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    private static IlMethodBody? ReadVerifiedBody(LoadedAssembly ownerAssembly, MethodDefinitionHandle handle,
+    private static ILAstSession.MethodInput? ReadInput(ILAstSession session, LoadedAssembly ownerAssembly, MethodDefinitionHandle handle,
         MethodDefinition method, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics)
     {
         if (method.RelativeVirtualAddress != 0 && BindingScanner.TryReadInlineAttribute(ownerAssembly, handle, formatter, out _))
@@ -32,9 +31,9 @@ public static partial class IrBuilder
 
         try
         {
-            return ownerAssembly.ReadBody(handle);
+            return session.Input(ownerAssembly, handle, take: true);
         }
-        catch (Exception exception) when (exception is BadImageFormatException or IlFormatException)
+        catch (BadImageFormatException exception)
         {
             diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{display}：{exception.Message}"));
             return null;
@@ -68,7 +67,7 @@ public static partial class IrBuilder
             var isByRef = TypeShapeInfo.HasByReferenceShape(pType);
             var isStruct = !isByRef && TypeFacts.IsStructType(set, pType, formatter);
             var isF32 = pType.Display == "float32";
-            var st = isStruct ? StackType.ValueType : StorageStack(set, formatter, pType);
+            var st = isStruct ? StackType.ValueType : StorageStack(formatter, pType);
             parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, MarshallingTable.For(pType), isStruct, isByRef, isF32));
         }
         return parameters.MoveToImmutable();
@@ -80,11 +79,11 @@ public static partial class IrBuilder
     {
         var metadata = ownerAssembly.Metadata;
         var locals = ImmutableArray.CreateBuilder<IrLocal>();
-        if (body.LocalSignatureToken != 0)
+        if (!body.LocalSignature.IsNil)
         {
             try
             {
-                var localTypes = metadata.GetStandaloneSignature((StandaloneSignatureHandle)MetadataTokens.EntityHandle(body.LocalSignatureToken)).DecodeLocalSignature(formatter, inst);
+                var localTypes = metadata.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(formatter, inst);
                 for (var i = 0; i < localTypes.Length; i++)
                 {
                     var lt = localTypes[i];
@@ -106,7 +105,7 @@ public static partial class IrBuilder
                                 TypeFacts.IsPrimitiveValueType(member.DecodeSignature(formatter, Instantiation.Empty));
                         });
                     }
-                    var st = isStruct ? StackType.ValueType : StorageStack(set, formatter, lt);
+                    var st = isStruct ? StackType.ValueType : StorageStack(formatter, lt);
                     locals.Add(new IrLocal(i, lt, st, MarshallingTable.For(lt), isStruct, isByRef, isF32, initType) { HasScalarClone = scalarClone });
                 }
             }

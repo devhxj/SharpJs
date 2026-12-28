@@ -322,17 +322,9 @@ internal sealed partial class ILAstTranslation
                     foreach (var item in last.Instructions.SkipLast(1)) Effect(item, increment);
                     // ILSpy has identified the increment block as the continue
                     // target. Keep it in the header even for a nested switch.
-                    if (increment is [{ Variable: { Kind: VariableKind.Local, AddressCount: 0,
-                            StoreCount: 2, StackType: StackType.Int32 } counter,
-                            Value: Instruction { Operation: BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub },
-                                Children: [LdLoc read, Instruction { Operation: BoundLoadConst }] } } update] &&
-                        read.Variable == counter && test.Reads(counter) &&
-                        prefix?.LastOrDefault() is { } init && init.Variable == counter && !init.Reads(counter))
-                    {
-                        prefix.RemoveAt(prefix.Count - 1);
-                        counter.IsCounter = true;
-                        return new For(init, new Guard(test, true), update, body);
-                    }
+                    if (increment is [var stepStore] &&
+                        LoopRecovery.CountedLoop(prefix, new Guard(test, true), stepStore, body) is { } counted)
+                        return counted;
                     body = BeforeStep(body);
                     if (body is Operations ops && ops.Block.Exit.End is FallThrough)
                         ops.Block.Statements.AddRange(increment);

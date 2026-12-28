@@ -1,17 +1,12 @@
 using System.Reflection.Metadata;
 using ICSharpCode.Decompiler.Metadata;
-using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
-using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Ir;
 
-/// <summary>The original verified CFG survives every speculative method transform.</summary>
-internal sealed record RecoveredMethod(IrMethod Verified, ILAstMethodResult Tree, Instantiation Instantiation);
-
 /// <summary>持有一次编译所需的映像、符号和分模块流水线。每个工作线程使用独立会话。</summary>
-/// <remarks>会话拥有 PE 和 PDB 读取器。流水线及其检查视图必须在这些读取器释放前用完。</remarks>
+/// <remarks>会话借用当前编译的 PE，独立管理额外引用和 PDB。流水线及其检查视图必须在这些读取器释放前用完。</remarks>
 internal sealed class ILAstSession : IDisposable
 {
     private readonly AssemblySet set;
@@ -19,6 +14,7 @@ internal sealed class ILAstSession : IDisposable
     private readonly bool symbols;
     private readonly bool execution;
     private readonly Dictionary<LoadedAssembly, ILAstPipeline> pipelines = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodInput> pending = [];
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
     private readonly List<MetadataReaderProvider> readers = [];
     private bool disposed;
@@ -39,6 +35,25 @@ internal sealed class ILAstSession : IDisposable
     /// <summary>只查询已有流水线，避免为检查或恢复候选隐式创建执行流水线。</summary>
     internal ILAstPipeline? GetPipeline(LoadedAssembly assembly) => pipelines.GetValueOrDefault(assembly);
 
+    /// <summary>原始站点和变换后的树来自同一次 ILSpy 读取。扫描只读站点，绑定后由翻译器独占树。</summary>
+    internal sealed record MethodInput(IlMethodBody Body, ILAstSites Sites, ILAstMethodResult Tree);
+
+    /// <summary>同一方法的所有闭合实例共享扫描结果。只有第一个绑定者能取走缓存的可变树。</summary>
+    internal MethodInput Input(LoadedAssembly assembly, MethodDefinitionHandle method, bool take = false)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var key = (assembly, method);
+        if (take ? pending.Remove(key, out var input) : pending.TryGetValue(key, out input)) return input;
+        var sites = new ILAstSites();
+        var tree = Read(assembly, method, raw: !execution, sites: sites);
+        sites.Blocks.Sort();
+        // 读取失败时没有可靠的部分范围。原始解码仍可提供精确的坏令牌或截断位置。
+        var body = new IlMethodBody(assembly, method, tree.CompletedStages.IsEmpty ? null : sites.Blocks);
+        input = new MethodInput(body, sites, tree);
+        if (!take) pending.Add(key, input);
+        return input;
+    }
+
     /// <summary>检查视图借用主映像的类型系统，调用方必须先释放视图再释放原会话。</summary>
     internal ILAstSession CreateInspectionView()
     {
@@ -52,7 +67,7 @@ internal sealed class ILAstSession : IDisposable
 
     /// <summary>读取并变换方法体。成功返回 ILSpy 树并不保证目标访问器能翻译所有节点。</summary>
     public ILAstMethodResult Read(LoadedAssembly assembly, MethodDefinitionHandle method, bool raw = false,
-        CancellationToken cancellationToken = default, bool conservative = false)
+        CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
@@ -78,7 +93,7 @@ internal sealed class ILAstSession : IDisposable
                 return new(method, null, [], [], new ILAstFailure("Metadata", null, ex.Message));
             }
         }
-        var result = pipeline.Read(method, raw, cancellationToken, conservative);
+        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites);
         return symbolWarnings.TryGetValue(assembly, out var warning)
             ? result with { Warnings = result.Warnings.Insert(0, warning) }
             : result;
@@ -88,8 +103,7 @@ internal sealed class ILAstSession : IDisposable
     {
         try
         {
-            if (!assembly.PE.TryOpenAssociatedPortablePdb(assembly.Path,
-                static path => File.Exists(path) ? File.OpenRead(path) : null, out var provider, out _) || provider == null)
+            if (assembly.OpenPortablePdb() is not { } provider)
                 return null;
             readers.Add(provider);
             return new ILSpyPortableSymbols(provider.GetMetadataReader(), assembly.Path);
@@ -102,23 +116,11 @@ internal sealed class ILAstSession : IDisposable
         }
     }
 
-    /// <summary>Validation errors stay diagnostic. A failed recovery returns the verified method with a reason.</summary>
-    public RecoveredMethod? Recover(ModuleRecord? ownerModule, LoadedAssembly assembly,
-        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> modules, MethodDefinitionHandle method,
-        TypeNameFormatter formatter, BindingTable bindings, List<Diagnostic> diagnostics,
-        Instantiation? instantiation = null, CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(disposed, this);
-        cancellationToken.ThrowIfCancellationRequested();
-        var inst = instantiation ?? Instantiation.Empty;
-        var verified = IrBuilder.Build(set, ownerModule, assembly, modules, method, formatter, bindings, diagnostics, inst);
-        return verified is null ? null : new RecoveredMethod(verified, Read(assembly, method, cancellationToken: cancellationToken), inst);
-    }
-
     public void Dispose()
     {
         if (disposed) return;
         disposed = true;
+        pending.Clear();
         pipelines.Clear();
         symbolWarnings.Clear();
         foreach (var reader in readers) reader.Dispose();

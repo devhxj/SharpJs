@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | [Model](Model/) | 方法、变量、指令、表达式和词法控制流 | [ILInstruction](Model/ILInstruction.cs)、[Flow](Model/ControlFlow.cs) |
 | [Analysis](Analysis/) | 绑定证明、调用目标、协议事件、异常计划、变量计数和声明位置 | [BindingFacts](Analysis/BindingFacts.cs)、[ProtocolAnalysis](Analysis/ProtocolAnalysis.cs)、[LexicalFlowVisitor](Analysis/LexicalFlowVisitor.cs) |
-| [Recovery](Recovery/) | 局部函数归属与使用点、循环和资源释放模式、switch 整数区间 | [LocalFunctions](Recovery/LocalFunctions.cs)、[LoopRecovery](Recovery/HighLevelLoopTransform.cs)、[SwitchDetection](Recovery/SwitchDetection.cs) |
-| [Transforms](Transforms/) | 块内存储、复制与内联、短路表达式、语句和返回路径 | [TargetPasses](Transforms/TargetPasses.cs)、[ILInlining](Transforms/ILInlining.cs)、[ExpressionTransform](Transforms/ExpressionTransform.cs) |
+| [Recovery](Recovery/) | 局部函数归属与使用点、循环和资源释放模式 | [LocalFunctions](Recovery/LocalFunctions.cs)、[LoopRecovery](Recovery/HighLevelLoopTransform.cs) |
+| [Transforms](Transforms/) | 块内存储、复制与内联、短路表达式、语句、返回路径和 switch 守卫 | [SwitchGuard](Transforms/SwitchGuard.cs)、[ILInlining](Transforms/ILInlining.cs)、[ExpressionTransform](Transforms/ExpressionTransform.cs) |
 
 [FinishTranslation](../Decompiler/TargetTransforms.cs) 维护变换顺序和阶段记录。`MethodStructurer` 保留翻译器与发射器共享的嵌套流程类型及调用入口。目录按职责划分，现有类型的命名空间不随目录迁移。
 

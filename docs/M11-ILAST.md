@@ -1,6 +1,6 @@
 # M11 统一 ILAst 翻译与分派
 
-2026-12-24 完成 [GOAL §10.11](../GOAL.md#1011-m11-统一-ilast-翻译与分派) 本地验收。生产依赖为 `ICSharpCode.Decompiler 11.3.0.10298`，由 Compiler 引用，CLI 随 Compiler 使用。SharpJs 验证 CIL、类型化栈和 CFG，直接使用 ILSpy 恢复的 `ILFunction` 与变换结果。目标层用 Acornima 生成 ES2022 ESTree，无需解析 C# 文本。生成的模块运行时无需加载反编译器。
+2026-12-24 完成 [GOAL §10.11](../GOAL.md#1011-m11-统一-ilast-翻译与分派) 本地验收。生产依赖为 `ICSharpCode.Decompiler 11.3.0.10298`，由 Compiler 引用，CLI 随 Compiler 使用。SharpJs 直接使用 ILSpy 恢复的 `ILFunction` 与变换结果。目标层用 Acornima 生成 ES2022 ESTree，无需解析 C# 文本。生成的模块运行时无需加载反编译器。
 
 [节点与机制矩阵](M9-NODES.md) 核对 100 类节点和 145 项机制的处理策略。普通语料实际访问 59 类节点。矩阵也记录检查专用、条件采用及诊断策略，不能把矩阵行数当作已支持的 JavaScript 语法数量。[M10 记录](M10-ILAST.md) 保留上一轮的输入规模与结果。
 

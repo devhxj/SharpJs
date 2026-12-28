@@ -29,7 +29,7 @@ internal static class InspectionCommands
                 var display = assembly.MethodDisplayName(handle, formatter, Instantiation.Empty);
                 if (filter is not null && !display.Contains(filter, StringComparison.Ordinal)) continue;
                 writer.WriteLine("// " + assembly.Name + " | " + display);
-                writer.WriteLine(IlFormatter.FormatBody(assembly, IlReader.Read(assembly.PE.GetMethodBody(method.RelativeVirtualAddress)), formatter));
+                writer.WriteLine(IlFormatter.FormatBody(assembly, new IlMethodBody(assembly, handle), formatter));
                 bodies++;
             }
             writer.WriteLine("// " + assembly.Name + ": " + bodies.ToString(CultureInfo.InvariantCulture) + " method bodies");

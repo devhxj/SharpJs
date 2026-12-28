@@ -65,15 +65,22 @@ public static class SharpJsCompiler
         if (modules.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [ESModule] 模块类。"));
 
-        var reachability = ReachabilityAnalyzer.Analyze(set, modules, diagnostics, table, enableRta: true);
-        var emitDiagnostics = new List<Diagnostic>(reachability.Diagnostics);
+        var emitDiagnostics = new List<Diagnostic>();
+        using var symbols = new SourceSymbols(emitDiagnostics, includePositions: sourceMap);
+        using var frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null)
+        {
+            ObserveBaseline = observeBaseline,
+            Optimizations = optimizations
+        };
+        var reachability = ReachabilityAnalyzer.AnalyzeInScope(set, modules, diagnostics, table, true, frontend.Session);
+        emitDiagnostics.AddRange(reachability.Diagnostics);
 
         ImmutableArray<EmittedFile> files = [];
         ImmutableArray<ModuleDependency> dependencies = [];
         var translations = new List<MethodTranslation>();
         if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
             files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules,
-                out dependencies, catalog, optimizations, sourceMap, translations, observeBaseline);
+                out dependencies, catalog, symbols, frontend, sourceMap, translations);
 
         return new CompilationResult
         {

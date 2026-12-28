@@ -16,16 +16,14 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     internal SourceSymbols? Symbols => symbols;
     internal Action<StructuredMethodIr>? ObserveBaseline { get; init; }
     internal WhitelistOptimization? Optimizations { get; init; }
-    internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; init; }
+    internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; set; }
     private readonly ILAstSession session = new(set, execution: true);
-    private StateMachineRecovery? recovery;
     private ILAstSession? inspection;
     internal ILAstSession Inspect() => inspection ??= session.CreateInspectionView();
     internal HashSet<IrMethod> NativeIterators { get; } = new(ReferenceEqualityComparer.Instance);
     public void Dispose()
     {
         inspection?.Dispose();
-        recovery?.Dispose();
         session.Dispose();
     }
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> called = [];
@@ -37,12 +35,21 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     {
         // 原生 await 会省去等待器调用。若内部声明改变了协议，必须保留调用及其副作用。
         if (kind != StateMachineKind.Iterator && !YieldProtocol.IsIntact(bindings)) return null;
-        if (input.Assembly == null || input.IsInstance || input.GenericParameterCount != 0 ||
+        if (input.Assembly == null || input.StateMachine is not { } declaration || declaration.Kind != kind ||
+            input.IsInstance || input.GenericParameterCount != 0 ||
             kind == StateMachineKind.Async && HasManagedCaller(input) ||
             pointers.Contains((input.Assembly, input.MethodHandle)) ||
             input.Parameters.Any(p => p.IsByRef || p.Type.Display is not
                 ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
-        return (recovery ??= new StateMachineRecovery(set, session)).TryRecover(input.Assembly, input.MethodHandle, kind);
+        // 与局部函数共用独立的完整检查视图。执行树仍保留显式调用以供恢复失败时使用。
+        var result = Inspect().Read(input.Assembly, input.MethodHandle);
+        if (result.Function is not { } function || function.IsAsync != (kind != StateMachineKind.Iterator) ||
+            function.IsIterator != (kind != StateMachineKind.Async) ||
+            function.MoveNextMethod is not { MetadataToken: { Kind: HandleKind.MethodDefinition } move } moveNext ||
+            !ILSpyImageResolver.Matches(moveNext.ParentModule?.MetadataFile, input.Assembly) ||
+            input.Assembly.Metadata.GetMethodDefinition((MethodDefinitionHandle)move).GetDeclaringType() != declaration.Type)
+            return null;
+        return result with { CompletedStages = result.CompletedStages.Add("StateMachineRecovery") };
     }
 
     internal BindingFacts Bindings { get; } = new();
@@ -52,6 +59,10 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     // A captured local is projected after discovery, once its owner is known.
     private readonly Dictionary<IrMethod, BoundMethod> prepared = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<IrMethod, ILAstMethodResult> recoveredTrees = new(ReferenceEqualityComparer.Instance);
+
+    internal ILAstSession Session => session;
+
+    internal void Register(IrMethod method, ILAstMethodResult tree) => recoveredTrees.Add(method, tree);
 
     // Some ILSpy transforms synthesize operations with no one-to-one CIL site.
     // Discover their imports before module names are reserved, and consume
@@ -93,8 +104,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
             ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +
                 string.Join(" | ", trace.Decisions));
 
-        var iterator = StateMachineAdoption.Classify(input.Assembly.Metadata, input.MethodHandle)
-            is { Accepted: true, Kind: StateMachineKind.Iterator or StateMachineKind.AsyncIterator };
+        var iterator = input.StateMachine?.Kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
         if ((isExport || iterator) && ILAstTranslation.Recover(input, this, out var recovered) is { } native)
         {
             tree = native;

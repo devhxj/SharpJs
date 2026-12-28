@@ -4,7 +4,9 @@ using Acornima;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
+using SharpJs.NodeHost;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
@@ -242,32 +244,212 @@ public sealed class M1CompilerTests
         Assert.Equal(first.Files.Select(static f => (f.RelativePath, f.Content)), second.Files.Select(static f => (f.RelativePath, f.Content)));
     }
 
-    [Fact]
-    public void Compile_MergePointStackDepthMismatch_ReportsSJS0004()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Compile_UsesRecoveredBranchesAndRetainsStackWarnings(bool optimize)
     {
         using var fixture = new MetadataFixture();
-        using var set = fixture.OpenSingle("BadMergeMod", b =>
-            b.AddStaticClass("", "Bad",
+        using var set = fixture.OpenSingle("MergeMod", b =>
+        {
+            var field = new BlobBuilder();
+            new BlobEncoder(field).FieldSignature().Int32();
+            var count = MetadataTokens.FieldDefinitionHandle(1);
+            var signature = b.VoidMethodSig(false, 0, p => p.Boolean());
+            b.AddStaticClass("", "Branches",
             [
-                new("Mismatch", b.VoidMethodSig(false, 0, p => p.Boolean()), Body: enc =>
+                new("Mismatch", signature, Body: enc => Branch(enc, false, false)),
+                new("Balanced", signature, Body: enc => Branch(enc, false, true)),
+                new("Effect", signature, Body: enc => Branch(enc, true, false)),
+                new("Increment", b.MethodSig(false, 0, r => r.Type().Int32()), Body: enc =>
                 {
-                    var merge = enc.DefineLabel();
-                    enc.OpCode(ILOpCode.Ldarg_0);
-                    enc.Branch(ILOpCode.Brtrue_s, merge);
-                    enc.OpCode(ILOpCode.Ldc_i4_1);
-                    enc.MarkLabel(merge);
+                    enc.OpCode(ILOpCode.Ldsfld);
+                    enc.Token(count);
+                    enc.LoadConstantI4(1);
+                    enc.OpCode(ILOpCode.Add);
+                    enc.OpCode(ILOpCode.Dup);
+                    enc.OpCode(ILOpCode.Stsfld);
+                    enc.Token(count);
                     enc.OpCode(ILOpCode.Ret);
                 }),
-            ], modulePath: "bad.js"));
+            ], modulePath: "branches.mjs", staticFields: [("Count", b.Metadata.GetOrAddBlob(field))]);
+        });
 
-        var result = SharpJsCompiler.Compile(set);
+        var result = SharpJsCompiler.Compile(set, whitelistOptimizations: optimize);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains(result.Files, f => f.RelativePath == "branches.d.mts" && f.Content.Contains("Mismatch("));
+        var methods = result.MethodTranslations.Where(m => m.Assembly == "MergeMod").ToDictionary(m => m.Token);
+        Assert.Contains(methods[0x06000001].Warnings, w => w.Contains("Incompatible stack heights"));
+        Assert.Empty(methods[0x06000002].Warnings);
+        Assert.Contains(methods[0x06000003].Warnings, w => w.Contains("Incompatible stack heights"));
+        Assert.All(methods.Values, m => Assert.Equal("ILSpy", m.Provider));
+        await Execute(result, set, """
+            import * as m from "./branches.mjs";
+            for (const run of [m.Mismatch, m.Balanced, m.Effect]) {
+                for (const flag of [true, false]) {
+                    if (run(flag) !== undefined) throw new Error("void result");
+                    if (m.Count !== +(run === m.Effect && !flag)) throw new Error("branch effect");
+                }
+            }
+            """);
 
-        Assert.False(result.Success);
-        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.InvalidIL && d.Message.Contains("合并点栈深度不一致", StringComparison.Ordinal));
+        static void Branch(InstructionEncoder enc, bool effect, bool balanced)
+        {
+            var merge = enc.DefineLabel();
+            enc.LoadArgument(0);
+            enc.Branch(ILOpCode.Brtrue_s, merge);
+            if (effect) enc.Call(MetadataTokens.MethodDefinitionHandle(4));
+            else enc.LoadConstantI4(1);
+            if (balanced) enc.OpCode(ILOpCode.Pop);
+            enc.MarkLabel(merge);
+            enc.OpCode(ILOpCode.Ret);
+        }
     }
 
     [Fact]
-    public void Compile_RefAnyTypeWithNullOperand_ReportsSJS0004()
+    public async Task Compile_FollowsILSpyWidthAdjustmentsInEitherPredecessorOrder()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("MixedWidths", b =>
+        {
+            var signature = b.MethodSig(false, 0, r => r.Type().Int64(), p => p.Boolean());
+            b.AddStaticClass("", "Numbers", [
+                new("NarrowFirst", signature, Body: enc => Sum(enc, true)),
+                new("WideFirst", signature, Body: enc => Sum(enc, false))
+            ], modulePath: "widths.mjs");
+        });
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = result.MethodTranslations.Where(m => m.Assembly == "MixedWidths").ToArray();
+        Assert.Equal(2, methods.Length);
+        Assert.All(methods, m => Assert.Contains(m.Warnings, w => w.Contains("Incompatible stack types")));
+        await Execute(result, set, """
+            import { NarrowFirst, WideFirst } from "./widths.mjs";
+            for (const sum of [NarrowFirst, WideFirst]) {
+                if (sum(true) !== 4294967297n || sum(false) !== 1n) throw new Error("numeric merge");
+            }
+            """);
+
+        static void Sum(InstructionEncoder enc, bool narrowFirst)
+        {
+            var alternate = enc.DefineLabel();
+            var merge = enc.DefineLabel();
+            enc.LoadArgument(0);
+            enc.Branch(narrowFirst ? ILOpCode.Brtrue_s : ILOpCode.Brfalse_s, alternate);
+            if (narrowFirst) enc.LoadConstantI4(-1);
+            else enc.LoadConstantI8(4294967295);
+            enc.Branch(ILOpCode.Br_s, merge);
+            enc.MarkLabel(alternate);
+            if (narrowFirst) enc.LoadConstantI8(4294967295);
+            else enc.LoadConstantI4(-1);
+            enc.MarkLabel(merge);
+            enc.LoadConstantI4(2);
+            enc.OpCode(ILOpCode.Add);
+            enc.OpCode(ILOpCode.Ret);
+        }
+    }
+
+    [Theory]
+    [InlineData("FE")]                 // 截断的双字节操作码
+    [InlineData("FEFF")]
+    [InlineData("F8")]                 // 保留前缀
+    [InlineData("24")]
+    [InlineData("FE09FF")]             // ldarg 缺索引高字节
+    [InlineData("2B")]                 // br.s
+    [InlineData("38000000")]           // br
+    [InlineData("45FF")]               // switch 缺计数
+    [InlineData("45FFFFFFFF")]         // 目标数不能用有符号乘法核对
+    [InlineData("450200000000000000")] // 声明两个目标，只有一个完整项
+    [InlineData("20000000")]           // ldc.i4
+    [InlineData("72000000")]           // ldstr
+    [InlineData("7201000001")]         // ldstr 引用类型表
+    [InlineData("2801000070")]         // call 引用 #US 堆
+    [InlineData("28FFFFFF06")]         // 方法行号越界
+    [InlineData("2802000002")]         // call 引用有效 TypeDef
+    [InlineData("7E0100000A")]         // ldsfld 引用方法 MemberRef
+    [InlineData("2901000006")]         // calli 需要 StandAloneSig
+    [InlineData("72FFFFFF70")]         // 字符串偏移越界
+    [InlineData("D000000000")]         // ldtoken 空句柄
+    [InlineData("D0010000FF")]         // 非法表号
+    public void Compile_InvalidInstruction_RejectsEntireBody(string hex)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Malformed", b => b.AddStaticClass("", "Api",
+            [new("Broken", b.VoidMethodSig(false, 0), Body: enc =>
+            {
+                enc.OpCode(ILOpCode.Nop);
+                enc.CodeBuilder.WriteBytes(Convert.FromHexString(hex));
+            })], modulePath: "broken.js"));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.False(result.Success);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.InvalidIL && d.Message.Contains("IL_0001"));
+    }
+
+    [Theory]
+    [InlineData("2DFD")]             // brtrue.s IL_0000
+    [InlineData("39FAFFFFFF")]       // brfalse IL_0000
+    [InlineData("4500000000")]       // switch 无显式目标也需要默认后继
+    public void Compile_ConditionalTransferRequiresFallthrough(string transfer)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Fallthrough", b => b.AddStaticClass("", "Api",
+            [new("Broken", b.VoidMethodSig(false, 0), Body: enc =>
+            {
+                enc.LoadConstantI4(0);
+                enc.CodeBuilder.WriteBytes(Convert.FromHexString(transfer));
+            })], modulePath: "broken.js"));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.False(result.Success);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.InvalidIL && d.Message.Contains("IL_0001"));
+    }
+
+    [Fact]
+    public void RawSites_PreserveSignalingNaNsAndNegativeZero()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Floats", b => b.AddStaticClass("", "Api",
+            [new("Read", b.VoidMethodSig(false, 0), Body: enc =>
+            {
+                enc.OpCode(ILOpCode.Ldc_r4);
+                enc.CodeBuilder.WriteInt32(0x7F800001);
+                enc.OpCode(ILOpCode.Pop);
+                enc.OpCode(ILOpCode.Ldc_r8);
+                enc.CodeBuilder.WriteInt64(long.MinValue);
+                enc.OpCode(ILOpCode.Pop);
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "floats.js"));
+        var sites = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1)).Instructions;
+        Assert.Equal(0x7F800001, BitConverter.SingleToInt32Bits(sites[0].Single));
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(sites[2].Double));
+    }
+
+    [Fact]
+    public void RawSites_PreserveSignedConstantsUnsignedIndexesAndAbsoluteTargets()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Operands", b => b.AddStaticClass("", "Api",
+            [new("Read", b.VoidMethodSig(false, 0), Body: enc =>
+            {
+                enc.LoadConstantI4(-128);
+                enc.OpCode(ILOpCode.Ldarg);
+                enc.CodeBuilder.WriteUInt16(ushort.MaxValue);
+                enc.OpCode(ILOpCode.Switch);
+                enc.CodeBuilder.WriteUInt32(0);
+                enc.OpCode(ILOpCode.Br_s);
+                enc.CodeBuilder.WriteSByte(-13);
+            })], modulePath: "operands.js"));
+        var sites = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1)).Instructions;
+        Assert.Equal(-128, sites[0].Integer);
+        Assert.Equal(65535, sites[1].Integer);
+        Assert.Empty(sites[2].Targets);
+        Assert.Equal(11, sites[2].NextOffset);
+        Assert.Equal(0, sites[3].Integer);
+    }
+
+    [Fact]
+    public async Task Compile_RefAnyTypeWithNullOperand_ThrowsAtTheUseSite()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("UnsupportedOpMod", b =>
@@ -283,7 +465,24 @@ public sealed class M1CompilerTests
 
         var result = SharpJsCompiler.Compile(set);
 
-        Assert.False(result.Success);
-        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.InvalidIL && d.Message.Contains("refanytype", StringComparison.Ordinal));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        await Execute(result, set, """
+            import { UnsupportedOp } from "./boom.js";
+            let error;
+            try { UnsupportedOp(); } catch (e) { error = e; }
+            if (error?.$type !== "System.NullReferenceException") throw new Error("missing null check");
+            """);
+    }
+
+    private static async Task Execute(CompilationResult result, AssemblySet set, string script)
+    {
+        var directory = Path.GetDirectoryName(set.Main.Path)!;
+        result.WriteTo(directory);
+        var path = Path.Combine(directory, "check.mjs");
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(path, script, token);
+        var node = await NodeHostClient.RunFileAsync(path, cancellationToken: token);
+        Assert.True(node.ExitCode == 0, node.Stderr + "\n" + string.Join("\n", result.Files
+            .Where(f => f.RelativePath != "runtime.mjs").Select(f => f.Content)));
     }
 }

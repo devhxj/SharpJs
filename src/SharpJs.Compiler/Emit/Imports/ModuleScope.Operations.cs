@@ -15,7 +15,7 @@ public static partial class JsEmitter
         {
             foreach (var parameter in ir.Parameters) Reserve(parameter.Name);
 
-            if (ir.Assembly != null && StateMachineAdoption.Classify(ir.Assembly.Metadata, ir.MethodHandle).Kind == StateMachineKind.AsyncIterator)
+            if (ir.StateMachine?.Kind == StateMachineKind.AsyncIterator)
                 UseHelper(RuntimeOp.AsyncIterable);
             foreach (var local in ir.Locals)
                 if (local.StructInitJsType is { } initType)

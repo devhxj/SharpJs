@@ -44,7 +44,7 @@ public static partial class IrBuilder
                     [left, right], StackType.Int32, sig.ReturnType);
             return true;
         }
-        if (call.IsSpecification || call.Member.Parent.Kind != HandleKind.TypeSpecification) return null;
+        if (call.IsSpecification || call.Member?.Parent.Kind != HandleKind.TypeSpecification) return null;
         var type = call.Parent;
         if (!NullableTypeInfo.TryGetUnderlying(ctx.Set, type, out var element)) return null;
         var signature = call.Signature;

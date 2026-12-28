@@ -49,7 +49,16 @@ public static class AttributeDecoder
             var complete = false;
             try
             {
-                (arguments, named, complete) = ReadArguments(assembly, attribute, formatter);
+                var decoded = attribute.DecodeValue(new AttributeTypes(assembly, formatter));
+                arguments = [.. decoded.FixedArguments.Select(a => Value(a.Value))];
+                if (!decoded.NamedArguments.IsEmpty)
+                {
+                    var members = named.ToBuilder();
+                    foreach (var argument in decoded.NamedArguments)
+                        members[argument.Name ?? throw new BadImageFormatException()] = Value(argument.Value);
+                    named = members.ToImmutable();
+                }
+                complete = true;
             }
             catch (BadImageFormatException)
             {
@@ -79,130 +88,41 @@ public static class AttributeDecoder
         }
     }
 
-    private static (ImmutableArray<object?> Values, ImmutableDictionary<string, object?> Named, bool Complete) ReadArguments(LoadedAssembly assembly, CustomAttribute attribute, TypeNameFormatter formatter)
-    {
-        var metadata = assembly.Metadata;
-        var signature = attribute.Constructor.Kind switch
-        {
-            HandleKind.MethodDefinition => metadata.GetMethodDefinition((MethodDefinitionHandle)attribute.Constructor).DecodeSignature(formatter, null),
-            HandleKind.MemberReference => metadata.GetMemberReference((MemberReferenceHandle)attribute.Constructor).DecodeMethodSignature(formatter, null),
-            _ => throw new BadImageFormatException(),
-        };
-        var blob = metadata.GetBlobReader(attribute.Value);
-        if (blob.ReadUInt16() != 0x0001) throw new BadImageFormatException(); // ECMA-335 II.23.3 custom attribute blob prolog
-        var values = new object?[signature.ParameterTypes.Length];
-        var complete = true;
-        for (var i = 0; i < values.Length; i++)
-        {
-            var (value, ok) = ReadValue(formatter, ref blob, signature.ParameterTypes[i]);
-            values[i] = value;
-            if (ok) continue;
-            complete = false;
-            break;
-        }
+    // SRM 返回带元素类型的不可变数组。声明层消费的是实际参数值，需保留 null 与空数组的区别。
+    private static object? Value(object? value) =>
+        value is ImmutableArray<CustomAttributeTypedArgument<TypeInfo>> items
+            ? items.Select(item => Value(item.Value)).ToArray() : value;
+}
 
-        ImmutableDictionary<string, object?> named = ImmutableDictionary<string, object?>.Empty;
-        if (complete && blob.RemainingBytes >= 2)
-        {
-            ImmutableDictionary<string, object?>.Builder? builder = null;
-            var namedCount = blob.ReadUInt16();
-            for (var i = 0; i < namedCount; i++)
-            {
-                if (blob.RemainingBytes < 2) { complete = false; break; }
-                var kind = blob.ReadByte();
-                if (kind is not (0x53 or 0x54)) { complete = false; break; } // FIELD / PROPERTY
-                var elemType = blob.ReadByte();
-                // ECMA-335 II.23.3 的 SZARRAY 先写元素类型，随后才是属性名。
-                bool boxedArray = elemType == (byte)SerializationTypeCode.SZArray;
-                if (boxedArray && blob.ReadByte() != (byte)SerializationTypeCode.TaggedObject)
-                {
-                    complete = false;
-                    break;
-                }
-                var name = blob.ReadSerializedString();
-                if (name is null) { complete = false; break; }
-                var (val, ok) = boxedArray ? ReadBoxedArray(ref blob) : ReadNamedValue(ref blob, elemType);
-                if (!ok) { complete = false; break; }
-                (builder ??= ImmutableDictionary.CreateBuilder<string, object?>(StringComparer.Ordinal))[name] = val;
-            }
-            if (builder is not null) named = builder.ToImmutable();
-        }
-        return (ImmutableArray.Create(values), named, complete);
+/// <summary>让 SRM 按所属映像和签名解码特性，生成器与编译器共用类型解析和枚举布局。</summary>
+internal sealed class AttributeTypes(LoadedAssembly assembly, TypeNameFormatter formatter) : ICustomAttributeTypeProvider<TypeInfo>
+{
+    public TypeInfo GetPrimitiveType(PrimitiveTypeCode code) => formatter.GetPrimitiveType(code);
+    public TypeInfo GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte kind) =>
+        formatter.GetTypeFromDefinition(reader, handle, kind);
+    public TypeInfo GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte kind) =>
+        formatter.GetTypeFromReference(reader, handle, kind);
+    public TypeInfo GetSZArrayType(TypeInfo element) => formatter.GetSZArrayType(element);
+    public TypeInfo GetSystemType() => new("System.Type", TypeSource.Other);
+    public bool IsSystemType(TypeInfo type) => type.Display == "System.Type";
+
+    public TypeInfo GetTypeFromSerializedName(string name)
+    {
+        // 反射名使用 + 表示嵌套。显式指定其他程序集时，不能套用当前映像里的同名类型。
+        if (!TypeName.TryParse(name, out var parsed)) throw new BadImageFormatException();
+        if (parsed.IsSimple && (parsed.AssemblyName == null ||
+                string.Equals(parsed.AssemblyName.Name, assembly.Name, StringComparison.OrdinalIgnoreCase)) &&
+            assembly.TryFindType(parsed.FullName.Replace('+', '/'), out var type))
+            return assembly.DefinitionType(type);
+        return new TypeInfo(name, TypeSource.Other);
     }
 
-    private static (object? Value, bool Decoded) ReadBoxedArray(ref BlobReader reader)
+    public PrimitiveTypeCode GetUnderlyingEnumType(TypeInfo type)
     {
-        int count = reader.ReadInt32();
-        if (count == -1) return (null, true);
-        // 每项至少占用类型码和值各一字节。先检查长度，避免按损坏的元数据分配数组。
-        if ((uint)count > reader.RemainingBytes / 2) return (null, false);
-        var values = new object?[count];
-        for (int i = 0; i < count; i++)
-        {
-            byte type = reader.ReadByte();
-            var (value, ok) = ReadNamedValue(ref reader, type);
-            if (!ok) return (null, false);
-            values[i] = value;
-        }
-        return (values, true);
-    }
-
-    private static (object? Value, bool Decoded) ReadNamedValue(ref BlobReader reader, byte elemType) => elemType switch
-    {
-        0x02 => (reader.ReadBoolean(), true),
-        0x03 => ((char)reader.ReadUInt16(), true),
-        0x04 => (reader.ReadSByte(), true),
-        0x05 => (reader.ReadByte(), true),
-        0x06 => (reader.ReadInt16(), true),
-        0x07 => (reader.ReadUInt16(), true),
-        0x08 => (reader.ReadInt32(), true),
-        0x09 => (reader.ReadUInt32(), true),
-        0x0A => (reader.ReadInt64(), true),
-        0x0B => (reader.ReadUInt64(), true),
-        0x0C => (reader.ReadSingle(), true),
-        0x0D => (reader.ReadDouble(), true),
-        0x0E => (reader.ReadSerializedString(), true),
-        _ => (null, false),
-    };
-
-    private static (object? Value, bool Decoded) ReadValue(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type)
-    {
-        switch (type.Display)
-        {
-            case "string": return (reader.ReadSerializedString(), true);
-            case "bool": return (reader.ReadBoolean(), true);
-            case "char": return ((char)reader.ReadUInt16(), true);
-            case "int8": return (reader.ReadSByte(), true);
-            case "uint8": return (reader.ReadByte(), true);
-            case "int16": return (reader.ReadInt16(), true);
-            case "uint16": return (reader.ReadUInt16(), true);
-            case "int32": return (reader.ReadInt32(), true);
-            case "uint32": return (reader.ReadUInt32(), true);
-            case "int64": return (reader.ReadInt64(), true);
-            case "uint64": return (reader.ReadUInt64(), true);
-            case "float32": return (reader.ReadSingle(), true);
-            case "float64": return (reader.ReadDouble(), true);
-            default:
-                return ReadEnum(formatter, ref reader, type);
-        }
-    }
-
-    private static (object? Value, bool Decoded) ReadEnum(TypeNameFormatter formatter, ref BlobReader reader, TypeInfo type)
-    {
-        // ECMA-335 II.23.3 按枚举的实际存储类型写入固定参数。猜测宽度会错读后续字符串和命名参数。
-        if (formatter.ResolveDefinition(type) is not { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } handle })
-            return (null, false);
-        var definition = owner.Metadata.GetTypeDefinition((TypeDefinitionHandle)handle);
-        if (definition.BaseType.IsNil || TokenResolver.TypeOf(owner, definition.BaseType, formatter, Instantiation.Empty).Display != "System.Enum")
-            return (null, false);
-        foreach (var fieldHandle in definition.GetFields())
-        {
-            var field = owner.Metadata.GetFieldDefinition(fieldHandle);
-            if ((field.Attributes & System.Reflection.FieldAttributes.Static) != 0) continue;
-            var code = PrimitiveSignature.Code(field.DecodeSignature(formatter, null).Display);
-            return code is >= PrimitiveTypeCode.SByte and <= PrimitiveTypeCode.UInt64
-                ? ReadNamedValue(ref reader, (byte)code) : (null, false);
-        }
-        return (null, false);
+        // 猜测枚举宽度会让后面的字符串和命名参数错位。缺少定义时整条特性不可用。
+        if (formatter.EnumStorage(type) is { } storage &&
+            PrimitiveSignature.Code(storage.Display) is >= PrimitiveTypeCode.SByte and <= PrimitiveTypeCode.UInt64 and var code)
+            return code;
+        throw new BadImageFormatException();
     }
 }

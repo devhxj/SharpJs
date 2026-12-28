@@ -43,6 +43,7 @@
 | M16 | 规则归属与硬编码审计 | [规则清单与审查边界](docs/M16-CONTRACTS.md) |
 | 白名单五阶段 | 内部声明、混合派发、分析器与清单生成 | 2026-12-27 的[各阶段验证](docs/WHITELIST-DESIGN.md#10-执行记录)及[状态机回调与内联数组](docs/JAZOR-ECMASCRIPT-REUSE.md#状态机回调与内联数组验证) |
 | D6 与 D8 | 自举模块、基础声明和优化索引分离。调用与取址共用语义 | 2026-12-28 的[本地回归](HANDOFF.md#本轮验证)通过 4,448 项测试，优化与 Source Map 四种配置各 27 组、3,315 步。另有上文所述的独立排查缺口 |
+| D8 前端审查 | ILSpy 恢复求值栈与控制流，带警告的树照常翻译。扫描和绑定共用可达块和成员解析 | 2026-12-28 的[前端复验与接口变更](HANDOFF.md#il-前端审查2026-12-28)记录首轮 36 个 DLL、四种配置的产物对比，以及统一扫描后 4,486 项测试和默认配置差分 |
 
 ## 复现与验证命令
 
@@ -97,10 +98,10 @@ DOTNET_TieredCompilation=0 dotnet test --project tests/SharpJs.Compiler.Tests/Sh
   --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
 dotnet run --file scripts/csharp/check-coverage.cs -- TestResults/coverage.cobertura.xml
 
-# IL reader 语料自检
+# CIL 语料自检
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 
-# 双对照输入按 CI 从各 case.txt 读取程序集名
+# ildasm 独立对照、原始字节回写和 ILSpy 结构检查。按 CI 从各 case.txt 读取程序集名
 inputs=()
 for manifest in tests/corpus/*/case.txt; do
   dir=$(dirname "$manifest")

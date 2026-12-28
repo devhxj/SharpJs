@@ -36,6 +36,9 @@ public sealed class AssemblySet : IDisposable
 
     internal IReadOnlyList<string> SearchDirectories => _searchDirectories;
 
+    /// <summary>供反编译会话借用已打开的 PE，绝对路径必须指向本次编译选定的同一个文件。</summary>
+    internal LoadedAssembly? FindByPath(string fullPath) => _byPath.GetValueOrDefault(fullPath);
+
     public LoadedAssembly this[MetadataReader reader] => _byReader[reader];
 
     public int IndexOf(LoadedAssembly assembly) => _byName[assembly.Name];

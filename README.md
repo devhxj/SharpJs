@@ -12,7 +12,7 @@
 
 ## 非目标
 
-当前范围不含动态加载程序集、`Reflection.Emit`、共享内存托管线程、阻塞式异步等待、不可验证 IL、超出可证明范围的指针访问和整个桌面 .NET 环境。可按需求评估的扩展见 [GOAL §2](GOAL.md#2-目标非目标与延期项)。
+当前范围不含动态加载程序集、`Reflection.Emit`、共享内存托管线程、阻塞式异步等待、超出可证明范围的指针访问和整个桌面 .NET 环境。可按需求评估的扩展见 [GOAL §2](GOAL.md#2-目标非目标与延期项)。
 
 ## 核心设计决策
 
@@ -130,14 +130,14 @@ SharpJs/
 │   ├── conformance/large-app/    # ILSpy 算法移植与双端比较
 │   ├── conformance/real-library/ # 直接编译第三方 NuGet 程序集的可达方法
 │   └── conformance/il-reader/
-│       ├── IlReaderConformance/  # ildasm + ILSpy 双 oracle 对照运行器
+│       ├── IlReaderConformance/  # ildasm 独立对照、IL 字节回写与 ILSpy 结构检查
 │       └── corpus/               # IL reader 对照语料（三个 C# 项目）
 └── LICENSE
 ```
 
 ## 状态
 
-Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。SharpJs 验证 CIL 和控制流，从 ILSpy 的方法树构造 ESTree。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。当前本地验收记录与已知边界见 [HANDOFF.md](HANDOFF.md)。早期规则审计见 [M16 规则清单](docs/M16-CONTRACTS.md)，逐节点见证见 [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv)。
+Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 Compiler 使用该依赖。ILSpy 读取 CIL 并恢复求值栈和控制流。SharpJs 关联站点语义，再从方法树构造 ESTree。ILSpy 的警告保留在翻译记录中，不阻止编译。所有方法共享 ILAst 访问器。目标层保留异常搜索和异步协议，对满足条件的导出生成原生 await，并为托管调用保留异步生成器接口。生成的 JavaScript 无需加载 ILSpy。当前本地验收记录与已知边界见 [HANDOFF.md](HANDOFF.md)。早期规则审计见 [M16 规则清单](docs/M16-CONTRACTS.md)，逐节点见证见 [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv)。
 
 ## 环境
 
@@ -145,7 +145,7 @@ Compiler 在编译期使用 `ICSharpCode.Decompiler` 11.3.0.10298，CLI 通过 C
 |---|---|---|
 | .NET SDK | 构建语料、编译器与验证工具 | `global.json` 以 `11.0.100` 为基线，按 `latestMinor` 选择 SDK，目标 TFM `net11.0` |
 | LibNode | 差分验证与 WebIDL 在线采集 | 进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0，经 `SharpJs.NodeHost`，无需本机安装 Node） |
-| ildasm | IL reader 对照 oracle 之一 | 随验证项目按 RID 还原 `Microsoft.NETCore.ILDAsm` 11.0.1（亦可经 `--ildasm=` 或 `ILDASM` 指定） |
+| ildasm | 独立核对 CIL 指令和异常区域 | 随验证项目按 RID 还原 `Microsoft.NETCore.ILDAsm` 11.0.1（亦可经 `--ildasm=` 或 `ILDASM` 指定） |
 
 ## 许可证
 

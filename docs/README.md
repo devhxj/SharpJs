@@ -7,7 +7,7 @@
 | 目标行为、公开契约、架构边界和验收依据是什么 | [GOAL](../GOAL.md) |
 | 先排查什么，如何复验 | [ROADMAP](../ROADMAP.md#当前推进) 和[复验命令](../ROADMAP.md#复现与验证命令) |
 | 已做过哪些实验，哪些问题仍能复现 | [HANDOFF](../HANDOFF.md)，含 BCL 与 Web 枚举排查、工具链和已知限制 |
-| ILSpy 负责什么，哪些检查仍依赖原始指令 | [IL 读取与验证](CIL-FIRST.md#il-读取与验证)，含栈合并反例 |
+| ILSpy 负责什么，哪些检查仍依赖原始指令 | [IL 读取与验证](CIL-FIRST.md#il-读取与验证)，含带警告的栈合并示例 |
 | 通用翻译、必要适配和可选优化如何取舍 | [CIL 与 ILAst](CIL-FIRST.md)，含[框架方法的现有检查](CIL-FIRST.md#框架-il-的当前边界)和[验收矩阵](CIL-FIRST.md#验收矩阵) |
 | 自举实现、导出名和模块路径由谁提供 | [内部声明与生成索引](WHITELIST-DESIGN.md#声明索引与消费) |
 | 如何同步宿主投影，怎样生成内部骨架 | [Jazor 迁移对照](JAZOR-ECMASCRIPT-REUSE.md)，含[尚未接入的字符串枚举](JAZOR-ECMASCRIPT-REUSE.md#枚举投影) |

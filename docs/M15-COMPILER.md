@@ -27,7 +27,7 @@
 - **求值和结构**。继续直接使用 ILSpy 的方法树与变换。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 在内联前记录 initobj 与默认值的关联。即使 ILSpy 消去写入，表达式仍能复用已验证的无参工厂。[实参翻译](../src/SharpJs.Compiler/Ir/Decompiler/ILAstCalls.cs) 保留可能被后续实参改写的读点。[BooleanFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BooleanFacts.cs) 区分可用作分支条件和结果已规范为 0 或 1，防止普通整数被改写成布尔值。挂起点依据验证后的 builder 操作定位。
 - **分派**。静态和实例调用共用默认接口实现的选择规则。闭合接口身份和继承关系决定唯一最具体实现。框架数值接口的用户实现仍需进入编译闭包。验证器用同一受约束类型判定是否可以直接发射原语运算。
 - **值和异步**。[窗口复制](../src/SharpJs.Runtime/RuntimeModule.SpanMutation.cs) 先检查容量，重叠区域按 memmove 语义处理，结构体按元素复制，引用保留身份，字符串按 UTF-16 码元读取。[任务实现](../src/SharpJs.Runtime/RuntimeModule.Async.cs) 区分取消和以取消异常构造的失败任务。WhenAll 在输入都已完成时同步结算，否则保留调用时的任务快照，故障优先于取消。
-- **编译生命周期**。[ILSpyImageResolver](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 遵循显式搜索路径，只有宿主核心库的路径和 MVID 都相符才跨会话共享其只读映像。其他映像归会话释放。生成声明与运行时索引复用令牌和名称，导出名与读取器绑定到当前编译。重载索引归所属程序集。按模块声明跳过确定没有导出的支持程序集。见 [解析回归](../tests/SharpJs.Compiler.Tests/M15ResolutionTests.cs) 和 [并发会话回归](../tests/SharpJs.Compiler.Tests/SessionReuseTests.cs)。
+- **编译生命周期**。[ILSpyImageResolver](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 遵循显式搜索路径，只有宿主核心库的路径和 MVID 都相符才跨会话共享其只读映像。已加载程序集由 `LoadedAssembly` 持有 `PEReader`，各会话借用读取器并建立独立的 ILSpy 视图。会话负责释放自行打开的额外引用。生成声明与运行时索引复用令牌和名称，导出名与读取器绑定到当前编译。重载索引归所属程序集。按模块声明跳过确定没有导出的支持程序集。见 [解析回归](../tests/SharpJs.Compiler.Tests/M15ResolutionTests.cs) 和 [并发会话回归](../tests/SharpJs.Compiler.Tests/SessionReuseTests.cs)。
 
 ## 本地验收
 

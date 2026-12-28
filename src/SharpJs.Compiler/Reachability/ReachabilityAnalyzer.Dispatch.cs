@@ -1,3 +1,4 @@
+using ICSharpCode.Decompiler.Metadata;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Metadata;
@@ -16,11 +17,11 @@ public static partial class ReachabilityAnalyzer
         private readonly HashSet<DispatchBridge> _bridges = [];
 
         /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
-        private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, string opcode, TypeInfo? constrainedType)
+        private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, ILOpCode opcode, TypeInfo? constrainedType)
         {
             // 导出迭代器由恢复阶段生成 generator，恢复失败时由该阶段报告错误。
             // 只有特性指向本次 newobj 的嵌套类时，才可略过编译器生成的私有构造器。
-            if (opcode == "newobj" && enableRta && item.Assembly == target.Assembly &&
+            if (opcode == ILOpCode.Newobj && enableRta && item.Assembly == target.Assembly &&
                 item.DeclaringType == item.Module.TypeHandle &&
                 item.Assembly.Metadata.GetTypeDefinition(target.DeclaringType).GetDeclaringType() == item.DeclaringType &&
                 IsIteratorImplementation(item, target))
@@ -32,18 +33,18 @@ public static partial class ReachabilityAnalyzer
             var declaration = target.Declaration;
             var attributes = declaration.Definition.Attributes;
             // constrained. ldftn 也要保留闭合实现。只有接口声明可达时，委托能构造却无法调用。
-            if (opcode is "call" or "callvirt" or "ldftn" && constrainedType is { } constraint &&
+            if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldftn && constrainedType is { } constraint &&
                 MethodDispatch.IsStaticInterfaceMember(declaration))
                 EnqueueStaticImplementation(declaration, constraint, item.Module);
             else
-                EnqueueMethod(target, opcode, item.Module);
+                EnqueueMethod(target, opcode.GetDisplayName(), item.Module);
 
             if (!enableRta) return;
-            if (opcode is "call" or "ldftn" && !attributes.HasFlag(MethodAttributes.Static))
+            if (opcode is ILOpCode.Call or ILOpCode.Ldftn && !attributes.HasFlag(MethodAttributes.Static))
                 _uncheckedReceivers.Add((target.Assembly, target.Handle));
-            if (opcode == "newobj")
+            if (opcode == ILOpCode.Newobj)
                 AllocateType(target.Assembly, target.DeclaringType, new(target.Inst.TypeArgs, []), item.Module);
-            else if (opcode is "callvirt" or "ldvirtftn" && attributes.HasFlag(MethodAttributes.Virtual))
+            else if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn && attributes.HasFlag(MethodAttributes.Virtual))
                 ProcessVirtualCall(item, target, constrainedType);
         }
 

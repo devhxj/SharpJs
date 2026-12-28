@@ -8,9 +8,10 @@ public static class TokenResolver
 {
     public static string Describe(LoadedAssembly assembly, int token, TypeNameFormatter formatter, Instantiation? context = null)
     {
-        if ((token & 0xFF000000) == 0x70000000)
-            return "\"" + Escape(assembly.Metadata.GetUserString(MetadataTokens.UserStringHandle(token))) + "\"";
-        var handle = MetadataTokens.EntityHandle(token);
+        var raw = MetadataTokens.Handle(token);
+        if (raw.Kind == HandleKind.UserString)
+            return "\"" + Escape(assembly.Metadata.GetUserString((UserStringHandle)raw)) + "\"";
+        var handle = (EntityHandle)raw;
         var metadata = assembly.Metadata;
         switch (handle.Kind)
         {

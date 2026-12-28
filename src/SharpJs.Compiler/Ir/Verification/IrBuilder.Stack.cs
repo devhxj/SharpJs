@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
@@ -12,7 +11,7 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    /// <summary>槽的栈类别参与控制流合并，精确类型和引用形态用于当前路径的复制与分派。</summary>
+    /// <summary>站点操作数的目标表示。精确类型和引用形态用于复制与分派。</summary>
     private readonly record struct SlotState(
         StackType Type,
         bool IsFloat32 = false,
@@ -24,12 +23,10 @@ public static partial class IrBuilder
     private struct LowerContext(
         AssemblySet set,
         ModuleRecord? ownerModule,
-        LoadedAssembly ownerAssembly,
+        MemberContext members,
         IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
-        TypeNameFormatter formatter,
         BindingTable bindings,
         LoweringScope scope,
-        Instantiation inst,
         string display,
         bool isInstance,
         ImmutableArray<IrParameter> parameters,
@@ -42,16 +39,18 @@ public static partial class IrBuilder
     {
         public AssemblySet Set = set;
         public ModuleRecord? OwnerModule = ownerModule;
-        public LoadedAssembly OwnerAssembly = ownerAssembly;
+        public readonly MemberContext Members = members;
+        public readonly LoadedAssembly OwnerAssembly => Members.Assembly;
         public IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> ModuleByType = moduleByType;
-        public TypeNameFormatter Formatter = formatter;
+        public readonly TypeNameFormatter Formatter => Members.Formatter;
         public BindingTable Bindings = bindings;
         public LoweringScope Scope = scope;
         public SourcePosition? Origin;
-        public Instantiation Inst = inst;
+        public readonly Instantiation Inst => Members.Context;
         public string Display = display;
         public bool IsInstance = isInstance;
         public bool IsConstructor;
+        public bool ReturnsValue;
         public ImmutableArray<IrParameter> Parameters = parameters;
         public ImmutableArray<IrLocal> Locals = locals;
         public List<SlotState> Stack = stack;
@@ -84,7 +83,7 @@ public static partial class IrBuilder
         {
             if (Stack.Count == 0)
             {
-                Diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{Display} 在 IL_{insn.Offset:X4} ({insn.OpCode.Mnemonic}) 发生求值栈下溢。"));
+                Diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{Display} 在 IL_{insn.Offset:X4} ({insn.Mnemonic}) 发生求值栈下溢。"));
                 slot = -1;
                 state = default;
                 return false;
@@ -104,11 +103,11 @@ public static partial class IrBuilder
         }
     }
 
-    private static StackType StorageStack(AssemblySet set, TypeNameFormatter formatter, TypeInfo type)
-        => StackTypeOf(TypeFacts.EnumStorage(set, type, formatter) ?? type);
+    private static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type)
+        => StackTypeOf(formatter.EnumStorage(type) ?? type);
 
     private static TypeInfo OperandType(ref LowerContext ctx, IlInstruction insn) =>
-        TokenResolver.TypeOf(ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token), ctx.Formatter, ctx.Inst);
+        TokenResolver.TypeOf(ctx.OwnerAssembly, insn.Entity, ctx.Formatter, ctx.Inst);
 
     private static int ArgumentCount(MethodSignature<TypeInfo> signature) =>
         signature.ParameterTypes.Length + (signature.Header.IsInstance ? 1 : 0);

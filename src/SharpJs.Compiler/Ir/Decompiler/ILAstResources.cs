@@ -140,7 +140,7 @@ internal sealed partial class ILAstTranslation
                         continue;
                     }
                     if (operation is not BoundCall) continue;
-                    if (!MethodStructurer.IsDisposeCall(operation, out var call)) return null;
+                    if (!CallTargetFacts.IsDisposeCall(operation, out var call)) return null;
                     if (found is not null) return null;
                     found = call;
                 }

@@ -13,31 +13,36 @@ public static partial class IrBuilder
 {
     private static bool LowerFieldAccess(ref LowerContext ctx, IlInstruction insn)
     {
-        var op = insn.OpCode.Mnemonic;
-        if (ctx.Bindings.TryResolve(ctx.Set, ctx.OwnerAssembly, MetadataTokens.EntityHandle(insn.Operand.Token),
-            ctx.Inst, ctx.Formatter, op, out var binding, out var type, out var access))
+        var op = insn.OpCode;
+        var site = ctx.Members.Field(insn.Entity);
+        var fieldType = site.Type;
+        if (ctx.Bindings.TryResolve(ctx.Set, site, op, out var binding, out var access))
         {
-            var result = access.Write ? TypeInfo.Void : access.Address ? ctx.Formatter.GetByReferenceType(type) : type;
-            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, access.Write ? [type] : [], result,
+            var result = access.Write ? TypeInfo.Void : access.Address ? ctx.Formatter.GetByReferenceType(fieldType) : fieldType;
+            return LowerBindingCall(ref ctx, insn, binding, binding.FullSignature, access.Write ? [fieldType] : [], result,
                 hasReceiver: !access.IsStatic);
         }
-        if (LanguageFieldAccess(ref ctx, insn) is bool languageField) return languageField;
-        if (!TryResolveField(ref ctx, insn.Operand.Token, insn.Offset, out var fieldAsm, out var fieldHandle,
-            out var fieldName, out var fieldType, out var declaringType, out var declaringTypeArgs))
-            return false;
+        if (site.Definition.IsNil && LanguageFieldAccess(ref ctx, insn, site) is bool languageField) return languageField;
+        var fieldName = site.Name;
+        var declaringTypeArgs = site.Parent.Args;
+        if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, site.Parent, out var fieldAsm, out var declaringType))
+            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 引用了未解析字段 {site.Parent.Display}::{fieldName}。");
+        if (site.Resolve(fieldAsm, declaringType, ctx.Formatter) is not { } fieldHandle)
+            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 未找到字段 {site.Parent.Display}::{fieldName} : {fieldType.Display}。");
+
         if (FrameworkAssembly.IsFramework(fieldAsm) &&
-            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, new Instantiation(declaringTypeArgs, []).Key) != true &&
-            !(op == "ldsflda" && fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress() != 0))
+            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, site.Context.Key) != true &&
+            !(op == ILOpCode.Ldsflda && fieldAsm.Metadata.GetFieldDefinition(fieldHandle).GetRelativeVirtualAddress() != 0))
             return ctx.Error(DiagnosticIds.UnmappedApi,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
-        if (op is "ldfld" or "stfld" or "ldflda")
+        if (op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda)
             return LowerInstanceField(ref ctx, insn, fieldName, fieldType);
-        if (op == "ldsflda")
+        if (op == ILOpCode.Ldsflda)
             return LowerStaticFieldAddress(ref ctx, fieldAsm, fieldHandle, fieldName, fieldType, declaringType, declaringTypeArgs);
 
         int src = default;
         SlotState srcState = default;
-        if (op == "stsfld" && !ctx.TryPop(insn, out src, out srcState)) return false;
+        if (op == ILOpCode.Stsfld && !ctx.TryPop(insn, out src, out srcState)) return false;
         var isStruct = TypeFacts.IsStructType(ctx.Set, fieldType, ctx.Formatter);
         var moduleField = ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var module);
         var cross = moduleField && (ctx.OwnerModule is null || module != ctx.OwnerModule);
@@ -45,12 +50,12 @@ public static partial class IrBuilder
         var typeJs = moduleField ? null : TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
         if (moduleField) fieldName = module!.NameOf(fieldHandle, fieldName);
         var name = moduleField ? JsNaming.EscapeModuleMember(fieldName) : TypePlan.MangledStaticFieldName(fieldName);
-        if (op == "stsfld")
+        if (op == ILOpCode.Stsfld)
             ctx.Ops.Add(new IrStoreStaticField(name, fieldName, path, cross, !moduleField, typeJs, src,
                 srcState.Type, MarshallingTable.For(fieldType), isStruct));
         else
         {
-            var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, fieldType);
+            var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, fieldType);
             var slot = ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType);
             ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeJs, isStruct));
         }
@@ -99,9 +104,9 @@ public static partial class IrBuilder
 
     private static bool LowerInstanceField(ref LowerContext ctx, IlInstruction insn, string fieldName, TypeInfo fieldType)
     {
-        var op = insn.OpCode.Mnemonic;
+        var op = insn.OpCode;
         int value = default;
-        if (op == "stfld" && !ctx.TryPop(insn, out value, out _)) return false;
+        if (op == ILOpCode.Stfld && !ctx.TryPop(insn, out value, out _)) return false;
         if (!ctx.TryPop(insn, out var receiver, out var state)) return false;
 
         // 直接结构体接收者已指向原对象。仅对间接 byref 单元解引用，避免写入临时副本。
@@ -109,73 +114,17 @@ public static partial class IrBuilder
         var valueReceiver = state.IsStruct || state.IsDirectRef;
         var clone = TypeFacts.IsStructType(ctx.Set, fieldType, ctx.Formatter);
         var name = TypePlan.MangledInstanceFieldName(fieldName);
-        if (op == "stfld")
+        if (op == ILOpCode.Stfld)
             ctx.Ops.Add(new IrStoreField(receiver, name, value, byRefCell, valueReceiver, clone, MarshallingTable.For(fieldType)));
-        else if (op == "ldflda")
+        else if (op == ILOpCode.Ldflda)
             ctx.Ops.Add(new IrMakeFieldRef(ctx.Push(StackType.ManagedRef, exactType: fieldType),
                 receiver, name, byRefCell, valueReceiver, clone, MarshallingTable.For(fieldType)));
         else
         {
-            var stack = clone ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, fieldType);
+            var stack = clone ? StackType.ValueType : StorageStack(ctx.Formatter, fieldType);
             var slot = ctx.Push(stack, fieldType.Display == "float32", clone, exactType: fieldType);
             ctx.Ops.Add(new IrLoadField(slot, stack, receiver, name, byRefCell, valueReceiver, clone));
         }
         return true;
-    }
-
-    private static bool TryResolveField(
-        ref LowerContext ctx,
-        int token,
-        int offset,
-        out LoadedAssembly fieldAssembly,
-        out FieldDefinitionHandle fieldHandle,
-        out string fieldName,
-        out TypeInfo fieldType,
-        out TypeDefinitionHandle declaringType,
-        out ImmutableArray<TypeInfo> declaringTypeArgs)
-    {
-        fieldAssembly = null!;
-        fieldHandle = default;
-        fieldName = string.Empty;
-        fieldType = TypeInfo.Void;
-        declaringType = default;
-        declaringTypeArgs = ImmutableArray<TypeInfo>.Empty;
-
-        var handle = MetadataTokens.EntityHandle(token);
-        switch (handle.Kind)
-        {
-            case HandleKind.FieldDefinition:
-            {
-                fieldAssembly = ctx.OwnerAssembly;
-                fieldHandle = (FieldDefinitionHandle)handle;
-                var def = ctx.OwnerAssembly.Metadata.GetFieldDefinition(fieldHandle);
-                fieldName = ctx.OwnerAssembly.Metadata.GetString(def.Name);
-                fieldType = def.DecodeSignature(ctx.Formatter, ctx.Inst);
-                declaringType = def.GetDeclaringType();
-                var count = ctx.OwnerAssembly.Metadata.GetTypeDefinition(declaringType).GetGenericParameters().Count;
-                if (count > 0 && !ctx.Inst.TypeArgs.IsDefaultOrEmpty && ctx.Inst.TypeArgs.Length >= count)
-                    declaringTypeArgs = ctx.Inst.TypeArgs.Length == count ? ctx.Inst.TypeArgs : [.. ctx.Inst.TypeArgs.Take(count)];
-                return true;
-            }
-            case HandleKind.MemberReference:
-            {
-                var reference = ctx.OwnerAssembly.Metadata.GetMemberReference((MemberReferenceHandle)handle);
-                var name = ctx.OwnerAssembly.Metadata.GetString(reference.Name);
-                var parent = TokenResolver.TypeOf(ctx.OwnerAssembly, reference.Parent, ctx.Formatter, ctx.Inst);
-                var declInst = new Instantiation(parent.Args, ctx.Inst.MethodArgs);
-                var typeInfo = reference.DecodeFieldSignature(ctx.Formatter, declInst);
-                if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, parent, out fieldAssembly, out declaringType))
-                    return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{offset:X4} 引用了未解析字段 {parent.Display}::{name}。");
-                if (fieldAssembly.FindField(declaringType, name, typeInfo.Display, ctx.Formatter, declInst) is not { } match)
-                    return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{offset:X4} 未找到字段 {parent.Display}::{name} : {typeInfo.Display}。");
-                fieldHandle = match;
-                fieldName = name;
-                fieldType = typeInfo;
-                declaringTypeArgs = parent.Args;
-                return true;
-            }
-            default:
-                return ctx.Error(DiagnosticIds.UnsupportedIL, $"{ctx.Display} 在 IL_{offset:X4} 使用了不支持的字段 token 0x{token:X8}。");
-        }
     }
 }

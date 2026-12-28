@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Ir;
@@ -47,35 +46,34 @@ internal static class WhiteListLookup
 
     /// <summary>虚调用和虚方法指针可提供已知接收者。没有框架元数据时仍能按原始引用查声明。</summary>
     internal static Result Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable? table,
-        TypeInfo owner, string name, MethodSignature<TypeInfo> signature, string fullSignature,
-        ImmutableArray<TypeInfo> methodArgs, TypeInfo? receiver, MemberReference? reference = null)
+        RawCall call, TypeInfo? receiver)
     {
-        var selected = Lookup(owner, fullSignature);
+        var owner = call.Parent;
+        var selected = Lookup(owner, call.FullSignature);
         if (selected is { RawOperation: null } direct) return direct;
         bool framework = FrameworkAssembly.IsFramework(set, owner);
-        if (table != null && signature.Header.IsInstance && name != ".ctor")
+        if (table != null && call.Signature.Header.IsInstance && call.Name != ".ctor")
         {
             if (framework && selected == null)
             {
-                selected = Inherited(set, formatter, table, owner, name, signature, methodArgs);
+                selected = Inherited(set, formatter, table, call);
                 if (selected is { RawOperation: null } inherited) return inherited;
             }
             // 原始栈操作需延后，例如 constrained. int32 的 ToString 可以有独立的绑定。
             if (receiver != null && receiver.Display != owner.Display)
             {
-                var key = Naming.MethodSignatureText(signature, receiver.Display + "::" + name);
+                var key = Naming.MethodSignatureText(call.Signature, receiver.Display + "::" + call.Name);
                 // 重试可以选中普通适配或禁项。原始操作数的表示由调用声明决定，不能借用接收者的
                 // RawStack 约定，例如 Object.ToString 收到的是装箱对象，Char.ToString 收到的是字符地址。
                 if (Lookup(receiver, key) is { Entry: not null } implementation) return implementation;
             }
         }
         if (selected is { } raw) return raw;
-        if (!framework || reference is not { } member) return new(fullSignature);
+        if (!framework || call.Member == null) return new(call.FullSignature);
         // 闭合后签名相同的工厂可能有不同的泛型约束，必须用 MemberRef 的原始形参区分。
-        var declaration = methodArgs.IsDefaultOrEmpty && owner.Args.IsEmpty ? fullSignature :
-            Naming.MethodSignatureText(member.DecodeMethodSignature(formatter, Instantiation.Empty),
-                owner.DefinitionName + "::" + name);
-        return new(fullSignature, Protocol: Classify(owner, declaration));
+        var declaration = call.Context.IsEmpty ? call.FullSignature :
+            Naming.MethodSignatureText(call.Declaration(formatter), owner.DefinitionName + "::" + call.Name);
+        return new(call.FullSignature, Protocol: Classify(owner, declaration));
 
         // Fallback 只补缺少实现的入口。最近的声明决定是否有方法体，不能跨过抽象重写去找更远的基类。
         Result? Lookup(TypeInfo target, string key)
@@ -83,11 +81,10 @@ internal static class WhiteListLookup
             if (table == null || !table.TryGet(set, target, key, out var entry)) return null;
             if (!entry.Fallback || target.Owner is not { } source ||
                 !TypeFacts.TryResolve(set, source, target, out var assembly, out var type)) return new(key, entry);
-            var start = new MethodDispatch.Owner(assembly, type, new(target.Args, methodArgs));
-            var text = Naming.MethodSignatureText(signature, name);
+            var start = new MethodDispatch.Owner(assembly, type, new(target.Args, call.MethodArgs));
             foreach (var current in start.Hierarchy(set, formatter, includeFramework: true))
             {
-                if (current.Assembly.FindMethod(current.Type, name, text, current.Inst, formatter) is not { } match)
+                if (ResolveAt(call, current, current == start && ReferenceEquals(target, owner), formatter) is not { } match)
                     continue;
                 return new(key, entry, InheritedDeclaration: new(current, match));
             }
@@ -95,30 +92,33 @@ internal static class WhiteListLookup
         }
     }
 
+    // 只有原声明层可以解释调用点的令牌与开放形参。换到基类或接收者时要按该层的实参匹配。
+    private static MethodDefinitionHandle? ResolveAt(RawCall call, MethodDispatch.Owner owner, bool original,
+        TypeNameFormatter formatter) => original ? call.Resolve(owner.Assembly, owner.Type, formatter) :
+        owner.Assembly.FindMethod(owner.Type, call.Name, Naming.MethodSignatureText(call.Signature, call.Name), owner.Inst, formatter);
+
     // MemberRef 可用派生类引用继承成员。遇到第一个真实声明后，只有复用虚槽的方法才能
     // 继续向上查找。new 隐藏、非虚方法、接口和用户实现都不能借同名基类成员绕过白名单。
-    private static Result? Inherited(AssemblySet set, TypeNameFormatter formatter, BindingTable table,
-        TypeInfo owner, string name, MethodSignature<TypeInfo> signature, ImmutableArray<TypeInfo> methodArgs)
+    private static Result? Inherited(AssemblySet set, TypeNameFormatter formatter, BindingTable table, RawCall call)
     {
+        var owner = call.Parent;
         if (owner.Owner is not { } source ||
             !TypeFacts.TryResolve(set, source, owner, out var assembly, out var definition) ||
             !FrameworkAssembly.IsFramework(assembly) || TypeFacts.IsInterfaceDefinition(assembly, definition))
             return null;
-        var start = new MethodDispatch.Owner(assembly, definition, new(owner.Args, methodArgs));
-        var text = Naming.MethodSignatureText(signature, name);
+        var start = new MethodDispatch.Owner(assembly, definition, call.Context);
         MethodDispatch.Method? declaration = null;
         foreach (var current in start.Hierarchy(set, formatter, includeFramework: true))
         {
             if (!FrameworkAssembly.IsFramework(current.Assembly)) break;
-            if (current.Assembly.FindMethod(current.Type, name, text, current.Inst, formatter) is not { } handle)
+            if (ResolveAt(call, current, current == start, formatter) is not { } handle)
                 continue;
             var method = new MethodDispatch.Method(current, handle);
             if (declaration != null && !method.IsVirtual) break;
             declaration ??= method;
             if (current != start)
             {
-                var type = Naming.TypeWithArgs(current.Assembly.TypeName(current.Type), current.Inst.TypeArgs);
-                var key = Naming.MethodSignatureText(signature, type + "::" + name);
+                var key = call.SignatureOn(current.Assembly, current.Type, current.Inst);
                 if (table.TryGet(set, current.Assembly.DefinitionType(current.Type), key, out var binding))
                     return new(key, binding, InheritedDeclaration: declaration);
             }

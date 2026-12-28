@@ -57,7 +57,7 @@ public static partial class IrBuilder
         var definitionRow = metadata.GetTypeDefinition(definition);
         var flags = AttributeDecoder.Decode(assembly, definitionRow.GetCustomAttributes(), ctx.Formatter,
             "System.FlagsAttribute").Any(static a => a.ArgumentsComplete);
-        var storage = TypeFacts.EnumStorage(ctx.Set, type, ctx.Formatter);
+        var storage = ctx.Formatter.EnumStorage(type);
         var code = storage == null ? PrimitiveTypeCode.Int32 : TypeShapeInfo.PrimitiveCode(storage);
         int width = PrimitiveStorage.FromCode(code).BitWidth;
         if (width == 0) width = sizeof(int) * 8;
@@ -185,29 +185,21 @@ public static partial class IrBuilder
 
     // Called by LowerFieldAccess before framework field rejection. ValueTuple
     // fields live on the runtime tuple object and use explicit slot indices.
-    private static bool? LanguageFieldAccess(ref LowerContext ctx, IlInstruction instruction)
+    private static bool? LanguageFieldAccess(ref LowerContext ctx, IlInstruction instruction, FieldSite field)
     {
-        var metadata = ctx.OwnerAssembly.Metadata;
-        if (metadata.EntityHandleOrNull(instruction.Operand.Token) is not { Kind: HandleKind.MemberReference } handle)
-            return null;
-        var member = metadata.GetMemberReference((MemberReferenceHandle)handle);
-        var parent = TokenResolver.TypeOf(ctx.OwnerAssembly, member.Parent, ctx.Formatter, ctx.Inst);
-        var name = metadata.GetString(member.Name);
+        var (parent, name, fieldType, _) = field;
         if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, parent, out var arity))
-            return DynamicTarget(ref ctx, instruction, parent, name,
-                member.DecodeFieldSignature(ctx.Formatter, new Instantiation(parent.Args, [])));
+            return DynamicTarget(ref ctx, instruction, parent, name, fieldType);
+
         // 此协议用 1 到 7 表示 ItemN，8 专用于嵌套的 Rest。解析一次供类型与槽索引共用。
         int index = 8;
         if (name is ['I', 't', 'e', 'm', >= '1' and <= '7']) index = name[^1] - '0';
         else if (name != "Rest") return null;
         if (index > arity) return null;
         // 成员引用也携带签名。拒绝与闭合参数不一致的字段，交给普通字段解析报告诊断。
-        TypeInfo fieldType;
-        try { fieldType = member.DecodeFieldSignature(ctx.Formatter, new Instantiation(parent.Args, [])); }
-        catch (BadImageFormatException) { return null; }
         if (!FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, fieldType, parent.Args[index - 1])) return null;
         var clone = TypeFacts.IsStructType(ctx.Set, fieldType, ctx.Formatter);
-        if (instruction.OpCode.Mnemonic == "ldflda")
+        if (instruction.OpCode == ILOpCode.Ldflda)
         {
             if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
             AddRuntime(ref ctx, RuntimeOp.TupleAddress,
@@ -215,7 +207,7 @@ public static partial class IrBuilder
                 StackType.ManagedRef, fieldType);
             return true;
         }
-        if (instruction.OpCode.Mnemonic == "ldfld")
+        if (instruction.OpCode == ILOpCode.Ldfld)
         {
             if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
             var indexSlot = LiteralArgument(ref ctx, index);
@@ -223,7 +215,7 @@ public static partial class IrBuilder
             AddRuntime(ref ctx, RuntimeOp.TupleGet, [receiver, indexSlot], stack, fieldType, cloneReturn: clone);
             return true;
         }
-        if (instruction.OpCode.Mnemonic == "stfld")
+        if (instruction.OpCode == ILOpCode.Stfld)
         {
             if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
             var indexSlot = LiteralArgument(ref ctx, index);

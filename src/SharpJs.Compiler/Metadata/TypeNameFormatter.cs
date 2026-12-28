@@ -32,6 +32,17 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
             ? target.DefinitionType(definition)
             : type;
 
+    /// <summary>按已解析枚举的唯一实例字段确定存储类型。特性参数、验证栈和内存布局共用此结果。</summary>
+    internal TypeInfo? EnumStorage(TypeInfo type)
+    {
+        if (ResolveDefinition(type) is not { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } handle })
+            return null;
+        var definition = (TypeDefinitionHandle)handle;
+        var parent = owner.Metadata.GetTypeDefinition(definition).BaseType;
+        return !parent.IsNil && TokenResolver.TypeOf(owner, parent, this, Instantiation.Empty).Display == "System.Enum"
+            ? TypeShape.SingleInstanceField(owner, definition, this, Instantiation.Empty) : null;
+    }
+
     /// <summary>TypeSpec 依赖调用点的泛型上下文，不能仅按元数据行缓存。</summary>
     public TypeInfo GetTypeFromSpecification(MetadataReader reader, Instantiation? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
         => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);

@@ -10,7 +10,7 @@
 
 ```text
 CIL 与元数据
-  ↓ 解析身份、派发、可达性与必要适配，验证类型和 CFG
+  ↓ 解析身份、派发、可达性与必要适配，由 ILSpy 恢复求值栈与控制流
 ILSpy ILFunction 与按 IL 位置关联的 BoundMethod
   ↓ ILAstTranslation
 SharpJs ILAst（StructuredMethodIr，保留类型、求值顺序和来源）
@@ -25,7 +25,7 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 | 阶段 | 负责的事实 | 修改入口 |
 | --- | --- | --- |
 | 元数据、派发与可达性 | 定义身份、闭合实参、可能的接收者与实际实现，计算可达依赖 | [MethodDispatch](../src/SharpJs.Compiler/Dispatching/MethodDispatch.cs)、[Reachability](../src/SharpJs.Compiler/Reachability/) |
-| CIL 验证与绑定 | 校验类型化栈槽和 CFG，把已验证操作、实际目标和必要适配按 IL 位置投影到 `BoundMethod` | [Verification](../src/SharpJs.Compiler/Ir/Verification/)、[BoundMethod](../src/SharpJs.Compiler/Ir/Binding/BoundMethod.cs) |
+| CIL 验证与绑定 | 根据原始站点确定闭合类型、地址、值复制、实际目标和必要适配，按 IL 位置投影到 `BoundMethod` | [Verification](../src/SharpJs.Compiler/Ir/Verification/)、[BoundMethod](../src/SharpJs.Compiler/Ir/Binding/BoundMethod.cs) |
 | 结构恢复与目标转换 | 对同一方法执行 ILSpy 变换，将 `ILFunction` 与已绑定操作关联，构造 `StructuredMethodIr` | [StructuredMethodPipeline](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs)、[ILAstTranslation](../src/SharpJs.Compiler/Ir/Decompiler/ILAstTranslation.cs) |
 | ILAst 优化 | 通用变换后，在结构化节点上按需应用白名单规则，保留原调用的类型、语义和来源 | [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) |
 | 发射 | 统一消费最终 IR，构造 Acornima ESTree，清理冗余 JS 并输出模块 | [Emit](../src/SharpJs.Compiler/Emit/)、[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) |
@@ -36,15 +36,19 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 方法结构直接取自 [ILSpy 的 `ILFunction`](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs)。D8 要求保留原始成员身份、指令位置和验证结果，读取次数和解码器选型可随实现调整。
 
-当前 `System.Reflection.Metadata` 提供程序集元数据、签名、方法体和异常表。[SharpJs 的 IlReader](../src/SharpJs.Compiler/Il/IlReader.cs) 解码原始指令，[`ReadBody`](../src/SharpJs.Compiler/Il/LoadedAssembly.Bodies.cs) 缓存解码结果，供[可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Scan.cs)、[框架方法检查](../src/SharpJs.Compiler/Reachability/FrameworkBodies.cs)和[验证器](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs)共用。[CLI 的 `il` 命令](../src/SharpJs.Cli/InspectionCommands.cs)也需要原始指令。只遍历变换后的树会漏掉已经折叠的操作，并可能改变禁项检查和诊断位置。
+[编译会话](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSession.cs)调用 ILSpy 的 `ILReader.ReadIL` 构造 `ILFunction`。[ILAstSites](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSites.cs) 在变换前记录可达块范围、跨块取值和算术语义。[可达性扫描](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Scan.cs)、[框架方法检查](../src/SharpJs.Compiler/Reachability/FrameworkBodies.cs)和[站点绑定](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs)共用这次读取的结果。每个闭合实例独占用于翻译的可变树。
 
-**栈合并反例。** 在 [M1CompilerTests](../tests/SharpJs.Compiler.Tests/M1CompilerTests.cs) 的 `Compile_MergePointStackDepthMismatch_ReportsSJS0004` 中，一个分支直接返回，另一分支多压入一个整数。2026-12-28 在 Linux x64、SDK 11.0.101 下对这一形态分别调用 `ILReader.ReadIL` 和 `SharpJsCompiler.Compile`。ILSpy 11.3.0.10298 返回了没有无效节点的 `ILFunction`，栈深冲突只出现在警告里。[SharpJs 验证器](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.ControlFlow.cs)在 `IL_0004` 报 `SJS0004` 且无产物。在压入整数后加 `pop`，ILSpy 的警告消失，SharpJs 成功生成模块和声明。
+`System.Reflection.Metadata` 提供 PE、元数据、签名及异常表。折叠后的节点可能对应多条指令，依赖、禁项和诊断仍要能定位到原始站点。[IlMethodBody](../src/SharpJs.Compiler/Il/IlMethodBody.cs) 在 ILSpy 给出的块范围内用 `ILParser` 读取操作码、变量索引和跳转目标，保留常量原始位和元数据句柄。[CLI 的 `il` 命令](../src/SharpJs.Cli/InspectionCommands.cs)和独立对照读取完整方法体。
 
-要减少重复解码，可先用变换前的 `ILFunction` 核对成员令牌、指令前缀和异常区域。确需原始字节的部分可评估复用 [ILSpy 的反汇编接口](../tests/conformance/il-reader/IlReaderConformance/IlSpyOracle.cs)。用上述正反例验证诊断，用 `ildasm` 独立核对指令。只要这些使用方都能获得所需信息，就可以移除重复实现。
+自定义特性由 SRM 的 `CustomAttribute.DecodeValue` 解析。[AttributeTypes](../src/SharpJs.Compiler/Metadata/AttributeDecoder.cs) 保留类型所属映像，按枚举定义读取实际宽度。自举声明与[状态机声明](../src/SharpJs.Compiler/Metadata/StateMachineDeclaration.cs)共用这一解析方式。采用 ILSpy 恢复的状态机前，还要核对 `MoveNext` 所属映像和嵌套类型。
+
+**带警告的树照常翻译。** [栈合并用例](../tests/SharpJs.Compiler.Tests/M1CompilerTests.cs)中，一个分支直接到达 `void` 返回点，另一分支多压入一个整数。ILSpy 在 `IL_0004` 合并时报告栈深冲突，仍能构造有效的 `ILFunction`。SharpJs 应按树中的控制流执行所选分支，保留副作用，并将警告写入 `MethodTranslations`。补上 `pop` 后警告消失。两种输入都应生成模块和声明。
+
+反汇编接口允许在分支目标缺失时返回哨兵，也允许截短 `switch` 表。SharpJs 核对所读站点的可用长度，对残缺指令给出诊断。ILSpy 无法完成读取时，可从完整方法体定位损坏的操作数。无法解析的分支或表达式按具体节点诊断。[前端对照](../tests/conformance/il-reader/README.md)用 `ildasm` 独立比对指令语义，并将记录重新编码，逐字节比对 PE。ILSpy 的结构检查与生产读取共用上游实现。
 
 ## 遇到一个调用时
 
-1. **定位实际目标。** 解析程序集身份、合法类型转发、声明与实现、完整签名、类型实参和 `MethodSpec` 方法实参。令牌只对对应的元数据映像有效，复用时校验 MVID。规范签名仅作索引，单凭字符串相等无法证明目标相同。内置规则必须核实目标范围。
+1. **定位实际目标。** [MemberContext](../src/SharpJs.Compiler/Metadata/MemberContext.cs) 在调用方解释 `TypeSpec` 和 `MethodSpec` 的实参，再按声明类型和目标方法闭合签名。数组伪方法的形参仍属于调用方。令牌只对所属映像有效，跨视图复用时校验 MVID。解析类型转发后，直接定义保留令牌，成员引用按原始形参区分重载。例如 `Box<int>` 上的 `Set(T)` 和 `Set(int)` 闭合后签名相同，仍可能指向两个定义。规范签名仅作索引，内置规则必须核实目标范围。
 2. **解析派发。** 区分 `call`、`callvirt`、`constrained.`、显式接口实现、重写与隐藏。一个接口调用点可同时到达用户实现和 JS 原生载体。保留用户实现的虚槽，仅对适用的载体选择适配。已确认的独立禁用契约对其声明范围始终有效。
 3. **确定基础实现。** 对用户、NuGet、BCL 的普通托管方法，按需检查可达 IL 和依赖，包含静态初始化、布局、值复制、别名及异常。对宿主调用、无托管体的外部实现、VM 原语或存在表示差异的操作，检查必要适配。禁止无条件展开 CoreLib 或在原生 JS 对象上读取 CLR 私有字段。
 4. **在 ILAst 上评估替换。** 先检查通用变换能否解决同类问题。用仍存在的调用节点及其已解析的目标查表，核对实参、接收者、异常和副作用。适用性、等价性和收益均成立时产生等价的结构化节点。未命中或无法证明安全时原样保留节点，禁止为失败的尝试登记导入。

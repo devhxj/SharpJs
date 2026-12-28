@@ -1,5 +1,4 @@
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Il;
@@ -21,9 +20,9 @@ public static partial class ReachabilityAnalyzer
             IlMethodBody body;
             try
             {
-                body = item.Assembly.ReadBody(item.Handle);
+                body = session.Input(item.Assembly, item.Handle).Body;
             }
-            catch (Exception exception) when (exception is BadImageFormatException or IlFormatException)
+            catch (BadImageFormatException exception)
             {
                 diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)}：{exception.Message}"));
                 return;
@@ -33,11 +32,11 @@ public static partial class ReachabilityAnalyzer
             if (!_hasExceptionFilters && !body.ExceptionRegions.IsDefaultOrEmpty)
                 _hasExceptionFilters = body.ExceptionRegions.Any(r => r.Kind == ExceptionRegionKind.Filter);
 
-            if (body.LocalSignatureToken != 0)
+            if (!body.LocalSignature.IsNil)
             {
                 try
                 {
-                    var locals = metadata.GetStandaloneSignature((StandaloneSignatureHandle)MetadataTokens.EntityHandle(body.LocalSignatureToken)).DecodeLocalSignature(_formatter, item.Inst);
+                    var locals = metadata.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(_formatter, item.Inst);
                     foreach (var local in locals)
                     {
                         RecordDefaultFactory(local, item.Module);
@@ -53,104 +52,100 @@ public static partial class ReachabilityAnalyzer
             TypeInfo? constrainedType = null;
             foreach (var instruction in body.Instructions)
             {
-                if (instruction.OpCode.Mnemonic == "constrained." && instruction.Operand.Kind == OperandKind.Token)
+                if (instruction.OpCode == ILOpCode.Constrained)
                 {
-                    constrainedType = TokenResolver.TypeOf(item.Assembly, MetadataTokens.EntityHandle(instruction.Operand.Token), _formatter, item.Inst);
+                    constrainedType = TokenResolver.TypeOf(item.Assembly, instruction.Entity, _formatter, item.Inst);
                     MarkTypeInfo(constrainedType, metadata, item.Module);
                     continue;
                 }
 
                 // constrained. 只修饰紧邻的指令。无 token、字符串和绑定截断也必须消耗前缀。
-                if (instruction.Operand.Kind == OperandKind.Token)
-                    ScanToken(item, instruction, constrainedType);
+                if (instruction.HasToken)
+                {
+                    try { ScanToken(item, instruction, constrainedType); }
+                    catch (BadImageFormatException exception)
+                    {
+                        var kind = instruction.Reference.Kind == HandleKind.StandaloneSignature ? "独立签名" : "成员引用";
+                        diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error,
+                            $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} {kind} IL_{instruction.Offset:X4} 解码失败：{exception.Message}"));
+                    }
+                }
                 constrainedType = null;
             }
         }
 
         private void ScanToken(MethodItem item, IlInstruction instruction, TypeInfo? constrainedType)
         {
-            var token = instruction.Operand.Token;
-            // #US 堆索引没有对应的元数据实体，须在转换 EntityHandle 前计数。
-            if ((token & 0xFF000000) == 0x70000000)
+            if (instruction.Reference.Kind == HandleKind.UserString)
             {
                 _stringLiterals++;
                 return;
             }
 
-            var handle = MetadataTokens.EntityHandle(token);
-            var opcode = instruction.OpCode.Mnemonic;
-            if (bindings is not null && bindings.TryResolve(set, item.Assembly, handle, item.Inst, _formatter,
-                opcode, out var binding, out _, out _))
-            {
-                RecordBindingHit(binding.FullSignature, binding, item.Module);
-                return;
-            }
+            var handle = instruction.Entity;
+            var opcode = instruction.OpCode;
+            var members = new MemberContext(item.Assembly, item.DeclaringType, item.Inst, _formatter);
 
             var metadata = item.Assembly.Metadata;
             switch (handle.Kind)
             {
+                case HandleKind.FieldDefinition:
                 case HandleKind.MemberReference when
                     metadata.GetMemberReference((MemberReferenceHandle)handle).GetKind() == MemberReferenceKind.Field:
-                    ResolveFieldReference(item, (MemberReferenceHandle)handle);
+                    var field = members.Field(handle);
+                    if (bindings is not null && bindings.TryResolve(set, field, opcode, out var binding, out _))
+                        RecordBindingHit(binding.FullSignature, binding, item.Module);
+                    else if (field.Definition.IsNil) ResolveFieldReference(item, field);
+                    else ScanField(item, field, opcode);
                     break;
                 case HandleKind.MethodDefinition:
                 case HandleKind.MemberReference:
                 case HandleKind.MethodSpecification:
-                    if (ResolveMethod(item, handle, constrainedType, opcode) is { } target)
+                    if (ResolveMethod(item, members.Method(handle), constrainedType, opcode) is { } target)
                         ProcessMethodTarget(item, target, opcode, constrainedType);
                     break;
-                case HandleKind.FieldDefinition:
-                    ScanField(item, (FieldDefinitionHandle)handle, opcode);
-                    break;
+
                 case HandleKind.TypeDefinition:
                 case HandleKind.TypeReference:
                 case HandleKind.TypeSpecification:
                     ScanType(item, handle, opcode);
                     break;
                 case HandleKind.StandaloneSignature:
-                    try
-                    {
-                        var signature = metadata.GetStandaloneSignature((StandaloneSignatureHandle)handle).DecodeMethodSignature(_formatter, item.Inst);
-                        MarkTypeInfo(signature.ReturnType, metadata, item.Module);
-                        foreach (var parameter in signature.ParameterTypes) MarkTypeInfo(parameter, metadata, item.Module);
-                    }
-                    catch (BadImageFormatException exception)
-                    {
-                        diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} 独立签名 IL_{instruction.Offset:X4} 解码失败：{exception.Message}"));
-                    }
+                    var signature = metadata.GetStandaloneSignature((StandaloneSignatureHandle)handle).DecodeMethodSignature(_formatter, item.Inst);
+                    MarkTypeInfo(signature.ReturnType, metadata, item.Module);
+                    foreach (var parameter in signature.ParameterTypes) MarkTypeInfo(parameter, metadata, item.Module);
                     break;
             }
         }
 
-        private void ScanField(MethodItem item, FieldDefinitionHandle handle, string opcode)
+        private void ScanField(MethodItem item, FieldSite site, ILOpCode opcode)
         {
             var metadata = item.Assembly.Metadata;
-            var field = metadata.GetFieldDefinition(handle);
+            var field = metadata.GetFieldDefinition(site.Definition);
             // ldtoken 直接引用 RVA 数据。ldsflda 只有在布局大小已知时才能从 PE 还原字节，
             // 此时无需为编译器生成的布局类型保留 JS 存储和构造器。
-            if (opcode == "ldtoken" && field.GetRelativeVirtualAddress() != 0) return;
-            if (opcode == "ldsflda" && field.GetRelativeVirtualAddress() != 0 &&
-                TypeFacts.TryResolve(set, item.Assembly, field.DecodeSignature(_formatter, item.Inst),
+            if (opcode == ILOpCode.Ldtoken && field.GetRelativeVirtualAddress() != 0) return;
+            if (opcode == ILOpCode.Ldsflda && field.GetRelativeVirtualAddress() != 0 &&
+                TypeFacts.TryResolve(set, item.Assembly, site.Type,
                     out var layout, out var definition) &&
                 layout.Metadata.GetTypeDefinition(definition).GetLayout().Size > 0) return;
-            var args = EnclosingTypeArgs(metadata, field.GetDeclaringType(), item.DeclaringType, item.Inst.TypeArgs);
-            MarkField(item.Assembly, handle, new Instantiation(args, []), item.Module);
+            MarkField(item.Assembly, site.Definition, site.Context, item.Module);
         }
 
-        private void ScanType(MethodItem item, EntityHandle handle, string opcode)
+        private void ScanType(MethodItem item, EntityHandle handle, ILOpCode opcode)
         {
             var type = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
-            if (enableRta && opcode is "isinst" or "castclass" && !type.Args.IsEmpty)
+            if (enableRta && opcode is ILOpCode.Isinst or ILOpCode.Castclass && !type.Args.IsEmpty)
                 _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
-            if (opcode == "initobj" && RecordConstructedDefault(type, item.Module)) return;
-            if (opcode == "newarr" && FrameworkTypeInfo.IsValueTuple(type))
+            if (opcode == ILOpCode.Initobj && RecordConstructedDefault(type, item.Module)) return;
+            if (opcode == ILOpCode.Newarr && FrameworkTypeInfo.IsValueTuple(type))
                 RecordConstructedDefault(type, item.Module);
 
             var metadata = item.Assembly.Metadata;
             MarkTypeInfo(type, metadata, item.Module);
             // newarr 在引用类型数组中只填 null，不分配元素，也不触发元素类型的初始化器。
-            if (enableRta && opcode is "initobj" or "box" or "newarr" && DefinitionOf(type, metadata) is { } definition &&
-                (opcode != "newarr" || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
+            if (enableRta && opcode is ILOpCode.Initobj or ILOpCode.Box or ILOpCode.Newarr && DefinitionOf(type, metadata) is { } definition &&
+                (opcode != ILOpCode.Newarr || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
                 AllocateType(definition.Assembly, definition.Handle, new Instantiation(type.Args, []), item.Module);
         }
     }

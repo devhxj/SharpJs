@@ -115,7 +115,7 @@ internal sealed class WhiteListWriter
         {
             if (!TypeShape.TryGetInlineArrayLength(core, handle, formatter, out var length)) continue;
             // 只有直接使用类型参数的字段，才能在未加载 CoreLib 时仅凭调用点实参恢复元素。
-            var element = TypeShape.InlineArrayElement(core, handle, formatter, Instantiation.Empty);
+            var element = TypeShape.SingleInstanceField(core, handle, formatter, Instantiation.Empty);
             int parameter = element is { Source: TypeSource.GenericParameter } ? element.GenericParameterIndex : -1;
             data.AppendLine($"        [{Quote(core.TypeName(handle))}] = ({length}, {parameter}),");
         }

@@ -16,15 +16,45 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-
-// Adapted from ILSpy SwitchAnalysis.AnalyzeBlock, SwitchDetection.UseCSharpSwitch
-// and AdjustLabels. SharpJs partitions the signed i4 domain, including wraparound.
+using ICSharpCode.Decompiler.Util;
 using SharpJs.Compiler.Ir.ILAst;
 
 namespace SharpJs.Compiler.Ir;
 
 internal static partial class MethodStructurer
 {
+    // ILSpy 已完成 switch 识别。有时仍会留下一个短区间守卫，如 (uint)(x + 2) <= 1。
+    // 只合入同一不可变读上的少量互斥标签，较大区间仍保留一次比较。
+    private static Selection? MergeGuard(Transfer test, Flow yes, Flow no)
+    {
+        if ((yes as Selection ?? no as Selection) is not { IsString: false, IsWide: false, Selector: LdLoc selector } sw ||
+            selector.Variable.AddressCount != 0 ||
+            !MatchComparison(test, selector.Variable, out var kind, out int constant, out int offset)) return null;
+        var values = GuardValues(kind, constant, yes != sw);
+        if (values.Count() is 0 or > 6) return null;
+        // 先在比较域中取值，最后按 CIL 的 i4 回绕还原原始键。对 64 位区间先平移会丢失回绕。
+        var keys = values.Values.Select(v => (int?)unchecked((int)v + offset)).Order().ToArray();
+        if (sw.Arms.Any(a => a.Labels.Intersect(keys).Any())) return null;
+        return sw with { Arms = [new SwitchArm(keys, yes == sw ? no : yes, false), .. sw.Arms] };
+    }
+
+    internal static LongSet GuardValues(IrCmpKind kind, int constant, bool taken)
+    {
+        bool unsigned = kind is IrCmpKind.LtUn or IrCmpKind.LeUn or IrCmpKind.GtUn or IrCmpKind.GeUn;
+        long min = unsigned ? 0 : int.MinValue;
+        long end = unsigned ? (long)uint.MaxValue + 1 : (long)int.MaxValue + 1;
+        long k = unsigned ? (uint)constant : constant;
+        var range = kind switch
+        {
+            IrCmpKind.Eq or IrCmpKind.NeUn => new LongSet(k),
+            IrCmpKind.Lt or IrCmpKind.LtUn or IrCmpKind.Ge or IrCmpKind.GeUn => new LongSet(new LongInterval(min, k)),
+            IrCmpKind.Le or IrCmpKind.LeUn or IrCmpKind.Gt or IrCmpKind.GtUn => new LongSet(new LongInterval(min, k + 1)),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        bool inverse = kind is IrCmpKind.NeUn or IrCmpKind.Ge or IrCmpKind.GeUn or IrCmpKind.Gt or IrCmpKind.GtUn;
+        return taken != inverse ? range : new LongSet(new LongInterval(min, end)).ExceptWith(range);
+    }
+
     private static ILInstruction Unshift(ILInstruction selector, out int offset)
     {
         if (selector is Instruction { Operation: BoundBinary { Type: StackType.Int32,
@@ -37,9 +67,6 @@ internal static partial class MethodStructurer
         offset = 0;
         return selector;
     }
-
-    // 用半开区间表示 i4 域，最右端可以是 int.MaxValue + 1，不能先截断为 int。
-    private readonly record struct Interval(long Start, long End);
 
     private static bool MatchComparison(Transfer test, ILVariable variable, out IrCmpKind kind,
         out int constant, out int offset)
@@ -60,47 +87,5 @@ internal static partial class MethodStructurer
                 return false;
         }
         return Unshift(test.Children[0], out offset) is LdLoc load && load.Variable == variable;
-    }
-
-    /// <summary>按 CIL 的有符号或无符号比较切分取值范围，供 MergeGuard 验证分支键互不重叠。</summary>
-    private static void Partition(List<Interval> domain, IrCmpKind kind, int constant, int offset,
-        List<Interval> yes, List<Interval> no)
-    {
-        // A comparison changes truth only at the comparison point, its
-        // successor, or the signed/unsigned wrap point of (x - offset).
-        Span<int> cuts = [offset, unchecked(int.MinValue + offset), unchecked(constant + offset),
-            unchecked(constant + offset + 1)];
-        cuts.Sort();
-        foreach (var range in domain)
-        {
-            var start = range.Start;
-            foreach (var cut in cuts)
-            {
-                if (cut <= start || cut >= range.End) continue;
-                Add(start, cut);
-                start = cut;
-            }
-            Add(start, range.End);
-        }
-
-        void Add(long start, long end)
-        {
-            var value = unchecked((int)start - offset);
-            var match = kind switch
-            {
-                IrCmpKind.Eq => value == constant,
-                IrCmpKind.NeUn => value != constant,
-                IrCmpKind.Lt => value < constant,
-                IrCmpKind.Le => value <= constant,
-                IrCmpKind.Gt => value > constant,
-                IrCmpKind.Ge => value >= constant,
-                IrCmpKind.LtUn => (uint)value < (uint)constant,
-                IrCmpKind.LeUn => (uint)value <= (uint)constant,
-                IrCmpKind.GtUn => (uint)value > (uint)constant,
-                IrCmpKind.GeUn => (uint)value >= (uint)constant,
-                _ => throw new ArgumentOutOfRangeException(nameof(kind))
-            };
-            (match ? yes : no).Add(new Interval(start, end));
-        }
     }
 }

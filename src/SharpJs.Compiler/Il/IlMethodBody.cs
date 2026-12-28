@@ -1,0 +1,140 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using ICSharpCode.Decompiler.Disassembler;
+using ICSharpCode.Decompiler.Metadata;
+using SharpJs.Compiler.Metadata;
+
+namespace SharpJs.Compiler.Il;
+
+/// <summary>ILSpy 反汇编得到的原始站点。分支与 switch 使用绝对偏移，元数据引用保留原始 token。</summary>
+/// <remarks>操作数类型由操作码唯一决定。浮点数以原始位保存在 Integer 中，避免单精度信号 NaN
+/// 在拓宽为 double 时改变载荷。验证器和可达性分析共享站点，助记符仅用于显示和签名协议。</remarks>
+public sealed record IlInstruction(int Offset, ILOpCode OpCode, int NextOffset,
+    long Integer = 0, ImmutableArray<int> Targets = default, Handle Reference = default)
+{
+    public float Single => BitConverter.Int32BitsToSingle((int)Integer);
+    public double Double => BitConverter.Int64BitsToDouble(Integer);
+    public int Size => NextOffset - Offset;
+    public string Mnemonic => OpCode.GetDisplayName();
+    public OperandType OperandType => OpCode.GetOperandType();
+    public bool HasToken => !Reference.IsNil;
+    public int Token => MetadataTokens.GetToken(Reference);
+
+    /// <summary>仅供实体指令使用。ldstr 引用 #US 堆，须直接使用 UserStringHandle。</summary>
+    internal EntityHandle Entity => (EntityHandle)Reference;
+}
+
+/// <summary>在 PE 存活期间提取方法头和原始指令，供扫描、站点绑定和 IL 查看共用。</summary>
+/// <remarks>ILSpy 的 ILFunction 会折叠指令。成员解析和诊断需要定位到折叠前的边界。
+/// 解码失败时抛出带原始偏移的 BadImageFormatException，调用方不得缓存部分结果。</remarks>
+public sealed class IlMethodBody
+{
+    public int MaxStack { get; }
+    public StandaloneSignatureHandle LocalSignature { get; }
+    public bool LocalVariablesInitialized { get; }
+    public ImmutableArray<ExceptionRegion> ExceptionRegions { get; }
+    public ImmutableArray<IlInstruction> Instructions { get; }
+
+    /// <summary>读取指定映像内的一个方法，并在同一映像上验证操作数令牌的种类和范围。</summary>
+    public IlMethodBody(LoadedAssembly assembly, MethodDefinitionHandle method)
+        : this(assembly, method, null) { }
+
+    /// <summary>编译时只关联 ILSpy 原始块中的指令。独立反汇编传入空范围列表引用，读取整个方法体。</summary>
+    internal IlMethodBody(LoadedAssembly assembly, MethodDefinitionHandle method, List<(int Start, int End)>? blocks)
+    {
+        var metadata = assembly.Metadata;
+        var body = assembly.PE.GetMethodBody(metadata.GetMethodDefinition(method).RelativeVirtualAddress);
+        MaxStack = body.MaxStack;
+        LocalSignature = body.LocalSignature;
+        LocalVariablesInitialized = body.LocalVariablesInitialized;
+        ExceptionRegions = body.ExceptionRegions;
+        var reader = body.GetILReader();
+        var sites = ImmutableArray.CreateBuilder<IlInstruction>(reader.Length / 2);
+        if (blocks == null)
+            ReadSites(reader, metadata, reader.Length, sites);
+        else
+            foreach (var (start, end) in blocks)
+            {
+                reader.Offset = start;
+                ReadSites(reader, metadata, end, sites);
+            }
+        Instructions = sites.DrainToImmutable();
+    }
+
+    private static void ReadSites(BlobReader reader, MetadataReader metadata, int end, ImmutableArray<IlInstruction>.Builder sites)
+    {
+        while (reader.Offset < end)
+        {
+            int offset = reader.Offset;
+            var code = reader.DecodeOpCode();
+            // ILSpy 还为保留的单字节前缀提供显示名，包括方法末尾孤立的 0xFE。
+            if (!Enum.IsDefined(code))
+                throw new BadImageFormatException($"Invalid opcode at IL_{offset:X4}.");
+
+            long integer = 0;
+            Handle reference = default;
+            ImmutableArray<int> targets = default;
+            try
+            {
+                var operand = code.GetOperandType();
+                switch (operand)
+                {
+                    case OperandType.None: break;
+                    case OperandType.ShortI: integer = reader.ReadSByte(); break;
+                    case OperandType.I or OperandType.ShortR: integer = reader.ReadInt32(); break;
+                    case OperandType.I8 or OperandType.R: integer = reader.ReadInt64(); break;
+                    case OperandType.ShortVariable or OperandType.Variable:
+                        integer = reader.DecodeIndex(code);
+                        break;
+                    case OperandType.ShortBrTarget or OperandType.BrTarget:
+                        // 反汇编器容忍截断，返回哨兵且不推进游标。验证器不能接受这种站点。
+                        if (reader.RemainingBytes < code.GetBranchOperandSize()) throw new BadImageFormatException();
+                        integer = reader.DecodeBranchTarget(code);
+                        break;
+                    case OperandType.Switch:
+                        // ILSpy 会截短残缺的跳转表，先在游标副本上核对完整长度，避免计数乘法溢出。
+                        var header = reader;
+                        if (header.ReadUInt32() > header.RemainingBytes / sizeof(int)) throw new BadImageFormatException();
+                        targets = [.. reader.DecodeSwitchTargets()];
+                        break;
+                    case OperandType.String or OperandType.Field or OperandType.Method or OperandType.Type or OperandType.Sig or OperandType.Tok:
+                        reference = MetadataTokens.Handle(reader.ReadInt32());
+                        if (!Matches(metadata, reference, operand)) throw new BadImageFormatException();
+                        break;
+                    default:
+                        throw new BadImageFormatException();
+                }
+            }
+            catch (Exception error) when (error is BadImageFormatException or ArgumentException)
+            {
+                throw new BadImageFormatException($"Invalid operand for {code.GetDisplayName()} at IL_{offset:X4}.", error);
+            }
+            sites.Add(new(offset, code, reader.Offset, integer, targets, reference));
+        }
+    }
+
+    // 同一 MemberRef 表同时容纳字段与方法，须按签名头区分。错误种类会让扫描器
+    // 追踪错误的依赖，甚至在解析前把另一张表的行号当作当前表的句柄。
+    private static bool Matches(MetadataReader metadata, Handle handle, OperandType operand)
+    {
+        if (handle.IsNil) return false;
+        if (operand == OperandType.String)
+            return handle.Kind == HandleKind.UserString &&
+                MetadataTokens.GetHeapOffset((UserStringHandle)handle) < metadata.GetHeapSize(HeapIndex.UserString);
+        if (!MetadataTokens.TryGetTableIndex(handle.Kind, out var table) ||
+            MetadataTokens.GetRowNumber((EntityHandle)handle) > metadata.GetTableRowCount(table)) return false;
+        return handle.Kind switch
+        {
+            HandleKind.TypeDefinition or HandleKind.TypeReference or HandleKind.TypeSpecification =>
+                operand is OperandType.Type or OperandType.Tok,
+            HandleKind.FieldDefinition => operand is OperandType.Field or OperandType.Tok,
+            HandleKind.MethodDefinition or HandleKind.MethodSpecification => operand is OperandType.Method or OperandType.Tok,
+            HandleKind.MemberReference => operand == OperandType.Tok || operand ==
+                (metadata.GetMemberReference((MemberReferenceHandle)handle).GetKind() == MemberReferenceKind.Field
+                    ? OperandType.Field : OperandType.Method),
+            HandleKind.StandaloneSignature => operand == OperandType.Sig,
+            _ => false
+        };
+    }
+}

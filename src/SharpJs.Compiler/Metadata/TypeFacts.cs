@@ -29,22 +29,6 @@ internal static class TypeFacts
         type.Source == TypeSource.Other ? type.Display is "System.Decimal" or "decimal"
             : type.Display == "System.Decimal" && FrameworkAssembly.IsCoreScope(type);
 
-    internal static TypeInfo? EnumStorage(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
-    {
-        if (type.Owner == null || !TryResolve(set, type.Owner, type, out var assembly, out var handle)) return null;
-        var metadata = assembly.Metadata;
-        var definition = metadata.GetTypeDefinition(handle);
-        if (definition.BaseType.IsNil ||
-            TokenResolver.TypeOf(assembly, definition.BaseType, formatter, Instantiation.Empty).Display != "System.Enum") return null;
-        foreach (var field in definition.GetFields())
-        {
-            var member = metadata.GetFieldDefinition(field);
-            if ((member.Attributes & FieldAttributes.Static) == 0)
-                return member.DecodeSignature(formatter, Instantiation.Empty);
-        }
-        return null;
-    }
-
     internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
         => !IsPrimitiveValueType(type) && !NullableTypeInfo.IsNullable(type) &&
            !BindingTable.IsRuntimeProjection(set, type) &&
@@ -53,7 +37,7 @@ internal static class TypeFacts
            !TypeShapeInfo.HasVectorShape(type) &&
            !IsInlineArray(set, type, formatter) &&
            IsValueType(set, type, formatter) &&
-           EnumStorage(set, type, formatter) == null &&
+           formatter.EnumStorage(type) == null &&
            !IsHostValue(set, type);
 
     // 宿主值的复制规则由生成器核实过的映像和令牌决定。应用中的同名特性不能改变值类型语义。
@@ -93,7 +77,7 @@ internal static class TypeFacts
         if (type.Owner is not { } owner) return null;
         if (TryResolve(set, owner, type, out var asm, out var def))
             return TypeShape.TryGetInlineArrayLength(asm, def, formatter, out var length)
-                ? (length, TypeShape.InlineArrayElement(asm, def, formatter, new(type.Args, []))) : null;
+                ? (length, TypeShape.SingleInstanceField(asm, def, formatter, new(type.Args, []))) : null;
         if (!FrameworkAssembly.IsFrameworkScope(type) ||
             !WhiteList.FrameworkInlineArrays.TryGetValue(type.DefinitionName, out var layout)) return null;
         int index = layout.ElementParameter;

@@ -43,24 +43,20 @@ public static partial class IrBuilder
 
     private static bool LoadToken(ref LowerContext ctx, IlInstruction instruction)
     {
-        int token = instruction.Operand.Token;
-        var handle = ctx.OwnerAssembly.Metadata.EntityHandleOrNull(token);
-        if (handle == null || handle.Value.IsNil)
-            return ctx.Error(DiagnosticIds.UnsupportedIL, $"Invalid ldtoken at IL_{instruction.Offset:X4}.");
+        var handle = instruction.Entity;
         string tag;
-        if (handle.Value.Kind is HandleKind.TypeDefinition or HandleKind.TypeReference or HandleKind.TypeSpecification)
-            tag = TypeFacts.RuntimeTypeTag(TokenResolver.TypeOf(ctx.OwnerAssembly, handle.Value, ctx.Formatter, ctx.Inst));
-        else if (handle.Value.Kind is HandleKind.FieldDefinition or HandleKind.MethodDefinition or
-                 HandleKind.MemberReference or HandleKind.MethodSpecification)
+        if (handle.Kind is HandleKind.TypeDefinition or HandleKind.TypeReference or HandleKind.TypeSpecification)
+            tag = TypeFacts.RuntimeTypeTag(TokenResolver.TypeOf(ctx.OwnerAssembly, handle, ctx.Formatter, ctx.Inst));
+        else
         {
             // Retain the defining image, token and closed context. Equal names
             // on distinct overloads must never alias the same runtime handle.
             var image = ctx.OwnerAssembly.Metadata;
-            tag = $"{image.GetGuid(image.GetModuleDefinition().Mvid):N}:{token:X8}:" +
-                TokenResolver.Describe(ctx.OwnerAssembly, token, ctx.Formatter, ctx.Inst);
-            if (handle.Value.Kind == HandleKind.FieldDefinition)
+            tag = $"{image.GetGuid(image.GetModuleDefinition().Mvid):N}:{instruction.Token:X8}:" +
+                TokenResolver.Describe(ctx.OwnerAssembly, instruction.Token, ctx.Formatter, ctx.Inst);
+            if (handle.Kind == HandleKind.FieldDefinition)
             {
-                var field = image.GetFieldDefinition((FieldDefinitionHandle)handle.Value);
+                var field = image.GetFieldDefinition((FieldDefinitionHandle)handle);
                 int rva = field.GetRelativeVirtualAddress();
                 if (rva != 0 && MemoryLayout.Resolve(ctx.Set, ctx.OwnerAssembly,
                     field.DecodeSignature(ctx.Formatter, ctx.Inst), ctx.Formatter) is { Size: var size })
@@ -71,28 +67,27 @@ public static partial class IrBuilder
                 }
             }
         }
-        else return ctx.Error(DiagnosticIds.UnsupportedIL, $"Invalid ldtoken kind {handle.Value.Kind}.");
         ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.ValueType), StackType.ValueType, tag));
         return true;
     }
 
     private static bool LowerTypeOperation(ref LowerContext ctx, IlInstruction insn)
     {
-        var m = insn.OpCode.Mnemonic;
+        var m = insn.OpCode;
         var typeInfo = OperandType(ref ctx, insn);
         if (!ctx.TryPop(insn, out var src, out var input)) return false;
         // Nullable<T> 装箱后要么为 null，要么是底层值的箱。类型测试必须查询同一个运行时标签。
         var nullable = NullableTypeInfo.TryGetUnderlying(ctx.Set, typeInfo, out var payload);
         var tag = TypeFacts.RuntimeTypeTag(nullable ? payload : typeInfo);
-        if (m is "isinst" or "castclass")
+        if (m is ILOpCode.Isinst or ILOpCode.Castclass)
         {
             var slot = ctx.Push(StackType.Object, exactType: typeInfo);
-            ctx.Ops.Add(m == "isinst" ? new IrIsInst(slot, src, tag) : new IrCastClass(slot, src, tag));
+            ctx.Ops.Add(m == ILOpCode.Isinst ? new IrIsInst(slot, src, tag) : new IrCastClass(slot, src, tag));
             return true;
         }
 
         var isVt = nullable || TypeFacts.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
-        if (m == "box")
+        if (m == ILOpCode.Box)
         {
             ctx.Ops.Add(new IrBox(ctx.Push(StackType.Object, exactType: typeInfo), src, tag, isVt)
             {
@@ -107,8 +102,8 @@ public static partial class IrBuilder
         }
 
         var isStruct = !nullable && isVt && !TypeFacts.IsPrimitiveValueType(typeInfo) &&
-            TypeFacts.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) == null;
-        if (m == "unbox")
+            ctx.Formatter.EnumStorage(typeInfo) == null;
+        if (m == ILOpCode.Unbox)
         {
             if (!isVt || nullable)
                 return ctx.Error(DiagnosticIds.UnsupportedIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法取得 {typeInfo.Display} 的装箱地址。");
@@ -116,7 +111,7 @@ public static partial class IrBuilder
                 StackType.ManagedRef, src, TypeFacts.RuntimeTypeTag(typeInfo), true));
             return true;
         }
-        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, typeInfo);
+        var st = isStruct ? StackType.ValueType : StorageStack(ctx.Formatter, typeInfo);
         ctx.Ops.Add(new IrUnboxAny(ctx.Push(st, TypeShapeInfo.IsPrimitive(typeInfo, PrimitiveTypeCode.Single),
             isStruct, exactType: typeInfo), st, src, tag, isVt) { Nullable = nullable });
         return true;
@@ -126,13 +121,12 @@ public static partial class IrBuilder
     // ldobj/stobj with a multidimensional ldelema, preserving operand order.
     private static bool? RectangularCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create)
     {
-        if (call.IsSpecification || call.Member.Parent.Kind != HandleKind.TypeSpecification) return null;
+        if (call.IsSpecification || call.Member?.Parent.Kind != HandleKind.TypeSpecification) return null;
         var name = call.Name;
         if (name is not (".ctor" or "Set" or "Get" or "Address")) return null;
         var array = call.Parent;
         if (!TypeShapeInfo.TryGetArray(array, out var element, out var rank) || rank < 2) return null;
-        // 数组的 Args 描述元素，并非声明类型的泛型形参。伪方法中的 !n / !!n 由调用方闭合。
-        var sig = call.Member.DecodeMethodSignature(ctx.Formatter, ctx.Inst);
+        var sig = call.Signature;
         if (create != (name == ".ctor") || !sig.Header.IsInstance ||
             sig.ParameterTypes.Length != rank + (name == "Set" ? 1 : 0) ||
             sig.ParameterTypes.Take(rank).Any(t => !TypeShapeInfo.IsPrimitive(t, PrimitiveTypeCode.Int32)) ||

@@ -19,7 +19,7 @@ public static partial class IrBuilder
         var owner = raw?.Parent ?? resolved!.Value.OwnerType(closed: true);
         bool instance = signature.Header.IsInstance;
         if (isVirtual && !instance || (raw?.Name ?? resolved?.Name) is ".ctor" or ".cctor")
-            return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法对 {lookup.Signature} 使用 {insn.OpCode.Mnemonic}。");
+            return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法对 {lookup.Signature} 使用 {insn.Mnemonic}。");
 
         var call = ctx;
         call.Stack = new(ArgumentCount(signature));
@@ -39,7 +39,7 @@ public static partial class IrBuilder
             call.Push(StackType.Object, exactType: receiver ?? owner);
         }
         foreach (var parameter in signature.ParameterTypes)
-            call.Push(StorageStack(ctx.Set, ctx.Formatter, parameter), exactType: parameter);
+            call.Push(StorageStack(ctx.Formatter, parameter), exactType: parameter);
         var parameters = call.Stack.Select(s => s.Type).ToImmutableArray();
 
         if (instance && TypeFacts.IsValueType(ctx.Set, owner, ctx.Formatter))
@@ -83,7 +83,7 @@ public static partial class IrBuilder
             return true;
         }
         var clone = TypeFacts.IsStructType(ctx.Set, sig.ReturnType, ctx.Formatter);
-        var stack = clone ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, sig.ReturnType);
+        var stack = clone ? StackType.ValueType : StorageStack(ctx.Formatter, sig.ReturnType);
         var slot = ctx.Push(stack, sig.ReturnType.Display == "float32", clone, exactType: sig.ReturnType);
         ctx.Ops.Add(new IrInvokeDelegate(slot, stack, delSlot, [.. args], CloneReturn: clone));
         return true;

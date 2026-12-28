@@ -186,7 +186,7 @@
 | C06 | C | Boundary | `BindingFacts.Observe` | 只对已验证绑定使用字符串/插值简化 |
 | C07 | C | Boundary | `InlineTemplate.Analyze` | 模板占位符、条件和接收者必须通过 AST 检查 |
 | S01 | S | Translate | `Ir/ILAst/Model/ControlFlow.cs` | 语句转换返回带前缀与终止信息的 `Flow` |
-| S02 | S | Translate | `TargetTransforms.PlaceDeclarations` | 声明位置由确定赋值、地址生命期与作用域决定 |
+| S02 | S | Translate | [TargetTransforms.cs](../src/SharpJs.Compiler/Ir/Decompiler/TargetTransforms.cs) 中 `FinishTranslation` 调用 `DeclareVariables.Run` | `PlaceDeclarations` 阶段根据确定赋值、地址生命期与作用域决定声明位置 |
 | S03 | S | Translate | `AssignVariableNames.Run` | 名称按稳定身份分配并检查保留字与冲突 |
 | S04 | S | Translate | `ILAstStatements.scopes` | 块与 case 的词法范围由容器栈维护 |
 | S05 | S | Translate | `SourceSymbols` | 来源映射记录表达式、条件和处理器入口 |

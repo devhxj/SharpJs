@@ -18,7 +18,7 @@ public static partial class IrBuilder
         var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, typeInfo);
         if (plan.Factory != null || plan.Runtime != null || plan.IsTuple || plan.InlineArrayLength != null ||
             NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) ||
-            BindingTable.IsRuntimeProjection(ctx.Set, typeInfo) || TypeFacts.EnumStorage(ctx.Set, typeInfo, ctx.Formatter) != null)
+            BindingTable.IsRuntimeProjection(ctx.Set, typeInfo) || ctx.Formatter.EnumStorage(typeInfo) != null)
         {
             return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
         }
@@ -51,14 +51,14 @@ public static partial class IrBuilder
                 {
                     // Preserve this value while the next default reuses its stack slot.
                     int temp = ctx.TemporarySlot;
-                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Set, ctx.Formatter, plan.Inputs[i]), operands[i + 2]));
+                    ctx.Ops.Add(new IrCopy(temp, StorageStack(ctx.Formatter, plan.Inputs[i]), operands[i + 2]));
                     operands[i + 2] = temp;
                 }
             }
             AddRuntime(ref ctx, RuntimeOp.TupleCreate, operands, StackType.ValueType, type);
             return true;
         }
-        if (TypeFacts.EnumStorage(ctx.Set, type, ctx.Formatter) is { } underlying)
+        if (ctx.Formatter.EnumStorage(type) is { } underlying)
             return PushDefault(ref ctx, insn, underlying);
         if (plan.Runtime is { } runtime)
         {

@@ -254,6 +254,7 @@ internal sealed class AssemblyBuilder
             {
                 var blob = new BlobBuilder();
                 blob.WriteUInt16(0x0001);
+                blob.WriteUInt16(0); // NumNamed
                 _metadata.AddCustomAttribute(typeHandle, _moduleAttrNoArgCtor, _metadata.GetOrAddBlob(blob));
             }
             else
@@ -261,6 +262,7 @@ internal sealed class AssemblyBuilder
                 var blob = new BlobBuilder();
                 blob.WriteUInt16(0x0001);
                 blob.WriteSerializedString(modulePath ?? string.Empty);
+                blob.WriteUInt16(0); // NumNamed
                 _metadata.AddCustomAttribute(typeHandle, _moduleAttrPathCtor, _metadata.GetOrAddBlob(blob));
             }
         }

@@ -18,6 +18,10 @@ internal static class RecoveredDependencies
                 foreach (var helper in ILAstTranslation.DynamicHelpers(node)) yield return helper;
             switch (node)
             {
+                case IL.Conv { ILRangeIsEmpty: true } conversion:
+                    if (ILAstTranslation.ImplicitConversion(conversion)?.RequiredHelper is { } adapter)
+                        yield return adapter;
+                    break;
                 case IL.ILFunction { Kind: IL.ILFunctionKind.ExpressionTree } lambda:
                     foreach (var binary in lambda.Descendants.OfType<IL.BinaryNumericInstruction>())
                     {

@@ -48,7 +48,7 @@ public static partial class JsEmitter
 
         private IrMethod? Lower(IrBuilder.LoweringScope scope, ModuleRecord? owner, LoadedAssembly assembly,
             MethodDefinitionHandle handle, Instantiation? instantiation = null) =>
-            IrBuilder.BuildInScope(set, owner, assembly, moduleByType, handle, formatter, bindings, diagnostics, scope, instantiation);
+            IrBuilder.BuildInScope(set, owner, assembly, moduleByType, handle, formatter, bindings, diagnostics, scope, frontend, instantiation);
 
         public ImmutableArray<EmittedFile> EmitModules(IReadOnlySet<string>? topLevelAwaitModules, bool sourceMap,
             List<MethodTranslation>? translations, out ImmutableArray<ModuleDependency> dependencies)

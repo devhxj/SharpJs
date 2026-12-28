@@ -58,7 +58,7 @@ internal static class StateMachineNativeShape
         foreach (var attributeHandle in definition.GetCustomAttributes())
         {
             var attribute = metadata.GetCustomAttribute(attributeHandle);
-            if (assembly.AttributeTypeName(attribute.Constructor) == StateMachineAdoption.ESNameAttribute)
+            if (assembly.AttributeTypeName(attribute.Constructor) == Bindings.ContractNames.ESNameAttribute)
                 return false;
         }
         name = JsNaming.EscapeModuleMember(metadata.GetString(definition.Name));

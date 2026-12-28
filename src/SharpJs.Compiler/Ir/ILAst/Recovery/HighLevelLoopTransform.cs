@@ -70,20 +70,29 @@ internal static partial class LoopRecovery
             }
             if (following is not While loop || ContainsContinue(loop.Body) ||
                 FlowSequence.Last(loop.Body) is not Operations { Block: var tail } ||
-                tail.Statements.LastOrDefault() is not { Variable: { Kind: VariableKind.Local, AddressCount: 0,
-                    StoreCount: 2, StackType: StackType.Int32 } variable,
-                    Value: Instruction { Operation: BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub },
-                        Children: [LdLoc load, Instruction { Operation: BoundLoadConst }] } } step ||
-                load.Variable != variable || !loop.Condition.Test.Reads(variable) ||
-                prefix.Statements.LastOrDefault() is not { } init || init.Variable != variable || init.Reads(variable))
+                CountedLoop(prefix.Statements, loop.Condition, tail.Statements.LastOrDefault(), loop.Body) is not { } counted)
                 return false;
-            prefix.Statements.RemoveAt(prefix.Statements.Count - 1);
             tail.Statements.RemoveAt(tail.Statements.Count - 1);
-            variable.IsCounter = true;
-            var counted = new For(init, loop.Condition, step, loop.Body);
             result = (Flow?)MatchArrayIteration(function, prefix, counted) ?? counted;
             return true;
         }
+    }
+
+    /// <summary>把单一计数器的初始化和步进移入 JS for 头。匹配失败时不改动前置语句。</summary>
+    /// <remarks>ILSpy 已标记 For 时步进来自独立的 continue 目标。
+    /// 倒序循环也可能保留为 While，调用方须先排除绕过步进的 continue。</remarks>
+    internal static For? CountedLoop(List<StLoc>? prefix, Guard guard, StLoc? step, Flow body)
+    {
+        if (step is not { Variable: { Kind: VariableKind.Local, AddressCount: 0,
+                StoreCount: 2, StackType: StackType.Int32 } counter,
+                Value: Instruction { Operation: BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub },
+                    Children: [LdLoc read, Instruction { Operation: BoundLoadConst }] } } ||
+            read.Variable != counter || !guard.Test.Reads(counter) ||
+            prefix?.LastOrDefault() is not { } init || init.Variable != counter || init.Reads(counter))
+            return null;
+        prefix.RemoveAt(prefix.Count - 1);
+        counter.IsCounter = true;
+        return new For(init, guard, step, body);
     }
 
     // Early returns can make a pre-test loop look infinite during region

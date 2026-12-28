@@ -54,7 +54,7 @@ public sealed class M15ResolutionTests
     }
 
     [Fact]
-    public void IndependentSessionsOnlyReuseTheHostCoreImage()
+    public void IndependentSessionsBorrowTheCompilationReaderAndOnlyShareTheHostCoreView()
     {
         using var set = AssemblySet.Open(typeof(M15ResolutionTests).Assembly.Location);
         using var second = new ILSpyImageResolver(set);
@@ -64,9 +64,12 @@ public sealed class M15ResolutionTests
         {
             Assert.Same(core, first.Open(path));
             Assert.NotSame(second.Open(set.Main.Path), first.Open(set.Main.Path));
+            Assert.Same(set.Main.PE, first.Open(set.Main.Path).Reader);
         }
         Assert.Equal(typeof(object).Module.ModuleVersionId, core.Metadata.GetGuid(core.Metadata.GetModuleDefinition().Mvid));
         Assert.True(ILSpyImageResolver.Matches(second.Open(set.Main.Path), set.Main));
+        Assert.Same(set.Main.PE, second.Open(set.Main.Path).Reader);
+        Assert.True(set.Main.PE.GetMetadata().Length > 0);
     }
 
     [Fact]

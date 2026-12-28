@@ -6,7 +6,7 @@
 
 ## 生产路径
 
-[Compiler](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 直接引用 ILSpy，CLI 通过 Compiler 使用。SharpJs 先用类型化栈槽和 CFG 验证 CIL，再把绑定、类型、地址和复制要求关联到原始 IL 位置。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 复用 ILSpy 的 ILReader、ILFunction 与分阶段 IL 变换。[结构化方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 读取恢复后的树，按节点身份和求值顺序构造无栈槽的目标操作与控制流，再由 Acornima 构造并打印 ES2022 模块。生成的模块运行时无需 ILSpy。
+[Compiler](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 直接引用 ILSpy，CLI 通过 Compiler 使用。SharpJs 把绑定、类型、地址和复制要求关联到原始 IL 位置。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 复用 ILSpy 的 ILReader、ILFunction 与分阶段 IL 变换。[结构化方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 读取恢复后的树，按节点身份和求值顺序构造无栈槽的目标操作与控制流，再由 Acornima 构造并打印 ES2022 模块。生成的模块运行时无需 ILSpy。
 
 [表达式树转换](../src/SharpJs.Compiler/Ir/Decompiler/ILAstExpressionTrees.cs) 复用上游语句组中的 `TransformExpressionTrees`。编译器识别仅被 `Compile()` 使用的 lambda，在调用时执行转换、装拆箱和检查。普通 CIL 与表达式树共用 `BoundConv.RequiredHelper` 选择溢出及浮点转换依赖。动态调用复用上游恢复的 [动态指令](../src/SharpJs.Compiler/Ir/Decompiler/ILAstDynamic.cs)，短路右侧和读改写目标分别保留条件求值和单次求值。
 

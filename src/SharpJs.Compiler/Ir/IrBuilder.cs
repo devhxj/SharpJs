@@ -7,8 +7,8 @@ using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Ir;
 
-/// <summary>将方法体转换为有类型的栈槽 IR，验证控制流汇合处的栈深和槽类型。</summary>
-/// <remarks>后续 ILAst 转换按 IL 偏移关联验证结果。一个偏移可以对应多个 IR 操作。</remarks>
+/// <summary>在 ILSpy 恢复的可达块内绑定原始指令的闭合类型、复制、地址与调用语义。</summary>
+/// <remarks>栈合并与跨块值身份由 ILSpy 提供。一个 IL 偏移可以对应多个目标操作。</remarks>
 public static partial class IrBuilder
 {
     /// <summary>返回签名类型的 CIL 栈类别。需要程序集上下文的枚举和结构体由验证阶段再细分。</summary>
@@ -37,15 +37,15 @@ public static partial class IrBuilder
         var display = assembly.MethodDisplayName(handle, formatter, Instantiation.Empty);
         foreach (var instruction in body.Instructions)
         {
-            switch (instruction.OpCode.Mnemonic)
+            switch (instruction.OpCode)
             {
-                case "ldtoken" or "box" or "unbox" or "unbox.any" or "initobj" or "constrained." or
-                     "newobj" or "isinst" or "castclass" or "sizeof" or "ldobj" or "stobj" or "cpobj" or
-                     "mkrefany" or "refanytype" or "refanyval":
+                case ILOpCode.Ldtoken or ILOpCode.Box or ILOpCode.Unbox or ILOpCode.Unbox_any or ILOpCode.Initobj or ILOpCode.Constrained or
+                     ILOpCode.Newobj or ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Sizeof or ILOpCode.Ldobj or ILOpCode.Stobj or ILOpCode.Cpobj or
+                     ILOpCode.Mkrefany or ILOpCode.Refanytype or ILOpCode.Refanyval:
                     diagnostics.Add(new Diagnostic(
                         DiagnosticIds.UnsupportedGenericExport,
                         DiagnosticSeverity.Error,
-                        $"{display} 依赖具体泛型参数语义（IL_{instruction.Offset:X4} {instruction.OpCode.Mnemonic}），无法按类型擦除导出。"));
+                        $"{display} 依赖具体泛型参数语义（IL_{instruction.Offset:X4} {instruction.Mnemonic}），无法按类型擦除导出。"));
                     return false;
             }
         }
@@ -63,8 +63,11 @@ public static partial class IrBuilder
         BindingTable bindings,
         List<Diagnostic> diagnostics,
         Instantiation? instantiation = null)
-        => BuildInScope(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics,
-            new LoweringScope(), instantiation);
+    {
+        using var frontend = new StructuredMethodPipeline(set, bindings);
+        return BuildInScope(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics,
+            new LoweringScope(), frontend, instantiation);
+    }
 
     /// <summary>在同一次发射中共享名称、源位置和已解析的内联模板。参数槽替换只属于当前调用。</summary>
     internal sealed class LoweringScope(IReadOnlySet<string>? moduleNames = null, SourceSymbols? symbols = null)

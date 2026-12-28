@@ -16,11 +16,11 @@
 
 ### 1.1 输入与职责
 
-M9 的两次读取针对同一实现映像及方法。闭合实参由 SharpJs 绑定。当前分工与反例见[IL 读取与验证](CIL-FIRST.md#il-读取与验证)。SharpJs 先完成扫描、可达性、泛型、绑定及 CIL/CFG 验证。验证成功后让 ILSpy 读取原方法体并恢复结构。后端结合两者的语义信息，直接访问库的树。
+M9 的两次读取针对同一实现映像及方法。闭合实参由 SharpJs 绑定。当前分工与示例见[IL 读取与验证](CIL-FIRST.md#il-读取与验证)。SharpJs 负责扫描、可达性、泛型与绑定。ILSpy 读取原方法体并恢复求值栈与控制流。后端结合两者的语义信息，直接访问库的树。
 
 ```text
 程序集 + 方法句柄 + 闭合实例
-    ├─ SharpJs 扫描、可达性、绑定、CIL/CFG 验证 → 已验证语义与来源
+    ├─ SharpJs 扫描、可达性、绑定 → 已验证语义与来源
     └─ 验证成功 → ICSharpCode.Decompiler.IL.ILReader → ILFunction
                        ↓ 受控的上游 IL transforms
                  结构化 ILFunction + SharpJs 语义信息
@@ -141,7 +141,7 @@ M9 的两次读取针对同一实现映像及方法。闭合实参由 SharpJs �
 
 | 编号 | ILSpy 的具体机制 | SharpJs 的检查 |
 |---|---|---|
-| R01 | `IL/ILReader.MergeStackTypes`、`ResetForReimport`、`CheckOutgoingEdges`、`FlushExpressionStack` 将前驱类型变化、边调整和栈物化分开 | 已有验证层。保留每个入口的类型来源与前驱，合并错误报告冲突的两条边。上游遇到异常输入的容错转换不能放宽 SharpJs 的验证 |
+| R01 | `IL/ILReader.MergeStackTypes`、`ResetForReimport`、`CheckOutgoingEdges`、`FlushExpressionStack` 将前驱类型变化、边调整和栈物化分开 | 直接采用上游的栈合并与转换。警告随方法保留，带警告的树进入相同的翻译流程 |
 | R02 | `IL/BlockBuilder.CreateContainerStructure`、`ConnectBranches` 与 `ILReader.PrepareBranchTargetsAndStacksForExceptionHandlers` 分开建立范围、入口和连接 | 现有 CFG 与异常规划可复用。明确普通分支、异常对象入口、leave、异步恢复入口，禁止把处理器首条读取误认作普通栈值 |
 | R03 | `IL/Instructions/ILInstruction.SetChildInstruction`、`Connected`、`Disconnected`、`InvalidateFlags` 维护父子与效果。`ILVariable.AddInstruction/RemoveInstruction` 维护用途 | 把变换完成的 `ILFunction` 视作只读输入。变量以对象身份索引，新增的 JS 临时量单独记录。不要修改上游节点或跨实例共享可变子树 |
 | R04 | `IL/Instructions/ILFunction.RunTransforms` 及 `ILInstruction.CheckInvariant` 在调试路径验证阶段、所有权、类型、标志和连接状态 | 使用公开 API 检查无效节点、未解析的目标和缺失的类型信息。记录最后完成的阶段。上游调试断言无法代替 Release 输入验证 |
@@ -154,7 +154,7 @@ M9 的两次读取针对同一实现映像及方法。闭合实参由 SharpJs �
 
 | 时点 | 检查 | 失败处理 |
 |---|---|---|
-| 验证 | 可达块终结、栈合并、处理器入口、地址及类型 | 报告方法实例、IL 偏移、前驱和冲突类型。验证失败直接终止 |
+| 验证 | 成员、地址、复制与目标表示 | 报告方法实例、IL 偏移及缺失的目标语义 |
 | IL 读取与变换 | 节点有效性、成员来源、警告和已完成阶段 | 丢弃失败的函数。配置导致语义信息丢失时，限定重试次数并从原始方法体重读 |
 | 转换 | 变量身份、求值位置、合法的容器出口、清理链、绑定身份 | 候选通过检查后才提交声明、导入、名称与来源。无法解释的节点须给出方法、阶段和位置 |
 | 发射前 | 可见绑定、初始化、导入、来源及模块依赖 | 不输出部分模块。区分不支持的输入与有明确定义的异常或不可归约控制流分派 |
@@ -393,7 +393,7 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 
 | 编号 | ILSpy 的方法 | 协议边界 |
 |---|---|---|
-| P01 | `IL/ControlFlow/AsyncAwaitDecompiler.MatchTaskCreationPattern/AnalyzeMoveNext/ValidateCatchBlock` | 先核对创建方法、状态机类型、builder 字段、完成和故障路径。不能只靠方法名识别。[原生导出](../src/SharpJs.Compiler/Ir/Decompiler/StateMachineAdoption.cs) 接纳通过协议检查的独立整数导出、条件、循环与标准 Task.Yield，其他情况保留状态机 |
+| P01 | `IL/ControlFlow/AsyncAwaitDecompiler.MatchTaskCreationPattern/AnalyzeMoveNext/ValidateCatchBlock` | 先核对创建方法、状态机类型、builder 字段、完成和故障路径。不能只靠方法名识别。[结构化流水线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) 核对[状态机声明](../src/SharpJs.Compiler/Metadata/StateMachineDeclaration.cs)与 ILSpy 恢复的 MoveNext 所属映像和类型，再按调用关系及协议决定能否生成原生导出 |
 | P02 | `AnalyzeAwaitBlock/DetectAwaitPattern/CheckResumeBlock/RestoreStack`、`StateRangeAnalysis.AssignStateRanges`、`SymbolicEvaluationContext.Eval` | [当前协议分析](../src/SharpJs.Compiler/Ir/ILAst/Analysis/ProtocolAnalysis.cs) 已按测试、挂起、字段及继续目标关联部分恢复点。以 RepeatAwait 检查同字段复用、恢复块与结果块。复杂场景由原状态机维护跨挂起状态 |
 | P03 | `AwaitInCatchTransform.AnalyzeHandlers`、`AwaitInFinallyTransform.ValidateStateVariable` | 追踪原异常、待完成出口、清理状态和恢复点。比较同步完成与真正挂起的事件次序，检查清理异常替代原结果。跨清理的 async 保留状态机，runtime-async IL 按 GOAL §2 延期 |
 | P04 | `YieldReturnDecompiler.AnalyzeCurrentProperty/ConstructExceptionTable/ConvertBranchAfterYieldReturn/ReconstructTryFinallyBlocks` | 分析创建、MoveNext、Current、挂起状态、提前 Dispose 和嵌套 finally。区分可枚举对象与一次性枚举器。通过验证的独立 `IEnumerator<int>` 导出可带循环和嵌套清理，生成惰性迭代器，不能保证 Dispose 的导出明确诊断 |
@@ -503,7 +503,7 @@ ILAst 给出求值次序，后端构造调用节点。 [ILInlining.RequiresSnaps
 生产与测试共享引擎后，重复运行同一组上游变换只能核对阶段一致性。验收分别保留下列证据。
 
 1. **接入证据。** 在正式编译入口采集提供者、包版本、方法实例、上游节点种类、实际使用的配置、目标访问器和回退原因。证明普通方法的生产访问器消费库返回的节点。只检查包引用、类名、调用次数或单独构树都不够。
-2. **独立输入证据。** 保留验证层、非法 IL 诊断和 ildasm 对照。记录库读取与验证层差异，不能由上游警告替代 SharpJs 的拒绝规则。
+2. **独立输入证据。** 用 ildasm 对照原始指令。ILSpy 的警告保留在方法记录中，带警告的树照常翻译。无法读取的方法体和无法解析的节点分别按根因诊断。
 3. **独立行为证据。** CoreCLR 和 JS 对照返回、输出、异常种类、引用身份、写回、调用顺序及清理。跨边界的对象身份用方法内部的布尔或事件序列观察。
 4. **产物证据。** 比较完整用户模块及类型模块，使用 Acornima 检查循环、调用、短路、标签与导入导出。再检查源码映射和逐字节确定性。不能只更新快照使其与新输出一致。
 

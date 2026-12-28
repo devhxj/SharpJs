@@ -12,6 +12,41 @@ namespace SharpJs.Compiler.Tests;
 // expression. They must not depend on a particular Roslyn optimization.
 public sealed class TargetTransformTests
 {
+    [Fact]
+    public void SwitchGuardPartitionsTheFullInt32DomainWithoutEnumeratingWideRanges()
+    {
+        int[] bounds = [int.MinValue, int.MinValue + 1, -1, 0, 1, int.MaxValue - 1, int.MaxValue];
+        foreach (var kind in Enum.GetValues<IrCmpKind>())
+        foreach (var k in bounds)
+        {
+            var yes = GuardValues(kind, k, true);
+            var no = GuardValues(kind, k, false);
+            Assert.False(yes.Overlaps(no));
+            Assert.Equal(1UL << 32, yes.Count() + no.Count());
+            foreach (var x in bounds)
+            {
+                var expected = kind switch
+                {
+                    IrCmpKind.Eq => x == k,
+                    IrCmpKind.NeUn => x != k,
+                    IrCmpKind.Ge => x >= k,
+                    IrCmpKind.Gt => x > k,
+                    IrCmpKind.Le => x <= k,
+                    IrCmpKind.Lt => x < k,
+                    IrCmpKind.GeUn => (uint)x >= (uint)k,
+                    IrCmpKind.GtUn => (uint)x > (uint)k,
+                    IrCmpKind.LeUn => (uint)x <= (uint)k,
+                    IrCmpKind.LtUn => (uint)x < (uint)k,
+                    _ => throw new ArgumentOutOfRangeException(nameof(kind))
+                };
+                bool Matches(ICSharpCode.Decompiler.Util.LongSet values) =>
+                    values.Contains(x) || values.Contains((uint)x);
+                Assert.Equal(expected, Matches(yes));
+                Assert.Equal(!expected, Matches(no));
+            }
+        }
+    }
+
     private static readonly MarshalSpec Text = new(ValueKind.String, "string");
     private readonly StructuredMethodIr method = new(new MethodSignature(
         "Example", false, new("string", TypeSource.Other), Text,

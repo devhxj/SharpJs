@@ -1,5 +1,4 @@
 using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using SharpJs.Compiler.Diagnostics;
 
 namespace SharpJs.Compiler.Metadata;
@@ -58,9 +57,7 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
     {
         if (!_readers.TryGetValue(assembly, out var provider))
         {
-            // PEReader checks the CodeView identity and supports embedded Portable PDBs.
-            assembly.PE.TryOpenAssociatedPortablePdb(assembly.Path,
-                static path => File.Exists(path) ? File.OpenRead(path) : null, out provider, out _);
+            provider = assembly.OpenPortablePdb();
             _readers.Add(assembly, provider);
         }
         return provider?.GetMetadataReader();

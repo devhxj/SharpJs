@@ -199,10 +199,10 @@ public sealed class ILAstPipelineTests : TranslationTest
         Assert.Contains("// failed ILReader", bad.Format(), StringComparison.Ordinal);
         Assert.NotNull(Read(set, session, "Good").Function);
         var diagnostics = new List<Compiler.Diagnostics.Diagnostic>();
-        var recovered = session.Recover(null, set.Main, new Dictionary<(int, int), ModuleRecord>(), Find(set, method),
-            new TypeNameFormatter(set), BindingTable.Default, diagnostics, cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Null(recovered);
-        Assert.NotEmpty(diagnostics);
+        var verified = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), ModuleRecord>(), Find(set, method),
+            new TypeNameFormatter(set), BindingTable.Default, diagnostics);
+        Assert.Null(verified);
+        Assert.Contains(diagnostics, d => d.Id == Compiler.Diagnostics.DiagnosticIds.InvalidIL);
     }
 
     [Fact]
@@ -211,13 +211,14 @@ public sealed class ILAstPipelineTests : TranslationTest
         WithSession((set, session) =>
         {
             var diagnostics = new List<Compiler.Diagnostics.Diagnostic>();
-            var recovered = session.Recover(null, set.Main, new Dictionary<(int, int), ModuleRecord>(), Find(set, "Combine"),
-                new TypeNameFormatter(set), BindingTable.Default, diagnostics, cancellationToken: TestContext.Current.CancellationToken);
-            Assert.NotNull(recovered);
-            Assert.NotNull(recovered.Verified);
-            Assert.NotNull(recovered.Tree.Function);
-            Assert.Null(recovered.Tree.Failure);
-            Assert.Same(Instantiation.Empty, recovered.Instantiation);
+            var verified = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), ModuleRecord>(), Find(set, "Combine"),
+                new TypeNameFormatter(set), BindingTable.Default, diagnostics);
+            Assert.NotNull(verified);
+            var tree = Read(set, session, "Combine");
+            Assert.NotNull(tree.Function);
+            Assert.Null(tree.Failure);
+            Assert.Equal(verified.MethodHandle, tree.Method);
+            Assert.Same(Instantiation.Empty, verified.Instantiation);
             Assert.Empty(diagnostics);
         });
     }

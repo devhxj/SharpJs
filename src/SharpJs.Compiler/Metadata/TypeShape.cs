@@ -35,9 +35,9 @@ internal static class TypeShape
     public static bool IsInlineArray(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
         => TryGetInlineArrayLength(assembly, handle, formatter, out _);
 
-    /// <summary>按唯一实例字段的签名解码元素。生成器传入开放上下文，验证器传入缓冲区的闭合实参。</summary>
+    /// <summary>取得枚举或内联数组的唯一实例字段类型。内联数组按调用点的实际类型参数解码。</summary>
     /// <remarks>字段可能引用任意类型参数或另一种缓冲区。静态字段不占用元素存储。</remarks>
-    internal static TypeInfo? InlineArrayElement(LoadedAssembly assembly, TypeDefinitionHandle definition,
+    internal static TypeInfo? SingleInstanceField(LoadedAssembly assembly, TypeDefinitionHandle definition,
         TypeNameFormatter formatter, Instantiation instantiation)
     {
         TypeInfo? element = null;

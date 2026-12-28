@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.RegularExpressions;
+using ICSharpCode.Decompiler.Metadata;
 using SharpJs.Compiler.Il;
 
 namespace IlReaderConformance;
@@ -22,7 +24,8 @@ internal static class MethodComparer
     public static void Compare(string label, IlMethodBody ours, IldasmMethod theirs, List<string> problems, Dictionary<string, int> unverified)
     {
         if (ours.MaxStack != theirs.MaxStack) problems.Add($"{label}: .maxstack ours={ours.MaxStack} ildasm={theirs.MaxStack}");
-        if (ours.LocalSignatureToken != theirs.LocalsToken) problems.Add($"{label}: .locals token ours={ours.LocalSignatureToken:X8} ildasm={theirs.LocalsToken:X8}");
+        int locals = ours.LocalSignature.IsNil ? 0 : MetadataTokens.GetToken(ours.LocalSignature);
+        if (locals != theirs.LocalsToken) problems.Add($"{label}: .locals token ours={locals:X8} ildasm={theirs.LocalsToken:X8}");
         if (ours.Instructions.Length != theirs.Instructions.Count) problems.Add($"{label}: instruction count ours={ours.Instructions.Length} ildasm={theirs.Instructions.Count}");
 
         var count = Math.Min(ours.Instructions.Length, theirs.Instructions.Count);
@@ -30,9 +33,9 @@ internal static class MethodComparer
         {
             var oursInstruction = ours.Instructions[i];
             var theirsInstruction = theirs.Instructions[i];
-            if (oursInstruction.Offset != theirsInstruction.Offset || oursInstruction.OpCode.Mnemonic != theirsInstruction.Mnemonic)
+            if (oursInstruction.Offset != theirsInstruction.Offset || oursInstruction.Mnemonic != theirsInstruction.Mnemonic)
             {
-                problems.Add($"{label}: #{i} ours IL_{oursInstruction.Offset:X4} {oursInstruction.OpCode.Mnemonic} vs ildasm IL_{theirsInstruction.Offset:X4} {theirsInstruction.Mnemonic}");
+                problems.Add($"{label}: #{i} ours IL_{oursInstruction.Offset:X4} {oursInstruction.Mnemonic} vs ildasm IL_{theirsInstruction.Offset:X4} {theirsInstruction.Mnemonic}");
                 continue;
             }
 
@@ -41,11 +44,11 @@ internal static class MethodComparer
                 case Verdict.Equal:
                     break;
                 case Verdict.Unverified:
-                    var key = oursInstruction.OpCode.Mnemonic + ": " + detail;
+                    var key = oursInstruction.Mnemonic + ": " + detail;
                     unverified[key] = unverified.GetValueOrDefault(key) + 1;
                     break;
                 default:
-                    problems.Add($"{label}: IL_{oursInstruction.Offset:X4} {oursInstruction.OpCode.Mnemonic}: {detail}");
+                    problems.Add($"{label}: IL_{oursInstruction.Offset:X4} {oursInstruction.Mnemonic}: {detail}");
                     break;
             }
         }
@@ -57,53 +60,52 @@ internal static class MethodComparer
     {
         detail = string.Empty;
         var text = theirs.OperandText.Trim();
-        var operand = ours.Operand;
-        switch (operand.Kind)
+        switch (ours.OperandType)
         {
-            case OperandKind.None:
+            case OperandType.None:
                 return Verdict.Equal;
 
-            case OperandKind.Int8:
-            case OperandKind.Int32:
-            case OperandKind.Int64:
+            case OperandType.ShortI:
+            case OperandType.I:
+            case OperandType.I8:
                 if (!TryParseInteger(text, out var integer)) return Unverified(out detail, $"unparsed integer '{text}'");
-                return integer == operand.Integer ? Verdict.Equal : Different(out detail, $"operand ours={operand.Integer} ildasm={text}");
+                return integer == ours.Integer ? Verdict.Equal : Different(out detail, $"operand ours={ours.Integer} ildasm={text}");
 
-            case OperandKind.Float32:
+            case OperandType.ShortR:
                 if (!TryParseFloat(text, sizeof(float), out var single)) return Unverified(out detail, $"unparsed float '{text}'");
-                return SameFloat((float)single, (float)operand.Float, 1e-6f) ? Verdict.Equal : Different(out detail, $"operand ours={operand.Float.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
+                return SameFloat((float)single, ours.Single, 1e-6f) ? Verdict.Equal : Different(out detail, $"operand ours={ours.Single.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
 
-            case OperandKind.Float64:
+            case OperandType.R:
                 if (!TryParseFloat(text, sizeof(double), out var dual)) return Unverified(out detail, $"unparsed float '{text}'");
-                return SameFloat(dual, operand.Float, 1e-15) ? Verdict.Equal : Different(out detail, $"operand ours={operand.Float.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
+                return SameFloat(dual, ours.Double, 1e-15) ? Verdict.Equal : Different(out detail, $"operand ours={ours.Double.ToString("R", CultureInfo.InvariantCulture)} ildasm={text}");
 
-            case OperandKind.Var:
+            case OperandType.ShortVariable or OperandType.Variable:
             {
                 var local = IldasmParser.IndexOfLocal(text);
-                if (local >= 0) return local == operand.Integer ? Verdict.Equal : Different(out detail, $"operand ours={operand.Integer} ildasm={text}");
-                var mnemonic = ours.OpCode.Mnemonic;
+                if (local >= 0) return local == ours.Integer ? Verdict.Equal : Different(out detail, $"operand ours={ours.Integer} ildasm={text}");
+                var mnemonic = ours.Mnemonic;
                 if (!mnemonic.StartsWith("ldarg", StringComparison.Ordinal) && !mnemonic.StartsWith("ldarga", StringComparison.Ordinal) && !mnemonic.StartsWith("starg", StringComparison.Ordinal))
                     return Unverified(out detail, $"unparsed variable '{text}'");
                 var index = method.ParameterIndex(text);
                 if (index < 0) return Unverified(out detail, $"argument without a name in metadata: '{text}'");
-                return index == operand.Integer ? Verdict.Equal : Different(out detail, $"argument ours={operand.Integer} ildasm={text} -> {index}");
+                return index == ours.Integer ? Verdict.Equal : Different(out detail, $"argument ours={ours.Integer} ildasm={text} -> {index}");
             }
 
-            case OperandKind.BranchTarget:
-                return Label.IsMatch(text) && Convert.ToInt32(text[3..], 16) == operand.Integer
+            case OperandType.ShortBrTarget or OperandType.BrTarget:
+                return Label.IsMatch(text) && Convert.ToInt32(text[3..], 16) == ours.Integer
                     ? Verdict.Equal
-                    : Different(out detail, $"target ours=IL_{operand.Integer:X4} ildasm={text}");
+                    : Different(out detail, $"target ours=IL_{ours.Integer:X4} ildasm={text}");
 
-            case OperandKind.Switch:
-                return theirs.SwitchTargets is { } targets && targets.SequenceEqual(operand.Targets.ToArray())
+            case OperandType.Switch:
+                return theirs.SwitchTargets is { } targets && targets.SequenceEqual(ours.Targets)
                     ? Verdict.Equal
                     : Different(out detail, $"switch targets differ");
 
-            case OperandKind.Token:
+            case var _ when ours.HasToken:
             {
                 var token = IldasmParser.LastToken(text);
                 if (token == 0) return Unverified(out detail, $"no token comment: '{text}'");
-                return token == operand.Token ? Verdict.Equal : Different(out detail, $"token ours={operand.Token:X8} ildasm={token:X8}");
+                return token == ours.Token ? Verdict.Equal : Different(out detail, $"token ours={ours.Token:X8} ildasm={token:X8}");
             }
 
             default:
@@ -135,7 +137,7 @@ internal static class MethodComparer
                 region.HandlerOffset,
                 HandlerEnd: region.HandlerOffset + region.HandlerLength,
                 region.FilterOffset,
-                region.CatchTypeToken))
+                CatchTypeToken: region.CatchType.IsNil ? 0 : MetadataTokens.GetToken(region.CatchType)))
             .OrderBy(region => region.TryOffset).ThenBy(region => region.HandlerOffset)
             .ToList();
 
@@ -169,7 +171,7 @@ internal static class MethodComparer
     {
         value = 0;
         // ildasm emits NaN and infinity as little-endian byte sequences on
-        // Unix. Require exactly the width of the instruction operand.
+        // Unix. Require exactly the operand width of the instruction.
         if (text is ['(', .., ')'])
         {
             var parts = text[1..^1].Split(' ', StringSplitOptions.RemoveEmptyEntries);

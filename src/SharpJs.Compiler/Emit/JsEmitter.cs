@@ -26,26 +26,23 @@ public static partial class JsEmitter
         BindingTable bindings,
         List<Diagnostic> diagnostics,
         IReadOnlySet<string>? topLevelAwaitModules = null)
-        => EmitCore(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out _,
-            ModuleCatalog.Discover(set, formatter, diagnostics, bindings), new());
+    {
+        using var symbols = new SourceSymbols(diagnostics, includePositions: false);
+        using var frontend = new StructuredMethodPipeline(set, bindings) { Optimizations = new() };
+        return EmitCore(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out _,
+            ModuleCatalog.Discover(set, formatter, diagnostics, bindings), symbols, frontend);
+    }
 
     /// <summary>为编译驱动提供最终模块依赖、可选源码映射及成功发射的方法翻译记录。</summary>
     internal static ImmutableArray<EmittedFile> EmitCore(
         AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
-        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, Ir.ILAst.WhitelistOptimization? optimizations,
-        bool sourceMap = false, List<MethodTranslation>? translations = null,
-        Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null)
+        out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, SourceSymbols symbols,
+        StructuredMethodPipeline frontend, bool sourceMap = false, List<MethodTranslation>? translations = null)
     {
         try
         {
-            using var symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
-            using var frontend = new StructuredMethodPipeline(set, bindings, sourceMap ? symbols : null)
-            {
-                DelegateConversions = reachability.DelegateConversions,
-                ObserveBaseline = observeBaseline,
-                Optimizations = optimizations
-            };
+            frontend.DelegateConversions = reachability.DelegateConversions;
             var session = new EmissionSession(set, reachability, formatter, bindings, diagnostics, catalog, symbols, frontend);
             return session.EmitModules(topLevelAwaitModules, sourceMap, translations, out dependencies);
         }

@@ -245,13 +245,10 @@ internal sealed partial class ILAstTranslation
             var arg = Read(inst.Argument, prefix);
             if (inst.ILRangeIsEmpty)
             {
-                // ILSpy inserts width adapters for mixed native-int and i4
-                // comparisons (notably ldlen == 0). JS cannot mix BigInt and Number.
-                if (inst.ResultType == IL.StackType.I && arg.ResultType == StackType.Int32)
-                    return Operation(new BoundConv(StackType.NativeInt,
-                        inst.InputSign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned ? IrConvKind.U : IrConvKind.I,
-                        StackType.Int32), arg.Origin, arg);
-                return arg;
+                // ILSpy 在合并边和操作数上补入的转换没有独立 CIL 位置。保留 Number 与
+                // BigInt 之间的转换，否则同一条表达式会因选择了不同分支而改变类型。
+                return ImplicitConversion(inst) is { } adaptation
+                    ? Operation(adaptation, arg.Origin, arg) : arg;
             }
             if (owner.Site(inst).LastOrDefault() is BoundConv conversion)
                 return Operation(conversion, owner.Origin(inst), arg);

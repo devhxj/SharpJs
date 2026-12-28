@@ -27,7 +27,7 @@ internal readonly record struct MemoryLayout(int Size, int Alignment)
         if (!TypeFacts.IsValueTypeDefinition(set, assembly, handle, formatter)) return Reference;
         var definition = assembly.Metadata.GetTypeDefinition(handle);
         var kind = definition.Attributes & TypeAttributes.LayoutMask;
-        if (kind == TypeAttributes.AutoLayout && TypeFacts.EnumStorage(set, type, formatter) == null) return null;
+        if (kind == TypeAttributes.AutoLayout && formatter.EnumStorage(type) == null) return null;
         var layout = definition.GetLayout();
         // CLR 默认对齐上限是 8，显式 Pack 优先。它与引用宽度是两项独立约定。
         int pack = layout.PackingSize == 0 ? 8 : layout.PackingSize;

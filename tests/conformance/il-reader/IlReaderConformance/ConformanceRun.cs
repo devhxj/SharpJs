@@ -1,6 +1,6 @@
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
-using System.Reflection.PortableExecutable;
+using ICSharpCode.Decompiler.Metadata;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -37,15 +37,16 @@ internal sealed class Totals
 }
 
 /// <summary>
-/// GOAL §10.2: every method body of the input is decoded by the compiler's reader and checked against both oracles,
-/// ildasm (parsed text) and ILSpy's disassembler (structural).
+/// GOAL §10.2 checks each method against independent ildasm output, the original bytes and ILSpy's structural view.
 /// </summary>
 internal static class ConformanceRun
 {
     public static Outcome Run(string path, string ildasmPath)
     {
         var ildasm = IldasmParser.Parse(Ildasm.Disassemble(ildasmPath, path));
-        var ilspy = IlSpyOracle.Decode(path);
+        using var ilspy = new PEFile(path);
+        var remaining = ilspy.Metadata.MethodDefinitions
+            .Where(h => ilspy.Metadata.GetMethodDefinition(h).RelativeVirtualAddress != 0).ToHashSet();
         using var set = AssemblySet.Open(path);
         var assembly = set.Main;
         var formatter = new TypeNameFormatter(set);
@@ -67,16 +68,16 @@ internal static class ConformanceRun
             IlMethodBody ours;
             try
             {
-                ours = IlReader.Read(assembly.PE.GetMethodBody(method.RelativeVirtualAddress));
+                ours = new IlMethodBody(assembly, handle);
             }
-            catch (Exception exception) when (exception is BadImageFormatException or IlFormatException)
+            catch (BadImageFormatException exception)
             {
                 problems.Add($"{label}: reader failed: {exception.Message}");
                 continue;
             }
 
-            // A missing ildasm token must not suppress independent ILSpy checks.
-            if (ilspy.TryGetValue(token, out var body)) IlSpyOracle.Compare(label, ours, body, assembly.Metadata, ilspyProblems);
+            // A missing ildasm token must not suppress the structure and round-trip checks.
+            if (remaining.Remove(handle)) IlSpyOracle.Compare(label, ours, ilspy, handle, assembly.Metadata, ilspyProblems);
             else ilspyProblems.Add($"{label}: ilspy decodes no body");
 
             if (!ildasm.TryGetValue(token, out var theirs))
@@ -93,8 +94,8 @@ internal static class ConformanceRun
 
         foreach (var token in ildasm.Keys.Where(token => !decoded.Contains(token)))
             problems.Add($"{token:X8}: ildasm lists a body the reader did not decode");
-        foreach (var token in ilspy.Keys.Where(token => !decoded.Contains(token)))
-            ilspyProblems.Add($"{token:X8}: ilspy decodes a body the reader did not decode");
+        foreach (var handle in remaining)
+            ilspyProblems.Add($"{MetadataTokens.GetToken(handle):X8}: ilspy found a body the reader did not decode");
 
         return new Outcome(path, decoded.Count, ildasm.Count, compared, instructions, regions, problems, unverified, ilspyProblems);
     }

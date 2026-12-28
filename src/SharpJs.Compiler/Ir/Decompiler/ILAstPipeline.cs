@@ -153,7 +153,7 @@ internal sealed partial class ILAstPipeline
     }
 
     public ILAstMethodResult Read(MethodDefinitionHandle method, bool raw = false, CancellationToken cancellationToken = default,
-        bool conservative = false)
+        bool conservative = false, ILAstSites? sites = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completed = ImmutableArray.CreateBuilder<string>();
@@ -200,6 +200,7 @@ internal sealed partial class ILAstPipeline
             foreach (var node in function.Descendants)
             {
                 if (node is InvalidBranch or InvalidExpression) return Invalid(function)!;
+                sites?.Observe(node);
                 if (straight && (node is Branch or IfInstruction or SwitchInstruction or TryInstruction ||
                     node is BlockContainer && node != function.Body)) straight = false;
                 if (execution && !conservative && !raw) candidates.Observe(node);
@@ -285,7 +286,14 @@ internal sealed partial class ILAstPipeline
             foreach (var node in tree.Descendants)
             {
                 if (node is InvalidBranch branch)
-                    return Fail($"{nameof(InvalidBranch)}: {branch.Message ?? "Invalid branch"}", node.StartILOffset);
+                {
+                    // 缺省后继由 ILReader 合成，没有自己的范围。定位到产生该出口的指令。
+                    ILInstruction? origin = branch;
+                    while (origin is { ILRangeIsEmpty: true })
+                        origin = origin.Parent is Block block
+                            ? block.Instructions.LastOrDefault(i => !i.ILRangeIsEmpty) : origin.Parent;
+                    return Fail($"{nameof(InvalidBranch)}: {branch.Message ?? "Invalid branch"}", origin?.StartILOffset);
+                }
                 if (node is InvalidExpression expression)
                     return Fail($"{nameof(InvalidExpression)}: {expression.Message ?? "Invalid expression"}", node.StartILOffset);
             }

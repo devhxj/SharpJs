@@ -38,7 +38,7 @@ public static partial class JsEmitter
                 return null;
             }
             var module = runtimeCatalog.Module;
-            var ir = IrBuilder.BuildInScope(set, module, module.Assembly, modules, handle, formatter, bindings, diagnostics, scope);
+            var ir = IrBuilder.BuildInScope(set, module, module.Assembly, modules, handle, formatter, bindings, diagnostics, scope, frontend);
             if (ir is null) return null;
             compiled.Add(name, ir);
 

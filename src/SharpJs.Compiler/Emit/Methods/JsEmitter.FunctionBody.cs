@@ -1,4 +1,3 @@
-using System.Reflection.Metadata;
 using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Dispatching;
@@ -63,8 +62,8 @@ public static partial class JsEmitter
         }
         if (iterator)
             w.Add(new ReturnStatement(RenderIterator(ir, imports, body, function.Suspension == StateMachineKind.AsyncIterator)));
-        else if (nativeAsync)
-            RecordRecoveredMachine(ir, imports);
+        else if (nativeAsync && ir.StateMachine is { } machine)
+            imports.RecoveredMachines.Add(TypePlan.InternalTypeJsName(ir.Assembly!, machine.Type));
 
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report
@@ -99,23 +98,5 @@ public static partial class JsEmitter
             }
         }
         return cursor;
-    }
-
-    // 只记录已成功恢复的状态机。模块级清理还须检查其他代码是否仍然引用该类型。
-    private static void RecordRecoveredMachine(IrMethod ir, ModuleScope imports)
-    {
-        if (ir.Assembly is null) return;
-        var metadata = ir.Assembly.Metadata;
-        var definition = metadata.GetMethodDefinition(ir.MethodHandle);
-        foreach (var handle in definition.GetCustomAttributes())
-        {
-            var attribute = metadata.GetCustomAttribute(handle);
-            if (StateMachineAdoption.AttributeTypeName(metadata, attribute.Constructor) != StateMachineAdoption.AsyncAttribute)
-                continue;
-            var blob = metadata.GetBlobReader(attribute.Value);
-            if (blob.RemainingBytes >= 3 && blob.ReadUInt16() == 1 && blob.ReadSerializedString() is { } nestedName &&
-                ir.Assembly.FindNestedType(definition.GetDeclaringType(), nestedName[(nestedName.LastIndexOf('+') + 1)..]) is { } state)
-                imports.RecoveredMachines.Add(TypePlan.InternalTypeJsName(ir.Assembly, state));
-        }
     }
 }

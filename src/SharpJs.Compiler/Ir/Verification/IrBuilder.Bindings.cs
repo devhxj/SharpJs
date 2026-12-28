@@ -81,7 +81,7 @@ public static partial class IrBuilder
                 return ctx.Error(DiagnosticIds.UnmappedApi, $"缺少编译操作 {fullSig}。");
             if (operation == RuntimeOp.NewException)
             {
-                if (!isConstructor || insn.OpCode.Mnemonic != "newobj" ||
+                if (!isConstructor || insn.OpCode != ILOpCode.Newobj ||
                     binding.ExceptionConstructor is not { } ctor || ctor.Types[0] != returnType.Display)
                     return ctx.Error(DiagnosticIds.UnmappedApi, $"异常构造需要 newobj 和已支持的构造签名：{fullSig}。");
                 int? Argument(int index) => index < 0 ? null : args[index];
@@ -103,7 +103,7 @@ public static partial class IrBuilder
             var hasValue = isConstructor || returnType.Display != "void";
             var clone = hasValue && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
             var result = clone ? StackType.ValueType :
-                StorageStack(ctx.Set, ctx.Formatter, returnType);
+                StorageStack(ctx.Formatter, returnType);
             ctx.Ops.Add(new IrRuntimeCall(hasValue ? ctx.Push(result, returnType.Display == "float32", clone, exactType: returnType) : null,
                 // 构造器工厂交付新值。保留值类型的栈标记供后续赋值使用，普通方法返回值仍需隔离别名。
                 hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
@@ -182,7 +182,7 @@ public static partial class IrBuilder
             return true;
         }
         bool copyResult = !isConstructor && TypeFacts.IsStructType(ctx.Set, returnType, ctx.Formatter);
-        var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Set, ctx.Formatter, returnType);
+        var rt = isConstructor ? StackType.Object : copyResult ? StackType.ValueType : StorageStack(ctx.Formatter, returnType);
         ctx.Ops.Add(Call(ctx.Push(rt, !isConstructor && returnType.Display == "float32", copyResult, exactType: returnType), rt, copyResult));
         return true;
     }
@@ -199,7 +199,7 @@ public static partial class IrBuilder
             ctx.Ops.Add(new IrCall(null, null, target, [.. args]));
         else
         {
-            var rt = isConstructor ? StackType.Object : StorageStack(ctx.Set, ctx.Formatter, returnType);
+            var rt = isConstructor ? StackType.Object : StorageStack(ctx.Formatter, returnType);
             ctx.Ops.Add(new IrCall(ctx.Push(rt, returnType.Display == "float32", exactType: returnType), rt, target, [.. args]));
         }
         return true;

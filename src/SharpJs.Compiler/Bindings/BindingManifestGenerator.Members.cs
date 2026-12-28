@@ -65,18 +65,17 @@ internal static partial class BindingManifestGenerator
                 var inst = new Instantiation(owner.Inst.TypeArgs, GenericArguments(generics, TypeSource.GenericMethodParameter));
                 var signature = definition.DecodeSignature(formatter, inst);
                 if (Unsupported(signature.ReturnType) || signature.ParameterTypes.Any(Unsupported)) continue;
-                var key = Naming.MethodSignatureText(signature, declaring + "::" + name);
+                var call = new RawCall(typeInfo, name, signature, inst, handle);
                 var order = properties.TryGetValue(handle, out var property) ? property :
                     new MemberOrder(MethodKind(definition, name), name);
                 if (isExplicit) order = order with { Kind = MemberKind.ExplicitInterface };
-                var lookup = WhiteListLookup.Resolve(set, formatter, bindings, typeInfo, name, signature,
-                    key, inst.MethodArgs, receiver: null);
+                var lookup = WhiteListLookup.Resolve(set, formatter, bindings, call, receiver: null);
                 // 清单记录声明本身，包括有方法体时不会生效的 Fallback 和延后处理的运行时操作。
                 var binding = lookup.Declaration;
                 var status = binding != null ? binding.Kind.ToString() :
                     BindingScanner.TryReadInlineAttribute(owner.Assembly, handle, formatter, out _) ? nameof(BindingKind.Inline) :
                     bindings.Hosts.TryGet(owner.Assembly, handle, out _) ? "Host" : null;
-                Add(order, key, signature, generics, definition.GetParameters(), binding, status);
+                Add(order, call.FullSignature, signature, generics, definition.GetParameters(), binding, status);
             }
 
             foreach (var handle in owner.Definition.GetFields())

@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -11,7 +12,7 @@ public static partial class IrBuilder
     private static bool? DynamicTarget(ref LowerContext ctx, IlInstruction instruction, TypeInfo parent,
         string name, TypeInfo field)
     {
-        if (instruction.OpCode.Mnemonic != "ldfld" || parent.DefinitionName != typeof(CallSite<>).FullName ||
+        if (instruction.OpCode != ILOpCode.Ldfld || parent.DefinitionName != typeof(CallSite<>).FullName ||
             name != nameof(CallSite<Action>.Target) || parent.Args is not [var target] ||
             !FrameworkAssembly.IsFramework(ctx.Set, parent) ||
             !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, field, target)) return null;

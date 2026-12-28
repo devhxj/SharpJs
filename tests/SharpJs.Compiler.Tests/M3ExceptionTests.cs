@@ -4,8 +4,8 @@ using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using SharpJs.Compiler.Reachability;
@@ -174,7 +174,7 @@ public sealed class M3ExceptionTests
         {
             var mDef = md.GetMethodDefinition(mh);
             if (mDef.RelativeVirtualAddress == 0) continue;
-            var body = IlReader.Read(asm.PE.GetMethodBody(mDef.RelativeVirtualAddress));
+            var body = new IlMethodBody(asm, mh);
             if (body.ExceptionRegions.IsDefaultOrEmpty) continue;
 
             var diagnostics = new List<Diagnostic>();

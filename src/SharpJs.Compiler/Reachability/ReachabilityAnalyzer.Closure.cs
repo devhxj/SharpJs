@@ -81,7 +81,7 @@ public static partial class ReachabilityAnalyzer
             if (enableRta && FrameworkAssembly.IsFramework(target.Assembly))
             {
                 // 虚槽声明不一定有实现。只有实际进入闭包的定义才申请方法体和初始化依赖。
-                if (!_frameworkBodies.Register(set, bindings, target.Assembly, target.Handle, target.Inst, _formatter))
+                if (!_frameworkBodies.Register(set, bindings, target.Assembly, target.Handle, target.Inst, _formatter, session))
                 {
                     if (reason == ".cctor")
                         diagnostics.Add(new(Diagnostics.DiagnosticIds.UnmappedApi, Diagnostics.DiagnosticSeverity.Error,

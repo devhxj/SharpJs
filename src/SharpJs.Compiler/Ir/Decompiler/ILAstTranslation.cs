@@ -113,12 +113,33 @@ internal sealed partial class ILAstTranslation
         _ => null
     };
 
-    private static StackType Representation(IL.StackType type) => type switch
+    internal static StackType Representation(IL.StackType type) => type switch
     {
         IL.StackType.I => StackType.NativeInt,
         IL.StackType.Ref => StackType.ManagedRef,
         _ => ScalarRepresentation(type)
     };
+
+    /// <summary>把 ILSpy 插入的数值转换映射到现有目标操作。依赖收集与实际翻译共用此判定。</summary>
+    internal static BoundConv? ImplicitConversion(IL.Conv conversion)
+    {
+        var source = Representation(conversion.InputType);
+        var target = Representation(conversion.ResultType);
+        if (source is StackType.ManagedRef or StackType.Object || source == target &&
+            conversion.ResultType != IL.StackType.F4) return null;
+        var code = conversion.ResultType switch
+        {
+            IL.StackType.I4 => System.Reflection.Metadata.PrimitiveTypeCode.Int32,
+            IL.StackType.I => System.Reflection.Metadata.PrimitiveTypeCode.IntPtr,
+            IL.StackType.I8 => System.Reflection.Metadata.PrimitiveTypeCode.Int64,
+            IL.StackType.F4 => System.Reflection.Metadata.PrimitiveTypeCode.Single,
+            IL.StackType.F8 => System.Reflection.Metadata.PrimitiveTypeCode.Double,
+            _ => default
+        };
+        return NumericConversion.Select(code, source, conversion.CheckForOverflow,
+            conversion.InputSign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned) is { } kind
+            ? new BoundConv(target, kind, source) : null;
+    }
 
     // 恢复正文和表达式树只保留已验证的数值种类，不能凭栈宽推断指针或托管引用。
     private static StackType ScalarRepresentation(IL.StackType type) => type switch

@@ -1,6 +1,6 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Il;
+using ICSharpCode.Decompiler.Metadata;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using Xunit;
@@ -13,18 +13,17 @@ public sealed class M16ContractTests
     [Fact]
     public void ConversionRulesCoverExactlyTheCilInstructionsAndIrKinds()
     {
-        var instructions = Enumerable.Range(0, 256).SelectMany(i => new[] { OpCodeTable.One((byte)i), OpCodeTable.Two((byte)i) })
-            .OfType<IlOpCode>().Where(op => op.Mnemonic.StartsWith("conv.", StringComparison.Ordinal)).ToArray();
-        var conversions = instructions.Select(op => NumericConversion.Decode(op.Mnemonic) ??
-            throw new InvalidOperationException(op.Mnemonic)).ToArray();
+        var instructions = Enum.GetValues<ILOpCode>().Where(op => op.GetDisplayName().StartsWith("conv.", StringComparison.Ordinal)).ToArray();
+        var conversions = instructions.Select(op => NumericConversion.Decode(op) ??
+            throw new InvalidOperationException(op.GetDisplayName())).ToArray();
         Assert.Equal(Enum.GetValues<IrConvKind>().Order(), conversions.Select(c => c.Kind).Order());
         foreach (var (op, conversion) in instructions.Zip(conversions))
         {
             Assert.Same(conversion, NumericConversion.For(conversion.Kind));
-            Assert.Equal(op.Mnemonic.Contains(".ovf.", StringComparison.Ordinal), conversion.Overflow);
-            Assert.Equal(op.Mnemonic.EndsWith(".un", StringComparison.Ordinal), conversion.UnsignedSource);
+            Assert.Equal(op.GetDisplayName().Contains(".ovf.", StringComparison.Ordinal), conversion.Overflow);
+            Assert.Equal(op.GetDisplayName().EndsWith(".un", StringComparison.Ordinal), conversion.UnsignedSource);
         }
-        Assert.Null(NumericConversion.Decode("conv.ovf.r8"));
+        Assert.All(Enum.GetValues<ILOpCode>().Except(instructions), op => Assert.Null(NumericConversion.Decode(op)));
         Assert.Equal(IrConvKind.I8, NumericConversion.Select(PrimitiveTypeCode.UInt64, StackType.Int32, false, false));
         Assert.Equal(IrConvKind.OvfI8Un, NumericConversion.Select(PrimitiveTypeCode.Int64, StackType.Int32, true, true));
         Assert.Null(NumericConversion.Select(PrimitiveTypeCode.String, StackType.Object, false, false));
@@ -150,7 +149,7 @@ public sealed class M16ContractTests
         Assert.True(SuspensionShape.Classify(task).IsTask);
         Assert.False(SuspensionShape.Classify(valueTask).IsTask);
         Assert.Equal(StateMachineKind.Async, SuspensionShape.Classify(valueTask).Kind);
-        var store = Assert.IsType<IlOpCode>(OpCodeTable.One((byte)System.Reflection.Emit.OpCodes.Stelem_I1.Value));
+        const ILOpCode store = ILOpCode.Stelem_i1;
         Assert.Equal("bool", MemoryAccess.ElementType(store, formatter.GetSZArrayType(
             formatter.GetPrimitiveType(PrimitiveTypeCode.Boolean))).Display);
         Assert.Equal("int8", MemoryAccess.ElementType(store, array).Display);

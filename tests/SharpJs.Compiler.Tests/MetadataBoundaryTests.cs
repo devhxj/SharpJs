@@ -2,8 +2,8 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using Xunit;
 
@@ -104,6 +104,142 @@ public sealed class MetadataBoundaryTests
     }
 
     [Fact]
+    public void MemberDefinitionsOnlyInheritArgumentsFromTheirOwnDeclaringChain()
+    {
+        using var fixture = new MetadataFixture();
+        TypeDefinitionHandle nested = default, unrelated = default;
+        MethodDefinitionHandle method = default;
+        FieldDefinitionHandle field = default;
+        MemberReferenceHandle reference = default;
+        using var set = fixture.OpenSingle("GenericOwners", b =>
+        {
+            var signature = b.VoidMethodSig(false, 0, p => p.GenericTypeParameter(0));
+            var fieldBlob = new BlobBuilder();
+            new BlobEncoder(fieldBlob).FieldSignature().GenericTypeParameter(0);
+            var owner = b.AddStaticClass("", "Outer`1",
+                [new("Set", signature, Body: AssemblyBuilder.RetBody)], typeParams: ["T"], addModuleAttr: false,
+                staticFields: [("Value", b.Metadata.GetOrAddBlob(fieldBlob))]);
+            method = b.LastMethodHandle();
+            field = MetadataTokens.FieldDefinitionHandle(1);
+            reference = b.AddMemberRef(owner, "Set", signature);
+            nested = b.AddStaticClass("", "Child", [], typeParams: ["T"], enclosing: owner, addModuleAttr: false);
+            unrelated = b.AddStaticClass("", "Other`1", [], typeParams: ["T"], addModuleAttr: false);
+        });
+        var formatter = new TypeNameFormatter(set);
+        var args = new Instantiation([formatter.GetPrimitiveType(PrimitiveTypeCode.Int32)], []);
+        var inner = new MemberContext(set.Main, nested, args, formatter);
+        var other = inner with { Caller = unrelated };
+        Assert.Equal("int32", inner.Field(field).Type.Display);
+        Assert.Equal("!0", other.Field(field).Type.Display);
+        foreach (EntityHandle target in new EntityHandle[] { method, reference })
+        {
+            Assert.Equal("int32", Assert.Single(inner.Method(target).Signature.ParameterTypes).Display);
+            Assert.Equal("!0", Assert.Single(other.Method(target).Signature.ParameterTypes).Display);
+        }
+    }
+
+    [Fact]
+    public void ClosedSignaturesDoNotMergeDistinctGenericOverloads()
+    {
+        using var fixture = new MetadataFixture();
+        TypeDefinitionHandle owner = default;
+        MemberReferenceHandle exact = default, generic = default;
+        using var set = fixture.OpenSingle("Overloads", b =>
+        {
+            var number = b.VoidMethodSig(false, 0, p => p.Int32());
+            var parameter = b.VoidMethodSig(false, 0, p => p.GenericTypeParameter(0));
+            owner = b.AddStaticClass("", "Box`1",
+                [new("Set", number, Body: AssemblyBuilder.RetBody), new("Set", parameter, Body: AssemblyBuilder.RetBody)],
+                typeParams: ["T"], addModuleAttr: false);
+            var closed = b.AddTypeSpec(t => t.GenericInstantiation(owner, 1, false).AddArgument().Int32());
+            exact = b.AddMemberRef(closed, "Set", number);
+            generic = b.AddMemberRef(closed, "Set", parameter);
+        });
+        var formatter = new TypeNameFormatter(set);
+        var members = new MemberContext(set.Main, owner, Instantiation.Empty, formatter);
+        var methods = set.Main.Metadata.GetTypeDefinition(owner).GetMethods().ToArray();
+        var first = members.Method(exact);
+        var second = members.Method(generic);
+        Assert.Equal(first.FullSignature, second.FullSignature);
+        Assert.Equal(methods[0], first.Resolve(set.Main, owner, formatter));
+        Assert.Equal(methods[1], second.Resolve(set.Main, owner, formatter));
+        var direct = members with { Context = second.Context };
+        Assert.Equal(methods[1], direct.Method(methods[1]).Resolve(set.Main, owner, formatter));
+    }
+
+    [Fact]
+    public void AttributeArraysKeepBoxedValuesNullAndEmptyDistinct()
+    {
+        using var fixture = new MetadataFixture();
+        TypeDefinitionHandle owner = default;
+        using var set = fixture.OpenSingle("Arrays", b =>
+        {
+            var attribute = b.AddStaticClass("Cases", "ItemsAttribute", [], addModuleAttr: false);
+            var ctor = b.AddMemberRef(attribute, ".ctor", b.VoidMethodSig(true, 0,
+                p => p.SZArray().Object(), p => p.SZArray().String(), p => p.SZArray().Int32()));
+            owner = b.AddStaticClass("", "Target", [], addModuleAttr: false);
+            var blob = new BlobBuilder();
+            blob.WriteUInt16(1);
+            blob.WriteInt32(2);
+            blob.WriteByte((byte)SerializationTypeCode.Byte);
+            blob.WriteByte(255);
+            blob.WriteByte((byte)SerializationTypeCode.String);
+            blob.WriteSerializedString("tail");
+            blob.WriteInt32(-1);
+            blob.WriteInt32(0);
+            blob.WriteUInt16(0);
+            b.Metadata.AddCustomAttribute(owner, ctor, b.Metadata.GetOrAddBlob(blob));
+        });
+        var decoded = Assert.Single(AttributeDecoder.Decode(set.Main,
+            set.Main.Metadata.GetTypeDefinition(owner).GetCustomAttributes(), new TypeNameFormatter(set)));
+        Assert.True(decoded.ArgumentsComplete);
+        Assert.Equal([byte.MaxValue, "tail"], Assert.IsType<object?[]>(decoded.Arguments[0]));
+        Assert.Null(decoded.Arguments[1]);
+        Assert.Empty(Assert.IsType<object?[]>(decoded.Arguments[2]));
+    }
+
+    [Theory]
+    [InlineData("Api+Machine", false, true)]
+    [InlineData("Api+Machine, Machines", false, true)]
+    [InlineData("Api+Machine, Foreign", false, false)]
+    [InlineData("Other+Machine", false, false)]
+    [InlineData("Api+Machine", true, false)]
+    [InlineData(null, false, false)]
+    public void StateMachineDeclarationRequiresOneLocalNestedDefinition(string? name, bool conflict, bool expected)
+    {
+        using var fixture = new MetadataFixture();
+        TypeDefinitionHandle machine = default;
+        using var set = fixture.OpenSingle("Machines", b =>
+        {
+            var owner = b.AddStaticClass("", "Api",
+                [new("Start", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], addModuleAttr: false);
+            var method = b.LastMethodHandle();
+            machine = b.AddStaticClass("", "Machine", [], enclosing: owner, addModuleAttr: false);
+            var other = b.AddStaticClass("", "Other", [], addModuleAttr: false);
+            b.AddStaticClass("", "Machine", [], enclosing: other, addModuleAttr: false);
+            var type = b.AddTypeRef(b.CoreLib, "System", "Type");
+            var blob = new BlobBuilder();
+            blob.WriteUInt16(1);
+            if (name != null)
+            {
+                blob.WriteSerializedString(name);
+                blob.WriteUInt16(0);
+            }
+            void Add(string attribute)
+            {
+                var reference = b.AddTypeRef(b.CoreLib, "System.Runtime.CompilerServices", attribute);
+                var ctor = b.AddMemberRef(reference, ".ctor", b.VoidMethodSig(true, 0, p => p.Type(type, false)));
+                b.Metadata.AddCustomAttribute(method, ctor, b.Metadata.GetOrAddBlob(blob));
+            }
+            Add("IteratorStateMachineAttribute");
+            if (conflict) Add("AsyncStateMachineAttribute");
+        });
+        var declaration = StateMachineDeclaration.Read(set.Main, MetadataTokens.MethodDefinitionHandle(1), new TypeNameFormatter(set));
+        if (expected) Assert.Equal(new StateMachineDeclaration(StateMachineKind.Iterator, machine), declaration);
+        else Assert.Null(declaration);
+    }
+
+    [Fact]
     public void TokenDescriptionsDistinguishGenericCallsFieldsSignaturesAndEscapedStrings()
     {
         using var fixture = new MetadataFixture();
@@ -139,38 +275,40 @@ public sealed class MetadataBoundaryTests
     }
 
     [Theory]
-    [InlineData("ldtoken")]
-    [InlineData("box")]
-    [InlineData("unbox")]
-    [InlineData("unbox.any")]
-    [InlineData("initobj")]
-    [InlineData("constrained.")]
-    [InlineData("newobj")]
-    [InlineData("isinst")]
-    [InlineData("castclass")]
-    [InlineData("sizeof")]
-    [InlineData("ldobj")]
-    [InlineData("stobj")]
-    [InlineData("cpobj")]
-    [InlineData("mkrefany")]
-    [InlineData("refanytype")]
-    [InlineData("refanyval")]
-    [InlineData("ldarg.0")]
-    [InlineData("nop")]
-    [InlineData("ret")]
-    public void ErasedGenericBody_RequiresConcreteTypeForTokenSensitiveOperations(string mnemonic)
+    [InlineData(ILOpCode.Ldtoken, "ldtoken")]
+    [InlineData(ILOpCode.Box, "box")]
+    [InlineData(ILOpCode.Unbox, "unbox")]
+    [InlineData(ILOpCode.Unbox_any, "unbox.any")]
+    [InlineData(ILOpCode.Initobj, "initobj")]
+    [InlineData(ILOpCode.Constrained, "constrained.")]
+    [InlineData(ILOpCode.Newobj, "newobj")]
+    [InlineData(ILOpCode.Isinst, "isinst")]
+    [InlineData(ILOpCode.Castclass, "castclass")]
+    [InlineData(ILOpCode.Sizeof, "sizeof")]
+    [InlineData(ILOpCode.Ldobj, "ldobj")]
+    [InlineData(ILOpCode.Stobj, "stobj")]
+    [InlineData(ILOpCode.Cpobj, "cpobj")]
+    [InlineData(ILOpCode.Mkrefany, "mkrefany")]
+    [InlineData(ILOpCode.Refanytype, "refanytype")]
+    [InlineData(ILOpCode.Refanyval, "refanyval")]
+    [InlineData(ILOpCode.Ldarg_0, "ldarg.0")]
+    [InlineData(ILOpCode.Nop, "nop")]
+    [InlineData(ILOpCode.Ret, "ret")]
+    public void ErasedGenericBody_RequiresConcreteTypeForTokenSensitiveOperations(ILOpCode opcode, string mnemonic)
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("Erasure", b => b.AddStaticClass("", "Api",
-            [new("Echo", b.VoidMethodSig(false, 1), GenericParams: ["T"], Body: AssemblyBuilder.RetBody)], modulePath: "api.js"));
-        var opcode = Enumerable.Range(0, 256).SelectMany(i => new[] { OpCodeTable.One((byte)i), OpCodeTable.Two((byte)i) })
-            .Single(code => code?.Mnemonic == mnemonic)!;
+            [new("Echo", b.VoidMethodSig(false, 1), GenericParams: ["T"], Body: enc =>
+            {
+                enc.CodeBuilder.WriteBytes(0, 5);
+                enc.OpCode(opcode);
+                if (opcode == ILOpCode.Newobj) enc.Token(MetadataTokens.MethodDefinitionHandle(1));
+                else if (opcode is not (ILOpCode.Ldarg_0 or ILOpCode.Nop or ILOpCode.Ret or ILOpCode.Refanytype))
+                    enc.Token(MetadataTokens.TypeDefinitionHandle(2));
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "api.js"));
         var diagnostics = new List<Diagnostic>();
-        var body = new IlMethodBody
-        {
-            MaxStack = 2, LocalVariablesInitialized = false, LocalSignatureToken = 0, Size = 12,
-            Instructions = [new IlInstruction(5, opcode, IlOperand.None, 5 + opcode.Size)], ExceptionRegions = []
-        };
+        var body = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1));
         var allowed = IrBuilder.ValidateErasedGenericBody(set.Main, MetadataTokens.MethodDefinitionHandle(1),
             body, new TypeNameFormatter(set), diagnostics);
         if (mnemonic is "ldarg.0" or "nop" or "ret")

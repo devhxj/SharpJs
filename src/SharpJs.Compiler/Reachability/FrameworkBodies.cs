@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Il;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
 
@@ -36,12 +36,12 @@ internal sealed class FrameworkBodies
         decisions.GetValueOrDefault((assembly, method, inst.Key));
 
     internal bool Register(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly,
-        MethodDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter)
+        MethodDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter, ILAstSession session)
     {
         var key = (assembly, handle, inst.Key);
         if (decisions.TryGetValue(key, out var previous)) return previous == null;
         var method = assembly.Metadata.GetMethodDefinition(handle);
-        var limitation = Check(set, bindings, assembly, handle, method, inst, formatter);
+        var limitation = Check(set, bindings, assembly, handle, method, inst, formatter, session);
         decisions.Add(key, limitation);
         if (limitation != null) return false;
         owners.Add((assembly, method.GetDeclaringType(), new Instantiation(inst.TypeArgs, []).Key));
@@ -99,7 +99,7 @@ internal sealed class FrameworkBodies
         if (TypeShapeInfo.IsSZArray(type, out var element) || TypeShapeInfo.IsByReference(type, out element))
             return HasDirectRepresentation(set, element, formatter);
         return TypeShapeInfo.PrimitiveCode(type) is not (0 or PrimitiveTypeCode.TypedReference) ||
-            TypeFacts.EnumStorage(set, type, formatter) != null;
+            formatter.EnumStorage(type) != null;
     }
 
     /// <summary>静态字段允许保存已验证布局的值类型，发射器会为其生成同一闭合类型的字段对象。</summary>
@@ -118,7 +118,7 @@ internal sealed class FrameworkBodies
     }
 
     private string? Check(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly, MethodDefinitionHandle handle,
-        MethodDefinition method, Instantiation inst, TypeNameFormatter formatter)
+        MethodDefinition method, Instantiation inst, TypeNameFormatter formatter, ILAstSession session)
     {
         if (assembly.IsReferenceImage) return "引用程序集没有真实实现，请通过 --framework 或 --ref 提供实现程序集";
         if (!assembly.HasManagedBody(method))
@@ -148,35 +148,26 @@ internal sealed class FrameworkBodies
             return "框架方法的闭合签名缺少可用的值或引用表示";
         try
         {
-            var body = assembly.ReadBody(handle);
-            if (body.LocalSignatureToken != 0 && !reader.GetStandaloneSignature(
-                    (StandaloneSignatureHandle)MetadataTokens.EntityHandle(body.LocalSignatureToken))
+            var body = session.Input(assembly, handle).Body;
+            if (!body.LocalSignature.IsNil && !reader.GetStandaloneSignature(body.LocalSignature)
                 .DecodeLocalSignature(formatter, inst).All(CanRepresent))
                 return "框架方法的局部量缺少可用的值或引用表示";
             // 只检查普通验证无法区分的 VM 占位体。其余指令、异常区域和传递依赖交给同一条验证管线。
             if (method.GetCustomAttributes().Any(a => assembly.AttributeTypeName(reader.GetCustomAttribute(a).Constructor) ==
                 "System.Runtime.CompilerServices.IntrinsicAttribute"))
+            {
+                var members = new MemberContext(assembly, owner, inst, formatter);
                 foreach (var instruction in body.Instructions)
                 {
-                    if (instruction.OpCode.Mnemonic != "call") continue;
-                    var token = MetadataTokens.EntityHandle(instruction.Operand.Token);
-                    if (token.Kind == HandleKind.MethodSpecification)
-                        token = reader.GetMethodSpecification((MethodSpecificationHandle)token).Method;
-                    if (token == handle || token.Kind == HandleKind.MemberReference &&
-                        ReferencesSelf(reader.GetMemberReference((MemberReferenceHandle)token)))
+                    if (instruction.OpCode != ILOpCode.Call) continue;
+                    var call = members.Method(instruction.Entity);
+                    if (TypeFacts.TryResolve(set, assembly, call.Parent, out var target, out var type) &&
+                        target == assembly && type == owner && call.Resolve(target, type, formatter) == handle)
                         return $"IL_{instruction.Offset:X4} 是需要 VM 替换的递归内建占位体";
                 }
-            bool ReferencesSelf(MemberReference member)
-            {
-                var parent = TokenResolver.TypeOf(assembly, member.Parent, formatter, inst);
-                if (!TypeFacts.TryResolve(set, assembly, parent, out var asm, out var type) || asm != assembly || type != owner)
-                    return false;
-                var name = reader.GetString(member.Name);
-                var text = Naming.MethodSignatureText(member.DecodeMethodSignature(formatter, inst), name);
-                return assembly.FindMethod(owner, name, text, inst, formatter) == handle;
             }
         }
-        catch (Exception exception) when (exception is BadImageFormatException or IlFormatException)
+        catch (BadImageFormatException)
         {
             // 标准 IL 读取路径负责报告 SJS0004 与方法位置。
             return null;

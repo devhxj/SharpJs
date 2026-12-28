@@ -12,7 +12,7 @@ Translate more real programs correctly and emit readable, compact JavaScript. Ch
 
 ## Non-Goals
 
-Dynamic assembly loading, `Reflection.Emit`, shared-memory managed threads, blocking waits on async operations, unverifiable IL, unsafe pointer access beyond supported patterns and full desktop .NET compatibility are outside the current scope. See [GOAL §2](GOAL.md#2-目标非目标与延期项) for possible extensions.
+Dynamic assembly loading, `Reflection.Emit`, shared-memory managed threads, blocking waits on async operations, unsafe pointer access beyond supported patterns and full desktop .NET compatibility are outside the current scope. See [GOAL §2](GOAL.md#2-目标非目标与延期项) for possible extensions.
 
 ## Core Design Decisions
 
@@ -130,14 +130,14 @@ SharpJs/
 │   ├── conformance/large-app/    # ILSpy algorithm port and differential comparison
 │   ├── conformance/real-library/ # Reachable methods from a published NuGet assembly
 │   └── conformance/il-reader/
-│       ├── IlReaderConformance/  # Dual-oracle conformance runner (ildasm + ILSpy)
+│       ├── IlReaderConformance/  # Independent ildasm checks, IL byte round trips and ILSpy structure checks
 │       └── corpus/               # IL reader corpus (three C# projects)
 └── LICENSE
 ```
 
 ## Status
 
-The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. SharpJs verifies CIL and control flow and builds ESTree from ILSpy’s method tree. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. See [HANDOFF.md](HANDOFF.md) for current verification results and known limitations. The [M16 contract audit](docs/M16-CONTRACTS.md) records earlier findings. [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv) lists per-node witnesses.
+The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI receives it through the compiler. ILSpy reads CIL and recovers the evaluation stack and control flow. SharpJs binds the original sites and builds ESTree from the method tree. ILSpy warnings remain in the translation record and do not block compilation. All methods share the ILAst visitors. The target layer preserves exception search and async protocols and emits native await for eligible exports and preserves managed interface calls to async generators. The generated JavaScript runs without ILSpy. See [HANDOFF.md](HANDOFF.md) for current verification results and known limitations. The [M16 contract audit](docs/M16-CONTRACTS.md) records earlier findings. [M13-NODE-WITNESSES.tsv](docs/M13-NODE-WITNESSES.tsv) lists per-node witnesses.
 
 ## Environment
 
@@ -145,7 +145,7 @@ The compiler uses `ICSharpCode.Decompiler` 11.3.0.10298 at compile time. The CLI
 |---|---|---|
 | .NET SDK | Build corpora, compiler, and harnesses | `global.json` sets a `11.0.100` baseline with `latestMinor` roll-forward. The target TFM is `net11.0`. |
 | LibNode | Differential runner and online WebIDL collection | In-process `Microsoft.JavaScript.LibNode` 26.3.28 (Node.js 26.15.0, via `SharpJs.NodeHost`; no system Node required) |
-| ildasm | IL reader oracle (alongside ILSpy) | Restored by RID via `Microsoft.NETCore.ILDAsm` 11.0.1 (or override via `--ildasm=` / `ILDASM`) |
+| ildasm | Independent check of CIL instructions and exception regions | Restored by RID via `Microsoft.NETCore.ILDAsm` 11.0.1 (or override via `--ildasm=` / `ILDASM`) |
 
 ## License
 

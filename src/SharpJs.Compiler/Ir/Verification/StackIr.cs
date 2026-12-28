@@ -27,11 +27,42 @@ public enum IrUnaryOp
 }
 
 /// <summary>保留转换目标宽度、溢出检查和源操作数的无符号解释。</summary>
+/// <remarks>数值直接采用对应的 CIL 编码，验证器只接受 NumericConversion 登记过的转换。</remarks>
 public enum IrConvKind
 {
-    I1, U1, I2, U2, I4, U4, I8, U8, I, U, R4, R8, RUn,
-    OvfI1, OvfU1, OvfI2, OvfU2, OvfI4, OvfU4, OvfI8, OvfU8, OvfI, OvfU,
-    OvfI1Un, OvfU1Un, OvfI2Un, OvfU2Un, OvfI4Un, OvfU4Un, OvfI8Un, OvfU8Un, OvfIUn, OvfUUn,
+    I1 = ILOpCode.Conv_i1,
+    U1 = ILOpCode.Conv_u1,
+    I2 = ILOpCode.Conv_i2,
+    U2 = ILOpCode.Conv_u2,
+    I4 = ILOpCode.Conv_i4,
+    U4 = ILOpCode.Conv_u4,
+    I8 = ILOpCode.Conv_i8,
+    U8 = ILOpCode.Conv_u8,
+    I = ILOpCode.Conv_i,
+    U = ILOpCode.Conv_u,
+    R4 = ILOpCode.Conv_r4,
+    R8 = ILOpCode.Conv_r8,
+    RUn = ILOpCode.Conv_r_un,
+    OvfI1 = ILOpCode.Conv_ovf_i1,
+    OvfU1 = ILOpCode.Conv_ovf_u1,
+    OvfI2 = ILOpCode.Conv_ovf_i2,
+    OvfU2 = ILOpCode.Conv_ovf_u2,
+    OvfI4 = ILOpCode.Conv_ovf_i4,
+    OvfU4 = ILOpCode.Conv_ovf_u4,
+    OvfI8 = ILOpCode.Conv_ovf_i8,
+    OvfU8 = ILOpCode.Conv_ovf_u8,
+    OvfI = ILOpCode.Conv_ovf_i,
+    OvfU = ILOpCode.Conv_ovf_u,
+    OvfI1Un = ILOpCode.Conv_ovf_i1_un,
+    OvfU1Un = ILOpCode.Conv_ovf_u1_un,
+    OvfI2Un = ILOpCode.Conv_ovf_i2_un,
+    OvfU2Un = ILOpCode.Conv_ovf_u2_un,
+    OvfI4Un = ILOpCode.Conv_ovf_i4_un,
+    OvfU4Un = ILOpCode.Conv_ovf_u4_un,
+    OvfI8Un = ILOpCode.Conv_ovf_i8_un,
+    OvfU8Un = ILOpCode.Conv_ovf_u8_un,
+    OvfIUn = ILOpCode.Conv_ovf_i_un,
+    OvfUUn = ILOpCode.Conv_ovf_u_un,
 }
 
 /// <summary>比较分支的谓词。浮点数的 Un 同时表示无序比较。</summary>
@@ -276,11 +307,9 @@ public sealed record IrBranchCmp(int LeftSlot, int RightSlot, StackType OperandT
 
 public sealed record IrSwitch(int ValueSlot, ImmutableArray<int> TargetBlockIds, int FallthroughBlockId) : IrTerminator;
 
-/// <summary>验证后的基本块，保存源偏移及出入栈状态，供绑定时还原每条 CIL 的操作。</summary>
+/// <summary>ILSpy 原始块对应的站点操作、出口与源码位置。槽号仅在块内使用。</summary>
 public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, IrTerminator Terminator)
 {
-    internal ImmutableArray<StackType> EntryStack { get; init; } = [];
-    internal int ExitDepth { get; init; }
     internal int[]? InstructionOffsets { get; init; }
     internal int? TerminatorOffset { get; init; }
     internal SourcePosition?[]? Origins { get; init; }
@@ -294,6 +323,7 @@ public sealed partial class IrMethod
     internal SourceSymbols.MethodPoints? Symbols { get; init; }
     internal LoadedAssembly? Assembly { get; init; }
     internal MethodDefinitionHandle MethodHandle { get; init; }
+    internal StateMachineDeclaration? StateMachine { get; init; }
     internal Instantiation Instantiation { get; init; } = Instantiation.Empty;
     public required string DisplayName { get; init; }
     public required string JsName { get; init; }

@@ -63,17 +63,23 @@ internal sealed partial class ILAstTranslation
             KnownTypeCode.UInt32 or KnownTypeCode.UInt64 or KnownTypeCode.UIntPtr;
     }
 
-    internal static BoundBinary TreeArithmetic(IL.BinaryNumericInstruction binary)
+    internal static BoundBinary TreeArithmetic(IL.BinaryNumericInstruction binary) =>
+        Arithmetic(binary, IsUnsignedTreeValue(binary));
+
+    /// <summary>原始算术与表达式树共用目标运算。只有表达式树需要从类型上下文补回无符号信息。</summary>
+    internal static BoundBinary Arithmetic(IL.BinaryNumericInstruction binary, bool unsigned)
     {
         var plain = binary.Operator switch
         {
             IL.BinaryNumericOperator.Div => IrBinaryOp.Div,
             IL.BinaryNumericOperator.Rem => IrBinaryOp.Rem,
+            IL.BinaryNumericOperator.ShiftLeft => IrBinaryOp.Shl,
+            IL.BinaryNumericOperator.ShiftRight => IrBinaryOp.Shr,
             _ => UncheckedArithmetic(binary.Operator) ??
-                throw new Rejected(binary, "unsupported expression tree arithmetic")
+                throw new Rejected(binary, "unsupported arithmetic")
         };
-        var op = NumericConversion.Arithmetic(plain, binary.CheckForOverflow, IsUnsignedTreeValue(binary));
-        return new BoundBinary(ScalarRepresentation(binary.ResultType), op, binary.ResultType == IL.StackType.F4);
+        var op = NumericConversion.Arithmetic(plain, binary.CheckForOverflow, unsigned);
+        return new BoundBinary(Representation(binary.ResultType), op, binary.ResultType == IL.StackType.F4);
     }
 
     private sealed partial class Expressions

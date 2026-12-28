@@ -13,9 +13,9 @@ public static partial class IrBuilder
 {
     private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn)
     {
-        bool isVirtual = insn.OpCode.Mnemonic is "callvirt" or "ldvirtftn";
+        bool isVirtual = insn.OpCode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn;
         if (!ResolveCallSite(ref ctx, insn, isVirtual, out var raw, out var resolved, out var lookup)) return false;
-        if (insn.OpCode.Mnemonic is "ldftn" or "ldvirtftn")
+        if (insn.OpCode is ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
             return LowerLoadFunction(ref ctx, insn, raw, resolved, lookup, isVirtual);
         return LowerResolvedInvocation(ref ctx, insn, raw, resolved, lookup, isVirtual, out _);
     }
@@ -26,7 +26,7 @@ public static partial class IrBuilder
         ResolvedMethod? resolved, WhiteListLookup.Result lookup, bool isVirtual, out MethodDispatch.Method? staticImplementation)
     {
         staticImplementation = null;
-        bool create = insn.OpCode.Mnemonic == "newobj";
+        bool create = insn.OpCode == ILOpCode.Newobj;
         if (isVirtual) ctx.DispatchSlot = DispatchSlot(ref ctx, resolved, lookup);
         try
         {
@@ -48,29 +48,21 @@ public static partial class IrBuilder
     private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, bool isVirtual, out RawCall? raw,
         out ResolvedMethod? resolved, out WhiteListLookup.Result lookup)
     {
-        var handle = ReadMethodHandle(ref ctx, insn, out var methodArgs);
-        raw = handle.Kind == HandleKind.MemberReference ? ReadRawCall(ref ctx, handle, methodArgs) : null;
-        resolved = ResolveMethod(ref ctx, insn, handle, methodArgs, raw);
-        lookup = default;
-        if ((raw?.Signature ?? resolved?.Signature) is not { } signature) return false;
-        var receiver = DereferenceReceiver(insn.OpCode.Mnemonic == "ldvirtftn"
+        var call = ctx.Members.Method(insn.Entity);
+        raw = call.Definition.IsNil ? call : null;
+        resolved = ResolveMethod(ref ctx, call);
+        var signature = call.Signature;
+        var receiver = DereferenceReceiver(insn.OpCode == ILOpCode.Ldvirtftn
             ? ctx.Stack.LastOrDefault().ExactType : ReceiverType(ref ctx, isVirtual, signature));
-        if (raw is { } site)
-            lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, site.Parent, site.Name,
-                signature, site.FullSignature, site.MethodArgs, receiver, site.Member);
-        else if (resolved is { } definition)
-            lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, definition.OwnerType(closed: true),
-                definition.Name, signature, definition.FullSignature, definition.Inst.MethodArgs, receiver);
-        else return false;
+        lookup = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, call, receiver);
         // 已确认的禁用契约也约束宿主、内联和专用调用协议，必须在选择这些实现前检查。
         if (lookup.Entry is { Status: BindingStatus.Refused } refused)
             return RefuseBinding(ref ctx, insn, refused, lookup.Signature);
         if (resolved == null && lookup is { UsesManagedBody: true, InheritedDeclaration: { } inherited } && raw is { } reference)
         {
             var owner = inherited.Owner;
-            var qualifier = Naming.TypeWithArgs(owner.Assembly.TypeName(owner.Type), owner.Inst.TypeArgs);
             resolved = new(owner.Assembly, inherited.Handle, reference.Name, reference.Signature, owner.Type, owner.Inst,
-                Naming.MethodSignatureText(reference.Signature, qualifier + "::" + reference.Name));
+                reference.SignatureOn(owner.Assembly, owner.Type, owner.Inst));
         }
         return true;
     }
@@ -164,7 +156,7 @@ public static partial class IrBuilder
         {
             int receiverIndex = ctx.Stack.Count - ArgumentCount(signature);
             if (binding.ExceptionConstructor is { } constructor && ctx.IsConstructor && ctx.IsInstance &&
-                insn.OpCode.Mnemonic == "call" && receiverIndex >= 0 &&
+                insn.OpCode == ILOpCode.Call && receiverIndex >= 0 &&
                 ctx.Stack[receiverIndex].ExactType == ctx.Parameters[0].Type && ctx.Bindings.IsExceptionBase(owner))
                 return LowerExceptionBase(ref ctx, insn, constructor, signature);
             if (receiverIndex >= 0 && ctx.Stack[receiverIndex].Type != StackType.ManagedRef) return null;

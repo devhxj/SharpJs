@@ -7,10 +7,9 @@ using System.Reflection.PortableExecutable;
 namespace SharpJs.Compiler.Metadata;
 
 /// <summary>One managed image open through <see cref="System.Reflection.Metadata"/>: tables plus method bodies.</summary>
-public sealed partial class LoadedAssembly : IDisposable
+public sealed class LoadedAssembly : IDisposable
 {
     private readonly FileStream _stream;
-    partial void ReleaseBodies();
     private readonly ConcurrentDictionary<EntityHandle, string> _attributeTypes = new(1, 8);
     private readonly ConcurrentDictionary<(int Token, string Key), string> _methodDisplayNames = new(1, 8);
     private readonly ConcurrentDictionary<(int Token, string Key), string> _fieldDisplayNames = new(1, 8);
@@ -53,6 +52,11 @@ public sealed partial class LoadedAssembly : IDisposable
     public PEReader PE { get; }
 
     public MetadataReader Metadata { get; }
+
+    /// <summary>由 PEReader 核对 CodeView 身份并兼容嵌入式符号。调用方负责释放返回的 PDB。</summary>
+    internal MetadataReaderProvider? OpenPortablePdb() =>
+        PE.TryOpenAssociatedPortablePdb(Path, static path => File.Exists(path) ? File.OpenRead(path) : null,
+            out var provider, out _) ? provider : null;
 
     // 引用程序集也可能带有 throw null 占位体。RVA 非零不足以证明是可执行实现。
     private bool? referenceImage;
@@ -229,7 +233,6 @@ public sealed partial class LoadedAssembly : IDisposable
 
     public void Dispose()
     {
-        ReleaseBodies();
         PE.Dispose();
         _stream.Dispose();
     }

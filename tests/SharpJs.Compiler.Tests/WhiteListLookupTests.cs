@@ -29,8 +29,7 @@ public sealed class WhiteListLookupTests
             core.Metadata.StringComparer.Equals(core.Metadata.GetMethodDefinition(h).Name, "ToString"));
         var signature = core.Metadata.GetMethodDefinition(getter).DecodeSignature(formatter, Instantiation.Empty);
         WhiteListLookup.Result Resolve(BindingTable bindings, TypeInfo target) =>
-            WhiteListLookup.Resolve(set, formatter, bindings, target, "ToString", signature,
-                Naming.MethodSignatureText(signature, target.Display + "::ToString"), [], receiver);
+            WhiteListLookup.Resolve(set, formatter, bindings, new(target, "ToString", signature, Instantiation.Empty), receiver);
 
         Assert.Null(Resolve(BindingTable.Default, owner).RawOperation);
         Assert.Equal(RuntimeOp.ObjectString, Resolve(table, owner).RawOperation);
@@ -47,7 +46,8 @@ public sealed class WhiteListLookupTests
         const string key = "void Gate::Start(object)";
         using var fixture = new MetadataFixture();
         var app = fixture.WriteAssembly(name, b => b.AddStaticClass("", "Gate",
-            [new("Start", b.VoidMethodSig(false, 1, t => t.Object()), Body: AssemblyBuilder.RetBody)],
+            [new("Start", b.VoidMethodSig(false, 0, t => t.Object()), Body: AssemblyBuilder.RetBody),
+             new("Start", b.VoidMethodSig(false, 1, t => t.Object()), Body: AssemblyBuilder.RetBody, GenericParams: ["T"])],
             addModuleAttr: false));
         var producer = Path.Combine(Path.GetDirectoryName(app)!, "Producer.dll");
         ProducerFixture.Emit(producer, """
@@ -63,10 +63,13 @@ public sealed class WhiteListLookupTests
         var table = new BindingTable(ProducerFixture.Read(set, set.LoadFile(producer)).Entries);
         var formatter = new TypeNameFormatter(set);
         Assert.True(set.Main.TryFindType("Gate", out var owner));
-        var method = Assert.Single(set.Main.Metadata.GetTypeDefinition(owner).GetMethods());
-        var signature = set.Main.Metadata.GetMethodDefinition(method).DecodeSignature(formatter, Instantiation.Empty);
-        WhiteListLookup.Result Resolve(BindingTable entries) => WhiteListLookup.Resolve(set, formatter, entries,
-            set.Main.DefinitionType(owner), "Start", signature, key, [], null);
+        var members = new MemberContext(set.Main, owner, Instantiation.Empty, formatter);
+        var calls = set.Main.Metadata.GetTypeDefinition(owner).GetMethods().Select(h => members.Method(h)).ToArray();
+        var start = Assert.Single(calls, c => c.Signature.GenericParameterCount == 0);
+        var generic = Assert.Single(calls, c => c.Signature.GenericParameterCount == 1);
+        Assert.Equal(key, start.FullSignature);
+        Assert.Null(WhiteListLookup.Resolve(set, formatter, table, generic, null).Declaration);
+        WhiteListLookup.Result Resolve(BindingTable entries) => WhiteListLookup.Resolve(set, formatter, entries, start, null);
 
         Assert.Null(Resolve(BindingTable.Default).Declaration);
         var lookup = Resolve(table);
@@ -109,8 +112,7 @@ public sealed class WhiteListLookupTests
             core.Metadata.StringComparer.Equals(core.Metadata.GetMethodDefinition(h).Name, "get_Message"));
         var signature = core.Metadata.GetMethodDefinition(handle).DecodeSignature(formatter, Instantiation.Empty);
         WhiteListLookup.Result Lookup(TypeInfo target, TypeInfo? receiver = null) =>
-            WhiteListLookup.Resolve(set, formatter, table, target, "get_Message", signature,
-                Naming.MethodSignatureText(signature, target.Display + "::get_Message"), [], receiver);
+            WhiteListLookup.Resolve(set, formatter, table, new(target, "get_Message", signature, Instantiation.Empty), receiver);
 
         var expected = fallback ? null : Assert.Single(entries, e => e.FullSignature.Contains("get_Message"));
         Assert.Same(expected, Lookup(owner).Entry);
@@ -128,8 +130,8 @@ public sealed class WhiteListLookupTests
         var getter = Assert.Single(core.Metadata.GetTypeDefinition(contract).GetMethods(), h =>
             core.Metadata.StringComparer.Equals(core.Metadata.GetMethodDefinition(h).Name, "get_Count"));
         var count = core.Metadata.GetMethodDefinition(getter).DecodeSignature(formatter, Instantiation.Empty);
-        var retry = WhiteListLookup.Resolve(set, formatter, table, core.DefinitionType(contract), "get_Count", count,
-            "instance int32 System.Collections.ICollection::get_Count()", [], core.DefinitionType(list));
+        var retry = WhiteListLookup.Resolve(set, formatter, table,
+            new(core.DefinitionType(contract), "get_Count", count, Instantiation.Empty, getter), core.DefinitionType(list));
         Assert.Same(fallback ? null : Assert.Single(entries, e => e.FullSignature.Contains("get_Count")), retry.Entry);
     }
 
@@ -284,13 +286,13 @@ public sealed class WhiteListLookupTests
         var receiver = new TypeInfo("Receiver", TypeSource.Other);
         var alternative = new BindingEntry("instance bool Receiver::Equals(int32, int32)", "", "receiver");
         var table = new BindingTable([refused, alternative]);
-        var match = WhiteListLookup.Resolve(set, formatter, table, owner, "Equals", signature, full, [], receiver);
+        var call = new RawCall(owner, "Equals", signature, new([number], []), handle);
+        var match = WhiteListLookup.Resolve(set, formatter, table, call, receiver);
         Assert.Same(refused, match.Entry);
         Assert.Equal("instance bool System.Collections.Generic.EqualityComparer<int32>::Equals(int32, int32)", match.Signature);
         var direct = new BindingEntry(full, "", "direct");
         // 派生类中直接声明的重载先于基类模板解析，两者的声明身份不同。
-        Assert.Same(direct, WhiteListLookup.Resolve(set, formatter, table.Merge([direct]), owner,
-            "Equals", signature, full, [], receiver).Entry);
+        Assert.Same(direct, WhiteListLookup.Resolve(set, formatter, table.Merge([direct]), call, receiver).Entry);
     }
 
     [Fact]
@@ -307,8 +309,8 @@ public sealed class WhiteListLookupTests
         var table = BindingScanner.LoadBuiltIns(set, diagnostics).Merge([new BindingEntry("instance System.Type System.Object::GetType()",
             "", "blocked", Kind: BindingKind.Reject)]);
         Assert.Empty(diagnostics);
-        var lookup = WhiteListLookup.Resolve(set, formatter, table, core.DefinitionType(type), nameof(GetType),
-            signature, "instance System.Type System.Exception::GetType()", [], null);
+        var lookup = WhiteListLookup.Resolve(set, formatter, table,
+            new(core.DefinitionType(type), nameof(GetType), signature, Instantiation.Empty, method), null);
         Assert.Null(lookup.Entry);
         Assert.Equal(RuntimeOp.ObjectType, lookup.RawOperation);
     }

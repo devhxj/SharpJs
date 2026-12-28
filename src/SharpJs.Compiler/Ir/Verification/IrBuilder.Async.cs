@@ -1,6 +1,7 @@
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir;
 
@@ -14,7 +15,7 @@ public static partial class IrBuilder
         if (!TryPopArgs(ref ctx, instruction, 1, out var args)) return false;
         int slot = LiteralArgument(ref ctx, MethodDispatch.AsyncSlot(ctx.Set, call.Parent.Args[0], call.Name));
         var result = call.Signature.ReturnType;
-        AddRuntime(ref ctx, op, [.. args, slot], StorageStack(ctx.Set, ctx.Formatter, result), result);
+        AddRuntime(ref ctx, op, [.. args, slot], StorageStack(ctx.Formatter, result), result);
         return true;
     }
 }

@@ -136,7 +136,7 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 | `IL/Transforms/NullPropagationTransform.TryNullPropagation`、`IsValidAccessChain`、`TryNullPropForVoidCall` | `TryNullPropagation`、`OptionalAccess` | 核对被检查的变量与实际接收者的身份。跨边的 dup 要求汇合变量只有一个定义和一个读取。保留丢弃调用结果时的副作用和提前返回 |
 | `CSharp/ExpressionBuilder.VisitNullableUnwrap`、`VisitNullableRewrap` 和 `CallBuilder.Build` | `TranslateOptionalAccess`、`ChainExpression` | 实例调用的可选标记位于成员访问上，委托的可选标记位于调用上。委托字段先解除 JS 的隐式 this 绑定 |
 | `IL/Transforms/AssignVariableNames.GenerateNameForVariable`、`GetNameFromInstruction` 和 `GetNameByType` | `AssignVariableNames.Run` | 优先识别循环计数器、取值方法、字段、数组和结构体，按确定顺序分配冲突后缀 |
-| `IL/ControlFlow/SwitchAnalysis.AnalyzeBlock` 和 `SwitchDetection.UseCSharpSwitch` | `SwitchDetection.cs` 的 `DetectSwitches`、`Partition` | 只折叠同一个未取址 i4 变量的比较树，保留有副作用的中间块。按有符号和无符号回绕点划分整数区间，检查各分支入口数和共同出口 |
+| `IL/ControlFlow/SwitchAnalysis.AnalyzeBlock` 和 `SwitchDetection.UseCSharpSwitch` | 现行 [SwitchGuard](../src/SharpJs.Compiler/Ir/ILAst/Transforms/SwitchGuard.cs) 的 `MergeGuard` | ILSpy 负责 switch 识别。目标层使用 ILSpy 的 `LongSet` 和 `LongInterval`，只合入同一个未取址 i4 变量的少量互斥标签，按 i4 回绕还原键值 |
 | `SwitchDetection.AdjustLabels` 和 `CSharp/StatementBuilder.TranslateSwitch` | `Unshift`、`ReduceSwitch`、`Selection` | 未检查溢出的常量加减可移到标签，按 i4 回绕。default 使用独立标记，允许负数和极值作为标签。受检运算留在原求值点 |
 | `IL/Transforms/HighLevelLoopTransform.MatchWhileLoop` | `ExtractExit` | 将无限循环首部的退出检查恢复为前测条件，要求检查前没有其他语句。循环体内提前返回仍然退出方法 |
 | `IL/Transforms/ReduceNestingTransform.ReduceNesting` 和 `IL/ControlFlow/RemoveRedundantReturn.ConvertReturnToFallthrough` | `ReduceNesting`、`RemoveRedundantReturn` | 提取守卫时要求短分支已返回。删除冗余返回时保留条件求值和提前退出 |

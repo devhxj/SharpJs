@@ -9,27 +9,27 @@ public static partial class IrBuilder
 {
     private static bool? TryLowerMemoryInstruction(ref LowerContext ctx, IlInstruction insn)
     {
-        switch (insn.OpCode.Mnemonic)
+        switch (insn.OpCode)
         {
-            case "localloc":
+            case ILOpCode.Localloc:
             {
                 if (!ctx.TryPop(insn, out var size, out _)) return false;
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.NativeInt), StackType.NativeInt, RuntimeOp.MemoryLocAlloc, [size]));
                 return true;
             }
-            case "cpblk":
+            case ILOpCode.Cpblk:
             {
                 if (!ctx.TryPop(insn, out var size, out _) || !ctx.TryPop(insn, out var source, out _) || !ctx.TryPop(insn, out var destination, out _)) return false;
                 ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryBlockCopy, [destination, source, size]));
                 return true;
             }
-            case "initblk":
+            case ILOpCode.Initblk:
             {
                 if (!ctx.TryPop(insn, out var size, out _) || !ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var destination, out _)) return false;
                 ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryBlockInit, [destination, value, size]));
                 return true;
             }
-            case "sizeof":
+            case ILOpCode.Sizeof:
             {
                 var type = OperandType(ref ctx, insn);
                 if (MemoryLayout.Resolve(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter) is not { } layout)
@@ -37,7 +37,7 @@ public static partial class IrBuilder
                 ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Int32), StackType.Int32, layout.Size));
                 return true;
             }
-            case "mkrefany":
+            case ILOpCode.Mkrefany:
             {
                 var type = OperandType(ref ctx, insn);
                 if (!ctx.TryPop(insn, out var reference, out _)) return false;
@@ -45,16 +45,14 @@ public static partial class IrBuilder
                     [reference, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type))]));
                 return true;
             }
-            case "refanytype":
+            case ILOpCode.Refanytype:
             {
-                if (!ctx.TryPop(insn, out var reference, out var referenceState)) return false;
-                if (referenceState.Type != StackType.ValueType)
-                    return ctx.Error(DiagnosticIds.InvalidIL,
-                        $"refanytype 需要 TypedReference 操作数（IL_{insn.Offset:X4}）。");
+                if (!ctx.TryPop(insn, out var reference, out _)) return false;
+                // 与 refanyval 共用运行时的空引用及 TypedReference 形态检查，保留异常发生的路径。
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ValueType), StackType.ValueType, RuntimeOp.MemoryRefAnyType, [reference]));
                 return true;
             }
-            case "refanyval":
+            case ILOpCode.Refanyval:
             {
                 var type = OperandType(ref ctx, insn);
                 if (!ctx.TryPop(insn, out var reference, out _)) return false;
@@ -62,9 +60,9 @@ public static partial class IrBuilder
                     [reference, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type))]));
                 return true;
             }
-            case "calli":
+            case ILOpCode.Calli:
                 return LowerCallIndirect(ref ctx, insn);
-            case "arglist":
+            case ILOpCode.Arglist:
             {
                 var fixedCount = ctx.Parameters.Length - (ctx.IsInstance ? 1 : 0);
                 int count = LiteralArgument(ref ctx, fixedCount);
@@ -78,9 +76,7 @@ public static partial class IrBuilder
 
     private static bool LowerCallIndirect(ref LowerContext ctx, IlInstruction insn)
     {
-        if (ctx.OwnerAssembly.Metadata.EntityHandleOrNull(insn.Operand.Token) is not { Kind: HandleKind.StandaloneSignature } raw)
-            return ctx.Error(DiagnosticIds.InvalidIL, $"calli 缺少有效签名 IL_{insn.Offset:X4}。");
-        var signature = ctx.OwnerAssembly.Metadata.GetStandaloneSignature((StandaloneSignatureHandle)raw)
+        var signature = ctx.OwnerAssembly.Metadata.GetStandaloneSignature((StandaloneSignatureHandle)insn.Entity)
             .DecodeMethodSignature(ctx.Formatter, ctx.Inst);
         var count = ArgumentCount(signature);
         var args = new int[count + 1];

@@ -12,16 +12,21 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ILAstExecutionTests
 {
     [Fact]
-    public void RepeatedReadsShareDecodedCilOnlyWithinTheSameImage()
+    public void ScanningAndBindingShareOneReadAndSeparateMutableTreesAcrossInstantiations()
     {
         string path = typeof(SharpJsCompiler).Assembly.Location;
-        using var first = LoadedAssembly.Open(path);
-        using var second = LoadedAssembly.Open(path);
-        var method = first.Metadata.MethodDefinitions.First(h => first.Metadata.GetMethodDefinition(h).RelativeVirtualAddress != 0);
-        var body = first.ReadBody(method);
-        Assert.Same(body, first.ReadBody(method));
-        Assert.NotSame(body, second.ReadBody(method));
-        Assert.Equal(body.Instructions.Select(i => (i.Offset, i.OpCode)), second.ReadBody(method).Instructions.Select(i => (i.Offset, i.OpCode)));
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var session = new ILAstSession(set, execution: true);
+        var image = set.Main;
+        var method = image.Metadata.MethodDefinitions.First(h => image.Metadata.GetMethodDefinition(h).RelativeVirtualAddress != 0);
+        var input = session.Input(image, method);
+        Assert.NotNull(input.Tree.Function);
+        Assert.Same(input, session.Input(image, method));
+        Assert.Same(input, session.Input(image, method, take: true));
+        var next = session.Input(image, method, take: true);
+        Assert.NotSame(input.Tree.Function, next.Tree.Function);
+        Assert.Equal(input.Sites.Blocks, next.Sites.Blocks);
+        Assert.Equal(input.Body.Instructions, next.Body.Instructions);
     }
 
     [Fact]
@@ -97,11 +102,12 @@ public sealed class ILAstExecutionTests
             })], modulePath: "switch.js");
         });
         using var session = new ILAstSession(set, execution: true);
-        var recovered = session.Recover(null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
-            set.Main.Metadata.MethodDefinitions.Single(), new TypeNameFormatter(set), Bindings.BindingTable.Default, [],
-            cancellationToken: TestContext.Current.CancellationToken);
-        Assert.NotNull(recovered);
-        var root = recovered.Tree.Function!;
+        var handle = set.Main.Metadata.MethodDefinitions.Single();
+        var verified = IrBuilder.Build(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
+            handle, new TypeNameFormatter(set), Bindings.BindingTable.Default, []);
+        Assert.NotNull(verified);
+        var tree = session.Read(set.Main, handle, cancellationToken: TestContext.Current.CancellationToken);
+        var root = tree.Function!;
         var ret = Assert.Single(root.Descendants.OfType<IL.Leave>());
         const long key = 9007199254740993L;
         var labels = new LongSet(key);
@@ -110,7 +116,7 @@ public sealed class ILAstExecutionTests
         selection.Sections.Add(new IL.SwitchSection { Labels = labels, Body = new IL.LdcI4(37) });
         selection.Sections.Add(new IL.SwitchSection { Labels = labels.Invert(), Body = new IL.LdcI4(41) });
         ret.Value = new IL.IfInstruction(ret.Value.Clone(), new IL.Block { FinalInstruction = selection }, new IL.LdcI4(11));
-        var visitor = new ILAstTranslation(recovered.Tree, new BoundMethod(recovered.Verified, null), new BindingFacts(), null);
+        var visitor = new ILAstTranslation(tree, new BoundMethod(verified, null), new BindingFacts(), null);
         var method = visitor.Translate();
         Assert.Contains("SwitchInstruction", visitor.Visited);
         Assert.Contains("SwitchSection", visitor.Visited);

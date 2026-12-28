@@ -8,7 +8,7 @@
 |---|---|---|
 | 类型身份和表示 | [TypeFacts](../src/SharpJs.Compiler/Metadata/TypeFacts.cs)、[PrimitiveSignature](../src/SharpJs.Compiler/Metadata/TypeNameFormatter.cs)、[PrimitiveStorage](../src/SharpJs.Compiler/Ir/Verification/PrimitiveStorage.cs) | 先区分定义与闭合实例。数组存储、宽度、读写转换和声明使用同一原语分类。结构体的字段复制还取决于宿主与运行时投影 |
 | 分派与可达性 | [MethodDispatch](../src/SharpJs.Compiler/Dispatching/MethodDispatch.cs)、[Reachability](../src/SharpJs.Compiler/Reachability/) | 普通调用、接口槽、委托与可达性分析共用目标解析。基类遍历按程序集和定义识别环，沿途替换泛型实参 |
-| 调用与控制流验证 | [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs)、[Verification](../src/SharpJs.Compiler/Ir/Verification/) | 按指令验证栈、地址、类型与汇合。识别协议前保留接收者，验证失败后禁止以已弹出的栈重试 |
+| 调用与控制流验证 | [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs)、[Verification](../src/SharpJs.Compiler/Ir/Verification/) | 按站点核对地址、类型与目标表示。识别协议前保留接收者，验证失败后禁止以已弹出的栈重试 |
 | 验证结果交接 | [BoundMethod](../src/SharpJs.Compiler/Ir/Binding/BoundMethod.cs) | 以原始 IL 位置关联操作。同一位置展开的操作按实例和求值顺序区分。重写后的表达式引用已求得的结果 |
 | ILSpy 结构恢复 | [变换计划](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyTransformPlan.cs)、[方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) | 直接复用 ILSpy 的 ILReader、ILFunction 和上游 IL 变换。依赖发现与翻译共用方法树。保守重试需要新树，两次均失败则报告诊断 |
 | 方法语义和目标 AST | [ILAst](../src/SharpJs.Compiler/Ir/ILAst/)、[EmissionSession](../src/SharpJs.Compiler/Emit/EmissionSession.cs) | Model、Analysis、Recovery、Transforms 分开维护结构化方法。Emit 分模块、导入、类型、方法、表达式和输出处理 ESTree、声明与映射 |

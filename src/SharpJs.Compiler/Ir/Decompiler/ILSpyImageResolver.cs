@@ -3,7 +3,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir;
 
-/// <summary>为一个会话解析并持有 ILSpy 的 PE 映像，不向导出扫描器注册传递依赖。</summary>
+/// <summary>为一个会话解析 ILSpy 的 PE 映像，不向导出扫描器注册传递依赖。</summary>
 /// <remarks>成功解析的映像在会话内复用。查找失败只缓存到最外层快照结束，
 /// 以便下次读取能发现新加入的引用。模块按所属目录隔离。</remarks>
 internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, IDisposable
@@ -16,10 +16,11 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
         .Append(Path.GetDirectoryName(set.Main.Path)!).Append(AssemblySet.FrameworkDirectory)
         .Distinct(PathComparer).ToArray();
     private readonly Dictionary<string, PEFile> images = new(PathComparer);
+    private readonly List<PEFile> owned = [];
     private readonly Dictionary<string, PEFile> resolvedAssemblies = new(PathComparer);
     private readonly Dictionary<(string Directory, string Name), PEFile> resolvedModules = [];
-    private readonly Dictionary<string, PEFile?> snapshotAssemblies = new(PathComparer);
-    private readonly Dictionary<(string Directory, string Name), PEFile?> snapshotModules = [];
+    private readonly HashSet<string> missingAssemblies = new(PathComparer);
+    private readonly HashSet<(string Directory, string Name)> missingModules = [];
     private int snapshotDepth;
     private int probeCount;
 
@@ -35,7 +36,17 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
     {
         path = Path.GetFullPath(path);
         if (images.TryGetValue(path, out var image)) return image;
-        image = PathComparer.Equals(path, typeof(object).Assembly.Location) ? OpenHostCore(path) : new PEFile(path);
+        // PEFile.Dispose 会关闭传入的 PEReader。借用当前编译的读取器时只创建会话独享的
+        // 元数据视图，底层流仍由 LoadedAssembly 释放。独立探测到的引用才归本会话释放。
+        if (PathComparer.Equals(path, typeof(object).Assembly.Location))
+        {
+            image = OpenHostCore(path);
+            if (!ReferenceEquals(image, Volatile.Read(ref hostCore))) owned.Add(image);
+        }
+        else if (set.FindByPath(path) is { } assembly)
+            image = new PEFile(path, assembly.PE);
+        else
+            owned.Add(image = new PEFile(path));
         images.Add(path, image);
         return image;
     }
@@ -58,22 +69,16 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
         if (set.Find(name) is { } known) return Open(known.Path);
         if (!SimpleName(name)) return null;
         if (resolvedAssemblies.TryGetValue(name, out var resolved)) return resolved;
-        if (snapshotDepth > 0 && snapshotAssemblies.TryGetValue(name, out var cached)) return cached;
+        if (missingAssemblies.Contains(name)) return null;
 
         probeCount++;
-        PEFile? found = null;
         foreach (var directory in directories)
         {
             var path = Path.Combine(directory, name + ".dll");
-            if (File.Exists(path))
-            {
-                found = Open(path);
-                resolvedAssemblies[name] = found;
-                break;
-            }
+            if (File.Exists(path)) return resolvedAssemblies[name] = Open(path);
         }
-        if (snapshotDepth > 0) snapshotAssemblies[name] = found;
-        return found;
+        if (snapshotDepth > 0) missingAssemblies.Add(name);
+        return null;
     }
 
     public MetadataFile? ResolveModule(MetadataFile mainModule, string moduleName)
@@ -82,13 +87,12 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
         var directory = Path.GetDirectoryName(mainModule.FileName)!;
         var key = (directory, moduleName);
         if (resolvedModules.TryGetValue(key, out var resolved)) return resolved;
-        if (snapshotDepth > 0 && snapshotModules.TryGetValue(key, out var cached)) return cached;
+        if (missingModules.Contains(key)) return null;
         probeCount++;
         var path = Path.Combine(directory, moduleName);
-        var found = File.Exists(path) ? Open(path) : null;
-        if (found is not null) resolvedModules[key] = found;
-        if (snapshotDepth > 0) snapshotModules[key] = found;
-        return found;
+        if (File.Exists(path)) return resolvedModules[key] = Open(path);
+        if (snapshotDepth > 0) missingModules.Add(key);
+        return null;
     }
 
     private static bool SimpleName(string name) => name.Length > 0 && name is not "." and not ".." &&
@@ -107,8 +111,8 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
     private void EndSnapshot()
     {
         if (--snapshotDepth != 0) return;
-        snapshotAssemblies.Clear();
-        snapshotModules.Clear();
+        missingAssemblies.Clear();
+        missingModules.Clear();
     }
 
     private sealed class Snapshot(ILSpyImageResolver owner) : IDisposable
@@ -124,12 +128,12 @@ internal sealed class ILSpyImageResolver(AssemblySet set) : IAssemblyResolver, I
 
     public void Dispose()
     {
-        foreach (var image in images.Values)
-            if (!ReferenceEquals(image, Volatile.Read(ref hostCore))) image.Dispose();
+        foreach (var image in owned) image.Dispose();
+        owned.Clear();
         images.Clear();
         resolvedAssemblies.Clear();
         resolvedModules.Clear();
-        snapshotAssemblies.Clear();
-        snapshotModules.Clear();
+        missingAssemblies.Clear();
+        missingModules.Clear();
     }
 }
