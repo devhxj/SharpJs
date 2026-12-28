@@ -215,6 +215,7 @@ internal sealed partial class ILAstPipeline
                 if (!members.TryAdd(offset, member) && !members[offset].Equals(member))
                     (conflicts ??= []).Add(offset);
             }
+            sites?.Complete();
             if (conflicts != null) foreach (var offset in conflicts) members.Remove(offset);
             var evidence = candidates.CreateSites();
             completed.Add(stage);

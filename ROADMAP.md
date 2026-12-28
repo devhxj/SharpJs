@@ -44,7 +44,8 @@
 | M16 | 规则归属与硬编码审计 | [规则清单与审查边界](docs/M16-CONTRACTS.md) |
 | 白名单五阶段 | 内部声明、混合派发、分析器与清单生成 | 2026-12-27 的[各阶段验证](docs/WHITELIST-DESIGN.md#10-执行记录)及[状态机回调与内联数组](docs/JAZOR-ECMASCRIPT-REUSE.md#状态机回调与内联数组验证) |
 | D6 与 D8 | 自举模块、基础声明和优化索引分离。调用与取址共用语义 | 2026-12-28 的[本地回归](HANDOFF.md#本轮验证)通过 4,448 项测试，优化与 Source Map 四种配置各 27 组、3,315 步。另有上文所述的独立排查缺口 |
-| D8 前端审查 | ILSpy 恢复求值栈与控制流，带警告的树照常翻译。扫描和绑定共用可达块和成员解析 | 2026-12-28 的[前端复验与接口变更](HANDOFF.md#il-前端审查2026-12-28)记录 4,486 项测试、36 个 DLL 和四种配置的差分及产物对比 |
+| D8 前端审查 | ILSpy 恢复求值栈与控制流，带警告的树照常翻译。依赖发现和绑定共用可达块和成员解析 | 2026-12-28 的[前端复验与接口变更](HANDOFF.md#il-前端审查2026-12-28)记录 4,486 项测试、36 个 DLL 和四种配置的差分及产物对比 |
+| D8 统一入口 | `scan` 查看编译前端的可达闭包，`emit` 在同一次编译中继续绑定和发射 | [入口、树的归属与验证](HANDOFF.md#统一编译前端) |
 
 ## 复现与验证命令
 
@@ -144,8 +145,8 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest 'System.C
 dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --out out/greetings
 dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll --framework --out out/two-modules
 
-# CLI 根扫描与可达性
-dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll
-dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
-dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --verbose --out scan-greetings.txt
+# 查看编译前端的可达闭包。与 emit 使用同一组引用选项
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/corpus/m12-types/bin/Release/net11.0/m12-types.dll --framework --verbose --out artifacts/dynamic.txt
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/conformance/large-app/LargeApp/bin/Release/net11.0/LargeApp.dll --framework --verbose --out artifacts/app.txt
+dotnet run --project src/SharpJs.Cli -c Release --no-build -- scan tests/conformance/real-library/RealLibrary/bin/Release/net11.0/RealLibrary.dll --assets tests/conformance/real-library/RealLibrary/obj/project.assets.json --framework --verbose --out artifacts/library.txt
 ```

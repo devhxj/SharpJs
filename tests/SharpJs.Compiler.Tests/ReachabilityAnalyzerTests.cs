@@ -1,15 +1,52 @@
-using System.Reflection;
+using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
-using SharpJs.Compiler.Modules;
-using SharpJs.Compiler.Reachability;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
 
 public sealed class ReachabilityAnalyzerTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OnlyReachableCallsRequireAnImplementation(bool reachable)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Branches", b =>
+        {
+            var signature = b.VoidMethodSig(false, 0);
+            b.AddStaticClass("", "External", [new("Missing", signature)], addModuleAttr: false);
+            var missing = b.LastMethodHandle();
+            b.AddStaticClass("", "Entry", [new("Run", signature, Body: enc =>
+            {
+                var done = enc.DefineLabel();
+                if (!reachable) enc.Branch(ILOpCode.Br_s, done);
+                enc.Call(missing);
+                enc.MarkLabel(done);
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "entry.js");
+        });
+
+        var analysis = SharpJsCompiler.Analyze(set);
+        var compiled = SharpJsCompiler.Compile(set);
+        Assert.Equal(analysis.Methods.Select(m => m.Token), compiled.Reachability.Methods.Select(m => m.Token));
+        Assert.Equal(reachable, analysis.ExternalReferences.Any(r => r.FullName.Contains("External::void Missing()")));
+        if (reachable)
+        {
+            Assert.Empty(compiled.Files);
+            Assert.Contains(compiled.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi && d.Message.Contains("Missing"));
+        }
+        else
+        {
+            Assert.Single(analysis.Methods);
+            Assert.Empty(analysis.ExternalReferences);
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics));
+            Assert.Contains(compiled.Files, file => file.RelativePath == "entry.js");
+        }
+    }
+
     [Fact]
     public void Analyze_NonGenericCalleeFromGenericType_DoesNotInheritCallerTypeArgs()
     {
@@ -27,7 +64,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(boxRunRef))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var target = Assert.Single(result.Methods, m => m.DisplayName == "Plain::void Target()");
         Assert.True(target.Inst.IsEmpty);
@@ -63,7 +100,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(wrapSpec))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         Assert.DoesNotContain(result.ExternalReferences, r => r.Kind == "open-generic");
         var create = Assert.Single(result.Methods, m => m.DisplayName.Contains("Holder`1::", StringComparison.Ordinal) && m.DisplayName.Contains("Create", StringComparison.Ordinal));
@@ -117,7 +154,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(runRef))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var outerCall = Assert.Single(result.Methods, m => m.DisplayName.Contains("OuterHelper", StringComparison.Ordinal));
         Assert.Equal(["int32"], outerCall.Inst.TypeArgs.Select(static t => t.Display));
@@ -143,7 +180,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(goRef))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var ping = Assert.Single(result.Methods, m => m.DisplayName.Contains("Target`2::", StringComparison.Ordinal));
         Assert.True(ping.Inst.IsEmpty);
@@ -160,7 +197,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(getRef))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var external = Assert.Single(result.ExternalReferences);
         Assert.Equal("System.Runtime", external.Assembly);
@@ -178,7 +215,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody, LocalSignature: badLocal)], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var diagnostic = Assert.Single(result.Diagnostics);
         Assert.Equal(DiagnosticIds.InvalidIL, diagnostic.Id);
@@ -196,7 +233,7 @@ public sealed class ReachabilityAnalyzerTests
             b.AddStaticClass("", "Entry", [new("Main", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CalliRetBody(badSig))], modulePath: "entry.js");
         });
 
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
 
         var diagnostic = Assert.Single(result.Diagnostics);
         Assert.Equal(DiagnosticIds.InvalidIL, diagnostic.Id);
@@ -215,16 +252,9 @@ public sealed class ReachabilityAnalyzerTests
             foreach (var name in new[] { "B", "C" })
                 b.AddStaticClass("", name, [new("Entry", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(target))], modulePath: name + ".js");
         });
-        var result = AnalyzeAll(set);
+        var result = SharpJsCompiler.Analyze(set);
         Assert.Single(result.Methods, m => m.DisplayName == "A::void Run()");
         Assert.Equal(["B.js", "C.js"], result.Edges.Where(e => e.ToModule == "a.js" && e.Member == "A::void Run()")
             .Select(e => e.FromModule));
-    }
-
-    private static ReachabilityResult AnalyzeAll(AssemblySet set)
-    {
-        var diagnostics = new List<Diagnostic>();
-        var modules = ModuleScanner.Scan(set, new TypeNameFormatter(set), diagnostics);
-        return ReachabilityAnalyzer.Analyze(set, modules, diagnostics);
     }
 }

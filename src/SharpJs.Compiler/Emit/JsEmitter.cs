@@ -17,34 +17,18 @@ public sealed record EmittedFile(string RelativePath, string Content);
 /// </summary>
 public static partial class JsEmitter
 {
-    /// <summary>按可达性结果生成模块和配套声明，文件按相对路径的序号顺序返回。</summary>
-    /// <remarks>错误写入调用方提供的诊断列表。存在错误时返回空集合，避免交付不完整的模块图。</remarks>
-    public static ImmutableArray<EmittedFile> Emit(
-        AssemblySet set,
-        ReachabilityResult reachability,
-        TypeNameFormatter formatter,
-        BindingTable bindings,
-        List<Diagnostic> diagnostics,
-        IReadOnlySet<string>? topLevelAwaitModules = null)
-    {
-        using var symbols = new SourceSymbols(diagnostics, includePositions: false);
-        using var frontend = new StructuredMethodPipeline(set, bindings) { Optimizations = new() };
-        return EmitCore(set, reachability, formatter, bindings, diagnostics, topLevelAwaitModules, out _,
-            ModuleCatalog.Discover(set, formatter, diagnostics, bindings), symbols, frontend);
-    }
-
-    /// <summary>为编译驱动提供最终模块依赖、可选源码映射及成功发射的方法翻译记录。</summary>
-    internal static ImmutableArray<EmittedFile> EmitCore(
+    /// <summary>沿用生成可达闭包的前端和模块目录，输出模块、声明、依赖及翻译记录。</summary>
+    internal static ImmutableArray<EmittedFile> Emit(
         AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
         out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, SourceSymbols symbols,
-        StructuredMethodPipeline frontend, bool sourceMap = false, List<MethodTranslation>? translations = null)
+        StructuredMethodPipeline frontend)
     {
         try
         {
             frontend.DelegateConversions = reachability.DelegateConversions;
             var session = new EmissionSession(set, reachability, formatter, bindings, diagnostics, catalog, symbols, frontend);
-            return session.EmitModules(topLevelAwaitModules, sourceMap, translations, out dependencies);
+            return session.EmitModules(topLevelAwaitModules, out dependencies);
         }
         catch (StructuredMethodPipeline.TranslationFailure error)
         {

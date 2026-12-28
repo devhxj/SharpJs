@@ -8,6 +8,7 @@ internal sealed record SourcePosition(string Document, int Line, int Column);
 /// <summary>Portable PDB readers belong to one compilation, not to the process or its search path.</summary>
 internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePositions = true) : IDisposable
 {
+    internal bool IncludePositions { get; } = includePositions;
     private readonly Dictionary<LoadedAssembly, MetadataReaderProvider?> _readers = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodPoints?> _methods = [];
 
@@ -66,7 +67,7 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
     private MethodPoints? ReadMethod(MetadataReader pdb, MethodDefinitionHandle method)
     {
         // Local names are useful for readable JS even when source maps are disabled.
-        var points = includePositions ? ReadPositions(pdb, pdb.GetMethodDebugInformation(method)) : [];
+        var points = IncludePositions ? ReadPositions(pdb, pdb.GetMethodDebugInformation(method)) : [];
         var result = new MethodPoints(points);
         foreach (var handle in pdb.GetLocalScopes(method))
         {

@@ -9,7 +9,17 @@ internal sealed class ILAstSites
 {
     internal readonly List<(int Start, int End)> Blocks = [];
     internal readonly Dictionary<int, BoundBinary> Arithmetic = [];
-    private readonly Dictionary<(int Block, IL.ILVariable Variable), (int Consumer, int Producer)> inputs = [];
+    /// <summary>按原指令的结束偏移关联操作数。没有唯一来源时 Producer 为 -1，绑定使用 ILSpy 的合并类型。</summary>
+    internal readonly record struct Input(int Consumer, int Producer, IL.StackType Type);
+    internal readonly List<Input> Inputs = [];
+    private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
+
+    /// <summary>异常区域按树嵌套遍历，绑定按 IL 顺序进行。变换前排好块并释放临时的变量身份。</summary>
+    internal void Complete()
+    {
+        Blocks.Sort();
+        inputIndices = null;
+    }
 
     internal void Observe(IL.ILInstruction node)
     {
@@ -53,12 +63,19 @@ internal sealed class ILAstSites
             }
             // dup 与 ckfinite 可以先查看同一个值，后面的指令才真正消费它。
             var key = (block.StartILOffset, load.Variable);
-            if (!inputs.TryGetValue(key, out var input) || consumer.EndILOffset < input.Consumer)
-                inputs[key] = (consumer.EndILOffset, producer);
+            var input = new Input(consumer.EndILOffset, producer, load.Variable.StackType);
+            // 同一指令的操作数按 ILSpy 子节点顺序入表，保留实例接收者和实参的相对位置。
+            inputIndices ??= [];
+            if (inputIndices.TryGetValue(key, out var index))
+            {
+                if (input.Consumer < Inputs[index].Consumer) Inputs[index] = input;
+            }
+            else
+            {
+                inputIndices.Add(key, Inputs.Count);
+                Inputs.Add(input);
+            }
             return;
         }
     }
-
-    internal IEnumerable<(int Consumer, int Producer, IL.StackType Type)> Inputs =>
-        inputs.Select(pair => (pair.Value.Consumer, pair.Value.Producer, pair.Key.Variable.StackType));
 }

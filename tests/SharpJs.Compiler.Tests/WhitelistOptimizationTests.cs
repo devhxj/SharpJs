@@ -34,10 +34,8 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             CompilationResult Translate(bool enabled, OptimizationIndex? rules = null)
             {
                 using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
-                var diagnostics = new List<Compiler.Diagnostics.Diagnostic>();
-                var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
-                return SharpJsCompiler.CompileModules(set, new TypeNameFormatter(set), bindings, diagnostics,
-                    enabled ? new(rules) : null, sourceMap: true);
+                using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new(rules) : null);
+                return compilation.Emit();
             }
 
             var baseline = Translate(false);
@@ -70,10 +68,9 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             {
                 // 缺少框架实现时由自举方法提供行为证明。模拟候选索引与生产映像不一致。
                 using var set = AssemblySet.Open(path);
-                var diagnostics = new List<Compiler.Diagnostics.Diagnostic>();
-                var table = BindingScanner.LoadBuiltIns(set, diagnostics);
                 var index = new OptimizationIndex(new() { Candidates = { candidate } });
-                return SharpJsCompiler.CompileModules(set, new TypeNameFormatter(set), table, diagnostics, new(index));
+                using var compilation = new CompilationSession(set, optimizations: new(index));
+                return compilation.Emit();
             }
             Assert.Contains(Translate(valid).MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
             foreach (var stale in new[] { valid with { ProducerId = Guid.Empty }, valid with { MethodToken = 0 } })

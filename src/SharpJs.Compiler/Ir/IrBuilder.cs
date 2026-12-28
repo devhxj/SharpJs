@@ -1,7 +1,6 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 
@@ -29,27 +28,6 @@ public static partial class IrBuilder
             PrimitiveTypeCode.TypedReference => StackType.ValueType,
             _ => StackType.Object
         };
-    }
-
-    /// <summary>检查导出泛型方法能否擦除类型参数，遇到第一条依赖具体类型的指令时报告诊断。</summary>
-    public static bool ValidateErasedGenericBody(LoadedAssembly assembly, MethodDefinitionHandle handle, IlMethodBody body, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
-    {
-        var display = assembly.MethodDisplayName(handle, formatter, Instantiation.Empty);
-        foreach (var instruction in body.Instructions)
-        {
-            switch (instruction.OpCode)
-            {
-                case ILOpCode.Ldtoken or ILOpCode.Box or ILOpCode.Unbox or ILOpCode.Unbox_any or ILOpCode.Initobj or ILOpCode.Constrained or
-                     ILOpCode.Newobj or ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Sizeof or ILOpCode.Ldobj or ILOpCode.Stobj or ILOpCode.Cpobj or
-                     ILOpCode.Mkrefany or ILOpCode.Refanytype or ILOpCode.Refanyval:
-                    diagnostics.Add(new Diagnostic(
-                        DiagnosticIds.UnsupportedGenericExport,
-                        DiagnosticSeverity.Error,
-                        $"{display} 依赖具体泛型参数语义（IL_{instruction.Offset:X4} {instruction.Mnemonic}），无法按类型擦除导出。"));
-                    return false;
-            }
-        }
-        return true;
     }
 
     /// <summary>验证单个方法并构造可达基本块。验证失败时向调用方的诊断列表追加错误并返回 null。</summary>

@@ -602,6 +602,66 @@ public sealed class M5BindingAndMsBuildTests
         Assert.Contains("function First(", File.ReadAllText(js), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ScanAndEmitReportTheSameMissingModuleDiagnostic()
+    {
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("Empty", _ => { });
+        var dir = Path.Combine(Path.GetDirectoryName(path)!, "out");
+        var scan = RunDotnet($"\"{CliDll}\" scan \"{path}\"");
+        var emit = RunDotnet($"\"{CliDll}\" emit \"{path}\" --out \"{dir}\"");
+        Assert.Equal(1, scan.ExitCode);
+        Assert.Equal(1, emit.ExitCode);
+        Assert.Contains(DiagnosticIds.NoModules, emit.Stderr);
+        Assert.Contains(emit.Stderr.Trim(), scan.Stdout);
+        Assert.False(Directory.Exists(dir));
+    }
+
+    [Fact]
+    public void ScanAndEmitResolvePackageBodiesFromTheSameAssetsFile()
+    {
+        var project = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+            "conformance", "real-library", "RealLibrary"));
+        var directory = Directory.CreateTempSubdirectory("sharpjs-assets-cli-");
+        try
+        {
+            // 仅复制入口，避免测试误用构建目录中与入口并排的依赖 DLL。
+            var path = Path.Combine(directory.FullName, "RealLibrary.dll");
+            File.Copy(Path.Combine(project, "bin", "Release", "net11.0", "RealLibrary.dll"), path);
+            var assets = Path.Combine(project, "obj", "project.assets.json");
+            var report = Path.Combine(directory.FullName, "references.txt");
+            var output = Path.Combine(directory.FullName, "modules");
+            var args = $"\"{path}\" --framework --assets \"{assets}\"";
+            var scan = RunDotnet($"\"{CliDll}\" scan {args} --verbose --out \"{report}\"");
+            Assert.True(scan.ExitCode == 0, scan.Stdout + scan.Stderr);
+            Assert.Contains(File.ReadLines(report), line =>
+                line.StartsWith("  [Fastenshtein] ", StringComparison.Ordinal) && line.Contains(" # "));
+            Assert.False(Directory.Exists(output));
+            var emit = RunDotnet($"\"{CliDll}\" emit {args} --verbose --out \"{output}\"");
+            Assert.True(emit.ExitCode == 0, emit.Stdout + emit.Stderr);
+            Assert.Contains("assembly=Fastenshtein ", emit.Stdout);
+            Assert.True(File.Exists(Path.Combine(output, "real-library.js")));
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public void ScanReportsTheDynamicTargetsAndClosedMethodsUsedByCompilation()
+    {
+        var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+            "corpus", "m12-types", "bin", "Release", "net11.0", "m12-types.dll"));
+        var scan = RunDotnet($"\"{CliDll}\" scan \"{path}\" --framework --verbose");
+        Assert.True(scan.ExitCode == 0, scan.Stdout + scan.Stderr);
+        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        var result = SharpJsCompiler.Compile(set, whitelistOptimizations: false);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = result.Reachability.Methods;
+        Assert.Contains(methods, m => m.Reason == "dynamic" && m.DisplayName.Contains("Counter::instance int32 Add("));
+        Assert.Contains(methods, m => !m.Inst.IsEmpty);
+        Assert.Equal(methods.Select(m => $"  [{m.Assembly.Name}] {m.DisplayName} {m.Inst.Key} # {m.Reason}"),
+            scan.Stdout.ReplaceLineEndings("\n").Split('\n').Where(line => line.Contains(" # ")));
+    }
+
     [Theory]
     [InlineData("scan")]
     [InlineData("emit")]

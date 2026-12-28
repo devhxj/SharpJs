@@ -1,5 +1,26 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 统一编译前端
+
+2026-12-28，基于 `a09d622`。旧 CLI 在 `scan` 中自行加载声明、查找入口、启动可达性分析，动态调用还另开 ILSpy 会话。现在 [CLI](src/SharpJs.Cli/InspectionCommands.cs) 只负责接收输入和打印报告。[编译会话](src/SharpJs.Compiler/Compiler.cs) 统一解析声明、发现模块并从导出和静态初始化器展开依赖。只查依赖用 `SharpJsCompiler.Analyze(set)`。需要文件就直接用 `SharpJsCompiler.Compile(set)`，结果的 `Reachability` 已含同一份分析。分析成功仍可能在绑定、翻译或发射时遇到错误。
+
+[ILSpy 可达块](src/SharpJs.Compiler/Ir/Decompiler/ILAstSites.cs)决定要保留的指令范围。解码时记录块边界和引用站点，绑定直接取回对应指令，泛型擦除限制在绑定站点检查。[同一泛型定义的多个实例](tests/SharpJs.Compiler.Tests/ILAstExecutionTests.cs)复用原始站点，分别持有可变树和闭合类型信息。动态调用从本次分析已恢复的树读取。状态机与局部函数仍需 ILSpy 的完整检查视图，变换失败时仍可用保守配置重试。
+
+**公开接口有破坏性变更。** 删除 `ModuleScanner.Scan`、`ReachabilityAnalyzer.Analyze`、`JsEmitter.Emit` 的公开入口和单独遍历方法体的 `IrBuilder.ValidateErasedGenericBody`。调用方改用上述编译器入口并重新编译。未提供旧入口的兼容层。
+
+本地为 Linux x64，SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、ILDAsm 11.0.1、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。按[路线图命令](ROADMAP.md#复现与验证命令)复验，报告写入 `out/il-front/followup/`。
+
+| 检查 | 本地结果 |
+| --- | --- |
+| Release 构建和回归 | 0 警告、0 错误。编译器 4,469 项、分析器 25 项，共 4,494 项通过，无跳过 |
+| [CLI 与编译器](tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) | 缺少模块时诊断一致。仅复制入口 DLL 时，两条命令都通过 `--assets` 定位 Fastenshtein。`m12-types` 的 166 个方法和 LargeApp 的 75 个方法的详细报告分别与改动前逐字节一致 |
+| 执行和确定性 | 优化和 Source Map 四种组合各 27 组、3,315 步通过。各配置与 `out/il-front/` 对应目录逐字节相同，无映射各 254 个文件，有映射各 386 个。两轮 ESTree 度量的 3,307 个方法体一致，语料访问 90/98 种有效 ILSpy 节点，合并回归后 98/98 |
+| 前端和应用 | CIL 自检通过。36 个 DLL、26,680 个方法、319,493 条指令、404 个异常区域，0 差异、0 未核对。语言样本 287/287。大应用和 Fastenshtein 各三轮，LibNode 和独立 Node 均与 CoreCLR 一致 |
+| 工具 | 契约审计 373 个文件，0 违规。资源同步检查通过。`DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 1` 完成 Greetings 和全部 27 份输入的编译与摘要检查，单轮结果只验证工具可用性 |
+| 串行动态插桩 | 编译器 4,469 项通过。行 18,361 / 19,180（95.73%），分支 15,852 / 18,053（87.81%）。**分支未达 95%**，按本次分母还需命中 1,299 个分支。采集方式见[跨进程复验](#覆盖率采集复验) |
+
+本轮未重跑 BCL 探针、macOS、ARM 或其他 JS 引擎。应用回归仅覆盖上述输入。
+
 ## IL 前端审查（2026-12-28）
 
 输入为 [`56791a6`](https://github.com/devhxj/SharpJs/commit/56791a66603a138a0f73205bd9a35e5c64e383ac) 的前端代码。Linux x64，.NET SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、ILDAsm 11.0.1、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。按[复验命令](ROADMAP.md#复现与验证命令)执行，产物目录换为 `out/il-front/`。
@@ -35,7 +56,7 @@
 
 在 `8c0ba85` 的编译器和 4,461 项测试上，[默认与静态插桩对照](https://github.com/devhxj/SharpJs/actions/runs/52226200880)的四份报告均包含 625 个类、2,092 个方法和 18,113 个分支。仅静态插桩时，Ubuntu 命中 15,876 个分支，Windows 命中 15,866 个。该配置未完整计入 CLI 子进程。
 
-Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 的 `ManifestCli_ExpandsBaseMembersOnlyOnRequestAndWritesStableFiles` 和 [进程内编译测试](tests/SharpJs.Compiler.Tests/CoverageDeepTests.cs) 的 `Compile_AllCorpora_ExercisesCompilerPathsInCoverageProcess` 复现误计。按[覆盖率命令](ROADMAP.md#复现与验证命令)在默认配置下用 `--filter-method '*方法名'` 单独执行各项，再同时传入两个过滤条件。两项单跑均未命中 [NoModules 错误](src/SharpJs.Compiler/Compiler.cs#L66)，合跑却记为命中。只用动态插桩合跑后恢复为零，同时仍能记录 CLI 清单生成逻辑。
+Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 的 `ManifestCli_ExpandsBaseMembersOnlyOnRequestAndWritesStableFiles` 和 [进程内编译测试](tests/SharpJs.Compiler.Tests/CoverageDeepTests.cs) 的 `Compile_AllCorpora_ExercisesCompilerPathsInCoverageProcess` 复现误计。按[覆盖率命令](ROADMAP.md#复现与验证命令)在默认配置下用 `--filter-method '*方法名'` 单独执行各项，再同时传入两个过滤条件。两项单跑均未命中 [NoModules 错误](src/SharpJs.Compiler/Compiler.cs)，合跑却记为命中。只用动态插桩合跑后恢复为零，同时仍能记录 CLI 清单生成逻辑。
 
 [动态插桩复验](https://github.com/devhxj/SharpJs/actions/runs/52227576403)使用 Microsoft.Testing.Extensions.CodeCoverage 18.12.0，测试进程和 CLI 子进程使用相同的插桩方式。两端编译器测试均通过，分支均未达标。按此版本的分母，至少需要命中 17,208 个分支。
 

@@ -36,8 +36,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         CompilationResult Translate(bool enabled, List<string> snapshot)
         {
             using var set = AssemblySet.Open(path, framework ? [AssemblySet.FrameworkDirectory] : []);
-            var result = SharpJsCompiler.CompileCore(set, tree => new Snapshot(snapshot).ReadTree(tree),
-                whitelistOptimizations: enabled, sourceMap: true);
+            using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new() : null,
+                observeBaseline: tree => new Snapshot(snapshot).ReadTree(tree));
+            var result = compilation.Emit();
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             return result;
         }

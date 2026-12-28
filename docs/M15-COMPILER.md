@@ -66,7 +66,7 @@ dotnet run --file scripts/csharp/check-language.cs -c Release -- --prefix m15- -
 DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 11
 ```
 
-第二条命令默认读取当前工作树的语料。要复测历史对比，需要保留扩展前的输入快照及两套驱动和编译器。测量使用下列本地目录，普通检出不含这些二进制文件。
+第二条命令默认读取当前工作树的语料。当前脚本只测完整编译。表中的 Greetings 扫描属于 M14、M15 当时的独立测量项。要复测历史对比，需要保留扩展前的输入快照及两套驱动和编译器。测量使用下列本地目录，普通检出不含这些二进制文件。
 
 ```sh
 W="$PWD/out/m15"

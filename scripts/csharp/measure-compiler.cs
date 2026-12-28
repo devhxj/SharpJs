@@ -6,10 +6,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using SharpJs.Compiler;
-using SharpJs.Compiler.Bindings;
-using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
-using SharpJs.Compiler.Modules;
 using SharpJs.Tooling;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -19,7 +16,7 @@ if (args.Length > 1)
 {
     var inputs = args.Skip(1).Select(Path.GetFullPath).ToArray();
     Console.WriteLine($"Runtime {Environment.Version}, {inputs.Length} explicit inputs, {rounds} measured rounds");
-    Measure("compile:inputs", false, inputs);
+    Measure("compile:inputs", inputs);
     return;
 }
 var paths = ToolingContract.Corpus.DiscoverCases()
@@ -30,11 +27,10 @@ if (paths.Length == 0) throw new InvalidOperationException("No corpus found.");
 Console.WriteLine($"Runtime {Environment.Version}, {paths.Length} inputs, {rounds} measured rounds");
 var greetings = ToolingContract.Corpus.LocateCaseAssembly("greetings")
     ?? throw new FileNotFoundException("greetings: build the corpus first; no assembly under bin/Release.");
-Measure("scan:greetings", true, [greetings]);
-Measure("compile:greetings", false, [greetings]);
-Measure("compile:all", false, paths);
+Measure("compile:greetings", [greetings]);
+Measure("compile:all", paths);
 
-void Measure(string label, bool scanOnly, string[] inputs)
+void Measure(string label, string[] inputs)
 {
     var elapsed = new List<double>();
     var bytes = new List<long>();
@@ -48,31 +44,18 @@ void Measure(string label, bool scanOnly, string[] inputs)
         foreach (var input in inputs)
         {
             using var set = AssemblySet.Open(input, ToolingContract.Corpus.SearchDirectories(input, AssemblySet.FrameworkDirectory));
-            if (scanOnly)
+            var result = SharpJsCompiler.Compile(set);
+            if (!result.Success) throw new InvalidOperationException(string.Join("\n", result.Diagnostics));
+            foreach (var file in result.Files)
             {
-                var formatter = new TypeNameFormatter(set);
-                var diagnostics = new List<Diagnostic>();
-                var table = BindingScanner.LoadBuiltIns(set, diagnostics);
-                var modules = ModuleScanner.Scan(set, formatter, diagnostics, table);
-                if (diagnostics.Count > 0) throw new InvalidOperationException(string.Join("\n", diagnostics));
-                output.AddRange(table.Entries.Select(e => e.FullSignature));
-                output.AddRange(modules.Select(m => m.OutputPath));
-            }
-            else
-            {
-                var result = SharpJsCompiler.Compile(set);
-                if (!result.Success) throw new InvalidOperationException(string.Join("\n", result.Diagnostics));
-                foreach (var file in result.Files)
-                {
-                    output.Add(file.RelativePath);
-                    output.Add(file.Content);
-                }
+                output.Add(file.RelativePath);
+                output.Add(file.Content);
             }
         }
         var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         if (pass == -2) Console.WriteLine($"{label} first={ms:F3}ms allocated={allocated}");
-        if (!scanOnly && expected is null)
+        if (expected is null)
         {
             // The compilation output alternates relative paths and file contents.
             for (int i = 0; i < output.Count; i += 2)
@@ -88,7 +71,6 @@ void Measure(string label, bool scanOnly, string[] inputs)
     }
     elapsed.Sort();
     bytes.Sort();
-    var size = scanOnly ? "" : $" jsBytes={jsBytes}";
     using var process = Process.GetCurrentProcess();
-    Console.WriteLine($"{label} median={elapsed[rounds / 2]:F3}ms min={elapsed[0]:F3}ms max={elapsed[^1]:F3}ms allocated={bytes[rounds / 2]} peakWorkingSet={process.PeakWorkingSet64}{size} sha256={expected}");
+    Console.WriteLine($"{label} median={elapsed[rounds / 2]:F3}ms min={elapsed[0]:F3}ms max={elapsed[^1]:F3}ms allocated={bytes[rounds / 2]} peakWorkingSet={process.PeakWorkingSet64} jsBytes={jsBytes} sha256={expected}");
 }

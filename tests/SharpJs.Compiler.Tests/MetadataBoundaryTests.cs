@@ -307,18 +307,15 @@ public sealed class MetadataBoundaryTests
                     enc.Token(MetadataTokens.TypeDefinitionHandle(2));
                 enc.OpCode(ILOpCode.Ret);
             })], modulePath: "api.js"));
-        var diagnostics = new List<Diagnostic>();
         var body = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1));
-        var allowed = IrBuilder.ValidateErasedGenericBody(set.Main, MetadataTokens.MethodDefinitionHandle(1),
-            body, new TypeNameFormatter(set), diagnostics);
+        var site = Assert.Single(body.Instructions, instruction => instruction.Offset == 5);
+        var error = IrBuilder.CheckErasure("Api::Echo", site);
         if (mnemonic is "ldarg.0" or "nop" or "ret")
         {
-            Assert.True(allowed);
-            Assert.Empty(diagnostics);
+            Assert.Null(error);
             return;
         }
-        Assert.False(allowed);
-        var error = Assert.Single(diagnostics);
+        Assert.NotNull(error);
         Assert.Equal(DiagnosticIds.UnsupportedGenericExport, error.Id);
         Assert.Contains("IL_0005 " + mnemonic, error.Message);
     }

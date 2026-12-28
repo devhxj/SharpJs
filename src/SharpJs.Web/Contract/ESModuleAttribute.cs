@@ -14,7 +14,7 @@ public sealed class ESModuleAttribute : Attribute
     /// <summary>Gets the output module specifier, or <see langword="null"/> when none was supplied.</summary>
     public string? Export { get; }
 
-    /// <summary>仅标记模块。编译输出要求显式的相对路径，缺少路径时由根扫描器报告诊断。</summary>
+    /// <summary>仅标记模块。编译器在解析入口声明时检查输出路径，缺少相对路径时报告诊断。</summary>
     public ESModuleAttribute()
     {
         Export = null;

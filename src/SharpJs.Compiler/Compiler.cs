@@ -26,9 +26,16 @@ public sealed class CompilationResult
     public void WriteTo(string outputDirectory) => new OutputDirectory(outputDirectory).Write(Files);
 }
 
-/// <summary>End-to-end compiler entry point: scan declarations → reachability → verified ILAst → ESTree modules and declarations.</summary>
+/// <summary>从入口程序集展开可达闭包，按需继续翻译为 ESTree 模块和声明。</summary>
 public static class SharpJsCompiler
 {
+    /// <summary>返回编译使用的可达闭包和截至此处的诊断。后续绑定及发射仍可能失败。</summary>
+    public static ReachabilityResult Analyze(AssemblySet set)
+    {
+        using var compilation = new CompilationSession(set);
+        return compilation.Analyze();
+    }
+
     /// <summary>从入口程序集构建绑定表和闭包，验证可达方法并生成 ES2022 及声明文件。</summary>
     /// <remarks>
     /// 调用方拥有 AssemblySet。内置白名单仅由编译器构建产物提供。
@@ -40,56 +47,73 @@ public static class SharpJsCompiler
         IReadOnlySet<string>? topLevelAwaitModules = null,
         bool sourceMap = false,
         bool whitelistOptimizations = true)
-        => CompileCore(set, null, topLevelAwaitModules, sourceMap, whitelistOptimizations);
-
-    /// <summary>观察者必须在回调内读取 ILAst 基线。后续优化会就地改写方法树。</summary>
-    internal static CompilationResult CompileCore(AssemblySet set, Action<Ir.ILAst.StructuredMethodIr>? observeBaseline,
-        IReadOnlySet<string>? topLevelAwaitModules = null, bool sourceMap = false,
-        bool whitelistOptimizations = true)
     {
-        var formatter = new TypeNameFormatter(set);
-        var diagnostics = new List<Diagnostic>();
-        var table = BindingScanner.LoadBuiltIns(set, diagnostics);
-        return CompileModules(set, formatter, table, diagnostics,
-            whitelistOptimizations ? new() : null, topLevelAwaitModules, sourceMap, observeBaseline);
+        using var compilation = new CompilationSession(set, sourceMap, whitelistOptimizations ? new() : null);
+        return compilation.Emit(topLevelAwaitModules);
     }
+}
 
-    /// <summary>从已核对映像的声明表构建闭包。表、格式化器和模块均属于同一个 AssemblySet。</summary>
-    internal static CompilationResult CompileModules(AssemblySet set, TypeNameFormatter formatter, BindingTable table,
-        List<Diagnostic> diagnostics, Ir.ILAst.WhitelistOptimization? optimizations,
-        IReadOnlySet<string>? topLevelAwaitModules = null, bool sourceMap = false, Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null)
+/// <summary>一次编译拥有同一份声明、诊断和方法树。调用方持有程序集集合。</summary>
+/// <remarks>内部声明测试可以提供已核对映像的表。基线观察者必须在回调内读取树，优化会就地改写节点。</remarks>
+internal sealed class CompilationSession : IDisposable
+{
+    private readonly AssemblySet set;
+    private readonly TypeNameFormatter formatter;
+    private readonly BindingTable table;
+    private readonly ModuleCatalog catalog;
+    private readonly List<Diagnostic> diagnostics;
+    private readonly SourceSymbols symbols;
+    private readonly StructuredMethodPipeline frontend;
+    private ReachabilityResult? reachability;
+
+    internal CompilationSession(AssemblySet set, bool sourceMap = false, Ir.ILAst.WhitelistOptimization? optimizations = null,
+        Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null, BindingTable? bindings = null,
+        List<Diagnostic>? priorDiagnostics = null)
     {
+        this.set = set;
+        formatter = new(set);
+        diagnostics = priorDiagnostics ?? [];
+        table = bindings ?? BindingScanner.LoadBuiltIns(set, diagnostics);
         BindingScanner.ValidateDefaultFactories(table, formatter, diagnostics);
-        var catalog = ModuleCatalog.Discover(set, formatter, diagnostics, table);
-        var modules = ModuleScanner.Scan(set, formatter, diagnostics, catalog);
-        if (modules.Count == 0)
+        catalog = ModuleCatalog.Discover(set, formatter, diagnostics, table);
+        if (catalog.Roots.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [ESModule] 模块类。"));
 
-        var emitDiagnostics = new List<Diagnostic>();
-        using var symbols = new SourceSymbols(emitDiagnostics, includePositions: sourceMap);
-        using var frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null)
+        symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
+        frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null)
         {
             ObserveBaseline = observeBaseline,
             Optimizations = optimizations
         };
-        var reachability = ReachabilityAnalyzer.AnalyzeInScope(set, modules, diagnostics, table, true, frontend.Session);
-        emitDiagnostics.AddRange(reachability.Diagnostics);
+    }
 
+    internal ReachabilityResult Analyze() =>
+        reachability ??= ReachabilityAnalyzer.Analyze(set, catalog.Roots, diagnostics, table, formatter, frontend.Session);
+
+    internal CompilationResult Emit(IReadOnlySet<string>? topLevelAwaitModules = null)
+    {
+        var analysis = Analyze();
         ImmutableArray<EmittedFile> files = [];
         ImmutableArray<ModuleDependency> dependencies = [];
-        var translations = new List<MethodTranslation>();
-        if (!emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
-            files = JsEmitter.EmitCore(set, reachability, formatter, table, emitDiagnostics, topLevelAwaitModules,
-                out dependencies, catalog, symbols, frontend, sourceMap, translations);
+        if (!diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
+            files = JsEmitter.Emit(set, analysis, formatter, table, diagnostics, topLevelAwaitModules,
+                out dependencies, catalog, symbols, frontend);
 
+        var failed = diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
         return new CompilationResult
         {
-            Reachability = reachability,
+            Reachability = analysis,
             ModuleDependencies = dependencies,
-            MethodTranslations = [.. translations],
+            MethodTranslations = failed ? [] : [.. frontend.Translations],
             GeneratedModules = catalog.Outputs,
-            Files = emitDiagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error) ? [] : files,
-            Diagnostics = [.. emitDiagnostics],
+            Files = failed ? [] : files,
+            Diagnostics = [.. diagnostics],
         };
+    }
+
+    public void Dispose()
+    {
+        frontend.Dispose();
+        symbols.Dispose();
     }
 }

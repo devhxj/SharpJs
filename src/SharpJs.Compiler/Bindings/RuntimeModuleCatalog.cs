@@ -51,10 +51,7 @@ internal sealed class RuntimeModuleCatalog
             return new RuntimeModuleCatalog(shared.Attach(assembly), shared);
         int initialDiagnostics = diagnostics.Count;
         var metadata = assembly.Metadata;
-        var modules = (from handle in metadata.TypeDefinitions
-                       from attr in AttributeDecoder.Decode(assembly, metadata.GetTypeDefinition(handle).GetCustomAttributes(),
-                           formatter, ModuleScanner.AttributeFullName)
-                       select (Handle: handle, Attribute: attr)).ToArray();
+        var modules = ModuleRecord.Declarations(assembly, formatter).ToArray();
         if (modules.Length != 1 || modules[0].Attribute is not { ArgumentsComplete: true, Arguments: [string raw] } ||
             !ModuleOutputPath.TryNormalize(raw, out var path, out _, []))
         {
@@ -63,7 +60,7 @@ internal sealed class RuntimeModuleCatalog
             return null;
         }
         var type = metadata.GetTypeDefinition(modules[0].Handle);
-        var module = ModuleScanner.Describe(assembly, modules[0].Handle, path, formatter, diagnostics);
+        var module = ModuleRecord.Describe(assembly, modules[0].Handle, path, formatter, diagnostics);
         var index = new Index(module);
         foreach (var handle in type.GetMethods())
         {

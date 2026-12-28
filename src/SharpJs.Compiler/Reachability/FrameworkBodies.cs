@@ -35,7 +35,7 @@ internal sealed class FrameworkBodies
     internal string? Limitation(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst) =>
         decisions.GetValueOrDefault((assembly, method, inst.Key));
 
-    internal bool Register(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly,
+    internal bool Register(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         MethodDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter, ILAstSession session)
     {
         var key = (assembly, handle, inst.Key);
@@ -48,7 +48,7 @@ internal sealed class FrameworkBodies
         return true;
     }
 
-    internal bool RegisterField(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly,
+    internal bool RegisterField(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         FieldDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter)
     {
         var reader = assembly.Metadata;
@@ -67,7 +67,7 @@ internal sealed class FrameworkBodies
     }
 
     /// <summary>只有闭合且全部实例字段可以直接复制的托管布局才由普通类发射器持有。</summary>
-    internal bool RegisterLayout(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly,
+    internal bool RegisterLayout(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter)
     {
         var key = (assembly, handle, inst.Key);
@@ -79,7 +79,7 @@ internal sealed class FrameworkBodies
             (type.Attributes & TypeAttributes.LayoutMask) == TypeAttributes.ExplicitLayout ||
             type.GetGenericParameters().Count != inst.TypeArgs.Length || TypeFacts.IsOpenGeneric(inst.TypeArgs) ||
             type.BaseType.IsNil || TypeShapeInfo.PrimitiveCode(owner) != default ||
-            bindings?.IsRuntimeInterceptedType(owner.Display, framework: true, assembly.Name) == true ||
+            bindings.IsRuntimeInterceptedType(owner.Display, framework: true, assembly.Name) ||
             TypeFacts.IsInlineArray(set, owner, formatter) || NullableTypeInfo.IsNullable(owner) ||
             FrameworkTypeInfo.IsValueTuple(owner)) return false;
         var parent = TokenResolver.TypeOf(assembly, type.BaseType, formatter, inst);
@@ -107,7 +107,7 @@ internal sealed class FrameworkBodies
     /// 标量和枚举沿用直接表示。值类型字段需要先登记字段所属类型的布局，确保实例字段、复制和构造器都走同一套 IR。
     /// 引用类型、数组和开放泛型仍需宿主或绑定适配，避免把 CLR 私有对象布局猜测成 JavaScript 对象。
     /// </remarks>
-    private bool HasFieldRepresentation(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly,
+    private bool HasFieldRepresentation(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         TypeInfo type, TypeNameFormatter formatter)
     {
         if (HasDirectRepresentation(set, type, formatter)) return true;
@@ -117,7 +117,7 @@ internal sealed class FrameworkBodies
         return RegisterLayout(set, bindings, fieldAssembly, definition, new(type.Args, []), formatter);
     }
 
-    private string? Check(AssemblySet set, BindingTable? bindings, LoadedAssembly assembly, MethodDefinitionHandle handle,
+    private string? Check(AssemblySet set, BindingTable bindings, LoadedAssembly assembly, MethodDefinitionHandle handle,
         MethodDefinition method, Instantiation inst, TypeNameFormatter formatter, ILAstSession session)
     {
         if (assembly.IsReferenceImage) return "引用程序集没有真实实现，请通过 --framework 或 --ref 提供实现程序集";
@@ -148,7 +148,7 @@ internal sealed class FrameworkBodies
             return "框架方法的闭合签名缺少可用的值或引用表示";
         try
         {
-            var body = session.Input(assembly, handle).Body;
+            var body = session.BorrowInput(assembly, handle).Body;
             if (!body.LocalSignature.IsNil && !reader.GetStandaloneSignature(body.LocalSignature)
                 .DecodeLocalSignature(formatter, inst).All(CanRepresent))
                 return "框架方法的局部量缺少可用的值或引用表示";
@@ -157,7 +157,7 @@ internal sealed class FrameworkBodies
                 "System.Runtime.CompilerServices.IntrinsicAttribute"))
             {
                 var members = new MemberContext(assembly, owner, inst, formatter);
-                foreach (var instruction in body.Instructions)
+                foreach (var instruction in body.ReferenceSites)
                 {
                     if (instruction.OpCode != ILOpCode.Call) continue;
                     var call = members.Method(instruction.Entity);

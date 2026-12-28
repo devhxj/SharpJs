@@ -109,7 +109,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 | --- | --- |
 | `static class`（`abstract + sealed`）+ 特性 | 一个 `.js` / `.mjs`，路径取自特性 |
 | `public static` 非泛型方法 | `export function` |
-| `public static` 泛型方法 | 扫描期发 **`SJS0007`** 警告。若方法体与具体类型无关（如 `B.Echo<T>(T x) => x`），则发射一个擦除类型参数的 JS 函数及泛型 `.d.ts`。同模块、跨模块调用和委托引用均使用该导出名。依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）时在发射前报编译期错误 |
+| `public static` 泛型方法 | 登记导出时发 **`SJS0007`** 警告。若方法体与具体类型无关（如 `B.Echo<T>(T x) => x`），则发射一个擦除类型参数的 JS 函数及泛型 `.d.ts`。同模块、跨模块调用和委托引用均使用该导出名。依赖具体 `T` 语义（如 `typeof(T)`、值类型布局、约束虚派发）时在绑定对应站点时报告错误 |
 | `private` / `internal static` 方法 | 模块私有函数（可达才编译） |
 | `public static` 可写字段 | `export let` + 导出 `__set_<Name>`（仅用于跨模块写，不进 `.d.ts`） |
 | `public static readonly` 字段 | `export let`（仅 `.cctor` 内写） |
@@ -174,11 +174,11 @@ dotnet build（Roslyn，不变）
    ▼
 [2] 读取声明 → 用户模块根 + 自举实现索引（生产者身份、路径、导出名）
    ▼
-[3] 从根逐方法调用 ILSpy 恢复求值栈与控制流 → 按可达块扫描成员、闭合泛型、派发目标和必要适配
+[3] ILSpy 恢复方法的求值栈与控制流 → 按可达块关联原始指令和引用站点
    ▼
-[4] 按 §5.4 收敛基础可达闭包 → 按 IL 位置关联已解析操作
+[4] 从导出根和初始化器展开引用，按 §5.4 解析闭合实例、派发目标和必要适配，逐方法重复第 3 步直至闭包收敛
    ▼
-[5] 取用同一次读取中经 ILSpy 变换恢复变量、表达式和结构化控制流的 ILFunction
+[5] 按 IL 位置绑定已解析操作，取用同一方法经 ILSpy 变换的 ILFunction
    ▼
 [6] ILAstTranslation 关联 ILFunction 与 BoundMethod → StructuredMethodIr
    │  通用 ILAst 变换 → 可选白名单改写 → 收集最终发射依赖
@@ -187,6 +187,8 @@ dotnet build（Roslyn，不变）
    ▼
 [8] Acornima 逐模块打印（确定性排序）+ 用户入口类型声明渲染
 ```
+
+[`SharpJsCompiler.Analyze` 和 `Compile`](src/SharpJs.Compiler/Compiler.cs) 共用第 1 至 4 步。CLI 的 `scan` 在第 4 步返回可达闭包和已有诊断。`emit` 直接调用 `Compile`，在同一次编译中继续第 5 至 8 步。需要产物和分析结果时只调用一次 `Compile`，从 `CompilationResult.Reachability` 读取闭包。
 
 ### 5.2 IL 结构恢复与类型化 IR
 

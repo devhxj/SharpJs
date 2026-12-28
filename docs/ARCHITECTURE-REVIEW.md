@@ -56,6 +56,8 @@
 
 ## 从输入到输出
 
+下图保留审查时的流程。当前[编译前端](CIL-FIRST.md#il-读取与验证)直接由 ILSpy 恢复控制流，分析和发射共用同一份方法输入。
+
 ```mermaid
 flowchart TD
     A[C# 或其他托管语言] --> B[实现 DLL]
@@ -76,9 +78,9 @@ flowchart TD
 ```
 
 - [构建入口](../src/SharpJs.Compiler/build/SharpJs.targets) 在 Build 后调用 [CLI](../src/SharpJs.Cli/Program.cs)。`il` 反汇编，`scan` 输出闭包，`emit` 生成文件，`manifest` 生成绑定骨架。IDE 分析器单独注册，不向编译核心引入 Roslyn。
-- [SharpJsCompiler.Compile](../src/SharpJs.Compiler/Compiler.cs) 组织绑定、模块扫描、可达性和发射。出现错误时返回空文件集。调用方持有 `AssemblySet` 的生命周期，读取结果中的元数据时仍需保持它打开。
-- [可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs) 先把导出和静态构造器作为根，再读取方法体、登记字段与类型、截断绑定和扩展虚调用。闭包去重用程序集索引、方法令牌和实例化键。调用边保留调用方信息，多个调用方可以共享一个方法体。
-- [IrBuilder](../src/SharpJs.Compiler/Ir/IrBuilder.cs) 读取 IL、划分基本块、验证分支目标和合流栈，生成 [StackIr](../src/SharpJs.Compiler/Ir/Verification/StackIr.cs)。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
+- [SharpJsCompiler](../src/SharpJs.Compiler/Compiler.cs) 的 `Analyze` 和 `Compile` 共用声明加载、模块目录和可达性分析。`Compile` 继续生成文件，出现错误时返回空文件集。读取结果中的元数据时，调用方仍需保持 `AssemblySet` 打开。
+- [可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs) 从导出和静态构造器展开 ILSpy 可达块内的引用，登记字段与类型，解析必要适配和虚调用。闭包去重用程序集索引、方法令牌和实例化键。调用边保留调用方信息，多个调用方可以共享一个方法体。
+- [IrBuilder](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs) 根据 ILSpy 的基本块和跨块值绑定闭合类型、地址和调用目标。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
 - [JsEmitter](../src/SharpJs.Compiler/Emit/JsEmitter.cs) 收集模块、类型、绑定和运行时依赖，检查循环，按声明与最终引用输出 ESM。[ESTree](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs) 构建语句、表达式和声明，由 Acornima 打印。每个模块一次打印。JSDoc、空行由格式化器附加，TypeScript 声明与测试启动脚本各自生成。内联模板先解析为表达式。
 - [差分运行器](../tests/differential/Differential/SharpJsLeg.cs) 重编译检查确定性，解析 ESM 检查模块间导入和导出，再把 Node 观察值与 CoreCLR 比较。声明检查覆盖变量名、函数名和参数数量，尚未用 TypeScript 类型检查器验证完整签名。
 
@@ -88,7 +90,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | 入口和语义来源 | [AssemblySet](../src/SharpJs.Compiler/Metadata/AssemblySet.cs) 按需打开 PE，读取元数据和实现 IL | `Jazor.Compiler/ESGenerator.cs` 是增量生成器，按 `ECMAScriptModuleAttribute` 找候选，`AstConverter.cs` 负责模块，`core/SemanticWalker.cs` 访问 Roslyn 操作树 | SharpJs 保留二进制入口。Jazor 直接掌握源码表达式和符号位置，适合 IDE 和源级语法 |
 | 依赖与普通 DLL | [ProjectAssetsReader](../src/SharpJs.Compiler/Artifacts/ProjectAssetsReader.cs) 提取运行时目录，按引用、类型转发和签名查找 | `OrdinaryLibraryImportPlan.cs` 对普通实现程序集调用 ILSpy 反编译类型，再建独立 CSharpCompilation。`LibraryAssemblyResolver.cs` 和 `LibrarySymbolIdentity.cs` 对接符号 | 保留程序集身份和目标 RID 检查。M8 直接从 ILAst 生成 ESTree，无需通过 C# 源码重新编译 |
-| 模块所有权 | [ModuleScanner](../src/SharpJs.Compiler/Modules/ModuleScanner.cs) 处理已装载程序集上的静态类，排除自举运行时，校验路径、声明文件和父目录冲突 | `SourceTypeClosure.Collect` 与 `ValidateModuleOwnership` 计算并验证普通源码类型的归属 | SharpJs 共享内部类型文件可避免重复定义。初始化图已覆盖内部类型引入的间接循环 |
+| 模块所有权 | [ModuleRecord](../src/SharpJs.Compiler/Modules/ModuleRecord.cs) 读取声明和导出名，[ModuleCatalog](../src/SharpJs.Compiler/Modules/ModuleCatalog.cs) 区分入口、自举实现与运行时，校验路径、声明文件和父目录冲突 | `SourceTypeClosure.Collect` 与 `ValidateModuleOwnership` 计算并验证普通源码类型的归属 | SharpJs 共享内部类型文件可避免重复定义。初始化图已覆盖内部类型引入的间接循环 |
 | 可达闭包 | 导出、静态构造、实例化、状态机入口、最小 RTA 和绑定截断共同决定闭包 | `AstConverter.cs` 和 `SourceTypeClosure.cs` 根据源符号、成员引用和模块策略扩展源码依赖 | 保留方法体与调用边两套身份。最小 RTA 对复杂接口映射仍需独立样例 |
 | 控制流与优化 | ILSpy 变换恢复条件、循环及 switch，SharpJs 用已验证语义构建 ESTree | `SemanticWalker.cs.Loop.cs`、`Switch.cs`、`LabelDispatch.cs` 利用源码结构，`Optimizer.cs` 在逻辑表达式上检查副作用 | 借鉴 Jazor 对求值顺序的约束。CIL 可能丢失源码块边界，先证明整图可归并，保留任意跳转兜底 |
 | 数值 | [MarshallingTable](../src/SharpJs.Compiler/Emit/MarshallingTable.cs) 决定边界类型。栈内以 32 位整形、BigInt、浮点运算配合 [Numeric](../src/SharpJs.Runtime/RuntimeModule.Numeric.cs) 实现窄化和溢出 | `SemanticWalker.cs.Integral.cs`、`Operator.cs` 根据 Roslyn 已绑定运算和转换选择发射形式 | 栈类型会抹掉部分有符号性，SharpJs 还要查看 opcode、源类型和目标位宽，特别是浮点无序比较 |
@@ -173,6 +175,8 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -- /path/to/chrome
 **释放语义。** 自举的 Count、First、Sum 和 ToList 用 finally 关闭取得的迭代器。延迟查询在读取、回调或关闭出错时先清除游标持有的引用，避免重复调用底层 return。[NativeExceptionTests](../tests/SharpJs.Compiler.Tests/NativeExceptionTests.cs) 用 Acornima 检查发射结构，并在 Node 中核对正常耗尽、提前退出、读取失败、回调失败和清理抛错时的关闭次数及异常身份。
 
 ## 性能实测
+
+表中的单独扫描只在历史版本中测量。当前脚本直接调用 `SharpJsCompiler.Compile`，测量从打开程序集到收集产物的完整编译。
 
 本地环境为 Ubuntu 26.04.1 x64、i5-12400、.NET SDK 11.0.100、运行时 11.0.0、Release、Acornima.Extras 1.9.5。使用 [measure-compiler.cs](../scripts/csharp/measure-compiler.cs)，每项预热 2 次再测 11 次。计时包括每个输入新建与释放 AssemblySet，编译项包含生成内存文件集。摘要计算在计时外。分配是当前线程的托管字节数，不能用来推断峰值内存、Node 执行速度或用户端构建总耗时。
 

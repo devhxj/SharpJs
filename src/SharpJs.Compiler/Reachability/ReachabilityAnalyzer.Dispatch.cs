@@ -7,7 +7,7 @@ using MethodAttributes = System.Reflection.MethodAttributes;
 
 namespace SharpJs.Compiler.Reachability;
 
-public static partial class ReachabilityAnalyzer
+internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {
@@ -21,7 +21,7 @@ public static partial class ReachabilityAnalyzer
         {
             // 导出迭代器由恢复阶段生成 generator，恢复失败时由该阶段报告错误。
             // 只有特性指向本次 newobj 的嵌套类时，才可略过编译器生成的私有构造器。
-            if (opcode == ILOpCode.Newobj && enableRta && item.Assembly == target.Assembly &&
+            if (opcode == ILOpCode.Newobj && item.Assembly == target.Assembly &&
                 item.DeclaringType == item.Module.TypeHandle &&
                 item.Assembly.Metadata.GetTypeDefinition(target.DeclaringType).GetDeclaringType() == item.DeclaringType &&
                 IsIteratorImplementation(item, target))
@@ -39,7 +39,6 @@ public static partial class ReachabilityAnalyzer
             else
                 EnqueueMethod(target, opcode.GetDisplayName(), item.Module);
 
-            if (!enableRta) return;
             if (opcode is ILOpCode.Call or ILOpCode.Ldftn && !attributes.HasFlag(MethodAttributes.Static))
                 _uncheckedReceivers.Add((target.Assembly, target.Handle));
             if (opcode == ILOpCode.Newobj)
@@ -93,7 +92,7 @@ public static partial class ReachabilityAnalyzer
             if (FrameworkAssembly.IsFramework(assembly) &&
                 !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
             var fullName = assembly.TypeName(typeHandle);
-            if (bindings is not null && bindings.IsRuntimeInterceptedType(fullName, FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
+            if (bindings.IsRuntimeInterceptedType(fullName, FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
             if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
             RecordType(assembly, typeHandle, inst.TypeArgs);
             _allocatedTypes.Add((assembly, typeHandle, inst, fromModule));

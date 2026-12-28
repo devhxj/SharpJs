@@ -3,7 +3,7 @@ using Variance = System.Reflection.GenericParameterAttributes;
 
 namespace SharpJs.Compiler.Reachability;
 
-public static partial class ReachabilityAnalyzer
+internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {

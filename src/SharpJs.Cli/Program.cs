@@ -10,16 +10,17 @@ internal static class Program
             option.Usage(RequiresOutput && option == Option.Output)));
     }
 
+    private static readonly Option[] ApplicationReferences = [Option.Reference, Option.Assets, Option.Framework];
     private static readonly Command[] Commands =
     [
         new("il", InspectionCommands.Il, "<dll>", [Option.Type, Option.OutputFile],
             "Dump every method body decoded by the IL reader."),
         new("scan", InspectionCommands.Scan, "<dll>",
-            [Option.Reference, Option.Framework, Option.Verbose, Option.OutputFile],
-            "Find [ESModule] classes and compute the reachability closure.\n" +
-            "      --framework resolves references into the shared framework's IL; without it they are external."),
-        new("emit", EmitCommand.Run, "<dll>", [Option.Verbose, Option.Output, Option.Reference,
-            Option.Assets, Option.Framework, Option.Incremental, Option.SourceMap, Option.NoWhitelistOptimizations],
+            [.. ApplicationReferences, Option.Verbose, Option.OutputFile],
+            "Report the compiler's reachable members and diagnostics before emission.\n" +
+            "      --framework resolves references into the shared framework's IL."),
+        new("emit", EmitCommand.Run, "<dll>", [Option.Verbose, Option.Output, .. ApplicationReferences,
+            Option.Incremental, Option.SourceMap, Option.NoWhitelistOptimizations],
             "Compile [ESModule] classes to ES2022 modules, .d.ts declarations and their dependencies.\n" +
             "      Use a separate --out directory per application. Each emit replaces the previous listed outputs.\n" +
             "      --no-whitelist-optimizations skips optional ILAst rewrites and keeps required adapters.", true),

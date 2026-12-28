@@ -45,7 +45,6 @@ internal static class ProducerFixture
     internal static CompilationResult CompileWithProducer(AssemblySet set, string path, bool whitelistOptimizations = true)
     {
         var diagnostics = new List<Diagnostic>();
-        var formatter = new TypeNameFormatter(set);
         var table = BindingScanner.LoadBuiltIns(set, diagnostics);
         WhitelistOptimization? optimization = null;
         try
@@ -68,16 +67,17 @@ internal static class ProducerFixture
         {
             diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, error.Message));
         }
-        return SharpJsCompiler.CompileModules(set, formatter, table, diagnostics, optimization);
+        using var compilation = new CompilationSession(set, optimizations: optimization, bindings: table, priorDiagnostics: diagnostics);
+        return compilation.Emit();
     }
 
     internal static CompilationResult Compile(AssemblySet set, BindingTable? bindings,
         IReadOnlySet<string>? topLevelAwaitModules = null, bool sourceMap = false)
     {
         var diagnostics = new List<Diagnostic>();
-        var formatter = new TypeNameFormatter(set);
         var table = BindingScanner.LoadBuiltIns(set, diagnostics);
         if (bindings != null) table = table.Merge(bindings.Entries);
-        return SharpJsCompiler.CompileModules(set, formatter, table, diagnostics, new(), topLevelAwaitModules, sourceMap);
+        using var compilation = new CompilationSession(set, sourceMap, new(), bindings: table, priorDiagnostics: diagnostics);
+        return compilation.Emit(topLevelAwaitModules);
     }
 }

@@ -15,6 +15,7 @@ internal sealed class ILAstSession : IDisposable
     private readonly bool execution;
     private readonly Dictionary<LoadedAssembly, ILAstPipeline> pipelines = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodInput> pending = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), (IlMethodBody Body, ILAstSites Sites)> genericSites = [];
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
     private readonly List<MetadataReaderProvider> readers = [];
     private bool disposed;
@@ -35,23 +36,41 @@ internal sealed class ILAstSession : IDisposable
     /// <summary>只查询已有流水线，避免为检查或恢复候选隐式创建执行流水线。</summary>
     internal ILAstPipeline? GetPipeline(LoadedAssembly assembly) => pipelines.GetValueOrDefault(assembly);
 
-    /// <summary>原始站点和变换后的树来自同一次 ILSpy 读取。扫描只读站点，绑定后由翻译器独占树。</summary>
+    /// <summary>站点属于方法定义。绑定时每个实例独占变换后的树。</summary>
     internal sealed record MethodInput(IlMethodBody Body, ILAstSites Sites, ILAstMethodResult Tree);
 
-    /// <summary>同一方法的所有闭合实例共享扫描结果。只有第一个绑定者能取走缓存的可变树。</summary>
-    internal MethodInput Input(LoadedAssembly assembly, MethodDefinitionHandle method, bool take = false)
+    /// <summary>依赖发现只读借用同一方法的站点和树，包括从树上恢复的动态调用。</summary>
+    internal MethodInput BorrowInput(LoadedAssembly assembly, MethodDefinitionHandle method)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         var key = (assembly, method);
-        if (take ? pending.Remove(key, out var input) : pending.TryGetValue(key, out input)) return input;
+        if (pending.TryGetValue(key, out var cached)) return cached;
+        var input = ReadInput(assembly, method);
+        pending.Add(key, input);
+        return input;
+    }
+
+    /// <summary>首个绑定者取走分析阶段的树。同一定义的其他闭合实例只重建可变树，复用变换前记录的站点。</summary>
+    internal MethodInput TakeInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst)
+    {
+        var key = (assembly, method);
+        if (!inst.IsEmpty && genericSites.TryGetValue(key, out var shared))
+            return new(shared.Body, shared.Sites, Read(assembly, method));
+
+        var input = pending.Remove(key, out var cached) ? cached : ReadInput(assembly, method);
+        // ILSpy 读取定义时尚未代入闭合实参。只保留已完成原始读取的站点，不缓存绑定栈和节点。
+        if (!inst.IsEmpty && !input.Tree.CompletedStages.IsEmpty)
+            genericSites.Add(key, (input.Body, input.Sites));
+        return input;
+    }
+
+    private MethodInput ReadInput(LoadedAssembly assembly, MethodDefinitionHandle method)
+    {
         var sites = new ILAstSites();
-        var tree = Read(assembly, method, raw: !execution, sites: sites);
-        sites.Blocks.Sort();
+        var tree = Read(assembly, method, sites: sites);
         // 读取失败时没有可靠的部分范围。原始解码仍可提供精确的坏令牌或截断位置。
         var body = new IlMethodBody(assembly, method, tree.CompletedStages.IsEmpty ? null : sites.Blocks);
-        input = new MethodInput(body, sites, tree);
-        if (!take) pending.Add(key, input);
-        return input;
+        return new MethodInput(body, sites, tree);
     }
 
     /// <summary>检查视图借用主映像的类型系统，调用方必须先释放视图再释放原会话。</summary>
@@ -121,6 +140,7 @@ internal sealed class ILAstSession : IDisposable
         if (disposed) return;
         disposed = true;
         pending.Clear();
+        genericSites.Clear();
         pipelines.Clear();
         symbolWarnings.Clear();
         foreach (var reader in readers) reader.Dispose();

@@ -66,11 +66,10 @@ public sealed class ContractTests : TranslationTest
                 public static class App { public static int Get() => 1; }
                 """);
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-            var diagnostics = new List<Diagnostic>();
-            var modules = Modules.ModuleScanner.Scan(set, new TypeNameFormatter(set), diagnostics);
-            Assert.Empty(diagnostics);
-            Assert.Equal("app.js", Assert.Single(modules).OutputPath);
+            var analysis = SharpJsCompiler.Analyze(set);
+            Assert.Equal("app.js", Assert.Single(analysis.Modules).OutputPath);
             var result = SharpJsCompiler.Compile(set);
+            Assert.Equal(analysis.Diagnostics.ToArray(), result.Diagnostics.ToArray());
             Assert.Empty(result.Files);
             Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains(path, StringComparison.Ordinal));
         }

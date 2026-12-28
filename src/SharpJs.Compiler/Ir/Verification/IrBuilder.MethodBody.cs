@@ -14,7 +14,7 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     private static ILAstSession.MethodInput? ReadInput(ILAstSession session, LoadedAssembly ownerAssembly, MethodDefinitionHandle handle,
-        MethodDefinition method, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics)
+        MethodDefinition method, Instantiation inst, TypeNameFormatter formatter, string display, List<Diagnostic> diagnostics)
     {
         if (method.RelativeVirtualAddress != 0 && BindingScanner.TryReadInlineAttribute(ownerAssembly, handle, formatter, out _))
         {
@@ -31,7 +31,7 @@ public static partial class IrBuilder
 
         try
         {
-            return session.Input(ownerAssembly, handle, take: true);
+            return session.TakeInput(ownerAssembly, handle, inst);
         }
         catch (BadImageFormatException exception)
         {

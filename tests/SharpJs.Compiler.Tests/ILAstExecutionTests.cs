@@ -12,21 +12,27 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ILAstExecutionTests
 {
     [Fact]
-    public void ScanningAndBindingShareOneReadAndSeparateMutableTreesAcrossInstantiations()
+    public void AnalysisAndBindingShareSitesAndSeparateMutableTreesAcrossInstantiations()
     {
         string path = typeof(SharpJsCompiler).Assembly.Location;
         using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
         using var session = new ILAstSession(set, execution: true);
         var image = set.Main;
-        var method = image.Metadata.MethodDefinitions.First(h => image.Metadata.GetMethodDefinition(h).RelativeVirtualAddress != 0);
-        var input = session.Input(image, method);
+        var method = image.Metadata.MethodDefinitions.First(h =>
+            image.Metadata.GetMethodDefinition(h) is { RelativeVirtualAddress: not 0 } definition &&
+            definition.GetGenericParameters().Count == 1 &&
+            image.Metadata.GetTypeDefinition(definition.GetDeclaringType()).GetGenericParameters().Count == 0);
+        var input = session.BorrowInput(image, method);
         Assert.NotNull(input.Tree.Function);
-        Assert.Same(input, session.Input(image, method));
-        Assert.Same(input, session.Input(image, method, take: true));
-        var next = session.Input(image, method, take: true);
+        Assert.Contains("ILInlining", input.Tree.CompletedStages);
+        Assert.Same(input, session.BorrowInput(image, method));
+        Assert.Same(input, session.TakeInput(image, method, new([], [new("int32", TypeSource.Other)])));
+        var next = session.TakeInput(image, method, new([], [new("string", TypeSource.Other)]));
+        Assert.NotNull(next.Tree.Function);
         Assert.NotSame(input.Tree.Function, next.Tree.Function);
-        Assert.Equal(input.Sites.Blocks, next.Sites.Blocks);
-        Assert.Equal(input.Body.Instructions, next.Body.Instructions);
+        Assert.NotSame(input.Tree.Function.Body, next.Tree.Function.Body);
+        Assert.Same(input.Sites, next.Sites);
+        Assert.Same(input.Body, next.Body);
     }
 
     [Fact]

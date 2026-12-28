@@ -30,13 +30,19 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 | ILAst 优化 | 通用变换后，在结构化节点上按需应用白名单规则，保留原调用的类型、语义和来源 | [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) |
 | 发射 | 统一消费最终 IR，构造 Acornima ESTree，清理冗余 JS 并输出模块 | [Emit](../src/SharpJs.Compiler/Emit/)、[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) |
 
-构建时可以生成索引。编译时，**只有拿到已关联语义的 ILAst 节点才能查询和应用可选优化**。禁止在扫描、可达性、验证或分析器中根据优化表提前改写调用、截断方法体或决定支持范围。禁止开辟绕过 ILAst 的白名单直出 JS 路径。发射器只消费最终节点，无需再次查表。
+构建时可以生成索引。编译时，**只有拿到已关联语义的 ILAst 节点才能查询和应用可选优化**。禁止在可达性、验证或分析器中根据优化表提前改写调用、截断方法体或决定支持范围。禁止开辟绕过 ILAst 的白名单直出 JS 路径。发射器只消费最终节点，无需再次查表。
 
 ## IL 读取与验证
 
 方法结构直接取自 [ILSpy 的 `ILFunction`](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs)。D8 要求保留原始成员身份、指令位置和验证结果，读取次数和解码器选型可随实现调整。
 
-[编译会话](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSession.cs)调用 ILSpy 的 `ILReader.ReadIL` 构造 `ILFunction`。[ILAstSites](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSites.cs) 在变换前记录可达块范围、跨块取值和算术语义。[可达性扫描](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.Scan.cs)、[框架方法检查](../src/SharpJs.Compiler/Reachability/FrameworkBodies.cs)和[站点绑定](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs)共用这次读取的结果。每个闭合实例独占用于翻译的可变树。
+[`scan` 和 `emit` 共用编译器前端](../src/SharpJs.Compiler/Compiler.cs)。从内置声明、默认值工厂校验和模块发现开始，沿导出根展开同一份可达闭包。分配类型和虚槽决定要保留的实现，动态调用从已恢复的树中提取目标。`scan` 在此返回依赖和分析诊断。`emit` 继续绑定、翻译和发射，后续阶段仍可能产生诊断。
+
+嵌入式宿主只查依赖时调用 `SharpJsCompiler.Analyze(set)`。需要产物时直接调用 `SharpJsCompiler.Compile(set)`，通过结果的 `Reachability` 读取同一份闭包。两次公开调用各自创建会话。读取结果中的元数据时，宿主应保持 `AssemblySet` 打开。
+
+[方法会话](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSession.cs)调用 ILSpy 的 `ILReader.ReadIL` 构造 `ILFunction`。[ILAstSites](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSites.cs) 在变换前记录可达块范围、跨块值的来源和类型，以及算术语义。同一个泛型定义的闭合实例复用这些记录和原始指令。首个实例接管可变树，其余实例各自取得新树，防止一个实例的改写影响另一个实例。
+
+[依赖发现](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.References.cs)和[框架方法检查](../src/SharpJs.Compiler/Reachability/FrameworkBodies.cs)使用原始站点中的引用子集。[站点绑定](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs)直接按块取回原指令，并在处理泛型导出时检查类型擦除限制。三处共用同一条指令上的 `constrained.` 约束。约束只能修饰同一块中紧随的操作，不能因为中间指令没有元数据令牌就越过它。
 
 `System.Reflection.Metadata` 提供 PE、元数据、签名及异常表。折叠后的节点可能对应多条指令，依赖、禁项和诊断仍要能定位到原始站点。[IlMethodBody](../src/SharpJs.Compiler/Il/IlMethodBody.cs) 在 ILSpy 给出的块范围内用 `ILParser` 读取操作码、变量索引和跳转目标，保留常量原始位和元数据句柄。[CLI 的 `il` 命令](../src/SharpJs.Cli/InspectionCommands.cs)和独立对照读取完整方法体。
 

@@ -9,19 +9,15 @@ internal static class EmitCommand
 {
     public static int Run(CommandOptions options)
     {
-        var path = options.RequireAssemblyPath();
         var outDir = options.RequireOutputDirectory();
-        var assets = options.Value(Option.Assets);
         var incremental = options.Flag(Option.Incremental);
         var sourceMap = options.Flag(Option.SourceMap);
         var optimize = !options.Flag(Option.NoWhitelistOptimizations);
-        var searchDirectories = CompilerInputs.SearchDirectories(options, path, assets);
-
-        using var set = AssemblySet.Open(path, searchDirectories);
+        using var set = CompilerInputs.OpenApplication(options);
         string? inputHash = null;
         if (incremental)
         {
-            inputHash = IncrementalCache.ComputeInputHash(set, assets, sourceMap, optimize);
+            inputHash = IncrementalCache.ComputeInputHash(set, options.Value(Option.Assets), sourceMap, optimize);
             if (IncrementalCache.IsUpToDate(outDir, inputHash))
             {
                 Console.Out.WriteLine($"skipped (up-to-date, hash={inputHash})");

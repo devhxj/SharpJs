@@ -57,7 +57,7 @@ public static class IncrementalCache
         }
 
         // Resolve the closure separately. Loading references into the compilation set here
-        // would change which assemblies ModuleScanner sees in incremental builds.
+        // would change which assemblies contribute module roots in incremental builds.
         using var inputs = AssemblySet.Open(set.Main.Path, set.SearchDirectories);
         Feed("compiler", typeof(IncrementalCache).Assembly.Location);
         Feed(Ir.ILAstPipeline.ExecutionProfile, typeof(ICSharpCode.Decompiler.IL.ILFunction).Assembly.Location);

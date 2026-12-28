@@ -50,8 +50,8 @@ public static partial class JsEmitter
             MethodDefinitionHandle handle, Instantiation? instantiation = null) =>
             IrBuilder.BuildInScope(set, owner, assembly, moduleByType, handle, formatter, bindings, diagnostics, scope, frontend, instantiation);
 
-        public ImmutableArray<EmittedFile> EmitModules(IReadOnlySet<string>? topLevelAwaitModules, bool sourceMap,
-            List<MethodTranslation>? translations, out ImmutableArray<ModuleDependency> dependencies)
+        public ImmutableArray<EmittedFile> EmitModules(IReadOnlySet<string>? topLevelAwaitModules,
+            out ImmutableArray<ModuleDependency> dependencies)
         {
             foreach (var module in reachability.Modules.Concat(catalog.Producers))
                 moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
@@ -94,7 +94,7 @@ public static partial class JsEmitter
             dependencies = ModuleGraph.Link(documents, diagnostics, planned);
             catalog.Outputs = new(runtimePath, documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
-            return Serialize(documents, modulePlans, sourceMap, translations);
+            return Serialize(documents, modulePlans);
         }
     }
 }

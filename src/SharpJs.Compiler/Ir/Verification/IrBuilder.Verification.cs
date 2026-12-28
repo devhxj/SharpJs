@@ -34,11 +34,10 @@ public static partial class IrBuilder
         var isConstructor = methodName == ".ctor";
         var isStaticCtor = methodName == ".cctor";
 
-        if (ReadInput(frontend.Session, ownerAssembly, handle, method, formatter, display, diagnostics)
+        if (ReadInput(frontend.Session, ownerAssembly, handle, method, inst, formatter, display, diagnostics)
             is not (var body, var sites, var tree)) return null;
         var genericCount = method.GetGenericParameters().Count;
-        if (ownerModule is not null && genericCount > 0 && inst.MethodArgs.IsDefaultOrEmpty && !ValidateErasedGenericBody(ownerAssembly, handle, body, formatter, diagnostics))
-            return null;
+        var erasedExport = ownerModule is not null && genericCount > 0 && inst.MethodArgs.IsDefaultOrEmpty;
 
         var signature = method.DecodeSignature(formatter, inst);
         var isInstance = signature.Header.IsInstance;
@@ -46,7 +45,6 @@ public static partial class IrBuilder
         var localList = ReadLocals(set, ownerAssembly, body, inst, formatter, display, diagnostics, scope);
         if (localList.IsDefault) return null;
 
-        var instructions = body.Instructions;
         // 变换失败仍可在翻译时以保守配置重读。只有原始读取失败才没有可绑定的站点。
         if (tree.Failure is { } failure && tree.CompletedStages.IsEmpty)
         {
@@ -88,16 +86,11 @@ public static partial class IrBuilder
             : MethodDispatch.SlotName(set, ownerAssembly, handle, methodName, signature, inst, formatter);
 
         var members = new MemberContext(ownerAssembly, method.GetDeclaringType(), inst, formatter);
-        var inputs = sites.Inputs.ToLookup(input => input.Consumer);
-        var producers = sites.Inputs.Where(input => input.Producer >= 0).Select(input => input.Producer).ToHashSet();
-        var values = new Dictionary<int, SlotState>();
-        int index = 0;
+        var inputs = sites.Inputs.Count == 0 ? null : new BlockInputs(sites.Inputs);
         foreach (var (start, end) in sites.Blocks)
         {
-            while (index < instructions.Length && instructions[index].Offset < start) index++;
-            int first = index;
-            while (index < instructions.Length && instructions[index].Offset < end) index++;
-            if (first == index || instructions[first].Offset != start || instructions[index - 1].NextOffset != end)
+            var instructions = body.BlockInstructions(irBlocks.Count);
+            if (instructions.IsEmpty || instructions[0].Offset != start || instructions[^1].NextOffset != end)
             {
                 diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error,
                     $"{display} 无法关联 ILSpy 的指令范围 IL_{start:X4}..IL_{end:X4}。"));
@@ -107,8 +100,8 @@ public static partial class IrBuilder
                 set, ownerModule, members, moduleByType, bindings, scope,
                 display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
                 maxStackSlots, diagnostics) { IsConstructor = isConstructor, ReturnsValue = signature.ReturnType != TypeInfo.Void };
-            var block = LowerBlock(ref ctx, irBlocks.Count, instructions, first, index,
-                exceptionEntryBlocks.Contains(irBlocks.Count), points, sites, inputs, producers, values);
+            var block = LowerBlock(ref ctx, irBlocks.Count, instructions, erasedExport,
+                exceptionEntryBlocks.Contains(irBlocks.Count), points, sites, inputs);
             if (block is null) return null;
             irBlocks.Add(block);
             maxStackSlots = ctx.MaxStackSlots;
@@ -139,17 +132,65 @@ public static partial class IrBuilder
         return result;
     }
 
-    private static IrBlock? LowerBlock(ref LowerContext ctx, int blockId, ImmutableArray<IlInstruction> instructions,
-        int startIndex, int endExclusive, bool exceptionEntry, SourceSymbols.MethodPoints? points, ILAstSites sites,
-        ILookup<int, (int Consumer, int Producer, ICSharpCode.Decompiler.IL.StackType Type)> inputs,
-        HashSet<int> producers, Dictionary<int, SlotState> values)
+    /// <summary>按本次闭合实例补充跨块值的精确类型和地址信息。多来源或尚未访问的回边沿用 ILSpy 的合并类型。</summary>
+    private sealed class BlockInputs
+    {
+        private readonly Dictionary<int, List<ILAstSites.Input>> consumers = [];
+        private readonly Dictionary<int, SlotState?> values = [];
+
+        internal BlockInputs(List<ILAstSites.Input> inputs)
+        {
+            foreach (var input in inputs)
+            {
+                if (!consumers.TryGetValue(input.Consumer, out var operands))
+                    consumers.Add(input.Consumer, operands = []);
+                operands.Add(input);
+                if (input.Producer >= 0) values.TryAdd(input.Producer, null);
+            }
+        }
+
+        internal void Record(int offset, List<SlotState> stack)
+        {
+            if (stack.Count != 0 && values.ContainsKey(offset)) values[offset] = stack[^1];
+        }
+
+        internal void Supply(int offset, ref LowerContext ctx)
+        {
+            if (!consumers.TryGetValue(offset, out var operands)) return;
+            // 本块后来压入的参数位于跨块输入上方。这里只关联表示，求值顺序仍由树决定。
+            int position = 0;
+            foreach (var input in operands)
+            {
+                var value = values.GetValueOrDefault(input.Producer) ??
+                    new SlotState(ILAstTranslation.Representation(input.Type), input.Type == ICSharpCode.Decompiler.IL.StackType.F4,
+                        input.Type == ICSharpCode.Decompiler.IL.StackType.VT);
+                ctx.Stack.Insert(position++, value);
+            }
+            ctx.MaxStackSlots = Math.Max(ctx.MaxStackSlots, ctx.Stack.Count);
+        }
+    }
+
+    /// <summary>擦除导出只有一份函数体。需要具体类型表示的站点在绑定时报告，闭合实例不受此限制。</summary>
+    internal static Diagnostic? CheckErasure(string display, IlInstruction instruction) => instruction.OpCode switch
+    {
+        ILOpCode.Ldtoken or ILOpCode.Box or ILOpCode.Unbox or ILOpCode.Unbox_any or ILOpCode.Initobj or ILOpCode.Constrained or
+        ILOpCode.Newobj or ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Sizeof or ILOpCode.Ldobj or ILOpCode.Stobj or ILOpCode.Cpobj or
+        ILOpCode.Mkrefany or ILOpCode.Refanytype or ILOpCode.Refanyval =>
+            new(DiagnosticIds.UnsupportedGenericExport, DiagnosticSeverity.Error,
+                $"{display} 依赖具体泛型参数语义（IL_{instruction.Offset:X4} {instruction.Mnemonic}），无法按类型擦除导出。"),
+        _ => null
+    };
+
+    private static IrBlock? LowerBlock(ref LowerContext ctx, int blockId, ReadOnlySpan<IlInstruction> instructions,
+        bool erasedExport, bool exceptionEntry, SourceSymbols.MethodPoints? points, ILAstSites sites,
+        BlockInputs? inputs)
     {
         var display = ctx.Display;
         var diagnostics = ctx.Diagnostics;
         var ops = ctx.Ops;
         List<SourcePosition?>? origins = points is null ? null : [];
         SourcePosition? terminatorOrigin = null;
-        var offsets = new int[endExclusive - startIndex + 1];
+        var offsets = new int[instructions.Length + 1];
         int? terminatorOffset = null;
         if (exceptionEntry)
         {
@@ -158,32 +199,20 @@ public static partial class IrBuilder
             origins?.Add(null);
         }
         IrTerminator? terminator = null;
-        TypeInfo? pendingConstrained = null;
 
-        for (var i = startIndex; i < endExclusive; i++)
+        for (var i = 0; i < instructions.Length; i++)
         {
             var insn = instructions[i];
-            // constrained. 只修饰紧随的调用，不能泄漏到后续指令或其他块。
-            if (insn.OpCode == ILOpCode.Constrained)
+            if (erasedExport && CheckErasure(display, insn) is { } error)
             {
-                pendingConstrained = OperandType(ref ctx, insn);
-                continue;
+                diagnostics.Add(error);
+                return null;
             }
-            ctx.ConstrainedType = pendingConstrained;
-            pendingConstrained = null;
-            ctx.NextInstruction = i + 1 < endExclusive ? instructions[i + 1] : null;
+            if (insn.OpCode == ILOpCode.Constrained) continue;
+            ctx.ConstrainedType = ctx.Members.Constraint(insn.Constraint);
+            ctx.NextInstruction = i + 1 < instructions.Length ? instructions[i + 1] : null;
 
-            // 跨块值只在实际消费处进入绑定。原始指令按从左至右的顺序取这些输入，
-            // 本块后来压入的参数位于它们上方。控制流上的值传递与求值仍由 ILSpy 树描述。
-            int position = 0;
-            foreach (var input in inputs[insn.NextOffset])
-            {
-                var value = values.TryGetValue(input.Producer, out var exact) ? exact :
-                    new SlotState(ILAstTranslation.Representation(input.Type), input.Type == ICSharpCode.Decompiler.IL.StackType.F4,
-                        input.Type == ICSharpCode.Decompiler.IL.StackType.VT);
-                ctx.Stack.Insert(position++, value);
-                ctx.MaxStackSlots = Math.Max(ctx.MaxStackSlots, ctx.Stack.Count);
-            }
+            inputs?.Supply(insn.NextOffset, ref ctx);
             var origin = points?.At(insn.Offset);
             ctx.Origin = origin;
             var previous = ops.Count;
@@ -194,7 +223,7 @@ public static partial class IrBuilder
                     ctx.Error(DiagnosticIds.UnsupportedIL, $"{display} 的 IL_{insn.Offset:X4} ({insn.Mnemonic}) 未能转换。");
                 return null;
             }
-            if (producers.Contains(insn.NextOffset) && ctx.Stack.Count != 0) values.Add(insn.NextOffset, ctx.Stack[^1]);
+            inputs?.Record(insn.NextOffset, ctx.Stack);
             // Join transformed ILAst with verified operations independently of
             // debug symbols. One CIL instruction can have several operations.
             if (ops.Count > offsets.Length) Array.Resize(ref offsets, ops.Count + 4);
@@ -222,7 +251,7 @@ public static partial class IrBuilder
             terminator = new IrJump(blockId + 1);
         }
 
-        return new IrBlock(blockId, instructions[startIndex].Offset, ops.ToImmutable(), terminator)
+        return new IrBlock(blockId, instructions[0].Offset, ops.ToImmutable(), terminator)
         {
             InstructionOffsets = offsets,
             TerminatorOffset = terminatorOffset,

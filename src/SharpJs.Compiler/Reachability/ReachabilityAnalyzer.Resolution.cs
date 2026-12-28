@@ -5,7 +5,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Reachability;
 
-public static partial class ReachabilityAnalyzer
+internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {
@@ -23,28 +23,25 @@ public static partial class ReachabilityAnalyzer
             {
                 var method = call.Definition;
                 if (BindingScanner.TryReadInlineAttribute(from, method, _formatter, out _)) return null;
-                if (bindings is not null)
+                var direct = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver);
+                // 自托管实现必须能进入自己的方法体，不能被同一条绑定再次截断。
+                if (direct.Entry is { } binding &&
+                    (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != method))
                 {
-                    var direct = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver);
-                    // 自托管实现必须能进入自己的方法体，不能被同一条绑定再次截断。
-                    if (direct.Entry is { } binding &&
-                        (binding.SelfHosted is not { } sh || !ReferenceEquals(sh.Assembly, from) || sh.Handle != method))
-                    {
-                        RecordBindingHit(direct.Signature, binding, item.Module);
-                        RecordBoundCall(item, call, opcode, constrainedType, direct);
-                        return null;
-                    }
-                    if (direct.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
+                    RecordBindingHit(direct.Signature, binding, item.Module);
+                    RecordBoundCall(item, call, opcode, constrainedType, direct);
+                    return null;
                 }
+                if (direct.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
                 return new ResolvedMethod(from, method, signatureContext, call.DirectOwner);
             }
 
-            if (enableRta && name == ".ctor" && !parentType.Args.IsEmpty &&
+            if (name == ".ctor" && !parentType.Args.IsEmpty &&
                 TypeFacts.IsDelegateType(set, from, parentType, _formatter))
                 _constructedDelegates.TryAdd(TypeFacts.RuntimeTypeTag(parentType), parentType);
             // 框架绑定会截断后续解析。先保留运行时仍会回调的用户成员。
             var framework = FrameworkAssembly.IsFramework(set, parentType);
-            if (enableRta && framework)
+            if (framework)
                 DiscoverImplicitCalls(parentType, name, signature, signatureContext, item.Module);
 
             var lookup = WhiteListLookup.Resolve(set, _formatter, bindings, call, receiver);
@@ -52,18 +49,18 @@ public static partial class ReachabilityAnalyzer
             {
                 RecordBindingHit(lookup.Signature, parentBinding, item.Module);
                 RecordBoundCall(item, call, opcode, constrainedType, lookup);
-                if (enableRta && parentBinding.CompileOperation == Ir.RuntimeOp.JsonSerialize &&
+                if (parentBinding.CompileOperation == Ir.RuntimeOp.JsonSerialize &&
                     signatureContext.MethodArgs is [var root])
                     DiscoverJson(root, item.Module);
                 return null;
             }
 
             // VM 原语没有需要扫描的框架实现。ObjectString 仍要登记 ToString 槽，保留用户重写。
-            if (bindings != null && lookup.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
+            if (lookup.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
             if (PrimitiveMath.Resolve(parentType, name, signature, constrainedType) != null) return null;
             if (lookup.Protocol != WhiteListLookup.Factory.None)
             {
-                if (enableRta && lookup.Protocol == WhiteListLookup.Factory.Dynamic) _dynamicSites.Add(item);
+                if (lookup.Protocol == WhiteListLookup.Factory.Dynamic) RecordDynamicSites(item);
                 return null;
             }
             if (NullableTypeInfo.IsStaticHelper(parentType) && name is "Compare" or "Equals") return null;
@@ -76,7 +73,7 @@ public static partial class ReachabilityAnalyzer
             }
             // 原生载体保护实例布局。无接收者的静态调用可以独立核实真实方法体。
             var directStatic = framework && !signature.Header.IsInstance && opcode is ILOpCode.Call or ILOpCode.Ldftn;
-            if (!directStatic && bindings is not null && bindings.IsRuntimeInterceptedType(parentType.Display, framework,
+            if (!directStatic && bindings.IsRuntimeInterceptedType(parentType.Display, framework,
                 WhiteListLookup.AssemblyName(set, parentType)))
                 return null;
 
@@ -87,9 +84,9 @@ public static partial class ReachabilityAnalyzer
             }
             var (assembly, typeHandle) = definition;
             var typeName = assembly.TypeName(typeHandle);
-            if (!directStatic && bindings is not null && bindings.IsRuntimeInterceptedType(typeName, framework, assembly.Name))
+            if (!directStatic && bindings.IsRuntimeInterceptedType(typeName, framework, assembly.Name))
                 return null;
-            if (bindings is not null && TypeFacts.IsDelegateDefinition(set, assembly, typeHandle, _formatter))
+            if (TypeFacts.IsDelegateDefinition(set, assembly, typeHandle, _formatter))
                 return null;
             if (call.Resolve(assembly, typeHandle, _formatter) is not { } match)
             {
@@ -119,9 +116,9 @@ public static partial class ReachabilityAnalyzer
                 MarkTypeInfo(signature.ReturnType, item.Assembly.Metadata, item.Module);
                 RecordConstructedDefault(signature.ReturnType, item.Module);
             }
-            if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.CompileOperation, signature, enableRta) is { } callback)
+            if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.CompileOperation, signature) is { } callback)
                 EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
-            if (!enableRta || opcode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
+            if (opcode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
             if (lookup.InheritedDeclaration is not { } declaration)
             {
                 if (DefinitionOf(call.Parent, item.Assembly.Metadata) is not { } definition) return;

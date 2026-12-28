@@ -8,7 +8,7 @@ using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Reachability;
 
-public static partial class ReachabilityAnalyzer
+internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {
@@ -40,14 +40,13 @@ public static partial class ReachabilityAnalyzer
         // 否则到发射阶段才发现的工厂会缺少私有调用、静态初始化器和传递依赖。
         private void RecordDefaultFactory(TypeInfo type, ModuleRecord fromModule)
         {
-            if (bindings != null && bindings.TryGetDefaultValue(set, type, out var factory))
+            if (bindings.TryGetDefaultValue(set, type, out var factory))
                 RecordDefaultFactory(factory, fromModule);
         }
 
         // 只有确实需要构造值的操作才展开嵌套工厂。返回值表示最外层是否已由工厂接管。
         private bool RecordConstructedDefault(TypeInfo type, ModuleRecord fromModule)
         {
-            if (bindings == null) return false;
             var plan = DefaultValuePlan.Resolve(set, _formatter, bindings, type);
             if (plan.Factory is { } factory) RecordDefaultFactory(factory, fromModule);
             foreach (var input in plan.Inputs) RecordConstructedDefault(input, fromModule);
@@ -78,7 +77,7 @@ public static partial class ReachabilityAnalyzer
             _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
 
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
-            if (enableRta && FrameworkAssembly.IsFramework(target.Assembly))
+            if (FrameworkAssembly.IsFramework(target.Assembly))
             {
                 // 虚槽声明不一定有实现。只有实际进入闭包的定义才申请方法体和初始化依赖。
                 if (!_frameworkBodies.Register(set, bindings, target.Assembly, target.Handle, target.Inst, _formatter, session))
@@ -126,7 +125,7 @@ public static partial class ReachabilityAnalyzer
             var display = assembly.FieldDisplayName(handle, _formatter, inst);
             RecordDependency(fromModule, assembly, declaring, display);
             if (!_fields.TryAdd(InstanceKey(assembly, handle, inst.Key), new ReachedField(assembly, handle, token, display, inst))) return;
-            if (enableRta && FrameworkAssembly.IsFramework(assembly) &&
+            if (FrameworkAssembly.IsFramework(assembly) &&
                 _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter) &&
                 field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
                 QueueStaticConstructor(assembly, declaring, inst, fromModule);
@@ -166,7 +165,7 @@ public static partial class ReachabilityAnalyzer
             var (assembly, typeHandle) = definition;
             if (fromModule is not null) RecordDependency(fromModule, assembly, typeHandle, type.Display);
             var inst = RecordType(assembly, typeHandle, type.Args);
-            if (enableRta && fromModule is not null && !FrameworkAssembly.IsFramework(assembly))
+            if (fromModule is not null && !FrameworkAssembly.IsFramework(assembly))
                 QueueStaticConstructor(assembly, typeHandle, inst, fromModule);
         }
 
@@ -175,7 +174,7 @@ public static partial class ReachabilityAnalyzer
             var key = InstanceKey(assembly, typeHandle, inst.Key);
             if (!_cctorsQueued.Add(key)) return;
             var def = assembly.Metadata.GetTypeDefinition(typeHandle);
-            if (bindings != null && !FrameworkAssembly.IsFramework(assembly))
+            if (!FrameworkAssembly.IsFramework(assembly))
                 foreach (var field in def.GetFields())
                 {
                     var member = assembly.Metadata.GetFieldDefinition(field);

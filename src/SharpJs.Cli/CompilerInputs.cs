@@ -5,12 +5,13 @@ namespace SharpJs.Cli;
 /// <summary>将命令行引用选项映射为编译器输入，程序集的生命周期由命令持有。</summary>
 internal static class CompilerInputs
 {
-    // 同名程序集按搜索顺序解析。只有 emit 传入 assets，框架目录始终放在最后。
-    public static List<string> SearchDirectories(CommandOptions options, string path, string? assets = null)
+    /// <summary>报告与发射共用搜索顺序，同名程序集取先找到的映像。</summary>
+    public static AssemblySet OpenApplication(CommandOptions options)
     {
+        var path = options.RequireAssemblyPath();
         var directories = new List<string> { Path.GetDirectoryName(Path.GetFullPath(path))! };
-        AddReferences(directories, options, assets);
-        return directories;
+        AddReferences(directories, options, options.Value(Option.Assets));
+        return AssemblySet.Open(path, directories);
     }
 
     public static AssemblySet OpenManifestAssembly(CommandOptions options)

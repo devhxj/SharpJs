@@ -5,8 +5,6 @@ using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
-using SharpJs.Compiler.Modules;
-using SharpJs.Compiler.Reachability;
 using SharpJs.NodeHost;
 using Xunit;
 
@@ -129,7 +127,7 @@ public sealed class M2CompilerTests
     }
 
     [Fact]
-    public void Reachability_WithRta_EnqueuesVirtualOverridesAndNonModuleCctor()
+    public void Reachability_EnqueuesVirtualImplementationsAndNonModuleCctor()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("RtaMod", b =>
@@ -184,9 +182,7 @@ public sealed class M2CompilerTests
             _ = baseType;
         });
 
-        var diagnostics = new List<Diagnostic>();
-        var modules = ModuleScanner.Scan(set, new TypeNameFormatter(set), diagnostics);
-        var result = ReachabilityAnalyzer.Analyze(set, modules, diagnostics, enableRta: true);
+        var result = SharpJsCompiler.Analyze(set);
 
         Assert.Contains(result.Methods, static m => m.DisplayName.Contains("Base::void .cctor()", StringComparison.Ordinal));
         Assert.Contains(result.Methods, static m => m.DisplayName.Contains("Base::instance int32 Speak()", StringComparison.Ordinal));

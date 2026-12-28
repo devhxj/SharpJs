@@ -21,10 +21,10 @@ public sealed record ReachedType(LoadedAssembly Assembly, TypeDefinitionHandle H
 /// <summary>A member the set could not resolve to IL: an unreferenced assembly, a missing member, or an extern method without a body.</summary>
 public sealed record ExternalReference(string Assembly, string Kind, string FullName);
 
-/// <summary>A call intercepted by the binding table (GOAL §5.3, §8): IL traversal stops here.</summary>
+/// <summary>由基础声明接管的调用。自举实现仍按需进入同一份闭包。</summary>
 public sealed record BoundReference(string FullSignature, BindingEntry Binding);
 
-/// <summary>A cross-module reference; together the edges must be isomorphic to the emitted import graph (GOAL §7.1, §10.4).</summary>
+/// <summary>可达成员之间的跨模块引用。最终模块依赖由优化后的实际引用决定。</summary>
 public sealed record ModuleEdge(string FromModule, string ToModule, string Member);
 
 /// <summary>从导出根展开的成员闭包、跨模块依赖及分析诊断。</summary>
@@ -41,7 +41,7 @@ public sealed class ReachabilityResult
     internal IReadOnlySet<string>? StaticInterfaceTypes { get; init; }
     internal IReadOnlySet<string>? IteratorImplementations { get; init; }
     internal IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
-    /// <summary>按调用方输入顺序保留的根模块。</summary>
+    /// <summary>按程序集和类型名排序的根模块。</summary>
     public required ImmutableArray<ModuleRecord> Modules { get; init; }
     /// <summary>每个方法实例首次到达的原因及其元数据身份。</summary>
     public required ImmutableArray<ReachedMethod> Methods { get; init; }
@@ -57,7 +57,7 @@ public sealed class ReachabilityResult
     public required ImmutableArray<ModuleEdge> Edges { get; init; }
     /// <summary>传入的诊断在前，随后是按发现顺序追加的分析诊断。</summary>
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
-    /// <summary>扫描到的用户字符串 token 次数，重复引用分别计数。</summary>
+    /// <summary>可达块中的用户字符串引用次数，重复引用分别计数。</summary>
     public required int StringLiterals { get; init; }
     /// <summary>成功读取的方法实例的 IL 指令总数。</summary>
     public required int Instructions { get; init; }
@@ -70,26 +70,13 @@ public sealed class ReachabilityResult
 /// <summary>指示发射器将接收类上的调用槽转发到实现槽。默认接口体由 DefaultOwner 提供，调用仍使用原接收者。</summary>
 internal readonly record struct DispatchBridge(string Class, string Slot, string Method, int Arity, string? DefaultOwner);
 
-/// <summary>
-/// Pipeline stage [3] (GOAL §5.3, D7): closed-world reachability from the modules' export surfaces.
-/// Generic instantiations are enumerated per (method, type-args, method-args); binding-table hits stop IL traversal;
-/// remaining unresolved references become <see cref="ExternalReference"/> rows for diagnostics (GOAL §8). Output order is deterministic.
-/// </summary>
-public static partial class ReachabilityAnalyzer
+/// <summary>从模块导出展开闭合方法实例，按已分配类型与虚槽补齐运行时可调用的实现。</summary>
+internal static partial class ReachabilityAnalyzer
 {
-    /// <summary>从模块导出、静态构造器和公开静态字段开始，展开绑定截断后的可达闭包。</summary>
-    /// <remarks>启用 <paramref name="enableRta"/> 后，已分配类型与虚槽共同决定还需保留的实现。</remarks>
-    public static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules, IEnumerable<Diagnostic>? priorDiagnostics = null, BindingTable? bindings = null, bool enableRta = false)
+    internal static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules,
+        List<Diagnostic> diagnostics, BindingTable bindings, TypeNameFormatter formatter, ILAstSession session)
     {
-        using var session = new ILAstSession(set);
-        return AnalyzeInScope(set, modules, priorDiagnostics, bindings, enableRta, session);
-    }
-
-    /// <summary>完整编译时沿用绑定与翻译的执行会话。独立扫描只读取变换前的树。</summary>
-    internal static ReachabilityResult AnalyzeInScope(AssemblySet set, IReadOnlyList<ModuleRecord> modules,
-        IEnumerable<Diagnostic>? priorDiagnostics, BindingTable? bindings, bool enableRta, ILAstSession session)
-    {
-        var state = new State(set, modules, [.. priorDiagnostics ?? []], bindings, enableRta, session);
+        var state = new State(set, modules, diagnostics, bindings, formatter, session);
         state.Run();
         return state.BuildResult();
     }
@@ -103,7 +90,7 @@ public static partial class ReachabilityAnalyzer
             new(method.Owner.Assembly, method.Handle, method.Owner.Inst, method.Owner.Type);
     }
 
-    /// <summary>待扫描的方法实例及其依赖归属模块。普通辅助类继承调用方的归属。</summary>
+    /// <summary>待展开的方法实例及其依赖归属模块。普通辅助类继承调用方的归属。</summary>
     private readonly record struct MethodItem(LoadedAssembly Assembly, MethodDefinitionHandle Handle, TypeDefinitionHandle DeclaringType, Instantiation Inst, ModuleRecord Module);
 
     /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
@@ -111,9 +98,9 @@ public static partial class ReachabilityAnalyzer
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
     private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics,
-        BindingTable? bindings, bool enableRta, ILAstSession session)
+        BindingTable bindings, TypeNameFormatter formatter, ILAstSession session)
     {
-        private readonly TypeNameFormatter _formatter = new(set);
+        private readonly TypeNameFormatter _formatter = formatter;
         private readonly FrameworkBodies _frameworkBodies = new();
         private readonly Dictionary<(int Assembly, int Type), ModuleRecord> _moduleByType = [];
         private readonly Queue<MethodItem> _queue = new();
@@ -133,7 +120,8 @@ public static partial class ReachabilityAnalyzer
 
         public void Run()
         {
-            foreach (var module in modules.OrderBy(module => module.Assembly.Name, StringComparer.Ordinal).ThenBy(module => module.TypeName, StringComparer.Ordinal))
+            // 目录已按程序集和类型排序。先登记所有根，再由工作队列展开它们的调用。
+            foreach (var module in modules)
             {
                 _moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
                 var metadata = module.Assembly.Metadata;
@@ -168,7 +156,7 @@ public static partial class ReachabilityAnalyzer
             while (_queue.Count > 0)
             {
                 while (_queue.TryDequeue(out var item)) Process(item);
-                if (_dynamicSites.Count == 0 && _dynamicNames.Count == 0 && _dynamicTypes.Count == 0) break;
+                if (_dynamicNames.Count == 0 && _dynamicTypes.Count == 0) break;
                 DiscoverDynamicMembers();
             }
         }
@@ -183,7 +171,7 @@ public static partial class ReachabilityAnalyzer
             JsonGetters = _jsonGetters,
             FieldEquality = _fieldEquality,
             DelegateConversions = DelegateConversions(),
-            UncheckedReceivers = enableRta ? _uncheckedReceivers : null,
+            UncheckedReceivers = _uncheckedReceivers,
             IteratorImplementations = _iteratorImplementations.Count == 0 ? null : _iteratorImplementations,
             Modules = [.. modules],
             Methods = [.. _methods.Values.OrderBy(method => method.Assembly.Name, StringComparer.Ordinal).ThenBy(method => method.DisplayName, StringComparer.Ordinal).ThenBy(method => method.Inst.Key, StringComparer.Ordinal)],

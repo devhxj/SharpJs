@@ -45,14 +45,14 @@ internal static class WhiteListLookup
     }
 
     /// <summary>虚调用和虚方法指针可提供已知接收者。没有框架元数据时仍能按原始引用查声明。</summary>
-    internal static Result Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable? table,
+    internal static Result Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable table,
         RawCall call, TypeInfo? receiver)
     {
         var owner = call.Parent;
         var selected = Lookup(owner, call.FullSignature);
         if (selected is { RawOperation: null } direct) return direct;
         bool framework = FrameworkAssembly.IsFramework(set, owner);
-        if (table != null && call.Signature.Header.IsInstance && call.Name != ".ctor")
+        if (call.Signature.Header.IsInstance && call.Name != ".ctor")
         {
             if (framework && selected == null)
             {
@@ -78,7 +78,7 @@ internal static class WhiteListLookup
         // Fallback 只补缺少实现的入口。最近的声明决定是否有方法体，不能跨过抽象重写去找更远的基类。
         Result? Lookup(TypeInfo target, string key)
         {
-            if (table == null || !table.TryGet(set, target, key, out var entry)) return null;
+            if (!table.TryGet(set, target, key, out var entry)) return null;
             if (!entry.Fallback || target.Owner is not { } source ||
                 !TypeFacts.TryResolve(set, source, target, out var assembly, out var type)) return new(key, entry);
             var start = new MethodDispatch.Owner(assembly, type, new(target.Args, call.MethodArgs));

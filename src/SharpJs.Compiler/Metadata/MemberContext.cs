@@ -11,6 +11,9 @@ internal readonly record struct MemberContext(LoadedAssembly Assembly, TypeDefin
 {
     private MetadataReader Metadata => Assembly.Metadata;
 
+    internal TypeInfo? Constraint(EntityHandle handle) =>
+        handle.IsNil ? null : TokenResolver.TypeOf(Assembly, handle, Formatter, Context);
+
     // MethodDef、FieldDef 和 TypeDef 本身没有实参。只有同一声明类型或其外层类型
     // 才能沿用调用方的实参前缀。嵌套类的 GenericParam 表已包含外层参数。
     private TypeInfo Parent(EntityHandle handle)

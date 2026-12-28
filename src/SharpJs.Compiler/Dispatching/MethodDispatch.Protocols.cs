@@ -12,10 +12,9 @@ internal static partial class MethodDispatch
 
     /// <summary>从已绑定的 Start 或 Await 调用中解析状态机回调，供可达性和验证共同使用。</summary>
     /// <remarks>这两种操作末尾都是 ref TStateMachine。未密封的接收者可能在派生类重新实现接口，
-    /// 需像 callvirt 一样登记接口槽；密封类型和结构体可以直接调用已解析的实现。
-    /// 不计算虚槽的独立扫描只保留静态类型上的已知实现。</remarks>
+    /// 需像 callvirt 一样登记接口槽。密封类型和结构体可以直接调用已解析的实现。</remarks>
     internal static BuilderCallback? ResolveBuilderCallback(AssemblySet set, TypeNameFormatter formatter,
-        RuntimeOp? operation, MethodSignature<TypeInfo> signature, bool allowVirtual = true)
+        RuntimeOp? operation, MethodSignature<TypeInfo> signature)
     {
         if (operation is not (RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait)) return null;
         if (signature.ParameterTypes is not [.., var reference] || !TypeShapeInfo.IsByReference(reference, out var type))
@@ -25,7 +24,7 @@ internal static partial class MethodDispatch
         var receiver = new Owner(assembly, definition, new(type.Args, []));
         bool sealedType = (receiver.Definition.Attributes & System.Reflection.TypeAttributes.Sealed) != 0;
         var target = ImplicitCallback(set, formatter, receiver, typeof(IAsyncStateMachine),
-            nameof(IAsyncStateMachine.MoveNext), virtualDispatch: allowVirtual && !sealedType);
+            nameof(IAsyncStateMachine.MoveNext), virtualDispatch: !sealedType);
         return new(type, target);
     }
 

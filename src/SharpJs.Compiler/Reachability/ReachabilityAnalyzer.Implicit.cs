@@ -9,7 +9,7 @@ namespace SharpJs.Compiler.Reachability;
 /// <summary>JSON 发射所需的属性名和 getter 槽。Boolean 指示发射器按布尔值写出该结果。</summary>
 internal sealed record JsonGetter(string Name, string Method, bool Boolean);
 
-public static partial class ReachabilityAnalyzer
+internal static partial class ReachabilityAnalyzer
 {
     private sealed partial class State
     {
@@ -122,11 +122,11 @@ public static partial class ReachabilityAnalyzer
             if (callback.Target is not { } target) return;
             if (TypeFacts.IsInterfaceDefinition(target.Owner.Assembly, target.Owner.Type))
             {
-                if (enableRta) RecordVirtualSlot(target);
+                RecordVirtualSlot(target);
                 return;
             }
             // 值类型状态机通常由 initobj 初始化，没有可供 RTA 发现的 newobj。
-            if (enableRta && DefinitionOf(smType, metadata) is { } smDef)
+            if (DefinitionOf(smType, metadata) is { } smDef)
                 AllocateType(smDef.Assembly, smDef.Handle, new(smType.Args, []), module);
             EnqueueMethod(ResolvedMethod.From(target), "async-sm", module);
         }

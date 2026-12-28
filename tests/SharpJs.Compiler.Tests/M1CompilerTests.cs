@@ -159,7 +159,40 @@ public sealed class M1CompilerTests
 
         Assert.False(result.Success);
         Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.ExportedGenericMethod && d.Severity == DiagnosticSeverity.Warning);
-        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.UnsupportedGenericExport && d.Severity == DiagnosticSeverity.Error);
+        var error = Assert.Single(result.Diagnostics, static d => d.Id == DiagnosticIds.UnsupportedGenericExport);
+        Assert.Equal(DiagnosticSeverity.Error, error.Severity);
+        Assert.Contains("IL_0001 box", error.Message);
+    }
+
+    [Fact]
+    public void Compile_ErasedExportIgnoresTypeOperationsOutsideILSpyBlocks()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("ErasedDeadCode", b =>
+        {
+            var parameter = b.AddTypeSpec(t => t.GenericMethodTypeParameter(0));
+            b.AddStaticClass("", "Api",
+            [
+                new("Echo", b.MethodSig(false, 1, r => r.Type().GenericMethodTypeParameter(0),
+                    p => p.GenericMethodTypeParameter(0)), GenericParams: ["T"], Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Ret);
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Box);
+                    enc.Token(parameter);
+                    enc.OpCode(ILOpCode.Pop);
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Ret);
+                })
+            ], modulePath: "echo.js");
+        });
+
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Equal(2, result.Reachability.Instructions);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.ExportedGenericMethod);
+        Assert.Contains(result.Files, file => file.RelativePath == "echo.js");
     }
 
     [Fact]
@@ -307,6 +340,56 @@ public sealed class M1CompilerTests
     }
 
     [Fact]
+    public async Task Compile_CrossBlockOperandsPreserveOrderAndEvaluateOnce()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Operands", b =>
+        {
+            var field = new BlobBuilder();
+            new BlobEncoder(field).FieldSignature().Int32();
+            var count = MetadataTokens.FieldDefinitionHandle(1);
+            var tick = MetadataTokens.MethodDefinitionHandle(2);
+            b.AddStaticClass("", "Operands", [
+                new("Run", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Boolean()), Body: enc =>
+                {
+                    var merge = enc.DefineLabel();
+                    enc.LoadConstantI4(2);
+                    enc.Call(tick);
+                    enc.LoadConstantI4(3);
+                    enc.Call(tick);
+                    enc.LoadArgument(0);
+                    enc.Branch(ILOpCode.Brtrue_s, merge);
+                    enc.OpCode(ILOpCode.Nop);
+                    enc.MarkLabel(merge);
+                    enc.OpCode(ILOpCode.Sub);
+                    enc.OpCode(ILOpCode.Ret);
+                }),
+                new("Tick", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32()), Body: enc =>
+                {
+                    enc.OpCode(ILOpCode.Ldsfld);
+                    enc.Token(count);
+                    enc.LoadConstantI4(10);
+                    enc.OpCode(ILOpCode.Mul);
+                    enc.LoadArgument(0);
+                    enc.OpCode(ILOpCode.Add);
+                    enc.OpCode(ILOpCode.Dup);
+                    enc.OpCode(ILOpCode.Stsfld);
+                    enc.Token(count);
+                    enc.OpCode(ILOpCode.Ret);
+                })
+            ], modulePath: "operands.mjs", staticFields: [("Count", b.Metadata.GetOrAddBlob(field))]);
+        });
+
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        await Execute(result, set, """
+            import { Run, Count } from "./operands.mjs";
+            if (Run(true) !== 2 - 23 || Count !== 23) throw new Error("taken");
+            if (Run(false) !== 232 - 2323 || Count !== 2323) throw new Error("fallthrough");
+            """);
+    }
+
+    [Fact]
     public async Task Compile_FollowsILSpyWidthAdjustmentsInEitherPredecessorOrder()
     {
         using var fixture = new MetadataFixture();
@@ -423,6 +506,36 @@ public sealed class M1CompilerTests
         var sites = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1)).Instructions;
         Assert.Equal(0x7F800001, BitConverter.SingleToInt32Bits(sites[0].Single));
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(sites[2].Double));
+    }
+
+    [Fact]
+    public void ReferenceSitesShareInstructionsAndConsumeConstraintsBeforeFiltering()
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("References", b =>
+        {
+            var type = b.AddTypeRef(b.CoreLib, "System", "Int32");
+            var target = b.AddMemberRef(type, "ToString", b.MethodSig(true, 0, r => r.Type().String()));
+            b.AddStaticClass("", "Calls", [new("Read", b.VoidMethodSig(false, 0), Body: enc =>
+            {
+                // 只检查原始指令。第二处故意插入无令牌的指令，约束不能越过它。
+                foreach (var adjacent in new[] { true, false })
+                {
+                    enc.OpCode(ILOpCode.Constrained);
+                    enc.Token(type);
+                    if (!adjacent) enc.OpCode(ILOpCode.Nop);
+                    enc.OpCode(ILOpCode.Callvirt);
+                    enc.Token(target);
+                }
+                enc.OpCode(ILOpCode.Ret);
+            })], modulePath: "calls.js");
+        });
+        var body = new IlMethodBody(set.Main, MetadataTokens.MethodDefinitionHandle(1));
+        Assert.Equal(4, body.ReferenceSites.Length);
+        Assert.Same(body.Instructions[1], body.ReferenceSites[1]);
+        Assert.Same(body.Instructions[4], body.ReferenceSites[3]);
+        Assert.Equal(body.ReferenceSites[0].Entity, body.ReferenceSites[1].Constraint);
+        Assert.True(body.ReferenceSites[3].Constraint.IsNil);
     }
 
     [Fact]
