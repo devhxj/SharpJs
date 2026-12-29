@@ -145,37 +145,96 @@ internal static class TypeFacts
         return PrimitiveSignature.RuntimeTag(type.Display);
     }
 
-    /// <summary>Computes the full list of assignable type tags (self, bases, interfaces, System.Object) for an internal type.</summary>
-    internal static List<string> CollectAssignableTypeTags(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle, TypeNameFormatter formatter, ImmutableArray<TypeInfo> typeArgs = default)
+    /// <summary>按声明顺序展开闭合的自身、接口和基类。类型转换、序列元素与运行时标记使用同一组定义。</summary>
+    /// <remarks>当前路径按定义防环。分支之间允许同一接口具有不同实参，不能仅按类型名去重。</remarks>
+    internal static IEnumerable<TypeInfo> AssignableTypes(AssemblySet set, LoadedAssembly assembly,
+        TypeDefinitionHandle definition, TypeNameFormatter formatter, ImmutableArray<TypeInfo> arguments)
     {
+        HashSet<(LoadedAssembly, TypeDefinitionHandle)> path = [];
+        var seen = new HashSet<(LoadedAssembly, TypeDefinitionHandle, string)>();
+        return Walk(assembly, definition, arguments);
+
+        IEnumerable<TypeInfo> Walk(LoadedAssembly image, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
+        {
+            var inst = args.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(args, []);
+            if (path.Contains((image, handle)) || !seen.Add((image, handle, inst.Key))) yield break;
+            path.Add((image, handle));
+            yield return image.DefinitionType(handle) with { GenericArgs = args };
+            var row = image.Metadata.GetTypeDefinition(handle);
+            foreach (var entry in row.GetInterfaceImplementations())
+                foreach (var item in Expand(image, image.Metadata.GetInterfaceImplementation(entry).Interface, inst))
+                    yield return item;
+            if (!row.BaseType.IsNil)
+                foreach (var item in Expand(image, row.BaseType, inst))
+                    yield return item;
+            path.Remove((image, handle));
+        }
+
+        IEnumerable<TypeInfo> Expand(LoadedAssembly image, EntityHandle token, Instantiation inst)
+        {
+            var info = TokenResolver.TypeOf(image, token, formatter, inst);
+            // Object 的转换对所有引用都成立。完整布局统一在末尾追加，工厂和变体判断无须再次展开。
+            if (FrameworkTypeInfo.IsObject(set, image, info)) return [];
+            return TryResolve(set, image, info, out var parent, out var handle)
+                ? Walk(parent, handle, info.Args) : [info];
+        }
+    }
+
+    /// <summary>用声明返回值的实参闭合工厂类型。工厂可以返回接口，实际对象必须实现该闭合接口。</summary>
+    internal static IEnumerable<TypeInfo>? FactoryTypes(AssemblySet set, LoadedAssembly owner, TypeNameFormatter formatter,
+        TypeInfo result, string? implementation)
+    {
+        if (!TryResolve(set, owner, result, out var image, out var handle)) return null;
+        if (implementation == null || FrameworkTypeInfo.IsCoreIdentity(set, owner, result, implementation))
+            return AssignableTypes(set, image, handle, formatter, result.Args);
+        if (!FrameworkTypeInfo.TryFindCoreType(set, implementation, out var factory, out var definition) ||
+            factory.Metadata.GetTypeDefinition(definition).GetGenericParameters().Count != result.Args.Length) return null;
+        var graph = AssignableTypes(set, factory, definition, formatter, result.Args).ToArray();
+        return graph.Any(type => FrameworkTypeInfo.SameType(set, owner, type, result)) ? graph : null;
+    }
+
+    /// <summary>为托管布局保留完整的声明图。自举载体只保留身份及可达操作实际观察的类型。</summary>
+    internal static List<string> CollectAssignableTypeTags(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle typeHandle,
+        TypeNameFormatter formatter, ImmutableArray<TypeInfo> typeArgs = default, IReadOnlyDictionary<string, TypeInfo>? typeTests = null)
+    {
+        return ProjectTypeTags(set, formatter, AssignableTypes(set, assembly, typeHandle, formatter, typeArgs),
+            typeTests, includeDeclarations: true, out _);
+    }
+
+    internal static List<string> ProjectTypeTags(AssemblySet set, TypeNameFormatter formatter,
+        IEnumerable<TypeInfo> types, IReadOnlyDictionary<string, TypeInfo>? typeTests, bool includeDeclarations,
+        out TypeInfo? sequenceElement)
+    {
+        sequenceElement = null;
+        bool ambiguous = false;
         var tags = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        Walk(assembly, typeHandle, typeArgs);
-        if (seen.Add("System.Object")) tags.Add("System.Object");
-        return tags;
-
-        void Walk(LoadedAssembly asm, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
+        List<string>? variants = null;
+        foreach (var type in types)
         {
-            var inst = args.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(args, ImmutableArray<TypeInfo>.Empty);
-            var tag = Naming.TypeWithArgs(asm.TypeName(handle), args);
-            if (!seen.Add(tag)) return;
-            tags.Add(tag);
-            var def = asm.Metadata.GetTypeDefinition(handle);
-            foreach (var ifaceHandle in def.GetInterfaceImplementations())
+            var tag = RuntimeTypeTag(type);
+            if ((tags.Count == 0 || includeDeclarations || typeTests == null || typeTests.ContainsKey(tag)) &&
+                seen.Add(tag)) tags.Add(tag);
+            if (type is not { Owner: { } image, Handle: { Kind: HandleKind.TypeDefinition } definition } ||
+                type.Args.IsEmpty || !IsInterfaceDefinition(image, (TypeDefinitionHandle)definition)) continue;
+            if (type.Args is [var item] && FrameworkTypeInfo.IsCoreIdentity(set, image, type, typeof(IEnumerable<>).FullName!))
             {
-                var iface = TokenResolver.TypeOf(asm, asm.Metadata.GetInterfaceImplementation(ifaceHandle).Interface, formatter, inst);
-                var ifaceTag = RuntimeTypeTag(iface);
-                if (TryResolve(set, asm, iface, out var iAsm, out var iDef)) Walk(iAsm, iDef, iface.Args);
-                else if (seen.Add(ifaceTag)) tags.Add(ifaceTag);
+                if (sequenceElement != null && !FrameworkTypeInfo.SameType(set, image, sequenceElement, item)) ambiguous = true;
+                sequenceElement = item;
             }
-            if (!def.BaseType.IsNil)
-            {
-                var baseInfo = TokenResolver.TypeOf(asm, def.BaseType, formatter, inst);
-                if (baseInfo.Display == "System.Object") return;
-                if (TryResolve(set, asm, baseInfo, out var bAsm, out var bDef)) Walk(bAsm, bDef, baseInfo.Args);
-                else if (seen.Add(RuntimeTypeTag(baseInfo))) tags.Add(RuntimeTypeTag(baseInfo));
-            }
+            if (typeTests is not { Count: > 0 }) continue;
+            foreach (var (target, test) in typeTests)
+                if (!seen.Contains(target) && type.DefinitionName == test.DefinitionName &&
+                    TypeVariance.Accepts(set, formatter, image, (TypeDefinitionHandle)definition, type.Args, test))
+                    (variants ??= []).Add(target);
         }
+        if (ambiguous) sequenceElement = null;
+        // 变体转换不改变实际实现的接口图。先完整遍历声明，最后只补充可达类型测试需要的别名。
+        if (variants != null)
+            foreach (var variant in variants)
+                if (seen.Add(variant)) tags.Add(variant);
+        if (includeDeclarations && seen.Add("System.Object")) tags.Add("System.Object");
+        return tags;
     }
 
     internal static bool TryResolve(AssemblySet set, LoadedAssembly owner, TypeInfo info, out LoadedAssembly assembly, out TypeDefinitionHandle handle)

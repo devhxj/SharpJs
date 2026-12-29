@@ -26,7 +26,54 @@ internal static partial class ReachabilityAnalyzer
     {
         private readonly Dictionary<string, List<JsonGetter>> _jsonGetters = new(StringComparer.Ordinal);
         private readonly HashSet<(string Class, bool ObjectComparison)> _equalityTypes = [];
+        private readonly Dictionary<string, TypeInfo> _comparisonPayloads = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, TypeInfo> _objectComparerTypes = new(StringComparer.Ordinal);
+        private readonly Dictionary<RuntimeOp, ModuleRecord> _objectComparerUses = [];
+        private readonly Dictionary<string, (TypeInfo Type, ModuleRecord Module)> _comparisonInputs = new(StringComparer.Ordinal);
         private readonly Dictionary<string, StructComparison> _structComparisons = new(StringComparer.Ordinal);
+        private readonly List<TypeInfo> _keyUses = [];
+        private readonly List<(TypeInfo Element, MethodDispatch.ComparerSlots Slots)> _storedComparers = [];
+
+        /// <summary>仅当闭合键存在查找或写入时，才让保存的比较器参与虚分派。工厂和消费点可以按任意顺序到达。</summary>
+        private void RecordKeyUse(TypeInfo element, LoadedAssembly from)
+        {
+            if (_keyUses.Any(key => FrameworkTypeInfo.SameType(set, from, key, element))) return;
+            _keyUses.Add(element);
+            foreach (var (key, slots) in _storedComparers)
+                if (FrameworkTypeInfo.SameType(set, from, key, element)) RecordKeySlots(slots);
+        }
+
+        /// <summary>通过集合接口操作字典时用 K 查桶，再按 V 比较。普通序列仍按整个元素查找。</summary>
+        /// <remarks>只有可能委托给源集合的操作才需要这些回调。显式比较器重载和以键值对为键的集合
+        /// 都不能让字典的 K 或 V 额外进入调用闭包。</remarks>
+        private void DiscoverCollectionKey(TypeInfo element, TypeInfo source, ModuleRecord module)
+        {
+            RecordKeyUse(element, module.Assembly);
+            if (!FrameworkTypeInfo.IsKeyValuePair(set, module.Assembly, element) ||
+                source.Args is not [var input] || !FrameworkTypeInfo.SameType(set, module.Assembly, input, element) ||
+                !(FrameworkTypeInfo.IsCoreIdentity(set, module.Assembly, source, typeof(ICollection<>).FullName!) ||
+                  FrameworkTypeInfo.IsCoreIdentity(set, module.Assembly, source, typeof(IEnumerable<>).FullName!))) return;
+
+            var key = element.Args[0];
+            RecordKeyUse(key, module.Assembly);
+            RecordComparisonInput(key, module);
+            DiscoverEquality(key, module);
+            DiscoverHash(key, module);
+            DiscoverEquality(element.Args[1], module);
+        }
+
+        private void RecordStoredComparer(TypeInfo element, MethodDispatch.ComparerSlots slots, LoadedAssembly from)
+        {
+            if (_storedComparers.Any(row => FrameworkTypeInfo.SameType(set, from, row.Element, element))) return;
+            _storedComparers.Add((element, slots));
+            if (_keyUses.Any(key => FrameworkTypeInfo.SameType(set, from, key, element))) RecordKeySlots(slots);
+        }
+
+        private void RecordKeySlots(MethodDispatch.ComparerSlots slots)
+        {
+            RecordVirtualSlot(slots.Equality);
+            RecordVirtualSlot(slots.Hash);
+        }
 
         /// <summary>从框架调用的封闭签名发现用户代码中没有直接调用点的回调。</summary>
         /// <remarks>自举导入所需的比较器由声明提供。此处只处理有独立调用点语义的语言协议。</remarks>
@@ -36,20 +83,14 @@ internal static partial class ReachabilityAnalyzer
             if (MethodDispatch.ConfiguredOperation(parent, name, signature) != null)
                 RecordVirtualSlot(MethodDispatch.AsyncDeclaration(set, parent.Args[0], name));
 
-            if (MethodDispatch.Comparer(set, parent.Owner ?? module.Assembly, parent, name, signature) is { } comparer)
-            {
-                if (comparer.Operation == RuntimeOp.EqualityComparerHash) DiscoverHash(comparer.Element, module);
-                if (comparer.Operation == RuntimeOp.EqualityComparerEquals) DiscoverEquality(comparer.Element, module);
-                return;
-            }
             if (NullableTypeInfo.IsStaticHelper(parent) && name == nameof(object.Equals) && site.MethodArgs is [var element])
                 DiscoverEquality(element, module);
-            var tuple = receiver != null && FrameworkTypeInfo.IsObject(set, module.Assembly, parent) ? receiver : parent;
-            switch (MethodDispatch.TupleOperation(set, module.Assembly, tuple, name, signature))
+            var value = receiver != null && FrameworkTypeInfo.IsObject(set, module.Assembly, parent) ? receiver : parent;
+            switch (MethodDispatch.ComponentOperation(set, module.Assembly, value, name, signature))
             {
-                case RuntimeOp.ValueEquals or RuntimeOp.ValueEqualsObject: DiscoverEquality(tuple, module); break;
-                case RuntimeOp.ValueHash: DiscoverHash(tuple, module); break;
-                case RuntimeOp.ValueToString: DiscoverText(tuple, module); break;
+                case RuntimeOp.ValueEquals or RuntimeOp.ValueEqualsObject: DiscoverEquality(value, module); break;
+                case RuntimeOp.ValueHash: DiscoverHash(value, module); break;
+                case RuntimeOp.ValueToString: DiscoverText(value, module); break;
             }
         }
 
@@ -60,10 +101,71 @@ internal static partial class ReachabilityAnalyzer
             return new MethodDispatch.Owner(assembly, handle, new(type.Args, []));
         }
 
+        /// <summary>非泛型比较器的 object 参数不包含 T。只有工厂与相应消费点同时可达时才需要 T 的回调。</summary>
+        private void RecordObjectComparerType(TypeInfo type)
+        {
+            if (NullableTypeInfo.TryGetUnderlying(set, type, out var underlying)) type = underlying;
+            if (!_objectComparerTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type)) return;
+            foreach (var (operation, module) in _objectComparerUses) DiscoverObjectComparison(type, operation, module);
+        }
+
+        private void RecordObjectComparerUse(RuntimeOp operation, ModuleRecord module)
+        {
+            if (!_objectComparerUses.TryAdd(operation, module)) return;
+            foreach (var type in _objectComparerTypes.Values) DiscoverObjectComparison(type, operation, module);
+        }
+
+        private void DiscoverObjectComparison(TypeInfo type, RuntimeOp operation, ModuleRecord module)
+        {
+            // 拆箱前执行与 isinst 相同的检查。程序可能只在非泛型接口内观察到这个类型。
+            _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
+            if (DefinitionOf(type, module.Assembly.Metadata) is { } tested) ObserveIdentity(tested.Assembly, tested.Handle);
+            if (operation == RuntimeOp.ValueEquals) DiscoverEquality(type, module);
+            else DiscoverHash(type, module);
+        }
+
+        /// <summary>工厂可以通过逆变接口接收更窄的实参。到达顺序不影响闭包，只为实际比较的引用配对。</summary>
+        /// <remarks>例如 EqualityComparer&lt;object&gt; 用于 Item 时应登记 Item 的对象重写，
+        /// 不能改用 IEquatable&lt;Item&gt;，也不能让所有无关记录都放弃字面量表示。</remarks>
+        private void RecordComparisonPayload(TypeInfo type)
+        {
+            RecordObjectComparerType(type);
+            if (TypeFacts.IsValueType(set, type, _formatter) ||
+                !_comparisonPayloads.TryAdd(TypeFacts.RuntimeTypeTag(type), type)) return;
+            foreach (var (input, module) in _comparisonInputs.Values)
+                DiscoverVariantEquality(type, input, module);
+        }
+
+        private void RecordComparisonInput(TypeInfo type, ModuleRecord module)
+        {
+            if (TypeFacts.IsValueType(set, type, _formatter) ||
+                !_comparisonInputs.TryAdd(TypeFacts.RuntimeTypeTag(type), (type, module))) return;
+            foreach (var payload in _comparisonPayloads.Values)
+                DiscoverVariantEquality(payload, type, module);
+        }
+
+        private void DiscoverVariantEquality(TypeInfo payload, TypeInfo input, ModuleRecord module)
+        {
+            if (FrameworkTypeInfo.SameType(set, module.Assembly, payload, input) ||
+                !TypeVariance.ReferenceConversion(set, _formatter, module.Assembly, input, payload)) return;
+            if (UserType(payload) is { } owner && MethodDispatch.ImplicitCallback(set, _formatter, owner,
+                    typeof(IEquatable<>), nameof(object.Equals), payload, virtualDispatch: true) is { } contract &&
+                DefinitionOf(input, module.Assembly.Metadata) is { } source)
+                RecordVirtualSlot(contract, "$equals:" + TypeFacts.RuntimeTypeTag(payload),
+                    [new(source.Assembly, source.Handle, false, input.Args)]);
+            else DiscoverEquality(input, module, objectComparison: true);
+        }
+
         /// <summary>按声明的 T 选择强类型接口或对象虚槽，不能让派生类碰巧实现的其他接口接管调用。</summary>
         private void DiscoverEquality(TypeInfo type, ModuleRecord module, bool objectComparison = false)
         {
             if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
+            if (FrameworkTypeInfo.IsKeyValuePair(set, module.Assembly, type))
+            {
+                // KeyValuePair 沿用 ValueType.Equals，字段按对象槽比较。
+                foreach (var field in type.Args) DiscoverEquality(field, module, objectComparison: true);
+                return;
+            }
             if (FrameworkTypeInfo.IsValueTuple(type))
             {
                 foreach (var argument in type.Args) DiscoverEquality(argument, module);
@@ -93,6 +195,12 @@ internal static partial class ReachabilityAnalyzer
         private void DiscoverHash(TypeInfo type, ModuleRecord module)
         {
             if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
+            if (FrameworkTypeInfo.IsKeyValuePair(set, module.Assembly, type))
+            {
+                DiscoverHash(type.Args[0], module);
+                if (!TypeFacts.IsValueType(set, type.Args[0], _formatter)) DiscoverHash(type.Args[1], module);
+                return;
+            }
             if (FrameworkTypeInfo.IsValueTuple(type))
             {
                 foreach (var argument in type.Args.AsSpan(TypeFacts.TupleHashStart(type)..)) DiscoverHash(argument, module);
@@ -104,7 +212,7 @@ internal static partial class ReachabilityAnalyzer
         private void DiscoverText(TypeInfo type, ModuleRecord module)
         {
             if (NullableTypeInfo.TryGetUnderlying(set, type, out var element)) type = element;
-            if (FrameworkTypeInfo.IsValueTuple(type))
+            if (FrameworkTypeInfo.IsComponentValue(set, module.Assembly, type))
             {
                 foreach (var argument in type.Args) DiscoverText(argument, module);
                 return;
@@ -234,7 +342,7 @@ internal static partial class ReachabilityAnalyzer
         {
             var metadata = item.Assembly.Metadata;
             var method = metadata.GetMethodDefinition(item.Handle);
-            if (method.GetGenericParameters().Count != 0) return false;
+            if (TypeFacts.IsOpenGeneric(target.Inst.TypeArgs)) return false;
             var kind = SuspensionShape.Classify(method.DecodeSignature(_formatter, item.Inst).ReturnType).Kind;
             if (kind is not (StateMachineKind.Iterator or StateMachineKind.AsyncIterator) ||
                 StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is not { } machine ||

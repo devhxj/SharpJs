@@ -137,7 +137,7 @@ internal static partial class ReachabilityAnalyzer
             var type = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
             if (opcode is ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Unbox_any)
             {
-                if (!type.Args.IsEmpty) _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
+                _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
                 // 字面量没有 CLR 类型标签。数组的元素类型和接口测试也会观察到这一差别。
                 var target = type;
                 while (TypeShapeInfo.IsSZArray(target, out var element)) target = element;
@@ -145,17 +145,23 @@ internal static partial class ReachabilityAnalyzer
                     ObserveIdentity(tested.Assembly, tested.Handle);
             }
             if (opcode == ILOpCode.Initobj && RecordConstructedDefault(type, item.Module)) return;
-            if (opcode == ILOpCode.Newarr) RecordConstructedDefault(type, item.Module);
+            if (opcode == ILOpCode.Newarr)
+            {
+                // stelem.ref 在运行时核对实际数组元素，源代码里未必另有 isinst。
+                if (!TypeFacts.IsValueType(set, type, _formatter))
+                    _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
+                RecordConstructedDefault(type, item.Module);
+            }
 
             var metadata = item.Assembly.Metadata;
             MarkTypeInfo(type, metadata, item.Module);
-            // box Nullable<T> 只有非空分支分配 T。装箱的元组没有框架类布局，仍能接收对象虚调用。
+            // box Nullable<T> 只有非空分支分配 T。装箱的分量值没有框架类布局，仍能接收对象虚调用。
             if (opcode == ILOpCode.Box && NullableTypeInfo.TryGetUnderlying(set, type, out var underlying)) type = underlying;
             // newarr 与 initobj 对引用类型都只写 null，不分配实例或触发其静态初始化器。
             if (opcode is ILOpCode.Initobj or ILOpCode.Box or ILOpCode.Newarr && DefinitionOf(type, metadata) is { } definition &&
                 (opcode == ILOpCode.Box || TypeFacts.IsValueTypeDefinition(set, definition.Assembly, definition.Handle, _formatter)))
                 AllocateType(definition.Assembly, definition.Handle, new Instantiation(type.Args, []), item.Module,
-                    opcode == ILOpCode.Box && FrameworkTypeInfo.IsValueTuple(type) ? type : null);
+                    opcode == ILOpCode.Box && FrameworkTypeInfo.IsComponentValue(set, item.Assembly, type) ? type : null);
         }
     }
 }

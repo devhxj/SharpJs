@@ -101,6 +101,9 @@ public static partial class IrBuilder
         }
         if (TryLowerInlineMember(ref ctx, insn, method, create: true) is bool inline) return inline;
 
+        if (targetAsm.Metadata.GetTypeDefinition(declaringType).Attributes.HasFlag(System.Reflection.TypeAttributes.Abstract))
+            return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 直接实例化了抽象类型：{fullSig}。");
+
         if (FrameworkAssembly.IsFramework(targetAsm)
             ? ctx.Scope.FrameworkBodies?.Contains(targetAsm, targetHandle, targetInst) != true
             : ctx.Bindings.IsRuntimeInterceptedType(targetAsm.TypeName(declaringType), framework: false, targetAsm.Name))

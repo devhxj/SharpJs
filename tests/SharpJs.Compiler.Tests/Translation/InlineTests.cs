@@ -76,9 +76,9 @@ public sealed class InlineTests : TranslationTest
     }
 
     [Fact]
-    public void ConstructorReceivesExplicitArgumentsAndGetterReceivesTheCreatedObject()
+    public async Task ConstructorReceivesExplicitArgumentsAndGetterReceivesTheCreatedObject()
     {
-        var script = CompileAndEmit("""
+        var result = Compile("""
             using SharpJs.Web;
             public class Point
             {
@@ -89,13 +89,43 @@ public sealed class InlineTests : TranslationTest
             [ESModule("point.js")]
             public static class Entry
             {
+                [ESInline("globalThis.mark(__arg1)")] private static extern int Mark(int x);
+                [ESInline("globalThis.save(__arg1)")] private static extern void Save(Point point);
                 public static int Read(int value) => new Point(11, value).Y;
+                public static int WithEffects(int value) => new Point(Mark(11), Mark(value)).Y;
+                public static int Store(int value)
+                {
+                    var point = new Point(11, value);
+                    Save(point);
+                    return point.Y;
+                }
             }
-            """, "point.js");
-        Assert.Contains("x: 11", script);
-        Assert.Contains("y: value", script);
-        Assert.Contains(".y", script);
-        Assert.DoesNotContain("import ", script);
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Parse(result, "point.js");
+        Assert.Empty(module.Body.OfType<ImportDeclaration>());
+        var functions = Functions(module);
+        Assert.Empty(Nodes(functions["Read"]).OfType<ObjectExpression>());
+        Assert.Equal("value", Assert.IsType<Identifier>(
+            Assert.Single(Nodes(functions["Read"]).OfType<ReturnStatement>()).Argument).Name);
+        Assert.Single(Nodes(functions["Store"]).OfType<ObjectExpression>());
+        Assert.Contains(Nodes(functions["Store"]).OfType<MemberExpression>(), m => m.Property is Identifier { Name: "y" });
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import { Read, WithEffects, Store } from "./point.js";
+                import assert from "node:assert/strict";
+                const events = [];
+                globalThis.mark = x => { events.push(x); return x; };
+                globalThis.save = point => { assert.deepEqual(point, { x: 11, y: 42 }); point.y++; };
+                assert.equal(Read(42), 42);
+                assert.equal(WithEffects(42), 42);
+                assert.deepEqual(events, [11, 42]);
+                assert.equal(Store(42), 43);
+                """);
+        }
+        finally { dir.Delete(true); }
     }
 
     [Fact]

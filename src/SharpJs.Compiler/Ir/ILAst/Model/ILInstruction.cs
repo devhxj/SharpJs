@@ -123,10 +123,11 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     }
 
     /// <summary>保留原调用的子项、返回表示和来源。词法树与控制流出口可能引用同一指令。</summary>
-    internal void InlineCall(Bindings.InlineTemplate template)
+    internal void InlineCall(Bindings.InlineTemplate template, Range? operands = null)
     {
         var call = (BoundCall)Operation;
-        Operation = call with { Target = new IrInlineCallTarget(template) };
+        if (operands is { } range) arguments = Children[range];
+        Operation = call with { Target = new IrInlineCallTarget(template), Arity = Children.Length };
     }
 
     /// <summary>原位替换存储操作，保持词法树与控制流出口引用的指令身份及结果约定。</summary>
@@ -137,7 +138,8 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
         Operation = updated;
     }
 
-    public override ILInstruction[] Children { get; } = children;
+    private ILInstruction[] arguments = children;
+    public override ILInstruction[] Children => arguments;
     public override InstructionFlags DirectFlags => Operation switch
     {
         BoundLoadConst or BoundLoadException or BoundUnary => InstructionFlags.None,

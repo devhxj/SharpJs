@@ -69,12 +69,12 @@ public static partial class RuntimeModule
         return result;
     }
 
-    private static void ObserveWinner(object? result, object? task)
+    private static unsafe void ObserveWinner(object? result, object? task)
     {
         var pair = JsRuntime.NewObject();
         JsRuntime.Set(pair, "$outer", result);
         JsRuntime.Set(pair, "$inner", task);
-        var complete = JsRuntime.BindReceiver(new Func<object?, object?, object?>(CompleteWinner), pair);
+        var complete = JsRuntime.BindReceiver(JsRuntime.Function(&CompleteWinner), pair);
         JsRuntime.PromiseThen(task, complete, complete);
     }
 
@@ -118,36 +118,36 @@ public static partial class RuntimeModule
         JsRuntime.InvokeMethod0(EnsureNotNull(Deref(value)), slot);
 
     [Jazor(Op.Import, RuntimeOp.AsyncIterable)]
-    public static object? AsyncIterable(object? source, string open, string move, string current, string dispose)
+    public static unsafe object? AsyncIterable(object? source, string open, string move, string current, string dispose)
     {
         var slots = JsRuntime.NewObject();
         JsRuntime.Set(slots, "$source", source);
         JsRuntime.Set(slots, "$move", move);
         JsRuntime.Set(slots, "$current", current);
         JsRuntime.Set(slots, "$dispose", dispose);
-        JsRuntime.Set(source, open, JsRuntime.BindReceiver(new Func<object?, object?, object?>(OpenAsyncCursor), slots));
+        JsRuntime.Set(source, open, JsRuntime.BindReceiver(JsRuntime.Function(&OpenAsyncCursor), slots));
         return source;
     }
 
-    private static object? OpenAsyncCursor(object? slots, object? token)
+    private static unsafe object? OpenAsyncCursor(object? slots, object? token)
     {
         var cursor = JsRuntime.AsyncIterator(JsRuntime.Get(slots, "$source"));
         JsRuntime.Set(cursor, JsRuntime.GetText(slots, "$move"),
-            JsRuntime.BindReceiver(new Func<object?, object?>(MoveAsyncCursor), cursor));
+            JsRuntime.BindReceiver(JsRuntime.Function(&MoveAsyncCursor), cursor));
         JsRuntime.Set(cursor, JsRuntime.GetText(slots, "$current"),
-            JsRuntime.BindReceiver(new Func<object?, object?>(ReadAsyncCursor), cursor));
+            JsRuntime.BindReceiver(JsRuntime.Function(&ReadAsyncCursor), cursor));
         JsRuntime.Set(cursor, JsRuntime.GetText(slots, "$dispose"),
-            JsRuntime.BindReceiver(new Func<object?, object?>(CloseAsyncCursor), cursor));
+            JsRuntime.BindReceiver(JsRuntime.Function(&CloseAsyncCursor), cursor));
         return cursor;
     }
 
-    private static object? MoveAsyncCursor(object? cursor)
+    private static unsafe object? MoveAsyncCursor(object? cursor)
     {
         var task = CreateTask();
         JsRuntime.Set(task, "$cursor", cursor);
         JsRuntime.PromiseThen(JsRuntime.Next(cursor),
-            JsRuntime.BindReceiver(new Func<object?, object?, object?>(CompleteAsyncMove), task),
-            JsRuntime.BindReceiver(new Func<object?, object?, object?>(RejectTask), task));
+            JsRuntime.BindReceiver(JsRuntime.Function(&CompleteAsyncMove), task),
+            JsRuntime.BindReceiver(JsRuntime.Function(&RejectTask), task));
         return task;
     }
 

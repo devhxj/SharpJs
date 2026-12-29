@@ -1,4 +1,6 @@
 using System.Text;
+using Acornima;
+using Acornima.Ast;
 using Microsoft.CodeAnalysis;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Emit;
@@ -12,6 +14,123 @@ namespace SharpJs.Compiler.Tests;
 /// <summary>同一份实现 DLL 必须先经过相同的结构化翻译，只有候选改写和最终依赖可以不同。</summary>
 public sealed class WhitelistOptimizationTests : TranslationTest
 {
+    private const string Comparer = "System.Collections.Generic.EqualityComparer<T>";
+    private const string Default = Comparer + " " + Comparer + "::get_Default()";
+    private const string Equal = "instance bool " + Comparer + "::Equals(T, T)";
+    private const string Hash = "instance int32 " + Comparer + "::GetHashCode(T)";
+    private const string Scalars = """
+        using System.Collections.Generic;
+        [SharpJs.Web.ESModule("scalar.mjs")]
+        public static class Scalar
+        {
+            public static bool Same(int a, int b) => EqualityComparer<int>.Default.Equals(a, b);
+            public static int Code(int n) => EqualityComparer<int>.Default.GetHashCode(n);
+        }
+        """;
+
+    private static string Close(string signature) => signature.Replace("T", "int32", StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ScalarConsumersHaveTheSameVerifiedInputsAndCanEliminateTheLastImport(bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Scalar.dll");
+            EmitAssembly(path, true, Scalars);
+            CompilationResult Translate(bool enabled, List<string> snapshot, OptimizationIndex? rules = null)
+            {
+                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+                var reader = new BaselineSnapshot(snapshot);
+                using var compilation = new CompilationSession(set, sourceMap: maps,
+                    optimizations: enabled ? new(rules) : null, observeBaseline: tree =>
+                    {
+                        // 只比较输入程序集。最后一个 Import 消失后，按需编译的自举模块也应消失。
+                        if (tree.Method.DisplayName.StartsWith("Scalar::", StringComparison.Ordinal)) reader.ReadTree(tree);
+                    });
+                var result = compilation.Emit();
+                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+                return result;
+            }
+            var before = new List<string>();
+            var after = new List<string>();
+            var baseline = Translate(false, before);
+            var optimized = Translate(true, after);
+            Assert.Equal(before, after);
+            Assert.Contains(before, s => s.Contains(Close(Equal)));
+            Assert.Contains(before, s => s.Contains(Close(Hash)));
+            Assert.Equal(2, before.Count(s => s.Contains(Close(Default))));
+            Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
+            Assert.Equal(baseline.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)),
+                optimized.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)));
+            Assert.Equal(baseline.Files.ToArray(), Translate(true, [], new(new())).Files.ToArray());
+            Assert.Equal(optimized.Files.ToArray(), Translate(true, []).Files.ToArray());
+            Assert.Equal(baseline.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)),
+                optimized.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)));
+            Assert.True(ScriptBytes(optimized) < ScriptBytes(baseline));
+            Assert.Contains("runtime.mjs", baseline.GeneratedModules.Paths);
+            Assert.Empty(optimized.GeneratedModules.Paths);
+            Assert.Empty(optimized.ModuleDependencies);
+            var functions = Functions(Parse(optimized, "scalar.mjs"));
+            Assert.True(Assert.Single(Nodes(functions["Same"]).OfType<ReturnStatement>()).Argument is
+                BinaryExpression { Operator: Operator.StrictEquality, Left: Identifier { Name: "a" }, Right: Identifier { Name: "b" } });
+            Assert.True(Assert.Single(Nodes(functions["Code"]).OfType<ReturnStatement>()).Argument is
+                BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: "n" }, Right: NumericLiteral { Value: 0 } });
+            foreach (var result in new[] { baseline, optimized })
+                await Execute(dir, result, """
+                    import assert from "node:assert/strict";
+                    import { Same, Code } from "./scalar.mjs";
+                    for (const n of [-2147483648, -1, 0, 1, 2147483647]) {
+                        assert.equal(Same(n, n), true);
+                        assert.equal(Same(n, ~n), false);
+                        assert.equal(Code(n), n);
+                    }
+                    """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public void ScalarProjectionRequiresBothResolvedDeclarationsAndExactOperandOrder()
+    {
+        var rules = WhiteList.CreateOptimizations();
+        var equal = Assert.Single(rules.Candidates, c => c.Signature == Equal);
+        var hash = Assert.Single(rules.Candidates, c => c.Signature == Hash);
+        void Check(OptimizationCandidate candidate, bool expected, string? exclude = null, string? scope = null)
+        {
+            var entries = new OptimizationDeclarations { Candidates = { candidate } };
+            if (exclude != null) entries.Exclusions.Add(new(exclude, scope, "excluded"));
+            var result = CompileApplication(Scalars, set =>
+            {
+                using var session = new CompilationSession(set, optimizations: new(new OptimizationIndex(entries)));
+                return session.Emit();
+            });
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            var actual = result.MethodTranslations.SelectMany(t => t.Decisions)
+                .Where(s => s.StartsWith("ILAst whitelist: ", StringComparison.Ordinal));
+            Assert.Equal(expected ? ["ILAst whitelist: " + Close(candidate.Signature)] : Array.Empty<string>(), actual);
+            var calls = Calls(Parse(result, "scalar.mjs"), "EqualityComparerDefault");
+            Assert.Equal(expected ? 1 : 2, calls.Count());
+        }
+        foreach (var candidate in new[] { equal, hash })
+        {
+            Check(candidate, true);
+            Check(candidate with { MethodToken = 0 }, false);
+            Check(candidate with { ProducerId = Guid.Empty }, false);
+            Check(candidate, true, Default, "Unrelated");
+            Check(candidate, false, Default);
+            Check(candidate, false, Close(Default), typeof(int).Assembly.GetName().Name);
+            Check(candidate, false, candidate.Signature);
+            Check(candidate, false, Close(candidate.Signature));
+        }
+        foreach (var expression in new[] { "__arg3 === __arg2", "__arg2 === __arg2", "__arg2 == __arg3", "(" })
+            Check(equal with { Expression = expression }, false);
+        foreach (var expression in new[] { "__arg1 | 0", "__arg2 | 1", "__arg2 >>> 0" })
+            Check(hash with { Expression = expression }, false);
+    }
+
     private const string Selection = """
         using SharpJs.Web;
         [ESModule("select.js")]

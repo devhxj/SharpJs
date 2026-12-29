@@ -1,3 +1,5 @@
+using System.Reflection.Metadata;
+
 namespace SharpJs.Compiler.Bindings;
 
 /// <summary>
@@ -68,9 +70,20 @@ public sealed class BindingTable
     /// <summary>隐式初始化按实际签名复用普通调用的范围及禁项裁决。禁项也是命中，须在验证时报告。</summary>
     internal bool TryGetDefaultValue(Metadata.AssemblySet set, Metadata.TypeInfo type, out BindingEntry entry)
     {
-        var signature = Scoped(set, type)?._defaultValues.GetValueOrDefault(type.Display) ??
-            _defaultValues.GetValueOrDefault(type.Display);
+        var local = Scoped(set, type);
+        var signature = local?._defaultValues.GetValueOrDefault(type.Display) ?? _defaultValues.GetValueOrDefault(type.Display);
         entry = null!;
+        if (!type.Args.IsEmpty && signature == null &&
+            (local?._defaultValues.ContainsKey(type.DefinitionName) == true || _defaultValues.ContainsKey(type.DefinitionName)))
+        {
+            // 使用闭合构造器签名重查，显式禁项也能约束未写出 newobj 的隐式初始化。
+            var header = new SignatureHeader(SignatureKind.Method, SignatureCallingConvention.Default, SignatureAttributes.Instance);
+            var ctor = new MethodSignature<Metadata.TypeInfo>(header, Metadata.TypeInfo.Void, type.Args.Length, 0, type.Args);
+            var name = Metadata.Naming.TypeWithArgs(type.DefinitionName, type.Args);
+            var closed = Metadata.Naming.MethodSignatureText(ctor, name + "::.ctor");
+            return TryGet(set, type, closed, out entry) &&
+                (entry.Status == BindingStatus.Refused || entry.DefaultValueFor == type.DefinitionName);
+        }
         return signature != null && TryGet(set, type, signature, out entry) &&
             (entry.Status == BindingStatus.Refused || entry.DefaultValueFor == type.Display);
     }

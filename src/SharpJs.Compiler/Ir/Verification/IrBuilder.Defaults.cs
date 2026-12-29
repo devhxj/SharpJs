@@ -43,7 +43,12 @@ public static partial class IrBuilder
     {
         if (plan.Error is { } error) return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} {error}");
         if (plan.Factory is { } factory)
-            return LowerBindingCall(ref ctx, insn, factory, factory.FullSignature, [], type, isConstructor: true);
+        {
+            foreach (var argument in plan.Arguments)
+                if (!PushDefault(ref ctx, insn, argument.Type!)) return false;
+            return LowerBindingCall(ref ctx, insn, factory, factory.FullSignature,
+                plan.Arguments.IsEmpty ? [] : type.Args, type, isConstructor: true);
+        }
         if (plan.Operation is { } operation)
         {
             var start = ctx.Stack.Count;

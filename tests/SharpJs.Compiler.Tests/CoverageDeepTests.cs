@@ -94,7 +94,7 @@ public sealed class CoverageDeepTests
                     new IrNewDelegate(4, 0, 1, "System.Action", 0),
                     new IrInvokeDelegate(4, StackType.Int32, 0, [1]),
                     new IrInvokeDelegate(null, null, 0, []),
-                    new IrNewArray(4, [0], "Int32Array", "System.Int32", null),
+                    new IrNewArray(4, [0], new(new TypeInfo("int32", TypeSource.Other), "Int32Array", null)),
                     new IrArrayLength(4, 0),
                     new IrLoadElem(4, StackType.Int32, 0, 1, false, "i4"),
                     new IrStoreElem(0, 1, 2, false, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other))),

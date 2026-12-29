@@ -27,7 +27,8 @@ internal sealed partial class ILAstPipeline
 
     /// <summary>检查模式沿用 ILSpy 的完整计划，执行模式保留已验证的调用和存储边界。</summary>
     /// <remarks>从上游计划按原顺序筛选。每个计划独占可变的块变换，防止保守重试改写常规计划。</remarks>
-    private static ImmutableArray<TransformStep> BuildTransformPlan(bool execution, bool conservative, HighLevelStatements recovery)
+    private static ImmutableArray<TransformStep> BuildTransformPlan(bool execution, bool conservative, HighLevelStatements recovery,
+        bool recoverIterator = false)
     {
         var steps = ImmutableArray.CreateBuilder<TransformStep>();
         foreach (var transform in CSharpDecompiler.GetILTransforms())
@@ -39,9 +40,10 @@ internal sealed partial class ILAstPipeline
                     if (!conservative) steps.Add(new TransformStep(new EarlyValues(), nameof(EarlyExpressionTransforms)));
                     continue;
                 }
-                if (ExcludeFromExecution(transform, conservative)) continue;
+                if (transform is YieldReturnDecompiler ? !recoverIterator : ExcludeFromExecution(transform, conservative)) continue;
+                // 恢复树的站点分别属于 MoveNext 和清理方法。入口没有可供合并读写的原始赋值证据。
                 if (transform is BlockILTransform group && group.PostOrderTransforms.Any(t => t is StatementTransform))
-                    ConfigureStatements(group, conservative, recovery);
+                    ConfigureStatements(group, conservative || recoverIterator, recovery);
             }
             var stage = transform is BlockILTransform block ? block.ToString() : transform.GetType().Name;
             steps.Add(new TransformStep(transform, stage));
@@ -53,7 +55,7 @@ internal sealed partial class ILAstPipeline
     {
         // 闭包和状态机还原会吞掉原始调用。目标端还要按地址判断值复制，
         // 并在确定词法作用域之后独立命名局部变量。
-        if (transform is DetectCatchWhenConditionBlocks or YieldReturnDecompiler or AsyncAwaitDecompiler
+        if (transform is DetectCatchWhenConditionBlocks or AsyncAwaitDecompiler
             or SwitchOnNullableTransform or FixRemainingIncrements or DelegateConstruction
             or LocalFunctionDecompiler or TransformDisplayClassUsage or Transforms.CopyPropagation
             or Transforms.AssignVariableNames or IntroduceDynamicTypeOnLocals or IntroduceRefReadOnlyModifierOnLocals)
@@ -95,13 +97,13 @@ internal sealed partial class ILAstPipeline
         postOrder.Add(recovery);
     }
 
-    private TransformPlan GetTransformPlan(bool conservative)
+    private TransformPlan GetTransformPlan(bool conservative, bool recoverIterator)
     {
         // Inspection mode ignores conservative; execution mode keeps separate
         // transform instances because its selected transform set differs.
-        var key = execution && conservative;
+        var key = (execution && conservative, execution && recoverIterator);
         if (transformPlans.TryGetValue(key, out var plan)) return plan;
-        plan = new TransformPlan(BuildTransformPlan(execution, conservative, recovery));
+        plan = new TransformPlan(BuildTransformPlan(execution, conservative, recovery, recoverIterator));
         TransformPlanBuildCount++;
         transformPlans.Add(key, plan);
         return plan;

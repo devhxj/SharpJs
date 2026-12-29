@@ -94,6 +94,10 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     /// <summary>开放声明可命中多个闭合调用，ILAst 上的精确排除只约束实际调用的实例。</summary>
     internal string Signature { get; init; } = Binding.FullSignature;
     internal SignatureScope DeclaringScope { get; init; }
+    /// <summary>闭合默认比较器的原语表示。只有直接读取工厂时才有此事实，不能从擦除后的字符串还原。</summary>
+    internal PrimitiveTypeCode DefaultComparison { get; init; }
+    /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
+    internal IrArrayLayout? ArrayFactory { get; init; }
 }
 
 public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget;
@@ -282,13 +286,20 @@ public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, in
 /// <summary>原生引用使用声明的 JS 构造器校验。结构化记录没有构造器，擦除的联合值没有引用协变。</summary>
 internal sealed record NativeArrayElement(string? Constructor, bool IsValueType);
 
-/// <summary>向量与矩形数组共用按 CIL 顺序排列的各维长度。ElementDefault 非空时按该闭合类型逐项构造默认值。</summary>
-public sealed record IrNewArray(int Slot, ImmutableArray<int> Dimensions, string? TypedArrayCtor, string ElemTypeTag,
-    TypeInfo? ElementDefault) : IrOp
+/// <summary>直接分配与自举数组工厂共享的元素表示。ElementDefault 非空时逐项构造该闭合类型的默认值。</summary>
+public sealed record IrArrayLayout(TypeInfo Element, string? TypedArrayCtor, TypeInfo? ElementDefault)
 {
+    internal string ElemTypeTag => TypeFacts.RuntimeTypeTag(Element);
     internal NativeArrayElement? NativeElement { get; init; }
     internal ImmutableArray<string> CovariantTags { get; init; }
+    /// <summary>普通数组用元素类型直接装箱。可空值和枚举需要额外的载荷标签或声明表。</summary>
+    internal object? ElementBox { get; init; }
+    internal bool NeedsTags => !CovariantTags.IsDefaultOrEmpty || ElementBox != null;
+    internal static RuntimeOp Allocation(int rank) => rank == 1 ? RuntimeOp.NewArr : RuntimeOp.RectangularArray;
 }
+
+/// <summary>向量与矩形数组共用按 CIL 顺序排列的各维长度。</summary>
+public sealed record IrNewArray(int Slot, ImmutableArray<int> Dimensions, IrArrayLayout Layout) : IrOp;
 
 public sealed record IrArrayLength(int Slot, int ArraySlot) : IrOp;
 

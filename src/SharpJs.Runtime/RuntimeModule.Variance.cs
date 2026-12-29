@@ -27,10 +27,9 @@ public static partial class RuntimeModule
         return type;
     }
 
-    private static bool MatchesCollection(object? value, string type)
+    private static bool MatchesArrayInterface(object? value, string type)
     {
-        var list = JsRuntime.Get(value, "$listTypes");
-        if (JsRuntime.Equal(type, "System.Array")) return JsRuntime.IsNullish(list);
+        if (JsRuntime.Equal(type, "System.Array")) return true;
         if (JsRuntime.Equal(type, "System.Collections.IEnumerable") || JsRuntime.Equal(type, "System.Collections.IList") ||
             JsRuntime.Equal(type, "System.Collections.ICollection")) return true;
         if (!JsRuntime.StartsWith(type, "System.Collections.Generic.") ||
@@ -41,8 +40,6 @@ public static partial class RuntimeModule
         if (!variant && !JsRuntime.StartsWith(type, "System.Collections.Generic.IList<") &&
             !JsRuntime.StartsWith(type, "System.Collections.Generic.ICollection<")) return false;
         string element = CanonicalElement(ClosedArguments(type)[0]);
-        if (JsRuntime.IsNotNullish(list))
-            return variant ? JsRuntime.ArrayIncludes(list, element) : JsRuntime.StrictEquals(JsRuntime.GetIndex(list, 0), element);
         string vector = JsRuntime.Concat2(element, "[]");
         if (JsRuntime.Equal(JsRuntime.GetText(value, "$type"), vector)) return true;
         if (!JsRuntime.GetBoolean(value, "$isRefArray")) return false;

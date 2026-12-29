@@ -82,7 +82,7 @@ public sealed class LoweringMatrixTests
         });
         var ops = Assert.Single(method.Blocks).Ops;
         Assert.Equal(2, ops.OfType<IrNewArray>().Count());
-        Assert.All(ops.OfType<IrNewArray>(), a => Assert.Equal(ctor, a.TypedArrayCtor));
+        Assert.All(ops.OfType<IrNewArray>(), a => Assert.Equal(ctor, a.Layout.TypedArrayCtor));
         Assert.Equal(2, ops.OfType<IrLoadElem>().Count());
         Assert.All(ops.OfType<IrLoadElem>(), read =>
         {

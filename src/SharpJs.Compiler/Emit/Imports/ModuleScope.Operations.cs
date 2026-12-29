@@ -17,7 +17,8 @@ public static partial class JsEmitter
 
             if (ir.StateMachine?.Kind == StateMachineKind.AsyncIterator)
                 UseHelper(RuntimeOp.AsyncIterable);
-            foreach (var local in ir.Locals)
+            var (sites, helpers, locals) = Frontend.Dependencies(ir);
+            foreach (var local in locals)
                 if (local.StructInitJsType is { } initType)
                     ReferencedTypes.Add(initType);
                 else
@@ -42,11 +43,18 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.UnwindResume);
                 }
             }
-            var (sites, helpers) = Frontend.Dependencies(ir);
             foreach (var helper in helpers) UseHelper(helper);
             foreach (var site in sites)
                 foreach (var op in site)
                     CollectOperation(op, cctorFieldReads);
+        }
+
+        private void CollectArray(IrArrayLayout layout, int rank)
+        {
+            UseHelper(IrArrayLayout.Allocation(rank));
+            if (layout.NeedsTags) UseHelper(RuntimeOp.TagArray);
+            if (layout.ElementBox is IrBuilder.EnumDescriptor) UseHelper(RuntimeOp.EnumToString);
+            if (layout.ElementDefault is { } element) CollectDefault(element);
         }
 
         private void CollectOperation(BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
@@ -175,6 +183,11 @@ public static partial class JsEmitter
                 case BoundCall { Target: IrBoundCallTarget target }:
                     UseSelfHosted(target.Binding);
                     if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
+                    if (target.ArrayFactory is { } factory)
+                    {
+                        Reserve("$length");
+                        CollectArray(factory, 1);
+                    }
                     break;
                 case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                     _imports.AddPeer(target, name);
@@ -213,9 +226,7 @@ public static partial class JsEmitter
                     if (id.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
                 case BoundNewArray na:
-                    UseHelper(na.Allocation);
-                    if (!na.CovariantTags.IsDefaultOrEmpty) UseHelper(RuntimeOp.TagArray);
-                    if (na.ElementDefault is { } element) CollectDefault(element);
+                    CollectArray(na.Layout, na.Rank);
                     break;
                 case BoundArrayLength:
                     UseHelper(RuntimeOp.LdLen);

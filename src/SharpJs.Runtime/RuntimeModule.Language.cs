@@ -59,13 +59,13 @@ public static partial class RuntimeModule
     /// <remarks>同一个结构体按 T 或 Nullable&lt;T&gt; 存储时需独立复制，按 object 存储时保留原箱。
     /// 复制掩码来自闭合字段类型，不能根据 JS 对象外形推断。</remarks>
     [Jazor(Op.Import, RuntimeOp.TupleCreate)]
-    public static object TupleCreate(string tag, int layout, object? items)
+    public static unsafe object TupleCreate(string tag, int layout, object? items)
     {
         var tuple = JsRuntime.NewObject();
         JsRuntime.Set(tuple, "$type", tag);
         JsRuntime.SetInt32(tuple, "$layout", layout);
         JsRuntime.Set(tuple, "$items", items);
-        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(new Func<object?, object?, object>(CopyTuple), tuple));
+        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(JsRuntime.Function(&CopyTuple), tuple));
         return tuple;
     }
 
@@ -187,6 +187,13 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNotNullish(JsRuntime.Get(a, "$fieldsEqual")))
             return JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type")) &&
                 JsRuntime.Truthy(JsRuntime.InvokeMethod1(a, "$fieldsEqual", b));
+        if (IsKeyValuePair(a))
+        {
+            if (!IsKeyValuePair(b)) return false;
+            var fields = PairTypes(tag);
+            return FieldEquals(JsRuntime.Get(a, "$key"), JsRuntime.Get(b, "$key"), fields[0]) &&
+                FieldEquals(JsRuntime.Get(a, "$value"), JsRuntime.Get(b, "$value"), fields[1]);
+        }
         if (JsRuntime.IsTuple(a) && JsRuntime.IsTuple(b))
         {
             if (!JsRuntime.StrictEquals(JsRuntime.Get(a, "$type"), JsRuntime.Get(b, "$type"))) return false;
@@ -210,6 +217,14 @@ public static partial class RuntimeModule
             return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(item, "$objectString"));
         if (IsBox(item) && JsRuntime.IsNullish(JsRuntime.Get(item, "$clone")))
             return ObjectString(item);
+        if (IsKeyValuePair(item))
+        {
+            // 字段只读。调用可变结构体的 ToString 时不能让它改写键值对中的存储。
+            var fields = PairTypes(tag);
+            var key = ValueToString(ValueArgument(JsRuntime.Get(item, "$key")), fields[0]);
+            var field = ValueToString(ValueArgument(JsRuntime.Get(item, "$value")), fields[1]);
+            return JsRuntime.Concat2("[", JsRuntime.Concat2(key, JsRuntime.Concat2(", ", JsRuntime.Concat2(field, "]"))));
+        }
         if (!JsRuntime.IsTuple(item)) return PrimitiveText(item, tag);
         return JsRuntime.Concat2("(", JsRuntime.Concat2(TupleContents(item), ")"));
     }
@@ -229,16 +244,6 @@ public static partial class RuntimeModule
         return result;
     }
 
-    [Jazor(Op.Import, RuntimeOp.EqualityComparerDefault)]
-    public static object EqualityComparerDefault(string tag) => TypeHandle(tag);
-
-    [Jazor(Op.Import, RuntimeOp.EqualityComparerEquals)]
-    public static bool EqualityComparerEquals(object? comparer, object? left, object? right, string tag) =>
-        ValueEquals(left, right, tag);
-
-    [Jazor(Op.Import, RuntimeOp.EqualityComparerHash)]
-    public static int EqualityComparerHash(object? comparer, object? value, string tag) => ValueHash(value, tag);
-
     [Jazor(Op.Import, RuntimeOp.NullableCompareTyped)]
     public static int NullableCompareTyped(object? left, object? right, string tag)
     {
@@ -252,9 +257,20 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.NullableEqualsTyped)]
     public static bool NullableEqualsTyped(object? left, object? right, string tag) => ValueEquals(left, right, tag);
 
-    [Jazor(Op.Import, RuntimeOp.EnumHasFlag)]
-    public static bool EnumHasFlag(object? receiver, object? flag) =>
-        JsRuntime.ContainsBits(Payload(Deref(receiver)), Payload(Deref(flag)));
+    /// <summary>两个箱必须来自同一个枚举定义。JS 的按位操作本身无法区分同值枚举。</summary>
+    [Jazor(Op.Import, "instance bool System.Enum::HasFlag(System.Enum)", DifferentialCase = "language:enums/EnumFlags.cs")]
+    public static bool EnumHasFlag(object? receiver, object? flag)
+    {
+        EnsureNotNull(receiver);
+        if (JsRuntime.IsNullish(flag)) throw new ArgumentNullException("flag");
+        if (!IsBoxOf(flag, JsRuntime.GetText(receiver, "$type")))
+            throw new ArgumentException("The flag must be of the same enum type.");
+        var bits = ReadBox(receiver);
+        var mask = ReadBox(flag);
+        // JS 对 Number 的按位运算产生有符号 i4，UInt32 高位掩码也要用同一表示。
+        if (JsRuntime.Equal(JsRuntime.TypeOf(mask), "number")) mask = JsRuntime.SignedNumber(mask);
+        return JsRuntime.ContainsBits(bits, mask);
+    }
 
     /// <summary>箱子只携带共享表的引用。格式化时读取当前值，保留 unbox 写回，不为每个箱子创建委托。</summary>
     [Jazor(Op.Import, RuntimeOp.BoxEnum)]

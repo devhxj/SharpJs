@@ -114,11 +114,14 @@ public static partial class IrBuilder
 
     /// <summary>保留取址时的闭合表示。Span 等值类型可以用 JS 对象表示，同时无需深复制。</summary>
     private static StackType? ValueStorage(ref LowerContext ctx, TypeInfo type, bool copy)
+        => ValueStorage(ctx.Set, ctx.Formatter, type, copy);
+
+    private static StackType? ValueStorage(AssemblySet set, TypeNameFormatter formatter, TypeInfo type, bool copy)
     {
-        if (copy) return StorageStack(ctx.Formatter, type, copy);
+        if (copy) return StorageStack(formatter, type, copy);
         if (TypeShapeInfo.HasByReferenceShape(type) || TypeShapeInfo.HasVectorShape(type) ||
-            !TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter) || TypeFacts.IsHostValue(ctx.Set, type)) return null;
-        return StorageStack(ctx.Formatter, type);
+            !TypeFacts.IsValueType(set, type, formatter) || TypeFacts.IsHostValue(set, type)) return null;
+        return StorageStack(formatter, type);
     }
 
     private static TypeInfo OperandType(ref LowerContext ctx, IlInstruction insn) =>

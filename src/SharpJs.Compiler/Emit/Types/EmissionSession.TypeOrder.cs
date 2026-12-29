@@ -63,7 +63,9 @@ public static partial class JsEmitter
                 if (!visited.Add(type)) return;
                 string? baseName = null;
                 if (TypeFacts.HasDirectBaseInSameSet(set, type.Assembly, type.Handle, formatter,
-                    out var baseAsm, out var baseDef, out var baseArgs, type.TypeArgs))
+                    out var baseAsm, out var baseDef, out var baseArgs, type.TypeArgs, includeFramework: true) &&
+                    (!FrameworkAssembly.IsFramework(baseAsm) ||
+                     reachability.FrameworkBodies.HasLayout(baseAsm, baseDef, TypeArgumentKey(baseArgs))))
                 {
                     var key = (set.IndexOf(baseAsm), MetadataTokens.GetToken(baseDef), TypeArgumentKey(baseArgs));
                     if (byKey.TryGetValue(key, out var baseType))
@@ -74,7 +76,7 @@ public static partial class JsEmitter
                 }
                 else
                 {
-                    // 框架基类不发射 JS 原型。第一层用户异常需要原生 Error 的内部槽，后代沿用用户继承链。
+                    // 无托管布局的框架基类没有 JS 原型。第一层用户异常需要原生 Error 的内部槽，后代沿用用户继承链。
                     var parent = type.Assembly.Metadata.GetTypeDefinition(type.Handle).BaseType;
                     if (!parent.IsNil && bindings.IsExceptionBase(TokenResolver.TypeOf(type.Assembly, parent, formatter,
                         new(type.TypeArgs, [])))) baseName = nameof(Web.Error);

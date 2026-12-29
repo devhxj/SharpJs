@@ -95,9 +95,12 @@ internal sealed partial class ILAstTranslation
                 site = owner.Site(store);
             if (site.LastOrDefault() is BoundInitObj init)
                 return Operation(init with { IsRefCell = false }, origin);
+            // 闭合泛型的 default(T) 可在验证时确定为标量零值或 null。ILSpy 仍将 T 标为 VT。
+            if (site is [BoundLoadConst literal, BoundStoreIndirect])
+                return Operation(literal, origin);
             // ILSpy 内联 default 后只保留值。复用验证过的整段构造过程（包括嵌套默认值），
             // 仅移除已消去的写回。若构造仍依赖外部操作数，Expand 会拒绝该变换。
-            if (owner.projection.StoresFactoryResult(site))
+            if (owner.Projection(inst).StoresFactoryResult(site))
                 return Expand(inst, site[..^1], [], prefix);
             return inst.ResultType switch
             {

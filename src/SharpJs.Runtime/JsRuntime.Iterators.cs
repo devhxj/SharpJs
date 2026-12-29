@@ -27,7 +27,4 @@ internal static partial class JsRuntime
 
     [ESInline("__arg1[__arg2]")]
     public static extern string? GetStringAt(object? array, int index);
-
-    [ESInline("__arg1.toLowerCase()")]
-    public static extern string Lowercase(object? key);
 }

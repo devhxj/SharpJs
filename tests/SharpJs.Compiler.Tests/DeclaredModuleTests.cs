@@ -122,7 +122,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             {
                 [Jazor(Op.Import, "instance void System.Collections.Generic.Stack<T>::.ctor()",
                     modulePath: "facts.js", PassSequenceType = true)]
-                public static object Describe(string type, string elements) => new[] { type, elements };
+                public static object Describe(string types, object box) => new object[] { types, box };
 
                 [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::.ctor()", modulePath: "facts.js")]
                 public static object Plain() => "unchanged";
@@ -141,7 +141,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Words, Numbers, Plain } from "./app.js";
-            assert.deepEqual(Array.from(Words()), ["System.Collections.Generic.Stack<string>", "System.String|System.Object"]);
+            assert.deepEqual(Array.from(Words()), ["System.Collections.Generic.Stack<string>", null]);
             assert.deepEqual(Array.from(Numbers()), ["System.Collections.Generic.Stack<int32>", "System.Int32"]);
             assert.equal(Plain(), "unchanged");
             """);
@@ -220,6 +220,39 @@ public sealed class DeclaredModuleTests : TranslationTest
             import { Run } from "./app.js";
             assert.equal(Run(), {{expected}});
             """);
+    }
+
+    [Theory]
+    [InlineData("default(KeyValuePair<int, string>).Key", true)]
+    [InlineData("(new KeyValuePair<int, string>[1])[0].Key", true)]
+    [InlineData("new KeyValuePair<int, string>(3, null).Key", true)]
+    [InlineData("(new KeyValuePair<string, int>[1])[0].Value", false)]
+    [InlineData("(new KeyValuePair<int, string>?[1])[0].HasValue ? 1 : 0", false)]
+    public void ComponentFactoryPreservesClosedRestrictionsAndNullableDefaults(string expression, bool rejected)
+    {
+        var result = CompileWithProducer("""
+            using SharpJs.Bindings;
+            static class Rules
+            {
+                [Jazor(Op.Reject, "instance void System.Collections.Generic.KeyValuePair<int32, string>::.ctor(int32, string)",
+                    TargetAssembly = "System.Private.CoreLib", Note = "restricted pair")]
+                public static extern void Block();
+            }
+            """, $$"""
+            using System.Collections.Generic;
+            [SharpJs.Web.ESModule("pairs.js")]
+            public static class App
+            {
+                public static int Run() => {{expression}};
+            }
+            """);
+        Assert.Equal(!rejected, result.Success);
+        if (!rejected) Assert.Empty(result.Diagnostics);
+        else
+        {
+            Assert.Empty(result.Files);
+            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("restricted pair"));
+        }
     }
 
     [Fact]

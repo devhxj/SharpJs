@@ -376,12 +376,18 @@ public sealed class SelfHostedBindingTests
         var (coreEntries, _, _) = ProducerFixture.Read(coreSet, coreSet.Main);
         var coreTable = BindingTable.Default.Merge(coreEntries);
         Assert.True(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(System.Collections.Generic.IEqualityComparer<string>)", out var dictCmp));
-        Assert.Equal(JsNaming.HashName("instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)"), dictCmp.RuntimeExport);
-        Assert.False(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(int32)", out _));
+        Assert.Equal("WithComparer", dictCmp.RuntimeExport);
+        Assert.Equal(ImportArguments.SequenceType | ImportArguments.ComparerSlots, dictCmp.ExtraArguments);
+        Assert.Equal(new ComparisonArgument(0, 0), dictCmp.Comparison);
+        Assert.True(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(int32)", out var capacity));
+        Assert.Equal("WithCapacity", capacity.RuntimeExport);
+        Assert.Equal(ImportArguments.SequenceType, capacity.ExtraArguments);
+        Assert.False(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(int64)", out _));
+        Assert.False(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(System.Collections.Generic.IEqualityComparer<int32>)", out _));
 
         // Nested generics + byref parameter (V&) match cleanly.
         Assert.True(coreTable.TryGet("instance bool System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int32>>::TryGetValue(string, System.Collections.Generic.List<int32>&)", out var tryGet));
-        Assert.Equal(JsNaming.HashName("instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)"), tryGet.RuntimeExport);
+        Assert.Equal("TryGetValue", tryGet.RuntimeExport);
     }
 
     [Fact]

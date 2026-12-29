@@ -209,14 +209,13 @@ public sealed class NativeExceptionTests
         var cancellation = TestContext.Current.CancellationToken;
         await File.WriteAllTextAsync(file, """
             import assert from "node:assert/strict";
-            import { _8a74d26540912628 as count, _ab4af6687b953815 as sum,
-                     _b1166f8aa648e20c as first, _f536c7d7b3e1ce40 as materialize,
-                     _628092e4f4b1d083 as where, _decac836516a89d1 as select } from "./clr/EnumerableModule.js";
+            import { Count as count, Sum as sum, First as first, ToList as materialize,
+                     Where as where, Select as select } from "./clr/EnumerableModule.js";
             function list(source) {
               const type = "System.Collections.Generic.List<int32>";
               const result = materialize(source, type, "System.Int32");
               assert.equal(result.$type, type);
-              assert.deepEqual(result.$listTypes, ["System.Int32"]);
+              assert.equal(result.$elementBox, "System.Int32");
               assert.equal(result.$listVersion, 0);
               return Array.from(result);
             }

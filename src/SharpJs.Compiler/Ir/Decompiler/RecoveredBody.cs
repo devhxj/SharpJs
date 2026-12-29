@@ -21,12 +21,12 @@ internal sealed partial class ILAstTranslation
     {
         recovered = null;
         var kind = SuspensionShape.Classify(input.ReturnType).Kind;
-        if (kind == null || pipeline.RecoverExport(input, kind.Value) is not { Function: { } function } result ||
+        if (kind == null || pipeline.RecoverExport(input, kind.Value, bindings) is not { Function: { } function } result ||
             function.Body is not IL.BlockContainer { Kind: IL.ContainerKind.Normal }) return null;
         // 迭代器包装器会读取全局 Symbol.iterator 或 Symbol.asyncIterator。
         // 同名形参会遮蔽全局绑定，必须保留显式状态机。
         if (kind != StateMachineKind.Async && input.Parameters.Any(p => p.Name == "Symbol")) return null;
-        var locals = function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.StackSlot &&
+        var locals = bindings?.Variables ?? function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.StackSlot &&
             v.StackType is IL.StackType.I4 or IL.StackType.I8 or IL.StackType.F4 or IL.StackType.F8 or IL.StackType.Obj).ToArray();
         var returnType = kind == StateMachineKind.Async ? AsyncResultType(input.ReturnType) : TypeInfo.Void;
         // 恢复的 async 方法直接返回结果，沿用入口对 Promise 结果确定的边界表示。
@@ -37,23 +37,24 @@ internal sealed partial class ILAstTranslation
         if (returnMarshal.Kind == ValueKind.Boolean) return null;
         var points = function.MoveNextMethod?.MetadataToken is { Kind: HandleKind.MethodDefinition } handle
             ? pipeline.Symbols?.Read(input.Assembly!, (MethodDefinitionHandle)handle) : null;
-        var localSlots = new IrLocal[locals.Length];
-        for (var i = 0; i < locals.Length; i++)
+        var localSlots = bindings?.Locals ?? [.. locals.Select((local, i) =>
         {
-            var stack = ScalarRepresentation(locals[i].StackType);
+            var stack = ScalarRepresentation(local.StackType);
             var type = RecoveredType(stack);
             // F4 和 F8 都提升为 float64，局部槽不额外舍入。
-            localSlots[i] = new IrLocal(i, type, stack, MarshallingTable.For(type), false, false, false, null);
-        }
+            return new IrLocal(i, type, stack, MarshallingTable.For(type), false, false, false, null);
+        })];
         var signature = new MethodSignature(input.DisplayName, false, returnType, returnMarshal,
-            input.Parameters, [.. localSlots], [], points);
+            input.Parameters, localSlots, [], points);
         var visitor = new ILAstTranslation(result, new BoundMethod(signature), pipeline.Bindings, null)
             { recoveredInput = input, iterator = bindings };
         visitor.target.Suspension = kind;
         for (int i = 0; i < locals.Length; i++)
         {
             var variable = visitor.target.Locals[i];
-            variable.StoreCount = locals[i].StoreCount + locals[i].AddressCount;
+            variable.StoreCount = locals[i].StoreCount;
+            variable.AddressCount = locals[i].AddressCount;
+            variable.UsesInitialValue = locals[i].UsesInitialValue;
             visitor.variables.Add(locals[i], variable);
         }
         try
@@ -68,6 +69,11 @@ internal sealed partial class ILAstTranslation
             tree.Decisions.Add("native: " + kind);
             recovered = result;
             return tree;
+        }
+        catch (Rejected rejected) when (kind == StateMachineKind.Iterator)
+        {
+            var offset = rejected.Offset is { } il ? $" @IL_{il:X4}" : "";
+            throw new StructuredMethodPipeline.TranslationFailure($"{input.DisplayName}{offset} — {rejected.Message}");
         }
         catch (Rejected) { return null; }
     }
@@ -104,7 +110,9 @@ internal sealed partial class ILAstTranslation
 
     private BoundOperation[] RecoveredSite(IL.ILInstruction node) => node switch
     {
-        _ when iterator?.Sites.TryGetValue(node, out var site) == true => site.Source.Sites[site.Offset],
+        _ when iterator?.Sites.TryGetValue(node, out var site) == true => site.Operations,
+        _ when iterator?.Storage.TryGetValue(node, out var storage) == true => storage,
+        _ when iterator != null => [],
         IL.BinaryNumericInstruction { CheckForOverflow: false, IsLifted: false, ResultType: IL.StackType.I4 } op =>
             [Arithmetic(op, op.Operator)],
         IL.LdObj { Target: IL.LdsFlda field } => [ReadField(Field(field), node.ResultType)],
@@ -126,7 +134,8 @@ internal sealed partial class ILAstTranslation
                 return true;
             case IL.YieldReturn item when target.Suspension != StateMachineKind.Async:
                 var value = expressions.Read(item.Value, stores);
-                if (value.ResultType is not (StackType.Int32 or StackType.Int64 or StackType.Float64 or StackType.NativeInt or StackType.Object))
+                if (value.ResultType is not (StackType.Int32 or StackType.Int64 or StackType.Float64 or StackType.NativeInt or StackType.Object)
+                    && !(iterator != null && value.ResultType == StackType.ValueType))
                     throw new Rejected(item, "unsupported yield value type");
                 var position = value.Origin ?? Origin(item);
                 stores.Add(new StLoc(null, Operation(new BoundSuspend(true), position, value), position));

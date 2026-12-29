@@ -7,27 +7,223 @@ internal static partial class JsRuntime
     // Map 是原生索引。条目位置和 CLR 可观察的枚举顺序由载体分别保存。
     [ESInline("__arg1.$buckets")]
     internal static extern Map<object?, int>? KeyBuckets(object? storage);
+
+    [ESInline("new Map(__arg1)")]
+    internal static extern Map<object?, int> CopyBuckets(Map<object?, int>? buckets);
 }
 
 public static partial class RuntimeModule
 {
+    /// <summary>显式比较器保留原实例。未提供实例时与 EqualityComparer&lt;T&gt;.Default 共享闭合工厂。</summary>
+    public static object KeyComparer(object? storage, string types, string element) =>
+        JsRuntime.Get(EnsureNotNull(storage), "$keyComparer") ?? EqualityComparerDefault(types, element);
+
+    /// <summary>字典、集合和查询共用的比较器策略。用户方法须保留原接收者和实际闭合的接口槽。</summary>
+    /// <remarks>用户比较器可能是装箱的可变结构体。不能拆箱或复制它，也不能把比较器挂在键对象上。
+    /// 默认比较器可能通过逆变传入，实际载荷取自工厂。序号比较器保留原键，仅对索引做大小写转换。</remarks>
+    public static void AttachKeyComparer(object? storage, object? comparer, string? equals, string? hash)
+    {
+        if (JsRuntime.IsNullish(comparer)) return;
+        JsRuntime.Set(storage, "$keyComparer", comparer);
+        if (JsRuntime.GetBoolean(comparer, "$ordinal"))
+            JsRuntime.Set(storage, JsRuntime.KeyNormalizer, JsRuntime.Get(comparer, JsRuntime.KeyNormalizer));
+        else if (JsRuntime.IsNotNullish(JsRuntime.Get(comparer, "$comparison")))
+            JsRuntime.Set(storage, "$comparison", JsRuntime.Get(comparer, "$comparison"));
+        else
+        {
+            // 只读 Count 或 Comparer 的程序不需要调用槽，编译器会裁剪这些方法。
+            JsRuntime.Set(storage, "$keyEquals", equals);
+            JsRuntime.Set(storage, "$keyHash", hash);
+        }
+    }
+
     /// <summary>基元可直接使用 SameValueZero，引用和函数需要考虑装箱值、用户重写与委托调用列表。</summary>
     private static bool NeedsKeyHash(object? value) =>
         JsRuntime.IsNotNullish(value) && (JsRuntime.Equal(JsRuntime.TypeOf(value), "object") || IsFunction(value));
 
+    /// <summary>字典和集合使用相同的槽位和游标。只有字典需要在每个有效键旁保存一个值。</summary>
+    /// <remarks>JS Set 会合并正负零，删除后插入始终排在末尾。按键表的实际位置枚举，
+    /// 既能复用空位，也允许用户比较器区分共用一个 JS 表示的值。</remarks>
+    public static unsafe object CreateKeyCollection(bool dictionary, string types, object? box)
+    {
+        var storage = JsRuntime.NewObject();
+        RegisterSequence(storage, dictionary ? DictionaryKind : SetKind, types, box);
+        ResetKeyStorage(storage, dictionary);
+        JsRuntime.SetInt32(storage, "$version", 0);
+        JsRuntime.SetIterator(storage, JsRuntime.BindReceiver(JsRuntime.Function(&OpenKeyCursor), storage));
+        return storage;
+    }
+
+    private static unsafe object? OpenKeyCursor(object? storage)
+    {
+        var cursor = JsRuntime.NewObject();
+        JsRuntime.Set(cursor, "storage", storage);
+        JsRuntime.SetInt32(cursor, "version", JsRuntime.GetInt32(storage, "$version"));
+        JsRuntime.SetInt32(cursor, "index", 0);
+        JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(JsRuntime.Function(&AdvanceKeyCursor), cursor));
+        return cursor;
+    }
+
+    // 只有插入新键使活动枚举器失效。每次移动重新读取槽位，反映覆盖、删除和清空。
+    private static object? AdvanceKeyCursor(object? cursor)
+    {
+        var storage = JsRuntime.Get(cursor, "storage");
+        if (JsRuntime.GetInt32(cursor, "version") != JsRuntime.GetInt32(storage, "$version"))
+            throw new InvalidOperationException("Collection was modified.");
+        int index = NextKeyIndex(storage, JsRuntime.GetInt32(cursor, "index"));
+        if (index < 0) return CursorResult(true, JsRuntime.Undefined());
+        JsRuntime.SetInt32(cursor, "index", index + 1);
+        return CursorResult(false, KeyEntryAt(storage, index));
+    }
+
+    // 枚举和 CopyTo 按相同顺序跳过空闲槽。直接读取槽位，不能再次调用用户的散列或相等方法。
+    private static int NextKeyIndex(object? storage, int start)
+    {
+        var keys = JsRuntime.Get(storage, "$keys");
+        var next = JsRuntime.Get(storage, "$next");
+        for (int i = start; i < JsRuntime.Length(keys); i++)
+            if (JsRuntime.IntegerValue(JsRuntime.GetIndex(next, i)) >= -1) return i;
+        return -1;
+    }
+
+    private static object? KeyEntryAt(object? storage, int index)
+    {
+        var key = JsRuntime.GetIndex(JsRuntime.Get(storage, "$keys"), index);
+        var values = JsRuntime.Get(storage, "$values");
+        return JsRuntime.IsNullish(values) ? key : CreateKeyValuePair(key, JsRuntime.GetIndex(values, index));
+    }
+
+    /// <summary>按指定的上限复制。HashSet 允许 count 超过已有元素数，但仍按请求的 count 验证目标容量。</summary>
+    public static void CopyKeyEntries(object? storage, object? array, int arrayIndex, int count)
+    {
+        if (JsRuntime.IsNullish(storage)) throw new NullReferenceException();
+        if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
+        if (IsDictionaryCarrier(storage))
+        {
+            if (arrayIndex < 0 || arrayIndex > JsRuntime.Length(array)) throw new ArgumentOutOfRangeException("index");
+        }
+        else if (arrayIndex < 0) throw new ArgumentOutOfRangeException("arrayIndex");
+        if (count < 0) throw new ArgumentOutOfRangeException("count");
+        if (count > JsRuntime.Length(array) - arrayIndex)
+            throw new ArgumentException("Not enough space is available in the destination array.");
+        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        int index = -1;
+        for (int i = 0; i < count; i++)
+        {
+            index = NextKeyIndex(storage, index + 1);
+            if (index < 0) break;
+            StoreElement(array, arrayIndex + i, copy, KeyEntryAt(storage, index));
+        }
+    }
+
+    /// <summary>从源序列按值插入。比较器抛错时也要关闭源迭代器。</summary>
+    public static object PopulateSet(object set, object? source, string tag, string? defaults = null)
+    {
+        if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("collection");
+        bool sameType = IsSetCarrier(source) && JsRuntime.StrictEquals(JsRuntime.Get(source, "$type"), JsRuntime.Get(set, "$type"));
+        if (sameType && SameKeyComparer(set, source, tag, defaults)) return CopySet(set, source, tag);
+        // ICollection<T> 给出初始容量。无 Count 的迭代器不能为了预估大小而预先枚举。
+        var items = UnwrapView(source);
+        if (IsSequenceCarrier(items) || IsSetCarrier(items) || IsDictionaryCarrier(items))
+            ReserveKeys(set, CarrierCount(items));
+        // 构造器未命中复制分支后进入 UnionWith。空目标会再询问一次目标比较器，
+        // 前次判断可能改变状态，所以不能合并这两次有副作用的 Equals。
+        if (sameType && SameKeyComparer(set, source, tag, defaults)) return CopySet(set, source, tag);
+        var cursor = GetIterator(source);
+        try
+        {
+            while (true)
+            {
+                var step = JsRuntime.Next(cursor);
+                if (JsRuntime.GetBoolean(step, "done")) break;
+                KeySlot(set, ValueArgument(JsRuntime.Get(step, "value")), tag, true, false);
+            }
+        }
+        finally { JsRuntime.CloseIterator(cursor); }
+        // CoreLib 以整数除法比较阈值 3。构造期间不会出现空闲槽，压缩只改变容量。
+        int count = JsRuntime.GetInt32(set, "$count");
+        if (count > 0 && KeyCapacity(set) >= 4.0 * count) SetKeyCapacity(set, HashCapacity(count));
+        return set;
+    }
+
+    private static bool SameKeyComparer(object set, object? source, string tag, string? defaults)
+    {
+        var target = JsRuntime.Get(set, "$keyComparer");
+        var original = JsRuntime.Get(source, "$keyComparer");
+        if (JsRuntime.IsNotNullish(target) && JsRuntime.IsNotNullish(JsRuntime.Get(target, "$objectEquals")))
+        {
+            // EqualityComparersAreEqual 调用目标实例的 Equals(object)，即使两者引用相同。
+            // 默认实例只在回调确实能观察到它时创建。
+            original ??= EqualityComparerDefault(defaults!, tag);
+            return JsRuntime.Truthy(JsRuntime.InvokeMethod1(target, "$objectEquals", original));
+        }
+        if (JsRuntime.StrictEquals(target, original)) return true;
+        if (JsRuntime.IsNullish(target)) return JsRuntime.IsNotNullish(original) && JsRuntime.Equal(JsRuntime.GetText(original, "$comparison"), tag);
+        if (JsRuntime.IsNullish(original)) return JsRuntime.Equal(JsRuntime.GetText(target, "$comparison"), tag);
+        return FieldEquals(target, original, "");
+    }
+
+    private static object CopySet(object set, object? source, string tag)
+    {
+        int count = JsRuntime.GetInt32(source, "$count");
+        if (count == 0) return set;
+        int capacity = KeyCapacity(source);
+        var keys = JsRuntime.Get(source, "$keys");
+        if (GrowCapacity(count + 1) < capacity)
+        {
+            // 稀疏源按有效槽顺序重建，用户散列和冲突相等回调都可观察。
+            ReserveKeys(set, count);
+            for (int at = NextKeyIndex(source, 0); at >= 0; at = NextKeyIndex(source, at + 1))
+                KeySlot(set, ValueArgument(JsRuntime.GetIndex(keys, at)), tag, true, false);
+            return set;
+        }
+        // 密集源复制整个索引，保留空闲链，避免再次调用用户代码。每份容器独立修改自己的存储。
+        SetKeyCapacity(set, capacity);
+        JsRuntime.Set(set, "$buckets", JsRuntime.CopyBuckets(JsRuntime.KeyBuckets(source)));
+        JsRuntime.Set(set, "$next", JsRuntime.SnapshotIterable(JsRuntime.Get(source, "$next")));
+        JsRuntime.SetInt32(set, "$free", JsRuntime.GetInt32(source, "$free"));
+        JsRuntime.SetInt32(set, "$count", count);
+        var norms = JsRuntime.Get(source, "$norms");
+        if (JsRuntime.IsNotNullish(norms)) JsRuntime.Set(set, "$norms", JsRuntime.SnapshotIterable(norms));
+        var copy = JsRuntime.Get(set, "$keys");
+        for (int i = 0; i < JsRuntime.Length(keys); i++)
+            JsRuntime.SetIndex(copy, i, ValueArgument(JsRuntime.GetIndex(keys, i)));
+        return set;
+    }
+
+    // 首次插入前的查询不执行用户 GetHashCode。Clear 之后仍保留桶、比较器和版本。
+    private static void ResetKeyStorage(object? storage, bool dictionary)
+    {
+        if (JsRuntime.KeyBuckets(storage) == null) JsRuntime.Set(storage, "$keys", JsRuntime.NewArray());
+        else
+        {
+            // 惰性容量计算只需保留历次 Clear 前使用过的最大槽数。
+            int used = JsRuntime.Length(JsRuntime.Get(storage, "$keys"));
+            if (used > JsRuntime.IntegerValue(JsRuntime.Get(storage, "$used"))) JsRuntime.SetInt32(storage, "$used", used);
+            ResetKeyIndex(storage);
+        }
+        if (dictionary) JsRuntime.Set(storage, "$values", JsRuntime.NewArray());
+        JsRuntime.SetInt32(storage, "$count", 0);
+    }
+
     /// <summary>字典、集合和分组保存原键。索引按规范化键选桶，在冲突链上调用声明类型的比较器。</summary>
-    /// <remarks>Map 保存链首，$next 同时用作删除后的空闲链。空槽只由链标记，允许集合用 null 作为有效键。</remarks>
+    /// <remarks>Map 保存链首。有效槽的 next 为 -1 或后继下标，空闲链用 -3 - next 编码，
+    /// 因此空闲槽总小于 -1，允许集合保存 null。只有规范化策略需要额外的键副本。</remarks>
     private static void ResetKeyIndex(object? storage)
     {
         JsRuntime.Set(storage, "$buckets", new Map<object?, int>());
         JsRuntime.Set(storage, "$keys", JsRuntime.NewArray());
-        JsRuntime.Set(storage, "$norms", JsRuntime.NewArray());
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(KeyPolicy(storage), JsRuntime.KeyNormalizer)))
+            JsRuntime.Set(storage, "$norms", JsRuntime.NewArray());
         JsRuntime.Set(storage, "$next", JsRuntime.NewArray());
         JsRuntime.SetInt32(storage, "$free", -1);
     }
 
+    // 集合持有自己的比较器。延迟查询的多个索引只共享比较器配置，桶和槽位各自独立。
+    private static object? KeyPolicy(object? storage) => JsRuntime.Get(storage, "$keyPolicy") ?? storage;
+
     /// <summary>查询返回已有下标或 -1。允许插入时，新下标按位取反返回，避免二次执行用户散列和相等方法。</summary>
-    /// <remarks>所有可能抛错的比较均发生在修改存储之前。移除时摘链，调用方仍能用下标读到原键。</remarks>
+    /// <remarks>所有可能抛错的比较均发生在修改存储之前。移除后调用方仍可用下标清除字典的值。</remarks>
     private static int KeySlot(object? storage, object? key, string tag, bool insert, bool remove)
     {
         var buckets = JsRuntime.KeyBuckets(storage);
@@ -37,23 +233,34 @@ public static partial class RuntimeModule
             ResetKeyIndex(storage);
             buckets = JsRuntime.KeyBuckets(storage)!;
         }
-        var normalizer = JsRuntime.Get(storage, JsRuntime.KeyNormalizer);
+        var policy = KeyPolicy(storage);
+        var normalizer = JsRuntime.Get(policy, JsRuntime.KeyNormalizer);
         var normalized = JsRuntime.IsNotNullish(normalizer) ? JsRuntime.Invoke1(normalizer, key) : key;
-        // 基元直接利用 Map 的 SameValueZero。自定义值的 GetHashCode 接收副本，真实箱保留身份。
+        tag = JsRuntime.GetText(policy, "$comparison") ?? tag;
+        var hashSlot = JsRuntime.GetText(policy, "$keyHash");
+        var custom = JsRuntime.IsNotNullish(hashSlot);
+        // 默认基元使用 SameValueZero。显式比较器可以改变基元的相等关系，必须先取用户散列。
+        // HashSet 的空键不调用 GetHashCode，仍允许 Equals 将它与其他零散列的键比较。
         var hash = normalized;
-        if (NeedsKeyHash(normalized))
-        {
-            var value = JsRuntime.IsNotNullish(JsRuntime.Get(normalized, "$clone")) && !IsBox(normalized)
-                ? Clone(normalized) : normalized;
-            hash = JsRuntime.ToI32Object(ValueHash(value, tag));
-        }
+        if (custom)
+            hash = JsRuntime.IsNullish(key) ? JsRuntime.ToI32Object(0) :
+                JsRuntime.InvokeMethod1(JsRuntime.Get(policy, "$keyComparer"), hashSlot, ValueArgument(key));
+        else if (NeedsKeyHash(normalized)) hash = JsRuntime.ToI32Object(ValueHash(ValueArgument(normalized), tag));
+        // Lookup 将有符号散列映射到非负整数。HashSet 和 Dictionary 保留全部位。
+        // 直接作为 Map 键的基元不经过此步骤，避免截断字符串和大整数。
+        if (JsRuntime.GetBoolean(policy, "$nonNegativeHash") && (custom || NeedsKeyHash(normalized)))
+            hash = JsRuntime.ToI32Object(JsRuntime.IntegerValue(hash) & int.MaxValue);
         var head = buckets.Has(hash) ? buckets.Get(hash) : -1;
+        var keys = JsRuntime.Get(storage, "$keys");
         var norms = JsRuntime.Get(storage, "$norms");
         var next = JsRuntime.Get(storage, "$next");
         var previous = -1;
         for (int i = head; i >= 0; i = JsRuntime.IntegerValue(JsRuntime.GetIndex(next, i)))
         {
-            if (ValueEquals(JsRuntime.GetIndex(norms, i), normalized, tag))
+            var previousKey = JsRuntime.GetIndex(norms ?? keys, i);
+            if (custom ? JsRuntime.Truthy(JsRuntime.InvokeMethod2(JsRuntime.Get(policy, "$keyComparer"),
+                JsRuntime.GetText(policy, "$keyEquals"), ValueArgument(previousKey), ValueArgument(key))) :
+                ValueEquals(previousKey, normalized, tag))
             {
                 if (remove)
                 {
@@ -61,9 +268,11 @@ public static partial class RuntimeModule
                     if (previous >= 0) JsRuntime.SetIndexInt32(next, previous, tail);
                     else if (tail < 0) buckets.Delete(hash);
                     else buckets.Set(hash, tail);
-                    JsRuntime.SetIndex(norms, i, null);
-                    JsRuntime.SetIndexInt32(next, i, JsRuntime.GetInt32(storage, "$free"));
+                    JsRuntime.SetIndex(keys, i, null);
+                    if (JsRuntime.IsNotNullish(norms)) JsRuntime.SetIndex(norms, i, null);
+                    JsRuntime.SetIndexInt32(next, i, -3 - JsRuntime.GetInt32(storage, "$free"));
                     JsRuntime.SetInt32(storage, "$free", i);
+                    JsRuntime.SetInt32(storage, "$count", JsRuntime.GetInt32(storage, "$count") - 1);
                 }
                 return i;
             }
@@ -71,12 +280,18 @@ public static partial class RuntimeModule
         }
         if (!insert) return -1;
         var index = JsRuntime.GetInt32(storage, "$free");
-        if (index < 0) index = JsRuntime.Length(norms);
-        else JsRuntime.SetInt32(storage, "$free", JsRuntime.IntegerValue(JsRuntime.GetIndex(next, index)));
-        JsRuntime.SetIndex(JsRuntime.Get(storage, "$keys"), index, key);
-        JsRuntime.SetIndex(norms, index, normalized);
+        if (index < 0) index = JsRuntime.Length(keys);
+        else JsRuntime.SetInt32(storage, "$free", -3 - JsRuntime.IntegerValue(JsRuntime.GetIndex(next, index)));
+        JsRuntime.SetIndex(keys, index, key);
+        if (JsRuntime.IsNotNullish(norms)) JsRuntime.SetIndex(norms, index, normalized);
         JsRuntime.SetIndexInt32(next, index, head);
         buckets.Set(hash, index);
+        // Distinct 和 GroupBy 只需要索引，未登记容器的计数和枚举版本。
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(storage, "$version")))
+        {
+            JsRuntime.SetInt32(storage, "$count", JsRuntime.GetInt32(storage, "$count") + 1);
+            InvalidateKeyCursors(storage);
+        }
         return ~index;
     }
 }

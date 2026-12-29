@@ -52,6 +52,7 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
         LdFlda address => address.Field,
         LdsFlda address => address.Field,
         LdObj load => ReferencedMember(load.Target),
+        StObj { Value: NewObj { ILRangeIsEmpty: true } constructor } => constructor.Method,
         StObj store => ReferencedMember(store.Target),
         _ => null
     };
@@ -83,7 +84,7 @@ internal sealed partial class ILAstPipeline
     private readonly DecompilerTypeSystem types;
     private readonly MetadataModule module;
     private readonly IDebugInfoProvider? debugInfo;
-    private readonly Dictionary<bool, TransformPlan> transformPlans = [];
+    private readonly Dictionary<(bool Conservative, bool Iterator), TransformPlan> transformPlans = [];
     private ILReader? reader;
     private CSharpDecompiler? inspectionDecompiler;
 
@@ -175,7 +176,7 @@ internal sealed partial class ILAstPipeline
     }
 
     public ILAstMethodResult Read(MethodDefinitionHandle method, bool raw = false, CancellationToken cancellationToken = default,
-        bool conservative = false, ILAstSites? sites = null)
+        bool conservative = false, ILAstSites? sites = null, bool recoverIterator = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completed = ImmutableArray.CreateBuilder<string>();
@@ -213,7 +214,8 @@ internal sealed partial class ILAstPipeline
             // A single acyclic IL block has no joins, handlers or loop
             // boundaries to recover. Still run the library's inliner and
             // split reused locals. Never shortcut the inspection profile.
-            bool straight = execution && !conservative &&
+            // 迭代器入口常为直线构造函数。恢复出的 MoveNext 可以有任意数量的分支和清理块。
+            bool straight = execution && !conservative && !recoverIterator &&
                 function.Body is BlockContainer { Blocks.Count: 1, EntryPoint.IncomingEdgeCount: 1 };
             Dictionary<ILInstruction, (int, int)> ranges = new(execution ? Math.Clamp(function.CodeSize, 0, 2048) : 0, ReferenceEqualityComparer.Instance);
             Dictionary<int, IMember> members = [];
@@ -258,7 +260,7 @@ internal sealed partial class ILAstPipeline
                 // namespace collection. The execution profile binds by metadata.
                 var context = CreateTransformContext(function, conservative, foreignStorage, cancellationToken);
                 Metrics.RecordMeasurement(stage, start);
-                var plan = GetTransformPlan(conservative);
+                var plan = GetTransformPlan(conservative, recoverIterator);
                 recovery.Current = evidence;
                 try
                 {

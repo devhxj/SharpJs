@@ -7,6 +7,10 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/ArrayModule.js")]
 internal static class ArrayModule
 {
+    [Jazor(Op.Import, "generic<1> T[] System.Array::Empty()",
+        PassSequenceType = true, DifferentialCase = "language:arrays/SequenceArrays.cs")]
+    public static object Empty(string type, object factory) => RuntimeModule.EmptyVector(type, factory);
+
     [Jazor(Op.Import, "void System.Array::Copy(System.Array, System.Array, int32)",
         DifferentialCase = "language:audit/types/ArrayCopy.cs")]
     public static void Copy3(object? source, object? destination, int length)

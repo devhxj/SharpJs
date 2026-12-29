@@ -109,12 +109,12 @@ internal sealed partial class ILAstTranslation
             var origin = owner.Origin(inst) ?? value.Origin;
             var success = Constant(1, StackType.Int32, origin);
             var test = new Transfer(new Predicate(true), [success], origin);
-            var tag = inst.CheckType ? inst.Variable.Type.ReflectionName.Replace('+', '/') : null;
-            if (tag != null)
+            BoundUnboxAny? unbox = null;
+            if (inst.CheckType)
             {
-                var check = owner.Sites.Values.SelectMany(s => s).OfType<BoundIsInst>().FirstOrDefault(c => c.TypeTag == tag)
-                    ?? throw new Rejected(inst, "no verified pattern type");
-                value = Operation(check, origin, value);
+                var binding = PatternBinding(inst);
+                value = Operation(binding.Check, origin, value);
+                unbox = binding.Unbox;
             }
             if (inst.CheckType || inst.CheckNotNull)
             {
@@ -122,12 +122,7 @@ internal sealed partial class ILAstTranslation
                 var matched = owner.Snapshot(value, prefix, "pattern input");
                 test = new Transfer(new Predicate(true, StackType.Object), [matched], origin);
                 value = new LdLoc(matched.Variable, origin);
-                if (tag != null && inst.Variable.Type.IsReferenceType == false)
-                {
-                    var unbox = owner.Sites.Values.SelectMany(s => s).OfType<BoundUnboxAny>().FirstOrDefault(c => c.TypeTag == tag)
-                        ?? throw new Rejected(inst, "no verified unbox for pattern");
-                    value = Operation(unbox, origin, value);
-                }
+                if (unbox != null) value = Operation(unbox, origin, value);
                 if (inst.Variable.LoadCount + inst.Variable.AddressCount != 0)
                 {
                     var bind = new OrderedValue([new StLoc(variable, value, origin)], success);
@@ -139,6 +134,34 @@ internal sealed partial class ILAstTranslation
             return new ComparisonValue(test);
 
             void Append(Transfer part) => test = new Transfer(new Predicate(true), [new LogicalTest(test, part, true, true)], origin);
+        }
+
+        // ILSpy 将类型测试和变量初始化合成没有独立 IL 范围的模式。按原节点类型身份匹配，
+        // 再从本次闭合方法的验证结果取实际标记。开放 T 的 IsReferenceType 可能为 null。
+        private (BoundIsInst Check, BoundUnboxAny? Unbox) PatternBinding(IL.MatchInstruction pattern)
+        {
+            var type = pattern.Variable.Type;
+            BoundIsInst? check = null;
+            BoundUnboxAny? unbox = null;
+            foreach (var (node, range) in owner.source.OriginalRanges)
+            {
+                if (node is IL.IsInst test && test.Type.Equals(type) &&
+                    owner.Sites.TryGetValue(range.Start, out var site) && site is [BoundIsInst candidate])
+                {
+                    if (check != null && check != candidate) throw new Rejected(pattern, "ambiguous pattern type");
+                    check = candidate;
+                }
+                else if (node is IL.UnboxAny read && read.Type.Equals(type) &&
+                    owner.Sites.TryGetValue(range.Start, out var operations) && operations is [BoundUnboxAny conversion])
+                {
+                    if (unbox != null && unbox != conversion) throw new Rejected(pattern, "ambiguous pattern conversion");
+                    unbox = conversion;
+                }
+            }
+            if (check == null) throw new Rejected(pattern, "no verified pattern type");
+            if (type.IsReferenceType != true && unbox == null)
+                throw new Rejected(pattern, "no verified unbox for pattern");
+            return (check, unbox is { IsValueType: true } ? unbox : null);
         }
 
         protected override ILInstruction VisitDeconstructInstruction(IL.DeconstructInstruction inst, List<StLoc> prefix)

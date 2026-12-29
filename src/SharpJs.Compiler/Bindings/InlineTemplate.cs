@@ -87,9 +87,11 @@ internal sealed class InlineTemplate(Expression root)
                 pending.Push((child, nested || current is ArrowFunctionExpression or FunctionExpression));
             }
         }
-        // 只有一个占位符且它处于无条件求值的最左位置时，条件分支不影响实参求值。
-        // 例如 (f() ?? null) === null 只读一次，guard && f() 则必须先保存 f()。
-        _directInput = count == 1 && _argumentOrder.Count == 1 && StartsWithInput(root);
+        // 第一个实参按原序且无条件读一次时，成员查找不会提前到它之前。
+        // 后续实参仍须独立判断，例如 getTarget().bind(null, change()) 要先保存 change() 的结果，
+        // 这时实参翻译器也会在 change() 之前保存 getTarget()。
+        _directInput = count > 0 && _argumentOrder.Count == count &&
+            _argumentOrder.SequenceEqual(Enumerable.Range(0, count)) && StartsWithInput(root);
         return null;
     }
 
@@ -130,6 +132,19 @@ internal sealed class InlineTemplate(Expression root)
         (negative ? comparison.Right is UnaryExpression { Operator: Operator.UnaryNegation, Argument: Identifier { Name: "Infinity" } }
                   : comparison.Right is Identifier { Name: "Infinity" });
 
+    /// <summary>核实实例模板按原序读取每个显式形参一次。接收者和附加常量的消去由调用方证明。</summary>
+    internal InlineTemplate? ScalarComparison(bool hash)
+    {
+        if (root is not BinaryExpression { Left: Identifier { Name: SecondArgument } } binary ||
+            (hash ? binary is not { Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 } }
+                  : binary is not { Operator: Operator.StrictEquality, Right: Identifier { Name: "__arg3" } }))
+            return null;
+        // 重建占位符编号，保持通用模板的求值与捕获约定。不要把已删去的工厂藏到未使用的实参中。
+        var expression = new NonLogicalBinaryExpression(binary.Operator, Placeholder(1), hash ? binary.Right : Placeholder(2));
+        var projected = new InlineTemplate(expression);
+        return projected.Analyze(expression, hash ? 1 : 2) == null ? projected : null;
+    }
+
     internal bool IsStringLength => root is BinaryExpression
     {
         Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
@@ -165,7 +180,7 @@ internal sealed class InlineTemplate(Expression root)
     // before coercion. A member lookup or call can run code between operands.
     internal bool NeedsSnapshot(int arity, int index)
     {
-        if (_capture || _directInput) return false;
+        if (_capture || index == 0 && _directInput) return false;
         if (_conditional || _argumentOrder.Count != arity || _argumentOrder[index] != index) return true;
         return root switch
         {
@@ -178,7 +193,11 @@ internal sealed class InlineTemplate(Expression root)
     public Expression Expand(Expression[] arguments)
     {
         // The IL stack has eagerly evaluated every argument, including unused placeholders.
-        var eager = _directInput || !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
+        if (arguments.Length == 1 && arguments[0] is ObjectExpression record && root is MemberExpression
+            { Computed: false, Optional: false, Object: Identifier { Name: FirstArgument }, Property: Identifier field }
+            && ImmediateField(record, field.Name) is { } value) return value;
+        var eager = arguments.Length == 1 && _directInput ||
+            !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
         // 仅包含常量和局部读取的模板没有隐式用户转换。带调用的插值仍须在进入模板前求值一次。
         var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression)
             && !(a is TemplateLiteral text && text.Expressions.All(static x => x is Literal or Identifier)));
@@ -187,6 +206,25 @@ internal sealed class InlineTemplate(Expression root)
         var parameters = Enumerable.Range(1, arguments.Length).Select(static i => (Node)Placeholder(i));
         var arrow = new ArrowFunctionExpression(NodeList.From(parameters), root, expression: true, async: false);
         return new CallExpression(arrow, NodeList.From(arguments), optional: false);
+    }
+
+    // 例如 ldftn 创建的 { fn, arity, key } 立即投影为函数。只消去其余字段都是常量的
+    // 普通记录，保留展开项、访问器、重复定义和有副作用的初始化。选中成员访问会改变 this，故也保留。
+    private static Expression? ImmediateField(ObjectExpression record, string field)
+    {
+        Expression? result = null;
+        foreach (var entry in record.Properties)
+        {
+            if (entry is not ObjectProperty { Kind: PropertyKind.Init, Computed: false, Method: false,
+                Key: Identifier { Name: not "__proto__" } key, Value: Expression value }) return null;
+            if (key.Name == field)
+            {
+                if (result != null || value is not (Identifier or Literal or ArrowFunctionExpression)) return null;
+                result = value;
+            }
+            else if (value is not Literal) return null;
+        }
+        return result;
     }
 
     private sealed class Substitute(Dictionary<Identifier, int> references, Expression[] arguments) : AstRewriter

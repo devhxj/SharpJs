@@ -129,8 +129,9 @@ internal static partial class MethodDispatch
         return simple;
     }
 
-    /// <summary>在选择基类适配之前解析已确定的重写。闭包与调用绑定共享同一目标，接口保留原有分派协议。</summary>
-    /// <remarks>constrained. 调用用户结构体的重写时，接收者是原值的地址。先绑定 Object 会丢失重写和地址语义。</remarks>
+    /// <summary>在选择框架适配之前解析已确定的重写。闭包与调用绑定共享同一目标。</summary>
+    /// <remarks>constrained. 调用用户结构体的接口实现或重写时，接收者是原值的地址。
+    /// 将接口调用交给载体会丢失用户实现和对原存储的修改。引用接收者仍保留接口分派。</remarks>
     internal static Method? ResolveKnownOverride(AssemblySet set, LoadedAssembly from, RawCall call,
         DispatchReceiver receiver, ILOpCode opcode, TypeInfo? constraint, TypeNameFormatter formatter)
     {
@@ -159,15 +160,15 @@ internal static partial class MethodDispatch
             candidate = new(image, type, new(arguments, call.MethodArgs));
         }
         else return null;
-        return ResolveClassOverride(set, from, call, candidate, formatter);
+        return ResolveOverride(set, from, call, candidate, formatter, allowInterface: constraint != null);
     }
 
     /// <summary>用原声明的虚槽核实具体重写。托管分派与框架适配不能把同名隐藏成员当成重写。</summary>
-    internal static Method? ResolveClassOverride(AssemblySet set, LoadedAssembly from, RawCall call,
-        Owner candidate, TypeNameFormatter formatter)
+    internal static Method? ResolveOverride(AssemblySet set, LoadedAssembly from, RawCall call,
+        Owner candidate, TypeNameFormatter formatter, bool allowInterface = false)
     {
         if (!TypeFacts.TryResolve(set, from, call.Parent, out var owner, out var declaring) ||
-            TypeFacts.IsInterfaceDefinition(owner, declaring) ||
+            !allowInterface && TypeFacts.IsInterfaceDefinition(owner, declaring) ||
             call.Resolve(owner, declaring, formatter) is not { } method) return null;
         var slot = new Method(new(owner, declaring, call.Context), method);
         if (!slot.IsVirtual || Resolve(set, formatter, candidate, slot) is not { } target) return null;
@@ -184,9 +185,21 @@ internal static partial class MethodDispatch
         if (!TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
             return FindVirtual(set, formatter, receiver, declaration, name, text);
 
+        // 精确的接口映射优先于变体。匹配变体后必须换回实现方的闭合签名，
+        // 例如 IEqualityComparer<object> 的显式实现接收 object，而调用点可以传 string。
+        if (!declaration.Owner.Inst.TypeArgs.IsEmpty &&
+            !Implements(set, formatter, receiver, declaration.Owner) &&
+            VariantInterface(set, formatter, receiver, declaration.Owner) is { } variant)
+        {
+            declaration = new Method(variant, declaration.Handle);
+            text = Naming.MethodSignatureText(declaration.Definition.DecodeSignature(formatter, variant.Inst), name);
+        }
+
         // 从最派生的接口声明层开始匹配。派生类单独声明的 new 方法不能改写继承来的接口映射。
         var declared = false;
-        foreach (var owner in receiver.Hierarchy(set, formatter))
+        // 接口契约可以由框架基类声明，再由业务派生类重写抽象槽。
+        // 查找声明需要完整基类链，是否有可发射的托管布局由调用方另行判断。
+        foreach (var owner in receiver.Hierarchy(set, formatter, includeFramework: true))
         {
             if (!declared)
             {
@@ -203,6 +216,21 @@ internal static partial class MethodDispatch
             }
         }
         return declared ? ResolveDefaultBody(set, formatter, receiver, declaration, name, text) : null;
+    }
+
+    private static Owner? VariantInterface(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Owner contract)
+    {
+        foreach (var owner in receiver.Hierarchy(set, formatter, includeFramework: true))
+            foreach (var row in owner.Definition.GetInterfaceImplementations())
+            {
+                var handle = owner.Assembly.Metadata.GetInterfaceImplementation(row).Interface;
+                var iface = TokenResolver.TypeOf(owner.Assembly, handle, formatter, owner.Inst);
+                if (TypeFacts.TryResolve(set, owner.Assembly, iface, out var image, out var type) &&
+                    image == contract.Assembly && type == contract.Type &&
+                    TypeVariance.Accepts(set, formatter, image, type, iface.Args, contract.Inst.TypeArgs))
+                    return new(image, type, new(iface.Args, contract.Inst.MethodArgs));
+            }
+        return null;
     }
 
     private static Method? ResolveDefaultBody(AssemblySet set, TypeNameFormatter formatter, Owner receiver,

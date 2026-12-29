@@ -117,7 +117,8 @@ internal sealed class ILAstSession : IDisposable
 
     /// <summary>读取并变换方法体。成功返回 ILSpy 树并不保证目标访问器能翻译所有节点。</summary>
     public ILAstMethodResult Read(LoadedAssembly assembly, MethodDefinitionHandle method, bool raw = false,
-        CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null)
+        CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null,
+        bool recoverIterator = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
@@ -143,7 +144,7 @@ internal sealed class ILAstSession : IDisposable
                 return new(method, null, [], [], new ILAstFailure("Metadata", null, ex.Message));
             }
         }
-        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites);
+        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites, recoverIterator);
         return symbolWarnings.TryGetValue(assembly, out var warning)
             ? result with { Warnings = result.Warnings.Insert(0, warning) }
             : result;

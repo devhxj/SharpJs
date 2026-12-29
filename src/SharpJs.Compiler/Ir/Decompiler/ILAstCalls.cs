@@ -122,7 +122,7 @@ internal sealed partial class ILAstTranslation
             // 仅有一次立即读取且其余操作数全是常量时，地址不会逃逸，也没有后续实参能改写它。
             // 在创建实参快照之前恢复读取，否则临时变量会把原本相邻的取址和解引用分开。
             if (nodes is [var address] && site is [BoundLoadIndirect { NeedsClone: false } read, ..] &&
-                owner.projection.ReadsReceiverWithConstants(site))
+                owner.Projection(call).ReadsReceiverWithConstants(site))
             {
                 var input = ReadStorage(address, read, prefix);
                 if (ILInlining.RequiresSnapshot(op, 0) && !ILInlining.IsStable(input))
@@ -214,10 +214,18 @@ internal sealed partial class ILAstTranslation
                 writeBack = site[^1];
                 site = site[..^1];
             }
+            // ldloca/ldarga 选中的是位置。本次展开只解引用一次时，把读取留在所有
+            // 实参的快照之后。先读值会错过实参中经 ref 写回的更改。
+            ILVariable? receiver = null;
+            if (values is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } local }, ..] &&
+                site is [BoundLoadIndirect { NeedsClone: false } read, ..] &&
+                owner.target.LocalStorage(local) is { } storage && storage.StackType == read.Type &&
+                owner.Projection(node).ReadsAddressOnce(site))
+                receiver = storage;
             // Expansion can drop, permute or reuse an operand. Materialize
             // each effect in CIL order and let ILInlining prove single uses.
-            int first = writeBack == null ? 0 : 1;
-            if (!owner.projection.PassesInputsOnce(site, first, values.Length))
+            int first = writeBack == null && receiver == null ? 0 : 1;
+            if (!owner.Projection(node).PassesInputsOnce(site, first, values.Length))
                 for (int i = first; i < values.Length; i++)
                     if (!ILInlining.IsStableOperand(values[i]))
                         values[i] = owner.Snapshot(values[i], prefix, "intrinsic argument");
@@ -227,8 +235,9 @@ internal sealed partial class ILAstTranslation
                 var operation = site[i];
                 if (!owner.Projection(node).Arguments.TryGetValue(operation, out var indices))
                     throw new Rejected(node, "expansion signature mismatch");
-                var step = Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin)
-                    ?? throw new Rejected(node, "invalid expansion argument");
+                var step = i == 0 && receiver != null ? (ILInstruction)new LdLoc(receiver, values[0].Origin) :
+                    Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin)
+                        ?? throw new Rejected(node, "invalid expansion argument");
                 if (i + 1 < site.Length && step is not (Instruction { Operation: BoundLoadConst } or LdLoc))
                 {
                     if (step.ResultType != null) step = owner.Snapshot(step, prefix, "intrinsic result");

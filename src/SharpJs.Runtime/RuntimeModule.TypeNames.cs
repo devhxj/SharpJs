@@ -28,6 +28,22 @@ public static partial class RuntimeModule
         return result;
     }
 
+    // 签名中的 Nullable<T> 是值字段，空值也会终止字段散列查找。Nullable<T>[] 则是引用字段。
+    private static bool OptionalField(string type) =>
+        JsRuntime.StartsWith(type, "System.Nullable<") && JsRuntime.EndsWith(type, ">");
+
+    private static string FieldType(string type) =>
+        CanonicalElement(OptionalField(type) ? ClosedArguments(type)[0] : type);
+
+    /// <summary>从闭合键值对的元素标签取得两个字段的比较标签。标签按签名语法分隔，保留嵌套参数和数组。</summary>
+    private static Array<string> PairTypes(string tag)
+    {
+        var fields = ClosedArguments(tag);
+        for (int i = 0; i < JsRuntime.Length(fields); i++)
+            fields[i] = FieldType(fields[i]);
+        return fields;
+    }
+
     [Jazor(Op.Import, "instance string System.Reflection.MemberInfo::get_Name()", DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
     [Jazor(Op.Import, "instance string System.Type::get_Name()", DifferentialCase = "language:m13-types/M13ClosedTypeName.cs")]
     public static string RuntimeTypeName(object? value)

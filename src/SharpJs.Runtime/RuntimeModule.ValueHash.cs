@@ -73,6 +73,14 @@ public static partial class RuntimeModule
             return JsRuntime.ToInt32(number);
         }
         if (JsRuntime.Equal(kind, "string")) return TextHash(JsRuntime.ObjectText(item));
+        if (IsKeyValuePair(item))
+        {
+            // 第一个值字段或非空引用决定散列。空 Nullable<T> 仍是值字段，不能继续调用 V。
+            var fields = ClosedArguments(tag);
+            var key = JsRuntime.Get(item, "$key");
+            return JsRuntime.IsNotNullish(key) || OptionalField(fields[0]) ? ValueHash(ValueArgument(key), FieldType(fields[0])) :
+                ValueHash(ValueArgument(JsRuntime.Get(item, "$value")), FieldType(fields[1]));
+        }
         if (JsRuntime.IsTuple(item)) return TupleHash(item);
         // 空结构体没有可读字段。调用 ToString 既有副作用，也不能保证等值同散列。
         if (JsRuntime.IsNotNullish(JsRuntime.Get(item, "$clone"))) return TextHash(JsRuntime.GetText(item, "$type"));

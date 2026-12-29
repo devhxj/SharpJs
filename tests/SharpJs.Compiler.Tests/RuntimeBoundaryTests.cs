@@ -144,7 +144,9 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Index", "ib", null, "int32, bool")]
     [InlineData("System.Range", "xx", null, "System.Index, System.Index")]
     [InlineData("System.ReadOnlySpan", "", RuntimeOp.SpanEmpty)]
-    [InlineData("System.Span", "a", null, "T[]")]
+    [InlineData("System.Span", "a", null, "T[]", true)]
+    [InlineData("System.Span", "aii", null, "T[], int32, int32", true)]
+    [InlineData("System.ReadOnlySpan", "a", null, "T[]")]
     [InlineData("System.ReadOnlySpan", "aii", null, "T[], int32, int32")]
     [InlineData("System.Decimal", "d", null)]
     [InlineData("System.Decimal", "ii", null)]
@@ -154,7 +156,8 @@ public sealed class RuntimeBoundaryTests
     [InlineData("System.Span", "aid", null)]
     [InlineData("System.Index", "ii", null)]
     [InlineData("Other.External", "", null)]
-    public void ConstructorUsesOnlySupportedSignatures(string type, string shape, RuntimeOp? helper, string? parametersText = null)
+    public void ConstructorUsesOnlySupportedSignatures(string type, string shape, RuntimeOp? helper,
+        string? parametersText = null, bool writableArray = false)
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("Constructors", b =>
@@ -201,7 +204,19 @@ public sealed class RuntimeBoundaryTests
             var imported = Assert.IsType<IrBoundCallTarget>(bound.Target).Binding;
             Assert.Equal($"instance void {declaring}::.ctor({parametersText})", imported.FullSignature);
             Assert.NotNull(imported.SelfHosted);
-            Assert.Equal(Enumerable.Range(0, shape.Length), bound.ArgSlots);
+            var original = Enumerable.Range(0, shape.Length);
+            if (writableArray)
+            {
+                Assert.Equal(ImportArguments.ArrayElement, imported.ExtraArguments);
+                var element = Assert.Single(method.Blocks.Single().Ops.OfType<IrLoadConst>());
+                Assert.Null(element.Value);
+                Assert.Equal(original.Append(element.Slot), bound.ArgSlots);
+            }
+            else
+            {
+                Assert.Equal(ImportArguments.None, imported.ExtraArguments);
+                Assert.Equal(original, bound.ArgSlots);
+            }
             return;
         }
         if (helper is null)

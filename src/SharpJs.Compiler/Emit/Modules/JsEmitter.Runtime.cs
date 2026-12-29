@@ -84,6 +84,7 @@ public static partial class JsEmitter
             var function = FunctionOf(name, ir.Parameters.Select(static p => p.Name), RenderIrBody(ir, imports, isExport: false));
             output.Add(roots.Contains(name) ? ExportDeclaration(function) : function);
         }
+        imports.WriteArrayFactories(output);
         imports.WriteEnumTables(output);
         return output.Build(catalog.Outputs.Runtime);
     }

@@ -38,6 +38,16 @@ public static partial class JsEmitter
         public bool HasImports => _imports.HasImports;
         public bool Reserved(string name) => _imports.Reserved(name);
         public void Reserve(string name) => _imports.Reserve(name);
+
+        /// <summary>按最终模块分配合成声明名，避开用户导出、导入别名、类型和局部绑定。</summary>
+        private string ReserveDeclaration(string stem)
+        {
+            var name = stem;
+            for (int suffix = 1; Reserved(name) || ReferencedTypes.Contains(name); suffix++)
+                name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Reserve(name);
+            return name;
+        }
         public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required) => _imports.CollectRequiredExports(required);
         public string ModuleMember(string? path, string name) => _imports.ModuleMember(path, name);
 
@@ -79,7 +89,7 @@ public static partial class JsEmitter
         public Expression Initializer(TypeInfo type, MarshalSpec spec)
         {
             var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
-            if (plan.Factory is { } factory) return Helper(BindingMember(factory));
+            if (plan.Factory is { } factory) return Helper(BindingMember(factory), plan.Arguments.Select(Argument).ToArray());
             if (plan.Layout is { } layout) return NewExpressionOf(layout.ClassName);
             if (plan.Operation is not { } operation) return DefaultValue(spec);
             return RuntimeCall(operation, plan.Arguments.Select(Argument).ToArray());

@@ -2,6 +2,7 @@
   "System.Private.CoreLib": {
     "Arg_ParamName_Name": ["parameter"],
     "Argument_EmptyString": [],
+    "Argument_InvalidArgumentForComparison": [],
     "Argument_MinMaxValue": ["minimum", "maximum"],
     "InvalidOperation_EmptyQueue": [],
     "Overflow_Int32": [],

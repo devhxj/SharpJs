@@ -45,26 +45,66 @@ public static partial class RuntimeModule
         return span;
     }
 
-    private static void CheckSlice(int size, int start, int length)
+    private static void CheckSlice(int size, int start, int length, string? parameter = null)
     {
         if (start < 0 || length < 0 || start > size - length)
-            throw new ArgumentOutOfRangeException("length");
+            throw new ArgumentOutOfRangeException(parameter);
     }
 
     [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.Span`1", DefaultValueFor = "System.Span`1")]
     [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.ReadOnlySpan`1", DefaultValueFor = "System.ReadOnlySpan`1")]
     public static object? CreateEmptySpan() => MakeSpan(JsRuntime.NewArray(), 0, 0, false);
 
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[])", DifferentialCase = "AsyncM12.WhenAllSpan")]
-    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[])", DifferentialCase = "Ranges.MutableWindow")]
+    private const string WindowCase = "language:arrays/ArrayWindows.cs";
+
+    // 可写窗口在范围校验之前拒绝引用数组协变。ReadOnlySpan<T> 可以安全读取同一数组。
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[])", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[])", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, "System.Span<T> System.Span<T>::op_Implicit(T[])", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    public static object? WritableSpan(object? array, string? element)
+    {
+        if (JsRuntime.IsNotNullish(array)) CheckWritableElement(array, element);
+        return SpanFromArray(array);
+    }
+
     [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[])", DifferentialCase = "Ranges.ReadOnlyWindow")]
-    [Jazor(Op.Import, "System.Span<T> System.Span<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SharedView")]
     [Jazor(Op.Import, "System.ReadOnlySpan<T> System.ReadOnlySpan<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SpanRangeSum")]
     public static object? SpanFromArray(object? array)
         => JsRuntime.IsNullish(array) ? CreateEmptySpan() : MakeSpan(array, 0, JsRuntime.Length(array), false);
 
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32, int32)", DifferentialCase = "SliceCases.SharedSlice")]
-    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[], int32, int32)", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32, int32)", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[], int32, int32)", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    public static object? WritableSlice(object? array, int start, int length, string? element)
+    {
+        if (JsRuntime.IsNotNullish(array)) CheckWritableElement(array, element);
+        return SpanFromSlice(array, start, length);
+    }
+
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32)", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    public static object? WritableFrom(object? array, int start, string? element)
+    {
+        int length = JsRuntime.IsNullish(array) ? 0 : JsRuntime.Length(array);
+        return WritableSlice(array, start, length - start, element);
+    }
+
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], System.Index)", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    public static object? WritableFromIndex(object? array, object? start, string? element)
+    {
+        if (JsRuntime.IsNullish(array))
+        {
+            if (!IsStartIndex(start)) throw new ArgumentNullException("array");
+            return CreateEmptySpan();
+        }
+        return WritableFrom(array, GetIndexOffset(start, JsRuntime.Length(array)), element);
+    }
+
+    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], System.Range)", PassArrayElementType = true, DifferentialCase = WindowCase)]
+    public static object? WritableRange(object? array, object? range, string? element)
+    {
+        if (JsRuntime.IsNotNullish(array)) CheckWritableElement(array, element);
+        return RangeWindow(array, range, false);
+    }
+
     [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[], int32, int32)", DifferentialCase = "SliceCases.ArrayWindow")]
     public static object? SpanFromSlice(object? array, int start, int length)
     {
@@ -95,7 +135,7 @@ public static partial class RuntimeModule
     {
         var s = Deref(span);
         var size = GetSpanLength(s);
-        if (start < 0 || start > size) throw new ArgumentOutOfRangeException("start");
+        if (start < 0 || start > size) throw new ArgumentOutOfRangeException();
         return SliceSpan(s, start, size - start);
     }
 
@@ -126,6 +166,12 @@ public static partial class RuntimeModule
         var copy = JsRuntime.ArraySlice(source, start, end);
         if (JsRuntime.IsNotNullish(JsRuntime.Get(source, "$type")))
             JsRuntime.Set(copy, "$type", JsRuntime.Get(source, "$type"));
+        // 范围切片保留源的实际元素类型。协变别名、枚举描述与可空装箱约定都是不可变的声明信息。
+        var tags = JsRuntime.Get(source, "$types");
+        if (JsRuntime.IsNotNullish(tags)) JsRuntime.Set(copy, "$types", tags);
+        var box = JsRuntime.Get(source, "$elementBox");
+        if (JsRuntime.IsNotNullish(box)) JsRuntime.Set(copy, "$elementBox", box);
+        if (JsRuntime.GetBoolean(source, "$nullableElement")) JsRuntime.SetBoolean(copy, "$nullableElement", true);
         if (JsRuntime.GetBoolean(source, "$isRefArray"))
         {
             JsRuntime.SetBoolean(copy, "$isRefArray", true);
@@ -142,18 +188,19 @@ public static partial class RuntimeModule
         return copy;
     }
 
-    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.Span<T>::ToArray()", DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.ReadOnlySpan<T>::ToArray()", DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
-    public static object? SpanToArray(object? span)
+    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.Span<T>::ToArray()", PassSequenceType = true, DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanToArray, "instance T[] System.ReadOnlySpan<T>::ToArray()", PassSequenceType = true, DifferentialCase = "Ranges.CharSpanSliceAndToArray")]
+    public static object SpanToArray(object? span, string type, object factory)
     {
         var s = Deref(span);
-        if (JsRuntime.IsNullish(s)) return JsRuntime.NewArray();
+        if (JsRuntime.IsNullish(s)) return EmptyVector(type, factory);
         var source = JsRuntime.Get(s, "$arr");
         var start = JsRuntime.GetInt32(s, "$start");
         var length = JsRuntime.GetInt32(s, "$len");
-        if (!JsRuntime.GetBoolean(s, "$str")) return CopyArraySlice(source, start, start + length);
-        var chars = JsRuntime.NewUint16Array(length);
-        JsRuntime.Set(chars, "$type", "System.Char[]");
+        // ReadOnlySpan<Base> 可以来自 Derived[]，返回的 Base[] 必须允许存入其他子类。
+        if (length == 0) return EmptyVector(type, factory);
+        if (!JsRuntime.GetBoolean(s, "$str")) return CopyVector(source, start, length, type, factory);
+        var chars = JsRuntime.AllocateVector(factory, length);
         for (var i = 0; i < length; i++)
             JsRuntime.SetIndexInt32(chars, i, JsRuntime.CharCodeAt(source, start + i));
         return chars;
@@ -174,8 +221,40 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, int32, int32)", DifferentialCase = "Ranges.SliceStringSpan")]
     public static object? StringAsSpanSlice(string? text, int start, int length)
     {
-        CheckSlice(JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text), start, length);
+        CheckSlice(JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text), start, length, "start");
         return MakeSpan(text ?? "", start, length, true);
+    }
+
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, System.Index)", DifferentialCase = WindowCase)]
+    public static object? StringAsSpanIndex(string? text, object? start)
+    {
+        int length = JsRuntime.IsNullish(text) ? 0 : JsRuntime.Length(text);
+        int offset = GetIndexOffset(start, length);
+        if (offset < 0 || offset > length || JsRuntime.IsNullish(text) && !IsStartIndex(start))
+            throw new ArgumentOutOfRangeException("startIndex");
+        return MakeSpan(text ?? "", offset, length - offset, true);
+    }
+
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string, System.Range)", DifferentialCase = WindowCase)]
+    public static object? StringAsSpanRange(string? text, object? range) => RangeWindow(text, range, true);
+
+    // 对 null，只有默认 Index 和 Range 合法。^0 和 0 在空源上偏移相同，方向仍然可观察。
+    private static bool IsStartIndex(object? index) => GetIndexValue(index) == 0 && !IsIndexFromEnd(index);
+
+    private static object? RangeWindow(object? source, object? range, bool text)
+    {
+        var first = GetRangeStart(range);
+        var last = GetRangeEnd(range);
+        if (JsRuntime.IsNullish(source))
+        {
+            if (!IsStartIndex(first) || !IsStartIndex(last)) throw new ArgumentNullException(text ? "text" : "array");
+            return CreateEmptySpan();
+        }
+        int size = JsRuntime.Length(source);
+        int start = GetIndexOffset(first, size);
+        int end = GetIndexOffset(last, size);
+        if (start < 0 || end < start || end > size) throw new ArgumentOutOfRangeException("length");
+        return MakeSpan(source, start, end - start, text);
     }
 
     [Jazor(Op.Import, "instance string System.Span<char>::ToString()", DifferentialCase = "Ranges.CharWindow")]
@@ -260,8 +339,9 @@ public static partial class RuntimeModule
         return JsRuntime.IsNullish(r) ? DefaultIndex() : JsRuntime.Get(r, "$end");
     }
 
-    [Jazor(Op.Import, RuntimeOp.ArraySlice, "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)", DifferentialCase = "Ranges.ArrayRange")]
-    public static object? GetSubArray(object? array, object? range)
+    [Jazor(Op.Import, RuntimeOp.ArraySlice, "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)",
+        PassSequenceType = true, DifferentialCase = "Ranges.ArrayRange")]
+    public static object? GetSubArray(object? array, object? range, string type, object factory)
     {
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
         var length = JsRuntime.Length(array);
@@ -270,6 +350,8 @@ public static partial class RuntimeModule
         var end = GetIndexOffset(GetRangeEnd(r), length);
         if (start < 0 || end < start || end > length)
             throw new ArgumentOutOfRangeException("length");
+        if (start == end && JsRuntime.Equal(JsRuntime.GetText(array, "$type"), type))
+            return EmptyVector(type, factory);
         return CopyArraySlice(array, start, end);
     }
 }

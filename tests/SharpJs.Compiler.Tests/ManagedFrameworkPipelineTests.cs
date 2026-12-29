@@ -36,7 +36,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
             using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new() : null,
-                observeBaseline: tree => new Snapshot(snapshot).ReadTree(tree));
+                observeBaseline: new BaselineSnapshot(snapshot).ReadTree);
             var result = compilation.Emit();
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             return result;
@@ -537,14 +537,21 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     box.Value++;
                     return box.Value;
                 }
+                public static long WideBox(long value)
+                {
+                    var box = new System.Runtime.CompilerServices.StrongBox<long>(value);
+                    box.Value++;
+                    return box.Value;
+                }
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var implemented = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToList();
         Assert.Contains(implemented, t => t.Method.Contains("BitOperations::"));
-        Assert.Contains(implemented, t => t.Method.Contains("StrongBox"));
-        Assert.Contains(implemented, t => t.Instantiation == "::<int32>");
-        Assert.Contains(implemented, t => t.Instantiation == "::<int64>");
+        Assert.Contains(implemented, t => t.Method.Contains("StrongBox") && t.Instantiation == "<int32>");
+        Assert.Contains(implemented, t => t.Method.Contains("StrongBox") && t.Instantiation == "<int64>");
+        Assert.DoesNotContain(implemented, t => t.Method.Contains("System.Array::") && t.Method.Contains(" Empty("));
+        Assert.Contains(result.Files, f => f.RelativePath == "clr/ArrayModule.js");
         Assert.All(implemented, t => Assert.Equal("ILSpy", t.Provider));
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -557,6 +564,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 assert.equal(o.Shared(), true);
                 assert.equal(o.Separate(), false);
                 assert.equal(o.Box(46), 47);
+                assert.equal(o.WideBox(9007199254740993n), 9007199254740994n);
                 """);
         }
         finally { dir.Delete(recursive: true); }
@@ -920,44 +928,5 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 """);
         }
         finally { directory.Delete(recursive: true); }
-    }
-
-    // 回调返回后原节点可能被就地改写。在此读取实际操作、签名、类型、来源与子项顺序，不保留树引用。
-    private sealed class Snapshot(List<string> result) : LexicalFlowVisitor
-    {
-        internal void ReadTree(StructuredMethodIr tree)
-        {
-            result.Add($"{tree.Method.DisplayName} {tree.Body?.GetType().Name} {tree.Suspension}");
-            Visit(tree.Body, Root);
-        }
-        protected override void Read(ILInstruction node, Scope scope)
-        {
-            var payload = node switch
-            {
-                Instruction { Operation: BoundCall { Target: IrInternalStaticCallTarget target } call } =>
-                    $"{target.Assembly.Name} {target.Handle.GetHashCode()} {target.Signature} {call.Arity} {call.CloneReturn}",
-                Instruction instruction => instruction.Operation.ToString(),
-                Transfer transfer => transfer.End.ToString(),
-                LdLoc load => $"{load.Variable.Kind} {load.Variable.Index} {load.IsAddress}",
-                StLoc store => $"{store.Variable?.Kind} {store.Variable?.Index}",
-                DelegateValue value => value.Method.ToString(),
-                _ => ""
-            };
-            result.Add($"{node.GetType().Name} {node.ResultType} {node.Origin} {node.Children.Length} {payload}");
-            var invocation = node switch
-            {
-                DelegateValue value => value.Method.Invocation,
-                Instruction { Operation: BoundLoadFunction pointer } => pointer.Invocation,
-                _ => null
-            };
-            if (invocation != null)
-            {
-                result.Add(string.Join(",", invocation.Parameters));
-                foreach (var step in invocation.Prefix) Read(step.Value, scope);
-                Read(invocation.Result, scope);
-            }
-            if (node is ContainerValue region) Visit(region.Body, scope);
-            else foreach (var child in node.Children) Read(child, scope);
-        }
     }
 }

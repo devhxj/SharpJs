@@ -72,12 +72,12 @@ public static partial class RuntimeModule
     }
 
     [Jazor(Op.Import, RuntimeOp.UnboxReference)]
-    public static object? UnboxReference(object? value, string typeName)
+    public static unsafe object? UnboxReference(object? value, string typeName)
     {
         CheckBox(value, typeName);
         return CreateReference(
-            JsRuntime.BindReceiver(new Func<object?, object?>(ReadBox), value),
-            JsRuntime.BindReceiver(new Action<object?, object?>(WriteBox), value));
+            JsRuntime.BindReceiver(JsRuntime.Function(&ReadBox), value),
+            JsRuntime.BindReceiver(JsRuntime.Function(&WriteBox), value));
     }
 
     private static object? ReadBox(object? box) => JsRuntime.IsNotNullish(JsRuntime.Get(box, "$clone"))
@@ -127,10 +127,7 @@ public static partial class RuntimeModule
         if (JsRuntime.GetBoolean(value, "$isRefArray") && JsRuntime.IsNullish(JsRuntime.Get(value, "$dimensions")) &&
             JsRuntime.Equal(typeName, "System.Object[]"))
             return value;
-        if (JsRuntime.IsArray(value) || JsRuntime.IsTypedArray(value))
-        {
-            if (MatchesCollection(value, typeName)) return value;
-        }
+        if (IsArrayCarrier(value) && MatchesArrayInterface(value, typeName)) return value;
         var types = JsRuntime.Get(value, "$types");
         if (types is not null && JsRuntime.ArrayIncludes(types, typeName)) return value;
         return JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
@@ -172,6 +169,12 @@ public static partial class RuntimeModule
         return value;
     }
 
+    /// <summary>已擦除的按值回调和缓冲区对可变结构体取独立副本。引用元素（包括已有的箱）保留原身份。</summary>
+    private static object? ValueArgument(object? value) =>
+        JsRuntime.IsNotNullish(value) && !IsBox(value) &&
+        (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")) || JsRuntime.GetBoolean(value, "$inlineArray"))
+            ? Clone(value) : value;
+
     /// <summary>托管引用的 getter 借用所指值，setter 负责按具体存储的值语义写回。</summary>
     /// <remarks>调用方不能再复制一遍。字段、数组、元组和箱的 setter 各自掌握需要保留的原位置。</remarks>
     [Jazor(Op.Import, RuntimeOp.ManagedReference)]
@@ -199,12 +202,14 @@ public static partial class RuntimeModule
         {
             var array = JsRuntime.Construct(ctor, length);
             JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
+            JsRuntime.Set(array, "$elementBox", elemTag);
             return array;
         }
         if (structFactory is not null)
         {
             var array = JsRuntime.ArrayFromFactory(length, structFactory);
             JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
+            JsRuntime.Set(array, "$elementBox", elemTag);
             JsRuntime.SetBoolean(array, "$elemIsStruct", true);
             return array;
         }
@@ -212,6 +217,7 @@ public static partial class RuntimeModule
         {
             var array = JsRuntime.BooleanArray(length);
             JsRuntime.Set(array, "$type", "System.Boolean[]");
+            JsRuntime.Set(array, "$elementBox", elemTag);
             return array;
         }
         var refArray = JsRuntime.ArrayFilled(length, null);
@@ -278,20 +284,26 @@ public static partial class RuntimeModule
     public static object? GetArrayElementReference(object? arr, object? idx, bool cloneStruct, string? expectedElementType = null)
     {
         int index = CheckArrayIndex(arr, idx);
-        if (JsRuntime.IsNotNullish(expectedElementType) && JsRuntime.GetBoolean(arr, "$isRefArray") &&
-            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), expectedElementType!))
-            throw new ArrayTypeMismatchException();
+        CheckWritableElement(arr, expectedElementType);
         return ElementRef(arr, index, cloneStruct, false);
     }
 
-    private static object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
+    // 协变数组可以向上读取。交出可写地址或整个可写窗口时，必须先核对实际元素类型。
+    private static void CheckWritableElement(object? arr, string? expectedElementType)
+    {
+        if (JsRuntime.IsNotNullish(expectedElementType) && JsRuntime.GetBoolean(arr, "$isRefArray") &&
+            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), expectedElementType!))
+            throw new ArrayTypeMismatchException();
+    }
+
+    private static unsafe object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
     {
         // Span 与内联数组的取址经过擦除，复制事实仍在底层存储上。元组的每个字段则有自己的标记。
         if (!cloneStruct && !readOnlyText) cloneStruct = JsRuntime.GetBoolean(array, "$elemIsStruct");
-        var get = JsRuntime.BindElement(new Func<object?, int, bool, object?>(ReadElement), array, index, readOnlyText);
+        var get = JsRuntime.BindElement(JsRuntime.Function(&ReadElement), array, index, readOnlyText);
         var set = readOnlyText
-            ? new Action<object?>(RejectTextWrite)
-            : JsRuntime.BindElement(new Action<object?, int, bool, object?>(StoreElement), array, index, cloneStruct);
+            ? JsRuntime.Function(&RejectTextWrite)
+            : JsRuntime.BindElement(JsRuntime.Function(&StoreElement), array, index, cloneStruct);
         var cell = CreateReference(get, set);
         JsRuntime.Set(cell, "$arr", array);
         JsRuntime.SetInt32(cell, "$index", index);

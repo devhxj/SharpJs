@@ -77,19 +77,7 @@ public static partial class JsEmitter
                     var saved = Child(1);
                     return CreateDelegate(d, Child(0), Member(saved, "fn"), Member(saved, "key"), Member(saved, "arity"));
                 case BoundNewArray a:
-                    Expression ctor = a.TypedArrayCtor is { } ctorName ? new Identifier(ctorName) : Null();
-                    // 每个元素按声明独立构造。没有 JS 类的值也复用隐式字段和局部的默认值工厂。
-                    Expression factory = a.ElementDefault is { } element
-                        ? new ArrowFunctionExpression(NodeList.Empty<Node>(), imports.Initializer(element), true, false) : Null();
-                    Expression[] allocation = a.Rank == 1 ? [ctor, Child(0), Literal(a.ElemTypeTag), factory]
-                        : [Literal(a.ElemTypeTag), new ArrayExpression(NodeList.From<Expression?>(arguments)), ctor, factory];
-                    if (a.NativeElement is { } native)
-                        allocation = native.IsValueType
-                            ? [.. allocation, Null(), ExprBoolean(true)]
-                            : [.. allocation, HostElementConstructor(native.Constructor)];
-                    var array = imports.RuntimeCall(a.Allocation, allocation);
-                    return a.CovariantTags.IsDefaultOrEmpty ? array : imports.RuntimeCall(RuntimeOp.TagArray, array,
-                        new ArrayExpression(NodeList.From<Expression?>(a.CovariantTags.Select(t => (Expression?)Literal(t)).ToArray())));
+                    return RenderArray(imports, a.Layout, arguments);
                 case BoundArrayLength: return imports.RuntimeCall(RuntimeOp.LdLen, Child(0));
                 case BoundLoadElem e:
                     var raw = imports.RuntimeCall(RuntimeOp.LdElem, Child(0), Child(1), ExprBoolean(e.CloneStruct));

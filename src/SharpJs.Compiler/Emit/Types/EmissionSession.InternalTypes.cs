@@ -59,7 +59,8 @@ public static partial class JsEmitter
                 var hasLayout = framework ? reachability.FrameworkBodies.HasLayout(asm, type.Handle, typeInst.Key)
                     : !WebProjection.IsHost(asm, type.Handle) && frontend.Session.Records.Resolve(asm, type.Handle, formatter) == null;
                 var isStruct = hasLayout && TypeFacts.IsValueTypeDefinition(set, asm, type.Handle, formatter);
-                var typeTags = hasLayout ? TypeFacts.CollectAssignableTypeTags(set, asm, type.Handle, formatter, typeArgs)
+                var typeTags = hasLayout ? TypeFacts.CollectAssignableTypeTags(set, asm, type.Handle, formatter, typeArgs,
+                    reachability.TypeTests)
                     : [Naming.TypeWithArgs(asm.TypeName(type.Handle), typeArgs)];
                 var (instanceFields, staticFields) = PlanInternalFields(type, typeInst, moduleImports, hasLayout);
 
@@ -97,7 +98,8 @@ public static partial class JsEmitter
                         if (framework) frontend.Bindings.ObserveManaged(ir);
                         moduleImports.CollectImports(ir, isCctor && item.InitializeAtModuleLoad ? initializerReads : null);
 
-                        item.Methods.Add((ir, isCctor, isCtor
+                        // 抽象类的实例构造器供派生类调用，不能为它生成独立的分配入口。
+                        item.Methods.Add((ir, isCctor, isCtor && (def.Attributes & System.Reflection.TypeAttributes.Abstract) == 0
                             ? TypePlan.MangledFactoryName(mDef.DecodeSignature(formatter, mInst)) : null));
                     }
                 }
@@ -170,7 +172,7 @@ public static partial class JsEmitter
                         members.Add(ConstructorFactory(jsClass, factory, ir.JsName, jsParamNames));
 
                     var methodBody = RenderIrBody(ir, moduleImports, isExport: false);
-                    if (lazy && preciseInitialization && (!ir.IsInstance || factory != null || isStruct))
+                    if (lazy && preciseInitialization && (!ir.IsInstance || ir.IsConstructor || isStruct))
                         methodBody = BodyOf([InitializeType(jsClass), .. methodBody.Body]);
                     members.Add(MethodOf(ir.JsName, jsParamNames, methodBody, isStatic: !ir.IsInstance));
                 }

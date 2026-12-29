@@ -21,6 +21,8 @@ public static partial class JsEmitter
                     args[i + web.Offset] = ProjectEnum(args[i + web.Offset], spec, inbound: false);
             }
         }
+        if (call.Target is IrBoundCallTarget { ArrayFactory: { } layout })
+            args = [.. args, Literal(layout.ElemTypeTag + "[]"), imports.ArrayFactory(layout)];
         Expression value = call.Target switch
         {
             IrBoundCallTarget b => Helper(imports.BindingMember(b.Binding), args),

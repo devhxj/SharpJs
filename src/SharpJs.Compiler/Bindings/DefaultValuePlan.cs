@@ -19,7 +19,12 @@ internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument>
 
     internal static DefaultValuePlan Resolve(AssemblySet set, TypeNameFormatter formatter, BindingTable bindings, TypeInfo type)
     {
-        if (bindings.TryGetDefaultValue(set, type, out var factory)) return new([], Factory: factory);
+        if (bindings.TryGetDefaultValue(set, type, out var factory))
+        {
+            if (!type.Args.IsEmpty && factory.DefaultValueFor == type.DefinitionName)
+                return new([.. type.Args.Select(static item => new DefaultArgument(item))], Factory: factory);
+            return new([], Factory: factory);
+        }
         if (FrameworkTypeInfo.IsValueTuple(type))
         {
             var arguments = ImmutableArray.CreateBuilder<DefaultArgument>(2 + type.Args.Length);

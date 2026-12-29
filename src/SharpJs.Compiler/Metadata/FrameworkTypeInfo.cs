@@ -33,11 +33,15 @@ internal static class FrameworkTypeInfo
     internal static bool IsString(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
         type is { Source: TypeSource.Other, Display: "string" } || IsCoreIdentity(set, owner, type, typeof(string).FullName!);
 
-    internal static bool IsEqualityComparer(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
-        IsCoreIdentity(set, owner, type, typeof(EqualityComparer<>).FullName!);
-
     internal static bool IsIEquatable(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
         IsCoreIdentity(set, owner, type, typeof(IEquatable<>).FullName!);
+
+    internal static bool IsKeyValuePair(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
+        type.Args.Length == 2 && IsCoreIdentity(set, owner, type, typeof(KeyValuePair<,>).FullName!);
+
+    /// <summary>以分量存储的框架值没有托管原型，仍能接收对象槽调用。</summary>
+    internal static bool IsComponentValue(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
+        IsKeyValuePair(set, owner, type) || IsValueTuple(set, owner, type, out _);
 
     // 第八项是嵌套元组 Rest。使用完整定义和元数，拒绝同前缀的类型及开放定义。
     private static readonly Type[] Tuples = [typeof(ValueTuple), typeof(ValueTuple<>), typeof(ValueTuple<,>),

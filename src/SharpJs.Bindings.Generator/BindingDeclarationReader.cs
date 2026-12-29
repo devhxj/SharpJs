@@ -194,7 +194,7 @@ internal static class BindingDeclarationReader
 
         var extra = ReadImportArguments(attr, op, key, defaultType, method, assembly.Metadata, formatter,
             standaloneFactory: operation != null && defaultType == key,
-            out var comparison, out var outDefault);
+            out var comparison, out var outDefault, out var resultDefinition);
         if (op == Op.Discard)
         {
             optimizations.Exclusions.Add(new(key, scope, note));
@@ -209,13 +209,15 @@ internal static class BindingDeclarationReader
             var argumentIndex = factory.ParameterTypes.Length == 0 ? -1 : 0;
             if (argumentIndex >= 0 && (!int.TryParse(defaultType.AsSpan(defaultType.LastIndexOf('`') + 1), out var arity) || argumentIndex >= arity))
                 throw new InvalidDataException($"Invalid default type argument for {defaultType}.");
-            if (!IsDefaultFactory(defaultType, factory, argumentIndex) ||
+            if (!IsRuntimeFactory(defaultType, factory, argumentIndex) ||
                 !result.Defaults.TryAdd(defaultType, new(runtime, argumentIndex)))
                 throw new InvalidDataException($"Invalid or duplicate default factory for {defaultType}.");
             result.Types.TryAdd(Naming.StripArity(defaultType), null);
             if (string.Equals(key, defaultType, StringComparison.Ordinal)) return;
             defaultType = null;
         }
+        else if (defaultType != null && !IsDefaultFactory(defaultType, key, method.DecodeSignature(formatter, Instantiation.Empty)))
+            throw new InvalidDataException($"DefaultValueFor requires a parameterless factory for a concrete type or an ordered component constructor for {key}.");
         if (op == Op.Compile)
         {
             result.Members.Add(new(key, BindingKind.Compile, token, null, note, diffCase, null, operation,
@@ -247,34 +249,50 @@ internal static class BindingDeclarationReader
         result.Members.Add(new(key, Enum.Parse<BindingKind>(op.ToString()), token, import ? null : target,
             note, diffCase, defaultType, operation, CompilerGenerated: generated, TargetAssembly: scope,
             ModulePath: path, ExportName: import ? target ?? methodName : null, ExtraArguments: extra,
-            Comparison: comparison, OutDefault: outDefault));
+            Comparison: comparison, OutDefault: outDefault, ResultDefinition: resultDefinition));
     }
 
     /// <summary>校验普通实参与附加实参的边界。默认值工厂不能反过来请求自身的默认值。</summary>
     private static ImportArguments ReadImportArguments(DecodedAttribute attr, Op op, string key, string? defaultType,
         MethodDefinition method, MetadataReader reader, TypeNameFormatter formatter, bool standaloneFactory,
-        out ComparisonArgument? comparison, out int? outDefault)
+        out ComparisonArgument? comparison, out int? outDefault, out string? resultDefinition)
     {
         comparison = null;
         outDefault = null;
+        resultDefinition = null;
         bool sequence = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassSequenceType)) is true;
+        bool arrayElement = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassArrayElementType)) is true;
+        bool resultType = attr.Named.TryGetValue(nameof(JazorAttribute.PassResultType), out var resultFactory);
         bool resultDefault = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassResultDefault)) is true;
         string? output = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassOutDefault)) as string;
         string? element = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassEqualityType)) as string;
+        string? hash = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassHashType)) as string;
         string? hashKey = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassKeyType)) as string;
-        string? variable = element ?? hashKey;
+        string? comparer = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassComparerSlots)) as string;
+        bool comparerDefault = attr.Named.GetValueOrDefault(nameof(JazorAttribute.PassComparerDefault)) is true;
+        if (comparerDefault && (comparer == null || hashKey == null))
+            throw new InvalidDataException($"PassComparerDefault requires PassComparerSlots and PassKeyType for {key}.");
+        string? variable = element ?? hash ?? hashKey;
         bool referenceArray = attr.Named.GetValueOrDefault(nameof(JazorAttribute.ReferenceArrayEquality)) is true;
-        if (referenceArray && variable == null)
+        if (referenceArray && element == null && hashKey == null)
             throw new InvalidDataException($"ReferenceArrayEquality requires PassEqualityType or PassKeyType for {key}.");
-        bool extra = sequence || resultDefault || variable != null || output != null;
-        const string options = "PassSequenceType, PassResultDefault, PassOutDefault, PassEqualityType and PassKeyType";
+        int resultOptions = (sequence ? 1 : 0) + (resultType ? 1 : 0) + (resultDefault ? 1 : 0);
+        int comparisonOptions = (element == null ? 0 : 1) + (hash == null ? 0 : 1) + (hashKey == null ? 0 : 1);
+        bool extra = resultOptions > 0 || comparisonOptions > 0 || comparer != null || output != null;
+        const string options = "PassSequenceType, PassArrayElementType, PassResultType, PassResultDefault, PassOutDefault, PassComparerSlots, PassEqualityType, PassHashType and PassKeyType";
+        if (arrayElement && extra)
+            throw new InvalidDataException($"{options} require separate Import methods for {key}.");
+        extra |= arrayElement;
         var field = FieldBindings.FromSignature(key);
         if (extra && (op != Op.Import || field != null))
             throw new InvalidDataException($"{options} require Import methods for {key}.");
-        if (sequence && resultDefault || element != null && hashKey != null ||
-            (variable != null || output != null) && (sequence || resultDefault) || extra && defaultType != null)
+        // 输出默认值、序列身份、用户比较器相互独立。需要即时比较时从同一形参解析类型与槽。
+        if (resultOptions > 1 || comparisonOptions > 1 ||
+            (resultType || resultDefault) && (comparisonOptions > 0 || comparer != null) ||
+            comparer != null && (hash != null || variable != null && variable != comparer) ||
+            output != null && (resultOptions > 0 || comparer != null) || extra && defaultType != null)
             throw new InvalidDataException($"{options} require separate Import methods for {key}.");
-        // 仅注册默认值的运行时声明使用类型名，其工厂签名由 IsDefaultFactory 核对。
+        // 仅注册默认值的运行时声明使用类型名，其工厂签名由 IsRuntimeFactory 核对。
         if (op != Op.Import || standaloneFactory) return ImportArguments.None;
         var implementation = method.DecodeSignature(formatter, Instantiation.Empty);
         bool returnsVoid = implementation.ReturnType == Metadata.TypeInfo.Void;
@@ -298,6 +316,32 @@ internal static class BindingDeclarationReader
         // 可以共用实现，void 调用仅执行副作用。需要返回值的调用不能反向使用 void 实现。
         bool expectsVoid = result.Base == "void" && result.Suffix.Length == 0;
         var count = target.Parameters.Length + receiver;
+        var arguments = ImportArguments.None;
+        if (arrayElement)
+        {
+            if (target.Parameters.Length == 0 || !target.Parameters[0].Suffix.EndsWith("[]", StringComparison.Ordinal) ||
+                returnsVoid != expectsVoid || implementation.ParameterTypes.Length != count + 1 ||
+                implementation.ParameterTypes[count] is not { Source: TypeSource.Other, Display: "string" })
+                throw new InvalidDataException($"PassArrayElementType requires a vector input and trailing string for {key}.");
+            return ImportArguments.ArrayElement;
+        }
+        if (sequence)
+        {
+            bool vector = result.Suffix.EndsWith("[]", StringComparison.Ordinal);
+            if (!vector && (result.Args.Length == 0 || result.Suffix.Length != 0) || expectsVoid || returnsVoid ||
+                implementation.ParameterTypes.Length < count + 2 ||
+                implementation.ParameterTypes[count] is not { Source: TypeSource.Other, Display: "string" } ||
+                implementation.ParameterTypes[count + 1] is not { Source: TypeSource.Other, Display: "object" })
+                throw new InvalidDataException($"PassSequenceType requires a generic sequence and trailing (string, object) for {key}.");
+            count += 2;
+            if (vector)
+            {
+                if (comparisonOptions != 0 || comparer != null || implementation.ParameterTypes.Length != count)
+                    throw new InvalidDataException($"PassSequenceType requires a separate array factory for {key}.");
+                return ImportArguments.ArrayFactory;
+            }
+            arguments |= ImportArguments.SequenceType;
+        }
         if (output != null)
         {
             // 目标签名中的 & 也可能来自 ref。实现必须保证只写，不能根据槽内旧值猜测闭合类型。
@@ -314,32 +358,71 @@ internal static class BindingDeclarationReader
             if (variable == null) return ImportArguments.None;
         }
         if (variable != null)
+            arguments |= hashKey != null ? ImportArguments.Key : hash != null ? ImportArguments.Hash : ImportArguments.Equality;
+        if (comparer != null)
         {
-            if (implementation.ParameterTypes.Length != count + 1 ||
-                implementation.ParameterTypes is not [.., { Source: TypeSource.Other, Display: "string" }] ||
-                returnsVoid && !expectsVoid || !target.TypeVariables.Contains(variable) ||
-                FindComparison(target, variable) is not { } position)
-                throw new InvalidDataException($"PassEqualityType or PassKeyType requires an input type variable and trailing string for {key}.");
-            comparison = position with { ReferenceArray = referenceArray };
-            return hashKey == null ? ImportArguments.Equality : ImportArguments.Key;
+            arguments |= ImportArguments.ComparerSlots;
+            if (comparerDefault) arguments |= ImportArguments.ComparerDefault;
+            int trailing = arguments.ComparerArgumentCount();
+            if (FindComparer(target, comparer) is not { } position || returnsVoid && !expectsVoid ||
+                implementation.ParameterTypes.Length != count + (variable == null ? 0 : 1) + trailing ||
+                implementation.ParameterTypes.TakeLast(trailing).Any(p => p is not { Source: TypeSource.Other, Display: "string" }))
+                throw new InvalidDataException($"PassComparerSlots requires one IEqualityComparer<T> input and {trailing} trailing string argument(s) for {key}.");
+            comparison = position;
         }
-        if (implementation.ParameterTypes.Length != count + (extra ? 2 : 0) ||
-            returnsVoid && !expectsVoid || extra && expectsVoid)
-            throw new InvalidDataException(extra
-                ? $"PassSequenceType or PassResultDefault requires a result and two trailing parameters for {key}."
-                : $"Import parameter count or return value does not match {key}.");
-        if (!extra) return ImportArguments.None;
-        if (sequence && result is { Args.Length: 1, Suffix.Length: 0 } &&
-            implementation.ParameterTypes is [.., { Source: TypeSource.Other, Display: "string" },
-                { Source: TypeSource.Other, Display: "string" }])
-            return ImportArguments.SequenceType;
+        if (variable != null)
+        {
+            if (implementation.ParameterTypes.Length != count + 1 + arguments.ComparerArgumentCount() ||
+                implementation.ParameterTypes[count] is not { Source: TypeSource.Other, Display: "string" } ||
+                returnsVoid && !expectsVoid || !target.TypeVariables.Contains(variable) ||
+                (comparison ?? FindComparison(target, variable)) is not { } position)
+                throw new InvalidDataException($"PassEqualityType, PassHashType or PassKeyType requires an input type variable and trailing string for {key}.");
+            comparison = position with { ReferenceArray = referenceArray };
+        }
+        if (comparison != null) return arguments;
+        if (resultType)
+        {
+            // 只在已加载的核心库中验证开放定义，绝不按特性字符串加载外部程序集。
+            if (resultFactory is not Metadata.TypeInfo { Source: TypeSource.Other } named ||
+                !TypeName.TryParse(named.Display, out var type) || !type.IsSimple ||
+                !FrameworkAssembly.IsFramework(type.AssemblyName?.Name) ||
+                typeof(object).Assembly.GetType(type.FullName) is not { IsClass: true } factory ||
+                factory.GetGenericArguments().Length != result.Args.Length ||
+                result.Suffix.Length != 0 || result.Args.Length > 1 || target.TypeVariables.Contains(result.Base) ||
+                PrimitiveSignature.Code(result.Base) != default || expectsVoid || returnsVoid ||
+                implementation.ParameterTypes.Length != count + 1 + result.Args.Length ||
+                implementation.ParameterTypes.Skip(count).Any(p => p is not { Source: TypeSource.Other, Display: "string" }))
+                throw new InvalidDataException($"PassResultType requires a core class with matching arity, a named result and trailing type tags for {key}.");
+            resultDefinition = factory.FullName;
+            return ImportArguments.ResultType;
+        }
         if (resultDefault && !constructor && result.Base != "void" && !result.Suffix.EndsWith('&') && !result.Suffix.EndsWith('*') &&
+            !expectsVoid && !returnsVoid && implementation.ParameterTypes.Length == count + 2 &&
             implementation.ParameterTypes is [.., { Source: TypeSource.Other, Display: "object" },
                 { Source: TypeSource.Other, Display: "int32" }])
             return ImportArguments.ResultDefault;
-        throw new InvalidDataException(sequence
-            ? $"PassSequenceType requires a sequence result and trailing (string, string) for {key}."
-            : $"PassResultDefault requires a value result and trailing (object, int) for {key}.");
+        if (resultDefault)
+            throw new InvalidDataException($"PassResultDefault requires a value result and trailing (object, int) for {key}.");
+        if (implementation.ParameterTypes.Length != count || returnsVoid && !expectsVoid)
+            throw new InvalidDataException($"{(sequence ? "PassSequenceType" : "Import")} parameter count or return value does not match {key}.");
+        return arguments;
+    }
+
+    /// <summary>开放模板只检查接口形状。调用点须再以实际核心库的定义核实接口和两个槽。</summary>
+    private static ComparisonArgument? FindComparer(SignatureTemplate target, string variable)
+    {
+        if (!target.TypeVariables.Contains(variable)) return null;
+        var contract = Naming.StripArity(typeof(IEqualityComparer<>).FullName!);
+        ComparisonArgument? position = null;
+        for (int i = 0; i < target.Parameters.Length; i++)
+        {
+            var type = target.Parameters[i];
+            if (type.Base != contract || type.Suffix.Length != 0 ||
+                type.Args is not [{ Args.Length: 0, Suffix.Length: 0 } key] || key.Base != variable) continue;
+            if (position != null) return null;
+            position = new(i, 0);
+        }
+        return position;
     }
 
     /// <summary>唯一一个以引用传递该变量的形参。多个同型输出不能由变量名区分。</summary>

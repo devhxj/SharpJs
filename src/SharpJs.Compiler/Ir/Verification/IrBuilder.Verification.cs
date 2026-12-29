@@ -30,26 +30,28 @@ public static partial class IrBuilder
         if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics, scope,
             frontend, inst) is not { } entry) return null;
         IteratorBindings? projection = null;
-        if (entry.Method is { StateMachine: { Kind: StateMachineKind.Iterator } machine, GenericParameterCount: 0,
-                IsInstance: false } &&
+        if (entry.Method is { StateMachine: { Kind: StateMachineKind.Iterator } machine, IsInstance: false } &&
+            machine.CloseIterator(entry.Input.Body, frontend.Session.Members(ownerAssembly,
+                ownerAssembly.Metadata.GetMethodDefinition(handle).GetDeclaringType(), inst, formatter)) is { } state &&
             frontend.Session.Iterator(ownerAssembly, handle, machine) is { } iterator)
         {
             // MoveNext 与清理方法按普通方法绑定，保留签名替换、实参转换和显式禁项。
-            // 只投影恢复正文所用的站点，不能把状态机字段读写或局部变量投影到入口。
-            projection = new(iterator, frontend.Symbols, ownerAssembly);
+            // 只投影恢复正文所用的站点。被还原的变量按其原始存储签名重新编号。
+            projection = BindIteratorStorage(set, ownerAssembly, formatter, state, scope, frontend, entry.Method,
+                machine, iterator);
             foreach (var region in iterator.Regions)
             {
                 if (region.Sites.Count == 0) continue;
-                if (BindMethod(set, null, ownerAssembly, moduleByType, region.Method, formatter, bindings,
-                    diagnostics, scope, frontend, inst) is not { } part) return null;
+                if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, region.Method, formatter, bindings,
+                    diagnostics, scope, frontend, state) is not { } part) return null;
                 projection.Include(region, part.Method);
             }
         }
-        frontend.Register(entry.Method, entry.Tree, projection);
+        frontend.Register(entry.Method, entry.Input.Tree, projection);
         return entry.Method;
     }
 
-    private static (IrMethod Method, ILAstMethodResult Tree)? BindMethod(
+    private static (IrMethod Method, ILAstSession.MethodInput Input)? BindMethod(
         AssemblySet set, ModuleRecord? ownerModule, LoadedAssembly ownerAssembly,
         IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
         MethodDefinitionHandle handle, TypeNameFormatter formatter, BindingTable bindings,
@@ -108,7 +110,10 @@ public static partial class IrBuilder
             if (region.Kind == ExceptionRegionKind.Catch && !region.CatchType.IsNil)
             {
                 var catchInfo = TokenResolver.TypeOf(ownerAssembly, region.CatchType, formatter, inst);
-                catchTypeTag = TypeFacts.RuntimeTypeTag(catchInfo);
+                // CIL 用核心库 Object 表示无类型限制的 catch。宿主能抛出 null 和 undefined，
+                // 对它们执行 isinst 会漏掉清理。两种异常搜索路径都以空标签表示无条件匹配。
+                if (!FrameworkTypeInfo.IsObject(set, ownerAssembly, catchInfo))
+                    catchTypeTag = TypeFacts.RuntimeTypeTag(catchInfo);
             }
             irRegions.Add(new IrExceptionRegion(irRegions.Count, region.Kind, region.TryOffset, region.TryLength, region.HandlerOffset, region.HandlerLength, handlerBlockId, filterBlockId, filterOffset, catchTypeTag));
 
@@ -165,7 +170,7 @@ public static partial class IrBuilder
             Blocks = irBlocks.MoveToImmutable(),
             ExceptionRegions = irRegions.DrainToImmutable(),
         };
-        return (result, tree);
+        return (result, input);
     }
 
     /// <summary>按本次闭合实例补充跨块值的精确类型和地址信息。多来源或尚未访问的回边沿用 ILSpy 的合并类型。</summary>

@@ -86,6 +86,34 @@ public sealed class VerifiedSemanticsTests
     }
 
     [Fact]
+    public void InlineMemberReadsOnlyElideAnImmediatelyAvailablePlainField()
+    {
+        var parser = new Acornima.Parser();
+        Assert.True(InlineTemplate.TryParse("__arg1.task", 1, out var read, out var error), error);
+        Acornima.Ast.Expression Project(string fields) => read.Expand([parser.ParseExpression("({" + fields + "})")]);
+        var task = Assert.IsType<Acornima.Ast.Identifier>(Project("task: work, arity: 1, key: 'k'"));
+        Assert.Equal("work", task.Name);
+        Assert.IsType<Acornima.Ast.ArrowFunctionExpression>(Project("task: () => work()"));
+        foreach (var fields in new[]
+        {
+            "other: 1", "task: work, other: mark()", "task: work, ...extras",
+            "[name]: 1, task: work", "get task() { return work; }", "task() { return this; }",
+            "task: work, task: 0", "task: receiver.work", "__proto__: null, task: work"
+        })
+            Assert.IsType<Acornima.Ast.MemberExpression>(Project(fields));
+        var local = new Acornima.Ast.Identifier("saved");
+        Assert.Same(local, Assert.IsType<Acornima.Ast.MemberExpression>(read.Expand([local])).Object);
+        Assert.True(InlineTemplate.TryParse("__arg1.bind(null, __arg2)", 2, out var bind, out error), error);
+        Assert.False(bind.NeedsSnapshot(2, 0));
+        Assert.True(bind.NeedsSnapshot(2, 1));
+        foreach (var source in new[] { "__arg1(__arg2)", "__arg1.call(__arg2, __arg1)", "__arg2.bind(null, __arg1)" })
+        {
+            Assert.True(InlineTemplate.TryParse(source, 2, out var indirect, out error), error);
+            Assert.True(indirect.NeedsSnapshot(2, 0));
+        }
+    }
+
+    [Fact]
     public void InlineWritesToMembersKeepValuesAndWritesToParametersKeepPrivateBindings()
     {
         Assert.True(InlineTemplate.TryParse("__arg1[__arg2] = __arg3", 3, out var set, out var error), error);

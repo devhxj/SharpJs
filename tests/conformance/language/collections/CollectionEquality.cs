@@ -51,9 +51,10 @@ public static class Entry
         if (EqualityComparer<Child>.Default.Equals((Child)array[0], (Child)match) || trace != 152) return -13;
         // C# 15 对数组的扩展语法选择 MemoryExtensions.Contains，Span 仍走强类型比较器。
         if (!array.Contains(match) || trace != 153) return -16;
+        if (!Enumerable.Contains(array, match, null) || trace != 154) return -18;
         Parent?[] sparse = [array[0], null];
         if (((IList<Parent?>)sparse).IndexOf(null) != 1 || !((ICollection<Parent?>)sparse).Contains(null) ||
-            !Enumerable.Contains(sparse, null) || trace != 153) return -17;
+            !Enumerable.Contains(sparse, null) || trace != 154) return -17;
 
         var decimals = new List<decimal?> { 1.00m, 2m, null };
         var map = new Dictionary<decimal, int> { { 1.0m, x } };

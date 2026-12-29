@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
+using SharpJs.Compiler.Il;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -7,6 +8,21 @@ namespace SharpJs.Compiler.Metadata;
 /// <remarks>仅凭返回类型不能省略构造器。特性冲突、记录损坏或指向其他声明类型时，保留显式协议。</remarks>
 internal readonly record struct StateMachineDeclaration(StateMachineKind Kind, TypeDefinitionHandle Type)
 {
+    /// <summary>用入口实际构造的嵌套类型闭合 MoveNext 和清理方法。入口的方法实参在状态机中是类型实参。</summary>
+    internal Instantiation? CloseIterator(IlMethodBody body, MemberContext members)
+    {
+        var arity = members.Assembly.Metadata.GetTypeDefinition(Type).GetGenericParameters().Count;
+        foreach (var site in body.ReferenceSites)
+        {
+            if (site.OpCode != ILOpCode.Newobj) continue;
+            var owner = members.Method(site.Entity).Parent;
+            if (owner.Owner == members.Assembly && owner.Handle == Type && owner.Args.Length == arity &&
+                !TypeFacts.IsOpenGeneric(owner.Args))
+                return arity == 0 ? Instantiation.Empty : new(owner.Args, []);
+        }
+        return null;
+    }
+
     internal static StateMachineDeclaration? Read(LoadedAssembly assembly, MethodDefinitionHandle method, TypeNameFormatter formatter)
     {
         var metadata = assembly.Metadata;

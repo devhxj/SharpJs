@@ -37,7 +37,8 @@ public static partial class JsEmitter
         private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null) =>
             new(moduleNames, symbols)
             {
-                DispatchBridges = dispatchBridges, FrameworkBodies = reachability.FrameworkBodies
+                DispatchBridges = dispatchBridges, FrameworkBodies = reachability.FrameworkBodies,
+                TypeTests = reachability.TypeTests
             };
 
         private ModuleScope CreateModuleScope(string path,

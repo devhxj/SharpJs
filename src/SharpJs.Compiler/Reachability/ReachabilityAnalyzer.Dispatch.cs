@@ -13,7 +13,7 @@ internal static partial class ReachabilityAnalyzer
     {
         private readonly HashSet<string> _allocatedKeys = [];
         private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst,
-            ModuleRecord Module, TypeInfo? Tuple)> _allocatedTypes = [];
+            ModuleRecord Module, TypeInfo? Components)> _allocatedTypes = [];
         private readonly HashSet<(string Slot, string? Bridge, ReceiverLimit? Limit)> _virtualSlotKeys = [];
         private readonly List<VirtualSlot> _virtualSlots = [];
         private readonly HashSet<DispatchBridge> _bridges = [];
@@ -96,14 +96,21 @@ internal static partial class ReachabilityAnalyzer
         {
             if (site.Constraint is { } constraint && DefinitionOf(constraint, item.Assembly.Metadata) is { } type)
             {
-                AllocateType(type.Assembly, type.Handle, new(constraint.Args, []), item.Module);
                 // 值类型接收者已经确定。即使没有匹配的直接实现，也不能向其他分配类型广播该槽。
                 if (TypeFacts.IsValueTypeDefinition(set, type.Assembly, type.Handle, _formatter))
                 {
+                    AllocateType(type.Assembly, type.Handle, new(constraint.Args, []), item.Module);
                     var receiver = new MethodDispatch.Owner(type.Assembly, type.Handle, new(constraint.Args, target.Inst.MethodArgs));
                     if (MethodDispatch.Resolve(set, _formatter, receiver, target.Declaration) is { } direct &&
                         !WebProjection.IsNativeMember(direct.Owner.Assembly, direct.Owner.Type, direct.Handle))
                         EnqueueMethod(ResolvedMethod.From(direct), "constrained", item.Module);
+                    return;
+                }
+                // 闭合为引用类型的约束只给出上界。它可以是接口或抽象基类，
+                // 登记为实际分配会误触发静态初始化，也可能让不存在的实现进入虚槽。
+                if (site.Sources == null)
+                {
+                    RecordVirtualSlot(target.Declaration, sources: [new(type.Assembly, type.Handle, false, constraint.Args)]);
                     return;
                 }
             }
@@ -113,18 +120,18 @@ internal static partial class ReachabilityAnalyzer
         /// <summary>新分配类型与已知槽配对。反向配对由 <see cref="RecordVirtualSlot"/> 完成。</summary>
         /// <remarks>两边都按发现顺序遍历，确保首次入队的来源模块和原因稳定。</remarks>
         private void AllocateType(LoadedAssembly assembly, TypeDefinitionHandle typeHandle, Instantiation inst,
-            ModuleRecord fromModule, TypeInfo? boxedTuple = null)
+            ModuleRecord fromModule, TypeInfo? components = null)
         {
             if (WebProjection.IsHost(assembly, typeHandle)) return;
-            if (boxedTuple == null)
+            if (components == null)
             {
                 if (FrameworkAssembly.IsFramework(assembly) &&
                     !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
                 if (bindings.IsRuntimeInterceptedType(assembly.TypeName(typeHandle), FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
             }
             if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
-            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule, boxedTuple));
-            if (boxedTuple == null)
+            _allocatedTypes.Add((assembly, typeHandle, inst, fromModule, components));
+            if (components == null)
             {
                 RecordType(assembly, typeHandle, inst.TypeArgs);
                 // 即使基类没有字段或独立的 newobj，继承方法和基类构造器仍属于它的原型。
@@ -136,7 +143,7 @@ internal static partial class ReachabilityAnalyzer
             // 发现字段的相等回调时可能追加其他虚槽。新增槽自行与所有已分配类型配对。
             var count = _virtualSlots.Count;
             for (int i = 0; i < count; i++)
-                EnqueueOverrideIfMatch(assembly, typeHandle, inst, _virtualSlots[i], fromModule, boxedTuple);
+                EnqueueOverrideIfMatch(assembly, typeHandle, inst, _virtualSlots[i], fromModule, components);
         }
 
         /// <summary>用原始声明登记虚槽。接口和已绑定的框架虚方法另需供发射器选择实现的桥接名。</summary>
@@ -172,26 +179,26 @@ internal static partial class ReachabilityAnalyzer
                 var slot = new VirtualSlot(declaration, bridge, limit, operation);
                 if (!_virtualSlotKeys.Add((key, bridge, limit))) return;
                 _virtualSlots.Add(slot);
-                foreach (var (asm, th, inst, mod, tuple) in _allocatedTypes)
-                    EnqueueOverrideIfMatch(asm, th, inst, slot, mod, tuple);
+                foreach (var (asm, th, inst, mod, components) in _allocatedTypes)
+                    EnqueueOverrideIfMatch(asm, th, inst, slot, mod, components);
             }
         }
 
         private void EnqueueOverrideIfMatch(LoadedAssembly candidateAsm, TypeDefinitionHandle candidateType,
-            Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule, TypeInfo? boxedTuple = null)
+            Instantiation candidateInst, VirtualSlot slot, ModuleRecord fromModule, TypeInfo? components = null)
         {
             if (slot.Limit is { } limit && !MatchesReceiver(candidateAsm, candidateType, candidateInst, limit)) return;
             var declaration = slot.Declaration;
             var contract = declaration.Owner;
             if (!IsAssignableTo(candidateAsm, candidateType, contract.Assembly, contract.Type)) return;
-            if (boxedTuple != null)
+            if (components != null)
             {
                 // 载体没有用户类原型。只在实际观察相应对象槽时沿分量的声明类型发现回调。
                 switch (slot.Operation)
                 {
-                    case Ir.RuntimeOp.ObjectEquals: DiscoverEquality(boxedTuple, fromModule); break;
-                    case Ir.RuntimeOp.ObjectHash: DiscoverHash(boxedTuple, fromModule); break;
-                    case Ir.RuntimeOp.ObjectString: DiscoverText(boxedTuple, fromModule); break;
+                    case Ir.RuntimeOp.ObjectEquals: DiscoverEquality(components, fromModule); break;
+                    case Ir.RuntimeOp.ObjectHash: DiscoverHash(components, fromModule); break;
+                    case Ir.RuntimeOp.ObjectString: DiscoverText(components, fromModule); break;
                 }
                 return;
             }

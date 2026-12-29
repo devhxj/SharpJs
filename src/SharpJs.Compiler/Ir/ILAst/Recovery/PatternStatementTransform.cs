@@ -56,7 +56,7 @@ internal static partial class LoopRecovery
         while (definition is LdLoc { Variable: { Kind: VariableKind.Local, IsSingleDefinition: true,
                 Definitions: [var store] } alias } && visited.Add(alias))
             definition = store.Value;
-        if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, TypedArrayCtor: { } constructor } }) return null;
+        if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, Layout.TypedArrayCtor: { } constructor } }) return null;
         bool unsigned = constructor is "Uint32Array" or "BigUint64Array";
 
         var first = FlowSequence.First(loop.Body);

@@ -8,7 +8,32 @@ namespace SharpJs.Compiler.Bindings;
 public enum BindingKind { Import, Inline, Alias, Compile, Reject }
 
 /// <summary>生成器校验自举方法的附加形参，验证器按调用点的闭合签名提供实参。</summary>
-internal enum ImportArguments { None, SequenceType, ResultDefault, Equality, Key }
+/// <remarks>序列工厂可以同时接收比较标记和用户槽。Key 同时请求相等和散列，两种回调可以独立保留。</remarks>
+[Flags]
+internal enum ImportArguments
+{
+    None = 0,
+    SequenceType = 1,
+    ResultDefault = 2,
+    ResultType = 4,
+    Equality = 8,
+    Hash = 16,
+    Key = Equality | Hash,
+    ComparerSlots = 32,
+    ComparerDefault = 64,
+    ArrayFactory = 128,
+    ArrayElement = 256
+}
+
+/// <summary>只判断相等的即时查询不接收散列槽。工厂保存的比较器在后续操作中可能用到两个槽。</summary>
+internal static class ComparerArguments
+{
+    internal static int ComparerSlotCount(this ImportArguments extra) =>
+        (extra & ImportArguments.ComparerSlots) == 0 ? 0 : (extra & ImportArguments.Key) == ImportArguments.Equality ? 1 : 2;
+
+    internal static int ComparerArgumentCount(this ImportArguments extra) =>
+        extra.ComparerSlotCount() + ((extra & ImportArguments.ComparerDefault) == 0 ? 0 : 1);
+}
 
 /// <summary>生成器从开放签名记录比较类型所在的形参和泛型实参。直接形参的类型实参索引为 -1。</summary>
 internal readonly record struct ComparisonArgument(int Parameter, int Argument, bool ReferenceArray = false)
@@ -25,7 +50,7 @@ internal sealed record MemberDeclaration(string Signature, BindingKind Kind, int
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation, bool CompilerGenerated = false,
     string? TargetAssembly = null, string? ModulePath = null, string? ExportName = null,
     ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false, ComparisonArgument? Comparison = null,
-    int? OutDefault = null);
+    int? OutDefault = null, string? ResultDefinition = null);
 
 /// <summary>默认值工厂及所需的泛型实参索引。-1 表示无参工厂。</summary>
 internal readonly record struct RuntimeDefault(RuntimeOp Operation, int ArgumentIndex);
@@ -62,8 +87,31 @@ internal sealed class BindingDeclarations
             throw new InvalidDataException($"Duplicate implementation for {operation}: {Operations[operation]:X8}, {token:X8}.");
     }
 
-    // 调用方只传入静态方法。运行时工厂可以接收一个类型实参，自托管工厂始终无参。
-    internal static bool IsDefaultFactory(string type, MethodSignature<Metadata.TypeInfo> signature, int argumentIndex = -1) =>
+    // 运行时操作按独立协议提供零个或一个类型实参。
+    internal static bool IsRuntimeFactory(string type, MethodSignature<Metadata.TypeInfo> signature, int argumentIndex) =>
         !string.IsNullOrWhiteSpace(type) && signature.ParameterTypes.Length == (argumentIndex < 0 ? 0 : 1) &&
         signature.GenericParameterCount == 0 && signature.ReturnType.Display != "void";
+
+    /// <summary>具体类型允许无参工厂。开放默认值构造器必须逐项接收自身的类型参数。</summary>
+    /// <remarks>开放工厂通过闭合构造器签名重新查找，确保显式禁项同样约束隐式初始化。</remarks>
+    internal static bool IsDefaultFactory(string definition, string member, MethodSignature<Metadata.TypeInfo> signature)
+    {
+        if (signature.ParameterTypes.IsEmpty)
+            return Metadata.Naming.StripArity(definition) == definition && IsRuntimeFactory(definition, signature, -1);
+        if (!SignatureTemplate.TryParse(member, true, out var target) || !target.IsInstance || target.MethodName != ".ctor" ||
+            target.GenericArity != 0 || target.ReturnType.Base != "void" || target.Parameters.Length == 0 ||
+            definition != target.DeclaringTypeBase + "`" + target.Parameters.Length ||
+            target.DeclaringType.Args.Length != target.Parameters.Length || target.TypeVariables.Count != target.Parameters.Length ||
+            signature.GenericParameterCount != 0 || signature.ReturnType == Metadata.TypeInfo.Void ||
+            signature.ParameterTypes.Length != target.Parameters.Length) return false;
+        for (int i = 0; i < target.Parameters.Length; i++)
+        {
+            var type = target.DeclaringType.Args[i];
+            var input = target.Parameters[i];
+            if (!target.TypeVariables.Contains(type.Base) || !type.Args.IsEmpty || type.Suffix.Length != 0 ||
+                input.Base != type.Base || !input.Args.IsEmpty || input.Suffix.Length != 0 ||
+                signature.ParameterTypes[i] is not { Source: TypeSource.Other, Display: "object" }) return false;
+        }
+        return true;
+    }
 }

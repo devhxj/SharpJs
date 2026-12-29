@@ -34,9 +34,9 @@ internal static class WhiteListLookup
     internal enum Factory { None, Expression, Dynamic }
 
     /// <summary>Signature 保留命中时的闭合签名。继承引用的分派起点是最近的声明，可能与提供绑定的祖先不同。</summary>
-    /// <remarks>清单需要原声明及证据。验证与可达性只消费实际生效的适配，原始栈操作延后处理。</remarks>
+    /// <remarks>BindingOwner 是提供适配的类型。受约束调用可能命中值类型自身的适配，也可能沿用基类的对象契约。</remarks>
     internal readonly record struct Result(string Signature, BindingEntry? Declaration = null,
-        Factory Protocol = Factory.None, MethodDispatch.Method? InheritedDeclaration = null)
+        Factory Protocol = Factory.None, MethodDispatch.Method? InheritedDeclaration = null, TypeInfo? BindingOwner = null)
     {
         internal RuntimeOp? RawOperation => Declaration is { RawStack: true } ? Declaration.RuntimeOperation : null;
         internal BindingEntry? Entry => RawOperation == null ? Declaration : null;
@@ -79,7 +79,7 @@ internal static class WhiteListLookup
         return new(call.FullSignature, Protocol: Classify(owner, declaration));
 
         Result? Lookup(TypeInfo target, string key) =>
-            table.TryGet(set, target, key, out var entry) ? new(key, entry) : null;
+            table.TryGet(set, target, key, out var entry) ? new(key, entry, BindingOwner: target) : null;
 
         // 值类型的 constrained. 接收者仍指向原存储。若真实重写有自己的导入，
         // 把地址交给基类的 object 适配既选错方法，也会把引用单元当成待比较对象。
@@ -94,7 +94,7 @@ internal static class WhiteListLookup
             if (!FrameworkAssembly.IsFramework(image) ||
                 !TypeFacts.IsValueTypeDefinition(set, image, type, formatter)) return declared;
             var candidate = new MethodDispatch.Owner(image, type, new(receiver.Args, call.MethodArgs));
-            if (MethodDispatch.ResolveClassOverride(set, from, call, candidate, formatter) is not { } target ||
+            if (MethodDispatch.ResolveOverride(set, from, call, candidate, formatter) is not { } target ||
                 target.Owner != candidate) return declared;
             var signature = target.Definition.DecodeSignature(formatter, candidate.Inst);
             var key = Naming.MethodSignatureText(signature, Naming.TypeWithArgs(image.TypeName(type), receiver.Args) + "::" + target.Name);
@@ -130,7 +130,7 @@ internal static class WhiteListLookup
             {
                 var key = call.SignatureOn(current.Assembly, current.Type, current.Inst);
                 if (table.TryGet(set, current.Assembly.DefinitionType(current.Type), key, out var binding))
-                    return new(key, binding, InheritedDeclaration: declaration);
+                    return new(key, binding, InheritedDeclaration: declaration, BindingOwner: current.Assembly.DefinitionType(current.Type));
             }
             if (!method.Overrides) break;
         }

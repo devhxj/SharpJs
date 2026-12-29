@@ -1,7 +1,7 @@
 import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./clr/DefaultInterpolatedStringHandlerModule.js";
-import { _4782117440ef72b9, _9a7c46b53a340073, _e34658edc6032aec } from "./clr/DictionaryT2Module.js";
+import { Create as Create$1, GetItem, SetItem } from "./clr/DictionaryT2Module.js";
 import { Aggregate, OrderBy, ThenBy } from "./clr/EnumerableModule.js";
-import { AddCheckedUInt32, AwaitAsync, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateObject, CreateReference, CreateTypeInitializationError, EnsureNotNull, EqualityComparerDefault, EqualityComparerEquals, EqualityComparerHash, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetInnerException, InitializeArray, IsAwaiterCompleted, IsInstance, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./runtime.mjs";
+import { AddCheckedUInt32, AwaitAsync, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateObject, CreateReference, CreateTypeInitializationError, EnsureNotNull, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetInnerException, InitializeArray, IsAwaiterCompleted, IsInstance, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./runtime.mjs";
 
 class $Example_Composition$Lambdas {
   $type = "Composition/<>c";
@@ -226,10 +226,10 @@ class $Example_Composition_2FKey {
     this.$backing$B = B | 0;
   }
   GetHashCode__() {
-    return Math.imul(EqualityComparerHash(EqualityComparerDefault("System.Int32"), this.$backing$A, "System.Int32"), -1521134295) + EqualityComparerHash(EqualityComparerDefault("System.Int32"), this.$backing$B, "System.Int32") | 0;
+    return Math.imul(this.$backing$A | 0, -1521134295) + (this.$backing$B | 0) | 0;
   }
   Equals__Composition_2FKey(other) {
-    return EqualityComparerEquals(EqualityComparerDefault("System.Int32"), this.$backing$A, other.$backing$A, "System.Int32") ? EqualityComparerEquals(EqualityComparerDefault("System.Int32"), this.$backing$B, other.$backing$B, "System.Int32") : 0;
+    return this.$backing$A === other.$backing$A ? this.$backing$B === other.$backing$B : 0;
   }
   $equals($a0) {
     return this.Equals__Composition_2FKey($a0);
@@ -382,15 +382,15 @@ export function StoreAndReplace(x) {
   pair3.Left = x | 0;
   pair3.Right = 3;
   let pair = Clone(pair3);
-  const value3 = _9a7c46b53a340073();
+  const value3 = Create$1("System.Collections.Generic.Dictionary<Composition/Key, Composition/Pair>", "System.Collections.Generic.KeyValuePair<Composition/Key, Composition/Pair>");
   const value2 = $Example_Composition_2FKey.$new__int32_int32(x, 1);
   const value = Clone(pair);
-  _4782117440ef72b9(value3, Clone(value2), Clone(value), "Composition/Key");
+  SetItem(value3, Clone(value2), Clone(value), "Composition/Key");
   Replace(CreateReference(() => pair, $v => {
     pair = Clone($v, pair);
   }), CreateReference(() => pair.Right, $v => {
     pair.Right = $v | 0;
   }), x);
-  const pair2 = Clone(_e34658edc6032aec(value3, $Example_Composition_2FKey.$new__int32_int32(x, 1), "Composition/Key"));
+  const pair2 = Clone(GetItem(value3, $Example_Composition_2FKey.$new__int32_int32(x, 1), "Composition/Key"));
   return ((Math.imul(pair2.Left, 1000) + Math.imul(pair2.Right, 100) | 0) + Math.imul(pair.Left, 10) | 0) + pair.Right | 0;
 }

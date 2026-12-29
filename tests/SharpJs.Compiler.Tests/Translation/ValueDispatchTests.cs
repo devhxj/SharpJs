@@ -261,10 +261,11 @@ public sealed class ValueDispatchTests : TranslationTest
             var write = Assert.Single(MemberCalls(lookup, "set"));
             Assert.True(search.End < write.Start);
             Assert.Empty(MemberCalls(lookup, "get"));
-            var functions = Functions(Parse(result, "probe.js"));
+            var entry = Parse(result, "probe.js");
+            var functions = Functions(entry);
             var adapter = functions["Find__G_Entry_2FCell"];
             Assert.Empty(Nodes(adapter).OfType<ConditionalExpression>());
-            var bound = Assert.Single(Calls(adapter, "TryGetValue"));
+            var bound = Assert.Single(Calls(adapter, ImportedName(entry, "./clr/IDictionaryT2Module.js", "TryGetValue")));
             Assert.True(bound.Arguments is [Identifier, Identifier, Identifier, NewExpression, StringLiteral { Value: "System.Int32" }]);
             var callback = functions["ThroughDelegate"];
             Assert.Single(Calls(callback, "CreateDelegate"));

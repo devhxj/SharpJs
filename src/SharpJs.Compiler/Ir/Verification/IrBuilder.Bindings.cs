@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -79,7 +80,7 @@ public static partial class IrBuilder
 
     private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
         ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false,
-        string? callbackSlot = null, TypeInfo? declaringType = null)
+        string? callbackSlot = null, TypeInfo? declaringType = null, PrimitiveTypeCode defaultComparison = default)
     {
         if (binding.Status == BindingStatus.Refused)
             return RefuseBinding(ref ctx, insn, binding, fullSig);
@@ -97,10 +98,20 @@ public static partial class IrBuilder
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
         // T 闭合成引用类型时，constrained. 的接收者是装着对象引用的地址。
         // 先完成实参求值，再读取一次该位置。虚槽和自举导入必须看到同一个对象。
-        if (hasReceiver && receiver.Type == StackType.ManagedRef && ctx.ConstrainedType is { } constraint &&
-            !TypeFacts.IsValueType(ctx.Set, constraint, ctx.Formatter))
+        if (hasReceiver && receiver.Type == StackType.ManagedRef && ctx.ConstrainedType is { } constraint)
         {
-            args[0] = ReadReceiver(ref ctx, args[0], receiver, StackType.Object);
+            if (!TypeFacts.IsValueType(ctx.Set, constraint, ctx.Formatter))
+                args[0] = ReadReceiver(ref ctx, args[0], receiver, StackType.Object);
+            else if (declaringType != null && !TypeFacts.IsValueType(ctx.Set, declaringType, ctx.Formatter) &&
+                TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, declaringType, out var image, out var definition) &&
+                !TypeFacts.IsInterfaceDefinition(image, definition))
+            {
+                // 值类型直接实现的接口和重写保留地址。引用基类的实现需要闭合值的箱，
+                // 例如 Enum 上的实例成员必须看到具体枚举身份，不能看到引用单元。
+                var storage = StorageStack(ctx.Formatter, constraint, TypeFacts.NeedsValueCopy(ctx.Set, constraint, ctx.Formatter));
+                var value = ReadReceiver(ref ctx, args[0], receiver, storage);
+                args[0] = BoxOperand(ref ctx, value, storage, constraint, temporary: true);
+            }
             if (!slotOperands.IsDefaultOrEmpty) slotOperands = slotOperands.SetItem(0, args[0]);
         }
 
@@ -140,6 +151,7 @@ public static partial class IrBuilder
         var target = new IrBoundCallTarget(binding)
         {
             TaskType = TaskTag(returnType),
+            DefaultComparison = defaultComparison,
             Signature = fullSig,
             DeclaringScope = declaringType == null ? default : WhiteListLookup.Scope(ctx.Set, declaringType)
         };
@@ -164,26 +176,80 @@ public static partial class IrBuilder
             args[index] = copy;
         }
 
-        if (binding.ExtraArguments == ImportArguments.SequenceType)
+        // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
+        var extra = binding.ExtraArguments;
+        if (extra == ImportArguments.ArrayElement)
         {
-            // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
-            if (returnType.Args is not [var element])
-                return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法确定序列的闭合元素类型：{fullSig}。");
-            args = [.. args, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(returnType)),
-                LiteralArgument(ref ctx, SequenceElementTags(ref ctx, element))];
+            if (parameters.IsEmpty || !TypeShapeInfo.IsSZArray(parameters[0], out var element))
+                return ctx.Error(DiagnosticIds.InvalidContractArgument, $"首个形参必须为一维向量：{fullSig}。");
+            args = [.. args, LiteralArgument(ref ctx, WritableElementType(ref ctx, element))];
+        }
+        else if (extra == ImportArguments.ArrayFactory)
+        {
+            if (!TypeShapeInfo.IsSZArray(returnType, out var element))
+                return ctx.Error(DiagnosticIds.InvalidContractArgument, $"序列工厂的返回类型必须为一维向量：{fullSig}。");
+            if (!TryArrayLayout(ref ctx, insn, element, 1, out var layout)) return false;
+            target = target with { ArrayFactory = layout };
+        }
+        else if ((extra & (ImportArguments.SequenceType | ImportArguments.ResultType)) != 0)
+        {
+            // 工厂返回的载体要能通过声明类型和接口测试。类型身份包括 Nullable 外壳，
+            // 比较时使用的载荷则与普通的闭合实参遵循同一规则。
+            var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, returnType, binding.ResultDefinition);
+            if (graph == null)
+                return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法解析工厂与返回值匹配的闭合类型：{fullSig}。");
+            var tags = TypeFacts.ProjectTypeTags(ctx.Set, ctx.Formatter, graph, ctx.Scope.TypeTests,
+                includeDeclarations: false, out var sequenceElement);
+            int types = LiteralArgument(ref ctx, string.Join("|", tags));
+            if ((extra & ImportArguments.SequenceType) != 0)
+            {
+                if (sequenceElement == null)
+                    return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法确定序列的闭合元素类型：{fullSig}。");
+                args = [.. args, types, LiteralArgument(ref ctx, ElementBox(ref ctx, sequenceElement))];
+            }
+            else args = returnType.Args is [var element]
+                    ? [.. args, types, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(element))]
+                    : [.. args, types];
         }
         else if (binding.ExtraArguments == ImportArguments.ResultDefault)
         {
             bool copy = TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
             args = [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)];
         }
-        else if (binding.Comparison is { } comparison)
+        if (binding.Comparison is { } comparison)
         {
-            var type = comparison.Resolve(parameters);
-            args = [.. args, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(type))];
+            if ((extra & ImportArguments.Key) != 0)
+                args = [.. args, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(comparison.Resolve(parameters)))];
+            if ((extra & ImportArguments.ComparerSlots) != 0)
+            {
+                if (MethodDispatch.ResolveComparerSlots(ctx.Set, ctx.Formatter, ctx.OwnerAssembly,
+                    parameters[comparison.Parameter]) is not { } slots)
+                    return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法解析比较器的闭合接口：{fullSig}。");
+                args = extra.ComparerSlotCount() == 1
+                    ? [.. args, CallbackArgument(ref ctx, slots.Equality)]
+                    : [.. args, CallbackArgument(ref ctx, slots.Equality), CallbackArgument(ref ctx, slots.Hash)];
+                if ((extra & ImportArguments.ComparerDefault) != 0)
+                {
+                    // 源集合没有显式比较器时，用户的 Equals(object) 必须收到与 Default 相同的实例。
+                    var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter,
+                        parameters[comparison.Parameter], typeof(EqualityComparer<>).FullName);
+                    if (graph == null)
+                        return ctx.Error(DiagnosticIds.InvalidContractArgument, $"无法解析默认比较器的闭合类型：{fullSig}。");
+                    var tags = TypeFacts.ProjectTypeTags(ctx.Set, ctx.Formatter, graph, ctx.Scope.TypeTests,
+                        includeDeclarations: false, out _);
+                    args = [.. args, LiteralArgument(ref ctx, string.Join("|", tags))];
+                }
+            }
         }
         // 嵌套的静态默认值工厂不能继承外层调用的用户虚槽。
         return EmitManagedCall(ref ctx, target, args, returnType, isConstructor, hasReceiver ? ctx.DispatchSlot : null, slotOperands);
+    }
+
+    // 隐式回调的接收者是显式实参，并非当前调用的 this。只按完整闭包裁剪未实现的槽。
+    private static int CallbackArgument(ref LowerContext ctx, MethodDispatch.Method declaration)
+    {
+        var slot = declaration.Slot(ctx.Set, ctx.Formatter);
+        return LiteralArgument(ref ctx, ctx.Scope.DispatchBridges?.Contains(slot) == false ? null : slot);
     }
 
     private static bool EmitManagedCall(ref LowerContext ctx, IrCallTarget target, int[] args, TypeInfo returnType,

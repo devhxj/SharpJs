@@ -47,8 +47,8 @@ public static partial class JsEmitter
             {
                 if (variable.Index == function.CapturedLocal) continue;
                 var local = method.Locals[variable.Index];
-                if (variable.LoadCount + variable.StoreCount + variable.AddressCount == 0 && !local.IsValueType &&
-                    local.Marshal.Kind != ValueKind.Decimal) continue;
+                // VariableAnalysis 也统计 BoundMakeRef。连地址都不使用的局部无需分配零值。
+                if (variable.LoadCount + variable.StoreCount + variable.AddressCount == 0) continue;
                 variable.Name = Allocate(variable);
                 if (variable.DeclareAtStore) continue;
                 // 结构体 .ctor 可直接把局部存储当作 this，需先分配实例。其他表示在 ILSpy 证明

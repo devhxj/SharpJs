@@ -53,7 +53,9 @@ internal static class ILInlining
                         function.Rewrites++;
                         v.StoreCount--;
                         store.Variable = null;
-                        if (SemanticHelper.IsPure(store.Value.Flags))
+                        // 仅生成零值的 initobj 不运行用户构造函数。无读取且无地址的独立存储
+                        // 可以连同零值一起删除，不能把已有地址上的清零或实际构造调用一并省略。
+                        if (SemanticHelper.IsPure(store.Value.Flags) || IsUnusedDefault(store.Value))
                         {
                             RemoveReads(store.Value);
                             statements.RemoveAt(i);
@@ -63,6 +65,12 @@ internal static class ILInlining
                 }
             }
         }
+    }
+
+    private static bool IsUnusedDefault(ILInstruction value)
+    {
+        while (value is CopyValue copy) value = copy.Children[0];
+        return value is Instruction { Operation: BoundInitObj { IsRefCell: false }, Children: [] };
     }
 
     private static bool InlineIntoFollowing(ILBlock block, int index, ILVariable variable, ILInstruction value)

@@ -7,48 +7,59 @@ namespace SharpJs.Runtime;
 /// </summary>
 /// <remarks>
 /// List&lt;T&gt; 与 T[] 都以 JS Array 为载体（基元元素为 TypedArray），外形无法区分。只有 List 的构造点与 ToList
-/// 会登记，数组从不按外形推断为列表。只读包装是带 <c>$view</c> 属性的对象，<c>$items</c> 保存被包装的载体。
+/// 会登记。只读包装的 <c>$items</c> 保存被包装的载体。使用 WeakMap 检查实际身份，避免读取宿主对象的同名 getter。
 /// </remarks>
 public static partial class RuntimeModule
 {
-    private const string CollectionView = "System.Collections.ObjectModel.ReadOnlyCollection";
-    private const string DictionaryView = "System.Collections.ObjectModel.ReadOnlyDictionary";
-    private static object? _listCarriers;
+    private const string CollectionView = "readOnlyCollection", DictionaryView = "readOnlyDictionary";
+    private const string ListKind = "list", SetKind = "set", DictionaryKind = "dictionary";
+    private const string PairKind = "pair";
+    private static WeakMap<object, string>? _carriers;
 
-    /// <summary>一次登记列表身份、闭合类型、元素的可赋值类型和初始版本。</summary>
-    /// <remarks>空列表也需要完整的元素类型。不能通过检查首项推断，尤其是非泛型枚举需要按原类型装箱。</remarks>
-    public static void RegisterListCarrier(object? list, string type, string elements)
+    private static string? CarrierKind(object? value) =>
+        _carriers is null ? null : JsRuntime.GetIdentity(_carriers, value);
+
+    /// <summary>登记自举返回值的实际类型和可被程序观察的接口。第一项始终为实际类型。</summary>
+    private static void TagResult(object? value, string types)
     {
-        if (_listCarriers is null) _listCarriers = JsRuntime.NewWeakSet();
-        JsRuntime.SetAdd(_listCarriers!, list);
-        JsRuntime.Set(list, "$type", type);
-        JsRuntime.Set(list, "$listTypes", JsRuntime.SplitTags(elements));
+        var tags = JsRuntime.SplitTags(types);
+        JsRuntime.Set(value, "$type", tags[0]);
+        JsRuntime.Set(value, "$types", tags);
+    }
+
+    /// <summary>登记闭合元素的装箱信息。引用为 null，值类型为标签，枚举为声明表。</summary>
+    private static void RegisterSequence(object value, string kind, string types, object? box)
+    {
+        JsRuntime.SetIdentity(_carriers ??= new WeakMap<object, string>(), value, kind);
+        TagResult(value, types);
+        JsRuntime.Set(value, "$elementBox", box);
+    }
+
+    /// <summary>一次登记列表身份、闭合类型、装箱信息和初始版本。</summary>
+    /// <remarks>空列表也需要完整的元素类型。不能通过检查首项推断，尤其是非泛型枚举需要按原类型装箱。</remarks>
+    public static void RegisterListCarrier(object list, string types, object? box)
+    {
+        RegisterSequence(list, ListKind, types, box);
         JsRuntime.SetInt32(list, JsRuntime.ListVersion, 0);
     }
 
-    public static bool IsListCarrier(object? value)
-    {
-        var carriers = _listCarriers;
-        return carriers is not null && JsRuntime.HasKey(carriers, value);
-    }
+    public static bool IsListCarrier(object? value) => JsRuntime.Equal(CarrierKind(value), ListKind);
 
     /// <summary>T[] 的载体：JS Array 或 TypedArray，且不是已登记的列表。</summary>
-    public static bool IsArrayCarrier(object? value) => !IsListCarrier(value) && IsSequenceCarrier(value);
+    public static bool IsArrayCarrier(object? value) => IsSequenceCarrier(value) && !IsListCarrier(value);
 
     /// <summary>序列载体：列表或数组。只读包装不是序列，要先经 <see cref="UnwrapCollectionView"/> 取出被包装的载体。</summary>
-    public static bool IsSequenceCarrier(object? value) => JsRuntime.IsArray(value) || JsRuntime.IsArrayView(value);
+    public static bool IsSequenceCarrier(object? value) => JsRuntime.IsArray(value) || JsRuntime.IsTypedArray(value);
 
-    /// <summary>Dictionary&lt;K, V&gt; 的载体由运行时创建，带 <c>$kind</c> 标记。调用方须先排除 null。</summary>
-    public static bool IsDictionaryCarrier(object? value) =>
-        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$kind"), "Dictionary");
+    public static bool IsDictionaryCarrier(object? value) => JsRuntime.Equal(CarrierKind(value), DictionaryKind);
 
-    public static bool IsSetCarrier(object? value) => JsRuntime.IsSet(value);
+    private static bool IsKeyValuePair(object? value) => JsRuntime.Equal(CarrierKind(value), PairKind);
 
-    public static bool IsCollectionView(object? value) =>
-        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$view"), CollectionView);
+    public static bool IsSetCarrier(object? value) => JsRuntime.Equal(CarrierKind(value), SetKind);
 
-    public static bool IsDictionaryView(object? value) =>
-        JsRuntime.IsNotNullish(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$view"), DictionaryView);
+    public static bool IsCollectionView(object? value) => JsRuntime.Equal(CarrierKind(value), CollectionView);
+
+    public static bool IsDictionaryView(object? value) => JsRuntime.Equal(CarrierKind(value), DictionaryView);
 
     /// <summary>只读集合包装上的读操作落到被包装的载体；其他接收者原样返回。</summary>
     public static object? UnwrapCollectionView(object? value) =>
@@ -61,27 +72,30 @@ public static partial class RuntimeModule
     /// <summary>解开任意一种只读包装，供同时面向集合与字典接口的成员（如 Count）使用。</summary>
     public static object? UnwrapView(object? value)
     {
-        if (IsCollectionView(value) || IsDictionaryView(value)) return JsRuntime.Get(value, "$items");
+        var kind = CarrierKind(value);
+        if (JsRuntime.Equal(kind, CollectionView) || JsRuntime.Equal(kind, DictionaryView)) return JsRuntime.Get(value, "$items");
         return value;
     }
 
     /// <summary>创建只读集合包装。它保持对 <paramref name="source"/> 的实时观察，并带可枚举协议。</summary>
-    public static object? CreateCollectionView(object? source) => CreateView(CollectionView, source);
+    public static object? CreateCollectionView(object? source, string types, object? box) =>
+        CreateView(CollectionView, source, types, box);
 
     /// <summary>创建只读字典包装。</summary>
-    public static object? CreateDictionaryView(object? source) => CreateView(DictionaryView, source);
+    public static object? CreateDictionaryView(object? source, string types, object? box) =>
+        CreateView(DictionaryView, source, types, box);
 
-    private static object? CreateView(string kind, object? source)
+    private static unsafe object? CreateView(string kind, object? source, string types, object? box)
     {
         var view = JsRuntime.NewObject();
-        JsRuntime.Set(view, "$view", kind);
+        RegisterSequence(view, kind, types, box);
         JsRuntime.Set(view, "$items", source);
         // 包装不是数组，枚举时每次取被包装载体的一个新迭代器。
-        JsRuntime.SetIterator(view, JsRuntime.BindReceiver(new Func<object?, object?>(OpenViewCursor), view));
+        JsRuntime.SetIterator(view, JsRuntime.BindReceiver(JsRuntime.Function(&OpenViewCursor), view));
         return view;
     }
 
-    private static object? OpenViewCursor(object? view) => JsRuntime.Iterator(JsRuntime.Get(view, "$items"));
+    private static object? OpenViewCursor(object? view) => GetIterator(JsRuntime.Get(view, "$items"));
 
     /// <summary>
     /// 要求接收者是可变列表。null、只读包装和数组分别对应 CLR 的三种失败：空引用、只读、定长。
@@ -111,7 +125,7 @@ public static partial class RuntimeModule
 
     // ---- 可变列表与数组的读写。List<T> 模块与接口模块共用，保证两处的边界检查和版本递增一致 ----
 
-    /// <summary>修改已登记的列表后递增版本，使进行中的枚举在下次 MoveNext 时失效。</summary>
+    /// <summary>修改已登记的列表后递增版本。原生数组的元素替换不使枚举器失效。</summary>
     private static void MarkChanged(object? list)
     {
         if (!IsListCarrier(list)) return;
@@ -124,7 +138,7 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
         if (index < 0 || index >= JsRuntime.Length(sequence)) throw new ArgumentOutOfRangeException("index");
-        return JsRuntime.GetIndex(sequence, index);
+        return JsRuntime.GetIndex(ManagedElements(sequence), index);
     }
 
     /// <summary>写入序列元素，越界时抛出 <see cref="ArgumentOutOfRangeException"/>。</summary>
@@ -151,6 +165,7 @@ public static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
         bool objects = JsRuntime.GetBoolean(sequence, "$isRefArray");
+        sequence = ManagedElements(sequence);
         for (int i = 0; i < JsRuntime.Length(sequence); i++)
         {
             var value = JsRuntime.GetIndex(sequence, i);
@@ -196,16 +211,19 @@ public static partial class RuntimeModule
         MarkChanged(list);
     }
 
-    /// <summary>把序列复制到目标数组。下标越界与空间不足对应 CLR 的两种参数异常。</summary>
+    /// <summary>列表和数组的 CopyTo 遵循 Array.Copy 的异常和复制规则，包含逐项检查协变引用。</summary>
     public static void CarrierCopyTo(object? sequence, object? array, int arrayIndex)
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
-        if (array is null) throw new ArgumentNullException("array");
-        if (arrayIndex < 0 || arrayIndex > JsRuntime.Length(array)) throw new ArgumentOutOfRangeException("arrayIndex");
-        if (arrayIndex + JsRuntime.Length(sequence) > JsRuntime.Length(array))
-            throw new ArgumentException("Not enough space is available in the destination array.", "arrayIndex");
-        for (var i = 0; i < JsRuntime.Length(sequence); i++)
-            JsRuntime.SetIndex(array, arrayIndex + i, JsRuntime.GetIndex(sequence, i));
+        if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("destinationArray");
+        if (arrayIndex < 0) throw new ArgumentOutOfRangeException("destinationIndex");
+        int count = JsRuntime.Length(sequence);
+        if (count > JsRuntime.Length(array) - arrayIndex)
+            throw new ArgumentException("Not enough space is available in the destination array.", "destinationArray");
+        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        bool reference = JsRuntime.GetBoolean(array, "$isRefArray");
+        for (int i = 0; i < count; i++)
+            WriteCopiedElement(array, arrayIndex + i, copy, reference, JsRuntime.GetIndex(sequence, i));
     }
 
     /// <summary>ICollection&lt;T&gt;.Count 在各类载体上的取值：字典和集合不是序列，按各自的存储计数。</summary>
@@ -213,59 +231,41 @@ public static partial class RuntimeModule
     public static int CarrierCount(object? collection)
     {
         if (JsRuntime.IsNullish(collection)) throw new NullReferenceException();
-        return IsDictionaryCarrier(collection) ? GetDictionaryCount(collection) :
-            IsSetCarrier(collection) ? JsRuntime.SetSize(collection) : JsRuntime.Length(collection);
+        return IsDictionaryCarrier(collection) || IsSetCarrier(collection)
+            ? JsRuntime.GetInt32(collection, "$count") : JsRuntime.Length(collection);
     }
 
     /// <summary>
-    /// ICollection&lt;T&gt;.IsReadOnly 的载体答案。只读包装、Dictionary 与 T[] 为真（T[] 的 IsReadOnly 为真，
-    /// 但索引赋值仍然合法）；List&lt;T&gt; 与 HashSet&lt;T&gt; 为假。
+    /// 只读包装和固定长度的数组返回 true。字典经键值对集合接口仍可写。
     /// </summary>
     public static bool CarrierIsReadOnly(object? collection)
     {
         if (JsRuntime.IsNullish(collection)) throw new NullReferenceException();
-        var target = UnwrapView(collection);
-        if (IsCollectionView(collection) || IsDictionaryCarrier(target)) return true;
-        if (IsListCarrier(target) || IsSetCarrier(target)) return false;
-        if (IsSequenceCarrier(target)) return true;
-        return false;
+        return IsCollectionView(collection) || IsDictionaryView(collection) || IsArrayCarrier(collection);
     }
-
-    // 原生 Set 保留枚举时可观察的原键。只有需要规范化或按对象语义比较的键才建立索引。
-    private static bool NeedsSetIndex(object? set, object? item) =>
-        JsRuntime.IsNotNullish(JsRuntime.Get(set, JsRuntime.KeyNormalizer)) || NeedsKeyHash(item);
 
     public static bool CarrierSetContains(object? set, object? item, string tag)
     {
-        if (JsRuntime.IsNullish(set)) throw new NullReferenceException();
-        return NeedsSetIndex(set, item) ? KeySlot(set, item, tag, false, false) >= 0 : JsRuntime.HasKey(set, item);
+        RequireSetCarrier(set);
+        return KeySlot(set, item, tag, false, false) >= 0;
     }
 
     public static bool CarrierSetAdd(object? set, object? item, string tag)
     {
         RequireSetCarrier(set);
-        if (NeedsSetIndex(set, item) ? KeySlot(set, item, tag, true, false) >= 0 : JsRuntime.HasKey(set, item)) return false;
-        JsRuntime.SetAdd(set, item);
-        return true;
+        return KeySlot(set, item, tag, true, false) < 0;
     }
 
     public static bool CarrierSetRemove(object? set, object? item, string tag)
     {
         RequireSetCarrier(set);
-        if (!NeedsSetIndex(set, item)) return JsRuntime.SetDelete(set, item);
-        int index = KeySlot(set, item, tag, false, true);
-        if (index < 0) return false;
-        var keys = JsRuntime.Get(set, "$keys");
-        var original = JsRuntime.GetIndex(keys, index);
-        JsRuntime.SetIndex(keys, index, null);
-        return JsRuntime.SetDelete(set, original);
+        return KeySlot(set, item, tag, false, true) >= 0;
     }
 
     public static void CarrierSetClear(object? set)
     {
         RequireSetCarrier(set);
-        JsRuntime.SetClear(set);
-        if (JsRuntime.KeyBuckets(set) != null) ResetKeyIndex(set);
+        ResetKeyStorage(set, false);
     }
 
     /// <summary>要求接收者是 Set 载体。HashSet&lt;T&gt; 没有只读包装，其他载体一律是不受支持的集合。</summary>
@@ -284,8 +284,10 @@ public static partial class RuntimeModule
     public static bool InterfaceCollectionContains(object? self, object? item, string tag)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
-        if (IsSetCarrier(self)) return CarrierSetContains(self, item, tag);
-        return CarrierContains(UnwrapView(self), item, tag);
+        var source = UnwrapView(self);
+        if (IsSetCarrier(source)) return CarrierSetContains(source, item, tag);
+        if (IsDictionaryCarrier(source)) return MatchDictionaryPair(source, item, false);
+        return CarrierContains(source, item, tag);
     }
 
     public static void InterfaceCollectionAdd(object? self, object? item, string tag)
@@ -296,29 +298,41 @@ public static partial class RuntimeModule
             CarrierSetAdd(self, item, tag);
             return;
         }
+        if (IsDictionaryCarrier(self))
+        {
+            var types = DictionaryTypes(self);
+            DictionaryAddValue(self, GetKeyValuePairKey(item), GetKeyValuePairValue(item), types[0]);
+            return;
+        }
+        if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
         CarrierAdd(self, item);
     }
 
     public static void InterfaceCollectionClear(object? self)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
-        if (IsSetCarrier(self))
-        {
-            CarrierSetClear(self);
-            return;
-        }
-        CarrierClear(self);
+        if (IsSetCarrier(self)) CarrierSetClear(self);
+        else if (IsDictionaryCarrier(self)) DictionaryClear(self);
+        else if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
+        else CarrierClear(self);
     }
 
     public static bool InterfaceCollectionRemove(object? self, object? item, string tag)
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
         if (IsSetCarrier(self)) return CarrierSetRemove(self, item, tag);
+        if (IsDictionaryCarrier(self)) return MatchDictionaryPair(self, item, true);
+        if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
         return CarrierRemove(self, item, tag);
     }
 
-    public static void InterfaceCollectionCopyTo(object? self, object? array, int arrayIndex) =>
-        CarrierCopyTo(UnwrapView(self), array, arrayIndex);
+    public static void InterfaceCollectionCopyTo(object? self, object? array, int arrayIndex)
+    {
+        var source = UnwrapView(self);
+        if (IsSetCarrier(source) || IsDictionaryCarrier(source))
+            CopyKeyEntries(source, array, arrayIndex, JsRuntime.GetInt32(source, "$count"));
+        else CarrierCopyTo(source, array, arrayIndex);
+    }
 
     public static object? InterfaceListGetItem(object? self, int index) =>
         CarrierGetItem(UnwrapView(self), index);

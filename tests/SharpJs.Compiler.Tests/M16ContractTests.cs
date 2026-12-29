@@ -142,6 +142,7 @@ public sealed class M16ContractTests
         Assert.False(TypeShapeInfo.IsSZArray(matrix, out _));
         Assert.Equal(StackType.ManagedRef, IrBuilder.StackTypeOf(byRef));
         Assert.Equal(StackType.NativeInt, IrBuilder.StackTypeOf(formatter.GetPointerType(item)));
+        Assert.Equal(StackType.NativeInt, IrBuilder.StackTypeOf(formatter.GetFunctionPointerType(new(default, item, 1, 0, [item]))));
         Assert.Equal(StackType.Object, IrBuilder.StackTypeOf(new TypeInfo("System.Int32", TypeSource.Definition)));
         Assert.False(TypeShapeInfo.HasVectorShape(array with { Source = TypeSource.Reference }));
         var task = new TypeInfo("System.Threading.Tasks.Task<int32>", TypeSource.Other, GenericArgs: [item]);

@@ -124,11 +124,43 @@ internal static partial class ReachabilityAnalyzer
             var signature = call.Signature;
             if (binding.RuntimeOperation == Ir.RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
                 DiscoverJson(root, item.Module);
+            if (binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
+                signature.ReturnType.Args is [var payloadType])
+                RecordComparisonPayload(payloadType);
+            else if (binding.ResultDefinition == typeof(StringComparer).FullName)
+                RecordObjectComparerType(_formatter.GetPrimitiveType(PrimitiveTypeCode.Object));
+            if (MethodDispatch.ObjectComparerOperation(set, item.Assembly, call.Parent, call.Name, signature) is { } comparisonOp)
+                RecordObjectComparerUse(comparisonOp, item.Module);
             if (binding.Comparison is { } comparison)
             {
                 var element = comparison.Resolve(signature.ParameterTypes);
-                DiscoverEquality(element, item.Module);
-                if (binding.ExtraArguments == ImportArguments.Key) DiscoverHash(element, item.Module);
+                var extra = binding.ExtraArguments;
+                if ((extra & ImportArguments.Key) == ImportArguments.Key)
+                    DiscoverCollectionKey(element, signature.Header.IsInstance ? call.Parent : signature.ParameterTypes[0], item.Module);
+                if ((extra & ImportArguments.ComparerSlots) != 0 &&
+                    MethodDispatch.ResolveComparerSlots(set, _formatter, item.Assembly, signature.ParameterTypes[comparison.Parameter]) is { } slots)
+                {
+                    // 仅存储比较器的工厂不会执行比较。即时查询（如 Contains）只登记实际使用的槽。
+                    if ((extra & ImportArguments.Key) == 0) RecordStoredComparer(element, slots, item.Assembly);
+                    else
+                    {
+                        RecordVirtualSlot(slots.Equality);
+                        if ((extra & ImportArguments.Hash) != 0) RecordVirtualSlot(slots.Hash);
+                        if ((extra & ImportArguments.ComparerDefault) != 0)
+                        {
+                            RecordComparisonPayload(element);
+                            RecordObjectCallback(signature.ParameterTypes[comparison.Parameter], Ir.RuntimeOp.ObjectEquals, item.Module);
+                        }
+                    }
+                }
+                if ((extra & ImportArguments.Equality) != 0)
+                {
+                    DiscoverEquality(element, item.Module);
+                    if ((extra & (ImportArguments.Hash | ImportArguments.ComparerSlots)) != 0 ||
+                        FrameworkTypeInfo.IsCoreIdentity(set, item.Assembly, call.Parent, typeof(IEqualityComparer<>).FullName!))
+                        RecordComparisonInput(element, item.Module);
+                }
+                if ((extra & ImportArguments.Hash) != 0) DiscoverHash(element, item.Module);
                 if (comparison.ReferenceArray && !TypeFacts.IsValueType(set, element, _formatter))
                     DiscoverEquality(element, item.Module, objectComparison: true);
             }

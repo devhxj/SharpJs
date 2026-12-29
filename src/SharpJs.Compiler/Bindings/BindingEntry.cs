@@ -49,6 +49,8 @@ public sealed record BindingEntry(
     public string? TargetAssembly { get; init; }
     /// <summary>自举方法在原操作数之后接收的附加信息。用户虚槽始终使用原签名。</summary>
     internal ImportArguments ExtraArguments { get; init; }
+    /// <summary>声明方提供的工厂结果定义。即使返回类型是接口，类型图和单例缓存仍使用该定义。</summary>
+    internal string? ResultDefinition { get; init; }
     internal ComparisonArgument? Comparison { get; init; }
     internal int? OutDefault { get; init; }
 

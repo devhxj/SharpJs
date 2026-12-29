@@ -56,12 +56,12 @@ public static partial class RuntimeModule
         return result;
     }
 
-    private static object? BuildDelegate(Array<object?> list, string typeTag)
+    private static unsafe object? BuildDelegate(Array<object?> list, string typeTag)
     {
         if (list.Length == 0) return null;
         // Delegate.Remove 只剩一项时返回原委托。重新 bind 即使调用等价，也会改变引用相等性。
         if (list.Length == 1) return list[0];
-        var invoker = JsRuntime.BindReceiver(new Func<Array<object?>, object?>(InvokeMulticast), list);
+        var invoker = JsRuntime.BindReceiver(JsRuntime.Function<Array<object?>>(&InvokeMulticast), list);
         return DecorateDelegate(invoker, list, typeTag);
     }
 

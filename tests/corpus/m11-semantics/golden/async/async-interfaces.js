@@ -94,10 +94,7 @@ class $Example_AsyncInterfaces$Enumerate$State3 {
               }
             }
           } catch ($caught) {
-            if (IsInstance($caught, "System.Object") !== null) {
-              this._3C_3E7__wrap2 = $caught;
-            } else
-              throw $caught;
+            this._3C_3E7__wrap2 = $caught;
           }
           if ((this._3C_3E7__wrap1 ?? null) !== null) {
             value6 = EnsureNotNull(this._3C_3E7__wrap1).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();
@@ -243,10 +240,7 @@ class $Example_AsyncInterfaces$Use$State4 {
               GetAwaiterResult(result3);
               __set_trace(Math.imul(trace, 10) + 3 | 0);
             } catch ($caught) {
-              if (IsInstance($caught, "System.Object") !== null) {
-                this._3C_3E7__wrap3 = $caught;
-              } else
-                throw $caught;
+              this._3C_3E7__wrap3 = $caught;
             }
             if ((this.$local$resource$3 ?? null) !== null) {
               result2 = EnsureNotNull(this.$local$resource$3).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync__();

@@ -73,7 +73,7 @@ public static partial class RuntimeModule
 
     /// <summary>把运算的中间结果舍入到 96 位系数和允许的标度范围，无法容纳时抛出溢出异常。</summary>
     /// <remarks>调用方提供非负标度。每次缩减都从原系数重新计算，避免逐位舍入改变中点判断。</remarks>
-    public static object? CreateDecimal(object? v, int scale)
+    public static unsafe object? CreateDecimal(object? v, int scale)
     {
         var coefficient = JsRuntime.ToBigInt(v);
         var drop = scale > DecimalLayout.MaxScale ? scale - DecimalLayout.MaxScale : 0;
@@ -92,7 +92,7 @@ public static partial class RuntimeModule
         JsRuntime.Set(result, "$type", "System.Decimal");
         JsRuntime.Set(result, DecimalLayout.Coefficient, val);
         JsRuntime.SetInt32(result, DecimalLayout.Scale, scale);
-        JsRuntime.Set(result, "toString", JsRuntime.BindReceiver(new Func<object?, string>(DecimalToString), result));
+        JsRuntime.Set(result, "toString", JsRuntime.BindReceiver(JsRuntime.Function(&DecimalToString), result));
         return result;
     }
 }

@@ -155,7 +155,7 @@ public static partial class RuntimeModule
         return JsRuntime.GetBoolean(s, "$cancelled");
     }
 
-    public static object? CancelCancellationTokenSourceAsync(object? source)
+    public static unsafe object? CancelCancellationTokenSourceAsync(object? source)
     {
         var s = EnsureNotNull(Deref(source));
         if (JsRuntime.GetBoolean(s, "$disposed")) return RejectedTask(CreateDisposedError(), false);
@@ -164,7 +164,7 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(callbacks)) return CreateCompletedTask();
         var task = CreateTask();
         JsRuntime.Set(task, "$callbacks", callbacks);
-        JsRuntime.QueueMicrotask(JsRuntime.BindReceiver(new Action<object?>(CompleteCancellation), task));
+        JsRuntime.QueueMicrotask(JsRuntime.BindReceiver(JsRuntime.Function(&CompleteCancellation), task));
         return task;
     }
 
@@ -181,7 +181,7 @@ public static partial class RuntimeModule
     }
 
     [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::Delay(int32, System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/TokenCallbacks.cs")]
-    public static object? DelayTaskWithCancellation(int milliseconds, object? token)
+    public static unsafe object? DelayTaskWithCancellation(int milliseconds, object? token)
     {
         ValidateDelay(milliseconds);
         var value = Deref(token);
@@ -190,11 +190,11 @@ public static partial class RuntimeModule
         if (JsRuntime.IsNullish(source) || JsRuntime.GetBoolean(source, "$disposed")) return StartDelay(milliseconds);
         if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
-        var registration = AddTokenCallback(source, new Action<object?>(CancelDelay), task);
+        var registration = AddTokenCallback(source, JsRuntime.Function(&CancelDelay), task);
         JsRuntime.Set(task, "$registration", registration);
         if (milliseconds != -1)
             JsRuntime.Set(task, "$timerId", JsRuntime.SetTimeoutId(
-                JsRuntime.BindReceiver(new Action<object?>(CompleteDelay), task), milliseconds));
+                JsRuntime.BindReceiver(JsRuntime.Function(&CompleteDelay), task), milliseconds));
         return task;
     }
 
@@ -334,7 +334,7 @@ public static partial class RuntimeModule
         }
     }
 
-    private static object? CancelAfterSource(object? source, int milliseconds)
+    private static unsafe object? CancelAfterSource(object? source, int milliseconds)
     {
         var s = EnsureNotNull(Deref(source));
         ValidateDelay(milliseconds);
@@ -342,7 +342,7 @@ public static partial class RuntimeModule
         if (JsRuntime.GetBoolean(s, "$cancelled")) return JsRuntime.Undefined();
         ClearTimer(s);
         if (milliseconds == -1) return JsRuntime.Undefined();
-        var timer = new Action<object?>(CancelAfterTimer);
+        var timer = JsRuntime.Function(&CancelAfterTimer);
         JsRuntime.Set(s, "$timerId", JsRuntime.SetTimeoutId(JsRuntime.BindReceiver(timer, s), milliseconds));
         return JsRuntime.Undefined();
     }

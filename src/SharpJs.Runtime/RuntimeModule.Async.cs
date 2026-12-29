@@ -33,11 +33,11 @@ public static partial class RuntimeModule
     public static void ExceptionDispatchThrow(object? dispatch) =>
         throw JsRuntime.AsException(JsRuntime.Get(EnsureNotNull(dispatch), "$source"));
 
-    public static object CreateTask()
+    public static unsafe object CreateTask()
     {
         // The Promise constructor calls its executor synchronously in ES2022.
         var callbacks = JsRuntime.NewObject();
-        var executor = new Action<object?, object?, object?>(SavePromiseCallbacks);
+        var executor = JsRuntime.Function(&SavePromiseCallbacks);
         var task = JsRuntime.PromiseNew(JsRuntime.BindReceiver(executor, callbacks));
         JsRuntime.Set(task, "$status", "pending");
         JsRuntime.Set(task, "$result", JsRuntime.Undefined());
@@ -54,10 +54,10 @@ public static partial class RuntimeModule
         JsRuntime.Set(callbacks, "$reject", reject);
     }
 
-    private static void ForwardPromise(object? promise, object? task)
+    private static unsafe void ForwardPromise(object? promise, object? task)
     {
-        var resolve = new Func<object?, object?, object?>(ResolveTask);
-        var reject = new Func<object?, object?, object?>(RejectTask);
+        var resolve = JsRuntime.Function(&ResolveTask);
+        var reject = JsRuntime.Function(&RejectTask);
         JsRuntime.PromiseThen(promise, JsRuntime.BindReceiver(resolve, task), JsRuntime.BindReceiver(reject, task));
     }
 
@@ -77,7 +77,7 @@ public static partial class RuntimeModule
 
     // Promise 只有一种拒绝状态。CLR 的取消由完成路径决定，FromException 即使
     // 收到 OperationCanceledException 也必须保持 Faulted，不能只按异常类型推断。
-    private static object? FailTask(object? task, object? error, bool canceled)
+    private static unsafe object? FailTask(object? task, object? error, bool canceled)
     {
         var t = EnsureNotNull(task);
         if (JsRuntime.Truthy(JsRuntime.Get(t, "$settled"))) return JsRuntime.Undefined();
@@ -86,7 +86,7 @@ public static partial class RuntimeModule
         JsRuntime.Set(t, "$error", error);
         // 已完成任务可能只被读取状态，或在稍后的 WhenAny 中落选。防止宿主
         // 将它当作未处理的 Promise 拒绝，原任务仍保存同一异常供 await 重抛。
-        JsRuntime.ObserveRejection(t, new Action<object?>(ObservedRejection));
+        JsRuntime.ObserveRejection(t, JsRuntime.Function(&ObservedRejection));
         JsRuntime.Invoke1(JsRuntime.Get(t, "$reject"), error);
         return JsRuntime.Undefined();
     }
@@ -167,12 +167,12 @@ public static partial class RuntimeModule
         return StartDelay(milliseconds);
     }
 
-    private static object? StartDelay(int milliseconds)
+    private static unsafe object? StartDelay(int milliseconds)
     {
         if (milliseconds == 0) return CreateCompletedTask();
         var task = CreateTask();
         if (milliseconds == -1) return task;
-        var resolve = new Func<object?, object?, object?>(ResolveTask);
+        var resolve = JsRuntime.Function(&ResolveTask);
         JsRuntime.SetTimeout(JsRuntime.BindReceiver(resolve, task), milliseconds);
         return task;
     }
@@ -347,7 +347,7 @@ public static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.TaskWhenAll, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Threading.Tasks.Task<TResult>[])", DifferentialCase = "AsyncExt.WhenAllSum")]
     public static object? WhenAll(IPromise[] tasks) => WhenAllCore(tasks);
 
-    private static object? WhenAllCore(object? tasks)
+    private static unsafe object? WhenAllCore(object? tasks)
     {
         if (JsRuntime.IsNullish(tasks)) throw new ArgumentNullException("tasks");
         var count = JsRuntime.Length(tasks);
@@ -372,8 +372,8 @@ public static partial class RuntimeModule
         JsRuntime.Set(state, "$task", task);
         var snapshot = JsRuntime.ArraySlice(tasks, 0, count);
         JsRuntime.Set(state, "$inputs", snapshot);
-        var finish = new Func<object?, object?, object?>(CompleteWhenAll);
-        var reject = new Func<object?, object?, object?>(RejectTask);
+        var finish = JsRuntime.Function(&CompleteWhenAll);
+        var reject = JsRuntime.Function(&RejectTask);
         JsRuntime.PromiseThen(JsRuntime.PromiseAllSettled(snapshot), JsRuntime.BindReceiver(finish, state), JsRuntime.BindReceiver(reject, task));
         return task;
     }

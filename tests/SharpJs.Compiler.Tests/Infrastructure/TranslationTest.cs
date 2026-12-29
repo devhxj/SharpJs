@@ -31,6 +31,14 @@ public abstract class TranslationTest
     protected static Module Parse(CompilationResult result, string path) =>
         new Acornima.Parser().ParseModule(Assert.Single(result.Files, file => file.RelativePath == path).Content);
 
+    /// <summary>按声明模块和原导出名找局部标识符。同名导入的别名由本次模块图决定。</summary>
+    protected static string ImportedName(Module module, string path, string export)
+    {
+        var declaration = Assert.Single(module.Body.OfType<ImportDeclaration>(), d => d.Source.Value == path);
+        return Assert.Single(declaration.Specifiers.OfType<ImportSpecifier>(),
+            s => s.Imported is Identifier id && id.Name == export).Local.Name;
+    }
+
     /// <summary>编译与 CoreCLR 对照相同的语言样本，保留 PDB 以检查两种 Source Map 配置的结构。</summary>
     protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool optimize, bool maps,
         string category = "objects-members")

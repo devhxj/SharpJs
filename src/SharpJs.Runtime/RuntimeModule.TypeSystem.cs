@@ -68,11 +68,22 @@ public static partial class RuntimeModule
     }
 
     [Jazor(Op.Import, RuntimeOp.TagArray)]
-    public static object? TagArray(object? array, object tags)
+    public static object? TagArray(object? array, object? tags, object? box = null)
     {
-        JsRuntime.Set(array, "$types", tags);
+        // 引用数组才有协变别名。值数组可能用不同于声明类型的标签装箱，例如 Nullable<T>。
+        if (JsRuntime.IsNotNullish(tags)) JsRuntime.Set(array, "$types", tags);
+        if (JsRuntime.IsNotNullish(box))
+        {
+            // CreateArray 已登记元素本身。只有 Nullable<T> 的装箱载荷类型与声明不同，
+            // 普通枚举换成声明表后类型身份保持不变。多维数组也复用这份信息。
+            if (!JsRuntime.Equal(JsRuntime.GetText(array, "$elementBox"), BoxType(box)))
+                JsRuntime.SetBoolean(array, "$nullableElement", true);
+            JsRuntime.Set(array, "$elementBox", box);
+        }
         return array;
     }
+
+    private static string BoxType(object? box) => IsString(box) ? JsRuntime.ObjectText(box) : JsRuntime.GetText(box, "type");
 
     [Jazor(Op.Import, RuntimeOp.TagTask)]
     public static object? TagTask(object? task, string closedType)
@@ -149,6 +160,7 @@ public static partial class RuntimeModule
             if (JsRuntime.IsTuple(value)) return ValueToString(value, JsRuntime.GetText(value, "$type"));
             if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return TypeNameOf(value);
             var item = JsRuntime.Get(value, "value");
+            if (IsKeyValuePair(item)) return ValueToString(item, TypeNameOf(value));
             var map = JsRuntime.Get(value, "$enum");
             return map is null ? PrimitiveText(item, TypeNameOf(value)) : JsRuntime.FormatEnum(map, item);
         }

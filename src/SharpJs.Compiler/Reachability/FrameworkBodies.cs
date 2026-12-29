@@ -75,7 +75,9 @@ internal sealed class FrameworkBodies
         var reader = assembly.Metadata;
         var type = reader.GetTypeDefinition(handle);
         var owner = assembly.DefinitionType(handle) with { GenericArgs = inst.TypeArgs };
-        if (assembly.IsReferenceImage || (type.Attributes & (TypeAttributes.Abstract | TypeAttributes.Import)) != 0 ||
+        // 抽象基类也能在派生实例上执行托管构造器。这里仅证明布局可用，
+        // newobj 另行检查能否分配，开放的虚槽仍由实际接收者实现。
+        if (assembly.IsReferenceImage || (type.Attributes & (TypeAttributes.Interface | TypeAttributes.Import)) != 0 ||
             (type.Attributes & TypeAttributes.LayoutMask) == TypeAttributes.ExplicitLayout ||
             type.GetGenericParameters().Count != inst.TypeArgs.Length || TypeFacts.IsOpenGeneric(inst.TypeArgs) ||
             type.BaseType.IsNil || TypeShapeInfo.PrimitiveCode(owner) != default ||
@@ -139,7 +141,8 @@ internal sealed class FrameworkBodies
         if ((method.Attributes & MethodAttributes.Static) == 0 &&
             !RegisterLayout(set, bindings, assembly, owner, typeInst, formatter))
             return "接收者需要运行时或宿主布局，不能读取 CLR 私有字段";
-        bool CanRepresent(TypeInfo type) => HasDirectRepresentation(set, type, formatter) ||
+        // 已声明构造器的核心库异常有独立的 JS Error 表示，可以通过辅助方法的参数和返回值传播。
+        bool CanRepresent(TypeInfo type) => HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type) ||
             type.IsNamed && type.Owner != null && TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def) &&
             (BindingTable.IsRuntimeProjection(set, type) || FrameworkAssembly.IsFramework(asm) &&
                 RegisterLayout(set, bindings, asm, def, new(type.Args, []), formatter));

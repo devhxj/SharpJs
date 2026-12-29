@@ -17,7 +17,7 @@ public static partial class IrBuilder
         if (type.Source is TypeSource.GenericMethodParameter or TypeSource.GenericParameter)
             return StackType.Object;
         if (TypeShapeInfo.HasByReferenceShape(type)) return StackType.ManagedRef;
-        if (TypeShapeInfo.IsPointer(type)) return StackType.NativeInt;
+        if (TypeShapeInfo.IsPointer(type) || TypeShapeInfo.IsFunctionPointer(type)) return StackType.NativeInt;
         return TypeShapeInfo.PrimitiveCode(type) switch
         {
             PrimitiveTypeCode.Boolean or PrimitiveTypeCode.Char or PrimitiveTypeCode.SByte or PrimitiveTypeCode.Byte
@@ -57,6 +57,7 @@ public static partial class IrBuilder
         /// 每个槽实际生成转发桥的类型。为 null 表示没有闭包信息，接口调用只按声明位置决定是否分派。
         /// </summary>
         public ILookup<string, ReceiverLimit>? DispatchBridges { get; init; }
+        internal IReadOnlyDictionary<string, TypeInfo>? TypeTests { get; init; }
         internal Reachability.FrameworkBodies? FrameworkBodies { get; init; }
         private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;
         private Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), EnumDescriptor>? _enums;

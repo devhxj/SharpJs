@@ -8,13 +8,13 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    /// <summary>首项供不变接口和非泛型枚举使用，只有引用元素可以额外匹配协变接口。</summary>
-    private static string SequenceElementTags(ref LowerContext ctx, TypeInfo element)
+    /// <summary>非泛型 Current 必须使用声明的元素表示。引用保持身份，可空值和枚举遵循普通装箱规则。</summary>
+    private static object? ElementBox(ref LowerContext ctx, TypeInfo element)
     {
-        var tag = TypeFacts.RuntimeTypeTag(element);
-        if (TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) || NullableTypeInfo.IsNullable(element)) return tag;
-        return string.Join("|", CovariantElementTags(ref ctx, element).Prepend("System.Object").Prepend(tag)
-            .Distinct(StringComparer.Ordinal));
+        if (NullableTypeInfo.TryGetUnderlying(ctx.Set, element, out var payload)) element = payload;
+        if (!TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter)) return null;
+        return ctx.Formatter.EnumDefinition(element) is { } definition
+            ? ctx.Scope.EnumTable(ctx.Formatter, definition, element) : TypeFacts.RuntimeTypeTag(element);
     }
 
     private static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(ref LowerContext ctx, TypeInfo element) =>
@@ -76,6 +76,11 @@ public static partial class IrBuilder
         var m = insn.OpCode;
         var typeInfo = OperandType(ref ctx, insn);
         if (!ctx.TryPop(insn, out var src, out var input)) return false;
+        if (m == ILOpCode.Box)
+        {
+            BoxOperand(ref ctx, src, input.Type, typeInfo, temporary: false);
+            return true;
+        }
         // Nullable<T> 装箱后要么为 null，要么是底层值的箱。类型测试必须查询同一个运行时标签。
         var nullable = NullableTypeInfo.TryGetUnderlying(ctx.Set, typeInfo, out var payload);
         var tag = TypeFacts.RuntimeTypeTag(nullable ? payload : typeInfo);
@@ -87,29 +92,6 @@ public static partial class IrBuilder
         }
 
         var isVt = nullable || TypeFacts.IsValueType(ctx.Set, typeInfo, ctx.Formatter);
-        if (m == ILOpCode.Box)
-        {
-            // 一旦写入 object 局部或传入 Enum 形参，调用点就无法再还原具体枚举。
-            // 在仍有类型令牌的装箱站点携带同一份格式化元数据，空 Nullable 仍装为 null。
-            var concrete = nullable ? payload : typeInfo;
-            if (ctx.Formatter.EnumDefinition(concrete) is { } definition)
-            {
-                var map = ctx.Scope.EnumTable(ctx.Formatter, definition, concrete);
-                AddRuntime(ref ctx, RuntimeOp.BoxEnum, [src, LiteralArgument(ref ctx, map)], StackType.Object, typeInfo);
-                return true;
-            }
-            ctx.Ops.Add(new IrBox(ctx.Push(StackType.Object, exactType: typeInfo), src, tag, isVt)
-            {
-                Nullable = nullable,
-                ReferenceIdentity = input.Type == StackType.Object && !isVt && !typeInfo.IsGenericParameter &&
-                    !TypeFacts.IsOpenGeneric(typeInfo.Args) &&
-                    (FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
-                     FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
-                     typeInfo.IsNamed && TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out _, out _))
-            });
-            return true;
-        }
-
         var isStruct = !nullable && isVt && !TypeFacts.IsPrimitiveValueType(typeInfo) &&
             ctx.Formatter.EnumStorage(typeInfo) == null;
         if (m == ILOpCode.Unbox)
@@ -124,6 +106,34 @@ public static partial class IrBuilder
         ctx.Ops.Add(new IrUnboxAny(ctx.Push(st, TypeShapeInfo.IsPrimitive(typeInfo, PrimitiveTypeCode.Single),
             isStruct, exactType: typeInfo), st, src, tag, isVt) { Nullable = nullable });
         return true;
+    }
+
+    /// <summary>显式 box 与 constrained. 调用继承实现共享装箱规则。隐式接收者不能改变 CIL 栈高。</summary>
+    private static int BoxOperand(ref LowerContext ctx, int source, StackType input, TypeInfo type, bool temporary)
+    {
+        // 一旦写入 object 局部或传入 Enum 形参，调用点就无法再还原具体枚举。
+        // 在仍有类型令牌的装箱站点携带同一份格式化元数据，空 Nullable 仍装为 null。
+        var nullable = NullableTypeInfo.TryGetUnderlying(ctx.Set, type, out var payload);
+        var concrete = nullable ? payload : type;
+        if (ctx.Formatter.EnumDefinition(concrete) is { } definition)
+        {
+            var map = LiteralArgument(ref ctx, ctx.Scope.EnumTable(ctx.Formatter, definition, concrete));
+            var box = temporary ? ctx.TemporarySlot : ctx.Push(StackType.Object, exactType: type);
+            ctx.Ops.Add(new IrRuntimeCall(box, StackType.Object, RuntimeOp.BoxEnum, [source, map]));
+            return box;
+        }
+        var isValue = nullable || TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter);
+        var result = temporary ? ctx.TemporarySlot : ctx.Push(StackType.Object, exactType: type);
+        ctx.Ops.Add(new IrBox(result, source, TypeFacts.RuntimeTypeTag(concrete), isValue)
+        {
+            Nullable = nullable,
+            ReferenceIdentity = input == StackType.Object && !isValue && !type.IsGenericParameter &&
+                !TypeFacts.IsOpenGeneric(type.Args) &&
+                (FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, type) ||
+                 FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, type) ||
+                 type.IsNamed && TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out _, out _))
+        });
+        return result;
     }
 
     // Array pseudo-methods have no MethodDef. ILSpy turns Get and Set into

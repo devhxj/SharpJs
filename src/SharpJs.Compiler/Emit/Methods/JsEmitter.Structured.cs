@@ -81,7 +81,7 @@ public static partial class JsEmitter
                                     imports.RuntimeCall(RuntimeOp.IsInst, new Identifier(CaughtException), Literal(tag)), Null()),
                                     caught, fallback) : caught;
                         }
-                        handler = new CatchClause(new Identifier(CaughtException), Block(fallback));
+                        handler = new CatchClause(new Identifier(CaughtException), fallback as NestedBlockStatement ?? Block(fallback));
                     }
                     output.Add(new TryStatement(bodyBlock, handler, cleanup));
                     break;

@@ -63,11 +63,21 @@ internal static partial class JsRuntime
     [ESInline("(__arg1)(__arg2)")]
     public static extern object? Invoke1(object? fn, object? arg);
 
+    [ESInline("(__arg1)(__arg2, __arg3)")]
+    internal static extern object? Invoke2(object? fn, object? left, object? right);
+
+    // 方法可能来自有副作用的 getter。保留一次读取的函数以及它原有的 this。
+    [ESInline("Reflect.apply(__arg1, __arg2, [__arg3, __arg4])")]
+    internal static extern object? Apply2(object? method, object? receiver, object? left, object? right);
+
     [ESInline("(__arg1)[__arg2]()")]
     public static extern object? InvokeMethod0(object? target, string name);
 
     [ESInline("(__arg1)[__arg2](__arg3)")]
     public static extern object? InvokeMethod1(object? target, string name, object? argument);
+
+    [ESInline("(__arg1)[__arg2](__arg3, __arg4)")]
+    public static extern object? InvokeMethod2(object? target, string name, object? left, object? right);
 
     [ESInline("({})")]
     public static extern object NewObject();
@@ -103,6 +113,9 @@ internal static partial class JsRuntime
     [ESInline("(__arg1)[__arg2]")]
     public static extern Array<object?> GetArray(object? target, string key);
 
+    [ESInline("__arg1[__arg2]")]
+    internal static extern Array<string>? GetStrings(object? target, string key);
+
     [ESInline("(__arg1)[__arg2]")]
     public static extern BigInt GetBigInt(object? target, string key);
 
@@ -130,8 +143,8 @@ internal static partial class JsRuntime
     [ESInline("(__arg1).repeat((__arg2) | 0)")]
     public static extern string RepeatText(object? text, int count);
 
-    [ESInline("new Uint16Array((__arg1) | 0)")]
-    public static extern object? NewUint16Array(int length);
+    [ESInline("(__arg1)(__arg2)")]
+    internal static extern object AllocateVector(object factory, int length);
 
     [ESInline("Number(__arg1)")]
     public static extern double ToNumber(object? value);

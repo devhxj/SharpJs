@@ -2,9 +2,15 @@
 
 本文记录 2026-12-24 前后的接入实验。§1–4 的输入来自自行恢复方法树的迁移前版本，§5 记录改编来源，§6–7 对照 M8 的生产迁移，[§8](#8-m9-集中验证) 保存 M9 验收。后续变换见 [M10](M10-ILAST.md)，当前管线和复验分别见[核心指导](CIL-FIRST.md)与[路线图](../ROADMAP.md#复现与验证命令)。
 
+## 现行管线中的类型模式
+
+ILSpy 恢复 `MatchInstruction` 后，原 `isinst` 和 `unbox.any` 可能已从表达式移除。用 ILSpy 的类型身份找回原始操作，再按原始 IL 位置取当前实例化的绑定。多个位置的同类型操作必须等价。泛型参数的值类型判定来自闭合绑定，引用类型保持原身份，值类型按原拆箱语义取副本。反射显示名称不能代替已验证的类型标记。
+
 ## 现行管线中的状态机
 
-同步迭代器先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredIterator](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredIterator.cs) 记录恢复树中的调用和抛错。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
+同步迭代器在执行计划的原位置启用 ILSpy 的 `YieldReturnDecompiler`，保留属性读写各自的调用站点。入口构造状态机的块数不能用于简化恢复后的控制流。被提升的局部按 ILSpy 的 `StateMachineField` 回到字段签名，普通局部使用所属方法的槽。结构体在挂起点保存副本，恢复后对原位置的写入不能改变已经返回的元素。
+
+同步迭代器先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredIterator](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredIterator.cs) 将恢复树中的操作关联到各原方法已验证的站点。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。指令范围可能从 `constrained.` 前缀开始，站点仍落在实际调用上。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
 
 可达性、绑定和翻译复用上述投影。清理方法内的赋值也按该方法的 PDB 定位。无法确定来源的符号不借用同偏移的 `MoveNext` 序列点。最终模块按实际引用和声明求值副作用保留内部类，恢复成功的状态机和动态缓存适用相同规则。见[同步迭代器样本](../tests/conformance/language/async-iterators/IteratorCleanup.cs)、[生成结构和源码位置](../tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)与[模块图回归](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs)。
 

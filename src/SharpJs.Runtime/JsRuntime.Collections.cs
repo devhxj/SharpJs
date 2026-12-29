@@ -20,12 +20,6 @@ internal static partial class JsRuntime
 
     // 载体识别与可变序列操作。接口模块只拿到 object 接收者，宿主类型没有运行时标签，
     // 不能用 castclass 还原成强类型数组，只能经由这些边界操作访问。
-    [ESInline("ArrayBuffer.isView(__arg1)")]
-    public static extern bool IsArrayView(object? value);
-
-    [ESInline("(__arg1 instanceof Set)")]
-    public static extern bool IsSet(object? value);
-
     [ESInline("(__arg1).size")]
     public static extern int SetSize(object? set);
 
@@ -64,6 +58,4 @@ internal static partial class JsRuntime
     [ESInline("(__arg1).delete(__arg2)")]
     public static extern bool SetDelete(object? set, object? value);
 
-    [ESInline("(__arg1).clear()")]
-    public static extern void SetClear(object? set);
 }

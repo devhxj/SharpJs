@@ -9,40 +9,57 @@ namespace SharpJs.Bindings.Core;
 [SharpJs.Web.ESModule("clr/EnumerableModule.js")]
 internal static class EnumerableModule
 {
+    private const string PositionCase = "language:linq/QueryPosition.cs";
+
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAt(System.Collections.Generic.IEnumerable<T>, int32)",
+        DifferentialCase = PositionCase)]
+    public static object? ElementAt(object? source, int index) =>
+        RuntimeModule.ElementAtPosition(source, index, false, null);
+
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAt(System.Collections.Generic.IEnumerable<T>, System.Index)",
+        DifferentialCase = PositionCase)]
+    public static object? ElementAtIndex(object? source, object? index) =>
+        RuntimeModule.ElementAtIndex(source, index, false, null);
+
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAtOrDefault(System.Collections.Generic.IEnumerable<T>, int32)",
+        PassResultDefault = true, DifferentialCase = PositionCase)]
+    public static object? ElementAtOrDefault(object? source, int index, object? missing, int copy) =>
+        RuntimeModule.ElementAtPosition(source, index, true, missing);
+
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAtOrDefault(System.Collections.Generic.IEnumerable<T>, System.Index)",
+        PassResultDefault = true, DifferentialCase = PositionCase)]
+    public static object? ElementAtIndexOrDefault(object? source, object? index, object? missing, int copy) =>
+        RuntimeModule.ElementAtIndex(source, index, true, missing);
+
+    private const string ComparerCase = "language:linq/QueryComparers.cs";
+    private const string MaterializeCase = "language:linq/QueryMaterialization.cs";
+
     /// <summary>generic&lt;1&gt; System.Collections.Generic.IEnumerable&lt;T&gt; System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, bool&gt;)</summary>
     [Jazor(Op.Import,
         "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         Note = "Deferred iterable matching CoreCLR lazy evaluation.",
         DifferentialCase = "Collections.LinqPipeline")]
-    public static object _628092e4f4b1d083(object source, object predicate)
-    {
-        if (source is null) throw new ArgumentNullException("source");
-        if (predicate is null) throw new ArgumentNullException("predicate");
-        return RuntimeModule.CreateQuery(source, predicate, true);
-    }
+    public static object Where(object source, object predicate)
+        => RuntimeModule.CreateProjection(source, predicate, true);
 
     /// <summary>generic&lt;2&gt; System.Collections.Generic.IEnumerable&lt;R&gt; System.Linq.Enumerable::Select(System.Collections.Generic.IEnumerable&lt;T&gt;, System.Func&lt;T, R&gt;)</summary>
     [Jazor(Op.Import,
         "generic<2> System.Collections.Generic.IEnumerable<R> System.Linq.Enumerable::Select(System.Collections.Generic.IEnumerable<T>, System.Func<T, R>)",
         Note = "Deferred iterable matching CoreCLR lazy evaluation.",
         DifferentialCase = "Collections.LinqPipeline")]
-    public static object _decac836516a89d1(object source, object selector)
-    {
-        if (source is null) throw new ArgumentNullException("source");
-        if (selector is null) throw new ArgumentNullException("selector");
-        return RuntimeModule.CreateQuery(source, selector, false);
-    }
+    public static object Select(object source, object selector)
+        => RuntimeModule.CreateProjection(source, selector, false);
 
     /// <summary>generic&lt;1&gt; int32 System.Linq.Enumerable::Count(System.Collections.Generic.IEnumerable&lt;T&gt;)</summary>
     [Jazor(Op.Import,
         "generic<1> int32 System.Linq.Enumerable::Count(System.Collections.Generic.IEnumerable<T>)",
         Note = "O(1) fast path for JS Array; iterates deferred sequences.",
         DifferentialCase = "Collections.LinqPipeline")]
-    public static int _8a74d26540912628(object source)
+    public static int Count(object source)
     {
         if (source is null) throw new ArgumentNullException("source");
-        if (JsRuntime.IsArray(source)) return JsRuntime.Length(source);
-        var iterator = JsRuntime.Iterator(source);
+        if (RuntimeModule.IsSequenceCarrier(source)) return JsRuntime.Length(source);
+        var iterator = RuntimeModule.GetIterator(source);
         var count = 0;
         try
         {
@@ -61,10 +78,10 @@ internal static class EnumerableModule
         "int32 System.Linq.Enumerable::Sum(System.Collections.Generic.IEnumerable<int32>)",
         Note = "Checked int32 accumulation throwing OverflowException, matching CoreCLR.",
         DifferentialCase = "Collections.LinqPipeline")]
-    public static int _ab4af6687b953815(object source)
+    public static int Sum(object source)
     {
         if (source is null) throw new ArgumentNullException("source");
-        var iterator = JsRuntime.Iterator(source);
+        var iterator = RuntimeModule.GetIterator(source);
         var sum = 0;
         try
         {
@@ -86,10 +103,10 @@ internal static class EnumerableModule
         "generic<1> T System.Linq.Enumerable::First(System.Collections.Generic.IEnumerable<T>)",
         Note = "Returns first element or throws InvalidOperationException on empty sequence.",
         DifferentialCase = "Collections.LinqFirstEmpty")]
-    public static object? _b1166f8aa648e20c(object source)
+    public static object? First(object source)
     {
         if (source is null) throw new ArgumentNullException("source");
-        var iterator = JsRuntime.Iterator(source);
+        var iterator = RuntimeModule.GetIterator(source);
         try
         {
             var step = JsRuntime.Next(iterator);
@@ -102,34 +119,21 @@ internal static class EnumerableModule
         }
     }
 
+    [Jazor(Op.Import, "generic<1> T[] System.Linq.Enumerable::ToArray(System.Collections.Generic.IEnumerable<T>)",
+        PassSequenceType = true, DifferentialCase = "language:arrays/SequenceArrays.cs")]
+    public static object ToArray(object? source, string type, object factory) => RuntimeModule.SequenceToArray(source, type, factory);
+
     /// <summary>generic&lt;1&gt; System.Collections.Generic.List&lt;T&gt; System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable&lt;T&gt;)</summary>
     [Jazor(Op.Import,
         "generic<1> System.Collections.Generic.List<T> System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable<T>)",
         PassSequenceType = true,
         Note = "Materializes iterable into a new JS Array.",
         DifferentialCase = "Collections.LinqToList")]
-    public static SharpJs.Web.Array<object?> _f536c7d7b3e1ce40(object source, string type, string elements)
+    public static SharpJs.Web.Array<object?> ToList(object source, string types, object? box)
     {
-        if (source is null) throw new ArgumentNullException("source");
-        var result = new SharpJs.Web.Array<object?>();
-        var iterator = JsRuntime.Iterator(source);
-        try
-        {
-            while (true)
-            {
-                var step = JsRuntime.Next(iterator);
-                if (JsRuntime.GetBoolean(step, "done"))
-                {
-                    RuntimeModule.RegisterListCarrier(result, type, elements);
-                    return result;
-                }
-                result.Push(JsRuntime.Get(step, "value"));
-            }
-        }
-        finally
-        {
-            JsRuntime.CloseIterator(iterator);
-        }
+        var result = RuntimeModule.ReadValues(source);
+        RuntimeModule.RegisterListCarrier(result, types, box);
+        return result;
     }
 
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<T>, T)",
@@ -137,6 +141,11 @@ internal static class EnumerableModule
         DifferentialCase = "language:linq/LINQContains.cs")]
     public static bool Contains(object? source, object? value, string tag)
         => RuntimeModule.ContainsEnumerableValue(source, value, tag);
+
+    [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<T>, T, System.Collections.Generic.IEqualityComparer<T>)",
+        PassEqualityType = "T", PassComparerSlots = "T", DifferentialCase = ComparerCase)]
+    public static bool ContainsWithComparer(object? source, object? value, object? comparer, string tag, string? equals)
+        => RuntimeModule.ContainsWithComparer(source, value, comparer, tag, equals);
 
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<T>)",
         DifferentialCase = "language:linq/LINQAnyZero.cs")]
@@ -151,7 +160,12 @@ internal static class EnumerableModule
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>)", PassKeyType = "T",
         DifferentialCase = "language:linq/LINQDistinct.cs")]
     public static object? Distinct(object? source, string tag)
-        => RuntimeModule.CreateDistinctQuery(source, tag);
+        => RuntimeModule.CreateDistinctQuery(source, tag, null, null, null);
+
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IEqualityComparer<T>)",
+        PassKeyType = "T", PassComparerSlots = "T", DifferentialCase = ComparerCase)]
+    public static object DistinctWithComparer(object? source, object? comparer, string tag, string? equals, string? hash)
+        => RuntimeModule.CreateDistinctQuery(source, tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Take(System.Collections.Generic.IEnumerable<T>, int32)",
         DifferentialCase = "language:linq/LINQTake.cs")]
@@ -178,12 +192,23 @@ internal static class EnumerableModule
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)", PassKeyType = "TKey",
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
     public static object? GroupBy(object? source, object? keySelector, string tag)
-        => RuntimeModule.CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag);
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag, null, null, null);
+
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IEqualityComparer<TKey>)",
+        PassKeyType = "TKey", PassComparerSlots = "TKey", DifferentialCase = ComparerCase)]
+    public static object GroupByWithComparer(object? source, object? keySelector, object? comparer, string tag, string? equals, string? hash)
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
         DifferentialCase = "language:m15-collections/M15GroupProjection.cs")]
     public static object? GroupByProjected(object? source, object? keySelector, object? elementSelector, string tag)
-        => RuntimeModule.CreateGroupByQuery(source, keySelector, elementSelector, tag);
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, elementSelector, tag, null, null, null);
+
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>, System.Collections.Generic.IEqualityComparer<TKey>)",
+        PassKeyType = "TKey", PassComparerSlots = "TKey", DifferentialCase = ComparerCase)]
+    public static object GroupByProjectedWithComparer(object? source, object? keySelector, object? elementSelector,
+        object? comparer, string tag, string? equals, string? hash)
+        => RuntimeModule.CreateGroupByQuery(source, keySelector, elementSelector, tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "instance TKey System.Linq.IGrouping<TKey, TElement>::get_Key()",
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
@@ -205,10 +230,38 @@ internal static class EnumerableModule
     public static object? Last(object? source)
         => RuntimeModule.LastElement(source);
 
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.Dictionary<TKey, T> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)",
+        PassKeyType = "TKey", PassSequenceType = true, DifferentialCase = MaterializeCase)]
+    public static object ToDictionaryByKey(object? source, object? keySelector, string types, object? box, string tag)
+        => RuntimeModule.ToDictionary(source, keySelector, JsRuntime.Undefined(), null, types, box, tag, null, null);
+
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.Dictionary<TKey, T> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IEqualityComparer<TKey>)",
+        PassKeyType = "TKey", PassSequenceType = true, PassComparerSlots = "TKey", DifferentialCase = MaterializeCase)]
+    public static object ToDictionaryByKeyWithComparer(object? source, object? keySelector, object? comparer,
+        string types, object? box, string tag, string? equals, string? hash)
+        => RuntimeModule.ToDictionary(source, keySelector, JsRuntime.Undefined(), comparer, types, box, tag, equals, hash);
+
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
-        DifferentialCase = "language:audit/linq/ToDictionary.cs")]
-    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector, string tag)
-        => RuntimeModule.ToDictionary(source, keySelector, elementSelector, tag);
+        PassSequenceType = true, DifferentialCase = "language:audit/linq/ToDictionary.cs")]
+    public static object? ToDictionary(object? source, object? keySelector, object? elementSelector, string types, object? box, string tag)
+        => RuntimeModule.ToDictionary(source, keySelector, elementSelector, null, types, box, tag, null, null);
+
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>, System.Collections.Generic.IEqualityComparer<TKey>)",
+        PassKeyType = "TKey", PassSequenceType = true, PassComparerSlots = "TKey", DifferentialCase = MaterializeCase)]
+    public static object ToDictionaryWithComparer(object? source, object? keySelector, object? elementSelector,
+        object? comparer, string types, object? box, string tag, string? equals, string? hash)
+        => RuntimeModule.ToDictionary(source, keySelector, elementSelector, comparer, types, box, tag, equals, hash);
+
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.HashSet<T> System.Linq.Enumerable::ToHashSet(System.Collections.Generic.IEnumerable<T>)",
+        PassKeyType = "T", PassSequenceType = true, DifferentialCase = MaterializeCase)]
+    public static object ToHashSet(object? source, string types, object? box, string tag)
+        => RuntimeModule.ToHashSet(source, null, types, box, tag, null, null, null);
+
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.HashSet<T> System.Linq.Enumerable::ToHashSet(System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IEqualityComparer<T>)",
+        PassKeyType = "T", PassSequenceType = true, PassComparerSlots = "T", PassComparerDefault = true, DifferentialCase = MaterializeCase)]
+    public static object ToHashSetWithComparer(object? source, object? comparer, string types, object? box, string tag,
+        string? equals, string? hash, string defaults)
+        => RuntimeModule.ToHashSet(source, comparer, types, box, tag, equals, hash, defaults);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TResult>>)",
         DifferentialCase = "language:audit/linq/SelectMany.cs")]

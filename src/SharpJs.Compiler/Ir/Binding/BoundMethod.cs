@@ -101,16 +101,26 @@ internal sealed class BoundMethod
         return true;
     }
 
-    /// <summary>确认展开只给直接运行时调用穿插常量。每个原始操作数必须按求值顺序使用一次。</summary>
+    /// <summary>确认展开只给直接调用穿插常量。每个原始操作数必须按求值顺序使用一次。</summary>
     internal bool PassesInputsOnce(BoundOperation[] site, int first, int count)
     {
-        if (site[^1] is not BoundRuntimeCall { DispatchSlot: null, CallbackSlot: null } call ||
-            !Arguments.TryGetValue(call, out var inputs)) return false;
+        if (site[^1] is not (BoundRuntimeCall { DispatchSlot: null, CallbackSlot: null } or
+                BoundCall { DispatchSlot: null, Target: IrBoundCallTarget }) ||
+            !Arguments.TryGetValue(site[^1], out var inputs)) return false;
         for (int i = 0; i < site.Length - 1; i++)
             if (site[i] is not BoundLoadConst) return false;
         foreach (int input in inputs)
             if (input >= 0 && input != first++) return false;
         return first == count;
+    }
+
+    /// <summary>只有展开的首次解引用使用输入零，其余步骤只使用该次读取的结果或其他输入。</summary>
+    internal bool ReadsAddressOnce(BoundOperation[] site)
+    {
+        if (Arguments[site[0]] is not [0]) return false;
+        for (int i = 1; i < site.Length; i++)
+            if (Arguments[site[i]].Contains(0)) return false;
+        return true;
     }
 
     /// <summary>只读接收者按原序使用一次，后续附加项都必须是编译器提供的常量。</summary>

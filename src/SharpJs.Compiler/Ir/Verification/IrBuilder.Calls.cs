@@ -125,10 +125,12 @@ public static partial class IrBuilder
 
     private static bool IsNativeReceiver(ref LowerContext ctx, TypeInfo receiver)
     {
-        if (TypeShapeInfo.TryGetArray(receiver, out _, out _) || TypeShapeInfo.PrimitiveCode(receiver) != default) return true;
-        // 框架接口本身不是载体：它的静态类型同时允许用户实现和白名单载体。
+        if (TypeShapeInfo.TryGetArray(receiver, out _, out _) ||
+            TypeShapeInfo.PrimitiveCode(receiver) is not (default(PrimitiveTypeCode) or PrimitiveTypeCode.Object)) return true;
+        // 非密封的框架基类也可能通过派生实例提供用户接口实现。
         return TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, receiver, out var assembly, out var definition) &&
-               FrameworkAssembly.IsFramework(assembly) && !TypeFacts.IsInterfaceDefinition(assembly, definition);
+               FrameworkAssembly.IsFramework(assembly) &&
+               (assembly.Metadata.GetTypeDefinition(definition).Attributes & System.Reflection.TypeAttributes.Sealed) != 0;
     }
 
     // null 表示未识别，false 表示已匹配但验证失败。后者可能已经弹栈，不能继续尝试其他协议。
@@ -222,8 +224,12 @@ public static partial class IrBuilder
                     $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析状态机的 IAsyncStateMachine.MoveNext：{lookup.Signature}。");
             callbackSlot = target.Slot(ctx.Set, ctx.Formatter);
         }
+        var comparison = binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
+            MethodDispatch.DefaultComparerElement(ctx.Set, ctx.OwnerAssembly, owner, name, signature) is { } elementType
+            ? TypeShapeInfo.PrimitiveCode(elementType) : default;
         return LowerBindingCall(ref ctx, insn, binding, lookup.Signature, signature.ParameterTypes, signature.ReturnType,
-            hasReceiver: signature.Header.IsInstance, callbackSlot: callbackSlot, declaringType: owner);
+            hasReceiver: signature.Header.IsInstance, callbackSlot: callbackSlot, declaringType: lookup.BindingOwner ?? owner,
+            defaultComparison: comparison);
     }
 
     private static bool LowerCall(ref LowerContext ctx, IlInstruction insn, ResolvedMethod method,

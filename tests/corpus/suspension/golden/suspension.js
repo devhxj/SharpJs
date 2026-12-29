@@ -21,7 +21,7 @@ export function Progression(count) {
 }
 export function Pulses(seed) {
   seed = seed | 0;
-  return { [Symbol.asyncIterator]: () => async function*(seed) {
+  return { async *[Symbol.asyncIterator]() {
     try {
       Trace = 3;
       await 0;
@@ -32,14 +32,14 @@ export function Pulses(seed) {
     } finally {
       Trace = Math.imul(Trace, 10) + 5 | 0;
     }
-  }(seed) };
+  } };
 }
 export function Reusable(seed) {
   seed = seed | 0;
-  return { [Symbol.iterator]: () => function*(seed) {
+  return { *[Symbol.iterator]() {
     yield seed;
     yield seed + 1 | 0;
-  }(seed) };
+  } };
 }
 export async function Sum(count) {
   count = count | 0;

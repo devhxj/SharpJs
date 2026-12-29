@@ -146,8 +146,7 @@ internal abstract record BoundOperation
             BoundInvocation.Bind(op.Invocation, op.IsInstance)),
         IrNewDelegate op => new BoundNewDelegate(op.TypeTag, op.InvokeArity),
         IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn),
-        IrNewArray op => new BoundNewArray(op.Dimensions.Length, op.TypedArrayCtor, op.ElemTypeTag,
-            op.ElementDefault, op.CovariantTags, op.NativeElement),
+        IrNewArray op => new BoundNewArray(op.Dimensions.Length, op.Layout),
         IrArrayLength => new BoundArrayLength(),
         IrLoadElem op => new BoundLoadElem(op.Type, op.CloneStruct, op.CoerceKind),
         IrStoreElem op => new BoundStoreElem(op.CloneStruct, op.Marshal),
@@ -276,11 +275,7 @@ internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operati
 internal sealed record BoundLoadFunction(string MethodKey, bool IsVirtual, int Arity, BoundInvocation Invocation) : BoundOperation;
 internal sealed record BoundNewDelegate(string TypeTag, int InvokeArity) : BoundOperation;
 internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation;
-internal sealed record BoundNewArray(int Rank, string? TypedArrayCtor, string ElemTypeTag, Metadata.TypeInfo? ElementDefault,
-    ImmutableArray<string> CovariantTags, NativeArrayElement? NativeElement) : BoundOperation
-{
-    internal RuntimeOp Allocation => Rank == 1 ? RuntimeOp.NewArr : RuntimeOp.RectangularArray;
-}
+internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout) : BoundOperation;
 internal sealed record BoundArrayLength() : BoundOperation;
 internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind) : BoundOperation;
 internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal) : BoundOperation;

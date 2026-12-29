@@ -12,6 +12,109 @@ public sealed class SuspensionTests : TranslationTest
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
+    public async Task MutableStructParametersAndYieldedValuesHaveSeparateStorage(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorValues", optimize, maps, "async-iterators");
+            var module = Parse(result, "probe.js");
+            var functions = Functions(module);
+            var rows = functions["Rows"];
+            var invoke = Assert.Single(Nodes(rows).OfType<CallExpression>(), c => c.Callee is FunctionExpression);
+            var generator = Assert.IsType<FunctionExpression>(invoke.Callee);
+            Assert.True(generator.Generator);
+            Assert.True(invoke.Arguments is [CallExpression { Callee: Identifier { Name: "Clone" },
+                Arguments: [Identifier { Name: "cell" }] }]);
+            var scope = Assert.Single(Nodes(generator).OfType<TryStatement>());
+            var yields = Nodes(scope.Block).OfType<YieldExpression>().ToArray();
+            Assert.Equal(3, yields.Length);
+            Assert.All(yields, item => Assert.True(item.Argument is CallExpression
+                { Callee: Identifier { Name: "Clone" }, Arguments: [Identifier { Name: "cell" }] }));
+            var replace = Assert.Single(Calls(scope.Block, "Replace"));
+            Assert.Single(Calls(replace, "CreateReference"));
+            Assert.Single(MemberCalls(scope.Block, "set_N__int32"));
+            Assert.Single(MemberCalls(scope.Finalizer!, "set_N__int32"));
+            Assert.Contains(Nodes(scope.Finalizer!).OfType<AssignmentExpression>(),
+                assignment => assignment.Left is Identifier { Name: "closed" });
+            Assert.Equal(2, Calls(functions["Boxes"], "Box").Count());
+            Assert.Empty(Calls(functions["Optional"], "Box"));
+            await Expect(dir, result, 103);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ClosedIteratorUsesTheActualElementTypeAndCapturesReadOnlyArguments(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorClosed", optimize, maps, "async-iterators");
+            var functions = Functions(Parse(result, "probe.js"));
+            var rows = functions.Where(p => p.Key.StartsWith("Rows__G_", StringComparison.Ordinal)).ToArray();
+            Assert.Equal(3, rows.Length);
+            foreach (var (_, function) in rows)
+            {
+                var method = Assert.Single(Nodes(function).OfType<ObjectProperty>());
+                Assert.True(method.Computed && method.Method);
+                var generator = Assert.IsType<FunctionExpression>(method.Value);
+                Assert.True(generator.Generator);
+                Assert.Empty(generator.Params);
+                Assert.Empty(Nodes(function).OfType<ArrowFunctionExpression>());
+            }
+            var defaults = rows.Select(p => Nodes(p.Value).OfType<YieldExpression>().Last().Argument).ToArray();
+            Assert.Single(defaults, n => n is NewExpression);
+            Assert.Single(defaults, n => n is NullLiteral);
+            Assert.Single(defaults, n => n is NumericLiteral { Value: 0 });
+            Assert.Equal(2, rows.Count(p => !Calls(p.Value, "Clone").Any()));
+            var reads = functions.Where(p => p.Key.StartsWith("Elements__G_", StringComparison.Ordinal))
+                .Select(p => Assert.Single(Calls(p.Value, "GetArrayElement"))).ToArray();
+            Assert.Equal(3, reads.Length);
+            Assert.Single(reads, call => call.Arguments[2] is BooleanLiteral { Value: true });
+            Assert.Equal(2, reads.Count(call => call.Arguments[2] is BooleanLiteral { Value: false }));
+            await Expect(dir, result, 104);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task RecoveredStorageUsesVerifiedArrayConversionsAndCheckedOperations(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorStorage", optimize, maps, "async-iterators");
+            var functions = Functions(Parse(result, "probe.js"));
+            var checkedBody = functions["Checked"];
+            var scopes = Nodes(checkedBody).OfType<TryStatement>().ToArray();
+            Assert.Equal(2, scopes.Length);
+            Assert.Single(Calls(scopes[1].Finalizer!, "DisposeCollectionEnumerator"));
+            Assert.Single(Calls(scopes[1].Block, "AddCheckedInt32"));
+            Assert.Empty(Nodes(checkedBody).OfType<NewExpression>());
+            var items = functions["Items"];
+            Assert.Equal(2, Calls(items, "SetArrayElement").Count());
+            var length = Assert.Single(Calls(items, "Number"));
+            Assert.Single(Calls(length, "GetArrayLength"));
+            Assert.Single(MemberCalls(functions["Numbers"], "asIntN"));
+            await Expect(dir, result, 105);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
     public async Task IteratorCleanupUsesTheOriginalMethodForEachFinally(bool optimize, bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();

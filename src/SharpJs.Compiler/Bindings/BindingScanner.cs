@@ -48,9 +48,9 @@ public static partial class BindingScanner
             if (!defaults.TryGetValue(scope, out var types)) defaults[scope] = types = new(StringComparer.Ordinal);
             var method = implementation.Assembly.Metadata.GetMethodDefinition(implementation.Handle);
             var signature = method.DecodeSignature(formatter, Instantiation.Empty);
-            if (!BindingDeclarations.IsDefaultFactory(type, signature))
+            if (!BindingDeclarations.IsDefaultFactory(type, entry.FullSignature, signature))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
-                    $"DefaultValueFor 需要有效类型名和无参、非泛型、有返回值的静态方法：{implementation.SourceName}。"));
+                    $"DefaultValueFor 需要无参工厂或按泛型参数顺序逐项构造的工厂：{implementation.SourceName}。"));
             else if (!types.Add(type))
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
                     $"DefaultValueFor 重复声明类型 {type} 的默认值工厂。"));
@@ -111,6 +111,7 @@ public static partial class BindingScanner
                     row.TargetAssembly != null ? BindingScope.Explicit : BindingScope.Framework,
                 TargetAssembly = row.TargetAssembly,
                 ExtraArguments = row.ExtraArguments,
+                ResultDefinition = row.ResultDefinition,
                 Comparison = row.Comparison,
                 OutDefault = row.OutDefault,
                 RawStack = row.RawStack,

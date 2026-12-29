@@ -17,11 +17,7 @@ public static partial class JsEmitter
             _enumTables ??= [];
             var key = (table.Assembly, table.Definition, table.Tag);
             if (_enumTables.TryGetValue(key, out var existing)) return new Identifier(existing.Name);
-            var stem = "$enum$" + JsNaming.EscapeIdentifier(table.Tag);
-            var name = stem;
-            for (int suffix = 1; Reserved(name) || ReferencedTypes.Contains(name); suffix++)
-                name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            Reserve(name);
+            var name = ReserveDeclaration("$enum$" + JsNaming.EscapeIdentifier(table.Tag));
             _enumTables.Add(key, (name, table));
             return new Identifier(name);
         }

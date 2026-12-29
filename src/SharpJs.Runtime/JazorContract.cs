@@ -64,9 +64,17 @@ internal sealed class JazorAttribute : Attribute
     /// <summary>可选的目标程序集简单名。按类型转发后的声明映像匹配，未限定时仍须核实框架身份。</summary>
     public string? TargetAssembly { get; set; }
 
-    /// <summary>序列工厂请求闭合结果类型和可赋值的元素类型。仅用于 Import。</summary>
-    /// <remarks>实现末尾接收两个 string。元素标记以 | 分隔，首项为实际元素类型，后续项仅用于引用协变。</remarks>
+    /// <summary>序列工厂请求闭合结果类型和非泛型枚举时的元素装箱信息。仅用于 Import。</summary>
+    /// <remarks>一般序列接收 string 和 object。首项为实际类型及可赋值类型列表，第二项是值标签、枚举表或 null。
+    /// 返回 T[] 时首项为闭合数组类型，第二项按长度调用即可按 newarr 的规则分配闭合数组。</remarks>
     public bool PassSequenceType { get; set; }
+
+    /// <summary>首个形参为向量时，末尾接收可写引用窗口期望的元素类型。值元素传 null。</summary>
+    public bool PassArrayElementType { get; set; }
+
+    /// <summary>声明工厂实际创建的核心库类型。工厂末尾接收可赋值类型列表，单参数泛型还接收载荷标记。</summary>
+    /// <remarks>接口返回值也按实际工厂类型登记。泛型定义由返回签名闭合，Nullable 的载荷不能合并工厂实例。</remarks>
+    public Type? PassResultType { get; set; }
 
     /// <summary>普通 Import 在末尾接收返回类型的默认值和复制标志，供擦除类型的自举实现使用。</summary>
     /// <remarks>参数依次为 object 和 int。标志为 1 时，将该类型的值传给回调前需要复制。</remarks>
@@ -78,8 +86,19 @@ internal sealed class JazorAttribute : Attribute
     /// <summary>以签名中的类型变量指定默认相等比较的声明类型。实现末尾接收闭合类型标记。</summary>
     public string? PassEqualityType { get; set; }
 
-    /// <summary>以签名中的类型变量指定还需计算散列的键。与 <see cref="PassEqualityType"/> 互斥。</summary>
+    /// <summary>仅计算声明类型的散列。与比较键不同，求散列不需要发现 Equals 回调。</summary>
+    public string? PassHashType { get; set; }
+
+    /// <summary>以签名中的类型变量指定同时需要相等与散列的键。</summary>
     public string? PassKeyType { get; set; }
+
+    /// <summary>按类型变量指定唯一的 IEqualityComparer&lt;T&gt; 形参。实现末尾接收 Equals 和 GetHashCode 的接口槽名。</summary>
+    /// <remarks>与 PassEqualityType 配合时只追加 Equals。没有用户实现时对应的槽名为 null。
+    /// 载体必须区分显式比较器、默认比较器和未提供比较器。</remarks>
+    public string? PassComparerSlots { get; set; }
+
+    /// <summary>比较两个比较器本身时，需要对象相等槽和默认比较器的闭合工厂类型。只适用于同时传键和槽的导入。</summary>
+    public bool PassComparerDefault { get; set; }
 
     /// <summary>入口可能委托给引用数组的 ICollection&lt;T&gt; 查找，需保留元素的 Equals(object) 重写。</summary>
     public bool ReferenceArrayEquality { get; set; }
@@ -96,6 +115,6 @@ internal sealed class JazorAttribute : Attribute
     /// <summary>Compile 入口在接收者解析后直接读取 CIL 栈操作数，保留托管地址和运行时句柄的表示。</summary>
     public bool RawStack { get; set; }
 
-    /// <summary>Type whose CIL <c>initobj</c> uses this parameterless factory.</summary>
+    /// <summary>以元数据全名指定默认值工厂。开放泛型构造器按类型参数顺序接收各项默认值。</summary>
     public string? DefaultValueFor { get; set; }
 }

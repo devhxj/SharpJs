@@ -2,6 +2,7 @@ using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
@@ -64,7 +65,7 @@ public static partial class JsEmitter
                 new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
         }
         if (iterator)
-            w.Add(new ReturnStatement(RenderIterator(ir, imports, body, function.Suspension == StateMachineKind.AsyncIterator)));
+            w.Add(new ReturnStatement(RenderIterator(ir, imports, body, function)));
 
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report
@@ -74,30 +75,32 @@ public static partial class JsEmitter
         return result;
     }
 
-    private static Expression RenderIterator(IrMethod ir, ModuleScope imports, StatementBuilder body, bool asynchronous)
+    private static Expression RenderIterator(IrMethod ir, ModuleScope imports, StatementBuilder body, StructuredMethodIr function)
     {
+        var asynchronous = function.Suspension == StateMachineKind.AsyncIterator;
         var reusable = SuspensionShape.Classify(ir.ReturnType).Reusable;
-        // A new parameter environment on each call prevents interleaved
-        // cursors sharing a parameter mutated by the generator.
-        var parameters = reusable
-            ? NodeList.From(ir.Parameters.Select(static p => (Node)new Identifier(p.Name)).ToArray())
-            : NodeList.Empty<Node>();
+        // 只读参数由生成器直接捕获。写入和取址都可能改变调用方眼中的值，
+        // 这些参数在每个游标中独占存储，不允许调用 Symbol.iterator 时传入的额外参数覆盖它们。
+        var mutable = reusable ? ir.Parameters.Where(p =>
+            function.Parameters[p.Index] is { StoreCount: > 0 } or { AddressCount: > 0 }).ToArray() : [];
+        var parameters = NodeList.From(mutable.Select(static p => (Node)new Identifier(p.Name)).ToArray());
         var generator = new FunctionExpression(null, parameters, BodyOf(body.Items), generator: true, async: asynchronous);
-        Expression cursor = Invoke(generator, reusable
-            ? ir.Parameters.Select(static p => (Expression)new Identifier(p.Name)).ToArray() : []);
-        if (reusable)
+        if (!reusable) return Invoke(generator);
+
+        var key = Member(new Identifier("Symbol"), asynchronous ? "asyncIterator" : "iterator");
+        Expression factory = generator;
+        if (mutable.Length > 0)
         {
-            var key = Member(new Identifier("Symbol"), asynchronous ? "asyncIterator" : "iterator");
-            var factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), cursor, expression: true, async: false);
-            cursor = new ObjectExpression(NodeList.From<Node>(new ObjectProperty(PropertyKind.Init, key,
-                factory, computed: true, shorthand: false, method: false)));
-            if (asynchronous && imports.Frontend.HasManagedCaller(ir))
-            {
-                Expression Slot(string name) => Literal(MethodDispatch.AsyncSlot(ir.Context!, ir.ReturnType.Args[0], name));
-                cursor = imports.RuntimeCall(RuntimeOp.AsyncIterable, cursor, Slot("GetAsyncEnumerator"),
-                    Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"));
-            }
+            var cursor = Invoke(generator, mutable.Select(p => p.IsValueType
+                ? (Expression)imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier(p.Name))
+                : new Identifier(p.Name)).ToArray());
+            factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), cursor, expression: true, async: false);
         }
-        return cursor;
+        var iterable = new ObjectExpression(NodeList.From<Node>(new ObjectProperty(PropertyKind.Init, key,
+            factory, computed: true, shorthand: false, method: factory == generator)));
+        if (!asynchronous || !imports.Frontend.HasManagedCaller(ir)) return iterable;
+        Expression Slot(string name) => Literal(MethodDispatch.AsyncSlot(ir.Context!, ir.ReturnType.Args[0], name));
+        return imports.RuntimeCall(RuntimeOp.AsyncIterable, iterable, Slot("GetAsyncEnumerator"),
+            Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"));
     }
 }

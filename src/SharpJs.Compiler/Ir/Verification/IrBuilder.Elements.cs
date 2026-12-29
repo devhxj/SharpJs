@@ -91,8 +91,7 @@ public static partial class IrBuilder
         ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct)
         {
             ValueStorage = ValueStorage(ref ctx, typeInfo, isStruct),
-            ExpectedElementType = TypeFacts.IsValueType(ctx.Set, typeInfo, ctx.Formatter)
-                ? null : TypeFacts.RuntimeTypeTag(typeInfo)
+            ExpectedElementType = WritableElementType(ref ctx, typeInfo)
         });
         return true;
     }
@@ -105,10 +104,23 @@ public static partial class IrBuilder
         return AllocateArray(ref ctx, insn, arrTypeInfo, elemType, [lenSlot]);
     }
 
+    private static string? WritableElementType(ref LowerContext ctx, TypeInfo element) =>
+        TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) ? null : TypeFacts.RuntimeTypeTag(element);
+
     /// <summary>ILSpy 把向量和矩形数组的分配都还原为 NewArr。两种形状使用同一元素表示和初始化协议。</summary>
     private static bool AllocateArray(ref LowerContext ctx, IlInstruction insn, TypeInfo array, TypeInfo elemType,
         ImmutableArray<int> dimensions)
     {
+        if (!TryArrayLayout(ref ctx, insn, elemType, dimensions.Length, out var layout)) return false;
+        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: array), dimensions, layout));
+        return true;
+    }
+
+    /// <summary>先解析闭合元素的存储与装箱规则。数组工厂只有在查询求出长度之后才执行分配。</summary>
+    private static bool TryArrayLayout(ref LowerContext ctx, IlInstruction insn, TypeInfo elemType, int rank,
+        out IrArrayLayout layout)
+    {
+        layout = null!;
         // 枚举数组仍以枚举标识运行时类型，元素存储遵守其整数宽度。引用数组检查不适用于枚举。
         var typedCtor = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(elemType) ?? elemType).TypedArray;
         TypeInfo? initial = null;
@@ -131,12 +143,13 @@ public static partial class IrBuilder
             else if (ctx.Session.Records.Resolve(owner, definition, ctx.Formatter) != null)
                 native = new(null, false);
         }
-        ctx.Ops.Add(new IrNewArray(ctx.Push(StackType.Object, exactType: array), dimensions, typedCtor,
-            TypeFacts.RuntimeTypeTag(elemType), initial)
-            {
-                NativeElement = native,
-                CovariantTags = dimensions.Length == 1 && typedCtor == null && initial == null ? CovariantArrayTags(ref ctx, elemType) : []
-            });
+        layout = new IrArrayLayout(elemType, typedCtor, initial)
+        {
+            NativeElement = native,
+            ElementBox = NullableTypeInfo.IsNullable(elemType) || ctx.Formatter.EnumDefinition(elemType) != null
+                ? ElementBox(ref ctx, elemType) : null,
+            CovariantTags = rank == 1 && typedCtor == null && initial == null ? CovariantArrayTags(ref ctx, elemType) : []
+        };
         return true;
     }
 }

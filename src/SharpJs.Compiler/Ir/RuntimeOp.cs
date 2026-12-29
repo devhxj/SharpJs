@@ -148,12 +148,10 @@ enum RuntimeOp
     ValueEquals = 1303,
     ValueHash = 1305,
     ValueToString = 1306,
-    EqualityComparerDefault = 1307,
-    EqualityComparerEquals = 1308,
-    EqualityComparerHash = 1309,
+    // 1307–1309 已移至普通成员声明，保留编号。
     NullableCompareTyped = 1310,
     NullableEqualsTyped = 1311,
-    EnumHasFlag = 1312,
+    // 1312 已移至普通成员声明，保留编号。
     EnumToString = 1313,
     TupleAddress = 1314,
     GenericMathUnary = 1315,

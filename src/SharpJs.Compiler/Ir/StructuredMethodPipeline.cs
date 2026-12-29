@@ -25,22 +25,21 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     internal void ObserveCall(IrModuleCallTarget call, bool addressTaken) =>
         (addressTaken ? pointers : called).Add((call.Assembly, call.Handle));
     internal bool HasManagedCaller(IrMethod method) => method.Assembly != null && called.Contains((method.Assembly, method.MethodHandle));
-    internal ILAstMethodResult? RecoverExport(IrMethod input, StateMachineKind kind)
+    internal ILAstMethodResult? RecoverExport(IrMethod input, StateMachineKind kind, IteratorBindings? bindingsForIterator)
     {
         // 原生 await 会省去等待器调用。若内部声明改变了协议，必须保留调用及其副作用。
         if (kind != StateMachineKind.Iterator && !YieldProtocol.IsIntact(bindings)) return null;
         if (input.Assembly == null || input.StateMachine is not { } declaration || declaration.Kind != kind ||
-            input.IsInstance || input.GenericParameterCount != 0 ||
+            input.IsInstance || kind != StateMachineKind.Iterator && input.GenericParameterCount != 0 ||
             kind == StateMachineKind.Async && HasManagedCaller(input) ||
             pointers.Contains((input.Assembly, input.MethodHandle)) ||
-            input.Parameters.Any(p => p.IsByRef || p.Type.Display is not
+            input.Parameters.Any(p => p.IsByRef || kind != StateMachineKind.Iterator && p.Type.Display is not
                 ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
         ILAstMethodResult result;
         if (kind == StateMachineKind.Iterator)
         {
-            var iterator = session.Iterator(input.Assembly, input.MethodHandle, declaration);
-            if (iterator == null) return null;
-            result = iterator.Body;
+            if (bindingsForIterator == null) return null;
+            result = bindingsForIterator.Body;
         }
         else
         {
@@ -71,12 +70,13 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     }
 
     /// <summary>导入规划读取已登记的绑定和 ILSpy 合成操作，不重读方法或再次遍历函数。</summary>
-    internal (IEnumerable<BoundOperation[]> Sites, IReadOnlyList<RuntimeOp> Helpers) Dependencies(IrMethod input)
+    internal (IEnumerable<BoundOperation[]> Sites, IReadOnlyList<RuntimeOp> Helpers,
+        IEnumerable<IrLocal> Locals) Dependencies(IrMethod input)
     {
         var method = pending[input];
         var sites = method.Bound.Sites.Values;
         return (method.Iterator == null ? sites : sites.Concat(method.Iterator.Operations),
-            method.Tree.Dependencies.Helpers);
+            method.Tree.Dependencies.Helpers, method.Iterator?.Locals ?? input.Locals);
     }
 
     internal sealed class TranslationFailure(string message) : Exception(message);

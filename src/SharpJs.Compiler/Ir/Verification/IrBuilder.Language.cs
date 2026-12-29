@@ -12,19 +12,10 @@ public static partial class IrBuilder
         TryLowerEnum(ref ctx, instruction, call)
         ?? TryLowerEquality(ref ctx, instruction, call, isVirtual)
         ?? TryLowerGenericMath(ref ctx, instruction, call)
-        ?? TryLowerValueTupleCall(ref ctx, instruction, call, create);
+        ?? TryLowerComponentCall(ref ctx, instruction, call, create);
 
     private static bool? TryLowerEnum(ref LowerContext ctx, IlInstruction instruction, RawCall call)
     {
-        if (FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, call.Parent, "System.Enum") &&
-            call.Name == "HasFlag" &&
-            call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1)
-        {
-            if (!TryPopArgs(ref ctx, instruction, 2, out var flagArgs)) return false;
-            AddRuntime(ref ctx, RuntimeOp.EnumHasFlag, [flagArgs[0], flagArgs[1]], StackType.Int32, call.Signature.ReturnType);
-            return true;
-        }
-
         if (call.Name != "ToString" || call.Signature.Header.IsInstance == false ||
             call.Signature.ParameterTypes.Length != 0 ||
             !FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, call.Signature.ReturnType))
@@ -81,16 +72,6 @@ public static partial class IrBuilder
 
     private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool isVirtual)
     {
-        if (MethodDispatch.Comparer(ctx.Set, ctx.OwnerAssembly, call.Parent, call.Name, call.Signature) is { } comparer)
-        {
-            var (operation, element) = comparer;
-            if (!TryPopArgs(ref ctx, instruction, ArgumentCount(call.Signature), out var args)) return false;
-            var tag = LiteralArgument(ref ctx, element.IsGenericParameter
-                ? "System.Object" : TypeFacts.RuntimeTypeTag(element));
-            AddRuntime(ref ctx, operation, [.. args, tag], StackTypeOf(call.Signature.ReturnType), call.Signature.ReturnType);
-            return true;
-        }
-
         if (call.Name == "Equals" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1 &&
             FrameworkTypeInfo.IsIEquatable(ctx.Set, ctx.OwnerAssembly, call.Parent))
         {
@@ -112,16 +93,15 @@ public static partial class IrBuilder
         return IsValueTuple(type) || ctx.Formatter.EnumStorage(type) != null;
     }
 
-    private static bool? TryLowerValueTupleCall(ref LowerContext ctx, IlInstruction instruction, RawCall call,
+    private static bool? TryLowerComponentCall(ref LowerContext ctx, IlInstruction instruction, RawCall call,
         bool create)
     {
         var receiver = FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, call.Parent) &&
             ctx.ConstrainedType is { } constrained ? constrained : call.Parent;
-        if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, receiver, out _)) return null;
-
         bool factory = call.Name == "Create" && !call.Signature.Header.IsInstance;
         if (call.Name == ".ctor" || factory)
         {
+            if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, receiver, out _)) return null;
             var tupleType = factory ? call.Signature.ReturnType : call.Parent;
             int count = call.Signature.ParameterTypes.Length;
             if (count > TupleLayout.Width || !TryPopArgs(ref ctx, instruction, count, out var args)) return false;
@@ -142,7 +122,7 @@ public static partial class IrBuilder
             return factory || create || StoreConstructedValue(ref ctx, instruction, tupleType);
         }
         if (create || !call.Signature.Header.IsInstance) return null;
-        var operation = MethodDispatch.TupleOperation(ctx.Set, ctx.OwnerAssembly, receiver, call.Name, call.Signature);
+        var operation = MethodDispatch.ComponentOperation(ctx.Set, ctx.OwnerAssembly, receiver, call.Name, call.Signature);
         if (operation is null) return null;
         int arity = ArgumentCount(call.Signature);
         var state = ctx.Stack.Count >= arity ? ctx.Stack[^arity] : default;
