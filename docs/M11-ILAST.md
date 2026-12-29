@@ -26,7 +26,7 @@
 
 ### 4. ESTree 与可读性
 
-[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算。保留来源信息和词法块。[RuntimeImports](../src/SharpJs.Compiler/Emit/Imports/RuntimeImports.cs) 清理多余导入和已无引用的状态机代码。
+[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) 自底向上简化空值选择、严格比较取反、标识符复合赋值和可证明冗余的整数强制转换。避免重复读取 getter、改变调用接收者、移除可能抛错的 BigInt 运算。保留来源信息和词法块。[ModulePruning](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs) 清理多余导入和已无引用的状态机代码。
 
 `EstreeOptimizerTests.PreservesObservableOperationsAndReusesUnchangedTrees`、`DoesNotAssumeThisIsNonNullOrChangeCallReceiver` 和 `DoesNotRewriteExternalAssetSubtree` 检查改写边界。完整输出另用 Acornima 解析并检查栈槽声明及分派。词法标签仍用于跨层退出，值复制仍可产生嵌套的 Clone 调用。
 

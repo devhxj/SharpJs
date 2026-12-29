@@ -8,7 +8,12 @@ namespace SharpJs.Compiler.Bindings;
 public sealed class BindingTable
 {
     /// <summary>加载时核实的声明映像。是否提供 Import、声明是否被选用都不改变其身份。</summary>
-    internal IReadOnlySet<Metadata.LoadedAssembly> Sources { get; init; } = new HashSet<Metadata.LoadedAssembly>();
+    internal IReadOnlyDictionary<Metadata.LoadedAssembly, BindingDeclarations> Sources { get; init; } =
+        System.Collections.Immutable.ImmutableDictionary<Metadata.LoadedAssembly, BindingDeclarations>.Empty;
+    internal bool IsProducer(Metadata.LoadedAssembly assembly) => Sources.ContainsKey(assembly);
+    /// <summary>无成员签名的 CIL 操作与需要调用点语义的协议共用自举导出。</summary>
+    internal IReadOnlyDictionary<Ir.RuntimeOp, SelfHostedBinding> Operations { get; init; } =
+        System.Collections.Immutable.ImmutableDictionary<Ir.RuntimeOp, SelfHostedBinding>.Empty;
     internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
     private readonly Dictionary<string, string> _defaultValues = new(StringComparer.Ordinal);
@@ -140,17 +145,14 @@ public sealed class BindingTable
 
     private static readonly Lazy<HashSet<string>> ProjectionBases = new(() =>
         new HashSet<string>(
-            WhiteList.Runtime.Types.Keys
-                .Concat(WhiteList.CoreBindings.Types.Keys)
-                .Select(NormalizeTypeBase),
+            WhiteList.Bcl.Types.Keys.Select(NormalizeTypeBase),
             StringComparer.Ordinal));
 
     internal static bool IsRuntimeProjection(Metadata.AssemblySet set, Metadata.TypeInfo type) =>
         HasRuntimeProjection(type.Display, NormalizeTypeBase(type.Display)) && Metadata.FrameworkAssembly.IsFramework(set, type);
 
     private static bool HasRuntimeProjection(string fullTypeName, string baseName) =>
-        WhiteList.Runtime.Types.ContainsKey(fullTypeName) ||
-        WhiteList.CoreBindings.Types.ContainsKey(fullTypeName) ||
+        WhiteList.Bcl.Types.ContainsKey(fullTypeName) ||
         ProjectionBases.Value.Contains(baseName);
 
     /// <summary>精确签名优先。开放模板依次按具体匹配数降序、变量数升序、签名字典序选择。</summary>

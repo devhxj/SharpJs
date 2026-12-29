@@ -30,9 +30,7 @@ public static partial class IrBuilder
         if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics, scope,
             frontend, inst) is not { } entry) return null;
         IteratorBindings? projection = null;
-        if (entry.Method is { StateMachine: { Kind: StateMachineKind.Iterator } machine, IsInstance: false } &&
-            machine.CloseIterator(entry.Input.Body, frontend.Session.Members(ownerAssembly,
-                ownerAssembly.Metadata.GetMethodDefinition(handle).GetDeclaringType(), inst, formatter)) is { } state &&
+        if (entry.Method.StateMachine is { Kind: StateMachineKind.Iterator, Instance: { } state } machine &&
             frontend.Session.Iterator(ownerAssembly, handle, machine) is { } iterator)
         {
             // MoveNext 与清理方法按普通方法绑定，保留签名替换、实参转换和显式禁项。
@@ -47,11 +45,11 @@ public static partial class IrBuilder
                 projection.Include(region, part.Method);
             }
         }
-        frontend.Register(entry.Method, entry.Input.Tree, projection);
+        frontend.Register(entry.Method, entry.Tree, projection);
         return entry.Method;
     }
 
-    private static (IrMethod Method, ILAstSession.MethodInput Input)? BindMethod(
+    private static (IrMethod Method, ILAstMethodResult Tree)? BindMethod(
         AssemblySet set, ModuleRecord? ownerModule, LoadedAssembly ownerAssembly,
         IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
         MethodDefinitionHandle handle, TypeNameFormatter formatter, BindingTable bindings,
@@ -128,6 +126,7 @@ public static partial class IrBuilder
             ? TypePlan.ModuleMethodName(ownerModule, handle, methodName, inst.MethodArgs, formatter)
             : MethodDispatch.SlotName(set, ownerAssembly, handle, methodName, signature, inst, formatter);
 
+        var machine = StateMachineDeclaration.Read(ownerAssembly, handle, formatter);
         var inputs = sites.Inputs.Count == 0 ? null : new BlockInputs(sites.Inputs);
         foreach (var (start, end) in sites.Blocks)
         {
@@ -141,11 +140,13 @@ public static partial class IrBuilder
             var ctx = new LowerContext(
                 set, ownerModule, members, moduleByType, bindings, scope,
                 display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
-                maxStackSlots, diagnostics) { Session = frontend.Session, IsConstructor = isConstructor, ReturnsValue = signature.ReturnType != TypeInfo.Void };
+                maxStackSlots, diagnostics) { Session = frontend.Session, IsConstructor = isConstructor,
+                    StateMachine = machine, ReturnsValue = signature.ReturnType != TypeInfo.Void };
             var block = LowerBlock(ref ctx, irBlocks.Count, instructions, erasedExport,
                 exceptionEntryBlocks.Contains(irBlocks.Count), points, input, inputs);
             if (block is null) return null;
             irBlocks.Add(block);
+            machine = ctx.StateMachine;
             maxStackSlots = ctx.MaxStackSlots;
         }
 
@@ -155,7 +156,8 @@ public static partial class IrBuilder
             Context = set,
             Symbols = points,
             MethodHandle = handle,
-            StateMachine = StateMachineDeclaration.Read(ownerAssembly, handle, formatter),
+            StateMachine = machine,
+            Iterator = IteratorResult(set, ownerAssembly, formatter, scope, machine, signature.ReturnType),
             Instantiation = inst,
             DisplayName = display,
             JsName = jsName,
@@ -170,7 +172,7 @@ public static partial class IrBuilder
             Blocks = irBlocks.MoveToImmutable(),
             ExceptionRegions = irRegions.DrainToImmutable(),
         };
-        return (result, input);
+        return (result, tree);
     }
 
     /// <summary>按本次闭合实例补充跨块值的精确类型和地址信息。多来源或尚未访问的回边沿用 ILSpy 的合并类型。</summary>

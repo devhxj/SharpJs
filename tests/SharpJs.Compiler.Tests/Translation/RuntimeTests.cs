@@ -43,7 +43,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { GetArrayElement } from "./runtime.mjs";
+            import { GetArrayElement } from "./bcl/ArrayModule.js";
 
             export function Read(items, index) {
               index = index | 0;
@@ -67,7 +67,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { EnsureNotNull } from "./runtime.mjs";
+            import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
             export function Apply(fn, value) {
               return EnsureNotNull(fn)(value);
@@ -93,7 +93,7 @@ public sealed class RuntimeTests : TranslationTest
         var files = CompileAndEmitAll(code);
         Assert.DoesNotContain("class ", files["async.js"]);
         AssertScriptEqual("""
-            import { TagTask, TaskFromResult } from "./runtime.mjs";
+            import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
             export function Echo(text) {
               return TagTask(TaskFromResult(text), "System.Threading.Tasks.Task<string>");
@@ -121,7 +121,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { TaskFromResult } from "./runtime.mjs";
+            import { TaskFromResult } from "./bcl/TaskModule.js";
 
             export function Ready() {
               return TaskFromResult(true);
@@ -165,7 +165,7 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { CreateException } from "./runtime.mjs";
+            import { CreateException } from "./bcl/ExceptionModule.js";
 
             export function Fail() {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "closed", null, null);

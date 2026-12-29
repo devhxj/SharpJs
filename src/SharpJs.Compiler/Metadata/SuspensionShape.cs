@@ -31,8 +31,9 @@ internal readonly record struct SuspensionShape(StateMachineKind? Kind, bool Reu
             "System.Threading.Tasks.ValueTask" => new(StateMachineKind.Async),
             "System.Threading.Tasks.ValueTask`1"
                 when type.Args.Length == 1 => new(StateMachineKind.Async),
-            "System.Collections.Generic.IEnumerable`1" => new(StateMachineKind.Iterator, Reusable: true),
-            "System.Collections.Generic.IEnumerator`1" => new(StateMachineKind.Iterator),
+            "System.Collections.IEnumerable" or "System.Collections.Generic.IEnumerable`1" =>
+                new(StateMachineKind.Iterator, Reusable: true),
+            "System.Collections.IEnumerator" or "System.Collections.Generic.IEnumerator`1" => new(StateMachineKind.Iterator),
             "System.Collections.Generic.IAsyncEnumerable`1" => new(StateMachineKind.AsyncIterator, Reusable: true),
             "System.Collections.Generic.IAsyncEnumerator`1" => new(StateMachineKind.AsyncIterator),
             _ => default

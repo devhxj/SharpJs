@@ -1,0 +1,74 @@
+using SharpJs.BCL.Contracts;
+using SharpJs.Web;
+
+namespace SharpJs.BCL;
+
+internal static partial class SpanModule
+{
+    /// <summary>写入当前窗口。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
+    [Jazor(Op.Import, "instance void System.Span<T>::Fill(T)",
+        DifferentialCase = "Ranges.FillWindow")]
+    public static void FillSpan(object? span, object? value)
+    {
+        var window = RuntimeModule.Deref(span);
+        int length = GetSpanLength(window);
+        if (length == 0) return;
+        var array = JsRuntime.Get(window, "$arr");
+        int start = JsRuntime.GetInt32(window, "$start");
+        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        for (int i = 0; i < length; i++)
+            ArrayModule.WriteElement(array, start + i, copy, value);
+    }
+
+    /// <summary>目标窗口不足时抛出参数异常，目标内容保持不变。</summary>
+    [Jazor(Op.Import, "instance void System.Span<T>::CopyTo(System.Span<T>)",
+        DifferentialCase = "Ranges.CopyWindow")]
+    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::CopyTo(System.Span<T>)",
+        DifferentialCase = "Ranges.CopyTextWindow")]
+    public static void CopySpanTo(object? source, object? destination)
+    {
+        if (!TryCopySpanTo(source, destination)) throw new ArgumentException("Destination is too short.", "destination");
+    }
+
+    /// <summary>按 memmove 语义复制同类型窗口，容量不足时返回 false。</summary>
+    [Jazor(Op.Import, "instance bool System.Span<T>::TryCopyTo(System.Span<T>)",
+        DifferentialCase = "Ranges.TryCopyWindow")]
+    [Jazor(Op.Import, "instance bool System.ReadOnlySpan<T>::TryCopyTo(System.Span<T>)",
+        DifferentialCase = "Ranges.TryCopyReadOnlyWindow")]
+    public static bool TryCopySpanTo(object? source, object? destination)
+    {
+        var from = RuntimeModule.Deref(source);
+        var to = RuntimeModule.Deref(destination);
+        int count = GetSpanLength(from);
+        if (count > GetSpanLength(to)) return false;
+        if (count == 0) return true;
+
+        var input = JsRuntime.Get(from, "$arr");
+        var output = JsRuntime.Get(to, "$arr");
+        int start = JsRuntime.GetInt32(from, "$start");
+        int target = JsRuntime.GetInt32(to, "$start");
+        if (JsRuntime.GetBoolean(from, "$str"))
+        {
+            // .NET char 是一个 UTF-16 码元，不能按 JS 字符串迭代器的码点粒度复制。
+            for (int i = 0; i < count; i++)
+                JsRuntime.SetIndexInt32(output, target + i, JsRuntime.CharCodeAt(input, start + i));
+        }
+        else if (JsRuntime.ElementWidth(input) > 0 && JsRuntime.ElementWidth(output) > 0)
+        {
+            // 两个 TypedArray 即使身份不同也可能共享底层缓冲区。set 会处理这种重叠。
+            JsRuntime.CopyView(output, target, input, start, start + count);
+        }
+        else
+        {
+            bool backwards = JsRuntime.StrictEquals(input, output) && target > start;
+            bool copy = JsRuntime.GetBoolean(output, "$elemIsStruct");
+            for (int i = 0; i < count; i++)
+            {
+                int offset = backwards ? count - 1 - i : i;
+                var value = JsRuntime.GetIndex(input, start + offset);
+                ArrayModule.WriteElement(output, target + offset, copy, value);
+            }
+        }
+        return true;
+    }
+}

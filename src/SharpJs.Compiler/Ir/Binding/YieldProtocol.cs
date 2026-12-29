@@ -17,7 +17,7 @@ internal static class YieldProtocol
 
     private static MemberDeclaration[] ResolveContract()
     {
-        var members = WhiteList.Runtime.Members;
+        var members = WhiteList.Bcl.Members;
         var result = new List<MemberDeclaration>();
         if (Find(RuntimeOp.TaskYield, null) is not { } awaitable ||
             Find(RuntimeOp.TaskGetAwaiter, awaitable) is not { } awaiter ||

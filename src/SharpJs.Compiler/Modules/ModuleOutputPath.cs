@@ -16,8 +16,7 @@ internal static class ModuleOutputPath
         return path + ".d.ts";
     }
 
-    internal static bool TryNormalize(string? rawPath, out string normalized, out string? reason,
-        IEnumerable<string>? generated = null)
+    internal static bool TryNormalize(string? rawPath, out string normalized, out string? reason)
     {
         normalized = string.Empty;
         reason = "输出路径为空";
@@ -54,8 +53,7 @@ internal static class ModuleOutputPath
             reason = "规范化后的输出路径首尾不能含有空白字符";
             return false;
         }
-        if (segments[0].Equals(CacheStamp, StringComparison.OrdinalIgnoreCase) ||
-            (generated ?? []).Any(path => Overlaps(candidate, path) || Overlaps(DeclarationPath(candidate), path)))
+        if (segments[0].Equals(CacheStamp, StringComparison.OrdinalIgnoreCase))
         {
             reason = $"输出路径 '{candidate}' 与编译器保留产物文件名冲突";
             return false;
@@ -65,10 +63,6 @@ internal static class ModuleOutputPath
         reason = null;
         return true;
     }
-
-    private static bool Overlaps(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase) ||
-        a.StartsWith(b + "/", StringComparison.OrdinalIgnoreCase) ||
-        b.StartsWith(a + "/", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>扫描入口时补上声明文件。发射完成后按实际文件集检查，包含按需生成的映射。</summary>
     internal static IEnumerable<(string Path, List<T> Owners)> FindConflicts<T>(IEnumerable<T> modules, Func<T, string> pathOf,

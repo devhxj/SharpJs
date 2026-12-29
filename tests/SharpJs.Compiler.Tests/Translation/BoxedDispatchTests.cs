@@ -395,12 +395,13 @@ public sealed class BoxedDispatchTests : TranslationTest
                 [CallExpression { Callee: Identifier { Name: "GetArrayElement" } }]);
             Assert.True(Assert.Single(Calls(defaults, "GetAwaiter")).Arguments is
                 [CallExpression { Callee: Identifier { Name: "GetArrayElement" } }]);
-            var runtime = Functions(Parse(result, "runtime.mjs"));
+            var runtime = Functions(Parse(result, "bcl/ArrayModule.js"));
+            var emitted = DependencyFunctions(result);
             Assert.Empty(Calls(runtime["RectangularGet"], "Clone"));
             foreach (var helper in new[] { "TupleAddress", "RectangularAddress", "GetArrayElementReference" })
             {
                 Assert.Empty(Calls(module, helper));
-                Assert.DoesNotContain(helper, runtime.Keys);
+                Assert.DoesNotContain(helper, emitted);
             }
             Assert.Single(MemberCalls(types["$AggregateDefaults_Initial"], "Read__"));
             Assert.Single(Calls(types["$AggregateDefaults_Origin"], "CreateTypeInitializationError"));
@@ -434,7 +435,7 @@ public sealed class BoxedDispatchTests : TranslationTest
                 call => call.Arguments is [CallExpression { Callee: Identifier { Name: "TupleCreate" } }, Identifier]);
             Assert.Equal(2, Calls(nested, "TupleCreate").Count());
             Assert.Empty(Calls(module, "TupleAddress"));
-            Assert.DoesNotContain("TupleAddress", Functions(Parse(result, "runtime.mjs")).Keys);
+            Assert.DoesNotContain("TupleAddress", DependencyFunctions(result));
             Assert.DoesNotContain(Calls(module, "TupleGet"), call =>
                 call.Arguments[0] is CallExpression { Callee: Identifier { Name: "Clone" } });
             Assert.DoesNotContain(Calls(module, "Clone"), call => call.Arguments is

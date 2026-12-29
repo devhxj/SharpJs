@@ -25,9 +25,12 @@ public sealed class M12TypeSystemTests : TranslationTest
         const string path = "type-scenarios.js";
         var file = Assert.Single(Compiled.Value.Files, f => f.RelativePath == path);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), file.Content);
-        // ILSpy 已将唯一的 Decimal 构造调用恢复为常量，不应残留构造器的导入或模块。
-        Assert.DoesNotContain(Compiled.Value.ModuleDependencies, d => d.ToModule == "clr/DecimalModule.js");
-        Assert.DoesNotContain(Compiled.Value.Files, f => f.RelativePath == "clr/DecimalModule.js");
+        // ILSpy 恢复出的常量由 Decimal 声明模块创建。入口不再导入 CIL 中原始的构造器。
+        var module = Parse(Compiled.Value, path);
+        var declaration = Assert.Single(module.Body.OfType<Acornima.Ast.ImportDeclaration>(),
+            import => import.Source.Value == "./bcl/DecimalModule.js");
+        Assert.Equal("DecimalConstant", Assert.Single(declaration.Specifiers).Local.Name);
+        Assert.Single(Calls(Functions(module)["ExactDecimal"], "DecimalConstant"));
     }
 
     [Fact]

@@ -54,5 +54,5 @@ internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument>
     }
 
     internal static bool TryGetRuntime(AssemblySet set, TypeInfo type, out RuntimeDefault runtime) =>
-        WhiteList.Runtime.Defaults.TryGetValue(type.DefinitionName, out runtime) && FrameworkAssembly.IsFramework(set, type);
+        WhiteList.Bcl.Defaults.TryGetValue(type.DefinitionName, out runtime) && FrameworkAssembly.IsFramework(set, type);
 }

@@ -14,8 +14,8 @@ internal sealed partial class ILAstTranslation
     private bool suspended;
 
     /// <summary>将 ILSpy 恢复的 MoveNext 正文翻译为可挂起的结构化方法。</summary>
-    /// <remarks>返回类型只选择候选协议。属性、正文和挂起点均通过验证后才发布结果，
-    /// 否则调用方继续使用原始状态机，不能复用本次尝试生成的局部变量。</remarks>
+    /// <remarks>返回类型只选择候选协议。同步迭代器的闭合站点由 IteratorBindings 提供。
+    /// 未能原生恢复的普通异步方法保留显式状态机，不复用本次尝试生成的局部变量。</remarks>
     internal static StructuredMethodIr? Recover(IrMethod input, StructuredMethodPipeline pipeline, IteratorBindings? bindings,
         out ILAstMethodResult? recovered)
     {
@@ -23,9 +23,6 @@ internal sealed partial class ILAstTranslation
         var kind = SuspensionShape.Classify(input.ReturnType).Kind;
         if (kind == null || pipeline.RecoverExport(input, kind.Value, bindings) is not { Function: { } function } result ||
             function.Body is not IL.BlockContainer { Kind: IL.ContainerKind.Normal }) return null;
-        // 迭代器包装器会读取全局 Symbol.iterator 或 Symbol.asyncIterator。
-        // 同名形参会遮蔽全局绑定，必须保留显式状态机。
-        if (kind != StateMachineKind.Async && input.Parameters.Any(p => p.Name == "Symbol")) return null;
         var locals = bindings?.Variables ?? function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.StackSlot &&
             v.StackType is IL.StackType.I4 or IL.StackType.I8 or IL.StackType.F4 or IL.StackType.F8 or IL.StackType.Obj).ToArray();
         var returnType = kind == StateMachineKind.Async ? AsyncResultType(input.ReturnType) : TypeInfo.Void;
@@ -44,7 +41,7 @@ internal sealed partial class ILAstTranslation
             // F4 和 F8 都提升为 float64，局部槽不额外舍入。
             return new IrLocal(i, type, stack, MarshallingTable.For(type), false, false, false, null);
         })];
-        var signature = new MethodSignature(input.DisplayName, false, returnType, returnMarshal,
+        var signature = new MethodSignature(input.DisplayName, input.IsInstance, returnType, returnMarshal,
             input.Parameters, localSlots, [], points);
         var visitor = new ILAstTranslation(result, new BoundMethod(signature), pipeline.Bindings, null)
             { recoveredInput = input, iterator = bindings };
@@ -60,7 +57,8 @@ internal sealed partial class ILAstTranslation
         try
         {
             var tree = visitor.Translate();
-            if (!visitor.suspended || tree.Fallback != null) return null;
+            // 已确认的同步迭代器可以只有 yield break，甚至只抛异常。正文仍在第一次推进时执行。
+            if (!visitor.suspended && bindings == null || tree.Fallback != null) return null;
             for (var i = 0; i < locals.Length; i++)
                 if (locals[i].Name is { Length: > 0 } name && !CompilerGeneratedName.IsTemporary(name) &&
                     JsIdentifier.CanBindImport(name) && !JsIdentifier.IsEmitterName(name))

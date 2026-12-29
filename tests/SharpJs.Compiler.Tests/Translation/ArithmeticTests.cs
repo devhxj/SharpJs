@@ -42,7 +42,7 @@ public sealed class ArithmeticTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { AddCheckedInt32 } from "../runtime.mjs";
+            import { AddCheckedInt32 } from "../bcl/NumericModule.js";
 
             export function Add(a, b) {
               a = a | 0;

@@ -1,0 +1,172 @@
+using SharpJs.BCL.Contracts;
+using SharpJs.Web;
+
+namespace SharpJs.BCL;
+
+// 句柄的不可变标记由 ldtoken 创建。传递句柄时按值使用该标记，无需按托管结构体复制字段。
+[Jazor(Op.Allowed, "System.RuntimeTypeHandle")]
+[Jazor(Op.Allowed, "System.RuntimeMethodHandle")]
+[Jazor(Op.Allowed, "System.RuntimeFieldHandle")]
+internal static partial class RuntimeModule
+{
+    internal static string BoxType(object? box) => IsString(box) ? JsRuntime.ObjectText(box) : JsRuntime.GetText(box, "type");
+
+    [Jazor(Op.Import, RuntimeOp.CreateObject)]
+    public static object CreateObject()
+    {
+        var value = JsRuntime.NewObject();
+        JsRuntime.Set(value, "$type", "System.Object");
+        return value;
+    }
+
+    private static string TypeNameOf(object? value)
+    {
+        var target = Deref(value);
+        if (JsRuntime.IsNullish(target)) throw new NullReferenceException();
+        if (JsRuntime.Equal(JsRuntime.TypeOf(target), "string")) return "System.String";
+        var tag = JsRuntime.GetText(target, "$type");
+        if (JsRuntime.IsNotNullish(tag)) return tag;
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(target, "$status"))) return "System.Threading.Tasks.Task";
+        return "System.Object";
+    }
+
+    /// <summary>用户的 Equals(object) 重写由虚槽调用。基类实现比较引用，装箱基元保留类型和值。</summary>
+    /// <remarks>不能把任意 IEquatable&lt;T&gt; 当作 Equals(object) 重写，尤其是显式调用 base.Equals 时。</remarks>
+    [Jazor(Op.Import, RuntimeOp.ObjectEquals, "instance bool System.Object::Equals(object)", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    public static bool ObjectEquals(object? receiver, object? other)
+    {
+        if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
+        if (CollectionModule.IsFunction(receiver)) return DelegateModule.DelegateEqual(receiver, other);
+        return IsBox(receiver)
+            ? IsBox(other) && FieldEquals(receiver, other, "")
+            : JsRuntime.StrictEquals(receiver, other);
+    }
+
+    private static WeakMap<object, int>? _identityHashes;
+
+    private static int _lastHash;
+
+    /// <summary>虚槽优先选择用户重写。基类为引用分配稳定散列码，装箱基元按值散列。</summary>
+    /// <remarks>WeakMap 不持有强引用，也不会给冻结的对象写入额外属性。散列值只在当前运行期间有效。</remarks>
+    [Jazor(Op.Import, RuntimeOp.ObjectHash, "instance int32 System.Object::GetHashCode()", DifferentialCase = "language:objects-members/RecordObject.cs")]
+    public static int ObjectHash(object? receiver)
+    {
+        if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
+        if (IsBox(receiver))
+            return HashCodeModule.ValueHash(ReadBox(receiver), JsRuntime.GetText(receiver, "$type"));
+        return JsRuntime.Equal(JsRuntime.TypeOf(receiver), "object") ? IdentityHash(receiver!) : HashCodeModule.ValueHash(receiver, "");
+    }
+
+    internal static int IdentityHash(object receiver)
+    {
+        var hashes = _identityHashes ??= new WeakMap<object, int>();
+        if (JsRuntime.HasKey(hashes, receiver)) return JsRuntime.GetIdentity(hashes, receiver);
+        var hash = unchecked(++_lastHash);
+        JsRuntime.SetIdentity(hashes, receiver, hash);
+        return hash;
+    }
+
+    [Jazor(Op.Compile, RuntimeOp.ObjectString, "instance string System.Object::ToString()", RawStack = true, DifferentialCase = "language:objects-members/ObjectToString.cs")]
+    public static string ObjectString(object? receiver)
+    {
+        var value = Deref(receiver);
+        if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
+        if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string")) return JsRuntime.ObjectText(value);
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
+            return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
+        // 普通对象可以有名为 value 的属性。只有装箱基元才按载荷和 CLR 类型格式化。
+        if (IsBox(value))
+        {
+            if (JsRuntime.IsTuple(value)) return ValueToString(value, JsRuntime.GetText(value, "$type"));
+            if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return TypeNameOf(value);
+            var item = JsRuntime.Get(value, "value");
+            if (CollectionModule.IsKeyValuePair(item)) return ValueToString(item, TypeNameOf(value));
+            var map = JsRuntime.Get(value, "$enum");
+            return map is null ? PrimitiveText(item, TypeNameOf(value)) : JsRuntime.FormatEnum(map, item);
+        }
+        return TypeNameOf(value);
+    }
+
+    [Jazor(Op.Import, RuntimeOp.PrimitiveString)]
+    public static string PrimitiveString(object? value, string type) => PrimitiveText(value, type);
+
+    /// <summary>装箱、受约束调用和元组元素共用同一套符号解释。传入的值已经解引用。</summary>
+    private static string PrimitiveText(object? item, string tag)
+    {
+        if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
+        if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
+        if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
+        if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "native uint") || NumericModule.IsUnsignedWide(tag)) return JsRuntime.ObjectText(NumericModule.UnsignedWide(item));
+        return JsRuntime.ObjectText(item);
+    }
+
+    // 基元模板接收按值读取的整数。窄整数在存储时已截断，Int64 和 IntPtr 的 BigInt 不经 Number。
+    // uint 和 ulong 的栈值可能是同一位模式的负数，输出前要按原位宽恢复无符号值。
+    private const string IntegerTextCase = "language:bcl/IntegerText.cs";
+
+    [Jazor(Op.Inline, "instance string System.SByte::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Byte::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int32::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int64::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.IntPtr::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt32::ToString()", "String(__arg1 >>> 0)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UIntPtr::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
+    private static void IntegerString() { }
+
+    [Jazor(Op.Import, "instance string System.Char::ToString()", DifferentialCase = "language:audit/types/BoxedChar.cs")]
+    public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
+
+    private static object? _runtimeTypes;
+
+    // Exception.GetType 是隐藏 Object.GetType 的转发方法，两个声明都返回同一运行时类型句柄。
+    [Jazor(Op.Import, "instance System.Type System.Exception::GetType()", DifferentialCase = "Exceptions.ExceptionType")]
+    [Jazor(Op.Import, "instance System.Type System.Object::GetType()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static object ObjectType(object? value) => TypeHandle(TypeNameOf(value));
+
+    [Jazor(Op.Import, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static object TypeHandle(string token)
+    {
+        if (_runtimeTypes is null) _runtimeTypes = JsRuntime.NewMonitorTable();
+        var cached = JsRuntime.LookupIdentity(_runtimeTypes, token);
+        if (JsRuntime.IsNotNullish(cached)) return cached!;
+        var type = JsRuntime.NewObject();
+        JsRuntime.Set(type, "$type", "System.RuntimeType");
+        JsRuntime.Set(type, "$typeName", token);
+        JsRuntime.RecordIdentity(_runtimeTypes, token, type);
+        return type;
+    }
+
+    [Jazor(Op.Import, "instance System.RuntimeTypeHandle System.Type::get_TypeHandle()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static string RuntimeTypeToken(object? type)
+    {
+        if (JsRuntime.IsNullish(type)) throw new NullReferenceException();
+        return JsRuntime.GetText(type, "$typeName");
+    }
+
+    // RuntimeTypeHandle operators compare a token with an object. A string
+    // containing the same spelling as a token is never a boxed handle.
+    private static bool MatchesHandle(object? boxed, object? token) =>
+        JsRuntime.IsNotNullish(boxed) && JsRuntime.Equal(JsRuntime.GetText(boxed, "$type"), "System.RuntimeTypeHandle")
+        && JsRuntime.StrictEquals(JsRuntime.Get(boxed, "value"), token);
+
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Equality(System.RuntimeTypeHandle, object)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Equality(object, System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static bool HandleEquals(object? a, object? b) => MatchesHandle(a, b) || MatchesHandle(b, a);
+
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Inequality(System.RuntimeTypeHandle, object)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Inequality(object, System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static bool HandleNotEquals(object? a, object? b) => !HandleEquals(a, b);
+
+    [Jazor(Op.Inline, "bool System.RuntimeMethodHandle::op_Equality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.RuntimeFieldHandle::op_Equality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.Type::op_Equality(System.Type, System.Type)", "__arg1 === __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    private static void TypeEquals() { }
+
+    [Jazor(Op.Inline, "bool System.RuntimeMethodHandle::op_Inequality(System.RuntimeMethodHandle, System.RuntimeMethodHandle)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.RuntimeFieldHandle::op_Inequality(System.RuntimeFieldHandle, System.RuntimeFieldHandle)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    [Jazor(Op.Inline, "bool System.Type::op_Inequality(System.Type, System.Type)", "__arg1 !== __arg2", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    private static void TypeNotEquals() { }
+}

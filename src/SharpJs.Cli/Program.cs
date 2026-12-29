@@ -26,7 +26,7 @@ internal static class Program
             "      --no-whitelist-optimizations skips optional ILAst rewrites and keeps required adapters.", true),
         new("manifest", ManifestCommand.Run, "<typeName>...",
             [Option.Output, Option.Dll, Option.Reference, Option.Framework, Option.IncludeInherited],
-            "Maintain SharpJs.Bindings.Core by generating internal signature manifests and module scaffolds.\n" +
+            "Maintain SharpJs.BCL by generating internal signature manifests and module scaffolds.\n" +
             "      --include-inherited also lists public and protected members from resolved base classes.", true)
     ];
 

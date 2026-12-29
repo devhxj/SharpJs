@@ -79,7 +79,7 @@ public sealed class M13LanguageTests : TranslationTest
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var module = Assert.Single(result.Files, f => f.RelativePath == "main.js").Content;
         Assert.DoesNotContain("$initStarted", module);
-        var runtime = Assert.Single(result.Files, f => f.RelativePath == "runtime.mjs").Content;
+        var runtime = string.Join('\n', result.Files.Where(f => result.GeneratedModules.Contains(f.RelativePath)).Select(f => f.Content));
         Assert.DoesNotContain("function IsInstance(", runtime);
         Assert.DoesNotContain("function CreateDelegate(", runtime);
         var dir = Directory.CreateTempSubdirectory();

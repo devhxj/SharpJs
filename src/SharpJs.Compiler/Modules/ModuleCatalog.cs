@@ -1,68 +1,40 @@
 using System.Reflection;
-using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Modules;
 
-/// <summary>用同一份已核实的声明表区分用户入口、自举实现和运行时模块。实际调用决定输出依赖。</summary>
+/// <summary>用户模块作为入口，自举模块按声明归属和实际使用加入依赖图。</summary>
 internal sealed class ModuleCatalog
 {
-    public required GeneratedModules Outputs { get; set; }
-    public RuntimeModuleCatalog? Runtime { get; init; }
+    public GeneratedModules Outputs { get; set; } = GeneratedModules.Empty;
     public required IReadOnlyList<ModuleRecord> Roots { get; init; }
     public List<ModuleRecord> Producers { get; } = [];
+    public Dictionary<(int Assembly, int Type), ModuleRecord> ByType { get; } = [];
     public Dictionary<string, string> TypeOwners { get; } = new(StringComparer.Ordinal);
 
     public static ModuleCatalog Discover(AssemblySet set, TypeNameFormatter formatter,
         List<Diagnostic> diagnostics, BindingTable bindings)
     {
-        var runtime = RuntimeModuleCatalog.TryLoad(set, formatter, diagnostics);
-        var path = runtime?.Module.OutputPath ?? WhiteList.RuntimePath;
-        var outputs = new GeneratedModules(path, [path]);
-        var catalog = new ModuleCatalog
-        {
-            Runtime = runtime, Outputs = outputs,
-            Roots = ReadRoots(set, formatter, diagnostics, bindings, outputs)
-        };
-        var implementations = bindings.Entries.Select(e => e.SelfHosted).OfType<SelfHostedBinding>().Where(s => !s.IsRuntime);
-        foreach (var group in implementations.GroupBy(s =>
-            (s.Assembly, Type: s.Assembly.Metadata.GetMethodDefinition(s.Handle).GetDeclaringType())))
-        {
-            var (assembly, type) = group.Key;
-            var first = group.First();
-            var module = ModuleRecord.Describe(assembly, type, first.ModulePath, formatter, diagnostics);
-            var names = module.Names?.ToDictionary() ?? [];
-            var exports = new Dictionary<string, MethodDefinitionHandle>(StringComparer.Ordinal);
-            foreach (var source in group)
-            {
-                // 一份静态状态只能有一个归属。多个目标签名可以共用同一个 MethodDef 和导出。
-                if (source.ModulePath != module.OutputPath ||
-                    names.TryGetValue(source.Handle, out var prior) && prior != source.ExportName ||
-                    exports.TryGetValue(source.ExportName, out var method) && method != source.Handle)
-                {
-                    diagnostics.Add(new(DiagnosticIds.InvalidContractArgument, DiagnosticSeverity.Error,
-                        $"自举模块 {module.TypeName} 的路径或导出声明冲突：{source.ModulePath} / {source.ExportName}。"));
-                    continue;
-                }
-                names[source.Handle] = source.ExportName;
-                exports[source.ExportName] = source.Handle;
-            }
-            catalog.Producers.Add(module with { Names = names });
-        }
+        var catalog = new ModuleCatalog { Roots = ReadRoots(set, formatter, diagnostics, bindings) };
+        foreach (var (assembly, source) in bindings.Sources)
+            foreach (var declaration in source.Modules)
+                catalog.Producers.Add(ModuleRecord.Describe(assembly, declaration, diagnostics));
+        foreach (var module in catalog.Roots.Concat(catalog.Producers))
+            catalog.ByType.Add((set.IndexOf(module.Assembly), module.TypeToken), module);
         return catalog;
     }
 
     /// <summary>应用根只来自业务程序集。已核实的内部映像由实际引用请求。</summary>
     private static List<ModuleRecord> ReadRoots(AssemblySet set, TypeNameFormatter formatter,
-        List<Diagnostic> diagnostics, BindingTable bindings, GeneratedModules outputs)
+        List<Diagnostic> diagnostics, BindingTable bindings)
     {
         var modules = new List<ModuleRecord>();
         foreach (var assembly in set.Assemblies)
         {
             // 按本次加载的映像排除整份声明，空表和只含排除项的生产者也不产生入口。
-            if (WebProjection.IsPlatform(assembly) || bindings.Sources.Contains(assembly)) continue;
+            if (WebProjection.IsPlatform(assembly) || bindings.IsProducer(assembly)) continue;
             // 模块身份属于类型。即使元数据重复标注，同一个类型也只能成为一个入口。
             foreach (var (handle, attribute) in ModuleRecord.Declarations(assembly, formatter).DistinctBy(d => d.Handle))
             {
@@ -75,12 +47,12 @@ internal sealed class ModuleCatalog
                     diagnostics.Add(new Diagnostic(DiagnosticIds.UndecodableAttribute, DiagnosticSeverity.Warning, $"模块类 {assembly.Name}::{typeName} 的 [ESModule] 特性参数无法完整解码。"));
 
                 var rawPath = attribute.ArgumentsComplete && attribute.Arguments.Length > 0 ? attribute.Arguments[0] as string : null;
-                if (!ModuleOutputPath.TryNormalize(rawPath, out var normalizedPath, out var reason, outputs.Paths))
+                if (!ModuleOutputPath.TryNormalize(rawPath, out var normalizedPath, out var reason))
                 {
                     diagnostics.Add(new Diagnostic(DiagnosticIds.ModuleWithoutPath, DiagnosticSeverity.Error, $"模块类 {assembly.Name}::{typeName} 输出路径无效（{reason}）；GOAL §4.1 要求有效的相对路径。"));
                 }
 
-                modules.Add(ModuleRecord.Describe(assembly, handle, normalizedPath, formatter, diagnostics));
+                modules.Add(ModuleRecord.Describe(assembly, ModuleDeclaration.Read(assembly, handle, normalizedPath, formatter), diagnostics));
             }
         }
 

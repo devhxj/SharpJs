@@ -39,6 +39,5 @@
 | --- | --- |
 | [ARCHITECTURE-REVIEW.md](ARCHITECTURE-REVIEW.md) | M7 后早期架构审查、Jazor 比对、Chrome 断点验证与基准 |
 | [M13-AUDIT.tsv](M13-AUDIT.tsv) | M13 96 个独立审查输入的逐项结果 |
-| [M13-NODE-WITNESSES.tsv](M13-NODE-WITNESSES.tsv) | M13 98 种有效 ILAst 节点的逐节点见证 |
-| [M12-NODE-WITNESSES.tsv](M12-NODE-WITNESSES.tsv) | M12 98 种有效 ILAst 节点的逐节点见证 |
+| [ILAST-NODE-WITNESSES.tsv](ILAST-NODE-WITNESSES.tsv) | 当前构建的 98 种有效 ILAst 节点及实际翻译的方法 |
 | [Jazor-LICENSE.txt](Jazor-LICENSE.txt) | 参考项目 Jazor 的 MIT 许可文本 |

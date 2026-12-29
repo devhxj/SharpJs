@@ -7,13 +7,11 @@ public static partial class BindingScanner
 {
     public static string? FindCoreWebPath() => FindAdjacentAssembly(CoreWebAssemblyFileName);
 
-    public static string? FindCoreBindingsPath() => FindAdjacentAssembly(CoreBindingsAssemblyFileName);
-
-    public static string? FindCoreRuntimePath() => FindAdjacentAssembly(CoreRuntimeAssemblyFileName);
+    public static string? FindBclPath() => FindAdjacentAssembly(BclAssemblyFileName);
 
     /// <summary>缺失映像也必须进入输入指纹，防止应用目录的同名引用掩盖工具依赖的变化。</summary>
     internal static IEnumerable<(string Name, string? Path)> BuiltInPaths() =>
-        ContractNames.Producers.Prepend(ContractNames.WebAssembly).Select(name => (name, FindAdjacentAssembly(name + ".dll")));
+        [(ContractNames.WebAssembly, FindCoreWebPath()), (WhiteList.AssemblyName, FindBclPath())];
 
     private static string? FindAdjacentAssembly(string fileName)
     {

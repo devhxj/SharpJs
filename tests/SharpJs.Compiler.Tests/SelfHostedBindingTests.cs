@@ -61,17 +61,17 @@ public sealed class SelfHostedBindingTests
         Assert.Contains(methods, m => m.Method == "System.Math::float64 ScaleB(float64, int32)");
         Assert.Contains(methods, m => m.Method == "System.Math::int32 Abs(int32)");
         var userJs = Assert.Single(result.Files, static f => f.RelativePath == "user.js").Content;
-        Assert.DoesNotContain("./clr/MathModule.js", userJs, StringComparison.Ordinal);
-        Assert.Contains("./clr/StringModule.js", userJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("./bcl/MathModule.js", userJs, StringComparison.Ordinal);
+        Assert.Contains("./bcl/StringModule.js", userJs, StringComparison.Ordinal);
         Assert.Contains("Math.sqrt(", userJs, StringComparison.Ordinal);
         Assert.DoesNotContain("Math.pow(2,", userJs, StringComparison.Ordinal);
-        var strings = Assert.Single(result.Files, static f => f.RelativePath == "clr/StringModule.js").Content;
+        var strings = Assert.Single(result.Files, static f => f.RelativePath == "bcl/StringModule.js").Content;
         var empty = JsNaming.HashName("bool System.String::IsNullOrEmpty(string)");
         Assert.Matches("^_[0-9a-f]{16}$", empty);
         Assert.Contains($"export function {empty}(", strings, StringComparison.Ordinal);
         Assert.Contains($"export function {JsNaming.HashName("bool System.String::op_Inequality(string, string)")}(", strings, StringComparison.Ordinal);
         Assert.Contains(" * bool System.String::IsNullOrEmpty(string)\n", strings, StringComparison.Ordinal);
-        Assert.Contains($" * Source: `SharpJs.Bindings.Core::SharpJs.Bindings.Core.StringModule.{empty}`\n", strings, StringComparison.Ordinal);
+        Assert.Contains($" * Source: `SharpJs.BCL::SharpJs.BCL.StringModule.{empty}`\n", strings, StringComparison.Ordinal);
         Assert.Contains(" * @returns {boolean}\n", strings, StringComparison.Ordinal);
         // 字符串原语来自内部 JsRuntime 的 ESInline 声明，调用模块无需导入原语。
         Assert.DoesNotContain("String_Length", strings, StringComparison.Ordinal);
@@ -112,7 +112,7 @@ public sealed class SelfHostedBindingTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains("from \"./clr/GuidModule.js\"", Assert.Single(result.Files, f => f.RelativePath == "user.js").Content, StringComparison.Ordinal);
+        Assert.Contains("from \"./bcl/GuidModule.js\"", Assert.Single(result.Files, f => f.RelativePath == "user.js").Content, StringComparison.Ordinal);
         var binding = Assert.Single(result.Reachability.BoundReferences, row => row.FullSignature == address).Binding;
         Assert.Equal("Empty", binding.SelfHosted!.ExportName);
         Assert.Contains("export function Empty()", Assert.Single(result.Files, f => f.RelativePath == binding.SelfHosted.ModulePath).Content);
@@ -140,7 +140,7 @@ public sealed class SelfHostedBindingTests
 
         var bindingPath = Path.Combine(Path.GetDirectoryName(appPath)!, "CustomBind.dll");
         ProducerFixture.Emit(bindingPath, """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             namespace Custom;
             [SharpJs.Web.ESModule("ops/console.js")]
             [Jazor(Op.Allowed, "Custom.FakeRuntime")]
@@ -254,8 +254,10 @@ public sealed class SelfHostedBindingTests
         foreach (var entry in entries)
         {
             var name = JsNaming.HashName(entry.FullSignature);
-            Assert.Equal(name, entry.RuntimeExport);
-            Assert.EndsWith("." + name, entry.SelfHosted!.SourceName);
+            // 清单按规范签名生成骨架名，实际导出名由自举方法声明。
+            var method = typeof(SharpJs.BCL.DecimalModule).Module.ResolveMethod(entry.SelfHosted!.Token)!;
+            Assert.Equal(method.Name, entry.RuntimeExport);
+            Assert.EndsWith("." + method.Name, entry.SelfHosted.SourceName);
             Assert.Contains($"// [Import] {name} {entry.FullSignature}\n", scaffold);
         }
     }
@@ -369,11 +371,11 @@ public sealed class SelfHostedBindingTests
         Assert.Equal("Mapper_Convert", conv.RuntimeExport);
         Assert.False(table.TryGet("generic<2> Custom.Map<string> Custom.Mapper::Convert(Custom.Box<int32>, System.Func<float64, string>)", out _));
 
-        // Same-arity overload safety on core Dictionary<K, V> binding loaded from SharpJs.Bindings.Core.
-        var corePath = BindingScanner.FindCoreBindingsPath();
-        Assert.NotNull(corePath);
-        using var coreSet = AssemblySet.Open(corePath, [Path.GetDirectoryName(corePath)!]);
-        var (coreEntries, _, _) = ProducerFixture.Read(coreSet, coreSet.Main);
+        // Same-arity overload safety on BCL Dictionary<K, V> binding loaded from SharpJs.BCL.
+        var bclPath = BindingScanner.FindBclPath();
+        Assert.NotNull(bclPath);
+        using var bclSet = AssemblySet.Open(bclPath, [Path.GetDirectoryName(bclPath)!]);
+        var (coreEntries, _, _) = ProducerFixture.Read(bclSet, bclSet.Main);
         var coreTable = BindingTable.Default.Merge(coreEntries);
         Assert.True(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(System.Collections.Generic.IEqualityComparer<string>)", out var dictCmp));
         Assert.Equal("WithComparer", dictCmp.RuntimeExport);
@@ -421,7 +423,7 @@ public sealed class SelfHostedBindingTests
 
         var bindingPath = Path.Combine(Path.GetDirectoryName(appPath)!, "SortedSetBind.dll");
         ProducerFixture.Emit(bindingPath, """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             internal static class SortedSetT1Module
             {
                 [Jazor(Op.Inline, "instance void System.Collections.Generic.SortedSet<TItem>::.ctor()", "new Set()")]
@@ -505,9 +507,9 @@ public sealed class SelfHostedBindingTests
             }
             """, set => SharpJsCompiler.Compile(set));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.All(result.GeneratedModules.Paths, path => Assert.Equal(result.GeneratedModules.Runtime, path));
-        // Only the conv.i4 opcode itself pulls FloatToInt32 from runtime.mjs; zero JS host wrappers are emitted.
-        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == "runtime.mjs").Content;
+        // Web 投影直接调用宿主。值转换和接收者检查走相应的指令实现。
+        Assert.Equal(["bcl/NumericModule.js", "bcl/RuntimeModule.js"], result.GeneratedModules.Paths.ToArray());
+        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == "bcl/NumericModule.js").Content;
         Assert.Contains("FloatToInt32", runtimeJs, StringComparison.Ordinal);
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
         Assert.Contains("new Map", webJs, StringComparison.Ordinal);
@@ -587,8 +589,7 @@ public sealed class SelfHostedBindingTests
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.All(result.GeneratedModules.Paths, path => Assert.Equal(result.GeneratedModules.Runtime, path));
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "runtime.mjs");
+        Assert.Empty(result.GeneratedModules.Paths);
         var js = Assert.Single(result.Files, static f => f.RelativePath == "webidl.js").Content;
         Assert.Contains("new URL(", js, StringComparison.Ordinal);
         Assert.Contains("?? undefined", js, StringComparison.Ordinal);

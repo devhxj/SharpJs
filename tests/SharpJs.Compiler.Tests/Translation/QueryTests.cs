@@ -7,7 +7,7 @@ namespace SharpJs.Compiler.Tests.Translation;
 /// <summary>用相同的语言样本检查查询的 JS 结构，并在真正的宿主迭代器上验证打开、推进与清理。</summary>
 public sealed class QueryTests : TranslationTest
 {
-    private const string Enumerable = "./clr/EnumerableModule.js";
+    private const string Enumerable = "./bcl/EnumerableModule.js";
 
     private static CallExpression[] CheckCalls(Module module, string name, int count, string path = Enumerable)
     {
@@ -15,6 +15,58 @@ public sealed class QueryTests : TranslationTest
         Assert.NotEmpty(matches);
         Assert.All(matches, call => Assert.Equal(count, call.Arguments.Count));
         return matches;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task SingleStopsAtTheSecondMatchAndAlwaysReleasesTheCursor(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "QuerySingle", optimize, maps, "linq");
+            var module = Parse(result, "probe.js");
+            CheckCalls(module, "Single", 1);
+            CheckCalls(module, "SinglePredicate", 2);
+            CheckCalls(module, "SingleOrDefault", 3);
+            CheckCalls(module, "SingleOrFallback", 2);
+            CheckCalls(module, "SingleOrDefaultPredicate", 4);
+            CheckCalls(module, "SingleOrFallbackPredicate", 3);
+            var body = Functions(Parse(result, "bcl/EnumerableModule.js"))["ReadSingle"];
+            Assert.Single(Calls(body, "GetIterator"));
+            Assert.Single(MemberCalls(body, "next"));
+            var cleanup = Assert.Single(Nodes(body).OfType<TryStatement>()).Finalizer;
+            Assert.NotNull(cleanup);
+            Assert.Single(MemberCalls(cleanup, "return"));
+            await Expect(dir, result, 110, """
+                import { Single, SinglePredicate, SingleOrFallback } from "./bcl/EnumerableModule.js";
+                const events = [];
+                function rows() {
+                  let item = 0;
+                  return {
+                    [Symbol.iterator]() { events.push("open"); return this; },
+                    next() {
+                      const index = ++item;
+                      events.push(index);
+                      return { get value() { events.push("read" + index); return index; }, done: index > 4 };
+                    },
+                    return() { events.push("close"); return {done: true}; }
+                  };
+                }
+                assert.throws(() => Single(rows()), /more than one element/);
+                assert.deepEqual(events.splice(0), ["open", 1, "read1", 2, "close"]);
+                assert.throws(() => SinglePredicate(rows(), i => i % 2 === 1), /more than one matching element/);
+                assert.deepEqual(events.splice(0), ["open", 1, "read1", 2, "read2", 3, "read3", "close"]);
+                const fault = new Error("predicate");
+                assert.throws(() => SinglePredicate(rows(), () => { throw fault; }), e => e === fault);
+                assert.deepEqual(events.splice(0), ["open", 1, "read1", "close"]);
+                assert.equal(SingleOrFallback([null], "fallback"), null);
+                """);
+        }
+        finally { dir.Delete(true); }
     }
 
     [Theory]
@@ -31,8 +83,8 @@ public sealed class QueryTests : TranslationTest
             var module = Parse(result, "probe.js");
             var sum = Assert.Single(Calls(Functions(module)["Run"], ImportedName(module, Enumerable, "Sum")));
             Assert.Single(Calls(sum, ImportedName(module, Enumerable, "Take")));
-            var functions = Functions(Parse(result, "runtime.mjs"));
-            var create = Assert.Single(Calls(functions["CreateTakeQuery"], "CreateQuery"));
+            var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
+            var create = Assert.Single(Calls(functions["Take"], "CreateQuery"));
             Assert.Equal("NextTake", Assert.IsType<Identifier>(create.Arguments[1]).Name);
             Assert.Equal(["AdvanceQueryCursor", "CloseQueryCursor"],
                 MemberCalls(functions["OpenQueryCursor"], "bind")
@@ -48,7 +100,7 @@ public sealed class QueryTests : TranslationTest
                          "CreateDelegate", "DecorateDelegate", "InvokeMulticast" })
                 Assert.DoesNotContain(unused, functions.Keys);
             await Expect(dir, result, 0, """
-                import { Take, Sum } from "./clr/EnumerableModule.js";
+                import { Take, Sum } from "./bcl/EnumerableModule.js";
                 const events = [];
                 const source = {
                   [Symbol.iterator]() {
@@ -102,13 +154,12 @@ public sealed class QueryTests : TranslationTest
         {
             var result = CompileCase(dir, "QueryLifetime", optimize, maps, "linq");
             Assert.NotEmpty(Calls(Parse(result, "probe.js"), "CreateDelegate"));
-            var functions = Functions(Parse(result, "runtime.mjs"));
+            var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
             Assert.Equal(2, MemberCalls(functions["CloseQueryCursor"], "return").Count());
-            Assert.Single(MemberCalls(functions["DisposeCollectionEnumerator"], "return"));
+            Assert.Single(MemberCalls(Functions(Parse(result, "bcl/CollectionModule.js"))["DisposeCollectionEnumerator"], "return"));
             await Expect(dir, result, 93, """
-                import { SelectMany } from "./clr/EnumerableModule.js";
-                import { GetCollectionEnumerator as open, DisposeCollectionEnumerator as close,
-                         MoveNextCollectionEnumerator as advance } from "./runtime.mjs";
+                import { SelectMany } from "./bcl/EnumerableModule.js";
+                import { GetCollectionEnumerator as open, DisposeCollectionEnumerator as close, MoveNextCollectionEnumerator as advance } from "./bcl/CollectionModule.js";
                 const events = [], failure = new Error("close");
                 const host = open({
                   get inner() { assert.fail("host iterators own their state"); },
@@ -147,7 +198,7 @@ public sealed class QueryTests : TranslationTest
             var result = CompileCase(dir, "QueryComparers", optimize, maps, "linq");
             var module = Parse(result, "probe.js");
             var contains = CheckCalls(module, "ContainsWithComparer", 5)
-                .Concat(CheckCalls(module, "ContainsWithComparer", 5, "./clr/MemoryExtensionsModule.js"));
+                .Concat(CheckCalls(module, "ContainsWithComparer", 5, "./bcl/MemoryExtensionsModule.js"));
             var slots = Nodes(module).OfType<MethodDefinition>().Select(m => m.Key).OfType<Identifier>()
                 .Select(i => i.Name).ToHashSet();
             Assert.All(contains, call => Assert.Contains(Assert.IsType<StringLiteral>(call.Arguments[^1]).Value, slots));
@@ -162,12 +213,12 @@ public sealed class QueryTests : TranslationTest
                 Assert.Contains(equals, slots);
                 Assert.Contains(hash, slots);
             }
-            var functions = Functions(Parse(result, "runtime.mjs"));
+            var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
             Assert.Single(Calls(functions["NextDistinct"], "QueryIndex"));
             Assert.Single(Calls(functions["ReadGroups"], "QueryIndex"));
             Assert.Empty(Calls(functions["CreateDistinctQuery"], "QueryIndex"));
             await Expect(dir, result, 83, """
-                import { DistinctWithComparer, ContainsWithComparer } from "./clr/EnumerableModule.js";
+                import { DistinctWithComparer, ContainsWithComparer } from "./bcl/EnumerableModule.js";
                 const expected = new Error("callback failed");
                 const parity = {
                   hashes: 0,
@@ -216,8 +267,8 @@ public sealed class QueryTests : TranslationTest
         try
         {
             var result = CompileCase(dir, "QueryValues", optimize, maps, "linq");
-            var functions = Functions(Parse(result, "runtime.mjs"));
-            var aggregate = functions["AggregateSequence"];
+            var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
+            var aggregate = functions["Aggregate"];
             var combine = Assert.Single(Calls(aggregate, "combine"));
             Assert.Equal(2, combine.Arguments.Count);
             Assert.Equal(2, Calls(aggregate, "ValueArgument").Count());
@@ -232,8 +283,8 @@ public sealed class QueryTests : TranslationTest
             CheckCalls(module, "ElementAtIndex", 2);
             CheckCalls(module, "ElementAtOrDefault", 4);
             CheckCalls(module, "ElementAtIndexOrDefault", 4);
-            functions = Functions(Parse(position, "runtime.mjs"));
-            foreach (var name in new[] { "ElementAtPosition", "ElementAtIndex" })
+            functions = Functions(Parse(position, "bcl/EnumerableModule.js"));
+            foreach (var name in new[] { "ElementAtPosition", "ElementAtOffset" })
             {
                 var body = functions[name];
                 Assert.Single(Calls(body, "GetIterator"));
@@ -242,8 +293,8 @@ public sealed class QueryTests : TranslationTest
                 Assert.Empty(MemberCalls(body, "reverse"));
             }
             await Expect(dir, position, 99, """
-                import { ElementAt, ElementAtIndex, ElementAtOrDefault } from "./clr/EnumerableModule.js";
-                import { Create } from "./clr/IndexModule.js";
+                import { ElementAt, ElementAtIndex, ElementAtOrDefault } from "./bcl/EnumerableModule.js";
+                import { Create } from "./bcl/IndexModule.js";
                 let opens = 0, advances = 0, closes = 0;
                 const stream = {
                   *[Symbol.iterator]() {

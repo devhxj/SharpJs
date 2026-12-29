@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Dispatching;
@@ -54,7 +55,7 @@ public sealed class ReachabilityResult
     public required ImmutableArray<ExternalReference> ExternalReferences { get; init; }
     /// <summary>由绑定接管的签名及对应实现。</summary>
     public required ImmutableArray<BoundReference> BoundReferences { get; init; }
-    /// <summary>用于核对发射器 import 图的跨模块引用。</summary>
+    /// <summary>入口之间的 CIL 引用。包含自举模块在内的实际导入见 CompilationResult.ModuleDependencies。</summary>
     public required ImmutableArray<ModuleEdge> Edges { get; init; }
     /// <summary>传入的诊断在前，随后是按发现顺序追加的分析诊断。</summary>
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
@@ -78,14 +79,6 @@ internal readonly record struct DispatchBridge(ReceiverLimit Receiver, string Cl
 /// <summary>从模块导出展开闭合方法实例，按已分配类型与虚槽补齐运行时可调用的实现。</summary>
 internal static partial class ReachabilityAnalyzer
 {
-    internal static ReachabilityResult Analyze(AssemblySet set, IReadOnlyList<ModuleRecord> modules,
-        List<Diagnostic> diagnostics, BindingTable bindings, TypeNameFormatter formatter, ILAstSession session)
-    {
-        var state = new State(set, modules, diagnostics, bindings, formatter, session);
-        state.Run();
-        return state.BuildResult();
-    }
-
     /// <summary>目标定义及其泛型上下文。与分派层互转时必须同时保留类型实参和方法实参。</summary>
     private readonly record struct ResolvedMethod(LoadedAssembly Assembly, MethodDefinitionHandle Handle, Instantiation Inst, TypeDefinitionHandle DeclaringType)
     {
@@ -106,12 +99,11 @@ internal static partial class ReachabilityAnalyzer
         RuntimeOp? Operation);
 
     /// <summary>一次分析独占的工作队列与索引。所有发现路径都通过同一队列扩张闭包。</summary>
-    private sealed partial class State(AssemblySet set, IReadOnlyList<ModuleRecord> modules, List<Diagnostic> diagnostics,
+    internal sealed partial class State(AssemblySet set, ModuleCatalog catalog, List<Diagnostic> diagnostics,
         BindingTable bindings, TypeNameFormatter formatter, ILAstSession session)
     {
         private readonly TypeNameFormatter _formatter = formatter;
         private readonly FrameworkBodies _frameworkBodies = new();
-        private readonly Dictionary<(int Assembly, int Type), ModuleRecord> _moduleByType = [];
         private readonly Queue<MethodItem> _queue = new();
         private readonly Dictionary<(int Assembly, int Token, string Inst), ReachedMethod> _methods = [];
         private readonly Dictionary<string, ReachedField> _fields = [];
@@ -127,12 +119,14 @@ internal static partial class ReachabilityAnalyzer
         private int _instructions;
         private bool _hasExceptionFilters;
 
-        public void Run()
+        private ReachabilityResult? current;
+
+        public ReachabilityResult Analyze()
         {
+            if (current != null) return current;
             // 目录已按程序集和类型排序。先登记所有根，再由工作队列展开它们的调用。
-            foreach (var module in modules)
+            foreach (var module in catalog.Roots)
             {
-                _moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
                 var metadata = module.Assembly.Metadata;
                 var definition = metadata.GetTypeDefinition(module.TypeHandle);
                 MarkTypeInfo(new TypeInfo(module.TypeName, TypeSource.Definition, module.TypeHandle, module.Assembly), metadata);
@@ -161,6 +155,27 @@ internal static partial class ReachabilityAnalyzer
                 }
             }
 
+            return Complete();
+        }
+
+        /// <summary>降低后才确定的自举调用也交回原队列。已访问的方法、分派和初始化器保留原有身份。</summary>
+        internal bool Include(IEnumerable<SelfHostedBinding> requests)
+        {
+            var count = _methods.Count;
+            foreach (var source in requests)
+            {
+                var assembly = source.Assembly;
+                var owner = assembly.Metadata.GetMethodDefinition(source.Handle).GetDeclaringType();
+                var module = catalog.ByType[(set.IndexOf(assembly), MetadataTokens.GetToken(owner))];
+                EnqueueMethod(new(assembly, source.Handle, Instantiation.Empty, owner), "import", module);
+            }
+            if (_methods.Count == count) return false;
+            Complete();
+            return true;
+        }
+
+        private ReachabilityResult Complete()
+        {
             // 动态调用的名称可能先于接收类型出现。每轮清空队列后重新匹配，直到没有新方法入队。
             while (_queue.Count > 0)
             {
@@ -169,9 +184,10 @@ internal static partial class ReachabilityAnalyzer
                 DiscoverDynamicMembers();
             }
             ResolveRecordIdentities();
+            return current = Snapshot();
         }
 
-        public ReachabilityResult BuildResult() => new()
+        private ReachabilityResult Snapshot() => new()
         {
             FrameworkBodies = _frameworkBodies,
             DispatchBridges = [.. _bridges.OrderBy(b => b.Class, StringComparer.Ordinal).ThenBy(b => b.Slot, StringComparer.Ordinal)],
@@ -184,7 +200,7 @@ internal static partial class ReachabilityAnalyzer
             TypeTests = _testedTypes,
             UncheckedReceivers = _uncheckedReceivers,
             IteratorImplementations = _iteratorImplementations.Count == 0 ? null : _iteratorImplementations,
-            Modules = [.. modules],
+            Modules = [.. catalog.Roots],
             Methods = [.. _methods.Values.OrderBy(method => method.Assembly.Name, StringComparer.Ordinal).ThenBy(method => method.DisplayName, StringComparer.Ordinal).ThenBy(method => method.Inst.Key, StringComparer.Ordinal)],
             Fields = [.. _fields.Values.OrderBy(field => field.Assembly.Name, StringComparer.Ordinal).ThenBy(field => field.DisplayName, StringComparer.Ordinal).ThenBy(field => field.Inst.Key, StringComparer.Ordinal)],
             Types = [.. _types.Values.OrderBy(type => type.Assembly.Name, StringComparer.Ordinal).ThenBy(type => type.DisplayName, StringComparer.Ordinal).ThenBy(type => type.InstantiationKey, StringComparer.Ordinal)],

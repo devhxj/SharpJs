@@ -1,0 +1,61 @@
+using SharpJs.BCL.Contracts;
+using SharpJs.Web;
+
+namespace SharpJs.BCL;
+
+/// <summary>以同宽 DataView 读写实现浮点与整数之间的位重解释。</summary>
+/// <remarks>
+/// 仅匹配两个类型都已确定的 BitCast。CIL 的有符号和无符号整数共用同一栈槽表示，
+/// 因此每个方向只需一个实现。读写使用相同字节序，64 位整数全程保持 BigInt。
+/// JS 引擎可归一化 NaN 的载荷，不能用 Number 保存任意二进制数据。
+/// </remarks>
+[ESModule("bcl/UnsafeModule.js")]
+internal static class UnsafeModule
+{
+    // 实参在进入方法前已经求值。写入到读回之间没有回调或挂起点，可以复用模块私有的八字节缓冲区。
+    private static readonly DataView Bits = new(new ArrayBuffer(8), 0, 8);
+
+    /// <summary>按 binary32 舍入后读取全部 32 位，包括负零的符号位。</summary>
+    [Jazor(Op.Import, "generic<2> int32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)",
+        DifferentialCase = "MathOps.SingleBits")]
+    [Jazor(Op.Import, "generic<2> uint32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)",
+        DifferentialCase = "MathOps.SingleUnsignedBits")]
+    public static int SingleBits(float value)
+    {
+        Bits.SetFloat32(0, value);
+        return Bits.GetInt32(0);
+    }
+
+    /// <summary>按 binary32 解释整数槽的低 32 位。</summary>
+    [Jazor(Op.Import, "generic<2> float32 System.Runtime.CompilerServices.Unsafe::BitCast(int32)",
+        DifferentialCase = "MathOps.SingleFromBits")]
+    [Jazor(Op.Import, "generic<2> float32 System.Runtime.CompilerServices.Unsafe::BitCast(uint32)",
+        DifferentialCase = "MathOps.SingleFromUnsignedBits")]
+    public static float SingleFromBits(int value)
+    {
+        Bits.SetInt32(0, value);
+        return Bits.GetFloat32(0);
+    }
+
+    /// <summary>读出 binary64 的全部 64 位，避免将整数位模式转换为 Number 时损失精度。</summary>
+    [Jazor(Op.Import, "generic<2> int64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
+        DifferentialCase = "MathOps.DoubleBits")]
+    [Jazor(Op.Import, "generic<2> uint64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
+        DifferentialCase = "MathOps.DoubleUnsignedBits")]
+    public static BigInt DoubleBits(double value)
+    {
+        Bits.SetFloat64(0, value);
+        return Bits.GetBigInt64(0, false);
+    }
+
+    /// <summary>按 binary64 解释 BigInt 的低 64 位。</summary>
+    [Jazor(Op.Import, "generic<2> float64 System.Runtime.CompilerServices.Unsafe::BitCast(int64)",
+        DifferentialCase = "MathOps.DoubleFromBits")]
+    [Jazor(Op.Import, "generic<2> float64 System.Runtime.CompilerServices.Unsafe::BitCast(uint64)",
+        DifferentialCase = "MathOps.DoubleFromUnsignedBits")]
+    public static double DoubleFromBits(BigInt value)
+    {
+        Bits.SetBigInt64(0, value, false);
+        return Bits.GetFloat64(0);
+    }
+}

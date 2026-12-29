@@ -16,17 +16,17 @@
 | 6 个输入报告 SJS0009 | [异步任务](../tests/conformance/language/m15-async/)、[分组与窗口](../tests/conformance/language/m15-collections/) | 补齐任务状态、带元素选择器的 GroupBy 和窗口填充、复制。每项重载按开放签名识别 |
 | 自定义加法调用时找不到函数 | [M15NumericInterface](../tests/conformance/language/m15-dispatch/M15NumericInterface.cs) | 同一处泛型调用对整数发射加法，对结构体保留用户运算符、复制及副作用。可达性分析和验证共用 [UsesPrimitiveMath](../src/SharpJs.Compiler/Dispatching/MethodDispatch.Static.cs) |
 | 选择器抛错时，旧版已读取后续元素 | [M15GroupException](../tests/conformance/language/m15-collections/M15GroupException.cs) | 逐元素读取、求键和投影。首项抛错时轨迹为 124，表示取值、求键、清理，禁止多取下一项 |
-| 正负整数在舍入中点附近丢失低位 | [M15SingleRounding](../tests/conformance/language/m15-numeric/M15SingleRounding.cs) | [Int64ToSingle](../src/SharpJs.Runtime/RuntimeModule.Numeric.cs) 让中间值保留位于中点哪一侧的信息，避免经过 binary64 后再舍入产生偏差 |
-| 美元序列、越界参数名和空白集合不一致 | [文本样本](../tests/conformance/language/m15-text/) | [StringModule](../src/SharpJs.Bindings.Core/module/StringModule.cs) 按字面值替换、保留异常参数名，与运行时共用 .NET 空白判定 |
+| 正负整数在舍入中点附近丢失低位 | [M15SingleRounding](../tests/conformance/language/m15-numeric/M15SingleRounding.cs) | [Int64ToSingle](../src/SharpJs.BCL/module/NumericModule.cs) 让中间值保留位于中点哪一侧的信息，避免经过 binary64 后再舍入产生偏差 |
+| 美元序列、越界参数名和空白集合不一致 | [文本样本](../tests/conformance/language/m15-text/) | [StringModule](../src/SharpJs.BCL/module/StringModule.cs) 按字面值替换、保留异常参数名，与运行时共用 .NET 空白判定 |
 
 另 5 个样本在两个版本上均通过，约束实参写回、短路求值、默认接口菱形继承、集合和格式化重载。配置及源码入口见 [语言语料说明](../tests/conformance/language/README.md)。[LanguageCorpus](../tests/SharpJs.Compiler.Tests/Infrastructure/LanguageCorpus.cs) 在筛选前校验文件、名称和数量，两个驱动使用同一组输入。
 
 ## 规则归属
 
-- **调用和绑定。** M15 用 [extensions](../tests/corpus/extensions/case.txt) 对照窗口与任务重载，验证缺省参数和显式 `false`。当前由[所属模块](../src/SharpJs.Bindings.Core/module/)声明完整签名并在方法体中处理重载差异，显式禁用按[基础契约](WHITELIST-DESIGN.md#契约与验证)核对。
+- **调用和绑定。** M15 用 [extensions](../tests/corpus/extensions/case.txt) 对照窗口与任务重载，验证缺省参数和显式 `false`。当前由[所属模块](../src/SharpJs.BCL/module/)声明完整签名并在方法体中处理重载差异，显式禁用按[基础契约](WHITELIST-DESIGN.md#契约与验证)核对。
 - **求值和结构**。继续直接使用 ILSpy 的方法树与变换。[ILAstPipeline](../src/SharpJs.Compiler/Ir/Decompiler/ILAstPipeline.cs) 在内联前记录 initobj 与默认值的关联。即使 ILSpy 消去写入，表达式仍能复用已验证的无参工厂。[实参翻译](../src/SharpJs.Compiler/Ir/Decompiler/ILAstCalls.cs) 保留可能被后续实参改写的读点。[BooleanFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BooleanFacts.cs) 区分可用作分支条件和结果已规范为 0 或 1，防止普通整数被改写成布尔值。挂起点依据验证后的 builder 操作定位。
 - **分派**。静态和实例调用共用默认接口实现的选择规则。闭合接口身份和继承关系决定唯一最具体实现。框架数值接口的用户实现仍需进入编译闭包。验证器用同一受约束类型判定是否可以直接发射原语运算。
-- **值和异步**。[窗口复制](../src/SharpJs.Runtime/RuntimeModule.SpanMutation.cs) 先检查容量，重叠区域按 memmove 语义处理，结构体按元素复制，引用保留身份，字符串按 UTF-16 码元读取。[任务实现](../src/SharpJs.Runtime/RuntimeModule.Async.cs) 区分取消和以取消异常构造的失败任务。WhenAll 在输入都已完成时同步结算，否则保留调用时的任务快照，故障优先于取消。
+- **值和异步**。[窗口复制](../src/SharpJs.BCL/module/SpanModule.Mutation.cs) 先检查容量，重叠区域按 memmove 语义处理，结构体按元素复制，引用保留身份，字符串按 UTF-16 码元读取。[任务实现](../src/SharpJs.BCL/module/TaskModule.cs) 区分取消和以取消异常构造的失败任务。WhenAll 在输入都已完成时同步结算，否则保留调用时的任务快照，故障优先于取消。
 - **编译生命周期**。[ILSpyImageResolver](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 遵循显式搜索路径，只有宿主核心库的路径和 MVID 都相符才跨会话共享其只读映像。已加载程序集由 `LoadedAssembly` 持有 `PEReader`，各会话借用读取器并建立独立的 ILSpy 视图。会话负责释放自行打开的额外引用。生成声明与运行时索引复用令牌和名称，导出名与读取器绑定到当前编译。重载索引归所属程序集。按模块声明跳过确定没有导出的支持程序集。见 [解析回归](../tests/SharpJs.Compiler.Tests/M15ResolutionTests.cs) 和 [并发会话回归](../tests/SharpJs.Compiler.Tests/SessionReuseTests.cs)。
 
 ## 本地验收

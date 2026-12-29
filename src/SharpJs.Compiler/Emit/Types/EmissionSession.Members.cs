@@ -51,15 +51,14 @@ public static partial class JsEmitter
             return (instanceFields, staticFields);
         }
 
-        private void AddStructMethods(List<Node> members, string jsClass,
-            List<InternalFieldPlan> instanceFields, ModuleScope moduleImports)
+        private static void AddStructMethods(List<Node> members, InternalTypePlan item, ModuleScope moduleImports)
         {
             // 省略目标时独立复制，写回时复用原存储。已有的 this 可能指向嵌套字段，
             // 因此逐层复用值字段的目标，普通引用字段只复制引用。
             var cloneBody = new StatementBuilder();
             cloneBody.Add(new NonSpecialExpressionStatement(new AssignmentExpression(
-                Operator.NullishCoalescingAssignment, new Identifier("$c"), NewExpressionOf(jsClass))));
-            foreach (var inf in instanceFields)
+                Operator.NullishCoalescingAssignment, new Identifier("$c"), NewExpressionOf(item.Name))));
+            foreach (var inf in item.InstanceFields)
             {
                 var source = Member(new ThisExpression(), inf.JsName);
                 var target = Member(new Identifier("$c"), inf.JsName);
@@ -70,14 +69,13 @@ public static partial class JsEmitter
             }
             cloneBody.Add(new ReturnStatement(new Identifier("$c")));
             members.Add(MethodOf("$clone", ["$c"], BodyOf(cloneBody.Items), isStatic: false));
-            if (!reachability.StructComparisons.TryGetValue(jsClass, out var plan)) return;
+            if (item.Comparison is not { } plan) return;
             if (plan.Compare) AddFieldEquality(members, plan, moduleImports);
             if (plan.HashCount > 0) AddFieldHash(members, plan, moduleImports);
         }
 
         private static void AddFieldEquality(List<Node> members, StructComparison plan, ModuleScope moduleImports)
         {
-            if (plan.Fields.Count != 0) moduleImports.UseHelper(RuntimeOp.FieldEquals);
             var checks = new StatementBuilder();
             foreach (var field in plan.Fields)
             {
@@ -95,13 +93,11 @@ public static partial class JsEmitter
         /// <summary>字段在 ValueType.GetHashCode 中以装箱副本调用。引用字段保留身份，首个非空引用结束查找。</summary>
         private static void AddFieldHash(List<Node> members, StructComparison plan, ModuleScope moduleImports)
         {
-            moduleImports.UseHelper(RuntimeOp.ValueHash);
             var body = new StatementBuilder();
             for (int i = 0; i < plan.HashCount; i++)
             {
                 var field = plan.Fields[i];
                 var read = Member(new ThisExpression(), TypePlan.MangledInstanceFieldName(field.Name));
-                if (field.Copy) moduleImports.UseHelper(RuntimeOp.CopyValue);
                 Expression value = field.Copy ? moduleImports.RuntimeCall(RuntimeOp.CopyValue, read) : read;
                 var hash = new ReturnStatement(moduleImports.RuntimeCall(RuntimeOp.ValueHash, value,
                     Literal(TypeFacts.ComparisonTag(field.Type))));

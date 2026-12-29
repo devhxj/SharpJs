@@ -53,7 +53,7 @@ internal static partial class ModuleGraph
 
     // Resolve URL path segments once. Bare imports belong to the host, and paths
     // above the output root must not be folded back into the emitted graph.
-    private static string? Resolve(string from, string specifier)
+    internal static string? Resolve(string from, string specifier)
     {
         if (!specifier.StartsWith("./", StringComparison.Ordinal) &&
             !specifier.StartsWith("../", StringComparison.Ordinal)) return null;

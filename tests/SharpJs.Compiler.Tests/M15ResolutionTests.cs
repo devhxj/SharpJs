@@ -143,12 +143,12 @@ public sealed class M15ResolutionTests
     [Fact]
     public void ReusedBindingDeclarationsPreserveExportIdentityAndReattachTheCurrentImage()
     {
-        var file = Path.Combine(AppContext.BaseDirectory, BindingScanner.CoreBindingsAssemblyFileName);
+        var file = Path.Combine(AppContext.BaseDirectory, BindingScanner.BclAssemblyFileName);
         using var first = AssemblySet.Open(file);
         using var next = AssemblySet.Open(file);
-        var original = BindingScanner.Attach(first.Main, WhiteList.CoreBindings)
+        var original = BindingScanner.Attach(first.Main, WhiteList.Bcl)
             .First(e => e.SelfHosted != null);
-        var reopened = BindingScanner.Attach(next.Main, WhiteList.CoreBindings)
+        var reopened = BindingScanner.Attach(next.Main, WhiteList.Bcl)
             .Single(e => e.FullSignature == original.FullSignature);
         Assert.Same(first.Main, original.SelfHosted!.Assembly);
         Assert.Same(next.Main, reopened.SelfHosted!.Assembly);
@@ -160,15 +160,16 @@ public sealed class M15ResolutionTests
     [Fact]
     public void RuntimeTokensAlwaysResolveAgainstCurrentCompilation()
     {
-        var path = typeof(Runtime.RuntimeModule).Assembly.Location;
+        var path = typeof(SharpJs.BCL.RuntimeModule).Assembly.Location;
         for (int iteration = 0; iteration < 2; iteration++)
         {
             using var set = AssemblySet.Open(path);
-            var catalog = Assert.IsType<RuntimeModuleCatalog>(RuntimeModuleCatalog.TryLoad(set, new TypeNameFormatter(set), []));
-            Assert.Same(set.Main, catalog.Module.Assembly);
-            var name = Assert.IsType<string>(catalog.Resolve(RuntimeOp.CollectionGetEnumerator));
-            Assert.True(catalog.TryGetMethod(name, out var handle));
-            Assert.Equal(catalog.Module.TypeHandle, set.Main.Metadata.GetMethodDefinition(handle).GetDeclaringType());
+            var operations = BindingScanner.LoadBuiltIns(set, []).Operations;
+            var method = operations[RuntimeOp.CollectionGetEnumerator];
+            Assert.Same(set.Main, method.Assembly);
+            Assert.Equal(WhiteList.Bcl.Operations[RuntimeOp.CollectionGetEnumerator].Token, method.Token);
+            var definition = set.Main.Metadata.GetMethodDefinition(method.Handle);
+            Assert.Equal(method.ExportName, set.Main.Metadata.GetString(definition.Name));
         }
     }
 }

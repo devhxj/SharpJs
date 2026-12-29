@@ -38,9 +38,9 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 | 责任 | Jazor | SharpJs 的对应设计 |
 | --- | --- | --- |
 | ECMAScript 投影 | `src/ECMAScript` 的类型、成员、文档与属性 | `SharpJs.Web` 接收同步并适配后的投影，WebIDL 继续使用 SharpJs inventory |
-| BCL 事实来源 | `Jazor.CLR/module/*.cs` 中的 `[Jazor]` 声明及自举方法体 | 框架实现 DLL 提供可编译的 CIL。必要适配、显式禁用与可选优化由 `SharpJs.Bindings.Core` 和 `SharpJs.Runtime` 内部声明 |
+| BCL 事实来源 | `Jazor.CLR/module/*.cs` 中的 `[Jazor]` 声明及自举方法体 | 框架实现 DLL 提供可编译的 CIL。必要适配、显式禁用与可选优化由 `SharpJs.BCL` 的各个自举模块声明 |
 | 模块骨架 | BCL 签名生成器产生 `module/*.cs` 和 `doc/*.md` | `sharpjs manifest` 从元数据生成签名、哈希和内部 C# 骨架 |
-| 生成消费表 | `Jazor.Compiler.Generator` 扫描源码并生成 `WhiteList.cs.Generate.cs` | `SharpJs.Bindings.Generator` 从同源元数据分别生成基础声明、优化索引和 IDE 预检数据 |
+| 生成消费表 | `Jazor.Compiler.Generator` 扫描源码并生成 `WhiteList.cs.Generate.cs` | `SharpJs.BCL.Generator` 从同源元数据分别生成基础声明、优化索引和 IDE 预检数据 |
 | 成员查询 | Roslyn 符号规范化后查询映射表 | 编译器通过 `WhiteListLookup` 查找声明与框架重写链。分析器使用独立预检数据，双方共用签名匹配逻辑 |
 | 复杂语义 | `Import` 模块与窄 `Compile` 入口 | 优先使用已有投影、`Alias`、`Inline` 和自举 C# `Import`。纯运行时操作使用 `Import`。`Compile` 要求完整成员签名和依赖调用点的编译逻辑 |
 
@@ -73,7 +73,7 @@ WebIDL 分组工厂是返回所属记录的公开静态 `extern` 方法。各参
 
 ### 宿主数组和组件契约
 
-托管数组仍携带元素类型。宿主实例和原始 JS 值没有 CLR 类型标签，[数组写入和复制](../src/SharpJs.Runtime/RuntimeModule.Objects.cs)使用声明提供的 JS 构造器校验元素，检查基元时的临时包装不会写回数组。例如 `BigInt64Array.Of(BigInt.One)` 可以通过 `BigInt[]` 传入 `1n`，同一数组经 `object[]` 写入日期则抛出 `ArrayTypeMismatchException`。无公开构造器的结构化对象只能按对象形态检查。擦除的联合值沿用分支原值，不提供数组引用协变。
+托管数组仍携带元素类型。宿主实例和原始 JS 值没有 CLR 类型标签，[数组写入和复制](../src/SharpJs.BCL/module/ArrayModule.Variance.cs)使用声明提供的 JS 构造器校验元素，检查基元时的临时包装不会写回数组。例如 `BigInt64Array.Of(BigInt.One)` 可以通过 `BigInt[]` 传入 `1n`，同一数组经 `object[]` 写入日期则抛出 `ArrayTypeMismatchException`。无公开构造器的结构化对象只能按对象形态检查。擦除的联合值沿用分支原值，不提供数组引用协变。
 
 Jazor 的 `ECMAScript.Contract.PropsAttribute` 和 `EmitsAttribute` 是内部组件契约。前者从指定泛型实参推导公开属性名，后者从指定 setup 回调推导静态事件名。Jazor 的测试用配置类型演示这两个协议。SharpJs.Web 的 WebIDL 没有这样的组件声明，不向业务暴露它们，也不根据属性名猜测 Vue 语义。
 
@@ -99,13 +99,13 @@ Jazor `10dc49ac` 的 `src/ECMAScript/attribute/StringAttribute.cs` 公开一个�
 
 - `scripts/csharp/sync-ecmascript.cs` 固定并适配 34 份 Jazor ECMAScript 源文件。脚本先校验每个输入文件的 SHA-256，再使用 Roslyn 语法树变换命名空间、属性和扩展成员；未知属性或未覆盖的源形状会失败。
 - `scripts/csharp/bcl-mappings.json` 选择当前同步的 BCL 类型、签名、差分案例、优化排除和拒绝原因。`scripts/csharp/sync-bcl.cs` 验证 Jazor 模块文件摘要和完整签名，再生成 `BclMappings.g.cs`。目前包含 `Math`、`double`、`float` 的部分 API。`Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应替换，`String.IsInterned` 明确禁用。
-- `SharpJs.Bindings.Generator` 从 `SharpJs.Bindings.Core` 与 `SharpJs.Runtime` 生成基础声明、ILAst 优化数据和 IDE 预检索引。同步清单的 `Optimizations` 选择已验证的上游表达式。例如 `double.IsNaN` 的模板只进入优化索引，基础翻译读取 CoreLib 的 IL。`Tests` 记录逐重载差分证据。
+- `SharpJs.BCL.Generator` 从 `SharpJs.BCL` 生成模块索引、基础声明、ILAst 优化数据和 IDE 预检索引。同步清单的 `Optimizations` 选择已验证的上游表达式。例如 `double.IsNaN` 的模板只进入优化索引，基础翻译读取 CoreLib 的 IL。`Tests` 记录逐重载差分证据。
 - `SharpJs.Web` 单独生成平台映像标识和全局保留名。[WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs)按需读取实际宿主声明。普通单键索引器可以投影为计算属性。`Map` 索引器通过适配清单指定的 `ESInline` 调用 `get` 和 `set`。
 - 签名哈希可用作骨架方法名。实际导出名由声明方决定。需要编译器介入的少数调用见[成员清单](WHITELIST-DESIGN.md#需要编译器介入的成员)。
 
 ## 生成绑定骨架
 
-这是编译器维护流程。Jazor 在 `ECMAScript.Contract` 中将 `JazorAttribute` 和 `Op` 声明为内部类型。SharpJs 在 `SharpJs.Runtime` 中定义内部契约，向核心绑定、白名单生成器和编译器内部测试授予友元访问权。业务项目只引用 `SharpJs.Web`，直接调用 .NET API。运行 CLI 和分析器不会为业务编译添加内部引用。
+这是编译器维护流程。Jazor 在 `ECMAScript.Contract` 中将 `JazorAttribute` 和 `Op` 声明为内部类型。SharpJs 在 `SharpJs.BCL/Contracts` 中定义内部契约，向白名单生成器和编译器内部测试授予友元访问权。业务项目只引用 `SharpJs.Web`，直接调用 .NET API。运行 CLI 和分析器不会为业务编译添加内部引用。
 
 在 Release 构建后运行。泛型使用 CLR 元数据名，嵌套类型用 `/` 分隔。省略 `--dll` 时从当前运行时核心库开始查找；指定实现 DLL 时，用 `--ref` 补充依赖目录，`--framework` 加入共享框架。
 
@@ -115,7 +115,7 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest 'System.C
 
 1. 查看 `doc/ListT1Module.md` 中的接口表与分组签名。默认只列当前声明，包括私有显式接口实现。加上 `--include-inherited` 后，从已解析的基类收录公开及受保护成员；重写替换旧槽，`new` 隐藏保留两个声明。继承行的键仍指向基类，同一声明只需在所属模块实现一次。
 2. 在 `module/ListT1Module.cs` 中只选择确需适配或优化的行。已有实现和禁项保留为注释，类头的别名占位也默认注释。未映射的骨架以 `Op.Discard` 占位。将其纳入生产模块会实际排除该优化。已有通用翻译且无需排除时直接略过。显式禁用须手工声明 `Op.Reject` 并提供非空 `Note`。新增实现应提供差分用例。属性与索引器成对展示，读写分别绑定。字段只列读取。
-3. 将选定的方法合并到 `SharpJs.Bindings.Core/module` 的所属模块，使用该项目已有的内部契约。生成的参数投影可用 `object` 表示未投影的具名类型，匹配仍使用原始 CIL 类型与 `&`。重新构建刷新索引，运行逐重载差分，再到独立目录生成清单复核。
+3. 将选定的方法合并到 `SharpJs.BCL/module` 的所属模块，使用该项目已有的内部契约。生成的参数投影可用 `object` 表示未投影的具名类型，匹配仍使用原始 CIL 类型与 `&`。重新构建刷新索引，运行逐重载差分，再到独立目录生成清单复核。
 
 详见[生成与回编译测试](../tests/SharpJs.Compiler.Tests/BindingManifestTests.cs)和[白名单设计 §10.7](WHITELIST-DESIGN.md)。
 
@@ -123,15 +123,15 @@ dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest 'System.C
 
 1. 需要新增适配时，可用 `manifest` 枚举实际 BCL 重载。嵌套类型的文件名包含外层类型与泛型元数，泛型与非泛型 awaiter 可以同时生成。多个适配签名可以共享一个实现，各自声明差分场景。
 2. 调用点按完整签名查表，开放泛型匹配保留数组维数、层数和引用修饰符。对于 `constrained.` 调用，声明类型未命中时继续查询接收者。普通同名业务方法不触发内联数组操作。
-3. `RuntimeModule.Async.cs` 声明任务、构建器、awaiter 和 `ConfigureAwait(bool)`。布尔参数在进入自举方法前从 CIL 栈值转换。`ValueTask<T>` 的默认值工厂接收 `default(T)`。`WhenAll` 使用迁入的 `Promise.AllSettled` 宿主投影等待其余任务完成，空数组和全部成功完成的输入可同步返回。
-4. 构建器启动和注册等待时，[MethodDispatch](../src/SharpJs.Compiler/Dispatching/MethodDispatch.Protocols.cs) 从闭合的 `ref TStateMachine` 解析 `IAsyncStateMachine.MoveNext`。可达性与验证共用这个规则。结构体和密封类可直接选中方法体；基类或接口引用通过接口槽保留派生类的重新实现。发射器在原实参后追加回调，Runtime 在注册时固定实例。显式实现不会覆盖用户自己的 `MoveNext()`。编译产物和 `runtime.mjs` 需配套重新生成。
-5. `RuntimeModule.Spans.cs` 声明数组构造、索引的托管引用、切片、复制、字符视图转字符串和内联数组辅助方法。`Span<T>` 到 `ReadOnlySpan<T>` 的无复制转换通过核心模块的 `Inline` 声明实现。
+3. `TaskModule.cs` 声明任务、构建器、awaiter 和 `ConfigureAwait(bool)`。布尔参数在进入自举方法前从 CIL 栈值转换。`ValueTask<T>` 的默认值工厂接收 `default(T)`。`WhenAll` 使用迁入的 `Promise.AllSettled` 宿主投影等待其余任务完成，空数组和全部成功完成的输入可同步返回。
+4. 构建器启动和注册等待时，[MethodDispatch](../src/SharpJs.Compiler/Dispatching/MethodDispatch.Protocols.cs) 从闭合的 `ref TStateMachine` 解析 `IAsyncStateMachine.MoveNext`。可达性与验证共用这个规则。结构体和密封类可直接选中方法体；基类或接口引用通过接口槽保留派生类的重新实现。发射器在原实参后追加回调，`TaskModule` 在注册时固定实例。显式实现不会覆盖用户自己的 `MoveNext()`。应用和所引用的自举模块一起生成。
+5. `SpanModule.cs` 声明数组构造、索引的托管引用、切片、复制、字符视图转字符串和内联数组辅助方法。`Span<T>` 到 `ReadOnlySpan<T>` 的无复制转换通过核心模块的 `Inline` 声明实现。
 
 目前只验证了标准任务和 awaiter 组合。`ConfigureAwait(ConfigureAwaitOptions)` 报 `SJS0009`。自定义 awaiter 的调度、取消和多个并发失败的异常选择顺序尚未完成对齐。
 
 ## 异常、委托和内联数组
 
-- [RuntimeModule.CreateException](../src/SharpJs.Runtime/RuntimeModule.cs) 共用一份自举实现，构造参数与默认消息由 [ExceptionConstructors](../src/SharpJs.Bindings.Generator/ExceptionConstructors.cs) 核对。`Exception.GetBaseException()` 通过核心模块的 `Import` 实现。
+- [ExceptionModule.CreateException](../src/SharpJs.BCL/module/ExceptionModule.Constructors.cs) 共用一份自举实现，构造参数与默认消息由 [ExceptionConstructors](../src/SharpJs.BCL.Generator/ExceptionConstructors.cs) 核对。`Exception.GetBaseException()` 通过核心模块的 `Import` 实现。
 - `Delegate.Combine` 和 `Delegate.Remove` 的双委托重载按完整签名查询。自举模块检查封闭类型，拒绝混合 `Action<int>` 和 `Action<string>`。编译器继续处理函数指针、委托构造、`Invoke` 的调用栈与返回值。
 - 编译器用 [TypeShape](../src/SharpJs.Compiler/Metadata/TypeShape.cs) 从实际定义读取委托基类、`Invoke` 签名、`InlineArrayAttribute` 长度和唯一实例字段的签名。例如 `TaggedBuffer<string, long>` 的元素由字段指定为第二个类型参数。无法恢复元素时，构造默认值报 `SJS0009`。布局信息不为其他方法授权。
 - 异常构造签名由 Runtime 声明选择，生成器从同版本 CoreLib 元数据和构造函数读取继承链、消息参数、内部异常参数、参数名参数及不传消息时的默认文本。CIL lowering 按这些索引建立异常 IR。JavaScript Error 上的类型链、cause 和 ParamName 由自举 Runtime 统一维护。验证覆盖无参构造与显式 null 的不同消息、参数名与消息次序、空参数名、空内部异常和嵌套异常。

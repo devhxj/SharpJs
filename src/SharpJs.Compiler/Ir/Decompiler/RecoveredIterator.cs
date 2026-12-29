@@ -28,7 +28,7 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
         ILAstSession.MethodInput? original = null;
         ILAstSession.MethodInput[]? cleanups = null;
         // 即便清理块只含赋值，它的偏移也属于单独的方法。把块本身纳入分组以便按原方法查 PDB。
-        foreach (var group in body.Function!.Descendants.Where(n => IsOperation(n) || IsCleanup(n))
+        foreach (var group in body.Function!.Descendants.Where(n => IsOperation(n) || IsRelocatedCleanup(n))
             .GroupBy(CleanupOf))
         {
             original ??= session.BorrowInput(assembly, move);
@@ -39,16 +39,26 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
                 // YieldReturnDecompiler 直接复用清理函数的 BlockContainer。先比较其完整范围，
                 // 同一成员同一偏移仍有多个来源时，再由 ILSpy 比较整条调用及其参数。
                 var sites = group.Where(n => n != group.Key).ToArray();
-                if (group.Key.ILRangeIsEmpty || group.Key.StartILOffset != 0)
-                {
-                    if (sites.Length == 0) continue;
-                    return null;
-                }
                 cleanups ??= CleanupMethods(session, assembly, machine, original).ToArray();
                 var candidates = cleanups.Where(c => c.Tree.Function?.CodeSize == group.Key.EndILOffset)
                     .Select(c => (Input: c, Region: Match(c, group.Key, sites, substitution))).Where(x => x.Region != null).ToArray();
                 if (candidates.Length > 1)
-                    candidates = candidates.Where(x => MatchesExpressions(x.Input, sites)).ToArray();
+                {
+                    var matching = candidates.Where(x => MatchesExpressions(x.Input, sites)).ToArray();
+                    if (matching.Length != 0) candidates = matching;
+                    if (candidates.Length > 1)
+                    {
+                        var calls = ExitCalls(assembly, original.Tree, body.Function, group.Key);
+                        var exits = candidates.Where(x => calls.Contains(x.Input.Tree.Method)).ToArray();
+                        if (exits.Length != 0) candidates = exits;
+                    }
+                    if (candidates.Length > 1)
+                    {
+                        var handlers = CleanupCalls(assembly, cleanups, group.Key);
+                        var nested = candidates.Where(x => handlers.Contains(x.Input.Tree.Method)).ToArray();
+                        if (nested.Length != 0) candidates = nested;
+                    }
+                }
                 // 空清理块没有操作可投影。缺少唯一符号来源时不借用 MoveNext 的同偏移。
                 if (candidates.Length != 1 && sites.Length == 0) continue;
                 if (candidates.Length != 1) return null;
@@ -60,8 +70,10 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
         return new(body, move, regions);
     }
 
-    private static bool IsCleanup(IL.ILInstruction node) =>
-        node.Parent is IL.TryFinally parent && parent.FinallyBlock == node;
+    // 移入的清理方法从自身的 IL_0000 开始。普通 finally（包括嵌套在清理方法内的 finally）
+    // 的前面有 try，仍在外围方法的偏移空间内，不能因此切换 PDB 和绑定表。
+    private static bool IsRelocatedCleanup(IL.ILInstruction node) =>
+        node.Parent is IL.TryFinally parent && parent.FinallyBlock == node && !node.ILRangeIsEmpty && node.StartILOffset == 0;
 
     // 局部变量和参数在恢复后可能原本是状态机字段。它们的存储由变量身份决定。
     // 其余有值的表达式以及有副作用的写入使用原方法的站点，控制流由 ILSpy 的恢复树提供。
@@ -72,13 +84,54 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
             or IL.LdNull or IL.LdStr);
 
     internal static IL.ILInstruction? CleanupOf(IL.ILInstruction instruction) =>
-        IsCleanup(instruction) ? instruction : instruction.Ancestors.FirstOrDefault(IsCleanup);
+        IsRelocatedCleanup(instruction) ? instruction : instruction.Ancestors.FirstOrDefault(IsRelocatedCleanup);
 
     private static bool MatchesExpressions(ILAstSession.MethodInput input, IEnumerable<IL.ILInstruction> group)
     {
         var original = input.Tree.Function!.Descendants.ToLookup(n => n.EndILOffset);
-        return group.All(node => original[node.EndILOffset].Any(n => node.Match(n).Success));
+        return group.All(node => node.ILRangeIsEmpty || original[node.EndILOffset].Any(n => node.Match(n).Success));
     }
+
+    /// <summary>核对 MoveNext 中从最后一次挂起到下个挂起点之间的实际调用边。</summary>
+    /// <remarks>分支可能直接包含 try，合成的 leave 也可能没有范围。用原方法中 yield 的位置划界，
+    /// 不依赖恢复树的块顺序。抛错路径可能没有正常出口，此时保留其余证据。</remarks>
+    private static HashSet<MethodDefinitionHandle> ExitCalls(LoadedAssembly assembly, ILAstMethodResult move,
+        IL.ILFunction body, IL.ILInstruction cleanup)
+    {
+        if (cleanup.Parent is not IL.TryFinally scope) return [];
+        var start = scope.TryBlock.Descendants.OfType<IL.YieldReturn>().Where(y => !y.ILRangeIsEmpty)
+            .Select(y => y.EndILOffset).DefaultIfEmpty(-1).Max();
+        if (start < 0) return [];
+        var end = body.Descendants.OfType<IL.YieldReturn>()
+            .Where(y => !y.ILRangeIsEmpty && y.StartILOffset >= start)
+            .Select(y => y.StartILOffset).DefaultIfEmpty(move.Function!.CodeSize).Min();
+        return move.OriginalMembers.Where(pair => pair.Key >= start && pair.Key < end)
+            .Select(pair => pair.Value).OfType<IMethod>().Select(method => LocalMethod(assembly, method)).ToHashSet();
+    }
+
+    /// <summary>多个 finally 可从同一个 yield 出口连续调用。释放树的处理块提供独立的嵌套证据。</summary>
+    private static HashSet<MethodDefinitionHandle> CleanupCalls(LoadedAssembly assembly,
+        IEnumerable<ILAstSession.MethodInput> cleanups, IL.ILInstruction cleanup)
+    {
+        var depth = cleanup.Ancestors.OfType<IL.TryFinally>().Count(t => IsRelocatedCleanup(t.FinallyBlock));
+        var result = new HashSet<MethodDefinitionHandle>();
+        foreach (var input in cleanups)
+        {
+            if (input.Tree.Function == null) continue;
+            foreach (var call in input.Tree.Function.Descendants.OfType<IL.CallInstruction>())
+            {
+                var handlers = call.Ancestors.OfType<IL.TryFinally>().ToArray();
+                if (handlers.Length == depth && call.Ancestors.Contains(handlers[0].FinallyBlock))
+                    result.Add(LocalMethod(assembly, call.Method));
+            }
+        }
+        return result;
+    }
+
+    private static MethodDefinitionHandle LocalMethod(LoadedAssembly assembly, IMethod method) =>
+        method.MetadataToken.Kind == HandleKind.MethodDefinition &&
+        ILSpyImageResolver.Matches(method.ParentModule?.MetadataFile, assembly)
+            ? (MethodDefinitionHandle)method.MetadataToken : default;
 
     private static IEnumerable<ILAstSession.MethodInput> CleanupMethods(ILAstSession session, LoadedAssembly assembly,
         StateMachineDeclaration machine, ILAstSession.MethodInput move)
@@ -92,14 +145,12 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
         {
             foreach (var member in input.Tree.OriginalMembers.Values)
             {
-                if (member is not IMethod { IsStatic: false, IsConstructor: false, Parameters.Count: 0,
-                        MetadataToken: { Kind: HandleKind.MethodDefinition } token } method ||
-                    !method.ReturnType.IsKnownType(KnownTypeCode.Void) ||
-                    !ILSpyImageResolver.Matches(method.ParentModule?.MetadataFile, assembly)) continue;
-                var handle = (MethodDefinitionHandle)token;
+                if (member is not IMethod { IsStatic: false, IsConstructor: false, Parameters.Count: 0 } method ||
+                    !method.ReturnType.IsKnownType(KnownTypeCode.Void)) continue;
+                var handle = LocalMethod(assembly, method);
+                if (handle.IsNil || !seen.Add(handle)) continue;
                 var definition = assembly.Metadata.GetMethodDefinition(handle);
-                if (definition.GetDeclaringType() != machine.Type || definition.RelativeVirtualAddress == 0 ||
-                    !seen.Add(handle)) continue;
+                if (definition.GetDeclaringType() != machine.Type || definition.RelativeVirtualAddress == 0) continue;
                 var part = session.BorrowInput(assembly, handle);
                 pending.Push(part);
                 yield return part;
@@ -111,7 +162,9 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
         IEnumerable<IL.ILInstruction> group, TypeParameterSubstitution substitution)
     {
         var sites = new Dictionary<IL.ILInstruction, IlInstruction>(ReferenceEqualityComparer.Instance);
-        var original = input.Tree.OriginalRanges.ToLookup(pair => pair.Key.OpCode);
+        // 每个节点通常只覆盖一条指令。按起点和种类索引，避免对循环展开或大量 yield
+        // 的方法反复扫描同类操作。仅内联扩大范围时需要查询其中的其他起点。
+        var original = input.Tree.OriginalRanges.ToLookup(pair => (pair.Key.OpCode, pair.Value.Start), pair => pair.Value.End);
         foreach (var node in group)
         {
             // ILSpy 将值类型的原位构造写成 stobj(address, newobj(...))，将 initobj 写成
@@ -128,23 +181,26 @@ internal sealed record RecoveredIterator(ILAstMethodResult Body, MethodDefinitio
             // 选择范围内的生产者，不能直接取末条指令。constrained. 的成员记录在前缀起点。
             var code = node is IL.NewObj { ILRangeIsEmpty: true } ? IL.OpCode.StObj : node.OpCode;
             IlInstruction? site = null;
-            foreach (var (_, range) in original[code])
+            for (int offset = owner.StartILOffset; offset < owner.EndILOffset; offset++)
+            foreach (var end in original[(code, offset)])
             {
-                if (range.Start < owner.StartILOffset || range.End > owner.EndILOffset) continue;
+                if (end > owner.EndILOffset) continue;
                 if (member != null)
                 {
-                    if (input.Tree.OriginalMembers.TryGetValue(range.Start, out var target))
+                    if (input.Tree.OriginalMembers.TryGetValue(offset, out var target))
                     {
                         if (!target.Equals(member) && !target.Specialize(substitution).Equals(member)) continue;
                     }
                     else if (node is IL.CallInstruction) continue;
                 }
-                if (input.Body.InstructionEndingAt(range.End) is not { } candidate) continue;
+                if (input.Body.InstructionEndingAt(end) is not { } candidate) continue;
                 if (site != null && site.Offset != candidate.Offset) return null;
                 site = candidate;
             }
             if (site != null) sites.Add(node, site);
-            else if (node is IL.CallInstruction or IL.Throw) return null;
+            // 清理方法可能与 Dispose 等长。只要实际成员访问缺失，就不能把它归给该候选。
+            // ILSpy 合成的无范围地址在上方已跳过，其成员由外层读写核对。
+            else if (member != null || node is IL.Throw) return null;
         }
         return new(input.Tree.Method, cleanup, sites);
     }
@@ -202,7 +258,15 @@ internal sealed class IteratorBindings(RecoveredIterator iterator, SourceSymbols
             if (node is IL.LdLen && site.NextOffset < node.EndILOffset &&
                 source.Sites.GetValueOrDefault(site.NextOffset) is [BoundConv conversion])
                 operations = [.. operations, conversion];
+            // 结构体 this 从状态机上的值字段恢复成托管地址。ILSpy 把 ldfld/stfld 还原为
+            // ldobj(this)/stobj(this, value)，沿用该字段的值复制和写入表示，不能再解引用隐藏字段。
+            if (node is IL.LdObj { Target: IL.LdLoc read } && IsReceiver(read) && operations is [BoundLoadField load])
+                operations = [new BoundLoadIndirect(load.Type, load.NeedsClone)];
+            if (node is IL.StObj { Target: IL.LdLoc write } && IsReceiver(write) && operations is [BoundStoreField store])
+                operations = [new BoundStoreIndirect(store.NeedsClone, store.FieldMarshal)];
             Sites.Add(node, (source, site.Offset, operations));
         }
+
+        bool IsReceiver(IL.LdLoc use) => Storage.GetValueOrDefault(use) is [BoundMakeRef { Target: IrThisReferenceTarget }];
     }
 }

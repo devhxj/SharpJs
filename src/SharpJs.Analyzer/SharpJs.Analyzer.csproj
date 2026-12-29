@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../SharpJs.Bindings.Generator/WhiteList.targets" />
+  <Import Project="../SharpJs.BCL.Generator/WhiteList.targets" />
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>15.0</LangVersion>

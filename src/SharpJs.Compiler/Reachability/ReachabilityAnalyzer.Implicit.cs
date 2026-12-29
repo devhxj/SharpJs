@@ -22,7 +22,7 @@ internal sealed class StructComparison
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         private readonly Dictionary<string, List<JsonGetter>> _jsonGetters = new(StringComparer.Ordinal);
         private readonly HashSet<(string Class, bool ObjectComparison)> _equalityTypes = [];
@@ -342,19 +342,19 @@ internal static partial class ReachabilityAnalyzer
         {
             var metadata = item.Assembly.Metadata;
             var method = metadata.GetMethodDefinition(item.Handle);
-            if (TypeFacts.IsOpenGeneric(target.Inst.TypeArgs)) return false;
             var kind = SuspensionShape.Classify(method.DecodeSignature(_formatter, item.Inst).ReturnType).Kind;
             if (kind is not (StateMachineKind.Iterator or StateMachineKind.AsyncIterator) ||
+                kind == StateMachineKind.AsyncIterator && item.DeclaringType != item.Module.TypeHandle ||
                 StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is not { } machine ||
-                machine.Kind != kind || machine.Type != target.DeclaringType) return false;
+                machine.Kind != kind || machine.CloseIterator(item.Assembly, target.Declaration.Owner) is not { } state) return false;
             // 只沿恢复正文中的调用展开。状态机本身的构造、字段与合成跳转不会进入模块图。
             if (kind == StateMachineKind.Iterator &&
                 session.Iterator(item.Assembly, item.Handle, machine) is { Regions.Count: > 0 } iterator)
             {
-                var members = session.Members(item.Assembly, machine.Type, target.Inst, _formatter);
+                var members = session.Members(item.Assembly, machine.Type, state, _formatter);
                 foreach (var region in iterator.Regions)
                 {
-                    var part = new MethodItem(item.Assembly, region.Method, machine.Type, target.Inst, item.Module);
+                    var part = new MethodItem(item.Assembly, region.Method, machine.Type, state, item.Module);
                     var input = session.BorrowInput(part.Assembly, part.Handle);
                     foreach (var site in region.Sites.Values.Where(s => s.HasToken).DistinctBy(site => site.Offset))
                         FollowReference(part, members, input, site);

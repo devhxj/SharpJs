@@ -54,6 +54,7 @@ public static partial class IrBuilder
         public string Display = display;
         public bool IsInstance = isInstance;
         public bool IsConstructor;
+        public StateMachineDeclaration? StateMachine;
         public bool ReturnsValue;
         public ImmutableArray<IrParameter> Parameters = parameters;
         public ImmutableArray<IrLocal> Locals = locals;

@@ -36,7 +36,7 @@ public sealed class M3ExceptionTests
             }
 
             var script = """
-                import { GetInnerException, GetExceptionMessage } from "./runtime.mjs";
+                import { GetInnerException, GetExceptionMessage } from "./bcl/ExceptionModule.js";
                 import { ThrowNested } from "./exception-constructors.js";
                 let outer;
                 try { ThrowNested(); } catch (e) { outer = e; }

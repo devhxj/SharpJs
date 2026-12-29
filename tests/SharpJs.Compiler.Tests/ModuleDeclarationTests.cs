@@ -199,6 +199,9 @@ public sealed class ModuleDeclarationTests
     [InlineData("library.d.mts")]
     [InlineData("runtime.d.mts")]
     [InlineData("runtime.d.mts/app.js")]
+    [InlineData("runtime.mjs")]
+    [InlineData("runtime.mjs/child.js")]
+    [InlineData("bcl/NumericModule.js")]
     public void UserPathsAreOnlyReservedWhenOwnedByAGeneratedModule(string path)
     {
         using var fixture = new MetadataFixture();
@@ -213,12 +216,10 @@ public sealed class ModuleDeclarationTests
     [InlineData("./ runtime.mjs")]
     [InlineData("a\tb.js")]
     [InlineData("\na.js")]
-    [InlineData("runtime.mjs/child.js")]
     [InlineData("../escape.js")]
     [InlineData("sub/../../escape.js")]
     [InlineData("/abs.js")]
     [InlineData("C:/abs.js")]
-    [InlineData("runtime.mjs")]
     [InlineData(".sharpjs.hash")]
     public void Analyze_UnsafeOrReservedModulePath_ReportsSJS0001(string badPath)
     {

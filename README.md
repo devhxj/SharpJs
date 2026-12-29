@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,738 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C738-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="318 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-318-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,887 项回归测试通过" src="https://img.shields.io/badge/tests-4%2C887-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="348 个 C# 语言样本通过" src="https://img.shields.io/badge/C%23%20cases-348-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="测试访问了全部 98 种有效 ILSpy 节点" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 
@@ -68,10 +68,10 @@ node artifacts/greetings/demo.mjs
 <details>
 <summary>查看生成的模块和 TypeScript 声明</summary>
 
-`features/greetings.js` 从 `clr/StringModule.js` 导入字符串拼接函数。部署时请保留输出目录中的相对路径。
+`features/greetings.js` 从 `bcl/StringModule.js` 导入字符串拼接函数。部署时请保留输出目录中的相对路径。
 
 ```js
-import { _ed4005d0c4e10889 } from "../clr/StringModule.js";
+import { _ed4005d0c4e10889 } from "../bcl/StringModule.js";
 
 export function Create(name) {
   return _ed4005d0c4e10889("Hello, ", name);

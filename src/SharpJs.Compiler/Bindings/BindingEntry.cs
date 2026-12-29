@@ -28,8 +28,6 @@ public sealed record SelfHostedBinding(
 {
     /// <summary>仅构建时核实的自举映像可以参与依赖内置表示约定的结构恢复。</summary>
     internal bool IsBuiltIn => WhiteList.Find(Assembly) != null;
-    /// <summary>运行时模块独立收集方法闭包，与普通自举模块共用导入语义。</summary>
-    internal bool IsRuntime => RuntimeModuleCatalog.IsRuntimeAssembly(Assembly);
 }
 
 /// <summary>由完整 CIL 签名索引的基础适配或限制。Import 的实现必须来自当前映像。</summary>

@@ -1,4 +1,8 @@
-import { Box as Box$1, Clone, CreateArray, CreateDelegate, CreateReference, DivideInt32, EnsureNotNull, GetArrayElement, IsInstance, NullableBox, NullableCompare, NullableEquals, NullableUnbox, NullableValue, SetArrayElement, UnboxAny } from "./runtime.mjs";
+import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
+import { CreateDelegate } from "./bcl/DelegateModule.js";
+import { NullableBox, NullableCompare, NullableEquals, NullableUnbox, NullableValue } from "./bcl/NullableModule.js";
+import { DivideInt32 } from "./bcl/NumericModule.js";
+import { Box as Box$1, Clone, CreateReference, EnsureNotNull, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
 class $Example_Digits {
   $type = "Digits";

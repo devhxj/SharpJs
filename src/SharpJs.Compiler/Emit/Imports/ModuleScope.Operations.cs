@@ -17,6 +17,8 @@ public static partial class JsEmitter
 
             if (ir.StateMachine?.Kind == StateMachineKind.AsyncIterator)
                 UseHelper(RuntimeOp.AsyncIterable);
+            if (ir.Iterator != null && ir.IsInstance && ir.Parameters[0].IsValueType)
+                UseHelper(RuntimeOp.CopyValue);
             var (sites, helpers, locals) = Frontend.Dependencies(ir);
             foreach (var local in locals)
                 if (local.StructInitJsType is { } initType)
@@ -49,6 +51,19 @@ public static partial class JsEmitter
                     CollectOperation(op, cctorFieldReads);
         }
 
+        /// <summary>看完跨模块调用和委托后决定是否需要托管游标。收集依赖和生成包装使用同一决策。</summary>
+        public void CollectIterator(IrMethod ir, bool isExport)
+        {
+            if (ir.Iterator is not { } iterator || isExport && !Frontend.HasManagedCaller(ir)) return;
+            // 纯查询直接消费 Symbol.iterator。只有显式接口枚举、类型测试或直接游标会观察托管状态。
+            if (SuspensionShape.Classify(ir.ReturnType).Reusable && iterator.Interfaces == null && !requirements.OpensIterators)
+                return;
+            requirements.ManagedIterators.Add(ir);
+            UseHelper(RuntimeOp.IteratorCursor);
+            if (iterator.ElementBox is IrBuilder.EnumDescriptor) UseHelper(RuntimeOp.EnumToString);
+            if (iterator.ElementBox != null) CollectDefault(iterator.Element!);
+        }
+
         private void CollectArray(IrArrayLayout layout, int rank)
         {
             UseHelper(IrArrayLayout.Allocation(rank));
@@ -60,12 +75,7 @@ public static partial class JsEmitter
         private void CollectOperation(BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
         {
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
-            {
                 Frontend.ObserveCall(referenced, addressTaken);
-                // 运行时方法闭包也沿真实调用体收集。委托里的私有调用与直接调用共用此入口。
-                if (fromModulePath == Outputs.Runtime && !referenced.IsCrossModule)
-                    requirements.Helpers.Add(referenced.JsName);
-            }
             // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
             if (op is BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null })
                 UseHelper(RuntimeOp.NullCheck);
@@ -126,12 +136,6 @@ public static partial class JsEmitter
                 case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
                     _imports.AddPeer(target, JsNaming.SetterName(name));
                     break;
-                case BoundLoadStaticField { IsInternalTypeField: false } load:
-                    RuntimeFields?.Add(load.JsName);
-                    break;
-                case BoundStoreStaticField { IsInternalTypeField: false } store:
-                    RuntimeFields?.Add(store.JsName);
-                    break;
                 case BoundStoreField store:
                     if (store.NeedsClone) UseHelper(RuntimeOp.StoreStructField);
                     if (!store.ReceiverIsByRef && !store.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
@@ -173,7 +177,7 @@ public static partial class JsEmitter
                     break;
                 case BoundCall { Target: { Web: { Arguments.IsDefault: false } host } target }:
                     if (target is IrHostCallTarget { RequiresNullCheck: true }) UseHelper(RuntimeOp.NullCheck);
-                    // 数组展开后只对单个动态值投影。最终 ESTree 未引用的名字由 RuntimeImports 删除。
+                    // 数组展开后只对单个动态值投影。最终 ESTree 未引用的名字由 ModulePruning 删除。
                     foreach (var argument in host.Arguments)
                     {
                         if (argument == HostArgument.SpreadValues) UseHelper(RuntimeOp.HostArguments);
@@ -181,7 +185,8 @@ public static partial class JsEmitter
                     }
                     break;
                 case BoundCall { Target: IrBoundCallTarget target }:
-                    UseSelfHosted(target.Binding);
+                    UseSelfHosted(target.Binding.SelfHosted!);
+                    if (target.OpensIterator) requirements.OpensIterators = true;
                     if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (target.ArrayFactory is { } factory)
                     {

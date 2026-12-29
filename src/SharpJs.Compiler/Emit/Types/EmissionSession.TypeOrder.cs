@@ -46,7 +46,7 @@ public static partial class JsEmitter
                 if (def.GetGenericParameters().Count > 0 && type.TypeArgs.IsDefaultOrEmpty) continue;
                 if (TypeFacts.IsOpenGeneric(type.TypeArgs)) continue;
                 var assembly = set.IndexOf(type.Assembly);
-                if (moduleByType.ContainsKey((assembly, type.Token))) continue;
+                if (catalog.ByType.ContainsKey((assembly, type.Token))) continue;
                 byKey.TryAdd((assembly, type.Token, type.InstantiationKey), type);
             }
 

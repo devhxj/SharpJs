@@ -92,11 +92,11 @@ public sealed class ScalarTextEmissionTests : TranslationTest
             Assert.Single(masks, n => n.Value == (System.Numerics.BigInteger.One << 63));
             Assert.Contains("EnumToString(value,", text);
             Assert.DoesNotContain("CreateReference", text);
-            var runtime = FileText("runtime.mjs");
+            var runtime = string.Join('\n', result.GeneratedModules.Paths.Select(FileText));
             Assert.DoesNotContain("CreateDelegate", runtime);
             Assert.DoesNotContain("DecorateDelegate", runtime);
             Assert.DoesNotContain(".split(", runtime);
-            var box = Functions(Parse(result, "runtime.mjs"))["BoxEnum"];
+            var box = Functions(Parse(result, "bcl/EnumModule.js"))["BoxEnum"];
             Assert.Single(Nodes(box).OfType<AssignmentExpression>(), a =>
                 a.Left is MemberExpression { Computed: false, Property: Identifier { Name: "$enum" } } &&
                 a.Right is Identifier { Name: "map" });

@@ -46,7 +46,12 @@ internal sealed class ModuleImports(string fromModulePath)
 
     public void AddPeer(string target, string symbol)
     {
-        if (target == fromModulePath) return;
+        if (target == fromModulePath)
+        {
+            // 同一模块中的自举调用和合并后的类都依赖本地声明，不能被恢复为另一函数的局部函数。
+            LocalReferences.Add(symbol);
+            return;
+        }
         AddNamed(JsNaming.RelativeSpecifier(fromModulePath, target), symbol);
         if (!_peerExports.TryGetValue(target, out var exports))
             _peerExports[target] = exports = new SortedSet<string>(StringComparer.Ordinal);
@@ -59,8 +64,7 @@ internal sealed class ModuleImports(string fromModulePath)
         _usedNames.UnionWith(source._usedNames);
         foreach (var (path, names) in source._peerExports)
             foreach (var name in names)
-                if (path == fromModulePath) LocalReferences.Add(name);
-                else AddPeer(path, name);
+                AddPeer(path, name);
     }
 
     public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required)

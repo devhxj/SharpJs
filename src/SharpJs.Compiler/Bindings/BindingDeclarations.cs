@@ -45,10 +45,13 @@ internal readonly record struct ComparisonArgument(int Parameter, int Argument, 
     }
 }
 
+/// <summary>内部映像内一个自举方法的完整导出身份。成员和指令可同时引用同一实现。</summary>
+internal sealed record ModuleExport(int Token, string ModulePath, string ExportName);
+
 /// <summary>生成器将声明按完整签名写入 WhiteList，扫描器再用对应模块的令牌定位实现。</summary>
-internal sealed record MemberDeclaration(string Signature, BindingKind Kind, int Token, string? InlineTemplate,
+internal sealed record MemberDeclaration(string Signature, BindingKind Kind, ModuleExport? Implementation, string? InlineTemplate,
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation, bool CompilerGenerated = false,
-    string? TargetAssembly = null, string? ModulePath = null, string? ExportName = null,
+    string? TargetAssembly = null,
     ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false, ComparisonArgument? Comparison = null,
     int? OutDefault = null, string? ResultDefinition = null);
 
@@ -59,12 +62,13 @@ internal readonly record struct RuntimeDefault(RuntimeOp Operation, int Argument
 /// <remarks>只记录可序列化的数据。令牌仅在同一 MVID 下有效，不能跨编译复用已打开的程序集。</remarks>
 internal sealed class BindingDeclarations
 {
+    /// <summary>包括只被直接调用、没有成员或指令索引的模块。这里的声明不构成应用入口。</summary>
+    public List<ModuleDeclaration> Modules { get; } = [];
     public Dictionary<string, string?> Types { get; } = new(StringComparer.Ordinal);
     public List<MemberDeclaration> Members { get; } = [];
     public Dictionary<string, RuntimeDefault> Defaults { get; } = new(StringComparer.Ordinal);
-    /// <summary>运行时操作到实际实现的 MethodDef 令牌。成员签名与纯 CIL 操作共享这一份实现身份。</summary>
-    public Dictionary<RuntimeOp, int> Operations { get; } = [];
-    public string? RuntimePath { get; set; }
+    /// <summary>纯 CIL 操作与有成员签名的协议都指向声明模块的实际导出。</summary>
+    public Dictionary<RuntimeOp, ModuleExport> Operations { get; } = [];
 
     /// <summary>从 GetEnumerator 的返回类型推导验证器需要识别的游标协议拥有者。</summary>
     internal IEnumerable<string> CollectionCursors()
@@ -81,10 +85,10 @@ internal sealed class BindingDeclarations
     internal static Guid ModuleVersionId(LoadedAssembly assembly) =>
         assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid);
 
-    internal void RegisterOperation(RuntimeOp operation, int token)
+    internal void RegisterOperation(RuntimeOp operation, ModuleExport export)
     {
-        if (!Operations.TryAdd(operation, token) && Operations[operation] != token)
-            throw new InvalidDataException($"Duplicate implementation for {operation}: {Operations[operation]:X8}, {token:X8}.");
+        if (!Operations.TryAdd(operation, export) && Operations[operation] != export)
+            throw new InvalidDataException($"Duplicate implementation for {operation}: {Operations[operation]}, {export}.");
     }
 
     // 运行时操作按独立协议提供零个或一个类型实参。

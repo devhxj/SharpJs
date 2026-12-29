@@ -65,7 +65,7 @@ public static partial class JsEmitter
             }
 
             // 链接前模块身份必须唯一。声明、映射和所需目录要等裁剪完毕才能按实际文件核对。
-            var paths = modules.Select(m => m.ModulePath).Append(catalog.Outputs.Runtime);
+            var paths = modules.Select(m => m.ModulePath);
             foreach (var group in paths.GroupBy(p => p, ModuleOutputPath.Comparer).Where(g => g.Count() > 1))
                 diagnostics.Add(new(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error, $"模块输出路径冲突：{group.Key}。"));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return;

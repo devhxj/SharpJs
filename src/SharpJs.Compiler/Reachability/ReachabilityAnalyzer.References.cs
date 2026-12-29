@@ -10,7 +10,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         /// <summary>按闭合实例展开 ILSpy 可达块内的引用。无法读取方法体时只跳过该实例。</summary>
         private void Process(MethodItem item)

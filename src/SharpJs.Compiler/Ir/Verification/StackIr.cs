@@ -98,6 +98,8 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     internal PrimitiveTypeCode DefaultComparison { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
     internal IrArrayLayout? ArrayFactory { get; init; }
+    /// <summary>接收者可以是恢复后的生成器序列。具体集合自己的 GetEnumerator 不需要生成器协议。</summary>
+    internal bool OpensIterator { get; init; }
 }
 
 public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget;
@@ -369,6 +371,7 @@ public sealed partial class IrMethod
     internal LoadedAssembly? Assembly { get; init; }
     internal MethodDefinitionHandle MethodHandle { get; init; }
     internal StateMachineDeclaration? StateMachine { get; init; }
+    internal IteratorLayout? Iterator { get; init; }
     internal Instantiation Instantiation { get; init; } = Instantiation.Empty;
     public required string DisplayName { get; init; }
     public required string JsName { get; init; }

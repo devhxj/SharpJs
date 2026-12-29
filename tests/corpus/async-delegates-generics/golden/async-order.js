@@ -1,4 +1,6 @@
-import { AwaitAsync, CreateAsyncBuilder, CreateReference, DivideInt32, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
+import { DivideInt32 } from "./bcl/NumericModule.js";
+import { CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
+import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
 
 class $Example_AsyncOrder$Compute$State2 {
   $type = "AsyncOrder/<Compute>d__2";

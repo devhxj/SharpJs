@@ -119,7 +119,7 @@ public sealed class NativeExceptionTests
         Assert.Contains("BlockContainer", loop.VisitedNodes);
         Assert.Contains(loop.Protocols, p => p.Kind == "await.resume");
         Assert.DoesNotContain("switch ($pc)", script);
-        var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs").Content;
+        var runtime = string.Join('\n', result.Files.Where(f => result.GeneratedModules.Contains(f.RelativePath)).Select(f => f.Content));
         Assert.DoesNotContain("_activeHandler", runtime);
         Assert.DoesNotContain("EnterHandler", runtime);
     }
@@ -136,7 +136,7 @@ public sealed class NativeExceptionTests
         await File.WriteAllTextAsync(file, """
             import assert from "node:assert/strict";
             import * as cases from "./exceptions.js";
-            import * as runtime from "./runtime.mjs";
+            import * as runtime from "./bcl/ExceptionModule.js";
             const error = Object.freeze(new Error("frozen"));
             assert.equal("_activeHandler" in runtime, false);
             assert.throws(cases.ThrowDerivedException, e => e instanceof Error &&
@@ -210,13 +210,13 @@ public sealed class NativeExceptionTests
         await File.WriteAllTextAsync(file, """
             import assert from "node:assert/strict";
             import { Count as count, Sum as sum, First as first, ToList as materialize,
-                     Where as where, Select as select } from "./clr/EnumerableModule.js";
+                     Where as where, Select as select } from "./bcl/EnumerableModule.js";
             function list(source) {
               const type = "System.Collections.Generic.List<int32>";
               const result = materialize(source, type, "System.Int32");
               assert.equal(result.$type, type);
               assert.equal(result.$elementBox, "System.Int32");
-              assert.equal(result.$listVersion, 0);
+              assert.equal(result.$version, 0);
               return Array.from(result);
             }
             const readError = new Error("read"), closeError = new Error("close");

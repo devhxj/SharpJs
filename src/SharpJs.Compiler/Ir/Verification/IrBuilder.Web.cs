@@ -45,7 +45,7 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{method.FullSignature} 的 [ESInline] 只能标在 extern 成员上。");
         var count = create ? method.Signature.ParameterTypes.Length : ArgumentCount(method.Signature);
         // 自举模块的原语会直接读取 CLR 装箱身份，不能再次套用对外边界。
-        var web = ctx.Bindings.Sources.Contains(method.Assembly) ? null : ProjectSignature(ref ctx, method, create);
+        var web = ctx.Bindings.IsProducer(method.Assembly) ? null : ProjectSignature(ref ctx, method, create);
         if (!TryPopArgs(ref ctx, insn, count, out var args)) return false;
         return LowerInline(ref ctx, insn, method.FullSignature, template, args,
             create ? method.OwnerType(closed: true) : method.Signature.ReturnType, create, web: web);

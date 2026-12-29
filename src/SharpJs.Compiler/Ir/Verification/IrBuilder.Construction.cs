@@ -112,6 +112,9 @@ public static partial class IrBuilder
         }
 
         if (!TryPopArgs(ref ctx, insn, sig.ParameterTypes.Length, out var args)) return false;
+        // 和可达性共用已解析的构造器身份。保留实际的类型实参顺序，避免再次解码入口的引用站点。
+        if (ctx.StateMachine is { } machine && machine.CloseIterator(ctx.OwnerAssembly, method.Declaration.Owner) is { } state)
+            ctx.StateMachine = machine with { Instance = state };
         typeInfo = method.OwnerType(closed: true);
         var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
         var st = isStruct ? StackType.ValueType : StackType.Object;

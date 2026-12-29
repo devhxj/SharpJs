@@ -155,14 +155,14 @@ public sealed class SourceMapTests
     }
 
     [Fact]
-    public void SelfHostedRuntimeAndBindingsUseTheirOwnDocuments()
+    public void BootstrapModulesMapToTheirOwnSourceDocuments()
     {
         var result = Compile(Corpus("exceptions", "Exceptions.dll"));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        var runtime = result.Files.Single(f => f.RelativePath == "runtime.mjs.map").Content;
-        Assert.Contains("RuntimeModule.", runtime, StringComparison.Ordinal);
+        var runtime = result.Files.Single(f => f.RelativePath == "bcl/ExceptionModule.js.map").Content;
+        Assert.Contains("ExceptionModule.", runtime, StringComparison.Ordinal);
         Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
-        var bindings = result.Files.Single(f => f.RelativePath == "clr/StringModule.js.map").Content;
+        var bindings = result.Files.Single(f => f.RelativePath == "bcl/StringModule.js.map").Content;
         Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
     }
 }

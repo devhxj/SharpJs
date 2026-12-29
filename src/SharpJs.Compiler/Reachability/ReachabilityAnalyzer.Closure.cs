@@ -10,7 +10,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         private string InstanceKey(LoadedAssembly assembly, EntityHandle handle, string instantiationKey) =>
             $"{set.IndexOf(assembly)}|{MetadataTokens.GetToken(handle):X8}|{instantiationKey}";
@@ -18,19 +18,18 @@ internal static partial class ReachabilityAnalyzer
         /// <summary>按声明类型确定依赖归属。每个来源都要登记边，因此调用方必须先于成员去重执行此操作。</summary>
         private ModuleRecord? RecordDependency(ModuleRecord from, LoadedAssembly assembly, TypeDefinitionHandle declaring, string member)
         {
-            if (!_moduleByType.TryGetValue((set.IndexOf(assembly), MetadataTokens.GetToken(declaring)), out var module))
+            if (!catalog.ByType.TryGetValue((set.IndexOf(assembly), MetadataTokens.GetToken(declaring)), out var module))
                 return null;
-            if (from != module)
+            if (from != module && !bindings.IsProducer(from.Assembly) && !bindings.IsProducer(assembly))
                 _edges.Add(new ModuleEdge(from.OutputPath, module.OutputPath, member));
             return module;
         }
 
-        /// <summary>绑定截断原始调用。自托管实现仍有需要扫描的 IL，并继承当前模块的依赖归属。</summary>
+        /// <summary>从目标签名转到对应自举实现。直接调用、委托和默认值工厂共享队列。</summary>
         private void RecordBindingHit(string fullSignature, BindingEntry binding, ModuleRecord fromModule)
         {
             _bound.TryAdd(fullSignature, new BoundReference(fullSignature, binding));
-            // 运行时闭包由最终导入驱动，不能在业务模块下重复展开其私有依赖。
-            if (binding.SelfHosted is { IsRuntime: false } sh)
+            if (binding.SelfHosted is { } sh)
             {
                 var declaring = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).GetDeclaringType();
                 EnqueueMethod(new ResolvedMethod(sh.Assembly, sh.Handle, Instantiation.Empty, declaring), "binding:" + fullSignature, fromModule);
@@ -81,6 +80,9 @@ internal static partial class ReachabilityAnalyzer
             if (existing is not null) return;
             _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
 
+            // 自举声明不是导出根。首个实际调用也要触发所属模块静态字段和初始化器的依赖发现。
+            if (module != null && bindings.IsProducer(target.Assembly))
+                QueueStaticConstructor(target.Assembly, target.DeclaringType, Instantiation.Empty, module);
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
             session.Records.Observe(target.Assembly, target.DeclaringType, target.Handle, _formatter);
             if (FrameworkAssembly.IsFramework(target.Assembly))
@@ -136,8 +138,8 @@ internal static partial class ReachabilityAnalyzer
             // 避免直到发射类时才发现其读取的其他类型。模块本身已作为入口登记。
             var managed = !FrameworkAssembly.IsFramework(assembly) ||
                 _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter);
-            if (managed && module == null && field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
-                QueueStaticConstructor(assembly, declaring, inst, fromModule);
+            if (managed && field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
+                QueueStaticConstructor(assembly, declaring, inst, module ?? fromModule);
             // 字段已经登记模块边。仅补类型行，避免额外产生类型边。
             MarkOwner(owner, null);
         }

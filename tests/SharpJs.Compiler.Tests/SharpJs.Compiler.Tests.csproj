@@ -26,7 +26,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../src/SharpJs.Bindings.Generator/BindingDeclarationReader.cs" Link="Infrastructure/BindingDeclarationReader.cs" />
+    <Compile Include="../../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs" Link="Infrastructure/BindingDeclarationReader.cs" />
     <ProjectReference Include="../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
     <ProjectReference Include="../differential/Differential/Differential.csproj" />

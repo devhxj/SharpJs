@@ -64,7 +64,7 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
 
                 if (TryGetModulePath(moduleAttr, out var path))
                 {
-                    if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason, [WhiteList.RuntimePath]))
+                    if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason))
                     {
                         symbolContext.ReportDiagnostic(Diagnostic.Create(
                             DiagnosticDescriptors.ModuleWithoutPath,

@@ -1,5 +1,8 @@
-import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./clr/StringModule.js";
-import { CastClass, Clone, CombineDelegates, CreateArray, CreateDelegate, CreateReference, DivideInt32, EnsureNotNull, GetArrayElement, GetArrayLength, IsInstance, SetArrayElement, SubtractCheckedInt32 } from "./runtime.mjs";
+import { CreateArray, GetArrayElement, GetArrayLength, SetArrayElement } from "./bcl/ArrayModule.js";
+import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+import { DivideInt32, SubtractCheckedInt32 } from "./bcl/NumericModule.js";
+import { CastClass, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
 class $Example_Accumulator {
   $type = "Accumulator";

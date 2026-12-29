@@ -65,7 +65,7 @@ public static partial class JsEmitter
                 new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
         }
         if (iterator)
-            w.Add(new ReturnStatement(RenderIterator(ir, imports, body, function)));
+            w.Add(new ReturnStatement(RenderIterator(ir, imports, w, body, function)));
 
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report
@@ -75,30 +75,60 @@ public static partial class JsEmitter
         return result;
     }
 
-    private static Expression RenderIterator(IrMethod ir, ModuleScope imports, StatementBuilder body, StructuredMethodIr function)
+    /// <summary>生成同步和异步游标。入口只求值一次，序列的每次枚举都有独立的执行环境。</summary>
+    private static Expression RenderIterator(IrMethod ir, ModuleScope imports, StatementBuilder outer,
+        StatementBuilder body, StructuredMethodIr function)
     {
         var asynchronous = function.Suspension == StateMachineKind.AsyncIterator;
         var reusable = SuspensionShape.Classify(ir.ReturnType).Reusable;
+        // generator 方法中的 this 默认为序列本身。引用接收者应绑定原对象；值接收者必须在调用入口
+        // 拍下副本，再从这个副本开始每次枚举，否则创建后的写入或上一次推进会污染下一个游标。
+        Expression? receiver = ir.IsInstance ? new ThisExpression() : null;
+        bool copyReceiver = ir.IsInstance && ir.Parameters[0].IsValueType;
+        if (copyReceiver)
+        {
+            receiver = imports.RuntimeCall(RuntimeOp.CopyValue, receiver!);
+            if (reusable)
+            {
+                var name = "$receiver";
+                while (imports.Reserved(name)) name += "$";
+                outer.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
+                    new VariableDeclarator(new Identifier(name), receiver))));
+                receiver = imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier(name));
+            }
+        }
         // 只读参数由生成器直接捕获。写入和取址都可能改变调用方眼中的值，
         // 这些参数在每个游标中独占存储，不允许调用 Symbol.iterator 时传入的额外参数覆盖它们。
-        var mutable = reusable ? ir.Parameters.Where(p =>
+        var mutable = reusable ? ir.Parameters.Skip(ir.IsInstance ? 1 : 0).Where(p =>
             function.Parameters[p.Index] is { StoreCount: > 0 } or { AddressCount: > 0 }).ToArray() : [];
         var parameters = NodeList.From(mutable.Select(static p => (Node)new Identifier(p.Name)).ToArray());
         var generator = new FunctionExpression(null, parameters, BodyOf(body.Items), generator: true, async: asynchronous);
-        if (!reusable) return Invoke(generator);
+        Expression OpenCursor()
+        {
+            var args = mutable.Select(p => p.IsValueType
+                ? (Expression)imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier(p.Name))
+                : new Identifier(p.Name));
+            return receiver == null ? Invoke(generator, [.. args]) : Invoke(Member(generator, "call"), [receiver, .. args]);
+        }
+        Expression ManagedResult(Expression value)
+        {
+            if (ir.Iterator is not { } layout || !imports.UsesManagedCursor(ir)) return value;
+            var box = layout.ElementBox is IrBuilder.EnumDescriptor table ? imports.EnumTable(table) : Constant(layout.ElementBox);
+            var initial = layout.ElementBox == null ? Null() : imports.Initializer(layout.Element!);
+            return imports.RuntimeCall(RuntimeOp.IteratorCursor, value, ExprBoolean(reusable), Constant(layout.Interfaces), box, initial);
+        }
+        if (!reusable) return ManagedResult(OpenCursor());
 
         var key = Member(new Identifier("Symbol"), asynchronous ? "asyncIterator" : "iterator");
         Expression factory = generator;
-        if (mutable.Length > 0)
-        {
-            var cursor = Invoke(generator, mutable.Select(p => p.IsValueType
-                ? (Expression)imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier(p.Name))
-                : new Identifier(p.Name)).ToArray());
-            factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), cursor, expression: true, async: false);
-        }
+        if (mutable.Length > 0 || copyReceiver)
+            factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), OpenCursor(), expression: true, async: false);
+        else if (receiver != null)
+            factory = Invoke(Member(generator, "bind"), receiver);
         var iterable = new ObjectExpression(NodeList.From<Node>(new ObjectProperty(PropertyKind.Init, key,
             factory, computed: true, shorthand: false, method: factory == generator)));
-        if (!asynchronous || !imports.Frontend.HasManagedCaller(ir)) return iterable;
+        if (!asynchronous) return ManagedResult(iterable);
+        if (!imports.Frontend.HasManagedCaller(ir)) return iterable;
         Expression Slot(string name) => Literal(MethodDispatch.AsyncSlot(ir.Context!, ir.ReturnType.Args[0], name));
         return imports.RuntimeCall(RuntimeOp.AsyncIterable, iterable, Slot("GetAsyncEnumerator"),
             Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"));

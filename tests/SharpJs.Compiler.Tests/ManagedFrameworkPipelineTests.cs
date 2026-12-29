@@ -119,8 +119,8 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             {
                 var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
                 var references = result.Reachability.BoundReferences;
-                var math = Assert.Single(result.Files, f => f.RelativePath == "clr/MathModule.js").Content;
-                Assert.True(result.GeneratedModules.Contains("clr/SRModule.js"));
+                var math = Assert.Single(result.Files, f => f.RelativePath == "bcl/MathModule.js").Content;
+                Assert.True(result.GeneratedModules.Contains("bcl/SRModule.js"));
                 Assert.DoesNotContain("MathOps.ClampShort", math);
                 Assert.DoesNotContain("ThrowInvalidUnsignedBounds", math);
                 Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
@@ -163,8 +163,8 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             public static class Absolute { public static int Run(short x) => System.Math.Abs(x); }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains("clr/SRModule.js", result.GeneratedModules.Paths);
-        Assert.DoesNotContain("clr/MathModule.js", result.GeneratedModules.Paths);
+        Assert.Contains("bcl/SRModule.js", result.GeneratedModules.Paths);
+        Assert.DoesNotContain("bcl/MathModule.js", result.GeneratedModules.Paths);
         Assert.DoesNotContain(result.Files, f => f.Content.Contains("Argument_MinMaxValue", StringComparison.Ordinal));
     }
 
@@ -198,8 +198,8 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             {
                 var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
                 var references = result.Reachability.BoundReferences;
-                Assert.True(result.GeneratedModules.Contains("clr/UnsafeModule.js"));
-                Assert.False(result.GeneratedModules.Contains("clr/MathModule.js"));
+                Assert.True(result.GeneratedModules.Contains("bcl/UnsafeModule.js"));
+                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
                 Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
                 foreach (var key in new[]
                 {
@@ -213,7 +213,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     Assert.Contains(methods, m => m.Method == key);
                 Assert.Contains(references, r => r.FullSignature ==
                     "generic<2> uint32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)");
-                var producer = Assert.Single(result.Files, f => f.RelativePath == "clr/UnsafeModule.js").Content;
+                var producer = Assert.Single(result.Files, f => f.RelativePath == "bcl/UnsafeModule.js").Content;
                 Assert.Single(producer.Split("new DataView(").Skip(1));
                 Assert.DoesNotContain("Math.pow(", producer);
                 await Execute(dir, result, """
@@ -378,7 +378,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
                 Assert.All(result.MethodTranslations.Where(m => m.Method.Contains("BitOperations::")),
                     m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
-                Assert.DoesNotContain(result.Files, f => f.RelativePath == "clr/X86Module.js");
+                Assert.DoesNotContain(result.Files, f => f.RelativePath == "bcl/X86Module.js");
                 var js = Assert.Single(result.Files, f => f.RelativePath == "counts.mjs").Content;
                 Assert.DoesNotContain("Unsupported32", js);
                 Assert.DoesNotContain("Unsupported64", js);
@@ -422,7 +422,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var (baseline, optimized, _) = ComparePipelines(path);
             foreach (var result in new[] { baseline, optimized })
             {
-                Assert.Contains(result.Files, f => f.RelativePath == "clr/X86Module.js");
+                Assert.Contains(result.Files, f => f.RelativePath == "bcl/X86Module.js");
                 await Execute(dir, result, """
                     import assert from "node:assert/strict";
                     import * as cpu from "./hardware.mjs";
@@ -551,7 +551,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         Assert.Contains(implemented, t => t.Method.Contains("StrongBox") && t.Instantiation == "<int32>");
         Assert.Contains(implemented, t => t.Method.Contains("StrongBox") && t.Instantiation == "<int64>");
         Assert.DoesNotContain(implemented, t => t.Method.Contains("System.Array::") && t.Method.Contains(" Empty("));
-        Assert.Contains(result.Files, f => f.RelativePath == "clr/ArrayModule.js");
+        Assert.Contains(result.Files, f => f.RelativePath == "bcl/ArrayModule.js");
         Assert.All(implemented, t => Assert.Equal("ILSpy", t.Provider));
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -634,9 +634,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             Assert.Contains(optimized.MethodTranslations, m => m.CompletedStages.Contains("WhitelistOptimization"));
             foreach (var result in new[] { baseline, optimized })
             {
-                Assert.False(result.GeneratedModules.Contains("clr/MathModule.js"));
-                Assert.Contains(new ModuleDependency("groups.mjs", "clr/EnumerableModule.js"), result.ModuleDependencies);
-                Assert.Contains(new ModuleDependency("groups.mjs", "clr/ListT1Module.js"), result.ModuleDependencies);
+                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
+                Assert.Contains(new ModuleDependency("groups.mjs", "bcl/EnumerableModule.js"), result.ModuleDependencies);
+                Assert.Contains(new ModuleDependency("groups.mjs", "bcl/ListT1Module.js"), result.ModuleDependencies);
                 await Execute(directory, result, """
                     import assert from "node:assert/strict";
                     import * as g from "./groups.mjs";
@@ -732,7 +732,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             {
                 Assert.Contains(result.MethodTranslations, t =>
                     t.Assembly == "System.Private.CoreLib" && t.Method == "System.Double::bool IsFinite(float64)");
-                Assert.False(result.GeneratedModules.Contains("clr/MathModule.js"));
+                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
                 await Execute(directory, result, """
                     import assert from "node:assert/strict";
                     import * as t from "./targets.mjs";

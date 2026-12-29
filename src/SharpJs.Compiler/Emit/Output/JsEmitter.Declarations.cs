@@ -38,10 +38,11 @@ public static partial class JsEmitter
                 sb.Append(ir.Parameters[i].Name).Append(": ").Append(ir.Parameters[i].Marshal.DtsType);
             }
             var result = ir.ReturnMarshal.DtsType;
-            if (iterators.Contains(ir) && ir.ReturnType.Args is [var element])
+            if (iterators.Contains(ir))
             {
                 var wrapper = MarshallingTable.IteratorInterface(SuspensionShape.Classify(ir.ReturnType));
-                result = $"{wrapper}<{MarshallingTable.For(element).DtsType}>";
+                var item = ir.ReturnType.Args is [var element] ? MarshallingTable.For(element).DtsType : "unknown";
+                result = $"{wrapper}<{item}>";
             }
             sb.Append("): ").Append(result).Append(";\n");
         }

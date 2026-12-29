@@ -1,5 +1,11 @@
-import { _108a0cebdc4430d6 } from "./clr/StringModule.js";
-import { ArrayDimension, Clone, CreateArray, CreateException, CreateObject, CreateReference, DecimalConstant, GetArrayElement, IsInstance, LiftedAnd, LiftedOr, MonitorAcquire, MonitorExit, NullableValue, ObjectString, ObjectType, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray, TagTask, TaskFromResult, TypeHandle } from "./runtime.mjs";
+import { ArrayDimension, CreateArray, GetArrayElement, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+import { DecimalConstant } from "./bcl/DecimalModule.js";
+import { CreateException } from "./bcl/ExceptionModule.js";
+import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
+import { LiftedAnd, LiftedOr, NullableValue } from "./bcl/NullableModule.js";
+import { Clone, CreateObject, CreateReference, IsInstance, ObjectString, ObjectType, TypeHandle } from "./bcl/RuntimeModule.js";
+import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
 class $Example_Cell {
   $type = "Cell";

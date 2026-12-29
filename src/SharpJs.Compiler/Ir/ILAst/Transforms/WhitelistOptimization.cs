@@ -116,12 +116,12 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
         /// <summary>只消去在同一表达式内创建并立即消费的默认比较器。读取实例身份仍走原工厂。</summary>
         private void TryScalarComparison(Instruction node, IrBoundCallTarget target)
         {
-            if (node.ResultType != StackType.Int32 || target.Binding.SelfHosted?.IsRuntime != true ||
+            if (node.ResultType != StackType.Int32 || target.Binding.SelfHosted?.IsBuiltIn != true ||
                 node.Children is not [Instruction
                 {
                     Operation: BoundCall { DispatchSlot: null, SlotArity: 0, SpreadLast: false, CloneReturn: false,
                         Target: IrBoundCallTarget { Binding: { ExtraArguments: ImportArguments.ResultType,
-                            SelfHosted.IsRuntime: true }, DefaultComparison: var code } factory },
+                            SelfHosted.IsBuiltIn: true }, DefaultComparison: var code } factory },
                     Children: [Instruction { Operation: BoundLoadConst { Value: string } },
                         Instruction { Operation: BoundLoadConst { Value: string payload } }]
                 }, .., Instruction { Operation: BoundLoadConst { Value: string tag } }] || tag != payload)

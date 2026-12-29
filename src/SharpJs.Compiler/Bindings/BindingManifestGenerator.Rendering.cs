@@ -75,10 +75,10 @@ internal static partial class BindingManifestGenerator
         ImmutableArray<TypeParameter> typeGenericParams, Manifest manifest)
     {
         var sb = new StringBuilder();
-        sb.Append("using SharpJs.Bindings;\n\n");
-        sb.Append("namespace SharpJs.Bindings.Core;\n\n");
+        sb.Append("using SharpJs.BCL.Contracts;\n\n");
+        sb.Append("namespace ").Append(WhiteList.AssemblyName).Append(";\n\n");
         sb.Append("/// <summary>为 <c>").Append(EscapeXml(displayTypeName)).Append("</c> 生成的绑定骨架。</summary>\n");
-        sb.Append("// [SharpJs.Web.ESModule(\"clr/").Append(EscapeCSharpString(moduleName)).Append(".js\")]\n");
+        sb.Append("// [SharpJs.Web.ESModule(\"bcl/").Append(EscapeCSharpString(moduleName)).Append(".js\")]\n");
         sb.Append("// [Jazor(Op.Alias, \"").Append(EscapeCSharpString(displayTypeName)).Append("\", \"<TodoJsAlias>\")]\n");
         sb.Append("internal static class ").Append(moduleName).Append(TypeParameters(typeGenericParams))
           .Append(Constraints(typeGenericParams)).Append("\n{\n");

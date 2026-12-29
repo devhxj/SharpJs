@@ -9,12 +9,15 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     /// <summary>非泛型 Current 必须使用声明的元素表示。引用保持身份，可空值和枚举遵循普通装箱规则。</summary>
-    private static object? ElementBox(ref LowerContext ctx, TypeInfo element)
+    private static object? ElementBox(ref LowerContext ctx, TypeInfo element) =>
+        ElementBox(ctx.Set, ctx.Formatter, ctx.Scope, element);
+
+    private static object? ElementBox(AssemblySet set, TypeNameFormatter formatter, LoweringScope scope, TypeInfo element)
     {
-        if (NullableTypeInfo.TryGetUnderlying(ctx.Set, element, out var payload)) element = payload;
-        if (!TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter)) return null;
-        return ctx.Formatter.EnumDefinition(element) is { } definition
-            ? ctx.Scope.EnumTable(ctx.Formatter, definition, element) : TypeFacts.RuntimeTypeTag(element);
+        if (NullableTypeInfo.TryGetUnderlying(set, element, out var payload)) element = payload;
+        if (!TypeFacts.IsValueType(set, element, formatter)) return null;
+        return formatter.EnumDefinition(element) is { } definition
+            ? scope.EnumTable(formatter, definition, element) : TypeFacts.RuntimeTypeTag(element);
     }
 
     private static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(ref LowerContext ctx, TypeInfo element) =>

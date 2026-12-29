@@ -30,14 +30,14 @@ public sealed class M16ContractTests
     }
 
     [Fact]
-    public void CoreBindingsExposeExplicitInterlockedAndSplitOverloads()
+    public void BclBindingsExposeExplicitInterlockedAndSplitOverloads()
     {
-        var coreMembers = WhiteList.CoreBindings.Members.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
-        Assert.Contains("generic<1> T System.Threading.Interlocked::CompareExchange(T&, T, T)", coreMembers);
-        Assert.Contains("int32 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", coreMembers);
-        Assert.DoesNotContain("int64 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", coreMembers);
-        Assert.Contains("instance string[] System.String::Split(char, System.StringSplitOptions)", coreMembers);
-        Assert.DoesNotContain("instance string[] System.String::Split(string[], System.StringSplitOptions)", coreMembers);
+        var bclMembers = WhiteList.Bcl.Members.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("generic<1> T System.Threading.Interlocked::CompareExchange(T&, T, T)", bclMembers);
+        Assert.Contains("int32 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", bclMembers);
+        Assert.DoesNotContain("int64 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", bclMembers);
+        Assert.Contains("instance string[] System.String::Split(char, System.StringSplitOptions)", bclMembers);
+        Assert.DoesNotContain("instance string[] System.String::Split(string[], System.StringSplitOptions)", bclMembers);
     }
 
     [Fact]
@@ -119,9 +119,9 @@ public sealed class M16ContractTests
     [Fact]
     public void FieldsFactoriesAndArrayShapesKeepDistinctContracts()
     {
-        var coreMembers = WhiteList.CoreBindings.Members.ToDictionary(m => m.Signature, StringComparer.Ordinal);
-        Assert.Equal("System.Guid", coreMembers["ldsfld System.Guid System.Guid::Empty"].DefaultValueFor);
-        Assert.True(coreMembers.ContainsKey("ldsflda System.Guid System.Guid::Empty"));
+        var bclMembers = WhiteList.Bcl.Members.ToDictionary(m => m.Signature, StringComparer.Ordinal);
+        Assert.Equal("System.Guid", bclMembers["ldsfld System.Guid System.Guid::Empty"].DefaultValueFor);
+        Assert.True(bclMembers.ContainsKey("ldsflda System.Guid System.Guid::Empty"));
         Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile()", WhiteList.ExpressionFactories);
         Assert.DoesNotContain("instance !0 System.Linq.Expressions.Expression`1::Compile(bool)", WhiteList.ExpressionFactories);
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);

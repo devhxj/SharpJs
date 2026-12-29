@@ -1,0 +1,23 @@
+{
+  "System.Private.CoreLib": {
+    "Arg_ParamName_Name": ["parameter"],
+    "Argument_EmptyString": [],
+    "Argument_InvalidArgumentForComparison": [],
+    "Argument_MinMaxValue": ["minimum", "maximum"],
+    "InvalidOperation_EmptyQueue": [],
+    "InvalidOperation_EnumFailedVersion": [],
+    "InvalidOperation_EnumOpCantHappen": [],
+    "Overflow_Int32": [],
+    "Overflow_Int64": [],
+    "Overflow_NegateTwosCompNum": []
+  },
+  "System.Collections": {
+    "InvalidOperation_EmptyStack": []
+  },
+  "System.Linq": {
+    "MoreThanOneElement": [],
+    "MoreThanOneMatch": [],
+    "NoElements": [],
+    "NoMatch": []
+  }
+}

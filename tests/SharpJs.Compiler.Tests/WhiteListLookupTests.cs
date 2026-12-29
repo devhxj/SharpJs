@@ -110,10 +110,11 @@ public sealed class WhiteListLookupTests
             addModuleAttr: false));
         var producer = Path.Combine(Path.GetDirectoryName(app)!, "Producer.dll");
         ProducerFixture.Emit(producer, """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
+            [SharpJs.Web.ESModule("gate.js")]
             static class Gates
             {
-                [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.MonitorAcquire, "void Gate::Start(object)",
+                [Jazor(Op.Compile, SharpJs.BCL.Contracts.RuntimeOp.MonitorAcquire, "void Gate::Start(object)",
                     TargetAssembly = "Library", RawStack = true, DifferentialCase = "gate")]
                 public static void Enter(object key) { }
             }
@@ -147,7 +148,7 @@ public sealed class WhiteListLookupTests
         using var fixture = new MetadataFixture();
         var producer = Path.Combine(Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!, "Producer.dll");
         ProducerFixture.Emit(producer, """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Messages
             {
                 [Jazor(Op.Inline, "instance string System.Exception::get_Message()", "'adapter'")]

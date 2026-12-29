@@ -28,9 +28,9 @@ var result = new StringBuilder("""
     // Adapted from Jazor.CLR (10dc49ac) by scripts/csharp/sync-bcl.cs.
     // See docs/Jazor-LICENSE.txt. Edit scripts/csharp/bcl-mappings.json to refresh.
     #nullable enable
-    using SharpJs.Bindings;
+    using SharpJs.BCL.Contracts;
 
-    namespace SharpJs.Bindings.Core;
+    namespace SharpJs.BCL;
 
     """);
 foreach (var (module, type, digest, tests, refused, exclusions, optimizations) in inputs)
@@ -86,7 +86,7 @@ foreach (var (module, type, digest, tests, refused, exclusions, optimizations) i
         throw new InvalidDataException("Unmatched framework methods: " + string.Join(", ", tests.Keys.Concat(refused.Keys).Concat(discarded.Keys)));
     result.AppendLine("}");
 }
-const string path = "src/SharpJs.Bindings.Core/module/BclMappings.g.cs";
+const string path = "src/SharpJs.BCL/module/BclMappings.g.cs";
 var output = result.ToString().ReplaceLineEndings("\n");
 if (args[0] == "--write") File.WriteAllText(path, output);
 else if (output != File.ReadAllText(path).ReplaceLineEndings("\n")) throw new InvalidDataException(path);

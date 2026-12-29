@@ -151,6 +151,8 @@ public static partial class IrBuilder
         var target = new IrBoundCallTarget(binding)
         {
             TaskType = TaskTag(returnType),
+            OpensIterator = binding.RuntimeOperation == RuntimeOp.CollectionGetEnumerator && declaringType != null &&
+                SuspensionShape.Classify(declaringType) is { Kind: StateMachineKind.Iterator, Reusable: true },
             DefaultComparison = defaultComparison,
             Signature = fullSig,
             DeclaringScope = declaringType == null ? default : WhiteListLookup.Scope(ctx.Set, declaringType)

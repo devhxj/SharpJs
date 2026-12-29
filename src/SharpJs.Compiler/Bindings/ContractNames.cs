@@ -5,14 +5,6 @@ namespace SharpJs.Compiler.Bindings;
 internal static class ContractNames
 {
     public const string WebAssembly = "SharpJs.Web";
-    public const string CoreBindingsAssembly = "SharpJs.Bindings.Core";
-    public const string RuntimeAssembly = "SharpJs.Runtime";
-
-#if NET11_0_OR_GREATER
-    /// <summary>只有内部自举模块生产白名单。Web 是单独核实的 JS 平台声明映像。</summary>
-    internal static IReadOnlyList<string> Producers { get; } = [CoreBindingsAssembly, RuntimeAssembly];
-#endif
-
     private const string WebNamespace = "SharpJs.Web.";
     public const string ESModuleAttribute = WebNamespace + nameof(ESModuleAttribute);
     public const string ESNameAttribute = WebNamespace + nameof(ESNameAttribute);

@@ -18,21 +18,16 @@ public static partial class JsEmitter
     /// 使用同一批 IR 实例。模块局部名字与导入别名由各自的 ModuleScope 隔离。
     /// </remarks>
     private sealed partial class EmissionSession(
-        AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
+        AssemblySet set, ReachabilityAnalyzer.State graph, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, ModuleCatalog catalog,
         SourceSymbols symbols, StructuredMethodPipeline frontend)
     {
-        private readonly Dictionary<(int Assembly, int Type), ModuleRecord> moduleByType = [];
-        private readonly ILookup<(LoadedAssembly, MethodDefinitionHandle), ReachedMethod> reachedPrivateMethods =
-            reachability.Methods
-                .Where(static m => m.Reason != "export" && !TypeFacts.IsOpenGeneric(m.Inst.TypeArgs) &&
-                    !TypeFacts.IsOpenGeneric(m.Inst.MethodArgs))
-                .ToLookup(static m => (m.Assembly, m.Handle));
+        private ReachabilityResult reachability => graph.Analyze();
+        private ILookup<(LoadedAssembly, MethodDefinitionHandle), ReachedMethod> reachedPrivateMethods = null!;
+        private ILookup<string, ReceiverLimit> dispatchBridges = null!;
         private readonly Dictionary<string, SortedSet<string>> internalExportsByModule = new(StringComparer.Ordinal);
-        private readonly RuntimeRequirements requirements = new();
-        // 所有降级作用域共用闭包中实际发射的接口和框架重写桥。
-        private readonly ILookup<string, ReceiverLimit> dispatchBridges =
-            reachability.DispatchBridges.ToLookup(static bridge => bridge.Slot, static bridge => bridge.Receiver, StringComparer.Ordinal);
+        private readonly EmissionRequirements requirements = new();
+        private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, string), IrMethod> lowered = [];
 
         private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null) =>
             new(moduleNames, symbols)
@@ -49,21 +44,24 @@ public static partial class JsEmitter
             };
 
         private IrMethod? Lower(IrBuilder.LoweringScope scope, ModuleRecord? owner, LoadedAssembly assembly,
-            MethodDefinitionHandle handle, Instantiation? instantiation = null) =>
-            IrBuilder.BuildInScope(set, owner, assembly, moduleByType, handle, formatter, bindings, diagnostics, scope, frontend, instantiation);
+            MethodDefinitionHandle handle, Instantiation? instantiation = null)
+        {
+            // 一次闭包扩张只需验证新发现的方法。共享同一实例可保留已绑定的 ILSpy 树和站点。
+            var key = (assembly, handle, (instantiation ?? Instantiation.Empty).Key);
+            if (lowered.TryGetValue(key, out var existing)) return existing;
+            var ir = IrBuilder.BuildInScope(set, owner, assembly, catalog.ByType, handle, formatter, bindings,
+                diagnostics, scope, frontend, instantiation);
+            if (ir != null) lowered.Add(key, ir);
+            return ir;
+        }
 
         public ImmutableArray<EmittedFile> EmitModules(IReadOnlySet<string>? topLevelAwaitModules,
             out ImmutableArray<ModuleDependency> dependencies)
         {
-            foreach (var module in reachability.Modules.Concat(catalog.Producers))
-                moduleByType[(set.IndexOf(module.Assembly), module.TypeToken)] = module;
-            if (catalog.Runtime?.Module is { } runtimeModule)
-                moduleByType[(set.IndexOf(runtimeModule.Assembly), runtimeModule.TypeToken)] = runtimeModule;
-
-            var modulePlans = PlanModules(topLevelAwaitModules);
-            var types = PlanDependencies(modulePlans);
-            AssignTypes(modulePlans, types);
             dependencies = [];
+            var (modulePlans, types) = PlanDependencies(topLevelAwaitModules);
+            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
+            AssignTypes(modulePlans, types);
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
 
             // 先登记包括类方法在内的跨模块访问。被外部引用的私有成员不能再折叠为局部函数。
@@ -79,22 +77,12 @@ public static partial class JsEmitter
 
             // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
-            RuntimeImports.PruneTypes(documents, catalog.TypeOwners,
+            ModulePruning.PruneTypes(documents, catalog.TypeOwners,
                 frontend.Optimizations?.RewrittenMethods ?? ImmutableHashSet<(string, string)>.Empty);
-            foreach (var plan in modulePlans)
-                if (!plan.IsEntry && !plan.HasInitializer && plan.Classes.Count == 0)
-                    RuntimeImports.PruneBindings(documents, plan.ModulePath, catalog.Outputs.Runtime);
-            if (internalExportsByModule.TryGetValue(catalog.Outputs.Runtime, out var requested))
-                requirements.Helpers.UnionWith(requested);
-            RuntimeImports.Prune(documents, catalog.Outputs.Runtime, requirements.Helpers);
-            if (requirements.Helpers.Count > 0 && EmitRuntime(set, formatter, bindings, catalog, frontend, diagnostics,
-                NewScope(), requirements.Helpers) is { } runtime)
-                documents.Add(runtime);
-
-            var runtimePath = catalog.Outputs.Runtime;
-            var planned = new GeneratedModules(runtimePath, modulePlans.Where(p => !p.IsEntry).Select(p => p.ModulePath).Append(runtimePath));
+            ModulePruning.PruneDependencies(documents, entries);
+            var planned = new GeneratedModules(modulePlans.Where(p => !p.IsEntry).Select(p => p.ModulePath));
             dependencies = ModuleGraph.Link(documents, diagnostics, planned);
-            catalog.Outputs = new(runtimePath, documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
+            catalog.Outputs = new(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
             return Serialize(documents, modulePlans);
         }

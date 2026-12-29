@@ -1,5 +1,4 @@
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
@@ -7,8 +6,8 @@ using IL = ICSharpCode.Decompiler.IL;
 namespace SharpJs.Compiler.Ir;
 
 /// <summary>从自举实现的 ILSpy 树证明首个参数只在入口立即解引用一次。</summary>
-/// <remarks>只沿当前内置自举映像和运行时中的直接调用，按映像和方法定义缓存，不保留可变树。</remarks>
-internal sealed class RuntimeReferenceReads(ILAstSession session, AssemblySet set)
+/// <remarks>只沿当前已验证且无初始化副作用的自举方法之间的直接调用，按映像和方法定义缓存，不保留可变树。</remarks>
+internal sealed class RuntimeReferenceReads(BindingTable? bindings)
 {
     private readonly record struct Method(LoadedAssembly Assembly, MethodDefinitionHandle Handle);
     private readonly Dictionary<Method, bool> proven = [];
@@ -28,24 +27,19 @@ internal sealed class RuntimeReferenceReads(ILAstSession session, AssemblySet se
             return implementation.IsBuiltIn && ReadsOnce(new(implementation.Assembly, implementation.Handle));
 
         return operation is BoundRuntimeCall { DispatchSlot: null, Operation: var protocol } &&
-            WhiteList.Runtime.Operations.TryGetValue(protocol, out var token) &&
-            set.Find(RuntimeModuleCatalog.AssemblyName) is { } runtime && RuntimeModuleCatalog.IsRuntimeAssembly(runtime) &&
-            ReadsOnce(new(runtime, (MethodDefinitionHandle)MetadataTokens.EntityHandle(token)));
+            bindings?.Operations.GetValueOrDefault(protocol) is { } source &&
+            ReadsOnce(new(source.Assembly, source.Handle));
     }
 
     private bool ReadsOnce(Method method)
     {
         if (proven.TryGetValue(method, out var known)) return known;
-        // 转发链可能成环，尚未证明的递归调用不提供任何事实。
-        proven[method] = false;
-        var (assembly, handle) = method;
-        if (!RuntimeModuleCatalog.IsRuntimeAssembly(assembly))
-            return proven[method] = forwarders.TryGetValue(method, out var target) && ReadsOnce(target);
-        if (WhiteList.Runtime.Operations[RuntimeOp.Dereference] == MetadataTokens.GetToken(handle))
+        if (bindings?.Operations.GetValueOrDefault(RuntimeOp.Dereference) is { } dereference &&
+            method == new Method(dereference.Assembly, dereference.Handle))
             return proven[method] = true;
-        if (assembly.Metadata.GetMethodDefinition(handle).RelativeVirtualAddress == 0) return false;
-        return proven[method] = ImmediateRead(assembly, session.BorrowInput(assembly, handle).Tree) is { } next &&
-            ReadsOnce(next);
+        // 只沿已经通过同一管线验证的调用边。转发链可能成环，递归调用本身不提供证明。
+        proven[method] = false;
+        return proven[method] = forwarders.TryGetValue(method, out var target) && ReadsOnce(target);
     }
 
     private Method? ImmediateRead(LoadedAssembly assembly, ILAstMethodResult tree)
@@ -84,9 +78,6 @@ internal sealed class RuntimeReferenceReads(ILAstSession session, AssemblySet se
         // 例如 TupleAddress → TupleItems → Deref。转发期间也不允许先执行其他调用。
         if (!call.Arguments.Skip(1).All(arg => arg is IL.LdLoc or IL.LdcI4 or IL.LdNull or IL.LdStr)) return null;
         var image = call.Method.ParentModule?.MetadataFile;
-        if (ILSpyImageResolver.Matches(image, assembly)) return new(assembly, (MethodDefinitionHandle)token);
-        return set.Find(RuntimeModuleCatalog.AssemblyName) is { } runtime &&
-            RuntimeModuleCatalog.IsRuntimeAssembly(runtime) && ILSpyImageResolver.Matches(image, runtime)
-            ? new(runtime, (MethodDefinitionHandle)token) : null;
+        return ILSpyImageResolver.Matches(image, assembly) ? new(assembly, (MethodDefinitionHandle)token) : null;
     }
 }

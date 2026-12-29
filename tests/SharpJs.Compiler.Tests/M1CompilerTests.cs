@@ -28,7 +28,7 @@ public sealed class M1CompilerTests
     }
 
     [Theory]
-    [InlineData("features/greetings.js", "runtime.mjs", "../runtime.mjs")]
+    [InlineData("features/greetings.js", "bcl/StringModule.js", "../bcl/StringModule.js")]
     [InlineData("a.js", "b.js", "./b.js")]
     [InlineData("a/b/c.js", "a/d.js", "../d.js")]
     [InlineData("a/b.js", "a/c.js", "./c.js")]
@@ -92,13 +92,13 @@ public sealed class M1CompilerTests
         var concatExport = JsNaming.HashName("string System.String::Concat(string, string)");
         Assert.Contains(result.Reachability.BoundReferences, r => r.Binding.RuntimeExport == concatExport);
         Assert.Contains(result.Files, f =>
-            f.RelativePath == "clr/StringModule.js" &&
+            f.RelativePath == "bcl/StringModule.js" &&
             f.Content.Contains($"export function {concatExport}(", StringComparison.Ordinal) &&
             f.Content.Contains(" * string System.String::Concat(string, string)\n", StringComparison.Ordinal) &&
             f.Content.Contains("return (a ?? \"\") + (b ?? \"\");", StringComparison.Ordinal));
-        Assert.DoesNotContain(result.Files, static f => f.RelativePath == "runtime.mjs");
+        Assert.Equal("bcl/StringModule.js", Assert.Single(result.GeneratedModules.Paths));
         var moduleJs = Assert.Single(result.Files, static f => f.RelativePath == "features/greetings.js").Content;
-        Assert.Contains("from \"../clr/StringModule.js\"", moduleJs, StringComparison.Ordinal);
+        Assert.Contains("from \"../bcl/StringModule.js\"", moduleJs, StringComparison.Ordinal);
         Assert.Contains($"import {{ {concatExport} }}", moduleJs, StringComparison.Ordinal);
         Assert.Contains($"return {concatExport}(\"Hello, \", arg0);", moduleJs, StringComparison.Ordinal);
     }
@@ -596,6 +596,6 @@ public sealed class M1CompilerTests
         await File.WriteAllTextAsync(path, script, token);
         var node = await NodeHostClient.RunFileAsync(path, cancellationToken: token);
         Assert.True(node.ExitCode == 0, node.Stderr + "\n" + string.Join("\n", result.Files
-            .Where(f => f.RelativePath != "runtime.mjs").Select(f => f.Content)));
+            .Where(f => !result.GeneratedModules.Contains(f.RelativePath)).Select(f => f.Content)));
     }
 }

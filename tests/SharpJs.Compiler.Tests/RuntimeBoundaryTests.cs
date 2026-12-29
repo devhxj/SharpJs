@@ -247,7 +247,7 @@ public sealed class RuntimeBoundaryTests
         var binding = Assert.IsType<IrBoundCallTarget>(call.Target).Binding;
         Assert.Equal(BindingKind.Import, binding.Kind);
         Assert.Equal(helper, binding.RuntimeOperation);
-        Assert.Equal(WhiteList.Runtime.Operations[helper.Value], binding.SelfHosted?.Token);
+        Assert.Equal(WhiteList.Bcl.Operations[helper.Value].Token, binding.SelfHosted?.Token);
         Assert.Equal(Enumerable.Range(0, shape.Length), call.ArgSlots);
     }
 
@@ -260,15 +260,15 @@ public sealed class RuntimeBoundaryTests
         using var set = fixture.OpenSingle("Registration", b =>
         {
             // 手写损坏的元数据，模拟缺少固定参数的构造签名。正常生产者只通过 ProducerFixture.Emit 生成。
-            var reference = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString(ContractNames.RuntimeAssembly),
-                typeof(SharpJs.Bindings.Op).Assembly.GetName().Version!, default, default, 0, default);
-            var attr = b.AddTypeRef(reference, "SharpJs.Bindings", "JazorAttribute");
-            var op = b.AddTypeRef(reference, "SharpJs.Bindings", "Op");
+            var reference = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString(typeof(SharpJs.BCL.Contracts.Op).Assembly.GetName().Name!),
+                typeof(SharpJs.BCL.Contracts.Op).Assembly.GetName().Version!, default, default, 0, default);
+            var attr = b.AddTypeRef(reference, "SharpJs.BCL.Contracts", "JazorAttribute");
+            var op = b.AddTypeRef(reference, "SharpJs.BCL.Contracts", "Op");
             var ctor = b.AddMemberRef(attr, ".ctor", b.VoidMethodSig(true, 0, p => p.Type(op, true), p => p.String()));
             b.AddStaticClass("", "Module", [new("Run", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.RetBody)], addModuleAttr: false);
             var blob = new BlobBuilder();
             blob.WriteUInt16(1);
-            blob.WriteInt32((int)SharpJs.Bindings.Op.Allowed);
+            blob.WriteInt32((int)SharpJs.BCL.Contracts.Op.Allowed);
             blob.WriteSerializedString(member ? "void Demo::Run()" : "Demo");
             blob.WriteUInt16(0);
             var owner = member ? MetadataTokens.MethodDefinitionHandle(1) : MetadataTokens.EntityHandle(0x20000001);

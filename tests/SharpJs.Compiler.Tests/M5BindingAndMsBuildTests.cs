@@ -65,17 +65,16 @@ public sealed class M5BindingAndMsBuildTests
             caseSteps.Add("language:" + rel);
         }
 
-        var corePath = BindingScanner.FindCoreBindingsPath();
-        Assert.NotNull(corePath);
-        using var coreSet = AssemblySet.Open(corePath);
-        var formatter = new TypeNameFormatter(coreSet);
-        var runtime = coreSet.LoadFile(BindingScanner.FindCoreRuntimePath()!);
+        var bclPath = BindingScanner.FindBclPath();
+        Assert.NotNull(bclPath);
+        using var bclSet = AssemblySet.Open(bclPath);
+        var formatter = new TypeNameFormatter(bclSet);
+        var assembly = bclSet.Main;
         var expected = new HashSet<(string? Scope, string Signature)>();
         var candidates = new List<OptimizationCandidate>();
         var exclusions = new List<OptimizationExclusion>();
         var rawStackSignatures = new HashSet<string>(StringComparer.Ordinal);
         var operations = new Dictionary<Ir.RuntimeOp, int>();
-        foreach (var assembly in new[] { coreSet.Main, runtime })
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
         {
@@ -84,20 +83,19 @@ public sealed class M5BindingAndMsBuildTests
             string key;
             if (attr.Arguments is [_, int id, var signature])
             {
-                Assert.Same(runtime, assembly);
                 var operation = (Ir.RuntimeOp)id;
                 var token = MetadataTokens.GetToken(handle);
                 Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
                 if (signature == null)
                 {
-                    Assert.Equal(SharpJs.Bindings.Op.Import, (SharpJs.Bindings.Op)op);
+                    Assert.Equal(SharpJs.BCL.Contracts.Op.Import, (SharpJs.BCL.Contracts.Op)op);
                     continue;
                 }
                 key = Assert.IsType<string>(signature);
             }
             else key = Assert.IsType<string>(attr.Arguments[1]);
             var scope = attr.Named.GetValueOrDefault("TargetAssembly") as string;
-            if ((SharpJs.Bindings.Op)op == SharpJs.Bindings.Op.Discard)
+            if ((SharpJs.BCL.Contracts.Op)op == SharpJs.BCL.Contracts.Op.Discard)
             {
                 exclusions.Add(new(key, scope, attr.Named.GetValueOrDefault("Note") as string));
                 continue;
@@ -106,7 +104,7 @@ public sealed class M5BindingAndMsBuildTests
             {
                 candidates.Add(new(key, scope, expression, Assert.IsType<string>(attr.Named["DifferentialCase"]),
                     BindingDeclarations.ModuleVersionId(assembly), MetadataTokens.GetToken(handle)));
-                if ((SharpJs.Bindings.Op)op == SharpJs.Bindings.Op.Inline) continue;
+                if ((SharpJs.BCL.Contracts.Op)op == SharpJs.BCL.Contracts.Op.Inline) continue;
             }
             if (attr.Named.GetValueOrDefault("DefaultValueFor") is string defaultType &&
                 string.Equals(key, defaultType, StringComparison.Ordinal)) continue;
@@ -114,11 +112,11 @@ public sealed class M5BindingAndMsBuildTests
             if (attr.Named.GetValueOrDefault("RawStack") is true) rawStackSignatures.Add(key);
         }
         Assert.NotEmpty(expected);
-        Assert.Equal(operations.OrderBy(p => p.Key), WhiteList.Runtime.Operations.OrderBy(p => p.Key));
+        Assert.Equal(operations.OrderBy(p => p.Key), WhiteList.Bcl.Operations.ToDictionary(p => p.Key, p => p.Value.Token).OrderBy(p => p.Key));
         Assert.Equal(Enum.GetValues<Ir.RuntimeOp>().Order(), operations.Keys.Order());
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
-        var allBindings = BindingScanner.LoadBuiltIns(coreSet, diagnostics);
+        var allBindings = BindingScanner.LoadBuiltIns(bclSet, diagnostics);
         Assert.Empty(diagnostics);
         var actual = allBindings.Entries.Select(e => (e.TargetAssembly, e.FullSignature));
         Assert.Equal(expected.Order(), actual.Order());
@@ -381,7 +379,7 @@ public sealed class M5BindingAndMsBuildTests
             Assert.True(exit3 == 0, out3 + "\n" + err3);
             Assert.True(File.Exists(sampleJs));
 
-            var binding = Path.Combine(emitDir, "clr", "MathModule.js");
+            var binding = Path.Combine(emitDir, "bcl", "MathModule.js");
             Assert.False(File.Exists(binding));
             Assert.DoesNotContain("static Max__int32_int32", File.ReadAllText(sampleJs));
             Assert.Contains("x >= y ? x : y", File.ReadAllText(sampleJs));
@@ -510,9 +508,9 @@ public sealed class M5BindingAndMsBuildTests
         Assert.True(emit.ExitCode == 0, emit.Stdout + emit.Stderr);
         var stamp = Path.Combine(dir, IncrementalCache.StampFileName);
         var initial = File.ReadAllLines(stamp);
-        Assert.Contains("clr/StringModule.js", initial);
+        Assert.Contains("bcl/StringModule.js", initial);
         Assert.Contains("features/greetings.js.map", initial);
-        var own = Path.Combine(dir, "clr", "mine.mjs");
+        var own = Path.Combine(dir, "bcl", "mine.mjs");
         File.WriteAllText(own, "export default 1;");
         var failure = RunDotnet($"\"{CliDll}\" emit \"{invalid}\" --out \"{dir}\"");
         Assert.NotEqual(0, failure.ExitCode);

@@ -12,11 +12,12 @@ namespace SharpJs.Compiler;
 /// <summary>一次编译的可达闭包、翻译证据、诊断和待写入产物。编译失败时不交付部分文件。</summary>
 public sealed class CompilationResult
 {
+    /// <summary>入口的 CIL 可达闭包，与 Analyze 返回的阶段一致。降低后才出现的依赖见 ModuleDependencies。</summary>
     public required ReachabilityResult Reachability { get; init; }
     public required ImmutableArray<EmittedFile> Files { get; init; }
     /// <summary>Static dependencies in the generated ESTree, including support modules.</summary>
     public ImmutableArray<ModuleDependency> ModuleDependencies { get; init; } = [];
-    public GeneratedModules GeneratedModules { get; init; } = GeneratedModules.Defaults;
+    public GeneratedModules GeneratedModules { get; init; } = GeneratedModules.Empty;
     public ImmutableArray<MethodTranslation> MethodTranslations { get; init; } = [];
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
 
@@ -64,7 +65,7 @@ internal sealed class CompilationSession : IDisposable
     private readonly List<Diagnostic> diagnostics;
     private readonly SourceSymbols symbols;
     private readonly StructuredMethodPipeline frontend;
-    private ReachabilityResult? reachability;
+    private readonly ReachabilityAnalyzer.State graph;
 
     internal CompilationSession(AssemblySet set, bool sourceMap = false, Ir.ILAst.WhitelistOptimization? optimizations = null,
         Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null, BindingTable? bindings = null,
@@ -85,24 +86,24 @@ internal sealed class CompilationSession : IDisposable
             ObserveBaseline = observeBaseline,
             Optimizations = optimizations
         };
+        graph = new(set, catalog, diagnostics, table, formatter, frontend.Session);
     }
 
-    internal ReachabilityResult Analyze() =>
-        reachability ??= ReachabilityAnalyzer.Analyze(set, catalog.Roots, diagnostics, table, formatter, frontend.Session);
+    internal ReachabilityResult Analyze() => graph.Analyze();
 
     internal CompilationResult Emit(IReadOnlySet<string>? topLevelAwaitModules = null)
     {
-        var analysis = Analyze();
+        var baseline = Analyze();
         ImmutableArray<EmittedFile> files = [];
         ImmutableArray<ModuleDependency> dependencies = [];
         if (!diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
-            files = JsEmitter.Emit(set, analysis, formatter, table, diagnostics, topLevelAwaitModules,
+            files = JsEmitter.Emit(set, graph, formatter, table, diagnostics, topLevelAwaitModules,
                 out dependencies, catalog, symbols, frontend);
 
         var failed = diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
         return new CompilationResult
         {
-            Reachability = analysis,
+            Reachability = baseline,
             ModuleDependencies = dependencies,
             MethodTranslations = failed ? [] : [.. frontend.Translations],
             GeneratedModules = catalog.Outputs,

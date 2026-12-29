@@ -71,7 +71,7 @@ public sealed class M12ControlTests : TranslationTest
         Assert.DoesNotContain("$pc", module);
         // calli supplies the receiver in the argument list. Only the pointer
         // itself goes through the resolver.
-        var runtime = Assert.Single(result.Files, f => f.RelativePath == "runtime.mjs").Content;
+        var runtime = Assert.Single(result.Files, f => f.RelativePath == "bcl/MemoryModule.js").Content;
         Assert.Contains("function ResolveFunctionPointer", runtime);
 
         var output = Path.Combine(Path.GetDirectoryName(path)!, "m12-control");

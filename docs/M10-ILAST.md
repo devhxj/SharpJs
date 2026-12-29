@@ -60,7 +60,7 @@ M10 验收时的生产依赖为 ICSharpCode.Decompiler 11.3.0.10298。对照源�
 | 生成质量 | 77 个 ES2022 模块 749745 字节，75 份地图配对，移除映射尾注后 JS 字节一致。0 栈槽声明、0 分派，直接 Clone 194 处，EnsureNotNull 207 处 |
 | 方法报告 | 1673 个方法体均为 ilspy-estree-v3，56 种节点，0 引擎警告、0 保守重读、0 结构回退。1051 个求值快照，26 个标签，最大深度 3。相同输入的两次 JSONL 完全一致。不同语料中重复编译的支持方法分别计数 |
 | IL 双对照 | SyntaxCases 通过。21 个语料入口 DLL 加大应用、真实库包装 DLL 共 23 个程序集，1198 个方法、21035 条指令、170 个异常区域。零差异、零未核对 |
-| 消费端 | 本地临时启用 IsPackable，分别打包 Web、Runtime、Bindings.Core、Compiler。新 NuGet 缓存中的独立消费项目对 HighLevel.dll 翻译 51 个方法，输出 4 个文件，与 Release CLI 的文件名和内容一致。没有发布包 |
+| 消费端 | 本地临时启用 IsPackable，分别打包 Web、运行时、BCL 适配和编译器。新 NuGet 缓存中的独立消费项目对 HighLevel.dll 翻译 51 个方法，输出 4 个文件，与 Release CLI 的文件名和内容一致。没有发布包 |
 
 ### 同输入成本
 

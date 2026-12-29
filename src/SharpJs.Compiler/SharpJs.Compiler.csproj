@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../SharpJs.Bindings.Generator/WhiteList.targets" />
+  <Import Project="../SharpJs.BCL.Generator/WhiteList.targets" />
   <PropertyGroup>
     <RootNamespace>SharpJs.Compiler</RootNamespace>
     <AssemblyName>SharpJs.Compiler</AssemblyName>
@@ -8,9 +8,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
     <InternalsVisibleTo Include="sharpjs" />
+    <Compile Include="../SharpJs.BCL/Contracts/RuntimeOp.cs" Link="Ir/RuntimeOp.cs" />
     <PackageReference Include="Acornima.Extras" Version="$(AcornimaVersion)" />
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
-    <ProjectReference Include="..\SharpJs.Bindings.Core\SharpJs.Bindings.Core.csproj" />
-    <ProjectReference Include="..\SharpJs.Runtime\SharpJs.Runtime.csproj" />
+    <ProjectReference Include="..\SharpJs.BCL\SharpJs.BCL.csproj" />
   </ItemGroup>
 </Project>

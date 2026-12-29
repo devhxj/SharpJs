@@ -30,8 +30,11 @@ async-iterators/ConfigureAwait.cs
 async-iterators/IteratorCalls.cs
 async-iterators/IteratorCleanup.cs
 async-iterators/IteratorClosed.cs
+async-iterators/IteratorCompletion.cs
+async-iterators/IteratorCursors.cs
 async-iterators/IteratorExport.cs
 async-iterators/IteratorPrivate.cs
+async-iterators/IteratorReceivers.cs
 async-iterators/IteratorStorage.cs
 async-iterators/IteratorText.cs
 async-iterators/IteratorValues.cs
@@ -159,6 +162,7 @@ collections/DictionaryDefaults.cs
 collections/DictionaryEntries.cs
 collections/DictionaryForeach.cs
 collections/DictionaryTryGet.cs
+collections/EnumeratorReset.cs
 collections/GroupedKeys.cs
 collections/InterfaceCalls.cs
 collections/KeyCapacity.cs
@@ -204,6 +208,7 @@ linq/QueryComparers.cs
 linq/QueryLifetime.cs
 linq/QueryMaterialization.cs
 linq/QueryPosition.cs
+linq/QuerySingle.cs
 linq/QueryValues.cs
 m13-alias/M13ByrefFieldReplacement.cs
 m13-alias/M13CovariantArrayAddress.cs

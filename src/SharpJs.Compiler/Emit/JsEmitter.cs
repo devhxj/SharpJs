@@ -19,15 +19,14 @@ public static partial class JsEmitter
 {
     /// <summary>沿用生成可达闭包的前端和模块目录，输出模块、声明、依赖及翻译记录。</summary>
     internal static ImmutableArray<EmittedFile> Emit(
-        AssemblySet set, ReachabilityResult reachability, TypeNameFormatter formatter,
+        AssemblySet set, ReachabilityAnalyzer.State graph, TypeNameFormatter formatter,
         BindingTable bindings, List<Diagnostic> diagnostics, IReadOnlySet<string>? topLevelAwaitModules,
         out ImmutableArray<ModuleDependency> dependencies, ModuleCatalog catalog, SourceSymbols symbols,
         StructuredMethodPipeline frontend)
     {
         try
         {
-            frontend.DelegateConversions = reachability.DelegateConversions;
-            var session = new EmissionSession(set, reachability, formatter, bindings, diagnostics, catalog, symbols, frontend);
+            var session = new EmissionSession(set, graph, formatter, bindings, diagnostics, catalog, symbols, frontend);
             return session.EmitModules(topLevelAwaitModules, out dependencies);
         }
         catch (StructuredMethodPipeline.TranslationFailure error)

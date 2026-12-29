@@ -1,0 +1,196 @@
+using SharpJs.BCL.Contracts;
+using SharpJs.Web;
+
+namespace SharpJs.BCL;
+
+/// <summary>System.Runtime.CompilerServices.DefaultInterpolatedStringHandler 绑定。</summary>
+[Jazor(Op.Allowed, "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler")]
+[SharpJs.Web.ESModule("bcl/DefaultInterpolatedStringHandlerModule.js")]
+internal static class DefaultInterpolatedStringHandlerModule
+{
+    [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T)",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string)",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    public static void AppendFormatted(object? receiver, object? value)
+        => AppendFormattedFormat(receiver, value, null);
+
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>)",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    public static void AppendFormattedSpan(object? receiver, object? value)
+        => AppendFormattedFormat(receiver, SpanModule.SpanToString(value), null);
+
+    [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, int32)",
+        DifferentialCase = "language:audit/text/FormatAlignment.cs")]
+    public static void AppendFormattedAligned(object? receiver, object? value, int alignment)
+        => AppendFormattedAlignedFormat(receiver, value, alignment, null);
+
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>, int32, string)",
+        DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
+    public static void AppendFormattedSpanAlignedFormat(object? receiver, object? value, int alignment, string? format)
+        => AppendFormattedAlignedFormat(receiver, SpanModule.SpanToString(value), alignment, format);
+
+    private static bool IsDigit(int c) => c >= '0' && c <= '9';
+
+    private static string FormatInt32(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var text = "";
+        var n = negative ? -(long)value : (long)value;
+        while (n > 0)
+        {
+            text = JsRuntime.Concat2(JsRuntime.FromCharCode('0' + (int)(n % 10)), text);
+            n /= 10;
+        }
+        return negative ? JsRuntime.Concat2("-", text) : text;
+    }
+
+    private static string FormatNumber(double value, string? format)
+    {
+        if (format is null || JsRuntime.StringLength(format) == 0) return JsRuntime.NumberString(value);
+        var code = JsRuntime.CharCodeAt(format, 0);
+        var upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
+        var digits = 0;
+        var hasDigits = false;
+        for (var i = 1; i < JsRuntime.StringLength(format); i++)
+        {
+            var c = JsRuntime.CharCodeAt(format, i);
+            if (!IsDigit(c)) break;
+            digits = digits * 10 + (c - '0');
+            hasDigits = true;
+        }
+        if (upper == 'D')
+        {
+            var text = FormatInt32(JsRuntime.ToInt32(value));
+            var negative = JsRuntime.StringLength(text) > 0 && JsRuntime.CharCodeAt(text, 0) == '-';
+            var body = negative ? JsRuntime.SliceText(text, 1, JsRuntime.StringLength(text) - 1) : text;
+            var width = hasDigits ? digits : 1;
+            while (JsRuntime.StringLength(body) < width) body = JsRuntime.Concat2("0", body);
+            return negative ? JsRuntime.Concat2("-", body) : body;
+        }
+        if (upper == 'X')
+        {
+            var u = JsRuntime.ToUInt32(JsRuntime.ToInt32(value));
+            var hex = u == 0 ? "0" : "";
+            while (u != 0)
+            {
+                var d = (int)(u & 15u);
+                hex = JsRuntime.Concat2(JsRuntime.FromCharCode(d < 10 ? '0' + d : ('a' - 10) + d), hex);
+                u >>= 4;
+            }
+            if (hasDigits) while (JsRuntime.StringLength(hex) < digits) hex = JsRuntime.Concat2("0", hex);
+            return code >= 'A' && code <= 'Z' ? JsRuntime.ToUpperCase(hex) : hex;
+        }
+        if (upper == 'F') return FormatFixed(value, hasDigits ? digits : 2);
+        if (upper == 'E') return JsRuntime.ToExponential(value, hasDigits ? digits : 6);
+        return JsRuntime.NumberString(value);
+    }
+
+    // JS toFixed rounds an exact midpoint away from zero. For binary
+    // floating point a decimal tie at d places is equivalent to x*2^(d+1)
+    // being an odd integer. Scaling by 10^d would create false ties.
+    private static string FormatFixed(double value, int digits)
+    {
+        if (digits < 0 || digits > 100) ExceptionModule.ThrowFormat("Format specifier was invalid.");
+        string text = JsRuntime.ToFixed(value, digits);
+        if (!JsRuntime.IsFinite(value)) return text;
+        if (value == 0 && 1d / value < 0) return JsRuntime.Concat2("-", text);
+        int last = JsRuntime.StringLength(text) - 1;
+        int digit = JsRuntime.StringCharCodeAt(text, last);
+        if ((digit & 1) == 0) return text;
+        double scaled = value < 0 ? -value : value;
+        for (int i = 0; i <= digits; ++i) scaled *= 2;
+        if (scaled % 2 != 1) return text;
+        return JsRuntime.Concat2(JsRuntime.SliceText(text, 0, last), JsRuntime.FromCharCode(digit - 1));
+    }
+
+    [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, int32, string)",
+        DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string, int32, string)",
+        DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(object, int32, string)",
+        DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
+    public static void AppendFormattedAlignedFormat(object? receiver, object? value, int alignment, string? format)
+    {
+        var text = ValueText(value, format);
+        int width = alignment < 0 ? -alignment : alignment;
+        int length = JsRuntime.StringLength(text);
+        if (width > length)
+        {
+            string spaces = JsRuntime.Spaces(width - length);
+            text = alignment < 0 ? JsRuntime.Concat2(text, spaces) : JsRuntime.Concat2(spaces, text);
+        }
+        AppendLiteral(receiver, text);
+    }
+
+    private static string ValueText(object? value, string? format)
+    {
+        if (value is null) return "";
+        value = RuntimeModule.Payload(value);
+        var type = JsRuntime.TypeOf(value);
+        if (JsRuntime.Equal(type, "string")) return JsRuntime.ObjectText(value);
+        if (JsRuntime.Equal(type, "boolean")) return JsRuntime.Truthy(value) ? "True" : "False";
+        if (JsRuntime.Equal(type, "number")) return FormatNumber(JsRuntime.ToNumber(value), format);
+        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
+            return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
+        return JsRuntime.ObjectText(value);
+    }
+
+    /// <summary>为插值处理器分配独立的片段数组，按 UTF-16 码元累计长度。</summary>
+    /// <remarks>两个容量提示不影响内容。清空时原地重置，保证引用同一处理器的别名可见。</remarks>
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32)",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    public static object? Create(int literalLength, int formattedCount)
+    {
+        var state = JsRuntime.NewObject();
+        JsRuntime.Set(state, "$type", "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler");
+        JsRuntime.Set(state, "$parts", JsRuntime.NewArray());
+        JsRuntime.SetInt32(state, "$len", 0);
+        return state;
+    }
+
+    private static object InterpolatedState(object? receiver)
+    {
+        var state = RuntimeModule.Deref(receiver);
+        if (state is null) throw new NullReferenceException();
+        return state;
+    }
+
+    private static void AppendInterpolatedPart(object state, string value)
+    {
+        if (JsRuntime.StringLength(value) == 0) return;
+        JsRuntime.GetArray(state, "$parts").Push(value);
+        JsRuntime.SetInt32(state, "$len", JsRuntime.GetInt32(state, "$len") + JsRuntime.StringLength(value));
+    }
+
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral(string)",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    public static void AppendLiteral(object? receiver, string? value)
+    {
+        var state = InterpolatedState(receiver);
+        if (value is not null) AppendInterpolatedPart(state, value);
+    }
+
+    [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, string)",
+        DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
+    public static void AppendFormattedFormat(object? receiver, object? value, string? format)
+    {
+        // 格式化可能进入用户的 ToString，先解引用并验证处理器，只读取一次接收者。
+        var state = InterpolatedState(receiver);
+        AppendInterpolatedPart(state, ValueText(value, format));
+    }
+
+    [Jazor(Op.Import, "instance string System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::ToStringAndClear()",
+        DifferentialCase = "language:strings/StringInterpolation.cs")]
+    public static string ToStringAndClear(object? receiver)
+    {
+        var state = InterpolatedState(receiver);
+        var parts = JsRuntime.GetArray(state, "$parts");
+        var result = "";
+        for (var i = 0; i < parts.Length; i++) result = JsRuntime.Concat2(result, JsRuntime.GetStringAt(parts, i) ?? "");
+        parts.Clear();
+        JsRuntime.SetInt32(state, "$len", 0);
+        return result;
+    }
+}

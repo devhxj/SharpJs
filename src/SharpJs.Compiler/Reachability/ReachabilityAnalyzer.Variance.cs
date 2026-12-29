@@ -4,7 +4,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         private readonly Dictionary<string, TypeInfo> _constructedDelegates = new(StringComparer.Ordinal);
         private readonly SortedDictionary<string, TypeInfo> _testedTypes = new(StringComparer.Ordinal);

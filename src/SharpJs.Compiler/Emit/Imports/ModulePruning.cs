@@ -1,0 +1,311 @@
+using Acornima;
+using Acornima.Ast;
+
+namespace SharpJs.Compiler.Emit;
+
+/// <summary>以实际 ESTree 中的读取和模块求值为根，裁剪已被内联或恢复的调用依赖。</summary>
+internal static class ModulePruning
+{
+    /// <summary>从最终的模块求值和入口沿引用保留内部类，回收已内联的托管叶方法。</summary>
+    /// <remarks>只有编译器分配了归属的类才是候选。内部类的 export 只用于模块间链接。
+    /// 以实际引用为根，避免自引用、互相引用以及未使用的导入保活整组声明。</remarks>
+    internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlyDictionary<string, string> owners,
+        IReadOnlySet<(string Owner, string Method)> rewritten)
+    {
+        if (owners.Count == 0) return;
+        var unusedTypes = new Dictionary<string, ClassDeclaration>(StringComparer.Ordinal);
+        var aliases = new Dictionary<(string Path, string Local), string>();
+        var unusedMethods = rewritten.ToHashSet();
+        var effects = new HashSet<string>(StringComparer.Ordinal);
+        var roots = new Stack<(string Path, Node Value)>();
+        foreach (var document in documents)
+        {
+            foreach (var statement in document.Program.Body)
+            {
+                if (statement is ImportDeclaration import)
+                {
+                    // 命名空间和再导出允许外部按任意键访问，在没有完整使用方时保留原声明。
+                    if (import.Specifiers.Any(s => s is ImportNamespaceSpecifier)) return;
+                    if (import.Specifiers.Count == 0) effects.Add(document.Path);
+                    foreach (var spec in import.Specifiers.OfType<ImportSpecifier>())
+                    {
+                        var name = ModuleGraph.Name(spec.Imported);
+                        if (owners.TryGetValue(name, out var owner) && import.Source.Value == JsNaming.RelativeSpecifier(document.Path, owner))
+                            aliases.Add((document.Path, spec.Local.Name), name);
+                    }
+                    continue;
+                }
+                if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
+                if (Class(statement) is { Id: { } id } type && owners.GetValueOrDefault(id.Name) == document.Path &&
+                    CanElide(type)) unusedTypes.Add(id.Name, type);
+                else
+                {
+                    if (statement is not (FunctionDeclaration or ExportNamedDeclaration { Declaration: FunctionDeclaration }))
+                        effects.Add(document.Path);
+                    roots.Push((document.Path, statement));
+                }
+            }
+        }
+
+        var pending = new Stack<Node>();
+        while (roots.TryPop(out var root))
+        {
+            string Resolve(string name) => aliases.GetValueOrDefault((root.Path, name), name);
+            pending.Push(root.Value);
+            while (pending.TryPop(out var node))
+            {
+                if (node is Identifier id && unusedTypes.Remove(Resolve(id.Name), out var type))
+                    roots.Push((owners[type.Id!.Name], type.Body));
+                if (unusedMethods.Count != 0 && node is MemberExpression { Object: Identifier target } member)
+                {
+                    var owner = Resolve(target.Name);
+                    if (member is { Property: Identifier method, Computed: false }) unusedMethods.Remove((owner, method.Name));
+                    else if (member.Property is StringLiteral key) unusedMethods.Remove((owner, key.Value));
+                    else unusedMethods.RemoveWhere(m => m.Owner == owner);
+                }
+                PushUses(pending, node);
+            }
+        }
+
+        if (unusedTypes.Count == 0 && rewritten.Count == 0) return;
+        for (var i = 0; i < documents.Count; i++)
+        {
+            var doc = documents[i];
+            documents[i] = Filter(doc, statement =>
+            {
+                if (Class(statement) is not { Id: { } id, SuperClass: null, Decorators.Count: 0 } type ||
+                    owners.GetValueOrDefault(id.Name) != doc.Path) return statement;
+                if (unusedTypes.ContainsKey(id.Name)) return null;
+                if (unusedMethods.Count == 0) return statement;
+                var kept = type.Body.Body.Where(member => member is not MethodDefinition
+                    { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((id.Name, method.Name))).ToArray();
+                if (kept.Length == type.Body.Body.Count) return statement;
+                var updated = new ClassDeclaration(id, null, new ClassBody(NodeList.From(kept)), type.Decorators);
+                return statement is ExportNamedDeclaration export
+                    ? new ExportNamedDeclaration(updated, export.Specifiers, export.Source, export.Attributes) : updated;
+            });
+        }
+        foreach (var group in rewritten.Select(r => r.Owner).Concat(unusedTypes.Keys).Distinct().Where(owners.ContainsKey).GroupBy(n => owners[n]))
+            Prune(documents, group.Key, new SortedSet<string>(group, StringComparer.Ordinal), effects.Contains(group.Key));
+
+        static ClassDeclaration? Class(Statement statement) =>
+            (statement is ExportNamedDeclaration export ? export.Declaration : statement) as ClassDeclaration;
+    }
+
+    // 实例字段只在构造时读取，静态字段与计算键会在声明时求值。即使没有调用，
+    // extends、静态块和装饰器也能执行用户代码。只接受生成器能证明安全的常量形式。
+    private static bool CanElide(ClassDeclaration type) =>
+        type is { SuperClass: null, Decorators.Count: 0 } && type.Body.Body.All(member =>
+            member is MethodDefinition { Computed: false, Decorators.Count: 0 } ||
+            member is PropertyDefinition { Computed: false, Decorators.Count: 0 } field &&
+                (!field.Static || field.Value == null || Constant(field.Value)));
+
+    private static bool Constant(Expression value) => value is
+        NullLiteral or NumericLiteral or StringLiteral or BigIntLiteral or BooleanLiteral or
+        NonUpdateUnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral or BigIntLiteral };
+
+    // 删除顶层声明后重新关联空行，保留未改动节点上的源位置。
+    private static ModuleDocument Filter(ModuleDocument doc, Func<Statement, Statement?> transform)
+    {
+        List<Statement> kept = [];
+        Dictionary<int, string>? trivia = null;
+        for (var i = 0; i < doc.Program.Body.Count; i++)
+        {
+            if (transform(doc.Program.Body[i]) is not { } statement) continue;
+            if (doc.LeadingTrivia?.TryGetValue(i, out var prefix) == true)
+                (trivia ??= [])[kept.Count] = kept.Count == 0 ? prefix.TrimStart('\n') : prefix;
+            kept.Add(statement);
+        }
+        return doc with { Program = new Module(NodeList.From(kept)), LeadingTrivia = trivia };
+    }
+
+    /// <summary>从入口沿最终的局部名和导入别名标记存活的自举声明。跨文件递归本身不会形成根。</summary>
+    /// <remarks>模块求值可以有可观察行为。即使没有读取最后一个具名导出，仍需按原顺序执行
+    /// 可达的初始化器及其传递依赖。只有函数和已证明无副作用的常量初始化可以随引用消失。</remarks>
+    internal static void PruneDependencies(List<ModuleDocument> documents, IReadOnlySet<string> entries)
+    {
+        if (entries.Count == documents.Count) return;
+        var paths = documents.Select(d => d.Path).ToHashSet(StringComparer.Ordinal);
+        var definitions = new Dictionary<(string Path, string Name), Node>();
+        var imports = new Dictionary<(string Path, string Local), (string Path, string Export)>();
+        var importers = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var effects = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<(string Path, Node Node)>();
+        foreach (var document in documents)
+        {
+            var path = document.Path;
+            foreach (var statement in document.Program.Body)
+            {
+                if (statement is ImportDeclaration import)
+                {
+                    // 外部模块和命名空间的使用方不能由当前闭包完整描述。
+                    if (ModuleGraph.Resolve(path, import.Source.Value) is not { } target || !paths.Contains(target))
+                    {
+                        effects.Add(path);
+                        continue;
+                    }
+                    if (!importers.TryGetValue(target, out var sources)) importers[target] = sources = new(StringComparer.Ordinal);
+                    sources.Add(path);
+                    if (import.Specifiers.Count == 0) effects.Add(path);
+                    foreach (var specifier in import.Specifiers)
+                    {
+                        if (specifier is not ImportSpecifier item) return;
+                        imports.Add((path, item.Local.Name), (target, ModuleGraph.Name(item.Imported)));
+                    }
+                    continue;
+                }
+                if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
+                if (!entries.Contains(path) && Definition(statement) is { } definition)
+                    definitions.Add((path, definition.Name), definition.Body);
+                else
+                {
+                    // 公开入口、类、可执行初始化器和字段导出可能观察到其他声明。
+                    pending.Push((path, statement));
+                    if (statement is not (FunctionDeclaration or ExportNamedDeclaration { Declaration: FunctionDeclaration }))
+                        effects.Add(path);
+                }
+            }
+        }
+
+        // 导入链可以成环。按边传播一次，避免用文件名顺序决定能否裁剪。
+        var queue = new Queue<string>(effects);
+        while (queue.TryDequeue(out var path))
+            if (importers.TryGetValue(path, out var sources))
+                foreach (var source in sources)
+                    if (effects.Add(source)) queue.Enqueue(source);
+
+        var used = new HashSet<(string Path, string Name)>();
+        var exports = new HashSet<(string Path, string Name)>();
+        var nodes = new Stack<Node>();
+        while (pending.TryPop(out var current))
+        {
+            nodes.Push(current.Node);
+            while (nodes.TryPop(out var node))
+            {
+                if (node is Identifier identifier)
+                {
+                    var key = (current.Path, identifier.Name);
+                    if (imports.TryGetValue(key, out var target))
+                    {
+                        used.Add(key);
+                        exports.Add(target);
+                        key = target;
+                    }
+                    if (definitions.TryGetValue(key, out var body) && used.Add(key))
+                        pending.Push((key.Item1, body));
+                }
+                PushUses(nodes, node);
+            }
+        }
+
+        for (int index = 0; index < documents.Count; index++)
+        {
+            var path = documents[index].Path;
+            documents[index] = Filter(documents[index], statement =>
+            {
+                if (statement is ImportDeclaration { Specifiers.Count: > 0 } import &&
+                    imports.TryGetValue((path, import.Specifiers[0].Local.Name), out var target))
+                {
+                    var kept = import.Specifiers.Where(s => used.Contains((path, s.Local.Name))).ToArray();
+                    if (kept.Length == import.Specifiers.Count) return statement;
+                    if (kept.Length == 0 && !effects.Contains(target.Path)) return null;
+                    return new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
+                }
+                if (entries.Contains(path) || Definition(statement) is not { } definition) return statement;
+                if (!used.Contains((path, definition.Name))) return null;
+                return statement is ExportNamedDeclaration export && !exports.Contains((path, definition.Name))
+                    ? export.Declaration : statement;
+            });
+        }
+
+        static (string Name, Node Body)? Definition(Statement statement) =>
+            (statement is ExportNamedDeclaration export ? export.Declaration : statement) switch
+            {
+                FunctionDeclaration { Id: { } id } function => (id.Name, function),
+                VariableDeclaration { Declarations: [{ Id: Identifier id, Init: { } value }] } when Constant(value) =>
+                    (id.Name, value),
+                _ => null
+            };
+    }
+
+    // 收集求值位置。obj.name、{ name: value } 和方法名都不会读取局部变量 name。
+    // 简写属性的 Key 和 Value 可以是同一节点，须明确保留 Value。计算属性仍须求值。
+    private static void PushUses(Stack<Node> pending, Node node)
+    {
+        switch (node)
+        {
+            case ImportDeclaration or ExportAllDeclaration or ExportNamedDeclaration { Source: not null }:
+                return;
+            case ExportSpecifier export:
+                pending.Push(export.Local);
+                return;
+            case MemberExpression { Computed: false } member:
+                pending.Push(member.Object);
+                return;
+            case Property { Computed: false } property:
+                pending.Push(property.Value);
+                return;
+            case IProperty { Computed: false } element:
+                foreach (var child in node.ChildNodes)
+                    if (child != element.Key) pending.Push(child);
+                return;
+        }
+        foreach (var child in node.ChildNodes) pending.Push(child);
+    }
+
+    /// <summary>按本地别名核对同一来源的全部导入，回传仍被引用的原始导出名。</summary>
+    internal static void Prune(List<ModuleDocument> documents, string sourcePath,
+        SortedSet<string> helpers, bool preserveEvaluation = false)
+    {
+        if (helpers.Count == 0) return;
+        var required = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<Node>();
+        for (int i = 0; i < documents.Count; i++)
+        {
+            var document = documents[i];
+            var specifier = JsNaming.RelativeSpecifier(document.Path, sourcePath);
+            // 同一模块的类型与函数可以分属多个导入声明。先合并所有候选，再遍历一次使用方。
+            var remaining = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var statement in document.Program.Body)
+            {
+                switch (statement)
+                {
+                    case ImportDeclaration import when import.Source.Value == specifier:
+                        foreach (var binding in import.Specifiers)
+                        {
+                            if (binding is ImportNamespaceSpecifier) required.UnionWith(helpers);
+                            if (binding is not ImportSpecifier item) continue;
+                            var name = ModuleGraph.Name(item.Imported);
+                            if (helpers.Contains(name)) remaining.Add(item.Local.Name, name);
+                        }
+                        break;
+                    case ExportNamedDeclaration named when named.Source?.Value == specifier:
+                        foreach (var export in named.Specifiers) required.Add(ModuleGraph.Name(export.Local));
+                        break;
+                    case ExportAllDeclaration all when all.Source.Value == specifier:
+                        required.UnionWith(helpers);
+                        break;
+                }
+            }
+            if (remaining.Count == 0) continue;
+            pending.Push(document.Program);
+            while (pending.TryPop(out var node))
+            {
+                if (node is Identifier id && remaining.Remove(id.Name, out var name)) required.Add(name);
+                if (remaining.Count == 0) { pending.Clear(); break; }
+                PushUses(pending, node);
+            }
+            if (remaining.Count == 0) continue;
+            documents[i] = Filter(document, statement =>
+            {
+                if (statement is not ImportDeclaration import || import.Source.Value != specifier) return statement;
+                var kept = import.Specifiers.Where(s => !remaining.ContainsKey(s.Local.Name)).ToArray();
+                if (kept.Length == import.Specifiers.Count) return statement;
+                // 同一文件还可能有提前执行的类初始化器。最后一个具名导入消失时仍需加载模块。
+                return kept.Length == 0 && !preserveEvaluation ? null :
+                    new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
+            });
+        }
+        helpers.IntersectWith(required);
+    }
+}

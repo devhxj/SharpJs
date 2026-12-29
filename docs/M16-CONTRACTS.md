@@ -23,17 +23,17 @@
 
 | 原有判断及风险 | 规则归属和改造 | 扩展及核对方法 |
 |---|---|---|
-| BCL 重载按方法名、参数个数补参，容易串用形状相近的重载 | [StringModule](../src/SharpJs.Bindings.Core/module/StringModule.cs) 在各自声明的实现中处理可选参数 | `Split(char, options)` 在调用时传入默认次数，`Split(char, count, options)` 使用显式次数 |
-| 日期构造、静态字段与普通调用的返回约定不同 | [DateTimeModule](../src/SharpJs.Bindings.Core/module/DateTimeModule.cs) 与 [GuidModule](../src/SharpJs.Bindings.Core/module/GuidModule.cs) 提供实现。[调用适配](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Bindings.cs) 区分 `newobj`、已有地址上的 `call .ctor` 和方法返回 | 构造器工厂交付独立值，已有地址仍写回。只读字段的读取不能接管写入 |
-| Interlocked 重载的引用参数和返回值可能错配 | [InterlockedModule](../src/SharpJs.Bindings.Core/module/InterlockedModule.cs) 显式声明泛型与具体重载，按完整签名匹配 | 验证引用方向、实参及返回值类型。用相邻重载核对实际实现 |
-| 集合游标或谓词依赖容器名称，容易重复求值 | [集合调用](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Collections.cs) 按工厂和接收者解析游标。[ListT1Module](../src/SharpJs.Bindings.Core/module/ListT1Module.cs) 在 `Find` 声明上请求 `PassResultDefault` | 验证用户 MoveNext、Dispose 不被接管，Find 命中提前停止，未命中返回闭合类型默认值 |
-| 可达性与验证分别猜测动态工厂、表达式树和 JSON 回调 | [工厂生成](../src/SharpJs.Bindings.Generator/FactoryDeclarations.cs) 从框架读取开放签名，[WhiteListLookup](../src/SharpJs.Compiler/Bindings/WhiteListLookup.cs) 核对程序集和索引。JSON 根据已识别的操作发现 getter | 先支持实际操作再开放工厂。`Compile()` 和 `Compile(bool)` 分开。用户的 Expression、Binder 仍编译自己的方法 |
-| 同名泛型接口、checked 前缀和原语被当成同一操作 | [PrimitiveMath](../src/SharpJs.Compiler/Dispatching/PrimitiveMath.cs) 核对约束、自类型、接口、实参和返回值。编译器和运行时共用 [操作标识](../src/SharpJs.Compiler/Ir/RuntimeOp.cs) | 同一泛型方法对照有符号、无符号和用户实现。新运算须核对受检与普通形式 |
+| BCL 重载按方法名、参数个数补参，容易串用形状相近的重载 | [StringModule](../src/SharpJs.BCL/module/StringModule.cs) 在各自声明的实现中处理可选参数 | `Split(char, options)` 在调用时传入默认次数，`Split(char, count, options)` 使用显式次数 |
+| 日期构造、静态字段与普通调用的返回约定不同 | [DateTimeModule](../src/SharpJs.BCL/module/DateTimeModule.cs) 与 [GuidModule](../src/SharpJs.BCL/module/GuidModule.cs) 提供实现。[调用适配](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Bindings.cs) 区分 `newobj`、已有地址上的 `call .ctor` 和方法返回 | 构造器工厂交付独立值，已有地址仍写回。只读字段的读取不能接管写入 |
+| Interlocked 重载的引用参数和返回值可能错配 | [InterlockedModule](../src/SharpJs.BCL/module/InterlockedModule.cs) 显式声明泛型与具体重载，按完整签名匹配 | 验证引用方向、实参及返回值类型。用相邻重载核对实际实现 |
+| 集合游标或谓词依赖容器名称，容易重复求值 | [集合调用](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Collections.cs) 按工厂和接收者解析游标。[ListT1Module](../src/SharpJs.BCL/module/ListT1Module.cs) 在 `Find` 声明上请求 `PassResultDefault` | 验证用户 MoveNext、Dispose 不被接管，Find 命中提前停止，未命中返回闭合类型默认值 |
+| 可达性与验证分别猜测动态工厂、表达式树和 JSON 回调 | [工厂生成](../src/SharpJs.BCL.Generator/FactoryDeclarations.cs) 从框架读取开放签名，[WhiteListLookup](../src/SharpJs.Compiler/Bindings/WhiteListLookup.cs) 核对程序集和索引。JSON 根据已识别的操作发现 getter | 先支持实际操作再开放工厂。`Compile()` 和 `Compile(bool)` 分开。用户的 Expression、Binder 仍编译自己的方法 |
+| 同名泛型接口、checked 前缀和原语被当成同一操作 | [PrimitiveMath](../src/SharpJs.Compiler/Dispatching/PrimitiveMath.cs) 核对约束、自类型、接口、实参和返回值。编译器和运行时共用 [操作标识](../src/SharpJs.BCL/Contracts/RuntimeOp.cs) | 同一泛型方法对照有符号、无符号和用户实现。新运算须核对受检与普通形式 |
 | 指令、表达式树、依赖分析和发射各自维护数值范围 | [NumericConversion](../src/SharpJs.Compiler/Ir/NumericConversion.cs) 以 `ILOpCode` 作为 `IrConvKind` 的数值，同时维护操作和目标类型两个索引，用整数保存溢出界限 | 用 CLR 指令表逐一核对 33 个 `conv.*` 及 IR 种类，另测不存在的指令和无符号源 |
 | 用类型显示文本推断原语、数组、指针、可空值和元组 | [TypeShapeInfo](../src/SharpJs.Compiler/Metadata/TypeShapeInfo.cs) 解释非命名类型，[FrameworkTypeInfo](../src/SharpJs.Compiler/Metadata/FrameworkTypeInfo.cs) 按程序集、转发定义和闭合参数比较 | 无元素的公开 TypeInfo 可用于粗分类。解引用必须取得元素。元组字段核对闭合类型，矩形数组保留秩 |
 | 凭操作码后缀决定布尔或字节写入，Span 用参数数目识别 | [MemoryAccess](../src/SharpJs.Compiler/Ir/Verification/MemoryAccess.cs) 使用 CLR 操作码值，[MemoryCallMatcher](../src/SharpJs.Compiler/Ir/Verification/MemoryCallMatcher.cs) 检查声明和元素，[PrimitiveStorage](../src/SharpJs.Compiler/Ir/Verification/PrimitiveStorage.cs) 供布局、读写与声明共用 | `stelem.i1` 写 bool 才归一化。`void*`、byref、向量和矩形数组分别核对 |
 | 仅凭方法后缀挑 Equals、MoveNext，可能遗漏显式实现 | [MethodDispatch.Protocols](../src/SharpJs.Compiler/Dispatching/MethodDispatch.Protocols.cs) 按真实接口定义解析 InterfaceImpl 和 MethodImpl。异步构建器接收发射器按解析结果生成的回调 | 显式 IEquatable 与公开 Equals 分开调用。[状态机测试](../tests/SharpJs.Compiler.Tests/RuntimeBoundaryTests.cs) 用 Advance 实现接口，与同名公开 MoveNext 区分 |
-| 泛型内联数组默认取首个类型实参，复制后丢失结构元素标记 | [TypeShape](../src/SharpJs.Compiler/Metadata/TypeShape.cs) 用调用点的实参解码唯一实例字段。[Runtime](../src/SharpJs.Runtime/RuntimeModule.Objects.cs) 递归复制并保留内联数组身份 | [缓冲区语料](../tests/corpus/extensions/InlineBuffers.cs) 交换类型实参，验证嵌套和连续复制的写入隔离；Span.ToArray 仍返回普通数组 |
+| 泛型内联数组默认取首个类型实参，复制后丢失结构元素标记 | [TypeShape](../src/SharpJs.Compiler/Metadata/TypeShape.cs) 用调用点的实参解码唯一实例字段。[Runtime](../src/SharpJs.BCL/module/RuntimeModule.cs) 递归复制并保留内联数组身份 | [缓冲区语料](../tests/corpus/extensions/InlineBuffers.cs) 交换类型实参，验证嵌套和连续复制的写入隔离；Span.ToArray 仍返回普通数组 |
 | 枚举器事件、清理、异步包装器和字符串 switch 依赖签名片段 | [CallTargetFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/CallTargetFacts.cs) 读取实例方法及绑定。[SuspensionShape](../src/SharpJs.Compiler/Metadata/SuspensionShape.cs) 区分 Task、ValueTask 和迭代协议。[字符串选择器](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSwitch.cs) 核对已验证的绑定 | `GetEnumerator(mode)` 记录获取事件，模式重写仍要求无参。自定义字符串比较不能被折叠。ValueTask 不接受 Task 引用适配 |
 | 多处拆 Roslyn 合成名，容易把同名局部函数合并 | [CompilerGeneratedName](../src/SharpJs.Compiler/Metadata/CompilerGeneratedName.cs) 解析闭包、状态机、局部函数、缓存字段和临时名 | 语法仅筛候选。声明位置、特性、调用和捕获关系仍由验证器决定，PDB 名按作用域选取 |
 | IDE 与编译器分别维护契约名、原语和拒绝成员 | [ContractMetadata](../src/SharpJs.Analyzer/ContractMetadata.cs) 复用特性全名，[框架索引](../src/SharpJs.Analyzer/FrameworkWhiteList.cs) 使用同源预检数据和开放模板排序，工厂可编译性由编译器核实 | [分析器测试](../tests/SharpJs.Analyzer.Tests/AnalyzerTests.WhiteList.cs) 对比相邻重载及同名第三方程序集。编译器无 Roslyn 依赖 |
@@ -75,7 +75,7 @@ Linux x64，.NET SDK 11.0.100，CoreCLR 11.0.0，ILSpy 11.3.0.10298，嵌入式 
 
 - 首次回归发现带参数的枚举器工厂遗漏获取事件。修正后 [异常协议测试](../tests/SharpJs.Compiler.Tests/NativeExceptionTests.cs) 和全量通过。首次结构比较发现 SDK 的 CA2266 混入标准输出。修正脚本入口后直接比较两份原始文件，无需过滤。
 - 结构体构造器工厂返回独立值，写回目标仍按值复制。去掉工厂返回处的重复复制，调整 [composition.js](../tests/corpus/m13-composition/golden/composition.js) 中的一行。其余 14 个 golden 未因 M16 变动。普通模式相对 M15 减少 35 字节。
-- 两版运行时的属性访问器数量不同，14 份 runtime.mjs 中 110 个委托方法令牌增加 6。逐项替换该偏移后与 M15 相同。此项仅用于解释跨版本差异。同版确定性使用原始字节。
+- 两版运行时的属性访问器数量不同，14 份当时的自举产物中 110 个委托方法令牌增加 6。逐项替换该偏移后与 M15 相同。此项仅用于解释跨版本差异。同版确定性使用原始字节。
 - [契约测试](../tests/SharpJs.Compiler.Tests/M16ContractTests.cs) 覆盖指令转换、显式重载、类型身份、形状和工厂反例。[共享语义测试](../tests/SharpJs.Compiler.Tests/SharedSemanticsTests.cs) 将生成的调用索引同框架元数据逐条核对。签名覆盖和逐种输入的运行结果分开记录。
 
 ## 复现及限制

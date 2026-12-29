@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         private readonly HashSet<string> _dynamicNames = new(StringComparer.Ordinal);
         private readonly HashSet<string> _dynamicTypes = new(StringComparer.Ordinal);
@@ -54,7 +54,7 @@ internal static partial class ReachabilityAnalyzer
             foreach (var type in _types.Values.ToArray())
             {
                 var assembly = type.Assembly;
-                if (FrameworkAssembly.IsFramework(assembly) || _moduleByType.ContainsKey((set.IndexOf(assembly), type.Token))) continue;
+                if (FrameworkAssembly.IsFramework(assembly) || catalog.ByType.ContainsKey((set.IndexOf(assembly), type.Token))) continue;
                 var metadata = assembly.Metadata;
                 var inst = new Instantiation(type.TypeArgs, []);
                 var registration = _dynamicTypes.Contains(type.DisplayName);
@@ -66,7 +66,7 @@ internal static partial class ReachabilityAnalyzer
                         continue;
                     var name = metadata.GetString(method.Name);
                     if (name == ".ctor" ? !registration : !_dynamicNames.Contains(name)) continue;
-                    EnqueueMethod(new ResolvedMethod(assembly, handle, inst, type.Handle), "dynamic", modules[0]);
+                    EnqueueMethod(new ResolvedMethod(assembly, handle, inst, type.Handle), "dynamic", catalog.Roots[0]);
                 }
             }
         }

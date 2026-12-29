@@ -16,7 +16,7 @@ public sealed class SharedSemanticsTests : TranslationTest
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);
         var assemblies = new[] { set.Main };
         var formatter = new TypeNameFormatter(set);
-        Assert.All(WhiteList.Runtime.Members.Where(row => row.RawStack), row =>
+        Assert.All(WhiteList.Bcl.Members.Where(row => row.RawStack), row =>
         {
             var key = row.Signature;
             Assert.True(SignatureTemplate.TryParse(key, false, out var parsed), key);
@@ -76,19 +76,28 @@ public sealed class SharedSemanticsTests : TranslationTest
     [Fact]
     public void GeneratedCallsMatchRuntimeDeclarationsAndKeepOverloadsSeparate()
     {
-        using var set = AssemblySet.Open(typeof(Runtime.RuntimeModule).Assembly.Location);
-        var (runtime, _) = BindingDeclarationReader.Read(set.Main, new TypeNameFormatter(set));
-        var rows = WhiteList.Runtime.Members;
-        Assert.Equal(runtime.Members.OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
+        using var set = AssemblySet.Open(typeof(SharpJs.BCL.RuntimeModule).Assembly.Location);
+        var (declarations, _) = BindingDeclarationReader.Read(set.Main, new TypeNameFormatter(set));
+        var rows = WhiteList.Bcl.Members;
+        Assert.NotEmpty(declarations.Modules);
+        Assert.Equal(declarations.Modules.Count, WhiteList.Bcl.Modules.Count);
+        foreach (var (source, generated) in declarations.Modules.Zip(WhiteList.Bcl.Modules))
+        {
+            Assert.Equal(source.TypeToken, generated.TypeToken);
+            Assert.Equal(source.Path, generated.Path);
+            Assert.Equal(source.Names, generated.Names);
+        }
+        Assert.Equal(declarations.Operations.OrderBy(o => o.Key), WhiteList.Bcl.Operations.OrderBy(o => o.Key));
+        Assert.Equal(declarations.Members.OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
         var calls = rows.Where(r => r.Kind == BindingKind.Import && r.Operation != null).ToDictionary(r => r.Signature, r => r.Operation);
         Assert.All(calls.Keys, signature => Assert.True(SignatureTemplate.TryParse(signature, false, out _), signature));
 
         Assert.Equal(RuntimeOp.MonitorEnter, calls["void System.Threading.Monitor::Enter(object, bool&)"]);
         Assert.Equal(RuntimeOp.MonitorAcquire, calls["void System.Threading.Monitor::Enter(object)"]);
 
-        var coreMembers = WhiteList.CoreBindings.Members.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
-        Assert.Contains("void System.Array::Copy(System.Array, int32, System.Array, int32, int32)", coreMembers);
-        Assert.DoesNotContain("void System.Array::Copy(System.Array, System.Array, int64)", coreMembers);
+        var bclMembers = rows.Select(m => m.Signature).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("void System.Array::Copy(System.Array, int32, System.Array, int32, int32)", bclMembers);
+        Assert.DoesNotContain("void System.Array::Copy(System.Array, System.Array, int64)", bclMembers);
     }
 
     [Theory]

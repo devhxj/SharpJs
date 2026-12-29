@@ -81,7 +81,7 @@ public static partial class JsEmitter
             var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync);
             var function = FunctionOf(ir.JsName, ir.Parameters.Select(static p => p.Name), body, nativeAsync);
             if (i > 0 && !plan.IsEntry) output.BlankLine();
-            AddMember(function, ir.JsName, isExport);
+            AddMember(function, ir.JsName, isExport || !plan.IsEntry && requiredExports?.Contains(ir.JsName) == true);
         }
 
         if (requiredExports is not null)

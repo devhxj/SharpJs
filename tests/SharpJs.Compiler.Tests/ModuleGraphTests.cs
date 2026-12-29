@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
-using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
@@ -30,7 +29,7 @@ public sealed class ModuleGraphTests
             """);
         var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
         var helpers = new SortedSet<string>(["old", "dead", "live", "unused", "pick", "other", "forward"], StringComparer.Ordinal);
-        RuntimeImports.Prune(documents, "a.js", helpers);
+        ModulePruning.Prune(documents, "a.js", helpers);
         Assert.Equal(["forward", "live", "other", "pick"], helpers.ToArray());
         var imports = Assert.Single(documents).Program.Body.OfType<Acornima.Ast.ImportDeclaration>().ToArray();
         Assert.Equal(["key", "pick", "other"], imports.SelectMany(i => i.Specifiers).Select(s => s.Local.Name));
@@ -48,7 +47,7 @@ public sealed class ModuleGraphTests
             export function start(x) { return execute(x); }
             """);
         var module = parser.ParseModule("""
-            import { log, trace } from "./runtime.mjs";
+            import { log, trace } from "./logger.js";
             const limit = 2;
             const note = "evidence";
             function live(x) { return x ? run(x - 1) : helper(); }
@@ -59,23 +58,20 @@ public sealed class ModuleGraphTests
             """ + (includeInitializer ? "\nconst effect = trace();" : ""));
         var documents = new List<ModuleDocument>
         {
-            new("app.js", app, false, null, null), new("module.js", module, false, null, null)
+            new("app.js", app, false, null, null), new("module.js", module, false, null, null),
+            new("logger.js", parser.ParseModule("export function log() {} export function trace() {}"), false, null, null)
         };
-        RuntimeImports.PruneBindings(documents, "module.js", "runtime.mjs");
-        if (includeInitializer)
-        {
-            Assert.Same(module, documents[1].Program);
-            return;
-        }
-        var runtime = new SortedSet<string>(["log", "trace"], StringComparer.Ordinal);
-        RuntimeImports.Prune(documents, "runtime.mjs", runtime);
-        Assert.Equal("log", Assert.Single(runtime));
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
+        var exported = documents[2].Program.Body.OfType<Acornima.Ast.ExportNamedDeclaration>()
+            .Select(e => Assert.IsType<Acornima.Ast.FunctionDeclaration>(e.Declaration).Id!.Name);
+        Assert.Equal(includeInitializer ? ["log", "trace"] : new[] { "log" }, exported);
         var body = documents[1].Program.Body;
         var export = Assert.Single(body.OfType<Acornima.Ast.ExportNamedDeclaration>());
         Assert.Equal("run", Assert.IsType<Acornima.Ast.FunctionDeclaration>(export.Declaration).Id!.Name);
         Assert.Equal(["live", "helper"], body.OfType<Acornima.Ast.FunctionDeclaration>().Select(f => f.Id!.Name));
-        var constant = Assert.Single(body.OfType<Acornima.Ast.VariableDeclaration>());
-        Assert.Equal("limit", Assert.IsType<Acornima.Ast.Identifier>(constant.Declarations[0].Id).Name);
+        var constants = body.OfType<Acornima.Ast.VariableDeclaration>()
+            .Select(c => Assert.IsType<Acornima.Ast.Identifier>(c.Declarations[0].Id).Name);
+        Assert.Equal(includeInitializer ? ["limit", "effect"] : new[] { "limit" }, constants);
     }
 
     [Theory]
@@ -93,7 +89,7 @@ public sealed class ModuleGraphTests
                 export function run(x = read()) { return x; }
                 """), false, null, null)
         };
-        RuntimeImports.PruneBindings(documents, "impl.js", "runtime.mjs");
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
         var body = documents[1].Program.Body;
         Assert.Equal("read", Assert.Single(body.OfType<Acornima.Ast.FunctionDeclaration>()).Id!.Name);
         Assert.Equal(effect, body.Any(n => n is Acornima.Ast.VariableDeclaration));
@@ -117,7 +113,7 @@ public sealed class ModuleGraphTests
                 """), false, null, null)
         };
         var owners = new[] { "Target", "Value", "Left", "Right" }.ToDictionary(n => n, _ => "shared.js");
-        RuntimeImports.PruneTypes(documents, owners, new HashSet<(string, string)> { ("Target", "run"), ("Target", "unused") });
+        ModulePruning.PruneTypes(documents, owners, new HashSet<(string, string)> { ("Target", "run"), ("Target", "unused") });
         var import = Assert.Single(documents[0].Program.Body.OfType<Acornima.Ast.ImportDeclaration>());
         Assert.Equal("Local", Assert.Single(import.Specifiers).Local.Name);
         var body = documents[1].Program.Body;
@@ -143,7 +139,7 @@ public sealed class ModuleGraphTests
             new("types.js", parser.ParseModule("export class Dead { static field = null; }" + declaration), false, null, null)
         };
         var owners = new Dictionary<string, string> { ["Dead"] = "types.js", ["Keep"] = "types.js" };
-        RuntimeImports.PruneTypes(documents, owners, new HashSet<(string, string)>());
+        ModulePruning.PruneTypes(documents, owners, new HashSet<(string, string)>());
         Assert.Empty(Assert.IsType<Acornima.Ast.ImportDeclaration>(Assert.Single(documents[0].Program.Body)).Specifiers);
         Assert.Equal("Keep", Assert.IsType<Acornima.Ast.ClassDeclaration>(Assert.Single(documents[1].Program.Body)).Id!.Name);
     }
@@ -156,7 +152,7 @@ public sealed class ModuleGraphTests
         var program = new Acornima.Parser().ParseModule(source);
         var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
         var helpers = new SortedSet<string>(["first", "second"], StringComparer.Ordinal);
-        RuntimeImports.Prune(documents, "a.js", helpers);
+        ModulePruning.Prune(documents, "a.js", helpers);
         Assert.Equal(["first", "second"], helpers.ToArray());
         Assert.Same(program, Assert.Single(documents).Program);
     }
@@ -190,54 +186,6 @@ public sealed class ModuleGraphTests
         Assert.Contains("../target.js", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
         Assert.Contains("_Bridge {", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
         Assert.Contains("./sub/entry%231%25.js", result.Files.Single(f => f.RelativePath == "target.js").Content, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task BindingCallingInternalTypeCanCallBackIntoModule()
-    {
-        using var fixture = new MetadataFixture();
-        using var set = fixture.OpenSingle("BindingBridge", b =>
-        {
-            var sig = b.MethodSig(false, 0, r => r.Type().Int32());
-            b.AddStaticClass("", "Entry",
-            [
-                new("Call", sig, Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(3))),
-                new("Result", sig, Body: enc =>
-                {
-                    enc.OpCode(ILOpCode.Ldc_i4_7);
-                    enc.OpCode(ILOpCode.Ret);
-                })
-            ], modulePath: "entry.mjs");
-            b.AddStaticClass("", "Api", [new("Read", sig, Body: null)], addModuleAttr: false);
-            b.AddStaticClass("", "Polyfill",
-                [new("Read", sig, Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(5)))],
-                addModuleAttr: false);
-            b.AddStaticClass("", "Helper",
-                [new("Invoke", sig, Body: AssemblyBuilder.CallRetBody(MetadataTokens.MethodDefinitionHandle(2)))],
-                addModuleAttr: false);
-        });
-        var method = MetadataTokens.MethodDefinitionHandle(4);
-        const string signature = "int32 Api::Read()";
-        var name = JsNaming.HashName(signature);
-        var table = new BindingTable([new BindingEntry(signature, name, "static bridge",
-            SelfHosted: new SelfHostedBinding(set.Main, method, MetadataTokens.GetToken(method), name, "bridge/polyfill.js"))]);
-        var result = ProducerFixture.Compile(set, table);
-        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains(new ModuleDependency("entry.mjs", "bridge/polyfill.js"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("bridge/polyfill.js", "entry.mjs"), result.ModuleDependencies);
-        Assert.Contains("class $BindingBridge_Helper", result.Files.Single(f => f.RelativePath == "bridge/polyfill.js").Content);
-        var dir = Path.GetDirectoryName(set.Main.Path)!;
-        result.WriteTo(dir);
-        var file = Path.Combine(dir, "bridge.mjs");
-        var cancellation = TestContext.Current.CancellationToken;
-        await File.WriteAllTextAsync(file, "import { Call } from './entry.mjs'; process.stdout.write(String(Call()));", cancellation);
-        var node = await NodeHostClient.RunFileAsync(file, cancellationToken: cancellation);
-        Assert.True(node.ExitCode == 0, node.Stderr);
-        Assert.Equal("7", node.Stdout);
-
-        var blocked = ProducerFixture.Compile(set, table, new HashSet<string> { "entry.mjs" });
-        Assert.Empty(blocked.Files);
-        Assert.Contains(blocked.Diagnostics, d => d.Id == DiagnosticIds.TlaInCycle && d.Message.Contains("bridge/polyfill.js", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -392,7 +340,7 @@ public sealed class ModuleGraphTests
         var entry = new ModuleDocument(Entry, parser.ParseModule("import '../peer.js';"), true, null, null);
         var peer = new ModuleDocument("peer.js", parser.ParseModule($"import '{specifier}';"), false, null, null);
         var errors = new List<Diagnostic>();
-        var edges = ModuleGraph.Link([entry, peer], errors, Modules.GeneratedModules.Defaults);
+        var edges = ModuleGraph.Link([entry, peer], errors, Modules.GeneratedModules.Empty);
         Assert.Contains(new ModuleDependency(Entry, "peer.js"), edges);
         Assert.Equal(cyclic, edges.Contains(new ModuleDependency("peer.js", Entry)));
         Assert.Equal(cyclic, errors.Any(d => d.Id == DiagnosticIds.TlaInCycle));
@@ -403,7 +351,7 @@ public sealed class ModuleGraphTests
     {
         var document = new ModuleDocument("entry.js", new Acornima.Parser().ParseModule("import './planned.js';"), false, null, null);
         var errors = new List<Diagnostic>();
-        ModuleGraph.Link([document], errors, new Modules.GeneratedModules("runtime.mjs", ["planned.js"]));
+        ModuleGraph.Link([document], errors, new Modules.GeneratedModules(["planned.js"]));
         var error = Assert.Single(errors, d => d.Id == DiagnosticIds.UnmappedApi);
         Assert.Contains("planned.js", error.Message, StringComparison.Ordinal);
     }

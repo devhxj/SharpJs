@@ -26,7 +26,7 @@ public static partial class JsEmitter
         public void WriteEnumTables(ModuleDocument.Builder output)
         {
             if (_enumTables == null) return;
-            var format = ModuleMember(Outputs.Runtime, Resolve(RuntimeOp.EnumToString));
+            var format = OperationMember(RuntimeOp.EnumToString);
             output.InsertConstants(_enumTables.Values.Select(pair =>
             {
                 var table = pair.Table;

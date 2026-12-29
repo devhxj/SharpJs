@@ -148,7 +148,7 @@ public static class JsNaming
 
     /// <summary>Validates and normalizes an <c>[ESModule]</c> relative output path.</summary>
     public static bool TryValidateModulePath(string? rawPath, out string normalizedPath, out string? reason)
-        => ModuleOutputPath.TryNormalize(rawPath, out normalizedPath, out reason, [Bindings.WhiteList.RuntimePath]);
+        => ModuleOutputPath.TryNormalize(rawPath, out normalizedPath, out reason);
 
     /// <summary>Normalizes a module output path to forward slashes without a leading <c>./</c>.</summary>
     public static string NormalizePosix(string path)

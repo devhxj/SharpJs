@@ -70,7 +70,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             Assert.Equal(baseline.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)),
                 optimized.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)));
             Assert.True(ScriptBytes(optimized) < ScriptBytes(baseline));
-            Assert.Contains("runtime.mjs", baseline.GeneratedModules.Paths);
+            Assert.Contains("bcl/EqualityComparerT1Module.js", baseline.GeneratedModules.Paths);
             Assert.Empty(optimized.GeneratedModules.Paths);
             Assert.Empty(optimized.ModuleDependencies);
             var functions = Functions(Parse(optimized, "scalar.mjs"));
@@ -164,7 +164,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 empty.Reachability.Methods.Select(m => m.DisplayName));
             Assert.Equal(baseline.Files.ToArray(), empty.Files.ToArray());
             Assert.Equal(baseline.ModuleDependencies.ToArray(), empty.ModuleDependencies.ToArray());
-            Assert.False(empty.GeneratedModules.Contains("clr/MathModule.js"));
+            Assert.False(empty.GeneratedModules.Contains("bcl/MathModule.js"));
             Assert.Contains(optimized.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
             Assert.True(ScriptBytes(optimized) < ScriptBytes(empty));
         }
@@ -182,7 +182,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             EmitAssembly(path, Selection);
             var producer = Path.Combine(directory.FullName, "Producer.dll");
             ProducerFixture.Emit(producer, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("ops/selection.js")]
                 internal static class Mapping
                 {
@@ -198,7 +198,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             {
                 using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
                 var image = set.LoadFile(producer);
-                var table = BindingScanner.LoadBuiltIns(set, []).Merge(ProducerFixture.Read(set, image).Entries, image);
+                var table = BindingScanner.LoadBuiltIns(set, []).AttachProducer(set, image, out _);
                 var index = new OptimizationIndex(new() { Candidates = { candidate } });
                 using var compilation = new CompilationSession(set, optimizations: new(index), bindings: table);
                 return compilation.Emit();
@@ -223,7 +223,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         {
             var producer = Path.Combine(directory.FullName, "Inline.dll");
             ProducerFixture.Emit(producer, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 internal static class Flags
                 {
                     [Jazor(Op.Inline, "bool System.Double::IsNaN(float64)", "Number.isNaN(__arg1)",
@@ -525,7 +525,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             var rules = Path.Combine(directory.FullName, "Rules.dll");
             EmitAssembly(path, Selection);
             ProducerFixture.Emit(rules, $$"""
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 internal static class Rules
                 {
                     [Jazor(Op.{{operation}}, "int32 System.Math::Max(int32, int32)", Note = "policy for int32 only")]
@@ -577,7 +577,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         {
             var path = Path.Combine(directory.FullName, "Custom.dll");
             ProducerFixture.Emit(path, $$"""
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("ops/selection.js")]
                 public static class Mapping
                 {

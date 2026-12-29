@@ -24,12 +24,13 @@ public static partial class JsEmitter
         ModuleScope Imports,
         HashSet<string> CctorFieldReads,
         bool HasTopLevelAwait,
-        bool IsEntry = false)
+        bool IsEntry = false,
+        bool ConstructsDefault = false)
     {
         public List<Statement> Classes { get; } = [];
         public List<Statement> StaticDefaults { get; } = [];
         public List<Statement> TypeInitializers { get; } = [];
-        // 只有编译期常量可以随最后一个引用消失。内部类型的依赖在完成规划后另行核对。
-        public bool HasInitializer => Cctor != null || HasTopLevelAwait || Fields.Any(f => !f.IsLiteral);
+        // 仅分配 null 或数值零的静态存储不会执行用户代码。需要工厂或布局的默认值则可能抛出或观察状态。
+        public bool HasInitializer => Cctor != null || HasTopLevelAwait || ConstructsDefault;
     }
 }

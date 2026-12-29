@@ -47,6 +47,10 @@ public static class Entry
         copy[0].N++;
         if (items[0].N != x + 1 || copy[0].N != x + 2 || Elements(ints).Sum() != x * 2) return -14;
         if (!ReferenceEquals(Elements(refs).First(), item)) return -15;
+        // 具体集合的 foreach 不能迫使上面的纯查询生成托管游标。
+        int sum = 0;
+        foreach (int value in new List<int>(ints)) sum += value;
+        if (sum != 2 * x) return -16;
         return x + 104;
     }
 }

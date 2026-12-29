@@ -115,7 +115,8 @@ public sealed partial class AnalyzerTests
             [ESModule("b.d.mts")] public static class Fourth { }
             [ESModule("c.js")] public static class Fifth { }
             [ESModule("c.d.ts/sub.js")] public static class Sixth { }
-            [ESModule("runtime.mjs/sub.js")] public static class Reserved { }
+            [ESModule(".sharpjs.hash/sub.js")] public static class Reserved { }
+            [ESModule("runtime.mjs/sub.js")] public static class Ordinary { }
             [ESModule("a\tb.js")] public static class Control { }
             [ESModule("sub/runtime.mjs")] public static class Valid { }
             """;
@@ -291,7 +292,7 @@ public sealed partial class AnalyzerTests
 
     [Theory]
     [InlineData("Business")]
-    [InlineData("SharpJs.Runtime")]
+    [InlineData("SharpJs.BCL")]
     public async Task ModuleContract_UsesMappedNamesForOverloadsAndCollisions(string assemblyName)
     {
         const string source = """

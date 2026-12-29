@@ -44,7 +44,7 @@ public sealed class M12ModuleLinkTests
         var pruned = source with { Program = new Acornima.Ast.Module(NodeList.From(source.Program.Body[1])) };
         List<Diagnostic> errors = [];
         ModuleGraph.Link([Document("main.js", "import {value} from './a.js';"), pruned],
-            errors, GeneratedModules.Defaults);
+            errors, GeneratedModules.Empty);
         var error = Assert.Single(errors);
         Assert.Equal(DiagnosticIds.UnmappedApi, error.Id);
         Assert.Contains("local", error.Message);
@@ -61,10 +61,41 @@ public sealed class M12ModuleLinkTests
             Document("b.js", "import './a.js';")
         ];
         List<Diagnostic> errors = [];
-        var edges = ModuleGraph.Link(documents, errors, new GeneratedModules("runtime.mjs", ["init.js", "leaf.js", "a.js", "b.js"]));
+        var edges = ModuleGraph.Link(documents, errors, new GeneratedModules(["init.js", "leaf.js", "a.js", "b.js"]));
         Assert.Empty(errors);
         Assert.Equal(["main.js", "init.js", "leaf.js"], documents.Select(d => d.Path));
         Assert.Equal([new ModuleDependency("init.js", "leaf.js"), new ModuleDependency("main.js", "init.js")], edges.ToArray());
+    }
+
+    [Fact]
+    public void CrossModuleRecursionNeedsAnEntryAndUnusedImportsStillRunInitializers()
+    {
+        List<ModuleDocument> documents = [
+            Document("main.js", "import { even as check } from './a.js'; export function test(n) { return check(n); }"),
+            Document("a.js", """
+                import { odd as next, deadB as skip } from './b.js';
+                import { unused } from './init.js';
+                export function even(n) { return n === 0 || next(n - 1); }
+                export function deadA() { return skip(); }
+                """),
+            Document("b.js", """
+                import { even as next, deadA as skip } from './a.js';
+                export function odd(n) { return n !== 0 && next(n - 1); }
+                export function deadB() { return skip(); }
+                """),
+            Document("init.js", "import { unused as ignored } from './effect.js'; export function unused() {}"),
+            Document("effect.js", "export function unused() {} console.log('ready');")
+        ];
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "main.js" });
+        List<Diagnostic> errors = [];
+        var edges = ModuleGraph.Link(documents, errors, new GeneratedModules(["a.js", "b.js", "init.js", "effect.js"]));
+        Assert.Empty(errors);
+        Assert.Equal(5, edges.Length);
+        Assert.Equal(["test", "even", "odd"], documents.SelectMany(d => d.Program.Body.OfType<ExportNamedDeclaration>())
+            .Select(e => Assert.IsType<FunctionDeclaration>(e.Declaration).Id!.Name));
+        Assert.Equal(["./init.js", "./effect.js"], documents.SelectMany(d => d.Program.Body.OfType<ImportDeclaration>())
+            .Where(i => i.Specifiers.Count == 0).Select(i => i.Source.Value));
+        Assert.IsType<NonSpecialExpressionStatement>(Assert.Single(documents[^1].Program.Body));
     }
 
     private static List<Diagnostic> Link(string entry, string barrel)
@@ -75,7 +106,7 @@ public sealed class M12ModuleLinkTests
             Document("b.js", "export const x=1,value=2; export default x; export * from './a.js';"),
             Document("c.js", "export const x=2;"),
             Document("d.js", "export * from './b.js';")
-        ], errors, GeneratedModules.Defaults);
+        ], errors, GeneratedModules.Empty);
         return errors;
     }
 }

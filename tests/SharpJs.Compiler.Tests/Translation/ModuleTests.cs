@@ -44,8 +44,9 @@ public sealed class ModuleTests : TranslationTest
             }
             """);
         Assert.DoesNotContain(files.Values, js => js.Contains("class $", StringComparison.Ordinal));
-        Assert.Contains("CompareDecimal(", files["clr/DecimalModule.js"]);
-        Assert.Contains("export function CompareDecimal(", files["runtime.mjs"]);
+        Assert.Contains("CompareDecimal(", files["bcl/DecimalModule.js"]);
+        Assert.Contains("function CompareDecimal(", files["bcl/DecimalModule.js"]);
+        Assert.DoesNotContain("export function CompareDecimal(", files["bcl/DecimalModule.js"]);
     }
 
     [Fact]
@@ -61,13 +62,13 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { _d98990037e09c84c } from "./clr/DecimalModule.js";
+            import { _d98990037e09c84c } from "./bcl/DecimalModule.js";
 
             export let Balance = _d98990037e09c84c();
 
             """, files["ledger.js"]);
-        Assert.Contains("export function _d98990037e09c84c()", files["clr/DecimalModule.js"]);
-        Assert.DoesNotContain("op_Addition", files["clr/DecimalModule.js"]);
+        Assert.Contains("export function _d98990037e09c84c()", files["bcl/DecimalModule.js"]);
+        Assert.DoesNotContain("op_Addition", files["bcl/DecimalModule.js"]);
     }
 
     [Fact]
@@ -83,7 +84,7 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { _706c89c107aeb3d3 } from "./clr/DecimalModule.js";
+            import { _706c89c107aeb3d3 } from "./bcl/DecimalModule.js";
 
             export function Add(a, b) {
               return _706c89c107aeb3d3(a, b);
@@ -114,7 +115,7 @@ public sealed class ModuleTests : TranslationTest
     }
 
     [Fact]
-    public void TaskAndImplicitDivisionShareOneRuntimeImport()
+    public void TaskAndImplicitDivisionImportTheirDeclaringModules()
     {
         var code = """
             using System.Threading.Tasks;
@@ -130,7 +131,8 @@ public sealed class ModuleTests : TranslationTest
 
         var files = CompileAndEmitAll(code);
         AssertScriptEqual("""
-            import { CreateCompletedTask, DivideInt32 } from "./runtime.mjs";
+            import { DivideInt32 } from "./bcl/NumericModule.js";
+            import { CreateCompletedTask } from "./bcl/TaskModule.js";
 
             export function Divide(x, y) {
               x = x | 0;
@@ -142,11 +144,11 @@ public sealed class ModuleTests : TranslationTest
             }
 
             """, files["app.js"]);
-        Assert.Contains("export function CreateCompletedTask(", files["runtime.mjs"]);
-        Assert.Contains("function CreateTask(", files["runtime.mjs"]);
-        Assert.DoesNotContain("export function CreateTask(", files["runtime.mjs"]);
-        Assert.Contains("function SavePromiseCallbacks(", files["runtime.mjs"]);
-        Assert.DoesNotContain("export function DelayTask(", files["runtime.mjs"]);
+        Assert.Contains("export function CreateCompletedTask(", files["bcl/TaskModule.js"]);
+        Assert.Contains("function CreateTask(", files["bcl/TaskModule.js"]);
+        Assert.DoesNotContain("export function CreateTask(", files["bcl/TaskModule.js"]);
+        Assert.Contains("function SavePromiseCallbacks(", files["bcl/TaskModule.js"]);
+        Assert.DoesNotContain("export function DelayTask(", files["bcl/TaskModule.js"]);
         Assert.DoesNotContain(files.Values, js => js.Contains("class $", StringComparison.Ordinal));
     }
 

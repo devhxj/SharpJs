@@ -8,11 +8,13 @@ ILSpy 恢复 `MatchInstruction` 后，原 `isinst` 和 `unbox.any` 可能已从�
 
 ## 现行管线中的状态机
 
-同步迭代器在执行计划的原位置启用 ILSpy 的 `YieldReturnDecompiler`，保留属性读写各自的调用站点。入口构造状态机的块数不能用于简化恢复后的控制流。被提升的局部按 ILSpy 的 `StateMachineField` 回到字段签名，普通局部使用所属方法的槽。结构体在挂起点保存副本，恢复后对原位置的写入不能改变已经返回的元素。
+同步迭代器在执行计划的原位置启用 ILSpy 的 `YieldReturnDecompiler`，保留属性读写各自的调用站点。入口构造器已解析的声明类型提供闭合实参。导入、翻译和阶段记录只消费恢复后的正文，入口构造状态机的块数不能用于简化恢复后的控制流。即使没有 `yield return`，第一次推进也可能有副作用。被提升的局部按 ILSpy 的 `StateMachineField` 回到字段签名，普通局部使用所属方法的槽。结构体在挂起点保存副本，恢复后对原位置的写入不能改变已经返回的元素。
 
 同步迭代器先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredIterator](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredIterator.cs) 将恢复树中的操作关联到各原方法已验证的站点。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。指令范围可能从 `constrained.` 前缀开始，站点仍落在实际调用上。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
 
-可达性、绑定和翻译复用上述投影。清理方法内的赋值也按该方法的 PDB 定位。无法确定来源的符号不借用同偏移的 `MoveNext` 序列点。最终模块按实际引用和声明求值副作用保留内部类，恢复成功的状态机和动态缓存适用相同规则。见[同步迭代器样本](../tests/conformance/language/async-iterators/IteratorCleanup.cs)、[生成结构和源码位置](../tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)与[模块图回归](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs)。
+可达性、绑定和翻译复用上述投影。清理方法内的赋值按该方法的 PDB 定位。未跨越挂起点的 `finally` 可以直接位于 `MoveNext` 或外层清理方法中，继承所在方法的偏移空间。无法确定来源的符号不借用同偏移的 `MoveNext` 序列点。最终模块按实际引用和声明求值副作用保留内部类，恢复成功的状态机和动态缓存适用相同规则。见[同步迭代器样本](../tests/conformance/language/async-iterators/IteratorCleanup.cs)、[生成结构和源码位置](../tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)与[模块图回归](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs)。
+
+同一迭代器可以有多个内容完全相同的清理块。用挂起点之间实际存在的调用区分相邻分支，再用 ILSpy 恢复出的释放路径嵌套关系区分共享同一出口的多层清理。清理函数的生成名称和元数据排列顺序不提供归属证据。
 
 ## 1. 实测范围
 
@@ -216,7 +218,7 @@ dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release -
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
 dotnet publish src/SharpJs.Cli -c Release --no-restore --no-build -o "$D/publish"
 dotnet "$D/publish/sharpjs.dll" emit tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll --out "$D/published-js" --framework --verbose
-for project in SharpJs.Web SharpJs.Runtime SharpJs.Bindings.Core SharpJs.Compiler; do
+for project in SharpJs.Web SharpJs.BCL SharpJs.Compiler; do
     dotnet pack "src/$project" -c Release --no-build -p:IsPackable=true -o "$D/packages"
 done
 ```
@@ -269,7 +271,7 @@ DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs
 | 大图 | §7 的四种固定压力输入额外通过 16 个双端场景、同构、声明与确定性，未计入 2809 |
 | 大程序集 | [ILAstExecutionTests](../tests/SharpJs.Compiler.Tests/ILAstExecutionTests.cs) 对 SharpJs.Compiler.dll 中每个有体方法执行生产读取与变换，核对方法身份及阶段。未将编译器自身全部发射为 JS |
 | 独立应用 | [LargeApp](../tests/conformance/large-app/README.md) 取 ILSpy 的七类算法，1263 行 C#。入口 DLL 含 81 个有体方法。编译报告含依赖共 90 个方法、4 个 JS 模块、5 个文件、82771 JS 字节。独立比较器的六项结果逐字节一致，重复编译一致 |
-| 部署 | 发布 CLI 并分别打包 Web、Runtime、Bindings.Core 和 Compiler。临时 net11.0 控制台只引用本地 SharpJs.Compiler 1.0.0，以新包缓存还原，编译当前 ReadableStructures.dll。148 条方法记录，5 个文件与 CLI 完全一致。打包时有缺包 README 提示，未推送包 |
+| 部署 | 发布 CLI 并分别打包 Web、运行时、BCL 适配和编译器。临时 net11.0 控制台只引用本地 SharpJs.Compiler 1.0.0，以新包缓存还原，编译当时的 ReadableStructures.dll。148 条方法记录，5 个文件与 CLI 完全一致。打包时有缺包 README 提示，未推送包 |
 
 ### 8.2 结构与行为
 

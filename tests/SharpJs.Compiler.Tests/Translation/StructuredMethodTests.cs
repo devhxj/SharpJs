@@ -195,7 +195,7 @@ public sealed class StructuredMethodTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { EnsureNotNull } from "./runtime.mjs";
+            import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
             export function ReadTwice(getValue) {
               const value = EnsureNotNull(getValue)();
@@ -245,7 +245,7 @@ public sealed class StructuredMethodTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { Box, UnboxAny } from "./runtime.mjs";
+            import { Box, UnboxAny } from "./bcl/RuntimeModule.js";
 
             export function BoxRoundTrip(value) {
               value = value | 0;

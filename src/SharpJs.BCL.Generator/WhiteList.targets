@@ -1,0 +1,14 @@
+<Project>
+  <ItemGroup>
+    <!-- 只把生成源码交给编译器和分析器。Private 控制启动文件的传递复制，PrivateAssets 控制包依赖。 -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)SharpJs.BCL.Generator.csproj"
+                      Private="false" PrivateAssets="all" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="_WhiteListGenerator" />
+  </ItemGroup>
+  <Target Name="IncludeWhiteList" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <Compile Include="@(_WhiteListGenerator->'%(RootDir)%(Directory)WhiteList.g.cs')" Link="WhiteList.g.cs" />
+      <Compile Include="@(_WhiteListGenerator->'%(RootDir)%(Directory)WebPlatform.g.cs')" Link="WebPlatform.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

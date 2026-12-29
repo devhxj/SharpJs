@@ -9,7 +9,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         private readonly HashSet<string> _allocatedKeys = [];
         private readonly List<(LoadedAssembly Assembly, TypeDefinitionHandle Handle, Instantiation Inst,
@@ -43,10 +43,9 @@ internal static partial class ReachabilityAnalyzer
         private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, CallSite site)
         {
             var (opcode, constrainedType, _) = site;
-            // 导出迭代器由恢复阶段生成 generator，恢复失败时由该阶段报告错误。
+            // 模块函数、实例方法和闭包上的迭代器都可能由恢复阶段生成 generator。
             // 只有特性指向本次 newobj 的嵌套类时，才可略过编译器生成的私有构造器。
             if (opcode == ILOpCode.Newobj && item.Assembly == target.Assembly &&
-                item.DeclaringType == item.Module.TypeHandle &&
                 item.Assembly.Metadata.GetTypeDefinition(target.DeclaringType).GetDeclaringType() == item.DeclaringType &&
                 ProcessIterator(item, target))
             {

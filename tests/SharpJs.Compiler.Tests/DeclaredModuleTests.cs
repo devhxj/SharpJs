@@ -46,7 +46,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """;
         const string member = "void SharpJs.Web.Global::Clear()";
         var direct = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Proposal
             {
                 [Jazor(Op.Inline, "{{member}}", "other.clear()", TargetAssembly = "SharpJs.Web")]
@@ -60,7 +60,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         Assert.DoesNotContain(direct.Reachability.BoundReferences, b => b.FullSignature == member);
 
         var restricted = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Policy
             {
                 [Jazor(Op.Reject, "{{member}}", TargetAssembly = "SharpJs.Web", Note = "preserve log history")]
@@ -97,7 +97,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         Assert.Single(sites, p => p.Kind == "monitor.enter");
         Assert.Single(sites, p => p.Kind == "monitor.exit");
         var custom = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("trace.js")]
             static class Trace
             {
@@ -117,7 +117,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task OnlyTheDeclaringFactoryRequestsSequenceMetadata()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Factories
             {
                 [Jazor(Op.Import, "instance void System.Collections.Generic.Stack<T>::.ctor()",
@@ -151,7 +151,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task ResultDefaultsFollowTheClosedSignatureOfTheRequestingImport()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("fallback.js")]
             static class Factory
             {
@@ -171,7 +171,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.Files, f => f.RelativePath == "fallback.js");
-        Assert.Contains(result.Files, f => f.RelativePath == "clr/IndexModule.js" && f.Content.Contains("function Start("));
+        Assert.Contains(result.Files, f => f.RelativePath == "bcl/IndexModule.js" && f.Content.Contains("function Start("));
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Integer, Reference, Index } from "./app.js";
@@ -190,7 +190,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task OnlyConstructedDefaultsKeepTheFactoryAndItsPrivateCallees(string expression, bool usesFactory, int expected)
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("defaults.js")]
             static class Defaults
             {
@@ -231,7 +231,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void ComponentFactoryPreservesClosedRestrictionsAndNullableDefaults(string expression, bool rejected)
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Rules
             {
                 [Jazor(Op.Reject, "instance void System.Collections.Generic.KeyValuePair<int32, string>::.ctor(int32, string)",
@@ -259,7 +259,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task DelegateConstructsNestedDefaultsOnlyWhenInvokedAndKeepsPrivateDependencies()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("inner/defaults.js")]
             static class Defaults
             {
@@ -288,7 +288,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         Assert.Contains(result.Reachability.Methods, m => m.Assembly.Name == ProducerFixture.AssemblyName &&
             m.DisplayName.Contains("Make("));
         Assert.Contains(new ModuleDependency("app.js", "inner/defaults.js"), result.ModuleDependencies);
-        Assert.Contains(new ModuleDependency("app.js", "clr/ListT1Module.js"), result.ModuleDependencies);
+        Assert.Contains(new ModuleDependency("app.js", "bcl/ListT1Module.js"), result.ModuleDependencies);
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Run } from "./app.js";
@@ -302,7 +302,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task MethodGroupAloneRetainsAnExplicitInterfaceImplementation()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("compare.js")]
             static class Carrier
             {
@@ -336,7 +336,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void MethodGroupCannotBypassARejectedDefaultFactory()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Rules
             {
                 [Jazor(Op.Reject, "System.Index System.Index::get_Start()", Note = "forbidden default")]
@@ -360,7 +360,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task SharedImplementationDoesNotMergeMethodGroupIdentities()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/shared.js")]
             static class Comparison
             {
@@ -395,7 +395,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task OnlyTheAddressedModuleMethodBlocksNativeAsyncRecovery()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops.js")]
             static class Comparison
             {
@@ -431,7 +431,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void AnImplicitNestedDefaultCannotBypassARejectedFactory()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             static class Restrictions
             {
                 [Jazor(Op.Reject, "System.Index System.Index::get_Start()", Note = "restricted default")]
@@ -454,7 +454,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void DeclarationsWithoutAnImportNeverBecomeApplicationRoots()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("app.js")]
             public static class Rules
             {
@@ -484,7 +484,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task RewrittenSelectionDoesNotKeepAMatchingPropertyNameOrAConstantOnlyModule()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/order.js")]
             internal static class Comparison
             {
@@ -520,7 +520,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task InternalModuleDoesNotReserveAnUnwrittenDeclaration()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/number.js")]
             internal static class Implementation
             {
@@ -545,7 +545,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task SharedMethodKeepsTheImportOfTheDeclarationWithoutACandidate()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/shared.js")]
             internal static class Comparison
             {
@@ -585,7 +585,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void SharedExportDocumentsOnlyUsedRowsIncludingDelegateTargets()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/shared.js")]
             internal static class Comparison
             {
@@ -620,7 +620,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void InvalidOrDuplicateDefaultFactoryStopsEmission(string declaration)
     {
         var result = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("factories.js")]
             internal static class Factories
             {
@@ -645,7 +645,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task ProducerOwnsPathExportPrivateCallsAndState(string path)
     {
         var result = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             using SharpJs.Web;
             [ESModule("{{path}}")]
             public static class First
@@ -693,7 +693,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task DirectCallsBetweenProducersUseDeclaredExportAndOneSharedInitializer()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/first.js")]
             internal static class First
             {
@@ -734,7 +734,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task SharedImplementationRetainsInitializationWhenTheCallLooksPure()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/compare.js")]
             public static class Comparison
             {
@@ -767,7 +767,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void DefaultFactoryScopeUsesAssemblyIdentityAndCaseSensitiveTypeNames()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("factories.js")]
             public static class Factories
             {
@@ -796,7 +796,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var target = scope == null ? "" : $", TargetAssembly = \"{scope}\"";
         var result = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             internal static class Restrictions
             {
                 [Jazor(Op.Reject, "ldsfld System.Guid System.Guid::Empty", Note = "forbidden factory"{{target}})]
@@ -813,7 +813,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         else
         {
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            Assert.Contains(result.Files, f => f.RelativePath == "clr/GuidModule.js");
+            Assert.Contains(result.Files, f => f.RelativePath == "bcl/GuidModule.js");
         }
     }
 
@@ -821,7 +821,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public async Task FieldDefaultIncludesPrivateMethodsOfTheDeclaringFactory()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("ops/defaults.js")]
             public static class Defaults
             {
@@ -853,7 +853,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """;
         var original = Compile(app);
         var extended = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("unused.js")]
             public static class Unused
             {
@@ -904,7 +904,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void ImportWithoutADeclaredPathFailsGeneration()
     {
         var result = CompileWithProducer("""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             internal static class Implementation
             {
                 [Jazor(Op.Import, "int32 System.Math::Abs(int32)")]
@@ -925,7 +925,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     public void InvalidOrConflictingProducerPathBlocksOutput(string path)
     {
         var result = CompileWithProducer($$"""
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             [SharpJs.Web.ESModule("{{path}}")]
             public static class Implementation
             {

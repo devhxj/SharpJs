@@ -142,16 +142,17 @@ public sealed class ComparerTests : TranslationTest
                 Assert.Contains(hash, bridges);
                 Assert.NotEqual(equal, hash);
             }
-            var runtime = Functions(Parse(result, "runtime.mjs"));
+            var runtime = Functions(Parse(result, "bcl/RuntimeModule.js"));
             Assert.Single(Calls(runtime["ValueArgument"], "Clone"));
             Assert.Single(Calls(runtime["ValueArgument"], "IsBox"));
-            Assert.Empty(Calls(runtime["AttachKeyComparer"], "Clone"));
-            Assert.Single(Calls(runtime["KeySlot"], "ValueHash"));
-            Assert.Contains(Nodes(runtime["KeySlot"]).OfType<CallExpression>(), c =>
+            var keys = Functions(Parse(result, "bcl/KeyCollectionModule.js"));
+            Assert.Empty(Calls(keys["AttachKeyComparer"], "Clone"));
+            Assert.Single(Calls(keys["KeySlot"], "ValueHash"));
+            Assert.Contains(Nodes(keys["KeySlot"]).OfType<CallExpression>(), c =>
                 c.Callee is MemberExpression { Computed: true } && c.Arguments.Count == 2);
             await Expect(dir, result, 52);
             var ordinal = CompileCase(dir, "OrdinalComparers", optimize, maps, "collections");
-            var compare = Functions(Parse(ordinal, "runtime.mjs"))["CompareOrdinal"];
+            var compare = Functions(Parse(ordinal, "bcl/StringComparerModule.js"))["Compare"];
             Assert.Equal(2, Calls(compare, "OrdinalUpper").Count());
             Assert.Empty(MemberCalls(compare, "toLowerCase"));
             await Expect(dir, ordinal, 46);

@@ -98,13 +98,13 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 `Reject` 只用于能单独说明理由的禁项。不得根据未命中、未完成的骨架、暂未验证的替换或方法名自动生成。已确认的禁项不得由可选优化、开放泛型模板、基类查找或通用翻译绕过。分析器仅预检能从源码与契约确定的限制。需要实现 IL、接收者集合或可达性证明的判断留给编译器。
 
-[现有映射](../src/SharpJs.Bindings.Core/module/BclMappings.g.cs)中 `Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应 JS 替换。若底层实现还依赖无法适配的原语，另按实际原语诊断。`String.IsInterned` 依赖 CLR 驻留池，已声明 `Reject`。
+[现有映射](../src/SharpJs.BCL/module/BclMappings.g.cs)中 `Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应 JS 替换。若底层实现还依赖无法适配的原语，另按实际原语诊断。`String.IsInterned` 依赖 CLR 驻留池，已声明 `Reject`。
 
-[内部声明](../src/SharpJs.Runtime/JazorContract.cs)中的 `Discard` 仅排除可选优化。`Reject` 必须提供非空 `Note`，否则白名单生成失败并报告 `SJS0017`。清单工具对未映射成员生成 `Discard` 骨架。分析器只使用生成索引。业务项目仅引用 `SharpJs.Web`，内部声明和自举模块留在工具侧。测试分别核对[实际编译引用](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)和[内部生成流程](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)。
+[内部声明](../src/SharpJs.BCL/Contracts/JazorContract.cs)中的 `Discard` 仅排除可选优化。`Reject` 必须提供非空 `Note`，否则白名单生成失败并报告 `SJS0017`。清单工具对未映射成员生成 `Discard` 骨架。分析器只使用生成索引。业务项目仅引用 `SharpJs.Web`，内部声明和自举模块留在工具侧。测试分别核对[实际编译引用](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)和[内部生成流程](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)。
 
 ## 框架 IL 的当前边界
 
-[引用解析](../src/SharpJs.Compiler/Metadata/AssemblySet.cs)在加载文件和复用已加载的同名程序集时都核对引用中显式给出的公钥标记。[框架身份](../src/SharpJs.Compiler/Metadata/FrameworkAssembly.Identity.cs)优先使用转发后的真实定义，和分析器共用构建时生成的框架程序集名与公钥标记。只读取声明签名时按引用范围判断，未携带公钥标记的引用仅沿用已知框架名称。框架绑定和编译器合成的语言辅助方法分别判断。内联数组协议在[运行时声明](../src/SharpJs.Runtime/RuntimeModule.Spans.cs)标记 `CompilerGenerated = true`，匹配时验证合成类型的特性。内部绑定可用 `TargetAssembly` 约束转发后的声明程序集。业务项目中的同名特性不参与规则生成。
+[引用解析](../src/SharpJs.Compiler/Metadata/AssemblySet.cs)在加载文件和复用已加载的同名程序集时都核对引用中显式给出的公钥标记。[框架身份](../src/SharpJs.Compiler/Metadata/FrameworkAssembly.Identity.cs)优先使用转发后的真实定义，和分析器共用构建时生成的框架程序集名与公钥标记。只读取声明签名时按引用范围判断，未携带公钥标记的引用仅沿用已知框架名称。框架绑定和编译器合成的语言辅助方法分别判断。内联数组协议在[运行时声明](../src/SharpJs.BCL/module/SpanModule.cs)标记 `CompilerGenerated = true`，匹配时验证合成类型的特性。内部绑定可用 `TargetAssembly` 约束转发后的声明程序集。业务项目中的同名特性不参与规则生成。
 
 [构建目标](../src/SharpJs.Compiler/build/SharpJs.targets)负责传入共享框架目录。直接调用 CLI 时使用 `--framework` 或 `--ref` 提供匹配的实现程序集。库调用方通过 `AssemblySet.Open` 传入依赖目录。[ILSpy](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 和元数据解析使用同一组输入和搜索顺序。ILSpy 构建类型系统时借用的映像不会自动成为编译入口。
 
@@ -130,7 +130,7 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 `Math.Clamp` 在比较待裁剪值前先验证区间。无效区间走 `ThrowMinMaxException<T>`，随后上下界被装箱并传给 `SR.Format(string, object, object)`。这里选择仍有闭合类型的抛错方法作为适配边界。仅声明有差分证据的整数签名，按其有符号性和位宽生成十进制文本。64 位上下界始终保持 `BigInt` 精度。浮点、十进制及其他格式不能借用这些声明。
 
-[资源清单](../src/SharpJs.Runtime/FrameworkResources.json)按程序集选择资源键和文本参数。[同步工具](../scripts/csharp/sync-resources.cs)只从当前共享框架目录解析清单中的程序集，读取中性资源并生成 C# 常量。带参消息的占位符经验证后转换为 C# 字符串拼接。程序集不在当前框架内、缺键或格式超出支持范围时停止生成。用 `dotnet run --file scripts/csharp/sync-resources.cs -c Release -- --write` 更新，CI 以 `--check` 核对。
+[资源清单](../src/SharpJs.BCL/Resources/FrameworkResources.json)按程序集选择资源键和文本参数。[同步工具](../scripts/csharp/sync-resources.cs)只从当前共享框架目录解析清单中的程序集，读取中性资源并生成 C# 常量。带参消息的占位符经验证后转换为 C# 字符串拼接。程序集不在当前框架内、缺键或格式超出支持范围时停止生成。用 `dotnet run --file scripts/csharp/sync-resources.cs -c Release -- --write` 更新，CI 以 `--check` 核对。
 
 常量随调用方编译，带参方法仅在被调用时发射。这里不支持切换 UI 文化、卫星程序集或以资源键替换消息的运行时开关。
 
@@ -138,17 +138,17 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 在 .NET 11 实现中，`Single` 和 `Double` 的 `IsFinite`、`IsInfinity` 检查浮点位模式，`Math.Abs(double)` 清除符号位，`Math.Min/Max(double, double)` 在两个零相等时还要区分符号。`Math.ScaleB` 先分段调整指数，再由整数位模式构造最后一个缩放因子。它们通过 `BitConverter` 调用 `Unsafe.BitCast<TFrom, TTo>`。后者在 CLR 上依赖按地址重解释与非对齐读取。
 
-[UnsafeModule](../src/SharpJs.Bindings.Core/module/UnsafeModule.cs) 限定 `float32` 与 `int32/uint32`、`float64` 与 `int64/uint64` 的双向转换。相同宽度和方向的两个闭合签名共用一个自举方法。模块私有的 `DataView` 使用同一字节序写入和读取，保留符号位、次正规数和无穷。[常量发射](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs)保留负零和负 NaN 的负号。JS 的 `Number` 允许引擎归一化 NaN，跨引擎不保证 NaN 的位模式。其他宽度、结构体和引用类型不能从这些声明取得适配。
+[UnsafeModule](../src/SharpJs.BCL/module/UnsafeModule.cs) 限定 `float32` 与 `int32/uint32`、`float64` 与 `int64/uint64` 的双向转换。相同宽度和方向的两个闭合签名共用一个自举方法。模块私有的 `DataView` 使用同一字节序写入和读取，保留符号位、次正规数和无穷。[常量发射](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs)保留负零和负 NaN 的负号。JS 的 `Number` 允许引擎归一化 NaN，跨引擎不保证 NaN 的位模式。其他宽度、结构体和引用类型不能从这些声明取得适配。
 
 从上层方法到 `BitConverter` 都须可在普通验证闭包中定位。[同步清单](../scripts/csharp/bcl-mappings.json)选中的浮点判断模板只进入优化索引。[开关对照](../tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)检查两条路径的基础 ILAst 和实际导入。[差分语料](../tests/corpus/bcl-bindings/BclBindings.cs)另外覆盖纯托管的 `IsNormal`、`IsSubnormal` 和 `IsNegative`，它们无需各自登记适配。
 
 ## 已接入的 ILAst 优化
 
-[MathModule](../src/SharpJs.Bindings.Core/module/MathModule.cs) 为四个有符号整数选择重载声明 `Inline` 优化。基础调用始终指向 CoreLib 方法。编译时分三步核对。
+[MathModule](../src/SharpJs.BCL/module/MathModule.cs) 为四个有符号整数选择重载声明 `Inline` 优化。基础调用始终指向 CoreLib 方法。编译时分三步核对。
 
 1. [VerifiedBindingFacts](../src/SharpJs.Compiler/Ir/Binding/VerifiedBindingFacts.cs) 从已验证的实现读取比较方向和两条实际返回边。[BindingFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BindingFacts.cs) 按本次编译的程序集、方法句柄和绑定行保存事实，覆盖声明不会继承旧证明。
 2. [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) 只访问最终选用的词法树。对无虚槽、无需复制的调用，核对模板语法树与实现，当前仅内联已在模块入口规范化且未写入、未取址的形参和有符号常量。解析失败、条件不符、方向写反或缺少差分证据时保留原调用。
-3. [RuntimeImports](../src/SharpJs.Compiler/Emit/Imports/RuntimeImports.cs) 扫描最终 ESTree 中的模块导入别名和自举函数间的引用，清理已替换且无人使用的叶函数。所有引用消失时省去相应的自举模块。实参有副作用或委托仍指向原函数时保留所需导出。
+3. [ModulePruning](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs) 扫描最终 ESTree 中的模块导入别名和自举函数间的引用，清理已替换且无人使用的叶函数。未被读取且无可观察初始化的自举模块可以省去。有副作用的初始化沿实际导入链保留。实参有副作用或委托仍指向原函数时保留所需导出。
 
 整数选择及浮点 NaN、正负无穷判断须由实际方法体证明后才能替换。带静态初始化的自举声明保留调用及依赖，避免改变异常时机。
 

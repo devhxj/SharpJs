@@ -58,6 +58,10 @@ public abstract class TranslationTest
         module.Body.Select(n => n is ExportNamedDeclaration e ? e.Declaration : n)
             .OfType<FunctionDeclaration>().ToDictionary(f => f.Id!.Name);
 
+    /// <summary>核对所有生成依赖中是否还存在某个函数。定位具体实现时仍需按声明模块分别解析。</summary>
+    protected static HashSet<string> DependencyFunctions(CompilationResult result) =>
+        result.GeneratedModules.Paths.SelectMany(path => Functions(Parse(result, path)).Keys).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>检查语言样本约定的整数结果，并在同一模块实例中验证附加的 JS 行为。</summary>
     protected static Task Expect(DirectoryInfo dir, CompilationResult result, int offset, string checks = "", int scale = 1) =>
         Execute(dir, result, $$"""

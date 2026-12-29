@@ -51,7 +51,6 @@ public static partial class JsEmitter
     private static void AddLazyInitializer(List<Node> members, string jsClass, string displayTag,
         List<InternalFieldPlan> fields, FunctionBody body, ModuleScope imports)
     {
-        imports.UseHelper(RuntimeOp.TypeInitializationError);
         var owner = new Identifier(jsClass);
         var entry = Member(owner, "$ensureInitialized");
         var cause = new Identifier("$initCause");

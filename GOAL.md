@@ -74,7 +74,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 ### 4.1 特性表与使用范围（O1 已关闭）
 
-业务项目的 SharpJs 编译引用只有 `SharpJs.Web`。CLI、分析器和 MSBuild 集成在工具侧运行。编译器、自举运行时和核心绑定程序集不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
+业务项目的 SharpJs 编译引用只有 `SharpJs.Web`。CLI、分析器和 MSBuild 集成在工具侧运行。编译器和 `SharpJs.BCL`不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
 
 | 特性 | 目标 | 语义 |
 | --- | --- | --- |
@@ -96,15 +96,15 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 纯数据 `record class` 可以生成对象字面量。`with` 对非空接收者做浅复制，随后依序更新。业务属性保留 CLR 默认值。构造、访问、相等比较或类型测试需要托管语义时，整条记录继承链采用一致的托管表示。虚调用和类型观察应依据 ILSpy 能证明的接收者范围保留实现，不能仅因声明位于 `object` 或公共接口就改变无关记录的表示。`record struct` 遵循值类型复制规则。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影)说明平台选项的缺省约定。
 
-下表记录当前框架内部契约。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明。绑定与运行时项目共用 `SharpJs.Bindings` 命名空间中的 [JazorContract.cs](src/SharpJs.Runtime/JazorContract.cs)。白名单只读取核心绑定和运行时的内部声明，规则见 §8。
+下表记录框架内部契约。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明。[SharpJs.BCL.Generator](src/SharpJs.BCL.Generator/Program.cs) 在构建时从 `SharpJs.BCL` 的[内部声明](src/SharpJs.BCL/Contracts/JazorContract.cs)生成白名单，另从 `SharpJs.Web` 读取平台元数据。规则见 §8。
 
 | 内部特性 | 目标 | 语义 |
 | --- | --- | --- |
 | `SharpJs.Web.ESHostAttribute` | 原生作用域的根类型 | 核实平台映像后，根及其嵌套的原生声明共用宿主作用域和名称起点。可达的托管方法仍走 ILSpy |
 | `SharpJs.Web.ESPreserveAttribute` | 宿主投影方法参数 | 标记传递给可迭代宿主 API 的数组参数，按整体数组保留而非展开为变长实参 |
-| `SharpJs.Bindings.JazorAttribute(Op op, string member, string? value = null, string? modulePath = null)` | 核心绑定和运行时程序集中的 `static` 方法 | `Import` 编译自举 C# 方法体，`Inline` 展开从 `__arg1` 开始的表达式模板，`Alias` 指定 JS 函数，`Compile` 交给编译器操作，`Discard` 排除优化，`Reject` 显式禁用。`Optimize` 为基础实现提供可选替换。声明范围、默认值工厂、附加实参和原始操作数约定见[契约与验证](docs/WHITELIST-DESIGN.md#契约与验证) |
-| `[Jazor(Op.Allowed, type)]` / `[Jazor(Op.Alias, type, alias)]` | 绑定程序集/类/结构 | 声明运行时投影类型与原生别名。成员仍须按签名独立匹配 |
-| `[Jazor(Op.Import, RuntimeOp, member)]` | 运行时模块的公开静态方法 | 自举实现可同时为 CIL 指令或结构恢复提供操作身份。纯 CIL 操作省略 `member`，例如 `DivI4`。普通成员导入无需操作号 |
+| `SharpJs.BCL.Contracts.JazorAttribute(Op op, string member, string? value = null, string? modulePath = null)` | `SharpJs.BCL` 中的 `static` 方法 | `Import` 编译自举 C# 方法体，`Inline` 展开从 `__arg1` 开始的表达式模板，`Alias` 指定 JS 函数，`Compile` 交给编译器操作，`Discard` 排除优化，`Reject` 显式禁用。`Optimize` 为基础实现提供可选替换。声明范围、默认值工厂、附加实参和原始操作数约定见[契约与验证](docs/WHITELIST-DESIGN.md#契约与验证) |
+| `[Jazor(Op.Allowed, type)]` / `[Jazor(Op.Alias, type, alias)]` | 自举程序集、类或结构 | 声明运行时投影类型与原生别名。成员仍须按签名独立匹配 |
+| `[Jazor(Op.Import, RuntimeOp, member)]` | 任一自举模块中的静态实现 | 自举实现可同时为 CIL 指令或结构恢复提供操作身份。纯 CIL 操作省略 `member`，例如 `DivI4`。普通成员导入无需操作号 |
 | `[Jazor(Op.Compile, RuntimeOp, member)]` | 依赖调用点语义的内部入口 | 必须给出成员签名和编译器介入的理由，例如根据闭合状态机解析回调槽 |
 
 匹配与校验规则：
@@ -155,7 +155,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 | 基元数组 | `TypedArray`（`bool[]` 映射 `Array<boolean>`） | `TypedArray`（`bool[]` → `Array<boolean>`） |
 | 引用数组 | JS `Array` + 协变/边界检查 | `Array` |
 | `struct` | 按 §6.2 保持值复制语义 | 普通结构体为 plain object，专用投影按各自契约处理 |
-| `decimal` | `BigInt` 96 位尾数/scale 运行时（`SharpJs.Runtime`） | 运行时对象（`.d.ts`: `unknown`） |
+| `decimal` | `BigInt` 96 位尾数和缩放因子，见 [DecimalModule](src/SharpJs.BCL/module/DecimalModule.cs) | 运行时对象（`.d.ts` 中为 `unknown`） |
 | `null` / `void` | `null`（`void` 无值） | `null` / `undefined` |
 | 其余（`DateTime` 等） | 类型表示与必要适配契约决定 | 类型表示与必要适配契约决定 |
 
@@ -205,7 +205,7 @@ dotnet build（Roslyn，不变）
 [8] Acornima 逐模块打印（确定性排序）+ 用户入口类型声明渲染
 ```
 
-[`SharpJsCompiler.Analyze` 和 `Compile`](src/SharpJs.Compiler/Compiler.cs) 共用第 1 至 4 步。CLI 的 `scan` 在第 4 步返回可达闭包和已有诊断。`emit` 直接调用 `Compile`，在同一次编译中继续第 5 至 8 步。需要产物和分析结果时只调用一次 `Compile`，从 `CompilationResult.Reachability` 读取闭包。
+[`SharpJsCompiler.Analyze` 和 `Compile`](src/SharpJs.Compiler/Compiler.cs) 共用第 1 至 4 步。CLI 的 `scan` 在第 4 步返回可达闭包和已有诊断。`emit` 直接调用 `Compile`，在同一次编译中继续第 5 至 8 步。需要产物和分析结果时只调用一次 `Compile`，从 `CompilationResult.Reachability` 读取同一份基础闭包。第 6 步发现的自举操作继续使用第 3 至 6 步的工作队列，直至不再引入实现。`MethodTranslations` 记录实际翻译的方法，`ModuleDependencies` 记录裁剪后的模块边。
 
 ### 5.2 IL 结构恢复与类型化 IR
 
@@ -214,7 +214,7 @@ dotnet build（Roslyn，不变）
 - **语义关联**。按映像、方法、闭合实例、原始 IL 范围和操作种类关联验证结果与绑定。变量和控制流出口按上游对象身份解析，避免按栈槽号或显示名反推含义。
 - **目标转换**。参考 ILSpy 的 `ExpressionBuilder`、`StatementBuilder` 和 `CallBuilder`，由 SharpJs 直接访问 ILAst。表达式携带类型、值或地址、必要的前缀语句和来源。按原路径求值，保留共享结果、别名写入及接收者检查前的实参求值。
 - **回退和诊断**。无法证明某项高层改写安全时，可关闭该改写并从原方法体重读。异常搜索、不可归约控制流和 async 状态机按 §6 保留专用语义。记录实际阶段、方法、位置、节点和回退原因。无法安全转换时明确诊断。
-- **Acornima 发射边界**。模块、导入导出、类型与类、函数、局部声明、调用、内联模板、委托、运行时辅助调用、算术表达式、字段、对象、数组操作及控制流均构造 Acornima AST，再由统一打印器输出。VM 操作按需编译到 [RuntimeModule](src/SharpJs.Runtime/RuntimeModule.cs) 声明的模块。BCL 自举实现归各自的声明模块。类型声明和 JSDoc 分别由公开接口及实际导出生成。
+- **Acornima 发射边界**。模块、导入导出、类型与类、函数、局部声明、调用、内联模板、委托、运行时辅助调用、算术表达式、字段、对象、数组操作及控制流均构造 Acornima AST，再由统一打印器输出。VM 操作与 BCL 成员的实现都归各自的声明模块。类型声明和 JSDoc 分别由公开接口及实际导出生成。
 - **验证边界**：JavaScript 语法、导入图和导出面必须通过 Acornima AST 检查。正则表达式不得承担 JavaScript 语法或语义匹配。
 
 ### 5.3 反编译质量目标（M8）
@@ -334,7 +334,11 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 
 原生恢复覆盖部分独立导出和可验证的迭代器。同步迭代器中的操作可能属于 `MoveNext`，也可能属于 ILSpy 移入 `finally` 的独立清理方法。用原方法、成员身份和原始指令范围关联可达性、操作绑定和源码位置。同一偏移在不同方法中可以指向完全不同的操作。字段、数组、装箱、数值转换和溢出行为沿用原站点的验证结果。被提升的局部按其闭合存储类型处理，返回值类型元素后修改原变量，不能改变已交付的值。
 
-创建序列不提前执行正文，重复枚举要隔离可变参数和局部，提前退出、正常完成和异常展开都要执行对应的清理。异步迭代已验证默认令牌和[手写枚举器接收 `WithCancellation` 令牌](tests/conformance/language/m13-async/M13ConfiguredToken.cs)。组合令牌、取消竞态、更广的原生恢复及 runtime-async IL 仍待验证。
+同步迭代器由 ILSpy 确认入口和状态机身份后，依赖与翻译都使用恢复正文。只有 `yield break` 的序列仍须延迟执行。创建序列时捕获引用接收者或结构体接收者的值，重复枚举要隔离可变参数和局部。返回 `IEnumerator` 或 `IEnumerator<T>` 时只有一个游标，JS 和托管调用必须推进同一个游标。提前退出、正常完成和异常展开都要执行对应的清理。
+
+托管代码能观察到的游标身份、`Current`、装箱和释放状态由生成器入口保存。普通集合不引入生成器的注册逻辑。版本检查针对实际存储，适用于共享存储的只读视图。宿主可迭代对象按公开迭代协议访问，不能为识别内部状态执行宿主的同名 getter。
+
+异步迭代已验证默认令牌和[手写枚举器接收 `WithCancellation` 令牌](tests/conformance/language/m13-async/M13ConfiguredToken.cs)。组合令牌、取消竞态、更广的原生恢复及 runtime-async IL 仍待验证。
 
 ### 6.7 字符串与数组
 
@@ -392,11 +396,15 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 
 ### 8.2 声明与证据
 
-**内部契约的边界。** `JazorAttribute` 和 `Op` 仅供编译器内部使用。`SharpJs.Runtime` 定义内部契约，通过 `InternalsVisibleTo` 向核心绑定和内部工具共享。业务项目的引用图中没有该契约。分析器从生成索引读取规则。编译器仅从与生成索引匹配的内置映像取得规则。正例在独立的内部声明程序集上验证生成与消费。业务侧的隔离测试核对引用集合，并验证自定义同名元数据不能登记白名单、改变导出归属、关闭分析器检查或解除禁用。
+**内部契约的边界。** `SharpJs.BCL/Contracts` 存放内部契约，`module/` 存放自举实现。`JazorAttribute` 和 `Op` 只向生成器与内部测试授予友元访问。业务项目的引用图中没有该契约。分析器从生成索引读取规则。编译器仅从与生成索引匹配的内置映像取得规则。正例在独立的内部声明程序集上验证生成与消费。业务侧的隔离测试核对引用集合，并验证自定义同名元数据不能登记白名单、改变导出归属、关闭分析器检查或解除禁用。
+
+[生成器](src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)在构建时读取声明类型、路径和显式名称，包含只有直接调用的辅助模块。编译应用时按已核实的映像和令牌关联自举方法，不重复扫描自举声明。
+
+**同一实现可有两种索引。** 成员按完整 CIL 签名查找。没有成员签名的指令和结构恢复步骤按 `RuntimeOp` 查找。两个索引指向同一份方法令牌、规范化模块路径和导出名。操作号只选择实现，不能赋予程序集或模块特殊权限。降低后需要的操作沿用自举方法的可达性、类型布局、模块规划和发射流程。跨模块调用按实际导入分配别名，同一模块内直接调用，最终按 ESTree 引用和可观察的初始化保留依赖。
 
 入口扫描排除整个已核实的生产程序集。即使模块只含内联、禁项或排除项，或所有实现均被替换，其公开方法也不会变成业务入口。默认值工厂只可由自举实现或运行时操作声明。隐式初始化使用与显式调用相同的声明范围和禁用规则，不能绕开适用的 `Reject`。
 
-**自举模块是适配的来源。** 以 [StringModule](src/SharpJs.Bindings.Core/module/StringModule.cs) 为例，静态类上的 `[ESModule("clr/StringModule.js")]` 给出模块路径。方法上的 `[Jazor(Op.Import, "string System.String::Concat(string, string)")]` 把目标重载关联到该方法的 CIL 实现。导出名默认取声明的方法名，可由 `value` 显式指定。清单工具可提前生成稳定的签名哈希作为 C# 方法名。编译器不根据目标 API 重新计算导出名或拼出模块路径。
+**自举模块是适配的来源。** 以 [StringModule](src/SharpJs.BCL/module/StringModule.cs) 为例，静态类上的 `[ESModule("bcl/StringModule.js")]` 给出模块路径。方法上的 `[Jazor(Op.Import, "string System.String::Concat(string, string)")]` 把目标重载关联到该方法的 CIL 实现。导出名默认取声明的方法名，可由 `value` 显式指定。清单工具可提前生成稳定的签名哈希作为 C# 方法名。编译器不根据目标 API 重新计算导出名或拼出模块路径。
 
 1. 构建时从声明生成索引，保留目标签名、生产程序集及 MVID、实现 MethodDef、导出名和模块路径。成员的 `modulePath` 可显式提供路径。缺少路径的 Import 声明在生成索引时失败。
 2. 解析调用后携带实现引用。实现及其传递依赖与业务方法共用 CIL → ILAst → ESTree。仅在跨模块时产生具名导入，重名在使用方分配别名。多个目标重载可以复用同一实现。内部调用保留托管参数和返回值约定。
@@ -486,9 +494,9 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 
 ### 10.6 M6 自举验证
 
-`SharpJs.Runtime` 的项目引用只有 `SharpJs.Web`。`[ESModule("runtime.mjs")]` 声明模块身份。[VM 模块发射器](src/SharpJs.Compiler/Emit/Modules/JsEmitter.Runtime.cs) 从最终请求的入口出发，收集运行时方法的传递依赖。仅直接请求的入口对外导出。缺失实现、私有入口或运行时反向依赖用户模块、绑定和内部类型时，编译器报告 `SJS0009` 并放弃全部输出。
+`SharpJs.BCL` 的项目引用只有 `SharpJs.Web`。在不同的自举模块声明操作，验证每次调用都使用声明的路径和名称。检查操作实现调用其他模块、访问私有字段、使用内部类型时的传递依赖。未使用的操作不会单独产生文件。重复实现、缺少方法体或无效路径应在生成或链接时明确报错。
 
-[RuntimeModuleTests](tests/SharpJs.Compiler.Tests/RuntimeModuleTests.cs) 检查运行时入口的真实方法体、私有字段默认初始化、按需导出和独立执行。私有字段及无类型初始化器的检查针对该 VM 模块。其他自举模块按自身的静态初始化语义验证。过滤器另查重入、异常逃逸后的状态恢复，以及冻结异常对象的身份。
+[BootstrapModuleTests](tests/SharpJs.Compiler.Tests/BootstrapModuleTests.cs) 检查操作与实现方法的身份、导出和执行结果。每个自举模块按自身的静态初始化语义验证。过滤器另查重入、异常逃逸后的状态恢复，以及冻结异常对象的身份。
 
 ### 10.7 M7 场景与覆盖率门禁
 
@@ -582,10 +590,10 @@ public static class Greetings
 }
 ```
 
-入口 `features/greetings.js` 导入自举依赖 `clr/StringModule.js`。只有入口配套 `features/greetings.d.ts`。
+入口 `features/greetings.js` 导入自举依赖 `bcl/StringModule.js`。只有入口配套 `features/greetings.d.ts`。
 
 ```js
-import { _ed4005d0c4e10889 } from "../clr/StringModule.js";
+import { _ed4005d0c4e10889 } from "../bcl/StringModule.js";
 
 export function Create(name) {
   return _ed4005d0c4e10889("Hello, ", name);

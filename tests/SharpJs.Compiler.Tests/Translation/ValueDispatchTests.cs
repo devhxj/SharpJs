@@ -18,11 +18,12 @@ public sealed class ValueDispatchTests : TranslationTest
             var entry = Parse(dynamicAdd, "probe.js");
             Assert.Empty(Nodes(entry).OfType<ClassDeclaration>());
             Assert.Single(Calls(Functions(entry)["Run"], "DynamicBinary"));
-            var runtime = Functions(Parse(dynamicAdd, "runtime.mjs"));
+            var runtime = Functions(Parse(dynamicAdd, "bcl/RuntimeModule.js"));
             Assert.Single(Calls(runtime["Payload"], "IsBox"));
             Assert.Empty(MemberCalls(runtime["Payload"], "hasOwn"));
             await Expect(dir, dynamicAdd, 1, """
-                import { Box, DynamicBinary } from "./runtime.mjs";
+                import { DynamicBinary } from "./bcl/DynamicModule.js";
+                import { Box } from "./bcl/RuntimeModule.js";
                 const first = Object.freeze({ $type: "System.Int32", value: 1 });
                 const fake = { get $type() { assert.fail(); }, get value() { assert.fail(); } };
                 const boxed = Box("System.Int32", 1, true);
@@ -32,7 +33,7 @@ public sealed class ValueDispatchTests : TranslationTest
                 """);
             var json = CompileCase(dir, "Json", true, false, "bcl");
             await Execute(dir, json, """
-                import { SerializeJson } from "./runtime.mjs";
+                import { SerializeJson } from "./bcl/JsonSerializerModule.js";
                 import assert from "node:assert/strict";
                 const original = Object.freeze({ $type: "System.Int32", value: 1 });
                 assert.equal(SerializeJson(original, null), JSON.stringify(original));
@@ -78,10 +79,10 @@ public sealed class ValueDispatchTests : TranslationTest
             Assert.Equal(2, literals.Length);
             Assert.All(literals, literal => Assert.True(literal.Properties is
                 [ObjectProperty { Key: Identifier { Name: "A" }, Computed: false }]));
-            var runtime = Functions(Parse(result, "runtime.mjs"));
-            Assert.DoesNotContain("ValueHash", runtime.Keys);
-            Assert.DoesNotContain("FieldEquals", runtime.Keys);
-            Assert.DoesNotContain("EqualityComparerDefault", runtime.Keys);
+            var emitted = DependencyFunctions(result);
+            Assert.DoesNotContain("ValueHash", emitted);
+            Assert.DoesNotContain("FieldEquals", emitted);
+            Assert.DoesNotContain("EqualityComparerDefault", emitted);
             await Expect(dir, result, 3, scale: 2);
         }
         finally { dir.Delete(true); }
@@ -142,12 +143,12 @@ public sealed class ValueDispatchTests : TranslationTest
         {
             var guid = CompileCase(dir, "GuidProbe", optimize, maps, "bcl");
             var module = Parse(guid, "probe.js");
-            Assert.Empty(Parse(guid, "clr/GuidModule.js").Body.OfType<VariableDeclaration>());
+            Assert.Empty(Parse(guid, "bcl/GuidModule.js").Body.OfType<VariableDeclaration>());
             var reference = Assert.Single(Calls(module, "CreateReference"));
             Assert.Same(reference, Assert.Single(Calls(module, "Replace")).Arguments[0]);
             await Expect(dir, guid, 36, """
-                import { Empty, GuidEqualsObject } from "./clr/GuidModule.js";
-                import { Box } from "./runtime.mjs";
+                import { Empty, GuidEqualsObject } from "./bcl/GuidModule.js";
+                import { Box } from "./bcl/RuntimeModule.js";
                 const fake = { get $type() { assert.fail(); }, get value() { assert.fail(); } };
                 assert.ok(!GuidEqualsObject(Empty(), fake));
                 assert.ok(!GuidEqualsObject(Empty(), Empty()));
@@ -155,8 +156,8 @@ public sealed class ValueDispatchTests : TranslationTest
                 """);
             var date = CompileCase(dir, "DateTimeProbe", optimize, maps, "bcl");
             await Expect(dir, date, 29, """
-                import { MinValue, FromTicks, DateEqualsObject } from "./clr/DateTimeModule.js";
-                import { Box } from "./runtime.mjs";
+                import { MinValue, FromTicks, DateEqualsObject } from "./bcl/DateTimeModule.js";
+                import { Box } from "./bcl/RuntimeModule.js";
                 assert.equal(MinValue(), 0n);
                 const fake = { get $type() { assert.fail(); }, get value() { assert.fail(); } };
                 assert.ok(!DateEqualsObject(MinValue(), fake));
@@ -190,7 +191,8 @@ public sealed class ValueDispatchTests : TranslationTest
             Assert.True(Assert.Single(Nodes(simple).OfType<ReturnStatement>()).Argument is
                 BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier, Right: NumericLiteral { Value: 0 } });
             await Expect(dir, hashes, 50, """
-                import { Box, ValueHash } from "./runtime.mjs";
+                import { ValueHash } from "./bcl/HashCodeModule.js";
+                import { Box } from "./bcl/RuntimeModule.js";
                 for (const flag of [false, true]) {
                   assert.equal(ValueHash(flag, "System.Boolean"), Number(flag));
                   assert.equal(ValueHash(Box("System.Boolean", flag, true), "System.Object"), Number(flag));
@@ -223,13 +225,14 @@ public sealed class ValueDispatchTests : TranslationTest
         try
         {
             var result = CompileCase(dir, "DelegateKeys", optimize, maps, "collections");
-            var runtime = Functions(Parse(result, "runtime.mjs"));
+            var runtime = Functions(Parse(result, "bcl/RuntimeModule.js"));
             var identity = runtime["IdentityHash"];
             Assert.Empty(Calls(identity, "HostValue"));
             Assert.Single(MemberCalls(identity, "set"));
-            Assert.Empty(Calls(runtime["DelegateEqual"], "HostValue"));
+            Assert.Empty(Calls(Functions(Parse(result, "bcl/DelegateModule.js"))["DelegateEqual"], "HostValue"));
             await Expect(dir, result, 23, """
-                import { DelegateEqual, ObjectHash, ObjectEquals } from "./runtime.mjs";
+                import { DelegateEqual } from "./bcl/DelegateModule.js";
+                import { ObjectHash, ObjectEquals } from "./bcl/RuntimeModule.js";
                 const a = () => 1, b = () => 1;
                 for (const fn of [a, b]) {
                   Object.defineProperty(fn, "$invList", { get() { assert.fail(); } });
@@ -256,7 +259,7 @@ public sealed class ValueDispatchTests : TranslationTest
         try
         {
             var result = CompileCase(dir, "DictionaryDefaults", optimize, maps, "collections");
-            var lookup = Functions(Parse(result, "runtime.mjs"))["DictionaryTryGetValue"];
+            var lookup = Functions(Parse(result, "bcl/DictionaryT2Module.js"))["TryGetValue"];
             var search = Assert.Single(Calls(lookup, "FindDictionaryKey"));
             var write = Assert.Single(MemberCalls(lookup, "set"));
             Assert.True(search.End < write.Start);
@@ -265,7 +268,7 @@ public sealed class ValueDispatchTests : TranslationTest
             var functions = Functions(entry);
             var adapter = functions["Find__G_Entry_2FCell"];
             Assert.Empty(Nodes(adapter).OfType<ConditionalExpression>());
-            var bound = Assert.Single(Calls(adapter, ImportedName(entry, "./clr/IDictionaryT2Module.js", "TryGetValue")));
+            var bound = Assert.Single(Calls(adapter, ImportedName(entry, "./bcl/IDictionaryT2Module.js", "TryGetValue")));
             Assert.True(bound.Arguments is [Identifier, Identifier, Identifier, NewExpression, StringLiteral { Value: "System.Int32" }]);
             var callback = functions["ThroughDelegate"];
             Assert.Single(Calls(callback, "CreateDelegate"));

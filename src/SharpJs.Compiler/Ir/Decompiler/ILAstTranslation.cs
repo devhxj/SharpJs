@@ -162,7 +162,8 @@ internal sealed partial class ILAstTranslation
         if (variables.TryGetValue(original, out var variable)) return variable;
         if (recoveredInput != null && !(iterator != null && original.Kind == IL.VariableKind.StackSlot) &&
             (original.Kind != IL.VariableKind.Parameter ||
-            original.Index is not int position || (uint)position >= target.Parameters.Length))
+            original.Index is not int position || (uint)(position + (Method.IsInstance ? 1 : 0)) >= target.Parameters.Length ||
+            position == -1 && original.StateMachineField == null))
             throw new Rejected(source.Function!, "unverified recovered variable");
         if (original.Kind == IL.VariableKind.Parameter)
             variable = target.Parameters[original.Index!.Value + (Method.IsInstance ? 1 : 0)];

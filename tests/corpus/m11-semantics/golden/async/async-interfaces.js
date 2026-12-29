@@ -1,5 +1,7 @@
-import { GetNone } from "./clr/CancellationTokenModule.js";
-import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, CreateCompletedTask, CreateException, CreateReference, EnsureNotNull, ExceptionCapture, ExceptionDispatchThrow, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, IsInstance, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./runtime.mjs";
+import { GetNone } from "./bcl/CancellationTokenModule.js";
+import { CreateException, ExceptionCapture, ExceptionDispatchThrow } from "./bcl/ExceptionModule.js";
+import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, CreateCompletedTask, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
 
 class $Example_AsyncInterfaces$Enumerate$State3 {
   $type = "AsyncInterfaces/<Enumerate>d__3";

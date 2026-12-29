@@ -4,6 +4,8 @@
 
 ## 当前推进
 
+[2026-12-29 的自举模块复验](HANDOFF.md#统一自举模块)已覆盖 51 个模块的生成索引和 170 个操作。成员签名与 CIL 操作共用声明方的导出，应用入口、直接调用的辅助模块和按需实现进入同一张最终模块图。下一步按具体 API 的行为和生成成本扩展覆盖。
+
 **先处理会生成错误结果或导致崩溃的路径，再按真实调用的共同阻塞原因扩展覆盖。** [最初排查](HANDOFF.md#bcl-与枚举缺口排查2026-12-28)中的四个位运算栈溢出已通过[定向复验](HANDOFF.md#前端依赖与框架内建方法)。已检查[记录分派与数值文本](HANDOFF.md#记录分派与数值文本)以及[已知装箱接收者与值存储](HANDOFF.md#装箱分派与值存储)的 JS、依赖和执行结果。下表按复现结果和业务需求调整。
 
 | 问题 | 优先验证的假设 | 如何判断取得进展 |
@@ -121,8 +123,7 @@ for manifest in tests/corpus/*/case.txt; do
 done
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- \
   src/SharpJs.Web/bin/Release/net11.0/SharpJs.Web.dll \
-  src/SharpJs.Bindings.Core/bin/Release/net11.0/SharpJs.Bindings.Core.dll \
-  src/SharpJs.Runtime/bin/Release/net11.0/SharpJs.Runtime.dll \
+  src/SharpJs.BCL/bin/Release/net11.0/SharpJs.BCL.dll \
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll \
   tests/conformance/il-reader/corpus/GraphCases/bin/Release/net11.0/GraphCases.dll \
   tests/conformance/il-reader/corpus/LegacyInterface/bin/Release/netstandard2.0/LegacyInterface.dll \

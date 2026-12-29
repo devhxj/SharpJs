@@ -1,5 +1,11 @@
-import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./clr/StringModule.js";
-import { AwaitAsync, BeforeUnwind, Box, CastClass, Clone, CombineDelegates, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateReference, DivideInt32, EnsureNotNull, EnterHandler, GetArrayElement, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetExceptionMessage, IsAwaiterCompleted, IsInstance, LeaveHandler, MatchHandler, NullableDefault, ResumeUnwind, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, UnboxAny, UnboxValue, Yield } from "./runtime.mjs";
+import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
+import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+import { BeforeUnwind, CreateException, EnterHandler, GetExceptionMessage, LeaveHandler, MatchHandler, ResumeUnwind } from "./bcl/ExceptionModule.js";
+import { NullableDefault } from "./bcl/NullableModule.js";
+import { DivideInt32 } from "./bcl/NumericModule.js";
+import { Box, CastClass, Clone, CreateReference, EnsureNotNull, IsInstance, UnboxAny, UnboxValue } from "./bcl/RuntimeModule.js";
+import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
 
 class $Example_Counter {
   $type = "Counter";

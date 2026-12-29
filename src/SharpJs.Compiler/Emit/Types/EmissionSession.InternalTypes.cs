@@ -12,6 +12,8 @@ public static partial class JsEmitter
 {
     private sealed partial class EmissionSession
     {
+        private enum Initialization { None, StaticBlock, AtModuleLoad, OnAccess }
+
         /// <summary>先确定闭合类型的依赖，归属确定后才在目标模块内分配导入别名并生成类。</summary>
         private sealed record InternalTypePlan(ReachedType Type, string Name, string? BaseName, bool HasLayout,
             bool IsStruct, bool PreciseInitialization, List<string> Tags, ModuleScope Imports,
@@ -20,6 +22,9 @@ public static partial class JsEmitter
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
             public HashSet<string> InitializerReads { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
+            public Initialization Initializer { get; private set; }
+            public bool RegisterDynamicType { get; private set; }
+            public StructComparison? Comparison { get; private set; }
             // beforefieldinit 允许推迟到首次字段访问，即使访问来自委托或其他类型的初始化器。
             // 没有静态存储也没有精确触发点时，才保留模块求值期间的提前执行。
             public bool InitializeAtModuleLoad => !PreciseInitialization && StaticFields.Count == 0;
@@ -28,6 +33,27 @@ public static partial class JsEmitter
             public bool CanAllocateDuringDeclaration(string factory) =>
                 BaseName == null && InstanceFields.All(static field => !field.RequiresConstruction) &&
                 Methods.Any(m => m.Factory == factory && VerifiedMethodSemantics.Read(m.Method).IsEmptyConstructor);
+
+            /// <summary>合成成员没有对应的调用指令。类方法确定后，在依赖闭包收敛前登记它们的操作。</summary>
+            public void PlanGeneratedMembers(ReachabilityResult graph)
+            {
+                if (Methods.FirstOrDefault(static method => method.IsCctor).Method is { } cctor)
+                {
+                    Initializer = !PreciseInitialization &&
+                        VerifiedMethodSemantics.Read(cctor).WritesOnlyInitialValues(Name, CanAllocateDuringDeclaration)
+                        ? Initialization.StaticBlock
+                        : InitializeAtModuleLoad ? Initialization.AtModuleLoad : Initialization.OnAccess;
+                    if (Initializer == Initialization.OnAccess) Imports.UseHelper(RuntimeOp.TypeInitializationError);
+                }
+                RegisterDynamicType = graph.DynamicTypes?.Contains(Type.DisplayName) == true;
+                if (RegisterDynamicType) Imports.UseHelper(RuntimeOp.DynamicRegisterType);
+                if (!IsStruct || !graph.StructComparisons.TryGetValue(Name, out var comparison)) return;
+                Comparison = comparison;
+                if (comparison.Compare && comparison.Fields.Count != 0) Imports.UseHelper(RuntimeOp.FieldEquals);
+                if (comparison.HashCount == 0) return;
+                Imports.UseHelper(RuntimeOp.ValueHash);
+                if (comparison.Fields.Take(comparison.HashCount).Any(f => f.Copy)) Imports.UseHelper(RuntimeOp.CopyValue);
+            }
         }
 
         private List<InternalTypePlan> PlanInternalTypes(IEnumerable<ModuleEmitPlan> plans)
@@ -103,6 +129,7 @@ public static partial class JsEmitter
                             ? TypePlan.MangledFactoryName(mDef.DecodeSignature(formatter, mInst)) : null));
                     }
                 }
+                item.PlanGeneratedMembers(reachability);
             }
             return result;
         }
@@ -122,10 +149,7 @@ public static partial class JsEmitter
                 var preciseInitialization = item.PreciseInitialization;
                 var instanceFields = item.InstanceFields;
                 var staticFields = item.StaticFields;
-                var cctor = item.Methods.FirstOrDefault(static method => method.IsCctor).Method;
-                var independent = !preciseInitialization && cctor != null &&
-                    VerifiedMethodSemantics.Read(cctor).WritesOnlyInitialValues(jsClass, item.CanAllocateDuringDeclaration);
-                var lazy = cctor != null && !independent && !item.InitializeAtModuleLoad;
+                var lazy = item.Initializer == Initialization.OnAccess;
                 foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports);
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
@@ -151,14 +175,14 @@ public static partial class JsEmitter
                     members.Add(FieldOf(inf.JsName, inf.InitExpression, isStatic: false));
 
                 if (isStruct)
-                    AddStructMethods(members, jsClass, instanceFields, moduleImports);
+                    AddStructMethods(members, item, moduleImports);
 
                 foreach (var (ir, isCctor, factory) in item.Methods)
                 {
                     if (isCctor)
                     {
                         var initializer = RenderIrBody(ir, moduleImports, isExport: false);
-                        if (independent)
+                        if (item.Initializer == Initialization.StaticBlock)
                             members.Add(new StaticBlock(initializer.Body));
                         else if (lazy)
                             AddLazyInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports);
@@ -180,9 +204,8 @@ public static partial class JsEmitter
                 AddBridges(members, jsClass, item.Bridges);
                 var declaration = ClassOf(jsClass, item.BaseName, members);
                 typeStatements.Add(item.Users.Count > 1 ? ExportDeclaration(declaration) : declaration);
-                if (reachability.DynamicTypes?.Contains(item.Type.DisplayName) == true)
+                if (item.RegisterDynamicType)
                 {
-                    moduleImports.UseHelper(RuntimeOp.DynamicRegisterType);
                     typeStatements.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(
                         RuntimeOp.DynamicRegisterType, Literal(typeTags[0]), new Identifier(jsClass))));
                 }

@@ -40,6 +40,8 @@ public sealed class BindingManifestTests : TranslationTest
             Assert.DoesNotContain(files, f => f.RelativePath == "JazorContract.cs");
             Assert.DoesNotContain("JazorContract.cs", typeof(SharpJsCompiler).Assembly.GetManifestResourceNames());
             var scaffold = Assert.Single(files, f => f.RelativePath == "module/VendorModule.cs").Content;
+            Assert.Contains("namespace SharpJs.BCL;", scaffold);
+            Assert.Contains("[SharpJs.Web.ESModule(\"bcl/VendorModule.js\")]", scaffold);
             const string rejectTarget = $"[Jazor(Op.Discard, \"{signature}\", TargetAssembly = \"Vendor\")]";
             Assert.Contains(rejectTarget, scaffold);
             Assert.DoesNotContain("[Jazor(Op.Reject", scaffold, StringComparison.Ordinal);
@@ -187,7 +189,7 @@ public sealed class BindingManifestTests : TranslationTest
     public void DiscardStaysAnExclusionAndRejectIsRefused()
     {
         const string bindings = """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             public static class NewBindings
             {
                 [Jazor(Op.Discard, "void Demo.Api::Excluded()", Note = "candidate removed")]
@@ -229,7 +231,7 @@ public sealed class BindingManifestTests : TranslationTest
     public void RejectRequiresANonEmptyNote()
     {
         const string bindings = """
-            using SharpJs.Bindings;
+            using SharpJs.BCL.Contracts;
             public static class InvalidBindings
             {
                 [Jazor(Op.Reject, "void Demo.Api::Missing()")]
@@ -285,11 +287,16 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"1\", CompilerGenerated = true)] static int F() => 1; }", "CompilerGenerated")]
     [InlineData("static class Invalid { [Jazor(Op.Discard, \"void Demo::F()\", \"ignored\")] static void F() { } }", "cannot specify an implementation")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"string Demo::F()\", \"null\", RawStack = true)] static string F() => null; }", "RawStack")]
-    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.ObjectString, \"ldsfld int32 Demo::Zero\", RawStack = true)] static string F() => null; }", "RawStack")]
-    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.TaskCompleted, \"Demo\", DefaultValueFor = \"Demo\", TargetAssembly = \"Library\")] static object F() => null; }", "DefaultValueFor requires an Import")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, SharpJs.Runtime.RuntimeOp.DivI4, \"int32 Demo::F()\")] public static int F() => 0; }", "Only the runtime module")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, SharpJs.Runtime.RuntimeOp.DivI4)] public static int F() => 0; }", "Only runtime operations")]
-    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.Runtime.RuntimeOp.DivI4)] public static int F() => 0; }", "Only runtime operations")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.BCL.Contracts.RuntimeOp.ObjectString, \"ldsfld int32 Demo::Zero\", RawStack = true)] static string F() => null; }", "RawStack")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, SharpJs.BCL.Contracts.RuntimeOp.TaskCompleted, \"Demo\", DefaultValueFor = \"Demo\", TargetAssembly = \"Library\")] static object F() => null; }", "DefaultValueFor requires an Import")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, RuntimeOp.DivI4, \"int32 Demo::F()\")] public static int F() => 0; }", "Invalid Import module path")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, RuntimeOp.DivI4)] public static int F() => 0; }", "Invalid Import module path")]
+    [InlineData("""[SharpJs.Web.ESModule("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", modulePath: "b.js")] static void F() {} }""", "Conflicting Import")]
+    [InlineData("""[SharpJs.Web.ESModule("a.js")] static class Invalid { [SharpJs.Web.ESName("first"), Jazor(Op.Import, "void Demo::F()", "second")] static void F() {} }""", "Conflicting Import")]
+    [InlineData("""[SharpJs.Web.ESModule("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", "both")] static void F() {} [Jazor(Op.Import, "void Demo::G()", "both")] static void G() {} }""", "Conflicting Import")]
+    [InlineData("""[SharpJs.Web.ESModule("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", "first"), Jazor(Op.Import, "void Demo::G()", "second")] static void F() {} }""", "Conflicting Import")]
+    [InlineData("static class Invalid { [Jazor(Op.Compile, RuntimeOp.DivI4)] public static int F() => 0; }", "may omit its signature")]
+    [InlineData("[SharpJs.Web.ESModule(\"x.js\")] static class Invalid { [Jazor(Op.Import, RuntimeOp.DivI4, Note = \"unused\")] static int F() => 0; }", "without member options")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", Optimize = \"0\")] static int F() => 0; }", "Optimize")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", \"0\", Optimize = \"0\", DifferentialCase = \"Case\")] static int F() => 0; }", "Optimize")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]
@@ -365,7 +372,7 @@ public sealed class BindingManifestTests : TranslationTest
         try
         {
             var path = Path.Combine(dir.FullName, "Invalid.dll");
-            ProducerFixture.Emit(path, "using SharpJs.Bindings; " + source);
+            ProducerFixture.Emit(path, "using SharpJs.BCL.Contracts; " + source);
             using var set = AssemblySet.Open(path);
             var error = Assert.Throws<InvalidDataException>(() => ProducerFixture.Read(set, set.Main));
             Assert.Contains(message, error.Message);
@@ -381,7 +388,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Defaults.dll");
             ProducerFixture.Emit(path, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("defaults.js")]
                 internal static class Defaults
                 {
@@ -408,7 +415,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Output.dll");
             ProducerFixture.Emit(path, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("output.js")]
                 internal static class Output
                 {
@@ -446,7 +453,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Comparisons.dll");
             ProducerFixture.Emit(path, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("comparers.js")]
                 internal static class Comparers
                 {
@@ -515,7 +522,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Fields.dll");
             ProducerFixture.Emit(path, """
-                using SharpJs.Bindings;
+                using SharpJs.BCL.Contracts;
                 [SharpJs.Web.ESModule("fields.js")]
                 internal static class Fields
                 {

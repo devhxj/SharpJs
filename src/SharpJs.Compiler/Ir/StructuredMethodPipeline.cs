@@ -24,25 +24,27 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> pointers = [];
     internal void ObserveCall(IrModuleCallTarget call, bool addressTaken) =>
         (addressTaken ? pointers : called).Add((call.Assembly, call.Handle));
-    internal bool HasManagedCaller(IrMethod method) => method.Assembly != null && called.Contains((method.Assembly, method.MethodHandle));
+    internal bool HasManagedCaller(IrMethod method) => method.Assembly != null &&
+        (called.Contains((method.Assembly, method.MethodHandle)) || pointers.Contains((method.Assembly, method.MethodHandle)));
     internal ILAstMethodResult? RecoverExport(IrMethod input, StateMachineKind kind, IteratorBindings? bindingsForIterator)
     {
         // 原生 await 会省去等待器调用。若内部声明改变了协议，必须保留调用及其副作用。
-        if (kind != StateMachineKind.Iterator && !YieldProtocol.IsIntact(bindings)) return null;
-        if (input.Assembly == null || input.StateMachine is not { } declaration || declaration.Kind != kind ||
-            input.IsInstance || kind != StateMachineKind.Iterator && input.GenericParameterCount != 0 ||
-            kind == StateMachineKind.Async && HasManagedCaller(input) ||
-            pointers.Contains((input.Assembly, input.MethodHandle)) ||
-            input.Parameters.Any(p => p.IsByRef || kind != StateMachineKind.Iterator && p.Type.Display is not
-                ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
+        if (input.Assembly == null || input.StateMachine is not { } declaration || declaration.Kind != kind) return null;
         ILAstMethodResult result;
         if (kind == StateMachineKind.Iterator)
         {
-            if (bindingsForIterator == null) return null;
+            // 同步迭代器在直接调用和委托调用时都返回同一协议。结构体隐含的 this 在入口按值捕获。
+            if (bindingsForIterator == null || input.Parameters.Any(p => p.IsByRef && !(input.IsInstance && p.Index == 0)))
+                return null;
             result = bindingsForIterator.Body;
         }
         else
         {
+            if (!YieldProtocol.IsIntact(bindings) || input.IsInstance || input.GenericParameterCount != 0 ||
+                kind == StateMachineKind.Async && HasManagedCaller(input) ||
+                pointers.Contains((input.Assembly, input.MethodHandle)) ||
+                input.Parameters.Any(p => p.IsByRef || p.Type.Display is not
+                    ("int32" or "string" or "int64" or "float64" or "bool"))) return null;
             result = session.Inspect().Read(input.Assembly, input.MethodHandle);
             if (!result.TryMoveNext(input.Assembly, declaration, out _)) return null;
         }
@@ -50,17 +52,23 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
     }
 
     private BindingFacts? bindingFacts;
-    internal BindingFacts Bindings => bindingFacts ??= new(new RuntimeReferenceReads(session, set));
+    internal BindingFacts Bindings => bindingFacts ??= new(new RuntimeReferenceReads(bindings));
     public List<MethodTranslation> Translations { get; } = [];
 
     // 依赖和翻译必须看到完全相同的树和绑定。捕获投影在局部函数归属确定后单独处理。
-    private readonly Dictionary<IrMethod, (ILAstMethodResult Tree, BoundMethod Bound, IteratorBindings? Iterator)> pending =
-        new(ReferenceEqualityComparer.Instance);
+    private sealed class PendingMethod(IrMethod input, ILAstMethodResult tree, IteratorBindings? iterator)
+    {
+        internal ILAstMethodResult Tree { get; } = iterator?.Body ?? tree;
+        internal IteratorBindings? Iterator { get; } = iterator;
+        internal BoundMethod Bound => field ??= new(input, null);
+    }
+
+    private readonly Dictionary<IrMethod, PendingMethod> pending = new(ReferenceEqualityComparer.Instance);
 
     internal ILAstSession Session => session;
 
     internal void Register(IrMethod method, ILAstMethodResult tree, IteratorBindings? iterator = null) =>
-        pending.Add(method, (tree, new BoundMethod(method, null), iterator));
+        pending.Add(method, new(method, tree, iterator));
 
     /// <summary>只在自举模块已通过验证且没有初始化副作用时，向调用方提供按值传递的证明。</summary>
     internal void ObserveReferenceRead(IrMethod method)
@@ -74,8 +82,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
         IEnumerable<IrLocal> Locals) Dependencies(IrMethod input)
     {
         var method = pending[input];
-        var sites = method.Bound.Sites.Values;
-        return (method.Iterator == null ? sites : sites.Concat(method.Iterator.Operations),
+        // 恢复的入口只保留签名。包装器中的 newobj、捕获写入和正文不共享依赖。
+        return (method.Iterator?.Operations ?? method.Bound.Sites.Values,
             method.Tree.Dependencies.Helpers, method.Iterator?.Locals ?? input.Locals);
     }
 
@@ -94,27 +102,28 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, Bindings.Binding
         var trace = new TranslationTrace();
         if (!pending.Remove(input, out var method) || input.Assembly == null)
             throw new TranslationFailure($"{input.DisplayName} — 当前会话没有待翻译的方法树。");
-        var bound = projection == null ? method.Bound : new BoundMethod(input, projection);
-
-        // A rejected visitor may have consumed parts of its ILFunction. Retry on a
-        // fresh tree but preserve the binding proof and the first rejection reason.
-        var tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile)
-            ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true),
-                bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative")
-            ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +
-                string.Join(" | ", trace.Decisions));
-
+        StructuredMethodIr tree;
         var iterator = input.StateMachine?.Kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
         if ((isExport || iterator) && ILAstTranslation.Recover(input, this, method.Iterator, out var recovered) is { } native)
         {
             tree = native;
             if (tree.Suspension != StateMachineKind.Async) NativeIterators.Add(input);
-            trace.Stages = [.. trace.Stages, .. recovered!.CompletedStages];
+            trace.Profile = ILAstPipeline.ExecutionProfile;
+            trace.Stages = recovered!.CompletedStages;
             trace.Warnings.AddRange(recovered.Warnings);
         }
-        else if (iterator)
-            throw new TranslationFailure($"{input.DisplayName} — iterator export requires an equivalent yield and disposal protocol.");
-        // 状态机恢复也可能换掉整棵树。只在最终选中的词法树上执行可选改写。
+        else
+        {
+            if (iterator)
+                throw new TranslationFailure($"{input.DisplayName} — iterator export requires an equivalent yield and disposal protocol.");
+            var bound = projection == null ? method.Bound : new BoundMethod(input, projection);
+            // 拒绝后的访问器可能已消费部分节点。重试时复用绑定证明，单独读取保守配置的树。
+            tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile)
+                ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true),
+                    bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative")
+                ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +
+                    string.Join(" | ", trace.Decisions));
+        }
         ObserveBaseline?.Invoke(tree);
         Optimizations?.Run(tree, isExport);
         Translations.Add(trace.Complete(input, tree));

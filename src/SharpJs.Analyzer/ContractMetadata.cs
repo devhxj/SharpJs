@@ -6,7 +6,7 @@ namespace SharpJs.Analyzer;
 
 /// <summary>Roslyn 侧的 SharpJs 契约特性名称、参数定位和元数据匹配规则。</summary>
 /// <remarks>
-/// 独立分析器不引用 SharpJs.Web 或 SharpJs.Runtime 程序集，特性身份统一由
+/// 独立分析器不引用 SharpJs.Web 或 SharpJs.BCL 程序集，特性身份统一由
 /// <see cref="ContractNames"/> 的元数据全名决定。属性标签和参数名在这里定义一次，
 /// 供属性语法检查与导出成员检查共用。
 /// </remarks>

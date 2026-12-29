@@ -17,8 +17,8 @@ public sealed class ContractTests : TranslationTest
         var references = app.ReferencedAssemblyNames.Select(r => r.Name);
         Assert.Equal(["SharpJs.Web"], references.Where(name => name.StartsWith("SharpJs.", StringComparison.Ordinal)));
         Assert.NotNull(app.GetTypeByMetadataName("SharpJs.Web.ESModuleAttribute"));
-        Assert.Null(app.GetTypeByMetadataName("SharpJs.Bindings.JazorAttribute"));
-        Assert.Null(app.GetTypeByMetadataName("SharpJs.Bindings.Op"));
+        Assert.Null(app.GetTypeByMetadataName("SharpJs.BCL.Contracts.JazorAttribute"));
+        Assert.Null(app.GetTypeByMetadataName("SharpJs.BCL.Contracts.Op"));
     }
 
     [Fact]
@@ -52,8 +52,7 @@ public sealed class ContractTests : TranslationTest
     }
 
     [Theory]
-    [InlineData("SharpJs.Bindings.Core")]
-    [InlineData("SharpJs.Runtime")]
+    [InlineData("SharpJs.BCL")]
     [InlineData("SharpJs.Web")]
     public void AssemblyNameCollisionCannotSelectTheWrongBindingProducer(string name)
     {
@@ -197,7 +196,7 @@ public sealed class ContractTests : TranslationTest
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.Reachability.Methods, m => m.DisplayName.Contains("InlineArrayElementRef", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Reachability.BoundReferences, b => b.FullSignature.Contains("InlineArrayElementRef", StringComparison.Ordinal));
-        Assert.DoesNotContain(result.Files, f => f.RelativePath == "runtime.mjs");
+        Assert.Empty(result.GeneratedModules.Paths);
     }
 
     [Theory]

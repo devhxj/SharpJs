@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="HANDOFF.md"><img alt="4,738 regression tests passing" src="https://img.shields.io/badge/tests-4%2C738-2ea44f" /></a>
-  <a href="tests/conformance/language"><img alt="318 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-318-2ea44f" /></a>
+  <a href="HANDOFF.md"><img alt="4,887 regression tests passing" src="https://img.shields.io/badge/tests-4%2C887-2ea44f" /></a>
+  <a href="tests/conformance/language"><img alt="348 C# language cases passing" src="https://img.shields.io/badge/C%23%20cases-348-2ea44f" /></a>
   <a href="HANDOFF.md"><img alt="All 98 valid ILSpy node kinds visited in tests" src="https://img.shields.io/badge/ILSpy%20nodes-98%2F98-2ea44f" /></a>
 </p>
 
@@ -68,10 +68,10 @@ node artifacts/greetings/demo.mjs
 <details>
 <summary>View the generated module and TypeScript declarations</summary>
 
-`features/greetings.js` imports a string concatenation function from `clr/StringModule.js`. Preserve the relative paths in the output directory when deploying.
+`features/greetings.js` imports a string concatenation function from `bcl/StringModule.js`. Preserve the relative paths in the output directory when deploying.
 
 ```js
-import { _ed4005d0c4e10889 } from "../clr/StringModule.js";
+import { _ed4005d0c4e10889 } from "../bcl/StringModule.js";
 
 export function Create(name) {
   return _ed4005d0c4e10889("Hello, ", name);

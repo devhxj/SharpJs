@@ -1,7 +1,12 @@
-import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./clr/DefaultInterpolatedStringHandlerModule.js";
-import { Create as Create$1, GetItem, SetItem } from "./clr/DictionaryT2Module.js";
-import { Aggregate, OrderBy, ThenBy } from "./clr/EnumerableModule.js";
-import { AddCheckedUInt32, AwaitAsync, Clone, ConvertChecked, CreateArray, CreateAsyncBuilder, CreateDelegate, CreateException, CreateObject, CreateReference, CreateTypeInitializationError, EnsureNotNull, GetArrayElementReference, GetAsyncTask, GetAwaiter, GetAwaiterResult, GetInnerException, InitializeArray, IsAwaiterCompleted, IsInstance, SetArrayElement, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./runtime.mjs";
+import { CreateArray, GetArrayElementReference, InitializeArray, SetArrayElement } from "./bcl/ArrayModule.js";
+import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
+import { CreateDelegate } from "./bcl/DelegateModule.js";
+import { Create as Create$1, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
+import { Aggregate, OrderBy, ThenBy } from "./bcl/EnumerableModule.js";
+import { CreateException, CreateTypeInitializationError, GetInnerException } from "./bcl/ExceptionModule.js";
+import { AddCheckedUInt32, ConvertChecked } from "./bcl/NumericModule.js";
+import { Clone, CreateObject, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./bcl/TaskModule.js";
 
 class $Example_Composition$Lambdas {
   $type = "Composition/<>c";

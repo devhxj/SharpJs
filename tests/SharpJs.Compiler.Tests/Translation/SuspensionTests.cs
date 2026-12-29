@@ -12,6 +12,151 @@ public sealed class SuspensionTests : TranslationTest
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
+    public async Task InstanceIteratorsCaptureTheirReceiverAtTheRightTime(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorReceivers", optimize, maps, "async-iterators");
+            var module = Parse(result, "probe.js");
+            var methods = Nodes(module).OfType<MethodDefinition>().ToArray();
+            var step = Assert.Single(methods, m => m.Key is Identifier { Name: "Step__int32" });
+            var read = Assert.Single(methods, m => m.Key is Identifier { Name: "Read__int32" });
+            Assert.True(Assert.Single(MemberCalls(read, "bind")).Arguments is [ThisExpression]);
+            Assert.Empty(Calls(read, "Clone"));
+            var snapshot = Assert.Single(Nodes(step).OfType<VariableDeclarator>(),
+                d => d.Init is CallExpression { Callee: Identifier { Name: "Clone" }, Arguments: [ThisExpression] });
+            var name = Assert.IsType<Identifier>(snapshot.Id).Name;
+            Assert.True(Assert.Single(MemberCalls(step, "call")).Arguments is [
+                CallExpression { Callee: Identifier { Name: "Clone" }, Arguments: [Identifier capture] }] && capture.Name == name);
+            var yields = Nodes(step).OfType<YieldExpression>().ToArray();
+            Assert.Equal(2, yields.Length);
+            Assert.All(yields, y => Assert.True(y.Argument is CallExpression
+                { Callee: Identifier { Name: "Clone" }, Arguments: [ThisExpression] }));
+            Assert.Empty(Calls(module, "IteratorCursor"));
+            var echo = Functions(module)["Echo"];
+            Assert.NotEqual("Symbol", Assert.IsType<Identifier>(Assert.Single(echo.Params)).Name);
+            Assert.All(result.MethodTranslations.Where(t => t.CompletedStages.Contains("NativeIterator")), t =>
+            {
+                Assert.Single(t.CompletedStages, stage => stage == "ILReader");
+                Assert.Single(t.CompletedStages, stage => stage == "YieldReturnDecompiler");
+                Assert.Single(t.CompletedStages, stage => stage == "StateMachineRecovery");
+            });
+            await Expect(dir, result, 106);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task DirectAndReusableCursorsKeepTheNativeAndManagedProtocols(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorCursors", optimize, maps, "async-iterators");
+            var module = Parse(result, "probe.js");
+            var functions = Functions(module);
+            var attach = ImportedName(module, "./bcl/CollectionModule.js", "IteratorCursor");
+            var cursor = Assert.Single(Calls(functions["Cursor"], attach));
+            Assert.True(cursor.Arguments is [CallExpression { Callee: FunctionExpression { Generator: true } },
+                BooleanLiteral { Value: false }, _, StringLiteral { Value: "System.Int32" }, NumericLiteral { Value: 0 }]);
+            Assert.Empty(Calls(functions["Cursor"], "Box"));
+            Assert.Single(Calls(functions["Boxed"], "Box"));
+            Assert.True(Assert.Single(Calls(functions["Colors"], attach)).Arguments is
+                [ObjectExpression, BooleanLiteral { Value: true }, _, Identifier, NullLiteral]);
+            var declarations = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
+            Assert.Contains("Cursor(x: number): IterableIterator<number>", declarations);
+            Assert.Contains("Boxed(x: number): IterableIterator<unknown>", declarations);
+            Assert.Contains("Objects(x: number): Iterable<unknown>", declarations);
+            await Expect(dir, result, 107, """
+                import { Cursor, Objects } from "./probe.js";
+                import { MoveNextCollectionEnumerator as move, GetCollectionEnumeratorCurrent as current, DisposeCollectionEnumerator as close } from "./bcl/CollectionModule.js";
+                const a = Cursor(8);
+                assert.strictEqual(a[Symbol.iterator](), a);
+                assert.deepEqual(a.next(), { value: 8, done: false });
+                assert.ok(move(a));
+                assert.equal(current(a), 9);
+                close(a);
+                assert.equal(a.next().done, true);
+                const b = Cursor(5);
+                assert.ok(move(b));
+                assert.equal(b.next().value, 6);
+                assert.equal(b.return().done, true);
+                assert.ok(!move(b));
+                const items = Objects(3);
+                assert.notStrictEqual(items[Symbol.iterator](), items[Symbol.iterator]());
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task EmptyAndIdenticalCleanupBodiesKeepTheirOwnSourceLocations(bool optimize, bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "IteratorCompletion", optimize, maps, "async-iterators");
+            var functions = Functions(Parse(result, "probe.js"));
+            var empty = Assert.Single(Nodes(functions["Empty"]).OfType<FunctionExpression>());
+            Assert.True(empty.Generator);
+            Assert.Empty(Nodes(empty).OfType<YieldExpression>());
+            var scope = Assert.Single(Nodes(empty).OfType<TryStatement>());
+            Assert.Single(Nodes(scope.Finalizer!).OfType<AssignmentExpression>());
+            var sequential = Nodes(functions["Sequential"]).OfType<TryStatement>().ToArray();
+            Assert.Equal(2, sequential.Length);
+            Assert.All(sequential, block => Assert.Single(Calls(block.Finalizer!, "Mark")));
+            Assert.Equal(2, Nodes(functions["Nested"]).OfType<TryStatement>().Count());
+            var deep = Nodes(functions["Deep"]).OfType<TryStatement>().ToArray();
+            Assert.Equal(3, deep.Length);
+            Assert.All(deep, block => Assert.Single(Calls(block.Finalizer!, "Mark")));
+            Assert.Equal(2, Nodes(deep[0].Block).OfType<TryStatement>().Count());
+            var branches = Nodes(functions["Branches"]).OfType<TryStatement>().ToArray();
+            Assert.Equal(2, branches.Length);
+            Assert.True(branches[0].End < branches[1].Start);
+            Assert.All(branches, block =>
+            {
+                Assert.Single(Nodes(block.Block).OfType<YieldExpression>());
+                Assert.Single(Calls(block.Finalizer!, "Mark"));
+            });
+            var joined = Nodes(functions["Joined"]).OfType<TryStatement>().ToArray();
+            Assert.Equal(3, joined.Length);
+            Assert.Equal(2, joined[0].Block.Body.OfType<TryStatement>().Count());
+            await Expect(dir, result, 108, maps ? """
+                import { readFileSync } from "node:fs";
+                import { SourceMap } from "node:module";
+                const lines = readFileSync(new URL("./probe.js", import.meta.url), "utf8").split("\n");
+                const map = new SourceMap(JSON.parse(readFileSync(new URL("./probe.js.map", import.meta.url), "utf8")));
+                const positions = statement => lines.flatMap((line, row) => {
+                    if (line.trim() !== statement) return [];
+                    const hit = map.findEntry(row, line.indexOf(statement));
+                    assert.equal(hit.generatedLine, row);
+                    assert.match(hit.originalSource, /Example0\.cs$/);
+                    return [hit.originalLine + 1];
+                });
+                // 按生成函数顺序核对 Branches、Deep、Joined 和 Sequential 的每个清理点。
+                assert.deepEqual(positions("Mark();"), [69, 74, 57, 59, 61, 83, 85, 87, 31, 36]);
+                assert.deepEqual(positions("trace = trace + 4 | 0;"), [22]);
+                assert.deepEqual(positions("trace = trace + 2 | 0;"), [45]);
+                assert.deepEqual(positions("trace = trace + 3 | 0;"), [46]);
+                """ : "");
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
     public async Task MutableStructParametersAndYieldedValuesHaveSeparateStorage(bool optimize, bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
@@ -56,6 +201,11 @@ public sealed class SuspensionTests : TranslationTest
         {
             var result = CompileCase(dir, "IteratorClosed", optimize, maps, "async-iterators");
             var functions = Functions(Parse(result, "probe.js"));
+            Assert.Single(Calls(functions["Run"], "GetCollectionEnumerator"));
+            var runtime = Functions(Parse(result, "bcl/CollectionModule.js"));
+            Assert.DoesNotContain("IteratorCursor", runtime.Keys);
+            Assert.DoesNotContain("RegisterCursor", runtime.Keys);
+            Assert.DoesNotContain("OpenIteratorCursor", runtime.Keys);
             var rows = functions.Where(p => p.Key.StartsWith("Rows__G_", StringComparison.Ordinal)).ToArray();
             Assert.Equal(3, rows.Length);
             foreach (var (_, function) in rows)
@@ -174,7 +324,7 @@ public sealed class SuspensionTests : TranslationTest
             var identity = CompileCase(dir, "TokenIdentity", optimize, maps, "async-iterators");
             await Expect(dir, identity, 36, """
                 import { GetNone, CreateToken, CreateSourceDelay, GetSourceToken, TokenEqualsObject,
-                         TokenHash, ThrowIfCancellationRequested, ExceptionToken } from "./clr/CancellationTokenModule.js";
+                         TokenHash, ThrowIfCancellationRequested, ExceptionToken } from "./bcl/CancellationTokenModule.js";
                 const token = GetSourceToken(CreateSourceDelay(0));
                 assert.equal(GetNone(), CreateToken(false));
                 assert.equal(CreateToken(true), CreateToken(true));
@@ -184,19 +334,21 @@ public sealed class SuspensionTests : TranslationTest
                 assert.throws(() => ThrowIfCancellationRequested(token), e => ExceptionToken(e) === token);
                 """);
             var callbacks = CompileCase(dir, "TokenCallbacks", optimize, maps, "async-iterators");
-            var runtime = Functions(Parse(callbacks, "runtime.mjs"));
+            var runtime = Functions(Parse(callbacks, "bcl/TaskModule.js"));
             Assert.Single(Calls(runtime["DelayTaskWithCancellation"], "Deref"));
             Assert.Single(Calls(runtime["DelayTaskWithCancellation"], "AddTokenCallback"));
-            Assert.Single(Calls(runtime["RegisterTokenCallback"], "AddTokenCallback"));
-            Assert.Single(Calls(runtime["CompleteDelay"], "UnregisterTokenCallback"));
+            var tokens = Functions(Parse(callbacks, "bcl/CancellationTokenModule.js"));
+            Assert.Single(Calls(tokens["RegisterState"], "AddTokenCallback"));
+            Assert.Single(Calls(runtime["CompleteDelay"], "Unregister"));
             Assert.Single(Calls(runtime["CancelDelay"], "ClearTimer"));
-            var asyncCancel = runtime["CancelCancellationTokenSourceAsync"];
+            var asyncCancel = tokens["CancelAsync"];
             Assert.Single(Calls(asyncCancel, "queueMicrotask"));
             Assert.Empty(Calls(asyncCancel, "InvokeCancellationCallbacks"));
             await Expect(dir, callbacks, 344, """
                 import { CreateSource, GetSourceToken, Register, RegisteredToken, Unregister,
-                         Cancel, CancelAfter, CancelAsync, IsSourceCancellationRequested } from "./clr/CancellationTokenModule.js";
-                import { CreateReference, DelayTaskWithCancellation } from "./runtime.mjs";
+                         Cancel, CancelAfter, CancelAsync, IsSourceCancellationRequested } from "./bcl/CancellationTokenModule.js";
+                import { CreateReference } from "./bcl/RuntimeModule.js";
+                import { DelayTaskWithCancellation } from "./bcl/TaskModule.js";
                 const source = CreateSource(), token = GetSourceToken(source);
                 let reads = 0;
                 const slot = CreateReference(() => { reads++; return token; }, () => assert.fail());
@@ -247,7 +399,7 @@ public sealed class SuspensionTests : TranslationTest
         try
         {
             var states = CompileCase(dir, "ValueTaskStates", optimize, maps, "async-iterators");
-            var runtime = Functions(Parse(states, "runtime.mjs"));
+            var runtime = Functions(Parse(states, "bcl/TaskModule.js"));
             var preserved = runtime["PreserveTask"];
             Assert.Single(Calls(preserved, "Deref"));
             Assert.Empty(Calls(preserved, "CreateTask"));
@@ -256,7 +408,8 @@ public sealed class SuspensionTests : TranslationTest
             Assert.Contains(Calls(Parse(states, "probe.js"), "Clone"),
                 c => c.Arguments[0] is CallExpression { Callee: Identifier { Name: "ValueTaskResult" } });
             await Expect(dir, states, 27, """
-                import { CreateReference, TaskFromResult, PreserveTask, ValueTaskResult } from "./runtime.mjs";
+                import { CreateReference } from "./bcl/RuntimeModule.js";
+                import { TaskFromResult, PreserveTask, ValueTaskResult } from "./bcl/TaskModule.js";
                 const task = TaskFromResult(7);
                 let reads = 0;
                 const ref = CreateReference(() => { reads++; return task; }, () => assert.fail());

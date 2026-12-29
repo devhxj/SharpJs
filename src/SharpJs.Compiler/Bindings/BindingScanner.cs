@@ -10,31 +10,31 @@ namespace SharpJs.Compiler.Bindings;
 public static partial class BindingScanner
 {
     // 声明对象对应唯一 MVID。跨编译只保留声明身份和与读取器无关的条目。
-    private readonly record struct PreparedMember(BindingEntry Entry, int Token, string SourceName, string? Path);
+    private readonly record struct PreparedMember(BindingEntry Entry, ModuleExport? Export);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
     public const string InlineAttributeFullName = ContractNames.ESInlineAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
-    public const string CoreBindingsAssemblyFileName = ContractNames.CoreBindingsAssembly + ".dll";
-    public const string CoreRuntimeAssemblyFileName = RuntimeModuleCatalog.AssemblyName + ".dll";
+    public const string BclAssemblyFileName = WhiteList.AssemblyName + ".dll";
 
     /// <summary>只读取与生成表的程序集名和 MVID 一致的映像。拒绝把应用中的同名类型作为实现。</summary>
     public static BindingTable LoadBuiltIns(AssemblySet set, List<Diagnostic> diagnostics)
     {
         var entries = new List<BindingEntry>();
-        var sources = new HashSet<LoadedAssembly>();
+        var sources = new Dictionary<LoadedAssembly, BindingDeclarations>();
+        var operations = new Dictionary<Ir.RuntimeOp, SelfHostedBinding>();
         foreach (var (assembly, source) in LoadAssemblies(set, diagnostics))
         {
-            sources.Add(assembly);
+            sources.Add(assembly, source);
             try
             {
-                entries.AddRange(Attach(assembly, source));
+                entries.AddRange(Attach(assembly, source, operations));
             }
             catch (InvalidDataException ex)
             {
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, ex.Message));
             }
         }
-        return new BindingTable(entries) { Sources = sources };
+        return new BindingTable(entries) { Sources = sources, Operations = operations };
     }
 
     internal static void ValidateDefaultFactories(BindingTable table, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
@@ -58,45 +58,39 @@ public static partial class BindingScanner
     }
 
     /// <summary>将声明令牌连接到当前读取器。同名导出在使用方分配局部别名。</summary>
-    internal static List<BindingEntry> Attach(LoadedAssembly assembly, BindingDeclarations source)
+    internal static List<BindingEntry> Attach(LoadedAssembly assembly, BindingDeclarations source,
+        Dictionary<Ir.RuntimeOp, SelfHostedBinding>? operations = null)
     {
-        var members = Prepared.GetOrAdd(source, Prepare, assembly);
-        var entries = new List<BindingEntry>(members.Length);
-        foreach (var (entry, token, name, path) in members)
+        var implementations = new Dictionary<ModuleExport, SelfHostedBinding>();
+        SelfHostedBinding Resolve(ModuleExport export)
         {
-            if (entry.Kind != BindingKind.Import)
-            {
-                entries.Add(entry);
-                continue;
-            }
-            entries.Add(entry with
-            {
-                SelfHosted = new(assembly, (MethodDefinitionHandle)MetadataTokens.EntityHandle(token), token, entry.RuntimeExport, path!, name)
-            });
+            if (implementations.TryGetValue(export, out var known)) return known;
+            var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(export.Token);
+            var method = assembly.Metadata.GetMethodDefinition(handle);
+            var name = $"{assembly.Name}::{assembly.TypeName(method.GetDeclaringType())}.{assembly.Metadata.GetString(method.Name)}";
+            if (!JsIdentifier.CanBindImport(export.ExportName))
+                throw new InvalidDataException($"Invalid Import export '{export.ExportName}' for {name}.");
+            return implementations[export] = new(assembly, handle, export.Token, export.ExportName, export.ModulePath, name);
         }
+
+        // 两个索引共用当前编译的实现对象。跨编译缓存仅含不可变的声明，不持有映像或读取器。
+        if (operations != null)
+            foreach (var (key, export) in source.Operations)
+                operations.Add(key, Resolve(export));
+        var members = Prepared.GetValue(source, Prepare);
+        var entries = new List<BindingEntry>(members.Length);
+        foreach (var (entry, export) in members)
+            entries.Add(export == null ? entry : entry with { SelfHosted = Resolve(export) });
         return entries;
     }
 
-    private static PreparedMember[] Prepare(BindingDeclarations source, LoadedAssembly assembly)
+    private static PreparedMember[] Prepare(BindingDeclarations source)
     {
-        var metadata = assembly.Metadata;
         var members = new PreparedMember[source.Members.Count];
         int index = 0;
         foreach (var row in source.Members)
         {
-            var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(row.Token);
-            var method = metadata.GetMethodDefinition(handle);
-            var sourceName = $"{assembly.Name}::{assembly.TypeName(method.GetDeclaringType())}.{metadata.GetString(method.Name)}";
-            var export = row.ExportName ?? string.Empty;
-            string? path = null;
-            if (row.Kind == BindingKind.Import)
-            {
-                if (!JsIdentifier.CanBindImport(export))
-                    throw new InvalidDataException($"Invalid Import export '{export}' for {sourceName}.");
-                if (!ModuleOutputPath.TryNormalize(row.ModulePath,
-                    out path, out var reason, source == WhiteList.Runtime ? [] : [WhiteList.RuntimePath]))
-                    throw new InvalidDataException($"{sourceName}: {reason}");
-            }
+            var export = row.Implementation?.ExportName ?? string.Empty;
             var target = row.InlineTemplate;
             // 短别名只从当前声明程序集补足宿主对象，已限定的目标保持原样。
             if (row.Kind == BindingKind.Alias && target != null && !target.Contains('.') &&
@@ -120,7 +114,7 @@ public static partial class BindingScanner
                 ExceptionConstructor = row.Operation == Ir.RuntimeOp.NewException
                     ? WhiteList.Exceptions.GetValueOrDefault(row.Signature) : null
             };
-            members[index++] = new(entry, row.Token, sourceName, path);
+            members[index++] = new(entry, row.Implementation);
         }
         return members;
     }

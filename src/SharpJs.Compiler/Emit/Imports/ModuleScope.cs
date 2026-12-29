@@ -12,30 +12,30 @@ namespace SharpJs.Compiler.Emit;
 public static partial class JsEmitter
 {
     /// <summary>按实现身份收集自举方法及运行时入口。</summary>
-    private sealed class RuntimeRequirements
+    private sealed class EmissionRequirements
     {
-        public HashSet<(LoadedAssembly, MethodDefinitionHandle)> SelfHosted { get; } = [];
+        public HashSet<SelfHostedBinding> Requested { get; } = [];
         // 多条声明可以共享同一个方法。保留真正降到 ESTree 的行，避免被内联的调用冒用其他重载的证据。
         public HashSet<BindingEntry> EmittedBindings { get; } = new(ReferenceEqualityComparer.Instance);
-        public SortedSet<string> Helpers { get; } = new(StringComparer.Ordinal);
+        public bool OpensIterators { get; set; }
+        public HashSet<IrMethod> ManagedIterators { get; } = new(ReferenceEqualityComparer.Instance);
     }
 
     /// <summary>一个输出模块的符号、依赖及方法级发射决策。</summary>
     /// <remarks>收集阶段使用输出路径和原始导出名，渲染时才解析为编码后的 specifier 和局部别名。</remarks>
     private sealed partial class ModuleScope(string fromModulePath, ModuleCatalog catalog, AssemblySet set,
         TypeNameFormatter formatter, BindingTable bindings,
-        bool hasFilters, StructuredMethodPipeline frontend, RuntimeRequirements requirements)
+        bool hasFilters, StructuredMethodPipeline frontend, EmissionRequirements requirements)
     {
         public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
-        internal HashSet<string>? RuntimeFields { get; init; }
         public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
         public StructuredMethodPipeline Frontend => frontend;
-        public GeneratedModules Outputs => catalog.Outputs;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
         public HashSet<string> LocalReferences => _imports.LocalReferences;
         public bool HasImports => _imports.HasImports;
+        public bool UsesManagedCursor(IrMethod method) => requirements.ManagedIterators.Contains(method);
         public bool Reserved(string name) => _imports.Reserved(name);
         public void Reserve(string name) => _imports.Reserve(name);
 
@@ -51,12 +51,10 @@ public static partial class JsEmitter
         public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required) => _imports.CollectRequiredExports(required);
         public string ModuleMember(string? path, string name) => _imports.ModuleMember(path, name);
 
-        private void UseSelfHosted(BindingEntry entry)
+        private void UseSelfHosted(SelfHostedBinding source)
         {
-            var source = entry.SelfHosted!;
             _imports.AddPeer(source.ModulePath, source.ExportName);
-            if (source.IsRuntime) requirements.Helpers.Add(source.ExportName);
-            else requirements.SelfHosted.Add((source.Assembly, source.Handle));
+            requirements.Requested.Add(source);
         }
 
         public string BindingMember(BindingEntry entry)
@@ -76,7 +74,7 @@ public static partial class JsEmitter
         public DefaultValuePlan CollectDefault(TypeInfo type)
         {
             var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
-            if (plan.Factory is { } factory) UseSelfHosted(factory);
+            if (plan.Factory is { } factory) UseSelfHosted(factory.SelfHosted!);
             if (plan.Layout is { } layout) ReferencedTypes.Add(layout.ClassName);
             if (plan.Operation is { } operation) UseHelper(operation);
             foreach (var argument in plan.Arguments)
@@ -117,9 +115,7 @@ public static partial class JsEmitter
 
         public void UseHelper(RuntimeOp operation)
         {
-            var name = Resolve(operation);
-            _imports.AddPeer(Outputs.Runtime, name);
-            requirements.Helpers.Add(name);
+            UseSelfHosted(Resolve(operation));
             if (RegistersMemory(operation))
             {
                 UseHelper(RuntimeOp.MemoryMark);
@@ -127,14 +123,20 @@ public static partial class JsEmitter
             }
         }
 
-        public string Resolve(RuntimeOp operation) =>
-            catalog.Runtime?.Resolve(operation) ?? throw new MissingIntrinsicException(operation);
+        private SelfHostedBinding Resolve(RuntimeOp operation) =>
+            bindings.Operations.GetValueOrDefault(operation) ?? throw new MissingIntrinsicException(operation);
+
+        private string OperationMember(RuntimeOp operation)
+        {
+            var target = Resolve(operation);
+            return ModuleMember(target.ModulePath, target.ExportName);
+        }
 
         /// <summary>在运行时调用边界按协议收集可变数量的操作数，保留 CIL 的求值顺序。</summary>
         /// <remarks>维度和元组字段在 ILAst 中仍是独立操作数。显式构造与隐式默认值共用相同的封装。</remarks>
         public CallExpression RuntimeCall(RuntimeOp operation, params Expression[] arguments)
         {
-            var name = ModuleMember(catalog.Outputs.Runtime, Resolve(operation));
+            var name = OperationMember(operation);
             return operation switch
             {
                 RuntimeOp.TupleCreate => Helper(name, arguments[0], arguments[1], Pack(arguments[2..])),

@@ -7,7 +7,7 @@ namespace SharpJs.Compiler.Reachability;
 
 internal static partial class ReachabilityAnalyzer
 {
-    private sealed partial class State
+    internal sealed partial class State
     {
         /// <summary>直接定义保留自举递归入口。MemberRef 先按原始声明查表，再处理转发和继承。</summary>
         private ResolvedMethod? ResolveMethod(MethodItem item, RawCall call, CallSite site)
@@ -108,9 +108,6 @@ internal static partial class ReachabilityAnalyzer
                 External(assembly.Name, "method", call.SignatureOn(assembly, typeHandle, signatureContext));
                 return null;
             }
-            // The runtime closure is built separately from the actual emitted calls.
-            if (RuntimeModuleCatalog.IsRuntimeAssembly(assembly))
-                return null;
             if (BindingScanner.TryReadInlineAttribute(assembly, match, _formatter, out _))
                 return null;
             return new ResolvedMethod(assembly, match, signatureContext, typeHandle);

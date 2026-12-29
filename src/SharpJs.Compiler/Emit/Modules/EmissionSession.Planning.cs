@@ -5,6 +5,7 @@ using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Reachability;
 using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Emit;
@@ -13,74 +14,70 @@ public static partial class JsEmitter
 {
     private sealed partial class EmissionSession
     {
-        private List<ModuleEmitPlan> PlanModules(IReadOnlySet<string>? topLevelAwaitModules)
+        /// <summary>直接调用由可达性队列发现。布局、隐式操作和恢复出的迭代器可再请求同一队列中的实现。</summary>
+        /// <remarks>仅应用入口自动导出公开方法。自举方法按方法身份参与规划，最终公开性由跨模块引用决定。</remarks>
+        private (List<ModuleEmitPlan> Modules, List<InternalTypePlan> Types) PlanDependencies(
+            IReadOnlySet<string>? topLevelAwaitModules)
         {
-            var modulePlans = new List<ModuleEmitPlan>();
             var tlaPaths = new HashSet<string>(ModuleOutputPath.Comparer);
             if (topLevelAwaitModules is not null)
             {
                 foreach (var path in topLevelAwaitModules)
-                    if (ModuleOutputPath.TryNormalize(path, out var normalized, out _, catalog.Outputs.Paths))
+                    if (ModuleOutputPath.TryNormalize(path, out var normalized, out _))
                         tlaPaths.Add(normalized);
             }
 
-            var modules = reachability.Modules
-                .Select(static module => (Module: module, Path: JsNaming.NormalizePosix(module.OutputPath)))
-                .OrderBy(static item => item.Path, StringComparer.Ordinal);
-            foreach (var (module, normalizedPath) in modules)
-            {
-                if (string.IsNullOrEmpty(module.OutputPath)) continue;
-                var plan = PlanModule(module, normalizedPath, tlaPaths.Contains(normalizedPath));
-                if (plan is null) continue;
-                if (reachability.IteratorImplementations != null)
-                    plan.Imports.ReferencedTypes.ExceptWith(reachability.IteratorImplementations);
-                modulePlans.Add(plan);
-            }
-            return modulePlans;
-        }
-
-        /// <summary>先规划闭包中的声明，再处理类型布局与局部初始化隐式引入的工厂。</summary>
-        private List<InternalTypePlan> PlanDependencies(List<ModuleEmitPlan> plans)
-        {
-            var producers = catalog.Producers.OrderBy(m => m.OutputPath, StringComparer.Ordinal).ToArray();
             var declared = bindings.Entries.Where(e => e.SelfHosted != null)
                 .ToLookup(e => (e.SelfHosted!.Assembly, e.SelfHosted.Handle));
-            // 闭包中的直接调用先确定可见符号，避免无关声明影响内部方法的形参名。
-            // 类型布局、默认值或另一模块可能稍后再请求同一生产者的其他方法。
-            // 请求集合只增不减，按方法集合判定是否需要更新，最终每个声明类只保留一份计划。
-            var planned = new Dictionary<ModuleRecord, (int Count, ModuleEmitPlan Plan)>();
-            IncludeRequested();
-            var types = PlanInternalTypes(plans.Concat(planned.Values.Select(item => item.Plan)));
-            IncludeRequested();
-            foreach (var module in producers)
-                if (planned.TryGetValue(module, out var item)) plans.Add(item.Plan);
-            return types;
-
-            void IncludeRequested()
+            List<ModuleEmitPlan> plans;
+            List<InternalTypePlan> types;
+            do
             {
-                int before;
-                do
+                var graphView = reachability;
+                frontend.DelegateConversions = graphView.DelegateConversions;
+                dispatchBridges = graphView.DispatchBridges.ToLookup(static b => b.Slot, static b => b.Receiver, StringComparer.Ordinal);
+                reachedPrivateMethods = graphView.Methods
+                    .Where(static m => m.Reason != "export" && !TypeFacts.IsOpenGeneric(m.Inst.TypeArgs) &&
+                        !TypeFacts.IsOpenGeneric(m.Inst.MethodArgs))
+                    .ToLookup(static m => (m.Assembly, m.Handle));
+                var fields = graphView.Fields.Select(f => (f.Assembly, f.Handle)).ToHashSet();
+                plans = [];
+                foreach (var module in catalog.Roots.Concat(catalog.Producers).OrderBy(m => m.OutputPath, StringComparer.Ordinal))
                 {
-                    before = requirements.SelfHosted.Count;
-                    foreach (var module in producers)
-                    {
-                        var assembly = module.Assembly;
-                        var handles = assembly.Metadata.GetTypeDefinition(module.TypeHandle).GetMethods()
-                            .Where(h => reachedPrivateMethods.Contains((assembly, h)) || requirements.SelfHosted.Contains((assembly, h)))
-                            .ToArray();
-                        if (handles.Length == 0 || planned.TryGetValue(module, out var prior) && prior.Count == handles.Length)
-                            continue;
-                        var implementations = handles.SelectMany(h => declared[(assembly, h)]).ToLookup(e => e.SelfHosted!.Handle);
-                        var plan = PlanModule(module, module.OutputPath, false, implementations);
-                        if (plan is null) return;
-                        planned[module] = (handles.Length, plan);
-                    }
-                } while (before != requirements.SelfHosted.Count);
-            }
+                    var entry = !bindings.IsProducer(module.Assembly);
+                    var definition = module.Assembly.Metadata.GetTypeDefinition(module.TypeHandle);
+                    if (!entry && !definition.GetMethods().Any(h => reachedPrivateMethods.Contains((module.Assembly, h))) &&
+                        !definition.GetFields().Any(h => fields.Contains((module.Assembly, h)))) continue;
+                    var plan = PlanModule(module, entry, entry && tlaPaths.Contains(module.OutputPath), fields);
+                    if (plan == null) return (plans, []);
+                    if (graphView.IteratorImplementations != null)
+                        plan.Imports.ReferencedTypes.ExceptWith(graphView.IteratorImplementations);
+                    plans.Add(plan);
+                }
+
+                types = PlanInternalTypes(plans);
+                // 接口调用可能来自其他模块、内部类或委托，必须先看完本轮所有使用方。
+                foreach (var plan in plans)
+                    foreach (var (method, export) in plan.Methods)
+                        plan.Imports.CollectIterator(method, export);
+                foreach (var type in types)
+                    foreach (var (method, _, _) in type.Methods)
+                        type.Imports.CollectIterator(method, false);
+            } while (!diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) && graph.Include(requirements.Requested));
+
+            // 初始化有可观察行为时，即便所有调用都能内联也不能省去模块求值。
+            foreach (var plan in plans.Where(p => !p.IsEntry && !p.HasInitializer))
+                foreach (var (ir, _) in plan.Methods)
+                {
+                    frontend.ObserveReferenceRead(ir);
+                    foreach (var entry in declared[(ir.Assembly!, ir.MethodHandle)])
+                        frontend.Bindings.Observe(entry, ir);
+                }
+            return (plans, types);
         }
 
-        private ModuleEmitPlan? PlanModule(ModuleRecord module, string modulePath, bool hasTopLevelAwait,
-            ILookup<MethodDefinitionHandle, BindingEntry>? implementations = null)
+        private ModuleEmitPlan? PlanModule(ModuleRecord module, bool entryModule, bool hasTopLevelAwait,
+            HashSet<(LoadedAssembly, FieldDefinitionHandle)> reachedFields)
         {
             var assembly = module.Assembly;
             var metadata = assembly.Metadata;
@@ -96,7 +93,7 @@ public static partial class JsEmitter
                 hasOverloadError = true;
             }
             // 先按元数据顺序检查冲突，保留诊断顺序。通过后按 JS 名称排序，固定输出顺序。
-            var fields = PlanFields(module, ReserveMember);
+            var fields = PlanFields(module, ReserveMember, entryModule ? null : reachedFields);
             if (fields is null) return null;
             var methodsToEmit = new List<(MethodDefinitionHandle Handle, string JsName, Instantiation Inst, bool IsExport)>();
             MethodDefinitionHandle? cctorHandle = null;
@@ -111,7 +108,7 @@ public static partial class JsEmitter
                     cctorHandle = handle;
                     continue;
                 }
-                if (implementations is null ? ModuleRecord.IsExport(method) : implementations.Contains(handle))
+                if (entryModule && ModuleRecord.IsExport(method))
                 {
                     var jsName = TypePlan.ModuleMethodName(module, handle, rawName, [], formatter);
                     var sigText = assembly.MethodDisplayName(handle, formatter, Instantiation.Empty);
@@ -131,7 +128,7 @@ public static partial class JsEmitter
 
             if (hasOverloadError) return null;
             methodsToEmit.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
-            var moduleImports = CreateModuleScope(modulePath, reachability.UncheckedReceivers);
+            var moduleImports = CreateModuleScope(module.OutputPath, reachability.UncheckedReceivers);
             // 在分配导入别名之前预留全部成员，包括由字段隐式产生的 setter。
             foreach (var field in fields)
             {
@@ -142,9 +139,10 @@ public static partial class JsEmitter
             var loweredMethods = new List<(IrMethod Ir, bool IsExport)>();
             var cctorFieldReads = new HashSet<string>(StringComparer.Ordinal);
 
+            var constructsDefault = false;
             foreach (var field in fields)
             {
-                if (field.Literal is null) moduleImports.CollectDefault(field.Type);
+                if (field.Literal is null) constructsDefault |= moduleImports.CollectDefault(field.Type).RequiresConstruction;
                 if (field.IsStruct && field.Writable)
                     moduleImports.UseHelper(RuntimeOp.CopyValue);
             }
@@ -166,20 +164,12 @@ public static partial class JsEmitter
                 loweredMethods.Add((ir, entry.IsExport));
             }
 
-            var plan = new ModuleEmitPlan(modulePath, fields, loweredMethods, cctorIr, moduleImports, cctorFieldReads,
-                hasTopLevelAwait, IsEntry: implementations is null);
-            // 即使目标方法是纯叶函数，消去最后一次导入也会跳过模块初始化及其可能抛出的异常。
-            if (implementations != null && !plan.HasInitializer)
-                foreach (var (ir, _) in loweredMethods)
-                {
-                    frontend.ObserveReferenceRead(ir);
-                    foreach (var entry in implementations[ir.MethodHandle])
-                        frontend.Bindings.Observe(entry, ir);
-                }
-            return plan;
+            return new ModuleEmitPlan(module.OutputPath, fields, loweredMethods, cctorIr, moduleImports, cctorFieldReads,
+                hasTopLevelAwait, IsEntry: entryModule, ConstructsDefault: constructsDefault);
         }
 
-        private List<FieldPlan>? PlanFields(ModuleRecord module, Action<string, string> reserveMember)
+        private List<FieldPlan>? PlanFields(ModuleRecord module, Action<string, string> reserveMember,
+            HashSet<(LoadedAssembly, FieldDefinitionHandle)>? reachedFields)
         {
             var assembly = module.Assembly;
             var metadata = assembly.Metadata;
@@ -188,6 +178,7 @@ public static partial class JsEmitter
             var fields = new List<FieldPlan>();
             foreach (var handle in typeDef.GetFields())
             {
+                if (reachedFields != null && !reachedFields.Contains((assembly, handle))) continue;
                 var field = metadata.GetFieldDefinition(handle);
                 if (!field.Attributes.HasFlag(FieldAttributes.Static)) continue;
                 var name = module.NameOf(handle, metadata.GetString(field.Name));
