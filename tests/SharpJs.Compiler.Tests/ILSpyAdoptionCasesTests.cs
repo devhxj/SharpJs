@@ -229,7 +229,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
                 public static int Calls;
                 public static Counter operator +(Counter x, Counter y) { Calls++; return x; }
             }
-            [ESModule("lift.mjs")]
+            [Chunk("lift.mjs")]
             public static class Probe
             {
                 public static int Count(bool present)
@@ -259,7 +259,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("probes.mjs")]
+            [Chunk("probes.mjs")]
             public static class Probes
             {
                 public static int Critical(object target) { lock (target) return 1; }
@@ -287,7 +287,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("unsupported.mjs")]
+            [Chunk("unsupported.mjs")]
             public static class Probes
             {
                 public static bool Probe(object target) => System.Threading.Monitor.Wait(target);

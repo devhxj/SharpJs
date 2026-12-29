@@ -19,7 +19,7 @@ public struct Container
     public Buffer<int[]> Links;
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static Buffer<Cell> shared;

@@ -48,7 +48,7 @@ public sealed class ValueDispatchTests : TranslationTest
     public void ConstrainedIntegerHashNeedsNoRuntimeModule()
     {
         var result = Compile("""
-            [SharpJs.Web.ESModule("hash.js")]
+            [SharpJs.Web.Chunk("hash.js")]
             public static class Entry
             {
                 private static int Hash<T>(T value) => value!.GetHashCode();

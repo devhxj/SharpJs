@@ -12,8 +12,8 @@ namespace SharpJs.Web;
 /// Finalization 回调执行时机由 JavaScript 垃圾回收器决定，不能用于确定性资源释放；
 /// 需要 <c>using</c>/<c>Dispose</c> 语义时，应使用编译器显式释放协议。
 /// </remarks>
-[ESHost]
-[ESName("FinalizationRegistry")]
+[Realm]
+[Wire("FinalizationRegistry")]
 public sealed class FinalizationRegistry
 {
     /// <summary>
@@ -21,7 +21,7 @@ public sealed class FinalizationRegistry
     /// Exposing this on the constructor host keeps the C# surface close to the runtime host shape.
     /// 获取 JavaScript <c>FinalizationRegistry.prototype</c> 对象；将其公开在构造器宿主上使 C# 表面接近运行时宿主形状。
     /// </summary>
-    [ESName("prototype")]
+    [Wire("prototype")]
     public extern static FinalizationRegistry Prototype { get; }
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed class FinalizationRegistry
     /// </summary>
     /// <param name="target">Target value to observe weakly; JavaScript allows objects and non-global symbols. 要弱观察的目标值；JavaScript 允许对象和非全局 Symbol。</param>
     /// <param name="heldValue">Value delivered back to the cleanup callback. 回传给清理回调的值。</param>
-    [ESName("register")]
+    [Wire("register")]
     public extern void Register(object target, object? heldValue);
 
     /// <summary>
@@ -49,7 +49,7 @@ public sealed class FinalizationRegistry
     /// <param name="target">Target value to observe weakly; JavaScript allows objects and non-global symbols. 要弱观察的目标值；JavaScript 允许对象和非全局 Symbol。</param>
     /// <param name="heldValue">Value delivered back to the cleanup callback. 回传给清理回调的值。</param>
     /// <param name="unregisterToken">Token later passed to <see cref="Unregister"/>; JavaScript applies the same weakly held value rule. 之后传给 <see cref="Unregister"/> 的令牌；JavaScript 对它采用相同的弱持有规则。</param>
-    [ESName("register")]
+    [Wire("register")]
     public extern void Register(object target, object? heldValue, object unregisterToken);
 
     /// <summary>
@@ -58,6 +58,6 @@ public sealed class FinalizationRegistry
     /// </summary>
     /// <param name="unregisterToken">Token previously supplied to <see cref="Register(object, object?, object)"/>. 先前提供给 <see cref="Register(object, object?, object)"/> 的令牌。</param>
     /// <returns><see langword="true"/> when at least one registration was removed. 至少移除一个注册时为 <see langword="true"/>。</returns>
-    [ESName("unregister")]
+    [Wire("unregister")]
     public extern bool Unregister(object unregisterToken);
 }

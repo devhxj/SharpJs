@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-boolean.js")]
+[Chunk("scenario-boolean.js")]
 public static class BooleanScenarios
 {
     public static bool And(bool a, bool b) => a & b;

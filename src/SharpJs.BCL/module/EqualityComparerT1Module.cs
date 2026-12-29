@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>按闭合类型缓存默认比较器，装箱调用保留比较器的类型检查。</summary>
-[SharpJs.Web.ESModule("bcl/EqualityComparerT1Module.js")]
+[SharpJs.Web.Chunk("bcl/EqualityComparerT1Module.js")]
 internal static class EqualityComparerT1Module
 {
     private const string ComparerCase = "language:generics/ComparerDispatch.cs";

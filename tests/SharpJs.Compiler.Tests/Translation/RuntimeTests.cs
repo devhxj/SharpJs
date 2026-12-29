@@ -14,7 +14,7 @@ public sealed class RuntimeTests : TranslationTest
             {
                 internal struct InlineArrayRecord { public int Number; }
             }
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
                 public static int Read()
@@ -35,7 +35,7 @@ public sealed class RuntimeTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("array.js")]
+            [Chunk("array.js")]
             public static class Elements
             {
                 public static int Read(int[] items, int index) => items[index];
@@ -59,7 +59,7 @@ public sealed class RuntimeTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("invoke.js")]
+            [Chunk("invoke.js")]
             public static class Callbacks
             {
                 public static double Apply(System.Func<double, double> fn, double value) => fn(value);
@@ -83,7 +83,7 @@ public sealed class RuntimeTests : TranslationTest
             using SharpJs.Web;
             using System.Threading.Tasks;
 
-            [ESModule("async.js")]
+            [Chunk("async.js")]
             public static class AsyncApi
             {
                 public static Task<string> Echo(string text) => Task.FromResult(text);
@@ -113,7 +113,7 @@ public sealed class RuntimeTests : TranslationTest
             using SharpJs.Web;
             using System.Threading.Tasks;
 
-            [ESModule("async.js")]
+            [Chunk("async.js")]
             public static class AsyncApi
             {
                 public static ValueTask<bool> Ready() => ValueTask.FromResult(true);
@@ -139,7 +139,7 @@ public sealed class RuntimeTests : TranslationTest
             using SharpJs.Web;
             using System.Threading.Tasks;
 
-            [ESModule("async.js")]
+            [Chunk("async.js")]
             public static class AsyncApi
             {
                 public static async Task Run() => await {{task}}.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
@@ -157,7 +157,7 @@ public sealed class RuntimeTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("errors.js")]
+            [Chunk("errors.js")]
             public static class Errors
             {
                 public static void Fail() => throw new System.InvalidOperationException("closed");
@@ -180,7 +180,7 @@ public sealed class RuntimeTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("loops.js")]
+            [Chunk("loops.js")]
             public static class Loops
             {
                 public static int Countdown(int n)

@@ -3,7 +3,7 @@ using SharpJs.BCL.Contracts;
 namespace SharpJs.BCL;
 
 /// <summary>自举模块只替代 CoreLib 资源查找。异常构造、参数顺序与抛出保留原方法体。</summary>
-[SharpJs.Web.ESModule("bcl/ThrowHelperModule.js")]
+[SharpJs.Web.Chunk("bcl/ThrowHelperModule.js")]
 internal static class ThrowHelperModule
 {
     private static SharpJs.Web.Array<string>? _resources;

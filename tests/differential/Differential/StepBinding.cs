@@ -40,7 +40,7 @@ internal sealed record StepBinding(string Export, string ReturnTag, bool IsAsync
         return JsNaming.EscapeModuleMember(member.Name);
 
         static string? Alias(MemberInfo info) => info.CustomAttributes
-            .SingleOrDefault(a => a.AttributeType.FullName == "SharpJs.Web.ESNameAttribute")
+            .SingleOrDefault(a => a.AttributeType.FullName == "SharpJs.Web.WireAttribute")
             ?.ConstructorArguments[0].Value as string;
     }
 

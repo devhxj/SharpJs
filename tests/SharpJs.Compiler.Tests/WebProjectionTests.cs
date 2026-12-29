@@ -22,7 +22,7 @@ public sealed class WebProjectionTests : TranslationTest
         {
             var type = image.Metadata.GetTypeDefinition(handle);
             if (!type.IsNested) continue;
-            Assert.Empty(AttributeDecoder.Decode(image, type.GetCustomAttributes(), formatter, ContractNames.ESHostAttribute));
+            Assert.Empty(AttributeDecoder.Decode(image, type.GetCustomAttributes(), formatter, ContractNames.RealmAttribute));
         }
 
         CheckHost(typeof(Web.Global), typeof(Web.Global), "globalThis");
@@ -54,7 +54,7 @@ public sealed class WebProjectionTests : TranslationTest
     [Fact]
     public void PublicNativeDeclarationsHaveAValidProjection()
     {
-        using var set = AssemblySet.Open(typeof(Web.ESModuleAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
         var image = set.Main;
         var metadata = image.Metadata;
         var formatter = new TypeNameFormatter(set);
@@ -92,11 +92,39 @@ public sealed class WebProjectionTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task PackKeepsTheArrayForPromiseAllWhileArrayOfSpreadsIt(bool optimize)
+    {
+        var result = Translate("""
+            using SharpJs.Web;
+            [Chunk("host.mjs")]
+            public static class Host
+            {
+                public static IPromise All(IPromise[] items) => Promise.All(items);
+                public static Array<IPromise> Values(IPromise[] items) => Array<IPromise>.Of(items);
+            }
+            """, optimize);
+        var module = Parse(result, "host.mjs");
+        var all = Assert.Single(MemberCalls(module, "all"));
+        var of = Assert.Single(MemberCalls(module, "of"));
+        Assert.IsType<Ast.Identifier>(Assert.Single(all.Arguments));
+        Assert.IsType<Ast.SpreadElement>(Assert.Single(of.Arguments));
+        await Check(result, """
+            const items = [Promise.resolve(3), Promise.resolve(1)];
+            assert.deepEqual(await p.All(items), [3, 1]);
+            assert.deepEqual(p.Values(items), items);
+            assert.deepEqual(await p.All([]), []);
+            assert.deepEqual(p.Values([]), []);
+            """);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task HostNamesFollowTheDeclaringTypeAndAnonymousResultsUseTheirInstance(bool optimize)
     {
         var result = Translate("""
             using SharpJs.Web;
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static bool Matches(string value) => Global.RegExp("^ok$").Test(value);
@@ -129,12 +157,12 @@ public sealed class WebProjectionTests : TranslationTest
         var result = Translate("""
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESName("globalThis")]
+            [Wire("globalThis")]
             public static class Local
             {
                 public static int Read() => 17;
             }
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static int Managed() => Local.Read();
@@ -211,7 +239,7 @@ public sealed class WebProjectionTests : TranslationTest
     {
         var result = Translate("""
             using SharpJs.Web;
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static int Status() => new Response(init: new ResponseInit(Status: 201)).Status;
@@ -273,10 +301,10 @@ public sealed class WebProjectionTests : TranslationTest
     {
         var result = Translate("""
             using SharpJs.Web;
-            [String] public enum Mode { [ESName("")] Empty, [ESName("a-b")] Named, Other }
-            public enum Numeric { [ESName("no")] Value = 1 }
-            public record A([property: ESName("x")] int X);
-            public record B([property: Spread] A Data, [property: ESName("x")] int Override, bool Enabled);
+            [String] public enum Mode { [Wire("")] Empty, [Wire("a-b")] Named, Other }
+            public enum Numeric { [Wire("no")] Value = 1 }
+            public record A([property: Wire("x")] int X);
+            public record B([property: Spread] A Data, [property: Wire("x")] int Override, bool Enabled);
             public record Checked(int X) { public int X { get; init; } = X + 1; }
             public record Swapped
             {
@@ -285,12 +313,12 @@ public sealed class WebProjectionTests : TranslationTest
                 public Swapped(int X, int Y) { this.X = Y; this.Y = X; }
             }
             public record Value(int X);
-            [ESModule("other.mjs")]
+            [Chunk("other.mjs")]
             public static class Other
             {
                 public static Mode State = Mode.Named;
             }
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static Mode State;
@@ -367,7 +395,7 @@ public sealed class WebProjectionTests : TranslationTest
             public record Data(int X) : IRow;
             public record A(int X) : IRow;
             public record B(int X) : IRow;
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static Data Literal() => new(7);
@@ -458,7 +486,7 @@ public sealed class WebProjectionTests : TranslationTest
             using SharpJs.Web;
             public record A(int X);
             public record B(int X);
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static string Known() => new A(1).ToString();
@@ -508,14 +536,14 @@ public sealed class WebProjectionTests : TranslationTest
             public record Holder(Cell Cell);
             public record FieldOwner(int X) { public int State; }
             public record Child(int X, int Y) : FieldOwner(X);
-            public record Colliding([property: ESName("v")] int A, [property: ESName("v")] int B);
+            public record Colliding([property: Wire("v")] int A, [property: Wire("v")] int B);
             public record Computed(int X) { public int Twice => 2 * X; }
             public record DefaultCell { public Cell Value { get; init; } }
             [String] public enum Mode { First, Second }
             [String] public enum NoZero { Ready = 1 }
             public record DefaultMode { public Mode Mode { get; init; } public Mode? Optional { get; init; } }
             public record StoredMode { public Mode Mode { get; init; } public NoZero Code { get; init; } }
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static Row Default() => new Row(1);
@@ -614,7 +642,7 @@ public sealed class WebProjectionTests : TranslationTest
     {
         var result = Translate("""
             using SharpJs.Web;
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static int Calls;
@@ -652,7 +680,7 @@ public sealed class WebProjectionTests : TranslationTest
     [Fact]
     public void DictionaryFactoriesProjectExactlyTheirDeclaredKeys()
     {
-        using var set = AssemblySet.Open(typeof(Web.ESModuleAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
         using var session = new Ir.ILAstSession(set);
         var image = set.Main;
         var metadata = image.Metadata;
@@ -672,7 +700,7 @@ public sealed class WebProjectionTests : TranslationTest
                 Assert.True(shape.Members.TryGetValue(handle, out var factory), image.MethodDisplayName(handle, formatter, Instantiation.Empty));
                 Assert.Equal(HostOperation.Literal, factory.Operation);
                 var keys = method.GetParameters().Where(p => metadata.GetParameter(p).SequenceNumber > 0)
-                    .Select(p => AttributeDecoder.ESName(image, p, formatter));
+                    .Select(p => AttributeDecoder.WireName(image, p, formatter));
                 Assert.NotNull(factory.Entries);
                 Assert.Equal(keys, factory.Entries.Select(e => e.Key));
                 factories++;
@@ -688,7 +716,7 @@ public sealed class WebProjectionTests : TranslationTest
     {
         var result = Translate("""
             using SharpJs.Web;
-            [ESModule("host.mjs")]
+            [Chunk("host.mjs")]
             public static class Host
             {
                 public static BigInt64Array Wide() => BigInt64Array.Of(BigInt.One);

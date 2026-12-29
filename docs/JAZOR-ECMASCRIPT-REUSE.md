@@ -16,14 +16,14 @@ SharpJs 的输入是编译后的程序集。保留 CIL 能证明的声明和泛�
 
 | C# 调用 | 元数据中的声明 | 决定 JS 形态的依据 |
 | --- | --- | --- |
-| `Console.Log(a)` | `SharpJs.Web.Global.Log` | `ESName("console.log")` 和末尾 `params`，每个实参按顺序求值一次 |
+| `Console.Log(a)` | `SharpJs.Web.Global.Log` | `Wire("console.log")` 和末尾 `params`，每个实参按顺序求值一次 |
 | `Global.Clear()` | `SharpJs.Web.Global.Clear` | 宿主声明直接指向 `console.clear` |
 | `Console.Clear()`、`Console.WriteLine(a)` | `System.Console` 的实际重载 | BCL 内部声明或托管方法体，保持相应的 .NET 语义 |
 | `new Intl.NumberFormat(...)` | 嵌套的 Web 类型及其构造器 | 外层和当前类型的名称组成原生构造路径 |
 | `Uint16Array.Of(7, 470)` | `TypedArray<ushort, Uint16Array>.Of` | 基类的 `where TArray : TypedArray<T, TArray>` 指明自身类型，从闭合实参取得 `Uint16Array.of` |
 | `map[key]` 等单键索引器 | 属性元数据关联的访问器 | 对接收者进行计算属性读写 |
 
-编译器核实 Web 映像身份，按需读取宿主类型、方法、属性、参数和模板。构建期只需向分析器和编译器共享用于避免名称冲突的全局根名。Web 类型与成员不生成白名单行。业务 `extern` 可显式声明 `ESInline`，同名业务类型或伪造的内部特性不能获得宿主身份。两类声明都在调用方解释模板。构造时 `__arg1` 是首个显式实参，实例访问时它是接收者。
+编译器核实 Web 映像身份，按需读取宿主类型、方法、属性、参数和模板。构建期只需向分析器和编译器共享用于避免名称冲突的全局根名。Web 类型与成员不生成白名单行。`[Realm]` 和 `[Pack]` 是公开特性，编译器只在已核实的 Web 映像中解释它们。业务 `extern` 可显式声明 `[Snippet]`。两类声明都在调用方解释模板。构造时 `__arg1` 是首个显式实参，实例访问时它是接收者。
 
 ## Jazor 白名单的关键设计
 
@@ -48,11 +48,12 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 
 ## 原生声明的归属
 
-[同步脚本](../scripts/csharp/sync-ecmascript.cs)将 Jazor `10dc49ac` 的全局容器映射为 `[ESHost]` 和 `[ESName("globalThis")]`。SharpJs 在原生声明的最外层标记一次 `[ESHost]`。平台清单与调用翻译共用[宿主声明解析](../src/SharpJs.Compiler/Metadata/HostDeclaration.cs)，沿元数据中的声明类型链确定作用域。
+[同步脚本](../scripts/csharp/sync-ecmascript.cs)将 Jazor `10dc49ac` 的全局容器映射为 `[Realm]` 和 `[Wire("globalThis")]`。SharpJs 在原生声明的最外层标记一次 `[Realm]`。平台清单与调用翻译共用[宿主声明解析](../src/SharpJs.Compiler/Metadata/HostDeclaration.cs)，沿元数据中的声明类型链确定作用域。
 
 | 问题 | 依据 | 示例 |
 | --- | --- | --- |
-| JS 路径从哪里开始 | 从宿主根到当前类型逐级使用 `[ESName]`。缺少名称的类型没有可推导的全局路径 | `Intl.NumberFormat` 保留两级名称。`JSON.ParseContext` 通过回调参数读取 `source` |
+| JS 路径从哪里开始 | 从宿主根到当前类型逐级使用 `[Wire]`。缺少名称的类型没有可推导的全局路径 | `Intl.NumberFormat` 保留两级名称。`JSON.ParseContext` 通过回调参数读取 `source` |
+| 末尾的 `params` 数组如何传入 | `[Pack]` 保留整个数组，未标注时展开实参 | `Promise.all(items)` 接收一个可迭代对象，`Array.of(...items)` 接收各项 |
 | JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名和模块版本标识。JS 提供根类型和声明了公开原生成员的嵌套类型的表示。委托由 CLR 提供的成员不算原生声明 | `Intl.FormatPart` 由 JS 返回。相邻的 `Intl.LocaleMatcher` 和 `Intl.NumberFormatOptions` 分别按枚举和记录处理 |
 | 是否继续追踪方法体 | 可达性与调用绑定共享已解析的成员及其虚槽。宿主上没有方法体的声明在调用点投影，有实现的辅助方法进入 ILSpy | `Global.TypeOf` 直接使用 JS 表达式。[同一容器的 GetAwaiter](../src/SharpJs.Web/PromiseExtensions.cs) 有 CIL。修改日期也不会改变托管重写 `Date.GetHashCode` 分配的引用散列码 |
 
@@ -65,7 +66,7 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 - `[Spread]` 按声明顺序把自有可枚举成员展开到外层。同名键以后写入的值为准。若托管代码还会读取展开前的对象，就需要保留原来的存储。同样，读取装箱身份、运行时类型测试、调用托管相等性或执行自定义构造逻辑时，记录及其基类须共用能表达这些行为的布局。
 - 平台选项用可选参数的 `null` 表示缺省。构造出的对象应省去键，避免展开时覆盖已有值。必填参数的 `null`、显式的 `false`、`0` 和空字符串都要保留。CIL 中已经补齐的非空默认实参与显式传入同一值无法区分。
 
-WebIDL 分组工厂是返回所属记录的公开静态 `extern` 方法。各参数用 `ESName` 指向同一记录的属性，只生成这一组的键。重置可选属性时，`with` 从副本上删除该键，原对象保持不变。
+WebIDL 分组工厂是返回所属记录的公开静态 `extern` 方法。各参数用 `Wire` 指向同一记录的属性，只生成这一组的键。重置可选属性时，`with` 从副本上删除该键，原对象保持不变。
 
 **表示的影响范围**由真实的接收者决定。例如 `object a = new A(1)` 后调用 `a.Equals(...)`，只需为可能接收这次调用的对象保留分派和类型身份。同模块导出且与 `A` 无关的 `record B` 仍可使用字面量，即使二者实现了同一接口。
 
@@ -81,7 +82,7 @@ Jazor 的 `ECMAScript.Contract.PropsAttribute` 和 `EmitsAttribute` 是内部组
 
 Jazor `10dc49ac` 的 `src/ECMAScript/attribute/StringAttribute.cs` 公开一个只能标在枚举上的特性。`SemanticWalker.cs` 默认选择 `Number`，显式标注 `[String]` 才选择 `String`。`SemanticWalker.cs.Reference.cs` 优先使用成员的 `ECMAScriptName`，其次取 `Description("@#…")` 的文本，最后回退到成员名。显式空串是有效值。字符串枚举的 `default` 需要已声明的零值成员。这个投影只依赖类型和成员的元数据，业务代码无需引用内部的 `JazorAttribute` 或 `Op`。
 
-[同步脚本](../scripts/csharp/sync-ecmascript.cs)和 [WebIDL 生成器](../src/SharpJs.WebIDL.Generator/PreviewBindingEmitter.Declarations.cs)产生同一种投影声明。SharpJs 在 CIL 内部保留数值，按解析后的签名在 JS 边界转换。仅标注 `[ESName]` 只改变名称。JS 导出、宿主调用和类型声明共用这一事实。
+[同步脚本](../scripts/csharp/sync-ecmascript.cs)和 [WebIDL 生成器](../src/SharpJs.WebIDL.Generator/PreviewBindingEmitter.Declarations.cs)产生同一种投影声明。SharpJs 在 CIL 内部保留数值，按解析后的签名在 JS 边界转换。仅标注 `[Wire]` 只改变名称。JS 导出、宿主调用和类型声明共用这一事实。
 
 | 取值 | JS 导出值 | `.d.mts` 返回类型 |
 | --- | --- | --- |
@@ -100,7 +101,7 @@ Jazor `10dc49ac` 的 `src/ECMAScript/attribute/StringAttribute.cs` 公开一个�
 - `scripts/csharp/sync-ecmascript.cs` 固定并适配 34 份 Jazor ECMAScript 源文件。脚本先校验每个输入文件的 SHA-256，再使用 Roslyn 语法树变换命名空间、属性和扩展成员；未知属性或未覆盖的源形状会失败。
 - `scripts/csharp/bcl-mappings.json` 选择当前同步的 BCL 类型、签名、差分案例、优化排除和拒绝原因。`scripts/csharp/sync-bcl.cs` 验证 Jazor 模块文件摘要和完整签名，再生成 `BclMappings.g.cs`。目前包含 `Math`、`double`、`float` 的部分 API。`Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应替换，`String.IsInterned` 明确禁用。
 - `SharpJs.BCL.Generator` 从 `SharpJs.BCL` 生成模块索引、基础声明、ILAst 优化数据和 IDE 预检索引。同步清单的 `Optimizations` 选择已验证的上游表达式。例如 `double.IsNaN` 的模板只进入优化索引，基础翻译读取 CoreLib 的 IL。`Tests` 记录逐重载差分证据。
-- `SharpJs.Web` 单独生成平台映像标识和全局保留名。[WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs)按需读取实际宿主声明。普通单键索引器可以投影为计算属性。`Map` 索引器通过适配清单指定的 `ESInline` 调用 `get` 和 `set`。
+- `SharpJs.Web` 单独生成平台映像标识和全局保留名。[WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs)按需读取实际宿主声明。普通单键索引器可以投影为计算属性。`Map` 索引器通过适配清单指定的 `Snippet` 调用 `get` 和 `set`。
 - 签名哈希可用作骨架方法名。实际导出名由声明方决定。需要编译器介入的少数调用见[成员清单](WHITELIST-DESIGN.md#需要编译器介入的成员)。
 
 ## 生成绑定骨架

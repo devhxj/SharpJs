@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("suspension.js")]
+[Chunk("suspension.js")]
 public static class Suspension
 {
     public static int Trace;

@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-decimal.js")]
+[Chunk("scenario-decimal.js")]
 public static class DecimalScenarios
 {
     public static decimal Add(decimal a, decimal b) => a + b;

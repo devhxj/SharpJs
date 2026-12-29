@@ -7,7 +7,7 @@ namespace SharpJs.BCL;
 /// 只读接口没有写入，所有载体都复用 <see cref="DictionaryT2Module"/> 的字典读取路径。
 /// 只读字典包装保持对被包装字典的实时观察，读取结果跟随源字典变化。
 /// </remarks>
-[SharpJs.Web.ESModule("bcl/IReadOnlyDictionaryT2Module.js")]
+[SharpJs.Web.Chunk("bcl/IReadOnlyDictionaryT2Module.js")]
 internal static class IReadOnlyDictionaryT2Module
 {
     [Jazor(Op.Import, "instance V System.Collections.Generic.IReadOnlyDictionary<K, V>::get_Item(K)", PassKeyType = "K",

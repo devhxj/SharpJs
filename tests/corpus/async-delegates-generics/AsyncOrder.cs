@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("async-order.js")]
+[Chunk("async-order.js")]
 public static class AsyncOrder
 {
     private static int trace;

@@ -6,7 +6,7 @@ interface IRight<T> : IRoot<T> { int IRoot<T>.Read(int n) => n + 2; }
 interface IJoin<T> : IRight<T>, ILeft<T> { int IRoot<T>.Read(int n) => n + 3; }
 sealed class Concrete : IJoin<int>, ILeft<string> { }
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     public static int Run(int x)

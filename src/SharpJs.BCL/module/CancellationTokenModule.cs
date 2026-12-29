@@ -7,7 +7,7 @@ namespace SharpJs.BCL;
 [Jazor(Op.Allowed, "System.Threading.CancellationToken")]
 [Jazor(Op.Allowed, "System.Threading.CancellationTokenSource")]
 [Jazor(Op.Allowed, "System.Threading.CancellationTokenRegistration")]
-[SharpJs.Web.ESModule("bcl/CancellationTokenModule.js")]
+[SharpJs.Web.Chunk("bcl/CancellationTokenModule.js")]
 internal static class CancellationTokenModule
 {
     private const string IdentityCase = "language:async-iterators/TokenIdentity.cs";

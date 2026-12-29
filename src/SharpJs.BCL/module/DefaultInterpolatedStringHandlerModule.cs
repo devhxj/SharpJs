@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Runtime.CompilerServices.DefaultInterpolatedStringHandler 绑定。</summary>
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler")]
-[SharpJs.Web.ESModule("bcl/DefaultInterpolatedStringHandlerModule.js")]
+[SharpJs.Web.Chunk("bcl/DefaultInterpolatedStringHandlerModule.js")]
 internal static class DefaultInterpolatedStringHandlerModule
 {
     [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T)",

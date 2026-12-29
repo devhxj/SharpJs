@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text;
 using SharpJs.Web;
 
-[ESModule("console-output.js")]
+[Chunk("console-output.js")]
 public static class ConsoleOutput
 {
     public static void Clear() => Console.Clear();
@@ -13,7 +13,7 @@ public static class ConsoleOutput
     public static void Interpolate(int a) => Console.WriteLine($"{a}bbbb");
 }
 
-[ESModule("strings.js")]
+[Chunk("strings.js")]
 public static class Strings
 {
     public static string Empty() => string.Empty;
@@ -60,7 +60,7 @@ public static class Strings
     }
 }
 
-[ESModule("math-ops.js")]
+[Chunk("math-ops.js")]
 public static class MathOps
 {
     public static int PopCount32(int value) => int.PopCount(value);
@@ -182,7 +182,7 @@ public static class MathOps
     }
 }
 
-[ESModule("collections.js")]
+[Chunk("collections.js")]
 public static class Collections
 {
     public static int ListOps()
@@ -541,7 +541,7 @@ internal struct ArrPoint
     }
 }
 
-[ESModule("arrays.js")]
+[Chunk("arrays.js")]
 public static class Arrays
 {
     public static int IntArraySum(int len)
@@ -639,7 +639,7 @@ public static class Arrays
     }
 }
 
-[ESModule("spans.js")]
+[Chunk("spans.js")]
 public static class Spans
 {
     public static int SliceSum(int len, int start, int count)

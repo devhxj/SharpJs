@@ -3,7 +3,7 @@ using SharpJs.BCL.Contracts;
 namespace SharpJs.BCL;
 
 /// <summary>System.Int32 绑定。</summary>
-[SharpJs.Web.ESModule("bcl/Int32Module.js")]
+[SharpJs.Web.Chunk("bcl/Int32Module.js")]
 internal static class Int32Module
 {
     /// <summary>解析带可选正负号的十进制整数，失败时仍向目标引用写入零。</summary>

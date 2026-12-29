@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>维护委托目标、调用列表及多播调用的顺序和身份。</summary>
-[SharpJs.Web.ESModule("bcl/DelegateModule.js")]
+[SharpJs.Web.Chunk("bcl/DelegateModule.js")]
 internal static class DelegateModule
 {
     // JS 函数也可以带同名属性。只有在此登记的托管委托可以按调用列表比较。

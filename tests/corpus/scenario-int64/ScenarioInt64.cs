@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-int64.js")]
+[Chunk("scenario-int64.js")]
 public static class Int64Scenarios
 {
     public static long Add(long a, long b) => unchecked(a + b);

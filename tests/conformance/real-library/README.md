@@ -6,7 +6,7 @@
 
 ## 受测程序
 
-- `RealLibrary/` 是薄 `net11.0` 包装工程，`[ESModule("real-library.js")]`
+- `RealLibrary/` 是薄 `net11.0` 包装工程，`[Chunk("real-library.js")]`
   的 `RealLibraryModule.Run()` 直接构造并调用 `ICSharpCode.Decompiler.Util` 的公开 API：
   - `Interval`：构造、`Contains`、`IsEmpty`、`InclusiveEnd`、`Intersect`、`Equals` 与相等运算符；
   - `LongInterval`：构造、`Inclusive`、`Contains`、`IsEmpty`、`InclusiveEnd`、`Intersect`、`Equals` 与相等运算符；

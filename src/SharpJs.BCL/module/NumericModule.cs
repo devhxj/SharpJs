@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>实现 CIL 整数运算、溢出检查与浮点转换，保留操作数的位宽和符号。</summary>
-[SharpJs.Web.ESModule("bcl/NumericModule.js")]
+[SharpJs.Web.Chunk("bcl/NumericModule.js")]
 internal static partial class NumericModule
 {
     [Jazor(Op.Import, RuntimeOp.CheckFinite)]

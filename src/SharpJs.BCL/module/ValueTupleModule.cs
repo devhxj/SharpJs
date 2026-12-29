@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>值元组的字段存储、托管地址和逐项复制。</summary>
-[SharpJs.Web.ESModule("bcl/ValueTupleModule.js")]
+[SharpJs.Web.Chunk("bcl/ValueTupleModule.js")]
 internal static class ValueTupleModule
 {
     /// <summary>接管新建的字段数组和编译器按闭合类型生成的 <see cref="TupleLayout"/>。</summary>

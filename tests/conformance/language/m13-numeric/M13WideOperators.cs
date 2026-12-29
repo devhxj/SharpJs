@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private static T Shift<T>(T a, int n) where T : IBinaryInteger<T> => (a << n) ^ (a >>> n);

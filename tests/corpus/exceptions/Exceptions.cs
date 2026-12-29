@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("exceptions.js")]
+[Chunk("exceptions.js")]
 public static class Exceptions
 {
     private static string _log = "";

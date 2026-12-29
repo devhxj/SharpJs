@@ -18,7 +18,7 @@ const string root = "src/SharpJs.Web/webidl";
 using var inventory = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "webidl.inventory.json")));
 var declarations = inventory.RootElement.GetProperty("files").EnumerateArray()
     .SelectMany(file => file.GetProperty("declarations").EnumerateArray()).ToArray();
-var web = typeof(ESModuleAttribute).Assembly;
+var web = typeof(ChunkAttribute).Assembly;
 var types = web.GetExportedTypes();
 var enums = types.Where(t => t.IsEnum).ToArray();
 var records = types.Where(t => t.GetMethod("<Clone>$", BindingFlags.Public | BindingFlags.Instance) != null)
@@ -32,7 +32,7 @@ foreach (var declaration in declarations)
     switch (declaration.GetProperty("kind").GetString())
     {
         case "enum":
-            var type = enums.Single(t => t.GetCustomAttribute<ESNameAttribute>()?.Name == name);
+            var type = enums.Single(t => t.GetCustomAttribute<WireAttribute>()?.Name == name);
             var tokens = payload.GetProperty("values").EnumerateArray().Select(v => v.GetProperty("value").GetString());
             if (!IsString(type) || !tokens.SequenceEqual(Fields(type).Select(Wire)))
                 throw new InvalidDataException($"枚举 {name} 与 WebIDL 声明不一致。");
@@ -54,7 +54,7 @@ foreach (var declaration in declarations)
     }
 }
 Console.WriteLine($"WebIDL 枚举 {idlEnums}，必填字段 {required}。");
-var source = new StringBuilder("[SharpJs.Web.ESModule(\"check.mjs\")] public static class Check {\n");
+var source = new StringBuilder("[SharpJs.Web.Chunk(\"check.mjs\")] public static class Check {\n");
 var expectations = new Dictionary<string, object>();
 foreach (var type in enums)
 {
@@ -155,7 +155,7 @@ finally { temp.Delete(true); }
 return 0;
 
 static bool IsString(Type type) => type.IsDefined(typeof(SharpJs.Web.StringAttribute));
-static string Wire(MemberInfo member) => member.GetCustomAttribute<ESNameAttribute>()?.Name ?? member.Name;
+static string Wire(MemberInfo member) => member.GetCustomAttribute<WireAttribute>()?.Name ?? member.Name;
 static FieldInfo[] Fields(Type type) => type.GetFields(BindingFlags.Public | BindingFlags.Static);
 static string TypeName(Type type)
 {

@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-storage.js")]
+[Chunk("scenario-storage.js")]
 public static class StorageCases
 {
     public static sbyte Store_sbyte(sbyte value, int index)

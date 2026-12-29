@@ -27,7 +27,7 @@ internal sealed record ModuleDeclaration(int TypeToken, string Path)
         {
             if (ReadName(property) is not { } name) continue;
             var accessors = metadata.GetPropertyDefinition(property).GetAccessors();
-            // 访问器自己的 ESName 优先于从属性名推导的默认名称。
+            // 访问器自己的 Wire 优先于从属性名推导的默认名称。
             if (!accessors.Getter.IsNil) module.Names.TryAdd(accessors.Getter, "get_" + name);
             if (!accessors.Setter.IsNil) module.Names.TryAdd(accessors.Setter, "set_" + name);
         }
@@ -36,7 +36,7 @@ internal sealed record ModuleDeclaration(int TypeToken, string Path)
         string? ReadName(EntityHandle member)
         {
             foreach (var attribute in AttributeDecoder.Decode(assembly, metadata.GetCustomAttributes(member),
-                         formatter, ContractNames.ESNameAttribute))
+                         formatter, ContractNames.WireAttribute))
             {
                 // 保留解码失败的声明。全局保留名要在平台表和白名单均已就绪时统一校验。
                 var name = attribute.ArgumentsComplete && attribute.Arguments is [string value] ? value : string.Empty;

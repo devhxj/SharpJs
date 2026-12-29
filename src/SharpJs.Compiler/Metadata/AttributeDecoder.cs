@@ -21,8 +21,8 @@ public sealed record DecodedAttribute(
 public static class AttributeDecoder
 {
     /// <summary>读取声明指定的 JS 拼写。保留空串以区别于未命名的枚举项。</summary>
-    internal static string? ESName(LoadedAssembly image, EntityHandle member, TypeNameFormatter formatter) =>
-        Decode(image, image.Metadata.GetCustomAttributes(member), formatter, Bindings.ContractNames.ESNameAttribute)
+    internal static string? WireName(LoadedAssembly image, EntityHandle member, TypeNameFormatter formatter) =>
+        Decode(image, image.Metadata.GetCustomAttributes(member), formatter, Bindings.ContractNames.WireAttribute)
             .FirstOrDefault() is { ArgumentsComplete: true, Arguments: [string name] } ? name : null;
 
     public static IEnumerable<DecodedAttribute> Decode(LoadedAssembly assembly, CustomAttributeHandleCollection handles, TypeNameFormatter formatter, string? filterFullTypeName = null)

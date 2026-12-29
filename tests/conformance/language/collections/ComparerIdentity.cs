@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SharpJs.Web;
 using ObjectComparer = System.Collections.IEqualityComparer;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private sealed class Next : EqualityComparer<int>

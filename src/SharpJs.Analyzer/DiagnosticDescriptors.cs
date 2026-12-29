@@ -18,24 +18,24 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
         DiagnosticIds.ModuleWithoutPath,
-        "Invalid ESModule output path",
-        "模块类 '{0}' 的 [ESModule] 输出路径无效（{1}）",
+        "Invalid Chunk output path",
+        "模块类 '{0}' 的 [Chunk] 输出路径无效（{1}）",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor ModuleNotStaticClass = new(
         DiagnosticIds.ModuleNotStaticClass,
-        "ESModule requires static class",
-        "Module class '{0}' marked with [ESModule] must be declared static",
+        "Chunk requires static class",
+        "Module class '{0}' marked with [Chunk] must be declared static",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor DuplicateModulePath = new(
         DiagnosticIds.DuplicateModulePath,
-        "Duplicate ESModule output path",
-        "ESModule output path '{0}' conflicts across module classes {1}",
+        "Duplicate Chunk output path",
+        "Chunk output path '{0}' conflicts across module classes {1}",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,

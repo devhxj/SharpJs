@@ -7,7 +7,7 @@ namespace SharpJs.Web.CSS;
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-blockfragmentationtype">CSS Layout API Level 1: 4.4 Layout Constraints</see>
 /// </remarks>
 [String]
-[ESName("BlockFragmentationType")]
+[Wire("BlockFragmentationType")]
 public enum BlockFragmentationType
 {
     /// <summary>
@@ -16,7 +16,7 @@ public enum BlockFragmentationType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-blockfragmentationtype-none">CSS Layout API Level 1: 4.4 Layout Constraints</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -25,7 +25,7 @@ public enum BlockFragmentationType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-blockfragmentationtype-page">CSS Layout API Level 1: 4.4 Layout Constraints</see>
     /// </remarks>
-    [ESName("page")]
+    [Wire("page")]
     Page = 1,
 
     /// <summary>
@@ -34,7 +34,7 @@ public enum BlockFragmentationType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-blockfragmentationtype-column">CSS Layout API Level 1: 4.4 Layout Constraints</see>
     /// </remarks>
-    [ESName("column")]
+    [Wire("column")]
     Column = 2,
 
     /// <summary>
@@ -43,7 +43,7 @@ public enum BlockFragmentationType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-blockfragmentationtype-region">CSS Layout API Level 1: 4.4 Layout Constraints</see>
     /// </remarks>
-    [ESName("region")]
+    [Wire("region")]
     Region = 3
 }
 
@@ -54,7 +54,7 @@ public enum BlockFragmentationType
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-breaktype">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
 /// </remarks>
 [String]
-[ESName("BreakType")]
+[Wire("BreakType")]
 public enum BreakType
 {
     /// <summary>
@@ -63,7 +63,7 @@ public enum BreakType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-breaktype-none">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -72,7 +72,7 @@ public enum BreakType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-breaktype-line">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
     /// </remarks>
-    [ESName("line")]
+    [Wire("line")]
     Line = 1,
 
     /// <summary>
@@ -81,7 +81,7 @@ public enum BreakType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-breaktype-column">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
     /// </remarks>
-    [ESName("column")]
+    [Wire("column")]
     Column = 2,
 
     /// <summary>
@@ -90,7 +90,7 @@ public enum BreakType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-breaktype-page">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
     /// </remarks>
-    [ESName("page")]
+    [Wire("page")]
     Page = 3,
 
     /// <summary>
@@ -99,7 +99,7 @@ public enum BreakType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-breaktype-region">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
     /// </remarks>
-    [ESName("region")]
+    [Wire("region")]
     Region = 4
 }
 
@@ -110,7 +110,7 @@ public enum BreakType
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#enumdef-cssmathoperator">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
 /// </remarks>
 [String]
-[ESName("CSSMathOperator")]
+[Wire("CSSMathOperator")]
 public enum CSSMathOperator
 {
     /// <summary>
@@ -119,7 +119,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-sum">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("sum")]
+    [Wire("sum")]
     Sum = 0,
 
     /// <summary>
@@ -128,7 +128,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-product">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("product")]
+    [Wire("product")]
     Product = 1,
 
     /// <summary>
@@ -137,7 +137,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-negate">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("negate")]
+    [Wire("negate")]
     Negate = 2,
 
     /// <summary>
@@ -146,7 +146,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-invert">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("invert")]
+    [Wire("invert")]
     Invert = 3,
 
     /// <summary>
@@ -155,7 +155,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-min">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("min")]
+    [Wire("min")]
     Min = 4,
 
     /// <summary>
@@ -164,7 +164,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-max">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("max")]
+    [Wire("max")]
     Max = 5,
 
     /// <summary>
@@ -173,7 +173,7 @@ public enum CSSMathOperator
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathoperator-clamp">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see>
     /// </remarks>
-    [ESName("clamp")]
+    [Wire("clamp")]
     Clamp = 6
 }
 
@@ -184,7 +184,7 @@ public enum CSSMathOperator
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#enumdef-cssnumericbasetype">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
 /// </remarks>
 [String]
-[ESName("CSSNumericBaseType")]
+[Wire("CSSNumericBaseType")]
 public enum CSSNumericBaseType
 {
     /// <summary>
@@ -193,7 +193,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-length">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("length")]
+    [Wire("length")]
     Length = 0,
 
     /// <summary>
@@ -202,7 +202,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-angle">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("angle")]
+    [Wire("angle")]
     Angle = 1,
 
     /// <summary>
@@ -211,7 +211,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-time">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("time")]
+    [Wire("time")]
     Time = 2,
 
     /// <summary>
@@ -220,7 +220,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-frequency">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("frequency")]
+    [Wire("frequency")]
     Frequency = 3,
 
     /// <summary>
@@ -229,7 +229,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-resolution">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("resolution")]
+    [Wire("resolution")]
     Resolution = 4,
 
     /// <summary>
@@ -238,7 +238,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-flex">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("flex")]
+    [Wire("flex")]
     Flex = 5,
 
     /// <summary>
@@ -247,7 +247,7 @@ public enum CSSNumericBaseType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericbasetype-percent">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see>
     /// </remarks>
-    [ESName("percent")]
+    [Wire("percent")]
     Percent = 6
 }
 
@@ -258,7 +258,7 @@ public enum CSSNumericBaseType
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-childdisplaytype">CSS Layout API Level 1: 3.2 Registering A Layout</see>
 /// </remarks>
 [String]
-[ESName("ChildDisplayType")]
+[Wire("ChildDisplayType")]
 public enum ChildDisplayType
 {
     /// <summary>
@@ -267,7 +267,7 @@ public enum ChildDisplayType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-childdisplaytype-block">CSS Layout API Level 1: 3.2 Registering A Layout</see>
     /// </remarks>
-    [ESName("block")]
+    [Wire("block")]
     Block = 0,
 
     /// <summary>
@@ -276,7 +276,7 @@ public enum ChildDisplayType
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-childdisplaytype-normal">CSS Layout API Level 1: 3.2 Registering A Layout</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 1
 }
 
@@ -287,7 +287,7 @@ public enum ChildDisplayType
 /// <see href="https://drafts.csswg.org/css-highlight-api-1/#enumdef-highlighttype">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
 /// </remarks>
 [String]
-[ESName("HighlightType")]
+[Wire("HighlightType")]
 public enum HighlightType
 {
     /// <summary>
@@ -296,7 +296,7 @@ public enum HighlightType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlighttype-highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
     /// </remarks>
-    [ESName("highlight")]
+    [Wire("highlight")]
     Highlight = 0,
 
     /// <summary>
@@ -305,7 +305,7 @@ public enum HighlightType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlighttype-spelling-error">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
     /// </remarks>
-    [ESName("spelling-error")]
+    [Wire("spelling-error")]
     SpellingError = 1,
 
     /// <summary>
@@ -314,7 +314,7 @@ public enum HighlightType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlighttype-grammar-error">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
     /// </remarks>
-    [ESName("grammar-error")]
+    [Wire("grammar-error")]
     GrammarError = 2
 }
 
@@ -325,7 +325,7 @@ public enum HighlightType
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#enumdef-layoutsizingmode">CSS Layout API Level 1: 3.2 Registering A Layout</see>
 /// </remarks>
 [String]
-[ESName("LayoutSizingMode")]
+[Wire("LayoutSizingMode")]
 public enum LayoutSizingMode
 {
     /// <summary>
@@ -334,7 +334,7 @@ public enum LayoutSizingMode
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutsizingmode-block-like">CSS Layout API Level 1: 3.2 Registering A Layout</see>
     /// </remarks>
-    [ESName("block-like")]
+    [Wire("block-like")]
     BlockLike = 0,
 
     /// <summary>
@@ -343,6 +343,6 @@ public enum LayoutSizingMode
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutsizingmode-manual">CSS Layout API Level 1: 3.2 Registering A Layout</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 1
 }

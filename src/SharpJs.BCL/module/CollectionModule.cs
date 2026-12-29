@@ -9,7 +9,7 @@ namespace SharpJs.BCL;
 /// List&lt;T&gt; 与 T[] 都以 JS Array 为载体（基元元素为 TypedArray），外形无法区分。只有 List 的构造点与 ToList
 /// 会登记。只读包装的 <c>$items</c> 保存被包装的载体。使用 WeakMap 检查实际身份，避免读取宿主对象的同名 getter。
 /// </remarks>
-[SharpJs.Web.ESModule("bcl/CollectionModule.js")]
+[SharpJs.Web.Chunk("bcl/CollectionModule.js")]
 internal static partial class CollectionModule
 {
     private const string CollectionView = "readOnlyCollection", DictionaryView = "readOnlyDictionary";

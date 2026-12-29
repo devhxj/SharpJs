@@ -11,14 +11,15 @@ public sealed class ContractTests : TranslationTest
     public void ApplicationReferencesContainOnlyThePublicWebContractFromSharpJs()
     {
         var app = CreateCompilation("Business", [], """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Abs(int value) => System.Math.Abs(value); }
             """);
         var references = app.ReferencedAssemblyNames.Select(r => r.Name);
         Assert.Equal(["SharpJs.Web"], references.Where(name => name.StartsWith("SharpJs.", StringComparison.Ordinal)));
-        Assert.NotNull(app.GetTypeByMetadataName("SharpJs.Web.ESModuleAttribute"));
+        Assert.NotNull(app.GetTypeByMetadataName("SharpJs.Web.ChunkAttribute"));
         Assert.Null(app.GetTypeByMetadataName("SharpJs.BCL.Contracts.JazorAttribute"));
         Assert.Null(app.GetTypeByMetadataName("SharpJs.BCL.Contracts.Op"));
+        Assert.Null(app.GetTypeByMetadataName("SharpJs.BCL.Contracts.RuntimeOp"));
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public sealed class ContractTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, name + ".dll");
             EmitAssembly(path, """
-                [SharpJs.Web.ESModule("app.js")]
+                [SharpJs.Web.Chunk("app.js")]
                 public static class App { public static int Get() => 1; }
                 """);
             using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
@@ -88,10 +89,10 @@ public sealed class ContractTests : TranslationTest
     {
         var code = $$"""
             using SharpJs.Web;
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
-                [ESName("{{name}}")] public static double Value() => 1;
+                [Wire("{{name}}")] public static double Value() => 1;
             }
             """;
         AssertDiagnostic(code, "SJS0014");
@@ -102,10 +103,10 @@ public sealed class ContractTests : TranslationTest
     {
         var code = """
             using SharpJs.Web;
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
-                [ESName("value")] public static string Name() => "text";
+                [Wire("value")] public static string Name() => "text";
                 public static int value;
             }
             """;
@@ -117,26 +118,26 @@ public sealed class ContractTests : TranslationTest
     {
         AssertDiagnostic("""
             using SharpJs.Web;
-            [ESModule("entry.js")]
+            [Chunk("entry.js")]
             public static class Entry
             {
-                [ESInline("0")] public static int Value() => 1;
+                [Snippet("0")] public static int Value() => 1;
             }
             """, DiagnosticIds.InvalidInlineTemplate);
     }
 
     [Fact]
-    public void ESNameAloneDoesNotProvideAnExternConversion()
+    public void WireAloneDoesNotProvideAnExternConversion()
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESName("Number")]
+            [Wire("Number")]
             public class LocalValue
             {
                 public static extern implicit operator LocalValue(decimal value);
                 public static implicit operator LocalValue(int value) => new LocalValue();
             }
-            [ESModule("entry.js")]
+            [Chunk("entry.js")]
             public static class Entry
             {
                 public static LocalValue Convert(decimal value) => value;
@@ -154,10 +155,10 @@ public sealed class ContractTests : TranslationTest
     {
         var code = """
             using SharpJs.Web;
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
-                [ESInline("0")] private static int Value() => 1;
+                [Snippet("0")] private static int Value() => 1;
                 public static int Get() => Value();
             }
             """;
@@ -171,10 +172,10 @@ public sealed class ContractTests : TranslationTest
     {
         var code = $$"""
             using SharpJs.Web;
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
-                [ESInline("__arg2")] private static extern double Twice(double x);
+                [Snippet("__arg2")] private static extern double Twice(double x);
                 public static double Get(double x) => {{invocation}};
             }
             """;
@@ -186,7 +187,7 @@ public sealed class ContractTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class Api
             {
                 public static int Read(int index) => InlineArrayElementRef(42, index);
@@ -197,6 +198,27 @@ public sealed class ContractTests : TranslationTest
         Assert.Contains(result.Reachability.Methods, m => m.DisplayName.Contains("InlineArrayElementRef", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Reachability.BoundReferences, b => b.FullSignature.Contains("InlineArrayElementRef", StringComparison.Ordinal));
         Assert.Empty(result.GeneratedModules.Paths);
+    }
+
+    [Fact]
+    public void PublicRealmAndPackDoNotRegisterAnApplicationHost()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [Realm, Wire("Promise")]
+            public static class LocalPromise
+            {
+                [Wire("all")] public static extern IPromise All([Pack] params IPromise[] items);
+            }
+            [Chunk("app.js")]
+            public static class App
+            {
+                public static IPromise Read(IPromise[] items) => LocalPromise.All(items);
+            }
+            """);
+        Assert.Empty(result.Files);
+        var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
+        Assert.Contains("LocalPromise::All", error.Message);
     }
 
     [Theory]
@@ -212,20 +234,20 @@ public sealed class ContractTests : TranslationTest
                 using SharpJs.Web;
                 namespace SharpJs.Web
                 {
-                    internal sealed class ESHostAttribute : System.Attribute { }
+                    internal sealed class RealmAttribute : System.Attribute { }
                 }
-                [ESHost, ESName("Math")]
+                [Realm, Wire("Math")]
                 internal static class ExternalMath
                 {
-                    {{(mapped ? "[ESName(\"sqrt\")]" : "")}}
+                    {{(mapped ? "[Wire(\"sqrt\")]" : "")}}
                     public static extern double Root(double x);
-                    [ESName("Nested")]
+                    [Wire("Nested")]
                     public static class Nested
                     {
-                        [ESName("abs")] public static extern double Abs(double x);
+                        [Wire("abs")] public static extern double Abs(double x);
                     }
                 }
-                [ESModule("app.js")]
+                [Chunk("app.js")]
                 public static class App
                 {
                     public static double Read(double x) => ExternalMath.Root(x);
@@ -254,7 +276,7 @@ public sealed class ContractTests : TranslationTest
                 [Jazor(Op.Import, "float64 System.Math::Sqrt(float64)")]
                 public static double Ignore(double x) => 0;
             }
-            [SharpJs.Web.ESModule("math.js")]
+            [SharpJs.Web.Chunk("math.js")]
             public static class Api
             {
                 public static double Root(double x) => System.Math.Sqrt(x);
@@ -273,7 +295,7 @@ public sealed class ContractTests : TranslationTest
     public void ApplicationModuleCannotUseLookalikeMetadataToLiftARejection()
     {
         var result = Compile(SharpJs.Tests.LookalikeMetadata.Definitions + """
-            [SharpJs.Web.ESModule("business.js")]
+            [SharpJs.Web.Chunk("business.js")]
             public static class Business
             {
                 [Jazor(Op.Import, "string System.String::IsInterned(string)")]

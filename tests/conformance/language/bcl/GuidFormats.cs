@@ -1,7 +1,7 @@
 using System;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private const string D = "00112233-4455-6677-8899-aabbccddeeff";

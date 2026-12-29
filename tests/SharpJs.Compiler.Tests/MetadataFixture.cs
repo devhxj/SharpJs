@@ -79,7 +79,7 @@ internal sealed class AssemblyBuilder
             default,
             0,
             default);
-        _moduleAttrRef = AddTypeRef(attrAsm, "SharpJs.Web", "ESModuleAttribute");
+        _moduleAttrRef = AddTypeRef(attrAsm, "SharpJs.Web", "ChunkAttribute");
         _moduleAttrNoArgCtor = AddMemberRef(_moduleAttrRef, ".ctor", VoidMethodSig(isInstance: true, 0));
         _moduleAttrPathCtor = AddMemberRef(_moduleAttrRef, ".ctor", VoidMethodSig(isInstance: true, 0, b => b.String()));
 

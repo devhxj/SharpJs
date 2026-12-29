@@ -12,7 +12,7 @@ public sealed class VariableAdoptionTests : TranslationTest
 {
     private const string Source = """
         using SharpJs.Web;
-        [ESModule("variables.js")]
+        [Chunk("variables.js")]
         public static class Variables
         {
             public static int Named(int input)

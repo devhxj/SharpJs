@@ -9,7 +9,7 @@ namespace SharpJs.BCL;
 /// 显式转换为整数时先用 BigInt 除法向零截断，再检查目标范围。
 /// </remarks>
 [Jazor(Op.Allowed, "System.Decimal")]
-[SharpJs.Web.ESModule("bcl/DecimalModule.js")]
+[SharpJs.Web.Chunk("bcl/DecimalModule.js")]
 internal static partial class DecimalModule
 {
     [Jazor(Op.Import, "instance int32 System.Decimal::GetHashCode()", DifferentialCase = "language:bcl/ValueHashes.cs")]

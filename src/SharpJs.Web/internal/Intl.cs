@@ -5,8 +5,8 @@ namespace SharpJs.Web;
 /// JavaScript ECMA-402 <c>Intl</c> host and its locale-aware formatting constructors.
 /// JavaScript ECMA-402 <c>Intl</c> 宿主及其本地化格式化构造器。
 /// </summary>
-[ESHost]
-[ESName("Intl")]
+[Realm]
+[Wire("Intl")]
 public static class Intl
 {
     /// <summary>
@@ -17,11 +17,11 @@ public static class Intl
     public sealed class FormatPart
     {
         /// <summary>Gets the semantic part type, such as <c>integer</c> or <c>currency</c>. 获取语义 part 类型，例如 <c>integer</c> 或 <c>currency</c>。</summary>
-        [ESName("type")]
+        [Wire("type")]
         public extern string Type { get; }
 
         /// <summary>Gets the localized text for this part. 获取此 part 的本地化文本。</summary>
-        [ESName("value")]
+        [Wire("value")]
         public extern string Value { get; }
     }
 
@@ -32,11 +32,11 @@ public static class Intl
     public sealed class ListFormatPart
     {
         /// <summary>Gets the list part type, such as <c>element</c> or <c>literal</c>. 获取列表 part 类型，例如 <c>element</c> 或 <c>literal</c>。</summary>
-        [ESName("type")]
+        [Wire("type")]
         public extern string Type { get; }
 
         /// <summary>Gets the localized text for this part. 获取此 part 的本地化文本。</summary>
-        [ESName("value")]
+        [Wire("value")]
         public extern string Value { get; }
     }
 
@@ -48,15 +48,15 @@ public static class Intl
     public sealed class RangeFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
-        [ESName("type")]
+        [Wire("type")]
         public extern string Type { get; }
 
         /// <summary>Gets the localized text for this part. 获取此 part 的本地化文本。</summary>
-        [ESName("value")]
+        [Wire("value")]
         public extern string Value { get; }
 
         /// <summary>Gets whether this part comes from the start, end, or shared range section. 获取此 part 来自起始、结束或共享范围区段。</summary>
-        [ESName("source")]
+        [Wire("source")]
         public extern string Source { get; }
     }
 
@@ -64,7 +64,7 @@ public static class Intl
     /// Canonicalizes a locale identifier using the JavaScript <c>Intl</c> host.
     /// 使用 JavaScript <c>Intl</c> 宿主规范化 locale 标识符。
     /// </summary>
-    [ESName("getCanonicalLocales")]
+    [Wire("getCanonicalLocales")]
     public static extern string[] GetCanonicalLocales(string locales);
 
     /// <summary>
@@ -72,14 +72,14 @@ public static class Intl
     /// Locale lists use <see cref="IEnumerable{T}"/> so C# sequence families map to JavaScript locale-list input.
     /// 使用 JavaScript <c>Intl</c> 宿主规范化 locale 列表；<see cref="IEnumerable{T}"/> 使 C# 序列族可映射到 JavaScript locale-list 输入。
     /// </summary>
-    [ESName("getCanonicalLocales")]
+    [Wire("getCanonicalLocales")]
     public static extern string[] GetCanonicalLocales(IEnumerable<string> locales);
 
     /// <summary>
     /// Returns values currently supported by the runtime for an ECMA-402 key such as <c>calendar</c>, <c>collation</c>, or <c>timeZone</c>.
     /// 返回运行时当前支持的 ECMA-402 键值，例如 <c>calendar</c>、<c>collation</c> 或 <c>timeZone</c>。
     /// </summary>
-    [ESName("supportedValuesOf")]
+    [Wire("supportedValuesOf")]
     public static extern string[] SupportedValuesOf(string key);
 
     /// <summary>
@@ -92,13 +92,13 @@ public static class Intl
         /// <summary>
         /// For sorting a list of strings.
         /// </summary>
-        [ESName("sort")]
+        [Wire("sort")]
         Sort,
 
         /// <summary>
         /// For filtering a list of strings by testing each list item for a full-string match against a key. With &quot;search&quot;, the caller should only pay attention to whether compare() returns zero or non-zero and should not distinguish the non-zero return values from each other. That is, it is inappropriate to use &quot;search&quot; for sorting/ordering.
         /// </summary>
-        [ESName("search")]
+        [Wire("search")]
         Search
     }
 
@@ -112,12 +112,12 @@ public static class Intl
         /// <summary>
         /// 使用 RFC 4647 lookup 规则逐级回退匹配语言标签。
         /// </summary>
-        [ESName("lookup")]
+        [Wire("lookup")]
         Lookup,
         /// <summary>
         /// 由运行时选择最适合请求语言标签的可用 locale。
         /// </summary>
-        [ESName("best fit")]
+        [Wire("best fit")]
         BestFit
     }
 
@@ -131,17 +131,17 @@ public static class Intl
         /// <summary>
         /// 其他排序条件相同时，大写字母排在小写字母之前。
         /// </summary>
-        [ESName("upper")]
+        [Wire("upper")]
         Upper,
         /// <summary>
         /// 其他排序条件相同时，小写字母排在大写字母之前。
         /// </summary>
-        [ESName("lower")]
+        [Wire("lower")]
         Lower,
         /// <summary>
         /// 不强制大小写排序优先级，使用当前 locale 的默认规则。
         /// </summary>
-        [ESName("false")]
+        [Wire("false")]
         False
     }
 
@@ -155,22 +155,22 @@ public static class Intl
         /// <summary>
         /// Only strings that differ in base letters compare as unequal. Examples: a ≠ b, a = á, a = A. In the Unicode collation algorithm, this is equivalent to the primary strength level.
         /// </summary>
-        [ESName("base")]
+        [Wire("base")]
         Base,
         /// <summary>
         /// Only strings that differ in base letters or accents and other diacritic marks compare as unequal. Examples: a ≠ b, a ≠ á, a = A. In the Unicode collation algorithm, this is equivalent to the secondary strength level.
         /// </summary>
-        [ESName("accent")]
+        [Wire("accent")]
         Accent,
         /// <summary>
         /// Only strings that differ in base letters or case compare as unequal. Examples: a ≠ b, a = á, a ≠ A. In the Unicode collation algorithm, this is equivalent to the primary strength level with case level handling.
         /// </summary>
-        [ESName("case")]
+        [Wire("case")]
         Case,
         /// <summary>
         /// Strings that differ in base letters, accents and other diacritic marks, or case compare as unequal. Other differences may also be taken into consideration. Examples: a ≠ b, a ≠ á, a ≠ A. In the Unicode collation algorithm, this is equivalent to the tertiary strength level.
         /// </summary>
-        [ESName("variant")]
+        [Wire("variant")]
         Variant
     }
 
@@ -185,87 +185,87 @@ public static class Intl
         /// <summary>
         /// 按 Big5 汉字顺序比较。
         /// </summary>
-        [ESName("big5han")]
+        [Wire("big5han")]
         Big5han,
         /// <summary>
         /// 使用兼容排序规则。
         /// </summary>
-        [ESName("compat")]
+        [Wire("compat")]
         Compat,
         /// <summary>
         /// 使用字典排序规则。
         /// </summary>
-        [ESName("dict")]
+        [Wire("dict")]
         Dict,
         /// <summary>
         /// 按代码点直接排序。
         /// </summary>
-        [ESName("direct")]
+        [Wire("direct")]
         Direct,
         /// <summary>
         /// 使用 Unicode 默认排序元素表规则。
         /// </summary>
-        [ESName("ducet")]
+        [Wire("ducet")]
         Ducet,
         /// <summary>
         /// 使用面向 Emoji 的排序规则。
         /// </summary>
-        [ESName("emoji")]
+        [Wire("emoji")]
         Emoji,
         /// <summary>
         /// 使用欧洲排序规则。
         /// </summary>
-        [ESName("eor")]
+        [Wire("eor")]
         Eor,
         /// <summary>
         /// 按 GB2312 汉字顺序比较。
         /// </summary>
-        [ESName("gb2312")]
+        [Wire("gb2312")]
         Gb2312,
         /// <summary>
         /// 使用电话簿排序规则。
         /// </summary>
-        [ESName("phonebk")]
+        [Wire("phonebk")]
         Phonebk,
         /// <summary>
         /// 使用语音排序规则。
         /// </summary>
-        [ESName("phonetic")]
+        [Wire("phonetic")]
         Phonetic,
         /// <summary>
         /// 按汉语拼音排序。
         /// </summary>
-        [ESName("pinyin")]
+        [Wire("pinyin")]
         Pinyin,
         /// <summary>
         /// 使用改革后的语言排序规则。
         /// </summary>
-        [ESName("reformed")]
+        [Wire("reformed")]
         Reformed,
         /// <summary>
         /// 使用韩语初声搜索排序规则。
         /// </summary>
-        [ESName("searchjl")]
+        [Wire("searchjl")]
         Searchjl,
         /// <summary>
         /// 按汉字笔画排序。
         /// </summary>
-        [ESName("stroke")]
+        [Wire("stroke")]
         Stroke,
         /// <summary>
         /// 使用该语言的传统排序规则。
         /// </summary>
-        [ESName("trad")]
+        [Wire("trad")]
         Trad,
         /// <summary>
         /// 使用 Unicode 汉字排序规则。
         /// </summary>
-        [ESName("unihan")]
+        [Wire("unihan")]
         Unihan,
         /// <summary>
         /// 按注音符号排序。
         /// </summary>
-        [ESName("zhuyin")]
+        [Wire("zhuyin")]
         Zhuyin
     }
 
@@ -281,13 +281,13 @@ public static class Intl
     /// <param name="Collation">Locale-specific collation algorithm. locale 特定排序算法。</param>
     /// <param name="IgnorePunctuation">Whether punctuation participates in comparison. 标点是否参与比较。</param>
     public record CollatorOptions(
-        [property: ESName("usage")] CollatorUsage? Usage,
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher,
-        [property: ESName("numeric")] bool? Numeric,
-        [property: ESName("caseFirst")] CaseFirst? CaseFirst,
-        [property: ESName("sensitivity")] Sensitivity? Sensitivity,
-        [property: ESName("collation")] Collation? Collation,
-        [property: ESName("ignorePunctuation")] bool? IgnorePunctuation);
+        [property: Wire("usage")] CollatorUsage? Usage,
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher,
+        [property: Wire("numeric")] bool? Numeric,
+        [property: Wire("caseFirst")] CaseFirst? CaseFirst,
+        [property: Wire("sensitivity")] Sensitivity? Sensitivity,
+        [property: Wire("collation")] Collation? Collation,
+        [property: Wire("ignorePunctuation")] bool? IgnorePunctuation);
 
     /// <summary>
     /// Resolved runtime options returned by <c>Intl.Collator.prototype.resolvedOptions()</c>.
@@ -301,16 +301,16 @@ public static class Intl
     /// <param name="caseFirst">Resolved case ordering. 解析后的大小写排序。</param>
     /// <param name="numeric">Resolved numeric comparison setting. 解析后的数值比较设置。</param>
     public record ResolvedCollatorOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("usage")] CollatorUsage usage,
-        [property: ESName("sensitivity")] Sensitivity sensitivity,
-        [property: ESName("ignorePunctuation")] bool ignorePunctuation,
-        [property: ESName("collation")] Collation collation,
-        [property: ESName("caseFirst")] CaseFirst caseFirst,
-        [property: ESName("numeric")] bool numeric);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("usage")] CollatorUsage usage,
+        [property: Wire("sensitivity")] Sensitivity sensitivity,
+        [property: Wire("ignorePunctuation")] bool ignorePunctuation,
+        [property: Wire("collation")] Collation collation,
+        [property: Wire("caseFirst")] CaseFirst caseFirst,
+        [property: Wire("numeric")] bool numeric);
 
     /// <summary>JavaScript <c>Intl.Collator</c> constructor host. JavaScript <c>Intl.Collator</c> 构造器宿主。</summary>
-    [ESName("Collator")]
+    [Wire("Collator")]
     public class Collator
     {
         /// <summary>
@@ -318,7 +318,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.Collator.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static Collator Prototype { get; }
 
         /// <summary>Creates a collator using the runtime default locale and options. 使用运行时默认 locale 和选项创建比较器。</summary>
@@ -337,7 +337,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法在构造调用中自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.Collator(void 0, __arg1)")] public extern Collator(CollatorOptions options);
+        [Snippet("new Intl.Collator(void 0, __arg1)")] public extern Collator(CollatorOptions options);
 
         /// <summary>Creates a collator for a locale and options. 为 locale 和 options 创建比较器。</summary>
         public extern Collator(string locales, CollatorOptions options);
@@ -347,28 +347,28 @@ public static class Intl
 
         /// <summary>Returns supported locales from one locale identifier. 从单个 locale 标识符返回受支持 locale。</summary>
         /// <summary>Returns supported locales for a locale identifier. 返回单个 locale 标识符受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>Returns supported locales from a locale list. 从 locale 列表返回受支持 locale。</summary>
         /// <summary>Returns supported locales for a locale list. 返回 locale 列表中受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>Returns locales supported under the supplied collation options. 返回给定比较选项下受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, CollatorOptions options);
 
         /// <summary>Returns a locale-list subset supported under the supplied collation options. 返回给定比较选项下受支持的 locale 列表子集。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, CollatorOptions options);
 
         /// <summary>Compares two strings using resolved locale collation rules. 使用解析后的 locale 排序规则比较两个字符串。</summary>
-        [ESName("compare")]
+        [Wire("compare")]
         public virtual extern Number Compare(string x, string y);
 
         /// <summary>Returns the runtime-resolved options. 返回运行时解析后的选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public virtual extern ResolvedCollatorOptions ResolvedOptions();
     }
 
@@ -379,22 +379,22 @@ public static class Intl
         /// <summary>
         /// For plain number formatting.
         /// </summary>
-        [ESName("decimal")]
+        [Wire("decimal")]
         Decimal,  // 十进制格式（默认数字格式）
         /// <summary>
         /// For percent formatting.
         /// </summary>
-        [ESName("percent")]
+        [Wire("percent")]
         Percent,  // 百分比格式（如 0.5 → "50%"）
         /// <summary>
         /// For currency formatting.
         /// </summary>
-        [ESName("currency")]
+        [Wire("currency")]
         Currency,  // 货币格式（如 1000 → "$1,000.00"）
         /// <summary>
         /// For unit formatting.
         /// </summary>
-        [ESName("unit")]
+        [Wire("unit")]
         Unit
     }
 
@@ -405,22 +405,22 @@ public static class Intl
         /// <summary>
         /// Use the ISO currency code.
         /// </summary>
-        [ESName("code")]
+        [Wire("code")]
         Code,
         /// <summary>
         /// Use a localized currency symbol such as €.
         /// </summary>
-        [ESName("symbol")]
+        [Wire("symbol")]
         Symbol,
         /// <summary>
         /// Use a narrow format symbol (&quot;$100&quot; rather than &quot;US$100&quot;).
         /// </summary>
-        [ESName("narrowSymbol")]
+        [Wire("narrowSymbol")]
         NarrowSymbol,
         /// <summary>
         /// Use a localized currency name such as &quot;dollar&quot;.
         /// </summary>
-        [ESName("name")]
+        [Wire("name")]
         Name
     }
 
@@ -431,12 +431,12 @@ public static class Intl
         /// <summary>
         /// 使用常规的本地化货币正负号格式。
         /// </summary>
-        [ESName("standard")]
+        [Wire("standard")]
         Standard,
         /// <summary>
         /// 使用财务记账形式表示负金额，例如括号；具体形式取决于 locale。
         /// </summary>
-        [ESName("accounting")]
+        [Wire("accounting")]
         Accounting
     }
 
@@ -447,22 +447,22 @@ public static class Intl
         /// <summary>
         /// Plain number formatting.
         /// </summary>
-        [ESName("standard")]
+        [Wire("standard")]
         Standard,
         /// <summary>
         /// Return the order-of-magnitude for formatted number.
         /// </summary>
-        [ESName("scientific")]
+        [Wire("scientific")]
         Scientific,
         /// <summary>
         /// Return the exponent of ten when divisible by three.
         /// </summary>
-        [ESName("engineering")]
+        [Wire("engineering")]
         Engineering,
         /// <summary>
         /// String representing exponent; defaults to using the &quot;short&quot; form.
         /// </summary>
-        [ESName("compact")]
+        [Wire("compact")]
         Compact
     }
 
@@ -473,12 +473,12 @@ public static class Intl
         /// <summary>
         /// 使用缩写的紧凑计数名称，例如 M。
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short,
         /// <summary>
         /// 使用完整的紧凑计数名称，例如本地化的 million。
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long
     }
 
@@ -489,27 +489,27 @@ public static class Intl
         /// <summary>
         /// Sign display for negative numbers only, including negative zero.
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto,
         /// <summary>
         /// Never display sign.
         /// </summary>
-        [ESName("never")]
+        [Wire("never")]
         Never,
         /// <summary>
         /// Always display sign.
         /// </summary>
-        [ESName("always")]
+        [Wire("always")]
         Always,
         /// <summary>
         /// Sign display for positive and negative numbers, but not zero.
         /// </summary>
-        [ESName("exceptZero")]
+        [Wire("exceptZero")]
         ExceptZero,
         /// <summary>
         /// Sign display for negative numbers only, excluding negative zero.
         /// </summary>
-        [ESName("negative")]
+        [Wire("negative")]
         Negative
     }
 
@@ -520,17 +520,17 @@ public static class Intl
         /// <summary>
         /// Display grouping separators based on the locale preference, which may also be dependent on the currency.
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto,
         /// <summary>
         /// Display grouping separators even if the locale prefers otherwise.
         /// </summary>
-        [ESName("always")]
+        [Wire("always")]
         Always,
         /// <summary>
         /// Display grouping separators when there are at least 2 digits in a group.
         /// </summary>
-        [ESName("min2")]
+        [Wire("min2")]
         Min2
     }
 
@@ -541,47 +541,47 @@ public static class Intl
         /// <summary>
         /// Round toward +∞. Positive values round up. Negative values round &quot;more positive&quot;.
         /// </summary>
-        [ESName("ceil")]
+        [Wire("ceil")]
         Ceil,
         /// <summary>
         /// Round toward -∞. Positive values round down. Negative values round &quot;more negative&quot;.
         /// </summary>
-        [ESName("floor")]
+        [Wire("floor")]
         Floor,
         /// <summary>
         /// Round away from 0. The magnitude of the value is always increased by rounding. Positive values round up. Negative values round &quot;more negative&quot;.
         /// </summary>
-        [ESName("expand")]
+        [Wire("expand")]
         Expand,
         /// <summary>
         /// Round toward 0. This magnitude of the value is always reduced by rounding. Positive values round down. Negative values round &quot;less negative&quot;.
         /// </summary>
-        [ESName("trunc")]
+        [Wire("trunc")]
         Trunc,
         /// <summary>
         /// Ties toward +∞. Values above the half-increment round like &quot;ceil&quot; (towards +∞), and below like &quot;floor&quot; (towards -∞). On the half-increment, values round like &quot;ceil&quot;.
         /// </summary>
-        [ESName("halfCeil")]
+        [Wire("halfCeil")]
         HalfCeil,
         /// <summary>
         /// Ties toward -∞. Values above the half-increment round like &quot;ceil&quot; (towards +∞), and below like &quot;floor&quot; (towards -∞). On the half-increment, values round like &quot;floor&quot;.
         /// </summary>
-        [ESName("halfFloor")]
+        [Wire("halfFloor")]
         HalfFloor,
         /// <summary>
         /// Ties away from 0. Values above the half-increment round like &quot;expand&quot; (away from zero), and below like &quot;trunc&quot; (towards 0). On the half-increment, values round like &quot;expand&quot;.
         /// </summary>
-        [ESName("halfExpand")]
+        [Wire("halfExpand")]
         HalfExpand,
         /// <summary>
         /// Ties toward 0. Values above the half-increment round like &quot;expand&quot; (away from zero), and below like &quot;trunc&quot; (towards 0). On the half-increment, values round like &quot;trunc&quot;.
         /// </summary>
-        [ESName("halfTrunc")]
+        [Wire("halfTrunc")]
         HalfTrunc,
         /// <summary>
         /// Ties towards the nearest even integer. Values above the half-increment round like &quot;expand&quot; (away from zero), and below like &quot;trunc&quot; (towards 0). On the half-increment values round towards the nearest even digit.
         /// </summary>
-        [ESName("halfEven")]
+        [Wire("halfEven")]
         HalfEven
     }
 
@@ -592,17 +592,17 @@ public static class Intl
         /// <summary>
         /// The result from the significant digits property is used.
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto,
         /// <summary>
         /// The result from the property that results in more precision is used.
         /// </summary>
-        [ESName("morePrecision")]
+        [Wire("morePrecision")]
         MorePrecision,
         /// <summary>
         /// The result from the property that results in less precision is used.
         /// </summary>
-        [ESName("lessPrecision")]
+        [Wire("lessPrecision")]
         LessPrecision
     }
 
@@ -613,12 +613,12 @@ public static class Intl
         /// <summary>
         /// Keep trailing zeros according to minimumFractionDigits and minimumSignificantDigits.
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto,
         /// <summary>
         /// Remove the fraction digits if they are all zero. This is the same as &quot;auto&quot; if any of the fraction digits is non-zero.
         /// </summary>
-        [ESName("stripIfInteger")]
+        [Wire("stripIfInteger")]
         StripIfInteger
     }
 
@@ -629,54 +629,54 @@ public static class Intl
         /// JavaScript 在此接受布尔值和字符串模式；联合类型使公开宿主接近运行时表面，无需调用方通过仅 CLR 的辅助包装器。
         /// </summary>
     public record NumberFormatOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("numberingSystem")] string? NumberingSystem = null,
-        [property: ESName("style")] NumberFormatOptionsStyle? Style = null,
-        [property: ESName("currency")] string? Currency = null,
-        [property: ESName("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay = null,
-        [property: ESName("currencySign")] NumberFormatCurrencySign? CurrencySign = null,
-        [property: ESName("unit")] string? Unit = null,
-        [property: ESName("unitDisplay")] LongShortNarrow? UnitDisplay = null,
-        [property: ESName("notation")] NumberFormatNotation? Notation = null,
-        [property: ESName("compactDisplay")] CompactDisplay? CompactDisplay = null,
-        [property: ESName("useGrouping")] IntlUseGrouping? UseGrouping = null,
-        [property: ESName("signDisplay")] NumberFormatSignDisplay? SignDisplay = null,
-        [property: ESName("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
-        [property: ESName("minimumFractionDigits")] Number? MinimumFractionDigits = null,
-        [property: ESName("maximumFractionDigits")] Number? MaximumFractionDigits = null,
-        [property: ESName("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
-        [property: ESName("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
-        [property: ESName("roundingIncrement")] Number? RoundingIncrement = null,
-        [property: ESName("roundingMode")] RoundingMode? RoundingMode = null,
-        [property: ESName("roundingPriority")] RoundingPriority? RoundingPriority = null,
-        [property: ESName("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("numberingSystem")] string? NumberingSystem = null,
+        [property: Wire("style")] NumberFormatOptionsStyle? Style = null,
+        [property: Wire("currency")] string? Currency = null,
+        [property: Wire("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay = null,
+        [property: Wire("currencySign")] NumberFormatCurrencySign? CurrencySign = null,
+        [property: Wire("unit")] string? Unit = null,
+        [property: Wire("unitDisplay")] LongShortNarrow? UnitDisplay = null,
+        [property: Wire("notation")] NumberFormatNotation? Notation = null,
+        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay = null,
+        [property: Wire("useGrouping")] IntlUseGrouping? UseGrouping = null,
+        [property: Wire("signDisplay")] NumberFormatSignDisplay? SignDisplay = null,
+        [property: Wire("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
+        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits = null,
+        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits = null,
+        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
+        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
+        [property: Wire("roundingIncrement")] Number? RoundingIncrement = null,
+        [property: Wire("roundingMode")] RoundingMode? RoundingMode = null,
+        [property: Wire("roundingPriority")] RoundingPriority? RoundingPriority = null,
+        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
 
     /// <summary>Resolved options returned by <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 返回的解析后选项。</summary>
     public record ResolvedNumberFormatOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("numberingSystem")] string NumberingSystem,
-        [property: ESName("style")] NumberFormatOptionsStyle Style,
-        [property: ESName("currency")] string? Currency,
-        [property: ESName("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay,
-        [property: ESName("currencySign")] NumberFormatCurrencySign? CurrencySign,
-        [property: ESName("unit")] string? Unit,
-        [property: ESName("unitDisplay")] LongShortNarrow? UnitDisplay,
-        [property: ESName("minimumIntegerDigits")] Number MinimumIntegerDigits,
-        [property: ESName("minimumFractionDigits")] Number MinimumFractionDigits,
-        [property: ESName("maximumFractionDigits")] Number MaximumFractionDigits,
-        [property: ESName("minimumSignificantDigits")] Number? MinimumSignificantDigits,
-        [property: ESName("maximumSignificantDigits")] Number? MaximumSignificantDigits,
-        [property: ESName("useGrouping")] IntlUseGrouping UseGrouping,
-        [property: ESName("notation")] NumberFormatNotation Notation,
-        [property: ESName("compactDisplay")] CompactDisplay? CompactDisplay,
-        [property: ESName("signDisplay")] NumberFormatSignDisplay SignDisplay,
-        [property: ESName("roundingIncrement")] Number RoundingIncrement,
-        [property: ESName("roundingMode")] RoundingMode RoundingMode,
-        [property: ESName("roundingPriority")] RoundingPriority RoundingPriority,
-        [property: ESName("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("numberingSystem")] string NumberingSystem,
+        [property: Wire("style")] NumberFormatOptionsStyle Style,
+        [property: Wire("currency")] string? Currency,
+        [property: Wire("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay,
+        [property: Wire("currencySign")] NumberFormatCurrencySign? CurrencySign,
+        [property: Wire("unit")] string? Unit,
+        [property: Wire("unitDisplay")] LongShortNarrow? UnitDisplay,
+        [property: Wire("minimumIntegerDigits")] Number MinimumIntegerDigits,
+        [property: Wire("minimumFractionDigits")] Number MinimumFractionDigits,
+        [property: Wire("maximumFractionDigits")] Number MaximumFractionDigits,
+        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits,
+        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits,
+        [property: Wire("useGrouping")] IntlUseGrouping UseGrouping,
+        [property: Wire("notation")] NumberFormatNotation Notation,
+        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay,
+        [property: Wire("signDisplay")] NumberFormatSignDisplay SignDisplay,
+        [property: Wire("roundingIncrement")] Number RoundingIncrement,
+        [property: Wire("roundingMode")] RoundingMode RoundingMode,
+        [property: Wire("roundingPriority")] RoundingPriority RoundingPriority,
+        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
 
     /// <summary>JavaScript <c>Intl.NumberFormat</c> constructor host. JavaScript <c>Intl.NumberFormat</c> 构造器宿主。</summary>
-    [ESName("NumberFormat")]
+    [Wire("NumberFormat")]
     public sealed class NumberFormat : IFormatProvider
     {
         /// <summary>
@@ -684,7 +684,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.NumberFormat.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static NumberFormat Prototype { get; }
 
         /// <summary>Creates a number formatter using runtime defaults. 使用运行时默认设置创建数值格式化器。</summary>
@@ -703,7 +703,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.NumberFormat(void 0, __arg1)")] public extern NumberFormat(NumberFormatOptions options);
+        [Snippet("new Intl.NumberFormat(void 0, __arg1)")] public extern NumberFormat(NumberFormatOptions options);
 
         /// <summary>Creates a number formatter for a locale and options. 为 locale 和 options 创建数值格式化器。</summary>
         public extern NumberFormat(string locales, NumberFormatOptions options);
@@ -712,30 +712,30 @@ public static class Intl
         public extern NumberFormat(IEnumerable<string> locales, NumberFormatOptions options);
 
         /// <summary>Returns supported locales for a locale identifier. 返回单个 locale 标识符受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>Returns supported locales for a locale list. 返回 locale 列表中受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>Returns locales supported with number-format options. 返回数值格式选项下受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, NumberFormatOptions options);
 
         /// <summary>Returns locale-list entries supported with number-format options. 返回数值格式选项下受支持的 locale 列表项。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, NumberFormatOptions options);
 
         /// <summary>Formats a JavaScript number as localized text. 将 JavaScript Number 格式化为本地化文本。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(Number value);
 
         /// <summary>
         /// Formats a JavaScript bigint without forcing callers through a CLR number conversion that JavaScript itself does not require.
         /// 格式化 JavaScript BigInt，无需调用方执行 JavaScript 本身不要求的 CLR 数值转换。
         /// </summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(BigInt value);
 
         /// <summary>
@@ -743,28 +743,28 @@ public static class Intl
         /// The union keeps the public host aligned with JavaScript's runtime coercion surface for numbers, bigints, and decimal strings.
         /// 格式化 <c>Intl.NumberFormat</c> 接受的任意 JavaScript 数学值；联合类型与 JavaScript 对 Number、BigInt、十进制字符串的运行时转换表面保持一致。
         /// </summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(IntlNumberInput value);
 
         /// <summary>
         /// Returns the localized number as JavaScript part records instead of a single concatenated string.
         /// 将本地化 Number 返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<FormatPart> FormatToParts(Number value);
 
         /// <summary>
         /// Returns the localized bigint as JavaScript part records instead of a single concatenated string.
         /// 将本地化 BigInt 返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<FormatPart> FormatToParts(BigInt value);
 
         /// <summary>
         /// Returns the localized mathematical value as JavaScript part records instead of a single concatenated string.
         /// 将本地化数学值返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<FormatPart> FormatToParts(IntlNumberInput value);
 
         /// <summary>
@@ -772,14 +772,14 @@ public static class Intl
         /// This stays on the <c>Intl.NumberFormat</c> host because JavaScript exposes it as an instance method there.
         /// 返回表示 Number 范围的本地化字符串；保留在 <c>Intl.NumberFormat</c> 宿主上，因为 JavaScript 将其公开为实例方法。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public extern string FormatRange(Number start, Number end);
 
         /// <summary>
         /// Returns a localized string representing a bigint range.
         /// 返回表示 BigInt 范围的本地化字符串。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public extern string FormatRange(BigInt start, BigInt end);
 
         /// <summary>
@@ -787,41 +787,41 @@ public static class Intl
         /// The union keeps the public host aligned with JavaScript's runtime coercion surface for numbers, bigints, and decimal strings.
         /// 返回表示 JavaScript 数学值范围的本地化字符串；联合类型与 JavaScript 对 Number、BigInt、十进制字符串的运行时转换表面保持一致。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public extern string FormatRange(IntlNumberInput start, IntlNumberInput end);
 
         /// <summary>
         /// Returns a localized numeric range as JavaScript part records instead of a single concatenated string.
         /// 将本地化 Number 范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public extern Array<RangeFormatPart> FormatRangeToParts(Number start, Number end);
 
         /// <summary>
         /// Returns a localized bigint range as JavaScript part records instead of a single concatenated string.
         /// 将本地化 BigInt 范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public extern Array<RangeFormatPart> FormatRangeToParts(BigInt start, BigInt end);
 
         /// <summary>
         /// Returns a localized mathematical-value range as JavaScript part records instead of a single concatenated string.
         /// 将本地化数学值范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public extern Array<RangeFormatPart> FormatRangeToParts(IntlNumberInput start, IntlNumberInput end);
 
         /// <summary>Returns the runtime-resolved number-format options. 返回运行时解析后的数值格式选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedNumberFormatOptions ResolvedOptions();
 
         /// <summary>CLR <see cref="IFormatProvider"/> bridge; runtime behavior is JavaScript-host-defined. CLR <see cref="IFormatProvider"/> 桥接；运行时行为由 JavaScript 宿主定义。</summary>
-        [ESInline("null")]
+        [Snippet("null")]
     public extern object? GetFormat(Type? formatType);
     }
 
     /// <summary>JavaScript <c>Intl.Locale</c> constructor host. JavaScript <c>Intl.Locale</c> 构造器宿主。</summary>
-    [ESName("Locale")]
+    [Wire("Locale")]
     public sealed class Locale
     {
         /// <summary>
@@ -829,7 +829,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.Locale.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static Locale Prototype { get; }
 
         /// <summary>Creates a locale from a BCP 47 language tag. 从 BCP 47 语言标记创建 locale。</summary>
@@ -842,7 +842,7 @@ public static class Intl
         public extern Locale(string tag, LocaleOptions options);
 
         /// <summary>Returns a locale expanded with likely subtags. 返回补充 likely subtags 的 locale。</summary>
-        [ESName("maximize")]
+        [Wire("maximize")]
         public extern Locale Maximize();
 
         /// <summary>
@@ -850,38 +850,38 @@ public static class Intl
         /// This stays on the <c>Intl.Locale</c> host to match the JavaScript runtime object directly.
         /// 返回尽可能移除 likely-subtag 信息的 locale；保留在 <c>Intl.Locale</c> 宿主上以直接对应 JavaScript 运行时对象。
         /// </summary>
-        [ESName("minimize")]
+        [Wire("minimize")]
         public extern Locale Minimize();
 
         /// <summary>Gets the language subtag. 获取语言子标记。</summary>
-        [ESName("language")]
+        [Wire("language")]
         public extern string Language { get; }
 
         /// <summary>Gets the Unicode calendar extension, when present. 获取存在时的 Unicode calendar 扩展。</summary>
-        [ESName("calendar")]
+        [Wire("calendar")]
         public extern string? Calendar { get; }
 
         /// <summary>Gets the case-first collation extension, when present. 获取存在时的 case-first 排序扩展。</summary>
-        [ESName("caseFirst")]
+        [Wire("caseFirst")]
         public extern CaseFirst? CaseFirst { get; }
 
         /// <summary>Gets the collation extension, when present. 获取存在时的排序扩展。</summary>
-        [ESName("collation")]
+        [Wire("collation")]
         public extern string? Collation { get; }
 
         /// <summary>
         /// Gets the canonical Unicode first-day identifier such as <c>mon</c> or <c>sun</c>.
         /// 获取规范 Unicode 首日标识符，例如 <c>mon</c> 或 <c>sun</c>。
         /// </summary>
-        [ESName("firstDayOfWeek")]
+        [Wire("firstDayOfWeek")]
         public extern string? FirstDayOfWeek { get; }
 
         /// <summary>Gets the hour-cycle extension, when present. 获取存在时的小时制扩展。</summary>
-        [ESName("hourCycle")]
+        [Wire("hourCycle")]
         public extern HourCycle? HourCycle { get; }
 
         /// <summary>Gets the script subtag, when present. 获取存在时的文字子标记。</summary>
-        [ESName("script")]
+        [Wire("script")]
         public extern string? Script { get; }
 
         /// <summary>
@@ -889,76 +889,76 @@ public static class Intl
         /// JavaScript exposes the canonicalized variant sequence as a single string and omits it when no variants exist, so the C# projection stays nullable.
         /// 获取此 locale 携带的规范 variant 子标记；JavaScript 将规范化序列公开为单个字符串，无 variant 时省略，因此 C# 投影保持可空。
         /// </summary>
-        [ESName("variants")]
+        [Wire("variants")]
         public extern string? Variants { get; }
 
         /// <summary>Gets the numbering-system extension, when present. 获取存在时的编号系统扩展。</summary>
-        [ESName("numberingSystem")]
+        [Wire("numberingSystem")]
         public extern string? NumberingSystem { get; }
 
         /// <summary>Gets the numeric collation extension, when present. 获取存在时的数值排序扩展。</summary>
-        [ESName("numeric")]
+        [Wire("numeric")]
         public extern bool? Numeric { get; }
 
         /// <summary>Gets the region subtag, when present. 获取存在时的地区子标记。</summary>
-        [ESName("region")]
+        [Wire("region")]
         public extern string? Region { get; }
 
         /// <summary>Gets the locale base name without Unicode extension keywords. 获取不含 Unicode 扩展关键字的 locale 基本名称。</summary>
-        [ESName("baseName")]
+        [Wire("baseName")]
         public extern string BaseName { get; }
 
         /// <summary>
         /// Returns runtime-supported calendar identifiers for this locale.
         /// 返回此 locale 运行时支持的 calendar 标识符。
         /// </summary>
-        [ESName("getCalendars")]
+        [Wire("getCalendars")]
         public extern string[] GetCalendars();
 
         /// <summary>
         /// Returns runtime-supported collation identifiers for this locale.
         /// 返回此 locale 运行时支持的排序标识符。
         /// </summary>
-        [ESName("getCollations")]
+        [Wire("getCollations")]
         public extern string[] GetCollations();
 
         /// <summary>
         /// Returns runtime-supported hour cycles for this locale.
         /// 返回此 locale 运行时支持的小时制。
         /// </summary>
-        [ESName("getHourCycles")]
+        [Wire("getHourCycles")]
         public extern string[] GetHourCycles();
 
         /// <summary>
         /// Returns runtime-supported numbering systems for this locale.
         /// 返回此 locale 运行时支持的编号系统。
         /// </summary>
-        [ESName("getNumberingSystems")]
+        [Wire("getNumberingSystems")]
         public extern string[] GetNumberingSystems();
 
         /// <summary>
         /// Returns runtime-supported time zones for this locale.
         /// 返回此 locale 运行时支持的时区。
         /// </summary>
-        [ESName("getTimeZones")]
+        [Wire("getTimeZones")]
         public extern string[] GetTimeZones();
 
         /// <summary>
         /// Returns the JavaScript text-info record for this locale.
         /// 返回此 locale 的 JavaScript 文本信息记录。
         /// </summary>
-        [ESName("getTextInfo")]
+        [Wire("getTextInfo")]
         public extern LocaleTextInfo GetTextInfo();
 
         /// <summary>
         /// Returns the JavaScript week-info record for this locale.
         /// 返回此 locale 的 JavaScript 周信息记录。
         /// </summary>
-        [ESName("getWeekInfo")]
+        [Wire("getWeekInfo")]
         public extern LocaleWeekInfo GetWeekInfo();
 
         /// <summary>Returns the canonical locale string. 返回规范 locale 字符串。</summary>
-        [ESName("toString")]
+        [Wire("toString")]
         public extern override string ToString();
     }
 
@@ -969,22 +969,22 @@ public static class Intl
         /// <summary>
         /// 使用 0 到 11 的小时编号。
         /// </summary>
-        [ESName("h11")]
+        [Wire("h11")]
         H11,
         /// <summary>
         /// 使用 1 到 12 的小时编号。
         /// </summary>
-        [ESName("h12")]
+        [Wire("h12")]
         H12,
         /// <summary>
         /// 使用 0 到 23 的小时编号。
         /// </summary>
-        [ESName("h23")]
+        [Wire("h23")]
         H23,
         /// <summary>
         /// 使用 1 到 24 的小时编号。
         /// </summary>
-        [ESName("h24")]
+        [Wire("h24")]
         H24
     }
 
@@ -993,17 +993,17 @@ public static class Intl
     /// JavaScript <c>Intl.Locale</c> 的 options bag。
     /// </summary>
     public record LocaleOptions(
-        [property: ESName("language")] string? Language = null,
-        [property: ESName("script")] string? Script = null,
-        [property: ESName("region")] string? Region = null,
-        [property: ESName("variants")] string? Variants = null,
-        [property: ESName("calendar")] string? Calendar = null,
-        [property: ESName("collation")] string? Collation = null,
-        [property: ESName("firstDayOfWeek")] string? FirstDayOfWeek = null,
-        [property: ESName("hourCycle")] HourCycle? HourCycle = null,
-        [property: ESName("caseFirst")] CaseFirst? CaseFirst = null,
-        [property: ESName("numeric")] bool? Numeric = null,
-        [property: ESName("numberingSystem")] string? NumberingSystem = null);
+        [property: Wire("language")] string? Language = null,
+        [property: Wire("script")] string? Script = null,
+        [property: Wire("region")] string? Region = null,
+        [property: Wire("variants")] string? Variants = null,
+        [property: Wire("calendar")] string? Calendar = null,
+        [property: Wire("collation")] string? Collation = null,
+        [property: Wire("firstDayOfWeek")] string? FirstDayOfWeek = null,
+        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
+        [property: Wire("caseFirst")] CaseFirst? CaseFirst = null,
+        [property: Wire("numeric")] bool? Numeric = null,
+        [property: Wire("numberingSystem")] string? NumberingSystem = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.Locale.prototype.getTextInfo()</c>.
@@ -1012,7 +1012,7 @@ public static class Intl
     public sealed class LocaleTextInfo
     {
         /// <summary>Gets text direction, such as <c>ltr</c> or <c>rtl</c>. 获取文本方向，例如 <c>ltr</c> 或 <c>rtl</c>。</summary>
-        [ESName("direction")]
+        [Wire("direction")]
         public extern string Direction { get; }
     }
 
@@ -1023,11 +1023,11 @@ public static class Intl
     public sealed class LocaleWeekInfo
     {
         /// <summary>Gets the locale first day of week. 获取 locale 一周的首日。</summary>
-        [ESName("firstDay")]
+        [Wire("firstDay")]
         public extern string FirstDay { get; }
 
         /// <summary>Gets locale weekend day identifiers. 获取 locale 周末日标识符。</summary>
-        [ESName("weekend")]
+        [Wire("weekend")]
         public extern string[] Weekend { get; }
     }
 
@@ -1038,12 +1038,12 @@ public static class Intl
         /// <summary>
         /// 由运行时选择最适合当前 locale 的日期格式匹配算法。
         /// </summary>
-        [ESName("best fit")]
+        [Wire("best fit")]
         BestFit,
         /// <summary>
         /// 使用规范定义的基本日期格式匹配算法。
         /// </summary>
-        [ESName("basic")]
+        [Wire("basic")]
         Basic
     }
 
@@ -1054,17 +1054,17 @@ public static class Intl
         /// <summary>
         /// E.g., Thursday
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long,
         /// <summary>
         /// E.g., Thu
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short,
         /// <summary>
         /// E.g., T. Two weekdays may have the same narrow style for some locales (e.g., both Tuesday's and Thursday's narrow styles are T in the en-US locale).
         /// </summary>
-        [ESName("narrow")]
+        [Wire("narrow")]
         Narrow
     }
 
@@ -1075,12 +1075,12 @@ public static class Intl
         /// <summary>
         /// 按一般数值宽度显示日期时间字段。
         /// </summary>
-        [ESName("numeric")]
+        [Wire("numeric")]
         Numeric,
         /// <summary>
         /// 将日期时间字段补齐为两位数字。
         /// </summary>
-        [ESName("2-digit")]
+        [Wire("2-digit")]
         TwoDigit
     }
 
@@ -1091,22 +1091,22 @@ public static class Intl
         /// <summary>
         /// 使用最完整的本地化日期或时间格式。
         /// </summary>
-        [ESName("full")]
+        [Wire("full")]
         Full,
         /// <summary>
         /// 使用较完整的本地化日期或时间格式。
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long,
         /// <summary>
         /// 使用中等长度的本地化日期或时间格式。
         /// </summary>
-        [ESName("medium")]
+        [Wire("medium")]
         Medium,
         /// <summary>
         /// 使用紧凑的本地化日期或时间格式。
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short
     }
 
@@ -1117,32 +1117,32 @@ public static class Intl
         /// <summary>
         /// Short localized form (e.g.: PST, GMT-8)
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short,
         /// <summary>
         /// Long localized form (e.g., Pacific Standard Time, Nordamerikanische Westküsten-Normalzeit)
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long,
         /// <summary>
         /// Short localized GMT format (e.g., GMT-8)
         /// </summary>
-        [ESName("shortOffset")]
+        [Wire("shortOffset")]
         ShortOffset,
         /// <summary>
         /// Long localized GMT format (e.g., GMT-08:00)
         /// </summary>
-        [ESName("longOffset")]
+        [Wire("longOffset")]
         LongOffset,
         /// <summary>
         /// Short generic non-location format (e.g.: PT, Los Angeles Zeit).
         /// </summary>
-        [ESName("shortGeneric")]
+        [Wire("shortGeneric")]
         ShortGeneric,
         /// <summary>
         /// Long generic non-location format (e.g.: Pacific Time, Nordamerikanische Westküstenzeit)
         /// </summary>
-        [ESName("longGeneric")]
+        [Wire("longGeneric")]
         LongGeneric
     }
 
@@ -1152,67 +1152,67 @@ public static class Intl
         /// <summary>
         /// 显示一位小数秒。
         /// </summary>
-        [ESName("1")]
+        [Wire("1")]
         One = 1,
         /// <summary>
         /// 显示两位小数秒。
         /// </summary>
-        [ESName("2")]
+        [Wire("2")]
         Two = 2,
         /// <summary>
         /// 显示三位小数秒。
         /// </summary>
-        [ESName("3")]
+        [Wire("3")]
         Three = 3
     }
 
     /// <summary>Configuration object for <c>Intl.DateTimeFormat</c>. <c>Intl.DateTimeFormat</c> 的配置对象。</summary>
     public record DateTimeFormatOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("calendar")] string? Calendar = null,
-        [property: ESName("numberingSystem")] string? NumberingSystem = null,
-        [property: ESName("weekday")] LongShortNarrow? Weekday = null,
-        [property: ESName("era")] LongShortNarrow? Era = null,
-        [property: ESName("year")] NumericTwoDigit? Year = null,
-        [property: ESName("month")] IntlMonthStyle? Month = null,
-        [property: ESName("day")] NumericTwoDigit? Day = null,
-        [property: ESName("dayPeriod")] LongShortNarrow? DayPeriod = null,
-        [property: ESName("hour")] NumericTwoDigit? Hour = null,
-        [property: ESName("minute")] NumericTwoDigit? Minute = null,
-        [property: ESName("second")] NumericTwoDigit? Second = null,
-        [property: ESName("fractionalSecondDigits")] FractionalSecondDigits? FractionalSecondDigits = null,
-        [property: ESName("timeZoneName")] TimeZoneName? TimeZoneName = null,
-        [property: ESName("formatMatcher")] FormatMatcher? FormatMatcher = null,
-        [property: ESName("hour12")] bool? Hour12 = null,
-        [property: ESName("hourCycle")] HourCycle? HourCycle = null,
-        [property: ESName("dateStyle")] DateTimeStyle? DateStyle = null,
-        [property: ESName("timeStyle")] DateTimeStyle? TimeStyle = null,
-        [property: ESName("timeZone")] string? TimeZone = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("calendar")] string? Calendar = null,
+        [property: Wire("numberingSystem")] string? NumberingSystem = null,
+        [property: Wire("weekday")] LongShortNarrow? Weekday = null,
+        [property: Wire("era")] LongShortNarrow? Era = null,
+        [property: Wire("year")] NumericTwoDigit? Year = null,
+        [property: Wire("month")] IntlMonthStyle? Month = null,
+        [property: Wire("day")] NumericTwoDigit? Day = null,
+        [property: Wire("dayPeriod")] LongShortNarrow? DayPeriod = null,
+        [property: Wire("hour")] NumericTwoDigit? Hour = null,
+        [property: Wire("minute")] NumericTwoDigit? Minute = null,
+        [property: Wire("second")] NumericTwoDigit? Second = null,
+        [property: Wire("fractionalSecondDigits")] FractionalSecondDigits? FractionalSecondDigits = null,
+        [property: Wire("timeZoneName")] TimeZoneName? TimeZoneName = null,
+        [property: Wire("formatMatcher")] FormatMatcher? FormatMatcher = null,
+        [property: Wire("hour12")] bool? Hour12 = null,
+        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
+        [property: Wire("dateStyle")] DateTimeStyle? DateStyle = null,
+        [property: Wire("timeStyle")] DateTimeStyle? TimeStyle = null,
+        [property: Wire("timeZone")] string? TimeZone = null);
 
     /// <summary>Resolved options returned by <c>Intl.DateTimeFormat</c>. <c>Intl.DateTimeFormat</c> 返回的解析后选项。</summary>
     public record ResolvedDateTimeFormatOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("calendar")] string Calendar,
-        [property: ESName("numberingSystem")] string NumberingSystem,
-        [property: ESName("timeZone")] string TimeZone,
-        [property: ESName("hourCycle")] HourCycle? HourCycle = null,
-        [property: ESName("hour12")] bool? Hour12 = null,
-        [property: ESName("weekday")] string? Weekday = null,
-        [property: ESName("era")] string? Era = null,
-        [property: ESName("year")] string? Year = null,
-        [property: ESName("month")] string? Month = null,
-        [property: ESName("day")] string? Day = null,
-        [property: ESName("dayPeriod")] string? DayPeriod = null,
-        [property: ESName("hour")] string? Hour = null,
-        [property: ESName("minute")] string? Minute = null,
-        [property: ESName("second")] string? Second = null,
-        [property: ESName("fractionalSecondDigits")] Number? FractionalSecondDigits = null,
-        [property: ESName("timeZoneName")] string? TimeZoneName = null,
-        [property: ESName("dateStyle")] DateTimeStyle? DateStyle = null,
-        [property: ESName("timeStyle")] DateTimeStyle? TimeStyle = null);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("calendar")] string Calendar,
+        [property: Wire("numberingSystem")] string NumberingSystem,
+        [property: Wire("timeZone")] string TimeZone,
+        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
+        [property: Wire("hour12")] bool? Hour12 = null,
+        [property: Wire("weekday")] string? Weekday = null,
+        [property: Wire("era")] string? Era = null,
+        [property: Wire("year")] string? Year = null,
+        [property: Wire("month")] string? Month = null,
+        [property: Wire("day")] string? Day = null,
+        [property: Wire("dayPeriod")] string? DayPeriod = null,
+        [property: Wire("hour")] string? Hour = null,
+        [property: Wire("minute")] string? Minute = null,
+        [property: Wire("second")] string? Second = null,
+        [property: Wire("fractionalSecondDigits")] Number? FractionalSecondDigits = null,
+        [property: Wire("timeZoneName")] string? TimeZoneName = null,
+        [property: Wire("dateStyle")] DateTimeStyle? DateStyle = null,
+        [property: Wire("timeStyle")] DateTimeStyle? TimeStyle = null);
 
     /// <summary>JavaScript <c>Intl.DateTimeFormat</c> constructor host. JavaScript <c>Intl.DateTimeFormat</c> 构造器宿主。</summary>
-    [ESName("DateTimeFormat")]
+    [Wire("DateTimeFormat")]
     public class DateTimeFormat
     {
         /// <summary>
@@ -1220,7 +1220,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.DateTimeFormat.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static DateTimeFormat Prototype { get; }
 
         /// <summary>Creates a date/time formatter using runtime defaults. 使用运行时默认设置创建日期时间格式化器。</summary>
@@ -1239,7 +1239,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.DateTimeFormat(void 0, __arg1)")] public extern DateTimeFormat(DateTimeFormatOptions options);
+        [Snippet("new Intl.DateTimeFormat(void 0, __arg1)")] public extern DateTimeFormat(DateTimeFormatOptions options);
 
         /// <summary>Creates a date/time formatter for a locale and options. 为 locale 和 options 创建日期时间格式化器。</summary>
         public extern DateTimeFormat(string locales, DateTimeFormatOptions options);
@@ -1250,111 +1250,111 @@ public static class Intl
         /// <summary>
         /// The Intl.DateTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in date and time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.DateTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in date and time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>Returns locales supported with date/time options. 返回日期时间选项下受支持的 locale。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, DateTimeFormatOptions options);
 
         /// <summary>Returns locale-list entries supported with date/time options. 返回日期时间选项下受支持的 locale 列表项。</summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, DateTimeFormatOptions options);
 
         /// <summary>Formats the current time using JavaScript runtime time. 使用 JavaScript 运行时时间格式化当前时刻。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public virtual extern string Format();
 
         /// <summary>Formats a Date-or-timestamp input. 格式化 Date 或时间戳输入。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public virtual extern string Format(IntlDateTimeInput date);
 
         /// <summary>Formats a JavaScript Date object. 格式化 JavaScript Date 对象。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public virtual extern string Format(Date date);
 
         /// <summary>Formats a Unix-epoch millisecond timestamp. 格式化 Unix epoch 毫秒时间戳。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public virtual extern string Format(Number date);
 
         /// <summary>
         /// Returns the current time as JavaScript part records instead of a single concatenated string.
         /// 将当前时刻返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public virtual extern Array<FormatPart> FormatToParts();
 
         /// <summary>
         /// Returns a Date-or-timestamp input as JavaScript part records instead of a single concatenated string.
         /// 将 Date 或时间戳输入返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public virtual extern Array<FormatPart> FormatToParts(IntlDateTimeInput date);
 
         /// <summary>
         /// Returns a JavaScript Date as JavaScript part records instead of a single concatenated string.
         /// 将 JavaScript Date 返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public virtual extern Array<FormatPart> FormatToParts(Date date);
 
         /// <summary>
         /// Returns a millisecond timestamp as JavaScript part records instead of a single concatenated string.
         /// 将毫秒时间戳返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public virtual extern Array<FormatPart> FormatToParts(Number date);
 
         /// <summary>
         /// Returns a localized string representing a Date-or-timestamp range.
         /// 返回表示 Date 或时间戳范围的本地化字符串。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public virtual extern string FormatRange(IntlDateTimeInput startDate, IntlDateTimeInput endDate);
 
         /// <summary>
         /// Returns a localized string representing a JavaScript Date range.
         /// 返回表示 JavaScript Date 范围的本地化字符串。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public virtual extern string FormatRange(Date startDate, Date endDate);
 
         /// <summary>
         /// Returns a localized string representing a millisecond timestamp range.
         /// 返回表示毫秒时间戳范围的本地化字符串。
         /// </summary>
-        [ESName("formatRange")]
+        [Wire("formatRange")]
         public virtual extern string FormatRange(Number startDate, Number endDate);
 
         /// <summary>
         /// Returns a localized Date-or-timestamp range as JavaScript part records instead of a single concatenated string.
         /// 将本地化 Date 或时间戳范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public virtual extern Array<RangeFormatPart> FormatRangeToParts(IntlDateTimeInput startDate, IntlDateTimeInput endDate);
 
         /// <summary>
         /// Returns a localized JavaScript Date range as JavaScript part records instead of a single concatenated string.
         /// 将本地化 JavaScript Date 范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public virtual extern Array<RangeFormatPart> FormatRangeToParts(Date startDate, Date endDate);
 
         /// <summary>
         /// Returns a localized millisecond timestamp range as JavaScript part records instead of a single concatenated string.
         /// 将本地化毫秒时间戳范围返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatRangeToParts")]
+        [Wire("formatRangeToParts")]
         public virtual extern Array<RangeFormatPart> FormatRangeToParts(Number startDate, Number endDate);
 
         /// <summary>Returns runtime-resolved date/time options. 返回运行时解析后的日期时间选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public virtual extern ResolvedDateTimeFormatOptions ResolvedOptions();
     }
 
@@ -1365,17 +1365,17 @@ public static class Intl
         /// <summary>
         /// E.g., &quot;in 1 month&quot;
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long,
         /// <summary>
         /// E.g., &quot;in 1 mo.&quot;
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short,
         /// <summary>
         /// E.g., &quot;in 1 mo.&quot;. The narrow style could be similar to the short style for some locales.
         /// </summary>
-        [ESName("narrow")]
+        [Wire("narrow")]
         Narrow
     }
 
@@ -1386,12 +1386,12 @@ public static class Intl
         /// <summary>
         /// 始终使用数值相对时间，例如 1 天前。
         /// </summary>
-        [ESName("always")]
+        [Wire("always")]
         Always,
         /// <summary>
         /// 在可用时使用昨天、今天、明天等本地化词语。
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto
     }
 
@@ -1402,42 +1402,42 @@ public static class Intl
         /// <summary>
         /// 以年为相对时间单位。
         /// </summary>
-        [ESName("year")]
+        [Wire("year")]
         Year,
         /// <summary>
         /// 以季度为相对时间单位。
         /// </summary>
-        [ESName("quarter")]
+        [Wire("quarter")]
         Quarter,
         /// <summary>
         /// 以月为相对时间单位。
         /// </summary>
-        [ESName("month")]
+        [Wire("month")]
         Month,
         /// <summary>
         /// 以周为相对时间单位。
         /// </summary>
-        [ESName("week")]
+        [Wire("week")]
         Week,
         /// <summary>
         /// 以天为相对时间单位。
         /// </summary>
-        [ESName("day")]
+        [Wire("day")]
         Day,
         /// <summary>
         /// 以小时为相对时间单位。
         /// </summary>
-        [ESName("hour")]
+        [Wire("hour")]
         Hour,
         /// <summary>
         /// 以分钟为相对时间单位。
         /// </summary>
-        [ESName("minute")]
+        [Wire("minute")]
         Minute,
         /// <summary>
         /// 以秒为相对时间单位。
         /// </summary>
-        [ESName("second")]
+        [Wire("second")]
         Second
     }
 
@@ -1449,15 +1449,15 @@ public static class Intl
     public sealed class RelativeTimeFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
-        [ESName("type")]
+        [Wire("type")]
         public extern string Type { get; }
 
         /// <summary>Gets localized text for this part. 获取此 part 的本地化文本。</summary>
-        [ESName("value")]
+        [Wire("value")]
         public extern string Value { get; }
 
         /// <summary>Gets the source unit when the part has one. 获取存在时的源单位。</summary>
-        [ESName("unit")]
+        [Wire("unit")]
         public extern string? Unit { get; }
     }
 
@@ -1467,25 +1467,25 @@ public static class Intl
     /// <c>Intl.RelativeTimeFormat</c> 的配置对象；保持显式使调用方可从 C# 直接了解 JavaScript 选项名称和值域。
     /// </summary>
     public record RelativeTimeFormatOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("numeric")] RelativeTimeFormatNumeric? Numeric = null,
-        [property: ESName("style")] RelativeTimeFormatStyle? Style = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("numeric")] RelativeTimeFormatNumeric? Numeric = null,
+        [property: Wire("style")] RelativeTimeFormatStyle? Style = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.RelativeTimeFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.RelativeTimeFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedRelativeTimeFormatOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("style")] RelativeTimeFormatStyle Style,
-        [property: ESName("numeric")] RelativeTimeFormatNumeric Numeric,
-        [property: ESName("numberingSystem")] string NumberingSystem);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("style")] RelativeTimeFormatStyle Style,
+        [property: Wire("numeric")] RelativeTimeFormatNumeric Numeric,
+        [property: Wire("numberingSystem")] string NumberingSystem);
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.RelativeTimeFormat</c> constructor host.
     /// JavaScript <c>Intl.RelativeTimeFormat</c> 构造器宿主投影。
     /// </summary>
-    [ESName("RelativeTimeFormat")]
+    [Wire("RelativeTimeFormat")]
     public sealed class RelativeTimeFormat
     {
         /// <summary>
@@ -1493,7 +1493,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.RelativeTimeFormat.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static RelativeTimeFormat Prototype { get; }
 
         /// <summary>Creates a relative-time formatter using runtime defaults. 使用运行时默认设置创建相对时间格式化器。</summary>
@@ -1512,7 +1512,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.RelativeTimeFormat(void 0, __arg1)")] public extern RelativeTimeFormat(RelativeTimeFormatOptions options);
+        [Snippet("new Intl.RelativeTimeFormat(void 0, __arg1)")] public extern RelativeTimeFormat(RelativeTimeFormatOptions options);
 
         /// <summary>Creates a formatter for a locale and options. 为 locale 和 options 创建格式化器。</summary>
         public extern RelativeTimeFormat(string locales, RelativeTimeFormatOptions options);
@@ -1523,37 +1523,37 @@ public static class Intl
         /// <summary>
         /// The Intl.RelativeTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in relative time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.RelativeTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in relative time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.RelativeTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in relative time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, RelativeTimeFormatOptions options);
 
         /// <summary>
         /// The Intl.RelativeTimeFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in relative time formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, RelativeTimeFormatOptions options);
 
         /// <summary>Formats a signed value relative to the supplied unit. 按给定单位格式化带符号的相对值。</summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(Number value, RelativeTimeUnit unit);
 
         /// <summary>Formats a relative value as JavaScript part records. 将相对值格式化为 JavaScript part 记录。</summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<RelativeTimeFormatPart> FormatToParts(Number value, RelativeTimeUnit unit);
 
         /// <summary>Returns runtime-resolved relative-time options. 返回运行时解析后的相对时间选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedRelativeTimeFormatOptions ResolvedOptions();
     }
 
@@ -1564,22 +1564,22 @@ public static class Intl
         /// <summary>
         /// E.g., 1 hour and 50 minutes
         /// </summary>
-        [ESName("long")]
+        [Wire("long")]
         Long,
         /// <summary>
         /// E.g., 1 hr, 50 min
         /// </summary>
-        [ESName("short")]
+        [Wire("short")]
         Short,
         /// <summary>
         /// E.g., 1h 50m
         /// </summary>
-        [ESName("narrow")]
+        [Wire("narrow")]
         Narrow,
         /// <summary>
         /// E.g., 1:50:00
         /// </summary>
-        [ESName("digital")]
+        [Wire("digital")]
         Digital
     }
 
@@ -1590,12 +1590,12 @@ public static class Intl
         /// <summary>
         /// 根据值与格式上下文自动决定是否显示该持续时间单位。
         /// </summary>
-        [ESName("auto")]
+        [Wire("auto")]
         Auto,
         /// <summary>
         /// 即使持续时间的该单位为零，也显示该单位。
         /// </summary>
-        [ESName("always")]
+        [Wire("always")]
         Always
     }
 
@@ -1610,7 +1610,7 @@ public static class Intl
         /// <summary>
         /// 以数值字段显示持续时间单位，适用于数字时钟形式。
         /// </summary>
-        [ESName("numeric")]
+        [Wire("numeric")]
         Numeric
     }
 
@@ -1620,60 +1620,60 @@ public static class Intl
     /// JavaScript <c>Intl.DurationFormat</c> 的 options bag；按单位的样式属性直接映射运行时选项名称，合法组合仍由运行时验证。
     /// </summary>
     public record DurationFormatOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("numberingSystem")] string? NumberingSystem = null,
-        [property: ESName("style")] DurationFormatStyle? Style = null,
-        [property: ESName("years")] LongShortNarrow? Years = null,
-        [property: ESName("yearsDisplay")] DurationDisplay? YearsDisplay = null,
-        [property: ESName("months")] LongShortNarrow? Months = null,
-        [property: ESName("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
-        [property: ESName("weeks")] LongShortNarrow? Weeks = null,
-        [property: ESName("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
-        [property: ESName("days")] LongShortNarrow? Days = null,
-        [property: ESName("daysDisplay")] DurationDisplay? DaysDisplay = null,
-        [property: ESName("hours")] IntlDurationTextStyle? Hours = null,
-        [property: ESName("hoursDisplay")] DurationDisplay? HoursDisplay = null,
-        [property: ESName("minutes")] IntlDurationTextStyle? Minutes = null,
-        [property: ESName("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
-        [property: ESName("seconds")] IntlDurationTextStyle? Seconds = null,
-        [property: ESName("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
-        [property: ESName("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
-        [property: ESName("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
-        [property: ESName("microseconds")] IntlDurationFractionStyle? Microseconds = null,
-        [property: ESName("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
-        [property: ESName("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
-        [property: ESName("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
-        [property: ESName("fractionalDigits")] Number? FractionalDigits = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("numberingSystem")] string? NumberingSystem = null,
+        [property: Wire("style")] DurationFormatStyle? Style = null,
+        [property: Wire("years")] LongShortNarrow? Years = null,
+        [property: Wire("yearsDisplay")] DurationDisplay? YearsDisplay = null,
+        [property: Wire("months")] LongShortNarrow? Months = null,
+        [property: Wire("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
+        [property: Wire("weeks")] LongShortNarrow? Weeks = null,
+        [property: Wire("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
+        [property: Wire("days")] LongShortNarrow? Days = null,
+        [property: Wire("daysDisplay")] DurationDisplay? DaysDisplay = null,
+        [property: Wire("hours")] IntlDurationTextStyle? Hours = null,
+        [property: Wire("hoursDisplay")] DurationDisplay? HoursDisplay = null,
+        [property: Wire("minutes")] IntlDurationTextStyle? Minutes = null,
+        [property: Wire("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
+        [property: Wire("seconds")] IntlDurationTextStyle? Seconds = null,
+        [property: Wire("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
+        [property: Wire("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
+        [property: Wire("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
+        [property: Wire("microseconds")] IntlDurationFractionStyle? Microseconds = null,
+        [property: Wire("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
+        [property: Wire("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
+        [property: Wire("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
+        [property: Wire("fractionalDigits")] Number? FractionalDigits = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DurationFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.DurationFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedDurationFormatOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("numberingSystem")] string NumberingSystem,
-        [property: ESName("style")] DurationFormatStyle Style,
-        [property: ESName("years")] LongShortNarrow? Years = null,
-        [property: ESName("yearsDisplay")] DurationDisplay? YearsDisplay = null,
-        [property: ESName("months")] LongShortNarrow? Months = null,
-        [property: ESName("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
-        [property: ESName("weeks")] LongShortNarrow? Weeks = null,
-        [property: ESName("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
-        [property: ESName("days")] LongShortNarrow? Days = null,
-        [property: ESName("daysDisplay")] DurationDisplay? DaysDisplay = null,
-        [property: ESName("hours")] IntlDurationTextStyle? Hours = null,
-        [property: ESName("hoursDisplay")] DurationDisplay? HoursDisplay = null,
-        [property: ESName("minutes")] IntlDurationTextStyle? Minutes = null,
-        [property: ESName("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
-        [property: ESName("seconds")] IntlDurationTextStyle? Seconds = null,
-        [property: ESName("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
-        [property: ESName("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
-        [property: ESName("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
-        [property: ESName("microseconds")] IntlDurationFractionStyle? Microseconds = null,
-        [property: ESName("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
-        [property: ESName("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
-        [property: ESName("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
-        [property: ESName("fractionalDigits")] Number? FractionalDigits = null);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("numberingSystem")] string NumberingSystem,
+        [property: Wire("style")] DurationFormatStyle Style,
+        [property: Wire("years")] LongShortNarrow? Years = null,
+        [property: Wire("yearsDisplay")] DurationDisplay? YearsDisplay = null,
+        [property: Wire("months")] LongShortNarrow? Months = null,
+        [property: Wire("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
+        [property: Wire("weeks")] LongShortNarrow? Weeks = null,
+        [property: Wire("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
+        [property: Wire("days")] LongShortNarrow? Days = null,
+        [property: Wire("daysDisplay")] DurationDisplay? DaysDisplay = null,
+        [property: Wire("hours")] IntlDurationTextStyle? Hours = null,
+        [property: Wire("hoursDisplay")] DurationDisplay? HoursDisplay = null,
+        [property: Wire("minutes")] IntlDurationTextStyle? Minutes = null,
+        [property: Wire("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
+        [property: Wire("seconds")] IntlDurationTextStyle? Seconds = null,
+        [property: Wire("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
+        [property: Wire("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
+        [property: Wire("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
+        [property: Wire("microseconds")] IntlDurationFractionStyle? Microseconds = null,
+        [property: Wire("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
+        [property: Wire("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
+        [property: Wire("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
+        [property: Wire("fractionalDigits")] Number? FractionalDigits = null);
 
     /// <summary>
     /// JavaScript duration-like input consumed by <c>Intl.DurationFormat</c>.
@@ -1681,16 +1681,16 @@ public static class Intl
     /// <c>Intl.DurationFormat</c> 使用的 JavaScript duration 类输入；不是全局宿主，直接建模对象形状的运行时输入。
     /// </summary>
     public record DurationInput(
-        [property: ESName("years")] Number? Years = null,
-        [property: ESName("months")] Number? Months = null,
-        [property: ESName("weeks")] Number? Weeks = null,
-        [property: ESName("days")] Number? Days = null,
-        [property: ESName("hours")] Number? Hours = null,
-        [property: ESName("minutes")] Number? Minutes = null,
-        [property: ESName("seconds")] Number? Seconds = null,
-        [property: ESName("milliseconds")] Number? Milliseconds = null,
-        [property: ESName("microseconds")] Number? Microseconds = null,
-        [property: ESName("nanoseconds")] Number? Nanoseconds = null);
+        [property: Wire("years")] Number? Years = null,
+        [property: Wire("months")] Number? Months = null,
+        [property: Wire("weeks")] Number? Weeks = null,
+        [property: Wire("days")] Number? Days = null,
+        [property: Wire("hours")] Number? Hours = null,
+        [property: Wire("minutes")] Number? Minutes = null,
+        [property: Wire("seconds")] Number? Seconds = null,
+        [property: Wire("milliseconds")] Number? Milliseconds = null,
+        [property: Wire("microseconds")] Number? Microseconds = null,
+        [property: Wire("nanoseconds")] Number? Nanoseconds = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DurationFormat.prototype.formatToParts()</c>.
@@ -1699,15 +1699,15 @@ public static class Intl
     public sealed class DurationFormatPart
     {
         /// <summary>Gets the semantic part type. 获取语义 part 类型。</summary>
-        [ESName("type")]
+        [Wire("type")]
         public extern string Type { get; }
 
         /// <summary>Gets localized text for this part. 获取此 part 的本地化文本。</summary>
-        [ESName("value")]
+        [Wire("value")]
         public extern string Value { get; }
 
         /// <summary>Gets the duration unit when the part has one. 获取存在时的 Duration 单位。</summary>
-        [ESName("unit")]
+        [Wire("unit")]
         public extern string? Unit { get; }
     }
 
@@ -1715,7 +1715,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.DurationFormat</c> constructor host.
     /// JavaScript <c>Intl.DurationFormat</c> 构造器宿主投影。
     /// </summary>
-    [ESName("DurationFormat")]
+    [Wire("DurationFormat")]
     public sealed class DurationFormat
     {
         /// <summary>
@@ -1723,7 +1723,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.DurationFormat.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static DurationFormat Prototype { get; }
 
         /// <summary>Creates a duration formatter using runtime defaults. 使用运行时默认设置创建 Duration 格式化器。</summary>
@@ -1742,7 +1742,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.DurationFormat(void 0, __arg1)")] public extern DurationFormat(DurationFormatOptions options);
+        [Snippet("new Intl.DurationFormat(void 0, __arg1)")] public extern DurationFormat(DurationFormatOptions options);
 
         /// <summary>Creates a duration formatter for a locale and options. 为 locale 和 options 创建 Duration 格式化器。</summary>
         public extern DurationFormat(string locales, DurationFormatOptions options);
@@ -1753,43 +1753,43 @@ public static class Intl
         /// <summary>
         /// The Intl.DurationFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in duration formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.DurationFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in duration formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.DurationFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in duration formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, DurationFormatOptions options);
 
         /// <summary>
         /// The Intl.DurationFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in duration formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, DurationFormatOptions options);
 
         /// <summary>
         /// Formats a JavaScript duration-like input object.
         /// 格式化 JavaScript duration 类输入对象。
         /// </summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(DurationInput duration);
 
         /// <summary>
         /// Returns the formatted duration as JavaScript part records instead of a single concatenated string.
         /// 将格式化的 Duration 返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<DurationFormatPart> FormatToParts(DurationInput duration);
 
         /// <summary>Returns runtime-resolved duration-format options. 返回运行时解析后的 Duration 格式选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedDurationFormatOptions ResolvedOptions();
     }
 
@@ -1800,17 +1800,17 @@ public static class Intl
         /// <summary>
         /// For &quot;and&quot;-based grouping of the list items: &quot;A, B, and C&quot;
         /// </summary>
-        [ESName("conjunction")]
+        [Wire("conjunction")]
         Conjunction,
         /// <summary>
         /// For &quot;or&quot;-based grouping of the list items: &quot;A, B, or C&quot;
         /// </summary>
-        [ESName("disjunction")]
+        [Wire("disjunction")]
         Disjunction,
         /// <summary>
         /// For grouping the list items as a compound unit (neither &quot;and&quot;-based nor &quot;or&quot;-based): &quot;A, B, C&quot;
         /// </summary>
-        [ESName("unit")]
+        [Wire("unit")]
         Unit
     }
 
@@ -1819,24 +1819,24 @@ public static class Intl
     /// <c>Intl.ListFormat</c> 的配置对象。
     /// </summary>
     public record ListFormatOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("type")] ListFormatType? Type = null,
-        [property: ESName("style")] LongShortNarrow? Style = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("type")] ListFormatType? Type = null,
+        [property: Wire("style")] LongShortNarrow? Style = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.ListFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.ListFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedListFormatOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("type")] ListFormatType Type,
-        [property: ESName("style")] LongShortNarrow Style);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("type")] ListFormatType Type,
+        [property: Wire("style")] LongShortNarrow Style);
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.ListFormat</c> constructor host.
     /// JavaScript <c>Intl.ListFormat</c> 构造器宿主投影。
     /// </summary>
-    [ESName("ListFormat")]
+    [Wire("ListFormat")]
     public sealed class ListFormat
     {
         /// <summary>
@@ -1844,7 +1844,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.ListFormat.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static ListFormat Prototype { get; }
 
         /// <summary>Creates a list formatter using runtime defaults. 使用运行时默认设置创建列表格式化器。</summary>
@@ -1863,7 +1863,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.ListFormat(void 0, __arg1)")] public extern ListFormat(ListFormatOptions options);
+        [Snippet("new Intl.ListFormat(void 0, __arg1)")] public extern ListFormat(ListFormatOptions options);
 
         /// <summary>Creates a list formatter for a locale and options. 为 locale 和 options 创建列表格式化器。</summary>
         public extern ListFormat(string locales, ListFormatOptions options);
@@ -1874,25 +1874,25 @@ public static class Intl
         /// <summary>
         /// The Intl.ListFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in list formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.ListFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in list formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.ListFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in list formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, ListFormatOptions options);
 
         /// <summary>
         /// The Intl.ListFormat.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in list formatting without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, ListFormatOptions options);
 
         /// <summary>
@@ -1900,7 +1900,7 @@ public static class Intl
         /// <see cref="IEnumerable{T}"/> is used as the common C# input surface for JavaScript iterables.
         /// 将 JavaScript 字符串 iterable 格式化为本地化列表；<see cref="IEnumerable{T}"/> 作为 JavaScript iterable 的通用 C# 输入表面。
         /// </summary>
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(IEnumerable<string> list);
 
         /// <summary>
@@ -1908,14 +1908,14 @@ public static class Intl
         /// 兼容重载允许 C# 传入分离项，而 JavaScript 本身接收单个 iterable。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("format")]
+        [Wire("format")]
         public extern string Format(params string[] list);
 
         /// <summary>
         /// Returns the localized list as JavaScript part records instead of a single concatenated string.
         /// 将本地化列表返回为 JavaScript part 记录，而不是单个拼接字符串。
         /// </summary>
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<ListFormatPart> FormatToParts(IEnumerable<string> list);
 
         /// <summary>
@@ -1923,11 +1923,11 @@ public static class Intl
         /// 兼容重载允许 C# 传入分离项，而 JavaScript 本身接收单个 iterable。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("formatToParts")]
+        [Wire("formatToParts")]
         public extern Array<ListFormatPart> FormatToParts(params string[] list);
 
         /// <summary>Returns runtime-resolved list-format options. 返回运行时解析后的列表格式选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedListFormatOptions ResolvedOptions();
     }
 
@@ -1938,12 +1938,12 @@ public static class Intl
         /// <summary>
         /// For cardinal numbers (referring to the quantity of things).
         /// </summary>
-        [ESName("cardinal")]
+        [Wire("cardinal")]
         Cardinal,
         /// <summary>
         /// For ordinal number (referring to the ordering or ranking of things, e.g., &quot;1st&quot;, &quot;2nd&quot;, &quot;3rd&quot; in English).
         /// </summary>
-        [ESName("ordinal")]
+        [Wire("ordinal")]
         Ordinal
     }
 
@@ -1952,45 +1952,45 @@ public static class Intl
     /// <c>Intl.PluralRules</c> 的配置对象。
     /// </summary>
     public record PluralRulesOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("type")] PluralRulesType? Type = null,
-        [property: ESName("notation")] NumberFormatNotation? Notation = null,
-        [property: ESName("compactDisplay")] CompactDisplay? CompactDisplay = null,
-        [property: ESName("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
-        [property: ESName("minimumFractionDigits")] Number? MinimumFractionDigits = null,
-        [property: ESName("maximumFractionDigits")] Number? MaximumFractionDigits = null,
-        [property: ESName("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
-        [property: ESName("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
-        [property: ESName("roundingIncrement")] Number? RoundingIncrement = null,
-        [property: ESName("roundingMode")] RoundingMode? RoundingMode = null,
-        [property: ESName("roundingPriority")] RoundingPriority? RoundingPriority = null,
-        [property: ESName("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("type")] PluralRulesType? Type = null,
+        [property: Wire("notation")] NumberFormatNotation? Notation = null,
+        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay = null,
+        [property: Wire("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
+        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits = null,
+        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits = null,
+        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
+        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
+        [property: Wire("roundingIncrement")] Number? RoundingIncrement = null,
+        [property: Wire("roundingMode")] RoundingMode? RoundingMode = null,
+        [property: Wire("roundingPriority")] RoundingPriority? RoundingPriority = null,
+        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.PluralRules.prototype.resolvedOptions()</c>.
     /// <c>Intl.PluralRules.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedPluralRulesOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("type")] PluralRulesType Type,
-        [property: ESName("notation")] NumberFormatNotation Notation,
-        [property: ESName("compactDisplay")] CompactDisplay? CompactDisplay,
-        [property: ESName("pluralCategories")] string[] PluralCategories,
-        [property: ESName("minimumIntegerDigits")] Number MinimumIntegerDigits,
-        [property: ESName("minimumFractionDigits")] Number? MinimumFractionDigits,
-        [property: ESName("maximumFractionDigits")] Number? MaximumFractionDigits,
-        [property: ESName("minimumSignificantDigits")] Number? MinimumSignificantDigits,
-        [property: ESName("maximumSignificantDigits")] Number? MaximumSignificantDigits,
-        [property: ESName("roundingIncrement")] Number RoundingIncrement,
-        [property: ESName("roundingMode")] RoundingMode RoundingMode,
-        [property: ESName("roundingPriority")] RoundingPriority RoundingPriority,
-        [property: ESName("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("type")] PluralRulesType Type,
+        [property: Wire("notation")] NumberFormatNotation Notation,
+        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay,
+        [property: Wire("pluralCategories")] string[] PluralCategories,
+        [property: Wire("minimumIntegerDigits")] Number MinimumIntegerDigits,
+        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits,
+        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits,
+        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits,
+        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits,
+        [property: Wire("roundingIncrement")] Number RoundingIncrement,
+        [property: Wire("roundingMode")] RoundingMode RoundingMode,
+        [property: Wire("roundingPriority")] RoundingPriority RoundingPriority,
+        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.PluralRules</c> constructor host.
     /// JavaScript <c>Intl.PluralRules</c> 构造器宿主投影。
     /// </summary>
-    [ESName("PluralRules")]
+    [Wire("PluralRules")]
     public sealed class PluralRules
     {
         /// <summary>
@@ -1998,7 +1998,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.PluralRules.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static PluralRules Prototype { get; }
 
         /// <summary>Creates plural rules using runtime defaults. 使用运行时默认设置创建复数规则。</summary>
@@ -2017,7 +2017,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.PluralRules(void 0, __arg1)")] public extern PluralRules(PluralRulesOptions options);
+        [Snippet("new Intl.PluralRules(void 0, __arg1)")] public extern PluralRules(PluralRulesOptions options);
 
         /// <summary>Creates plural rules for a locale and options. 为 locale 和 options 创建复数规则。</summary>
         public extern PluralRules(string locales, PluralRulesOptions options);
@@ -2028,29 +2028,29 @@ public static class Intl
         /// <summary>
         /// The Intl.PluralRules.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in plural rules without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.PluralRules.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in plural rules without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.PluralRules.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in plural rules without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, PluralRulesOptions options);
 
         /// <summary>
         /// The Intl.PluralRules.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in plural rules without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, PluralRulesOptions options);
 
         /// <summary>Returns the plural category for a JavaScript number. 返回 JavaScript Number 的复数类别。</summary>
-        [ESName("select")]
+        [Wire("select")]
         public extern string Select(Number value);
 
         /// <summary>
@@ -2058,7 +2058,7 @@ public static class Intl
         /// The union keeps the public host aligned with JavaScript's runtime coercion surface for numbers, bigints, and decimal strings.
         /// 返回 <c>Intl.PluralRules</c> 接受的任意 JavaScript 数学值的复数类别；联合类型与 JavaScript 对 Number、BigInt、十进制字符串的运行时转换表面保持一致。
         /// </summary>
-        [ESName("select")]
+        [Wire("select")]
         public extern string Select(IntlNumberInput value);
 
         /// <summary>
@@ -2066,18 +2066,18 @@ public static class Intl
         /// This stays explicit because JavaScript exposes it separately from <c>select</c>.
         /// 返回 Number 范围的复数类别；明确提供是因为 JavaScript 将其与 <c>select</c> 分别公开。
         /// </summary>
-        [ESName("selectRange")]
+        [Wire("selectRange")]
         public extern string SelectRange(Number start, Number end);
 
         /// <summary>
         /// Returns the plural category for any JavaScript mathematical-value range accepted by <c>Intl.PluralRules</c>.
         /// 返回 <c>Intl.PluralRules</c> 接受的任意 JavaScript 数学值范围的复数类别。
         /// </summary>
-        [ESName("selectRange")]
+        [Wire("selectRange")]
         public extern string SelectRange(IntlNumberInput start, IntlNumberInput end);
 
         /// <summary>Returns runtime-resolved plural-rule options. 返回运行时解析后的复数规则选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedPluralRulesOptions ResolvedOptions();
     }
 
@@ -2088,32 +2088,32 @@ public static class Intl
         /// <summary>
         /// 把语言标识转换为本地化语言名称。
         /// </summary>
-        [ESName("language")]
+        [Wire("language")]
         Language,
         /// <summary>
         /// 把地区代码转换为本地化地区名称。
         /// </summary>
-        [ESName("region")]
+        [Wire("region")]
         Region,
         /// <summary>
         /// 把文字系统代码转换为本地化文字系统名称。
         /// </summary>
-        [ESName("script")]
+        [Wire("script")]
         Script,
         /// <summary>
         /// 把货币代码转换为本地化货币名称。
         /// </summary>
-        [ESName("currency")]
+        [Wire("currency")]
         Currency,
         /// <summary>
         /// 把历法标识转换为本地化历法名称。
         /// </summary>
-        [ESName("calendar")]
+        [Wire("calendar")]
         Calendar,
         /// <summary>
         /// 把日期时间字段标识转换为本地化名称。
         /// </summary>
-        [ESName("dateTimeField")]
+        [Wire("dateTimeField")]
         DateTimeField
     }
 
@@ -2124,12 +2124,12 @@ public static class Intl
         /// <summary>
         /// Return the input code itself.
         /// </summary>
-        [ESName("code")]
+        [Wire("code")]
         Code,
         /// <summary>
         /// Return undefined.
         /// </summary>
-        [ESName("none")]
+        [Wire("none")]
         None
     }
 
@@ -2140,12 +2140,12 @@ public static class Intl
         /// <summary>
         /// Display special regional dialects using their own name. E.g. &quot;nl-BE&quot; will be displayed as &quot;Flemish&quot;.
         /// </summary>
-        [ESName("dialect")]
+        [Wire("dialect")]
         Dialect,
         /// <summary>
         /// Display all languages using standard format. E.g. &quot;nl-BE&quot; will be displayed as &quot;Dutch (Belgium)&quot;.
         /// </summary>
-        [ESName("standard")]
+        [Wire("standard")]
         Standard
     }
 
@@ -2154,28 +2154,28 @@ public static class Intl
     /// <c>Intl.DisplayNames</c> 的配置对象。
     /// </summary>
     public record DisplayNamesOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("style")] LongShortNarrow? Style = null,
-        [property: ESName("type")] DisplayNamesType? Type = null,
-        [property: ESName("fallback")] DisplayNamesFallback? Fallback = null,
-        [property: ESName("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("style")] LongShortNarrow? Style = null,
+        [property: Wire("type")] DisplayNamesType? Type = null,
+        [property: Wire("fallback")] DisplayNamesFallback? Fallback = null,
+        [property: Wire("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DisplayNames.prototype.resolvedOptions()</c>.
     /// <c>Intl.DisplayNames.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedDisplayNamesOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("style")] LongShortNarrow Style,
-        [property: ESName("type")] DisplayNamesType Type,
-        [property: ESName("fallback")] DisplayNamesFallback Fallback,
-        [property: ESName("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("style")] LongShortNarrow Style,
+        [property: Wire("type")] DisplayNamesType Type,
+        [property: Wire("fallback")] DisplayNamesFallback Fallback,
+        [property: Wire("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.DisplayNames</c> constructor host.
     /// JavaScript <c>Intl.DisplayNames</c> 构造器宿主投影。
     /// </summary>
-    [ESName("DisplayNames")]
+    [Wire("DisplayNames")]
     public sealed class DisplayNames
     {
         /// <summary>
@@ -2183,7 +2183,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.DisplayNames.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static DisplayNames Prototype { get; }
 
         /// <summary>
@@ -2191,7 +2191,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.DisplayNames(void 0, __arg1)")] public extern DisplayNames(DisplayNamesOptions options);
+        [Snippet("new Intl.DisplayNames(void 0, __arg1)")] public extern DisplayNames(DisplayNamesOptions options);
 
         /// <summary>
         /// Creates display names for a locale identifier and options. 为 locale 标识符和 options 创建显示名称格式化器。
@@ -2204,25 +2204,25 @@ public static class Intl
         /// <summary>
         /// The Intl.DisplayNames.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in display names without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.DisplayNames.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in display names without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.DisplayNames.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in display names without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, DisplayNamesOptions options);
 
         /// <summary>
         /// The Intl.DisplayNames.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in display names without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, DisplayNamesOptions options);
 
         /// <summary>
@@ -2230,11 +2230,11 @@ public static class Intl
         /// JavaScript may return <c>undefined</c> when no display name exists, so the C# projection stays nullable and maps that absence to <see langword="null"/>.
         /// 返回给定代码的本地化显示名称；JavaScript 无显示名称时可能返回 <c>undefined</c>，故 C# 投影保持可空并将缺失映射为 <see langword="null"/>。
         /// </summary>
-        [ESName("of")]
+        [Wire("of")]
         public extern string? Of(string code);
 
         /// <summary>Returns runtime-resolved display-name options. 返回运行时解析后的显示名称选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedDisplayNamesOptions ResolvedOptions();
     }
 
@@ -2245,17 +2245,17 @@ public static class Intl
         /// <summary>
         /// Split the input into segments at grapheme cluster (user-perceived character) boundaries, as determined by the locale.
         /// </summary>
-        [ESName("grapheme")]
+        [Wire("grapheme")]
         Grapheme,
         /// <summary>
         /// Split the input into segments at word boundaries, as determined by the locale.
         /// </summary>
-        [ESName("word")]
+        [Wire("word")]
         Word,
         /// <summary>
         /// Split the input into segments at sentence boundaries, as determined by the locale.
         /// </summary>
-        [ESName("sentence")]
+        [Wire("sentence")]
         Sentence
     }
 
@@ -2264,16 +2264,16 @@ public static class Intl
     /// <c>Intl.Segmenter</c> 的配置对象。
     /// </summary>
     public record SegmenterOptions(
-        [property: ESName("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: ESName("granularity")] SegmenterGranularity? Granularity = null);
+        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
+        [property: Wire("granularity")] SegmenterGranularity? Granularity = null);
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.Segmenter.prototype.resolvedOptions()</c>.
     /// <c>Intl.Segmenter.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
     public record ResolvedSegmenterOptions(
-        [property: ESName("locale")] string Locale,
-        [property: ESName("granularity")] SegmenterGranularity Granularity);
+        [property: Wire("locale")] string Locale,
+        [property: Wire("granularity")] SegmenterGranularity Granularity);
 
     /// <summary>
     /// JavaScript object shape produced while iterating <c>Intl.Segmenter</c> results.
@@ -2282,15 +2282,15 @@ public static class Intl
     public sealed class SegmentData
     {
         /// <summary>Gets the segmented text. 获取分段文本。</summary>
-        [ESName("segment")]
+        [Wire("segment")]
         public extern string Segment { get; }
 
         /// <summary>Gets the zero-based UTF-16 code-unit index in the input. 获取输入中的零基 UTF-16 代码单元索引。</summary>
-        [ESName("index")]
+        [Wire("index")]
         public extern Number Index { get; }
 
         /// <summary>Gets the original input text. 获取原始输入文本。</summary>
-        [ESName("input")]
+        [Wire("input")]
         public extern string Input { get; }
 
         /// <summary>
@@ -2298,7 +2298,7 @@ public static class Intl
         /// JavaScript leaves this absent for other granularities, so the host projection stays nullable.
         /// 获取分词模式下该段是否为 word-like；JavaScript 在其他粒度下省略此字段，因此宿主投影保持可空。
         /// </summary>
-        [ESName("isWordLike")]
+        [Wire("isWordLike")]
         public extern bool? IsWordLike { get; }
     }
 
@@ -2313,7 +2313,7 @@ public static class Intl
         /// Returns the segment containing the supplied code-unit index, or <see langword="null"/> when the index is outside the input.
         /// 返回包含给定代码单元索引的分段；索引超出输入时为 <see langword="null"/>。
         /// </summary>
-        [ESName("containing")]
+        [Wire("containing")]
         public extern SegmentData? Containing(Number index);
 
         extern IEnumerator<SegmentData> IEnumerable<SegmentData>.GetEnumerator();
@@ -2325,7 +2325,7 @@ public static class Intl
     /// Projection of JavaScript's <c>Intl.Segmenter</c> constructor host.
     /// JavaScript <c>Intl.Segmenter</c> 构造器宿主投影。
     /// </summary>
-    [ESName("Segmenter")]
+    [Wire("Segmenter")]
     public sealed class Segmenter
     {
         /// <summary>
@@ -2333,7 +2333,7 @@ public static class Intl
         /// Keeping this on the constructor host preserves the recognizable runtime host boundary.
         /// 获取 JavaScript <c>Intl.Segmenter.prototype</c> 对象；保留在构造器宿主上可维持可辨识的运行时宿主边界。
         /// </summary>
-        [ESName("prototype")]
+        [Wire("prototype")]
         public extern static Segmenter Prototype { get; }
 
         /// <summary>Creates a segmenter using runtime defaults. 使用运行时默认设置创建分词器。</summary>
@@ -2352,7 +2352,7 @@ public static class Intl
         /// This exists because C# cannot naturally express an omitted leading optional argument at construction sites.
         /// JavaScript 形式中省略 <c>locales</c>、仅提供 options 的 C# 便利重载；C# 无法自然表达省略前导可选参数。
         /// </summary>
-        [ESInline("new Intl.Segmenter(void 0, __arg1)")] public extern Segmenter(SegmenterOptions options);
+        [Snippet("new Intl.Segmenter(void 0, __arg1)")] public extern Segmenter(SegmenterOptions options);
 
         /// <summary>Creates a segmenter for a locale and options. 为 locale 和 options 创建分词器。</summary>
         public extern Segmenter(string locales, SegmenterOptions options);
@@ -2363,36 +2363,36 @@ public static class Intl
         /// <summary>
         /// The Intl.Segmenter.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in segmentation without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales);
 
         /// <summary>
         /// The Intl.Segmenter.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in segmentation without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales);
 
         /// <summary>
         /// The Intl.Segmenter.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in segmentation without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(string locales, SegmenterOptions options);
 
         /// <summary>
         /// The Intl.Segmenter.supportedLocalesOf() static method returns an array containing those of the provided locales that are supported in segmentation without having to fall back to the runtime's default locale.
         /// </summary>
-        [ESName("supportedLocalesOf")]
+        [Wire("supportedLocalesOf")]
         public static extern string[] SupportedLocalesOf(IEnumerable<string> locales, SegmenterOptions options);
 
         /// <summary>
         /// Segments the input string and returns the JavaScript iterable result object.
         /// 对输入字符串分段并返回 JavaScript iterable 结果对象。
         /// </summary>
-        [ESName("segment")]
+        [Wire("segment")]
         public extern Segments Segment(string input);
 
         /// <summary>Returns runtime-resolved segmenter options. 返回运行时解析后的分词器选项。</summary>
-        [ESName("resolvedOptions")]
+        [Wire("resolvedOptions")]
         public extern ResolvedSegmenterOptions ResolvedOptions();
     }
 }

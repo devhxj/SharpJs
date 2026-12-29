@@ -19,7 +19,7 @@ internal static class WebPlatformWriter
             var type = metadata.GetTypeDefinition(handle);
             foreach (var member in type.GetMethods().Select(h => (EntityHandle)h)
                          .Concat(type.GetProperties().Select(h => (EntityHandle)h)))
-                if (AttributeDecoder.ESName(web, member, formatter) is { } path &&
+                if (AttributeDecoder.WireName(web, member, formatter) is { } path &&
                     HostDeclaration.StaticMember(name, path).Receiver is { } receiver) globals.Add(receiver.Split('.')[0]);
         }
 

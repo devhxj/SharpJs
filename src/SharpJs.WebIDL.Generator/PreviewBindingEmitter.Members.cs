@@ -37,11 +37,11 @@ internal sealed partial class PreviewBindingEmitter
         AppendDocumentation(builder, documentation);
         builder.AppendLine($"public {inheritanceModifier}{(isStatic ? "static " : string.Empty)}extern {propertyType} {propertyName}");
         builder.AppendLine("{");
-        builder.AppendLine($"    [ESInline({EscapeInlineTemplate(getterExpr)})]");
+        builder.AppendLine($"    [Snippet({EscapeInlineTemplate(getterExpr)})]");
         builder.AppendLine("    get;");
         if (!isReadOnly)
         {
-            builder.AppendLine($"    [ESInline({EscapeInlineTemplate(setterExpr)})]");
+            builder.AppendLine($"    [Snippet({EscapeInlineTemplate(setterExpr)})]");
             builder.AppendLine("    set;");
         }
         builder.Append('}');
@@ -62,7 +62,7 @@ internal sealed partial class PreviewBindingEmitter
         AppendDocumentation(builder, documentation?.Documentation);
         AppendParameterDocumentation(builder, parameters);
         var ctorExpr = $"new {hostPath}({BuildInlineArguments(1, parameters)})";
-        builder.AppendLine($"[ESInline({EscapeInlineTemplate(ctorExpr)})]");
+        builder.AppendLine($"[Snippet({EscapeInlineTemplate(ctorExpr)})]");
         builder.Append($"public extern {WebIdlNaming.ToTypeName(ownerName)}({string.Join(", ", parameters.Select(static parameter => parameter.Signature))});");
         return builder.ToString();
     }
@@ -135,7 +135,7 @@ internal sealed partial class PreviewBindingEmitter
         var callExpr = isStatic
             ? $"{FormatMemberAccess(context.HostPath, operationName)}({BuildInlineArguments(1, parameters)})"
             : $"{FormatMemberAccess("(__arg1)", operationName)}({BuildInlineArguments(2, parameters)})";
-        builder.AppendLine($"[ESInline({EscapeInlineTemplate(callExpr)})]");
+        builder.AppendLine($"[Snippet({EscapeInlineTemplate(callExpr)})]");
         builder.Append($"public {inheritanceModifier}{(isStatic ? "static " : string.Empty)}extern {returnType} {methodName}({string.Join(", ", parameters.Select(static parameter => parameter.Signature))});");
 
         var lastArgument = arguments.LastOrDefault();
@@ -200,9 +200,9 @@ internal sealed partial class PreviewBindingEmitter
         {
             builder.AppendLine($"public extern {inheritanceModifier}{returnType} this[{string.Join(", ", parameters.Select(static parameter => parameter.Signature))}]");
             builder.AppendLine("{");
-            builder.AppendLine($"    [ESInline({EscapeInlineTemplate("(__arg1)[__arg2]")})]");
+            builder.AppendLine($"    [Snippet({EscapeInlineTemplate("(__arg1)[__arg2]")})]");
             builder.AppendLine("    get;");
-            builder.AppendLine($"    [ESInline({EscapeInlineTemplate("((__arg1)[__arg2] = __arg3)")})]");
+            builder.AppendLine($"    [Snippet({EscapeInlineTemplate("((__arg1)[__arg2] = __arg3)")})]");
             builder.AppendLine("    set;");
             builder.Append('}');
         }
@@ -210,7 +210,7 @@ internal sealed partial class PreviewBindingEmitter
         {
             builder.AppendLine($"public extern {inheritanceModifier}{returnType} this[{string.Join(", ", parameters.Select(static parameter => parameter.Signature))}]");
             builder.AppendLine("{");
-            builder.AppendLine($"    [ESInline({EscapeInlineTemplate("(__arg1)[__arg2]")})]");
+            builder.AppendLine($"    [Snippet({EscapeInlineTemplate("(__arg1)[__arg2]")})]");
             builder.AppendLine("    get;");
             builder.Append('}');
         }
@@ -242,7 +242,7 @@ internal sealed partial class PreviewBindingEmitter
         AppendDocumentation(builder, documentation?.Documentation);
         builder.AppendLine($"public extern {inheritanceModifier}{valueType} this[{indexType} {indexName}]");
         builder.AppendLine("{");
-        builder.AppendLine($"    [ESInline({EscapeInlineTemplate("((__arg1)[__arg2] = __arg3)")})]");
+        builder.AppendLine($"    [Snippet({EscapeInlineTemplate("((__arg1)[__arg2] = __arg3)")})]");
         builder.AppendLine("    set;");
         builder.Append('}');
         return builder.ToString();
@@ -256,7 +256,7 @@ internal sealed partial class PreviewBindingEmitter
         var builder = new StringBuilder();
         AppendDocumentation(builder, documentation);
         AppendParameterDocumentation(builder, parameters);
-        builder.AppendLine($"[ESInline(\"{BuildDeleterInlineTemplate(parameters)}\")]");
+        builder.AppendLine($"[Snippet(\"{BuildDeleterInlineTemplate(parameters)}\")]");
         builder.Append($"public extern {inheritanceModifier}void Delete({string.Join(", ", parameters.Select(static parameter => parameter.Signature))});");
         return builder.ToString();
     }

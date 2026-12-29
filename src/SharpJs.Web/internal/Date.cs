@@ -12,8 +12,8 @@ namespace SharpJs.Web;
 /// Date uses JavaScript timestamp, time-zone, and invalid-date rules; it is not a transparent <c>System.DateTime</c> replacement.
 /// For ticks, DateOnly, or DateTimeOffset semantics, use the appropriate CLR runtime-module carrier.
 /// </remarks>
-[ESHost]
-[ESName("Date")]
+[Realm]
+[Wire("Date")]
 public sealed class Date
 {
     /// <summary>
@@ -21,7 +21,7 @@ public sealed class Date
     /// Exposing this on the constructor host keeps the public surface aligned with the runtime host shape.
     /// JavaScript <c>Date.prototype</c> 对象；暴露在构造器宿主上以对齐运行时形状。
     /// </summary>
-    [ESName("prototype")]
+    [Wire("prototype")]
     public extern static Date Prototype { get; }
 
     /// <summary>Creates a date for the current JavaScript runtime time. 创建表示 JavaScript 运行时当前时间的 Date。</summary>
@@ -41,7 +41,7 @@ public sealed class Date
     /// 返回日期的 JavaScript 默认字符串表示，格式由运行时与时区决定。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toString")]
+    [Wire("toString")]
     public extern override string ToString();
 
     /// <summary>
@@ -49,7 +49,7 @@ public sealed class Date
     /// 返回本地日期部分的 JavaScript 文本表示。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toDateString")]
+    [Wire("toDateString")]
     public extern string ToDateString();
 
     /// <summary>
@@ -57,7 +57,7 @@ public sealed class Date
     /// 返回本地时间部分的 JavaScript 文本表示。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toTimeString")]
+    [Wire("toTimeString")]
     public extern string ToTimeString();
 
     /// <summary>
@@ -65,7 +65,7 @@ public sealed class Date
     /// 使用宿主环境当前 locale 返回本地日期时间文本。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString();
 
     /// <summary>
@@ -73,7 +73,7 @@ public sealed class Date
     /// 使用宿主环境当前 locale 返回本地日期文本。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleDateString")]
+    [Wire("toLocaleDateString")]
     public extern string ToLocaleDateString();
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed class Date
     /// 使用宿主环境当前 locale 返回本地时间文本。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleTimeString")]
+    [Wire("toLocaleTimeString")]
     public extern string ToLocaleTimeString();
 
     /// <summary>
@@ -89,7 +89,7 @@ public sealed class Date
     /// 返回自 1970-01-01 UTC 午夜起的毫秒时间戳；非法 Date 返回 JavaScript <c>NaN</c>。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("valueOf")]
+    [Wire("valueOf")]
     public extern Number ValueOf();
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed class Date
     /// 返回自 1970-01-01 UTC 午夜起的毫秒时间戳；与 <see cref="ValueOf"/> 相同。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getTime")]
+    [Wire("getTime")]
     public extern Number GetTime();
 
     /// <summary>
@@ -105,7 +105,7 @@ public sealed class Date
     /// 使用本地时区获取完整年份。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getFullYear")]
+    [Wire("getFullYear")]
     public extern Number GetFullYear();
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class Date
     /// This remains exposed because many runtimes still provide <c>Date.prototype.getYear</c> for web compatibility.
     /// 遗留 JavaScript 年份 getter；为 Web 兼容保留 <c>Date.prototype.getYear</c>，不应视为完整年份 API。
     /// </summary>
-    [ESName("getYear")]
+    [Wire("getYear")]
     public extern Number GetYear();
 
     /// <summary>
@@ -121,7 +121,7 @@ public sealed class Date
     /// 使用 UTC 获取完整年份。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCFullYear")]
+    [Wire("getUTCFullYear")]
     public extern Number GetUTCFullYear();
 
     /// <summary>
@@ -129,7 +129,7 @@ public sealed class Date
     /// 使用本地时区获取月份，返回值从 0 开始（0 为一月）。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getMonth")]
+    [Wire("getMonth")]
     public extern Number GetMonth();
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed class Date
     /// 使用 UTC 获取月份，返回值从 0 开始（0 为一月）。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCMonth")]
+    [Wire("getUTCMonth")]
     public extern Number GetUTCMonth();
 
     /// <summary>
@@ -145,7 +145,7 @@ public sealed class Date
     /// 使用本地时区获取一个月中的日期，范围通常为 1 至 31。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getDate")]
+    [Wire("getDate")]
     public extern Number GetDate();
 
     /// <summary>
@@ -153,7 +153,7 @@ public sealed class Date
     /// 使用 UTC 获取一个月中的日期，范围通常为 1 至 31。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCDate")]
+    [Wire("getUTCDate")]
     public extern Number GetUTCDate();
 
     /// <summary>
@@ -161,7 +161,7 @@ public sealed class Date
     /// 使用本地时区获取星期，返回值从 0 开始（0 为星期日）。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getDay")]
+    [Wire("getDay")]
     public extern Number GetDay();
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class Date
     /// 使用 UTC 获取星期，返回值从 0 开始（0 为星期日）。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCDay")]
+    [Wire("getUTCDay")]
     public extern Number GetUTCDay();
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class Date
     /// 使用本地时区获取小时，通常范围为 0 至 23。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getHours")]
+    [Wire("getHours")]
     public extern Number GetHours();
 
     /// <summary>
@@ -185,7 +185,7 @@ public sealed class Date
     /// 使用 UTC 获取小时，通常范围为 0 至 23。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCHours")]
+    [Wire("getUTCHours")]
     public extern Number GetUTCHours();
 
     /// <summary>
@@ -193,7 +193,7 @@ public sealed class Date
     /// 使用本地时区获取分钟，通常范围为 0 至 59。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getMinutes")]
+    [Wire("getMinutes")]
     public extern Number GetMinutes();
 
     /// <summary>
@@ -201,7 +201,7 @@ public sealed class Date
     /// 使用 UTC 获取分钟，通常范围为 0 至 59。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCMinutes")]
+    [Wire("getUTCMinutes")]
     public extern Number GetUTCMinutes();
 
     /// <summary>
@@ -209,7 +209,7 @@ public sealed class Date
     /// 使用本地时区获取秒，通常范围为 0 至 59。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getSeconds")]
+    [Wire("getSeconds")]
     public extern Number GetSeconds();
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed class Date
     /// 使用 UTC 获取秒，通常范围为 0 至 59。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCSeconds")]
+    [Wire("getUTCSeconds")]
     public extern Number GetUTCSeconds();
 
     /// <summary>
@@ -225,7 +225,7 @@ public sealed class Date
     /// 使用本地时区获取毫秒，通常范围为 0 至 999。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getMilliseconds")]
+    [Wire("getMilliseconds")]
     public extern Number GetMilliseconds();
 
     /// <summary>
@@ -233,7 +233,7 @@ public sealed class Date
     /// 使用 UTC 获取毫秒，通常范围为 0 至 999。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getUTCMilliseconds")]
+    [Wire("getUTCMilliseconds")]
     public extern Number GetUTCMilliseconds();
 
     /// <summary>
@@ -241,7 +241,7 @@ public sealed class Date
     /// 返回 UTC 与本地时间的分钟偏移，符号遵循 JavaScript <c>getTimezoneOffset</c>（UTC 减本地时间）。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("getTimezoneOffset")]
+    [Wire("getTimezoneOffset")]
     public extern Number GetTimezoneOffset();
 
     /// <summary>
@@ -250,7 +250,7 @@ public sealed class Date
     /// </summary>
     /// <param name="time">A numeric value representing the number of elapsed milliseconds since midnight, January 1, 1970 GMT.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setTime")]
+    [Wire("setTime")]
     public extern Number SetTime(Number time);
 
     /// <summary>
@@ -259,7 +259,7 @@ public sealed class Date
     /// </summary>
     /// <param name="ms">A numeric value equal to the millisecond value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setMilliseconds")]
+    [Wire("setMilliseconds")]
     public extern Number SetMilliseconds(Number ms);
 
     /// <summary>
@@ -268,7 +268,7 @@ public sealed class Date
     /// </summary>
     /// <param name="ms">A numeric value equal to the millisecond value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCMilliseconds")]
+    [Wire("setUTCMilliseconds")]
     public extern Number SetUTCMilliseconds(Number ms);
 
     /// <summary>
@@ -278,7 +278,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setSeconds")]
+    [Wire("setSeconds")]
     public extern Number SetSeconds(Number sec, Number? ms = default);
 
     /// <summary>
@@ -288,7 +288,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCSeconds")]
+    [Wire("setUTCSeconds")]
     public extern Number SetUTCSeconds(Number sec, Number? ms = default);
 
     /// <summary>
@@ -299,7 +299,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setMinutes")]
+    [Wire("setMinutes")]
     public extern Number SetMinutes(Number min, Number? sec = default, Number? ms = default);
 
     /// <summary>
@@ -310,7 +310,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCMinutes")]
+    [Wire("setUTCMinutes")]
     public extern Number SetUTCMinutes(Number min, Number? sec = default, Number? ms = default);
 
     /// <summary>
@@ -322,7 +322,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setHours")]
+    [Wire("setHours")]
     public extern Number SetHours(Number hours, Number? min = default, Number? sec = default, Number? ms = default);
 
     /// <summary>
@@ -334,7 +334,7 @@ public sealed class Date
     /// <param name="sec">A numeric value equal to the seconds value.</param>
     /// <param name="ms">A numeric value equal to the milliseconds value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCHours")]
+    [Wire("setUTCHours")]
     public extern Number SetUTCHours(Number hours, Number? min = default, Number? sec = default, Number? ms = default);
 
     /// <summary>
@@ -343,7 +343,7 @@ public sealed class Date
     /// </summary>
     /// <param name="date">A numeric value equal to the day of the month.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setDate")]
+    [Wire("setDate")]
     public extern Number SetDate(Number date);
 
     /// <summary>
@@ -352,7 +352,7 @@ public sealed class Date
     /// </summary>
     /// <param name="date">A numeric value equal to the day of the month.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCDate")]
+    [Wire("setUTCDate")]
     public extern Number SetUTCDate(Number date);
 
     /// <summary>
@@ -362,7 +362,7 @@ public sealed class Date
     /// <param name="month">A numeric value equal to the month. The value for January is 0, and other month values follow consecutively.</param>
     /// <param name="date">A numeric value representing the day of the month. If this value is not supplied, the value from a call to the getDate method is used.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setMonth")]
+    [Wire("setMonth")]
     public extern Number SetMonth(Number month, Number? date = default);
 
     /// <summary>
@@ -372,7 +372,7 @@ public sealed class Date
     /// <param name="month">A numeric value equal to the month. The value for January is 0, and other month values follow consecutively.</param>
     /// <param name="date">A numeric value representing the day of the month. If it is not supplied, the value from a call to the getUTCDate method is used.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCMonth")]
+    [Wire("setUTCMonth")]
     public extern Number SetUTCMonth(Number month, Number? date = default);
 
     /// <summary>
@@ -383,7 +383,7 @@ public sealed class Date
     /// <param name="month">A zero-based numeric value for the month (0 for January, 11 for December). Must be specified if numDate is specified.</param>
     /// <param name="date">A numeric value equal for the day of the month.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setFullYear")]
+    [Wire("setFullYear")]
     public extern Number SetFullYear(Number year, Number? month = default, Number? date = default);
 
     /// <summary>
@@ -391,7 +391,7 @@ public sealed class Date
     /// This remains exposed because many runtimes still provide <c>Date.prototype.setYear</c> for web compatibility.
     /// 遗留 JavaScript 年份 setter；为 Web 兼容保留，不应替代 <see cref="SetFullYear"/>。
     /// </summary>
-    [ESName("setYear")]
+    [Wire("setYear")]
     public extern Number SetYear(Number year);
 
     /// <summary>
@@ -402,7 +402,7 @@ public sealed class Date
     /// <param name="month">A numeric value equal to the month. The value for January is 0, and other month values follow consecutively. Must be supplied if numDate is supplied.</param>
     /// <param name="date">A numeric value equal to the day of the month.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("setUTCFullYear")]
+    [Wire("setUTCFullYear")]
     public extern Number SetUTCFullYear(Number year, Number? month = default, Number? date = default);
 
     /// <summary>
@@ -410,7 +410,7 @@ public sealed class Date
     /// 返回 RFC 风格的 UTC 日期文本，直接映射 JavaScript <c>Date.prototype.toUTCString</c>。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toUTCString")]
+    [Wire("toUTCString")]
     public extern string ToUTCString();
 
     /// <summary>
@@ -418,7 +418,7 @@ public sealed class Date
     /// This stays exposed because browsers and JavaScript runtimes still provide <c>Date.prototype.toGMTString</c>.
     /// <see cref="ToUTCString"/> 的遗留 JavaScript 别名，为浏览器兼容保留 <c>Date.prototype.toGMTString</c>。
     /// </summary>
-    [ESName("toGMTString")]
+    [Wire("toGMTString")]
     public extern string ToGMTString();
 
     /// <summary>
@@ -427,7 +427,7 @@ public sealed class Date
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
     /// <exception cref="InvalidOperationException"></exception>
-    [ESName("toISOString")]
+    [Wire("toISOString")]
     public extern string ToISOString();
 
     /// <summary>
@@ -436,7 +436,7 @@ public sealed class Date
     /// 面向 JavaScript <c>Date.prototype[@@toPrimitive]</c> 的隐藏协议桥接；结果会依 hint 为字符串或 Number，故保持 union 形状。
     /// </summary>
     [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    [ESName("@@toPrimitive")]
+    [Wire("@@toPrimitive")]
     public extern DatePrimitive ToPrimitive_(string? hint = null);
 
     /// <summary>
@@ -446,7 +446,7 @@ public sealed class Date
     /// </summary>
     /// <param name="key">传给该 JavaScript API 的参数值。</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toJSON")]
+    [Wire("toJSON")]
     public extern string? ToJSON(object? key = null);
 
     /// <summary>
@@ -455,7 +455,7 @@ public sealed class Date
     /// </summary>
     /// <param name="s">A date string</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("parse")]
+    [Wire("parse")]
     public extern static Number Parse(string s);
 
     /// <summary>
@@ -470,7 +470,7 @@ public sealed class Date
     /// <param name="seconds">Must be supplied if milliseconds is supplied. A number from 0 to 59 that specifies the seconds.</param>
     /// <param name="milliseconds">A number from 0 to 999 that specifies the milliseconds.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("UTC")]
+    [Wire("UTC")]
     public extern static Number UTC(Number year, Number monthIndex, Number? date = default, Number? hours = default, Number? minutes = default, Number? seconds = default, Number? milliseconds = default);
 
     /// <summary>
@@ -478,56 +478,56 @@ public sealed class Date
     /// This is the C# host projection of JavaScript <c>Date.now()</c>.
     /// 返回当前 JavaScript 运行时自 Unix epoch 起的毫秒数，是 <c>Date.now()</c> 的 C# 宿主投影。
     /// </summary>
-    [ESName("now")]
+    [Wire("now")]
     public extern static Number Now();
 
     /// <summary>Projects a Date to its JavaScript millisecond time value. 将 Date 投影为 JavaScript 毫秒时间值。</summary>
-    [ESInline("Number(__arg1)")] public extern static implicit operator Number(Date date);
+    [Snippet("Number(__arg1)")] public extern static implicit operator Number(Date date);
 
     /// <summary>Projects a Date through its JavaScript default string conversion. 通过 JavaScript 默认字符串转换投影 Date。</summary>
-    [ESInline("String(__arg1)")] public extern static implicit operator string(Date value);
+    [Snippet("String(__arg1)")] public extern static implicit operator string(Date value);
 
     /// <summary>Creates a Date from JavaScript epoch milliseconds. 从 JavaScript epoch 毫秒数创建 Date。</summary>
-    [ESInline("new Date(__arg1)")] public extern static implicit operator Date(Number value);
+    [Snippet("new Date(__arg1)")] public extern static implicit operator Date(Number value);
 
     /// <summary>Creates a Date using JavaScript date-string parsing. 使用 JavaScript 日期字符串解析创建 Date。</summary>
-    [ESInline("new Date(__arg1)")] public extern static implicit operator Date(string value);
+    [Snippet("new Date(__arg1)")] public extern static implicit operator Date(string value);
 
     /// <summary>
     /// 使用 JavaScript == 比较宿主值；Date 对象按对象身份比较，不按日期时间数值比较。
     /// </summary>
-    [ESInline("__arg1 === __arg2")] public extern static bool operator ==(Date left, Date right);
+    [Snippet("__arg1 === __arg2")] public extern static bool operator ==(Date left, Date right);
 
     /// <summary>
     /// 使用 JavaScript != 比较宿主值；Date 对象按对象身份比较，不按日期时间数值比较。
     /// </summary>
-    [ESInline("__arg1 !== __arg2")] public extern static bool operator !=(Date left, Date right);
+    [Snippet("__arg1 !== __arg2")] public extern static bool operator !=(Date left, Date right);
 
     /// <summary>
     /// 使用 JavaScript &lt; 进行关系比较；Date 对象转换为时间戳，Number 与 BigInt 按 JavaScript 数值比较规则处理。
     /// </summary>
-    [ESInline("__arg1 < __arg2")] public extern static bool operator <(Date left, Date right);
+    [Snippet("__arg1 < __arg2")] public extern static bool operator <(Date left, Date right);
 
     /// <summary>
     /// 使用 JavaScript &gt; 进行关系比较；Date 对象转换为时间戳，Number 与 BigInt 按 JavaScript 数值比较规则处理。
     /// </summary>
-    [ESInline("__arg1 > __arg2")] public extern static bool operator >(Date left, Date right);
+    [Snippet("__arg1 > __arg2")] public extern static bool operator >(Date left, Date right);
 
     /// <summary>
     /// 使用 JavaScript &lt;= 进行关系比较；Date 对象转换为时间戳，Number 与 BigInt 按 JavaScript 数值比较规则处理。
     /// </summary>
-    [ESInline("__arg1 <= __arg2")] public extern static bool operator <=(Date left, Date right);
+    [Snippet("__arg1 <= __arg2")] public extern static bool operator <=(Date left, Date right);
 
     /// <summary>
     /// 使用 JavaScript &gt;= 进行关系比较；Date 对象转换为时间戳，Number 与 BigInt 按 JavaScript 数值比较规则处理。
     /// </summary>
-    [ESInline("__arg1 >= __arg2")] public extern static bool operator >=(Date left, Date right);
+    [Snippet("__arg1 >= __arg2")] public extern static bool operator >=(Date left, Date right);
 
     // Kept only to satisfy C#'s operator contract for == and != on the host type.
     /// <summary>
     /// Kept only to satisfy C#'s operator contract for == and != on the host type. 日期相等判断应使用已绑定的运算符。
     /// </summary>
-    [ESInline("__arg1 === __arg2")]
+    [Snippet("__arg1 === __arg2")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern override bool Equals(object? obj);
 
@@ -545,14 +545,14 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(string? locales = null, Intl.DateTimeFormatOptions? options = null);
 
     /// <summary>
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(Intl.DateTimeFormatOptions options);
 
     /// <summary>
@@ -561,7 +561,7 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(IEnumerable<string> locales, Intl.DateTimeFormatOptions? options = null);
 
     /// <summary>
@@ -571,14 +571,14 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleDateString")]
+    [Wire("toLocaleDateString")]
     public extern string ToLocaleDateString(string? locales = null, Intl.DateTimeFormatOptions? options = null);
 
     /// <summary>
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
-    [ESName("toLocaleDateString")]
+    [Wire("toLocaleDateString")]
     public extern string ToLocaleDateString(Intl.DateTimeFormatOptions options);
 
     /// <summary>
@@ -587,7 +587,7 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleDateString")]
+    [Wire("toLocaleDateString")]
     public extern string ToLocaleDateString(IEnumerable<string> locales, Intl.DateTimeFormatOptions? options = null);
 
     /// <summary>
@@ -597,14 +597,14 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleTimeString")]
+    [Wire("toLocaleTimeString")]
     public extern string ToLocaleTimeString(string? locales = null, Intl.DateTimeFormatOptions? options = null);
 
     /// <summary>
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
-    [ESName("toLocaleTimeString")]
+    [Wire("toLocaleTimeString")]
     public extern string ToLocaleTimeString(Intl.DateTimeFormatOptions options);
 
     /// <summary>
@@ -613,6 +613,6 @@ public sealed class Date
     /// <param name="locales">A locale string or array of locale strings that contain one or more language or locale tags.If you include more than one locale string, list them in descending order of priority so that the first entry is the preferred locale.If you omit this parameter, the default locale of the JavaScript runtime is used.</param>
     /// <param name="options">An object that contains one or more properties that specify comparison options.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("toLocaleTimeString")]
+    [Wire("toLocaleTimeString")]
     public extern string ToLocaleTimeString(IEnumerable<string> locales, Intl.DateTimeFormatOptions? options = null);
 }

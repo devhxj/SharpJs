@@ -14,7 +14,7 @@
 
 | 阶段 | 输入与职责 |
 | --- | --- |
-| 生产模块 | 静态类用 `ESModule` 声明路径，成员可用 `modulePath` 指定。两种路径都要求实现能以空泛型上下文编译。方法用 `Jazor(Op.Import, …)` 声明目标签名，方法名或显式 `value` 给出导出名。多行可共用同一方法。 |
+| 生产模块 | 静态类用 `Chunk` 声明路径，成员可用 `modulePath` 指定。两种路径都要求实现能以空泛型上下文编译。方法用 `Jazor(Op.Import, …)` 声明目标签名，方法名或显式 `value` 给出导出名。多行可共用同一方法。 |
 | 构建与加载 | [BindingDeclarationReader](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs) 核实内部契约的定义，分别生成基础声明和可选优化。对 `Import` 保存实现方法令牌、路径和导出名。按程序集和 MVID 核对内置映像与生成表，身份不一致时报错。 |
 | 基础语义 | 按实际定义、闭合签名和派发目标解析。可编译的托管方法、框架方法和被请求的自举方法通过同一验证与结构恢复。宿主表示和 VM 操作由各自声明提供。用户实现的接口槽和原生载体可同时存在。 |
 | 可选优化 | 仅在通用变换后的 ILAst 上查询独立索引。按真实调用目标检查排除项和带证据的显式候选，未命中或关闭优化时保留基础实现。可达性和验证使用基础声明，分析器使用单独生成的预检数据。 |
@@ -26,7 +26,7 @@
 
 `[Jazor(Op.Import, RuntimeOp.DivI4)]` 为 CIL 整数除法指定自举实现。纯操作不参与成员查找。`[Jazor(Op.Import, RuntimeOp.TaskWhenAll, member)]` 还关联完整的 BCL 签名。普通方法只写 `[Jazor(Op.Import, member)]`。模块、导出和方法体来自声明方。生成器允许多个重载共用同一实现，拒绝同一操作绑定到不同方法。关闭可选优化时仍须保留除零、溢出等行为。
 
-- [生成器](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)同时记录模块及其显式名称、成员签名和指令操作。`[ESModule]` 决定路径，成员也可单独提供路径。`[ESName]` 与显式导出必须一致。同一类型共用一份静态状态。同一方法的调用、取址与指令操作共用一份导出。
+- [生成器](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)同时记录模块及其显式名称、成员签名和指令操作。`[Chunk]` 决定路径，成员也可单独提供路径。`[Wire]` 与显式导出必须一致。同一类型共用一份静态状态。同一方法的调用、取址与指令操作共用一份导出。
 - [连接声明](../src/SharpJs.Compiler/Bindings/BindingScanner.cs)时按生成表核对映像和 MVID。仅有直接 CIL 调用的辅助模块同样进入索引，应用编译只解析本次加载的令牌。降低时发现的新操作使用同一可达性队列。最终由 [ESTree 引用及初始化](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs)决定哪些导出与导入必须保留。
 - [JazorContract](../src/SharpJs.BCL/Contracts/JazorContract.cs) 仅供编译器内部模块使用。[内部测试](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)通过友元访问真实契约。[业务编译](../tests/Infrastructure/ApplicationReferences.cs)的 SharpJs 引用只有 `SharpJs.Web`。自行定义同名特性不能登记或禁用规则。
 - 自举方法允许用 `object` 等类型表示目标形参。生成器检查实例接收者、显式参数、附加参数和返回值。构造器的实现直接返回新值。[字段指令](../src/SharpJs.Compiler/Bindings/FieldBindings.Syntax.cs)分别说明接收者、写入值和取址约定。残缺的目标签名在生成时失败。

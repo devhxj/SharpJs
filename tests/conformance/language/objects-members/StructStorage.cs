@@ -35,13 +35,13 @@ public sealed class Holder
     public Wrapper Item;
 }
 
-[ESModule("state.js")]
+[Chunk("state.js")]
 public static class State
 {
     internal static Wrapper Current;
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static int reads;

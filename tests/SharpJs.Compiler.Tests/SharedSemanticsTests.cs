@@ -56,7 +56,7 @@ public sealed class SharedSemanticsTests : TranslationTest
         {
             var dll = Path.Combine(directory.FullName, "Probe.dll");
             EmitAssembly(dll, $$"""
-                [SharpJs.Web.ESModule("probe.js")]
+                [SharpJs.Web.Chunk("probe.js")]
                 public static class Probe
                 {
                     public static void Run(int[] a, int[] b) { {{statement}}; }

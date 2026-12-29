@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>序号比较器按各自的单例身份参与直接调用、接口分派和集合操作。</summary>
 /// <remarks>声明保留抽象基类的托管构造器，派生类仍可重写三个比较槽。</remarks>
-[SharpJs.Web.ESModule("bcl/StringComparerModule.js")]
+[SharpJs.Web.Chunk("bcl/StringComparerModule.js")]
 internal static class StringComparerModule
 {
     private const string Case = "language:collections/OrdinalComparers.cs";

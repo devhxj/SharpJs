@@ -8,7 +8,7 @@ namespace SharpJs.BCL;
 /// 所以这里只需要区分原生载体。已登记的 List&lt;T&gt; 可变；T[] 定长；只读包装拒绝写入；Dictionary 与 HashSet
 /// 按各自的存储计数。语义全部由 <see cref="CollectionModule"/> 的载体方法维护。
 /// </remarks>
-[SharpJs.Web.ESModule("bcl/ICollectionT1Module.js")]
+[SharpJs.Web.Chunk("bcl/ICollectionT1Module.js")]
 internal static class ICollectionT1Module
 {
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.ICollection<T>::get_Count()",

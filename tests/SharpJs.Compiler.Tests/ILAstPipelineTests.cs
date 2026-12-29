@@ -422,7 +422,7 @@ public sealed class ILAstPipelineTests : TranslationTest
         var path = fixture.WriteAssembly("Coalesce", _ => { });
         EmitAssembly(path, """
             using SharpJs.Web;
-            [ESModule("choose.js")]
+            [Chunk("choose.js")]
             public static class Cases
             {
                 public static string Choose(string text) => text ?? "default";
@@ -481,7 +481,7 @@ public sealed class ILAstPipelineTests : TranslationTest
         var path = fixture.WriteAssembly("NullableSwitch", _ => { });
         EmitAssembly(path, """
             using SharpJs.Web;
-            [ESModule("nullable.js")]
+            [Chunk("nullable.js")]
             public static class Cases
             {
                 public static int Select(bool has, int input)

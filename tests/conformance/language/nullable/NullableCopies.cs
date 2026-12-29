@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private struct Stamp(int n)

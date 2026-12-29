@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using SharpJs.Web;
 using Range = System.Range;
 
-[ESModule("decimals.js")]
+[Chunk("decimals.js")]
 public static class DecimalOps
 {
     public static decimal Zero() => decimal.Zero;
@@ -59,7 +59,7 @@ public static class DecimalOps
     }
 }
 
-[ESModule("async-ext.js")]
+[Chunk("async-ext.js")]
 public static class AsyncExt
 {
     public static int TaskStates()
@@ -199,7 +199,7 @@ public static class AsyncExt
     }
 }
 
-[ESModule("task-probes.js")]
+[Chunk("task-probes.js")]
 public static class TaskProbes
 {
     public static ValueTask<int> DefaultNumber() => default;
@@ -319,7 +319,7 @@ internal struct RangePoint
     public int X;
 }
 
-[ESModule("ranges.js")]
+[Chunk("ranges.js")]
 public static class Ranges
 {
     public static int FillWindow()

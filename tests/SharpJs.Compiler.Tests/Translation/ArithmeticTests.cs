@@ -11,7 +11,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("math.js")]
+            [Chunk("math.js")]
             public static class Arithmetic
             {
                 public static int Add(int a, int b) => unchecked(a + b);
@@ -34,7 +34,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("numbers/add.mjs")]
+            [Chunk("numbers/add.mjs")]
             public static class Arithmetic
             {
                 public static int Add(int a, int b) => checked(a + b);
@@ -59,7 +59,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("math.js")]
+            [Chunk("math.js")]
             public static class Arithmetic
             {
                 public static int Multiply(int a, int b) => a * b;
@@ -82,7 +82,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("wide.js")]
+            [Chunk("wide.js")]
             public static class Wide
             {
                 public static long Previous(long value) => value - 1L;
@@ -104,7 +104,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("geometry.js")]
+            [Chunk("geometry.js")]
             public static class Geometry
             {
                 public static double Area(double a, double b, double h) => (a + b) * h / 2;
@@ -125,7 +125,7 @@ public sealed class ArithmeticTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("flags.js")]
+            [Chunk("flags.js")]
             public static class Flags
             {
                 public static bool Enabled() => true;

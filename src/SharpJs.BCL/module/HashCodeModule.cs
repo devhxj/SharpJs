@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>与比较器共用值类型的散列规则，保留位宽和空值约定。</summary>
-[SharpJs.Web.ESModule("bcl/HashCodeModule.js")]
+[SharpJs.Web.Chunk("bcl/HashCodeModule.js")]
 internal static class HashCodeModule
 {
     private const string HashCase = "language:bcl/ValueHashes.cs";

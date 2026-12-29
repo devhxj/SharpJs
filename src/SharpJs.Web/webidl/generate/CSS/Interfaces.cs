@@ -6,7 +6,7 @@ namespace SharpJs.Web.CSS;
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparserrule">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public abstract class CSSParserRule
 {
 }
@@ -17,7 +17,7 @@ public abstract class CSSParserRule
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparservalue">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public abstract class CSSParserValue
 {
 }
@@ -28,7 +28,7 @@ public abstract class CSSParserValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#animationworkletglobalscope">CSS Animation Worklet API: 2 Animation Worklet</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class AnimationWorkletGlobalScope : WorkletGlobalScope
 {
     /// <summary>
@@ -39,7 +39,7 @@ public class AnimationWorkletGlobalScope : WorkletGlobalScope
     /// </remarks>
     /// <param name="name"><see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-animationworkletglobalscope-registeranimator-name-animatorctor-name">CSS Animation Worklet API: 2 Animation Worklet</see></param>
     /// <param name="animatorCtor"><see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-animationworkletglobalscope-registeranimator-name-animatorctor-animatorctor">CSS Animation Worklet API: 2 Animation Worklet</see></param>
-    [ESInline("(__arg1).registerAnimator(__arg2, __arg3)")]
+    [Snippet("(__arg1).registerAnimator(__arg2, __arg3)")]
     public extern void RegisterAnimator(string name, AnimatorInstanceConstructor animatorCtor);
 }
 
@@ -49,7 +49,7 @@ public class AnimationWorkletGlobalScope : WorkletGlobalScope
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#breaktoken">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class BreakToken
 {
     /// <summary>
@@ -60,7 +60,7 @@ public class BreakToken
     /// </remarks>
     public extern FrozenSet<ChildBreakToken> ChildBreakTokens
     {
-        [ESInline("(__arg1).childBreakTokens")]
+        [Snippet("(__arg1).childBreakTokens")]
         get;
     }
 
@@ -72,7 +72,7 @@ public class BreakToken
     /// </remarks>
     public extern object Data
     {
-        [ESInline("(__arg1).data")]
+        [Snippet("(__arg1).data")]
         get;
     }
 }
@@ -83,7 +83,7 @@ public class BreakToken
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csscolor">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSColor : CSSColorValue
 {
     /// <summary>
@@ -95,7 +95,7 @@ public class CSSColor : CSSColorValue
     /// <param name="colorSpace"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csscolor-csscolor-colorspace-channels-alpha-colorspace">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="channels"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csscolor-csscolor-colorspace-channels-alpha-channels">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csscolor-csscolor-colorspace-channels-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSColor(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [Snippet("new CSSColor(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern CSSColor(CSSKeywordish colorSpace, CSSColorPercent[] channels, CSSNumberish? alpha = default);
 
     /// <summary>
@@ -106,9 +106,9 @@ public class CSSColor : CSSColorValue
     /// </remarks>
     public extern CSSKeywordish ColorSpace
     {
-        [ESInline("(__arg1).colorSpace")]
+        [Snippet("(__arg1).colorSpace")]
         get;
-        [ESInline("((__arg1).colorSpace = __arg2)")]
+        [Snippet("((__arg1).colorSpace = __arg2)")]
         set;
     }
 
@@ -120,9 +120,9 @@ public class CSSColor : CSSColorValue
     /// </remarks>
     public extern ObservableCollection<CSSColorPercent> Channels
     {
-        [ESInline("(__arg1).channels")]
+        [Snippet("(__arg1).channels")]
         get;
-        [ESInline("((__arg1).channels = __arg2)")]
+        [Snippet("((__arg1).channels = __arg2)")]
         set;
     }
 
@@ -134,9 +134,9 @@ public class CSSColor : CSSColorValue
     /// </remarks>
     public extern CSSNumberish Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -147,7 +147,7 @@ public class CSSColor : CSSColorValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csscolorvalue">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSColorValue : CSSStyleValue
 {
     /// <summary>
@@ -157,7 +157,7 @@ public class CSSColorValue : CSSStyleValue
     /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csscolorvalue-parse">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
     /// </remarks>
     /// <param name="cssText"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csscolorvalue-parse-csstext-csstext">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("CSSColorValue.parse(__arg1)")]
+    [Snippet("CSSColorValue.parse(__arg1)")]
     public static extern CSSColorValueParseResult Parse(string cssText);
 }
 
@@ -167,7 +167,7 @@ public class CSSColorValue : CSSStyleValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSConditionRule">MDN Web Docs: CSSConditionRule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSConditionRule : CSSGroupingRule
 {
     /// <summary>
@@ -178,7 +178,7 @@ public class CSSConditionRule : CSSGroupingRule
     /// </remarks>
     public extern string ConditionText
     {
-        [ESInline("(__arg1).conditionText")]
+        [Snippet("(__arg1).conditionText")]
         get;
     }
 }
@@ -189,7 +189,7 @@ public class CSSConditionRule : CSSGroupingRule
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssgroupingrule">CSS Object Model (CSSOM) Module Level 1: 6.4.5 The CSSGroupingRule Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSGroupingRule : CSSRule
 {
     /// <summary>
@@ -200,7 +200,7 @@ public class CSSGroupingRule : CSSRule
     /// </remarks>
     public extern CSSRuleList CssRules
     {
-        [ESInline("(__arg1).cssRules")]
+        [Snippet("(__arg1).cssRules")]
         get;
     }
 
@@ -213,7 +213,7 @@ public class CSSGroupingRule : CSSRule
     /// <param name="rule">A string <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule/insertRule">MDN Web Docs: rule</see></param>
     /// <param name="index">An optional index at which to insert the rule; defaults to 0. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule/insertRule">MDN Web Docs: index</see></param>
     /// <returns>The index of the new rule.</returns>
-    [ESInline("(__arg1).insertRule(__arg2, __arg3)")]
+    [Snippet("(__arg1).insertRule(__arg2, __arg3)")]
     public extern uint InsertRule(string rule, uint index = 0);
 
     /// <summary>
@@ -223,7 +223,7 @@ public class CSSGroupingRule : CSSRule
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule/deleteRule">MDN Web Docs: CSSGroupingRule.deleteRule</see>
     /// </remarks>
     /// <param name="index">The index of the rule to delete. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule/deleteRule">MDN Web Docs: index</see></param>
-    [ESInline("(__arg1).deleteRule(__arg2)")]
+    [Snippet("(__arg1).deleteRule(__arg2)")]
     public extern void DeleteRule(uint index);
 }
 
@@ -233,7 +233,7 @@ public class CSSGroupingRule : CSSRule
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csshsl">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSHSL : CSSColorValue
 {
     /// <summary>
@@ -246,7 +246,7 @@ public class CSSHSL : CSSColorValue
     /// <param name="s"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshsl-csshsl-h-s-l-alpha-s">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="l"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshsl-csshsl-h-s-l-alpha-l">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshsl-csshsl-h-s-l-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSHSL(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSHSL(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSHSL(CSSColorAngle h, CSSColorPercent s, CSSColorPercent l, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -257,9 +257,9 @@ public class CSSHSL : CSSColorValue
     /// </remarks>
     public extern CSSColorAngle H
     {
-        [ESInline("(__arg1).h")]
+        [Snippet("(__arg1).h")]
         get;
-        [ESInline("((__arg1).h = __arg2)")]
+        [Snippet("((__arg1).h = __arg2)")]
         set;
     }
 
@@ -271,9 +271,9 @@ public class CSSHSL : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent S
     {
-        [ESInline("(__arg1).s")]
+        [Snippet("(__arg1).s")]
         get;
-        [ESInline("((__arg1).s = __arg2)")]
+        [Snippet("((__arg1).s = __arg2)")]
         set;
     }
 
@@ -285,9 +285,9 @@ public class CSSHSL : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent L
     {
-        [ESInline("(__arg1).l")]
+        [Snippet("(__arg1).l")]
         get;
-        [ESInline("((__arg1).l = __arg2)")]
+        [Snippet("((__arg1).l = __arg2)")]
         set;
     }
 
@@ -299,9 +299,9 @@ public class CSSHSL : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -312,7 +312,7 @@ public class CSSHSL : CSSColorValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csshwb">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSHWB : CSSColorValue
 {
     /// <summary>
@@ -325,7 +325,7 @@ public class CSSHWB : CSSColorValue
     /// <param name="w"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshwb-csshwb-h-w-b-alpha-w">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="b"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshwb-csshwb-h-w-b-alpha-b">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csshwb-csshwb-h-w-b-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSHWB(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSHWB(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSHWB(CSSNumericValue h, CSSNumberish w, CSSNumberish b, CSSNumberish? alpha = default);
 
     /// <summary>
@@ -336,9 +336,9 @@ public class CSSHWB : CSSColorValue
     /// </remarks>
     public extern CSSNumericValue H
     {
-        [ESInline("(__arg1).h")]
+        [Snippet("(__arg1).h")]
         get;
-        [ESInline("((__arg1).h = __arg2)")]
+        [Snippet("((__arg1).h = __arg2)")]
         set;
     }
 
@@ -350,9 +350,9 @@ public class CSSHWB : CSSColorValue
     /// </remarks>
     public extern CSSNumberish W
     {
-        [ESInline("(__arg1).w")]
+        [Snippet("(__arg1).w")]
         get;
-        [ESInline("((__arg1).w = __arg2)")]
+        [Snippet("((__arg1).w = __arg2)")]
         set;
     }
 
@@ -364,9 +364,9 @@ public class CSSHWB : CSSColorValue
     /// </remarks>
     public extern CSSNumberish B
     {
-        [ESInline("(__arg1).b")]
+        [Snippet("(__arg1).b")]
         get;
-        [ESInline("((__arg1).b = __arg2)")]
+        [Snippet("((__arg1).b = __arg2)")]
         set;
     }
 
@@ -378,9 +378,9 @@ public class CSSHWB : CSSColorValue
     /// </remarks>
     public extern CSSNumberish Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -391,7 +391,7 @@ public class CSSHWB : CSSColorValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSImageValue">MDN Web Docs: CSSImageValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSImageValue : CSSStyleValue
 {
 }
@@ -402,7 +402,7 @@ public class CSSImageValue : CSSStyleValue
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssimportrule">CSS Object Model (CSSOM) Module Level 1: 6.4.4 The CSSImportRule Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSImportRule : CSSRule
 {
     /// <summary>
@@ -413,7 +413,7 @@ public class CSSImportRule : CSSRule
     /// </remarks>
     public extern string Href
     {
-        [ESInline("(__arg1).href")]
+        [Snippet("(__arg1).href")]
         get;
     }
 
@@ -425,7 +425,7 @@ public class CSSImportRule : CSSRule
     /// </remarks>
     public extern MediaList Media
     {
-        [ESInline("(__arg1).media")]
+        [Snippet("(__arg1).media")]
         get;
     }
 
@@ -437,7 +437,7 @@ public class CSSImportRule : CSSRule
     /// </remarks>
     public extern CSSStyleSheet? StyleSheet
     {
-        [ESInline("(__arg1).styleSheet")]
+        [Snippet("(__arg1).styleSheet")]
         get;
     }
 
@@ -449,7 +449,7 @@ public class CSSImportRule : CSSRule
     /// </remarks>
     public extern string? LayerName
     {
-        [ESInline("(__arg1).layerName")]
+        [Snippet("(__arg1).layerName")]
         get;
     }
 
@@ -461,7 +461,7 @@ public class CSSImportRule : CSSRule
     /// </remarks>
     public extern string? SupportsText
     {
-        [ESInline("(__arg1).supportsText")]
+        [Snippet("(__arg1).supportsText")]
         get;
     }
 }
@@ -472,7 +472,7 @@ public class CSSImportRule : CSSRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSKeywordValue">MDN Web Docs: CSSKeywordValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSKeywordValue : CSSStyleValue
 {
     /// <summary>
@@ -482,7 +482,7 @@ public class CSSKeywordValue : CSSStyleValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSKeywordValue/CSSKeywordValue">MDN Web Docs: CSSKeywordValue.CSSKeywordValue</see>
     /// </remarks>
     /// <param name="value">A String that will be used to set CSSKeywordValue.value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSKeywordValue/CSSKeywordValue">MDN Web Docs: value</see></param>
-    [ESInline("new CSSKeywordValue(__arg1)")]
+    [Snippet("new CSSKeywordValue(__arg1)")]
     public extern CSSKeywordValue(string value);
 
     /// <summary>
@@ -493,9 +493,9 @@ public class CSSKeywordValue : CSSStyleValue
     /// </remarks>
     public extern string Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
-        [ESInline("((__arg1).value = __arg2)")]
+        [Snippet("((__arg1).value = __arg2)")]
         set;
     }
 }
@@ -506,7 +506,7 @@ public class CSSKeywordValue : CSSStyleValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csslch">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSLCH : CSSColorValue
 {
     /// <summary>
@@ -519,7 +519,7 @@ public class CSSLCH : CSSColorValue
     /// <param name="c"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslch-csslch-l-c-h-alpha-c">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="h"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslch-csslch-l-c-h-alpha-h">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslch-csslch-l-c-h-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSLCH(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSLCH(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSLCH(CSSColorPercent l, CSSColorPercent c, CSSColorAngle h, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -530,9 +530,9 @@ public class CSSLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent L
     {
-        [ESInline("(__arg1).l")]
+        [Snippet("(__arg1).l")]
         get;
-        [ESInline("((__arg1).l = __arg2)")]
+        [Snippet("((__arg1).l = __arg2)")]
         set;
     }
 
@@ -544,9 +544,9 @@ public class CSSLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent C
     {
-        [ESInline("(__arg1).c")]
+        [Snippet("(__arg1).c")]
         get;
-        [ESInline("((__arg1).c = __arg2)")]
+        [Snippet("((__arg1).c = __arg2)")]
         set;
     }
 
@@ -558,9 +558,9 @@ public class CSSLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorAngle H
     {
-        [ESInline("(__arg1).h")]
+        [Snippet("(__arg1).h")]
         get;
-        [ESInline("((__arg1).h = __arg2)")]
+        [Snippet("((__arg1).h = __arg2)")]
         set;
     }
 
@@ -572,9 +572,9 @@ public class CSSLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -585,7 +585,7 @@ public class CSSLCH : CSSColorValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#csslab">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSLab : CSSColorValue
 {
     /// <summary>
@@ -598,7 +598,7 @@ public class CSSLab : CSSColorValue
     /// <param name="a"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslab-csslab-l-a-b-alpha-a">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="b"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslab-csslab-l-a-b-alpha-b">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-csslab-csslab-l-a-b-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSLab(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSLab(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSLab(CSSColorPercent l, CSSColorNumber a, CSSColorNumber b, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -609,9 +609,9 @@ public class CSSLab : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent L
     {
-        [ESInline("(__arg1).l")]
+        [Snippet("(__arg1).l")]
         get;
-        [ESInline("((__arg1).l = __arg2)")]
+        [Snippet("((__arg1).l = __arg2)")]
         set;
     }
 
@@ -623,9 +623,9 @@ public class CSSLab : CSSColorValue
     /// </remarks>
     public extern CSSColorNumber A
     {
-        [ESInline("(__arg1).a")]
+        [Snippet("(__arg1).a")]
         get;
-        [ESInline("((__arg1).a = __arg2)")]
+        [Snippet("((__arg1).a = __arg2)")]
         set;
     }
 
@@ -637,9 +637,9 @@ public class CSSLab : CSSColorValue
     /// </remarks>
     public extern CSSColorNumber B
     {
-        [ESInline("(__arg1).b")]
+        [Snippet("(__arg1).b")]
         get;
-        [ESInline("((__arg1).b = __arg2)")]
+        [Snippet("((__arg1).b = __arg2)")]
         set;
     }
 
@@ -651,9 +651,9 @@ public class CSSLab : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -664,7 +664,7 @@ public class CSSLab : CSSColorValue
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssmarginrule">CSS Object Model (CSSOM) Module Level 1: 6.4.8 The CSSMarginRule Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMarginRule : CSSRule
 {
     /// <summary>
@@ -675,7 +675,7 @@ public class CSSMarginRule : CSSRule
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -687,7 +687,7 @@ public class CSSMarginRule : CSSRule
     /// </remarks>
     public extern CSSStyleDeclaration Style
     {
-        [ESInline("(__arg1).style")]
+        [Snippet("(__arg1).style")]
         get;
     }
 }
@@ -698,7 +698,7 @@ public class CSSMarginRule : CSSRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathClamp">MDN Web Docs: CSSMathClamp</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathClamp : CSSMathValue
 {
     /// <summary>
@@ -710,7 +710,7 @@ public class CSSMathClamp : CSSMathValue
     /// <param name="lower">A number or CSSNumericValue that represents the minimum value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathClamp/CSSMathClamp">MDN Web Docs: lower</see></param>
     /// <param name="value">A number or CSSNumericValue that represents the preferred value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathClamp/CSSMathClamp">MDN Web Docs: value</see></param>
     /// <param name="upper">A number or CSSNumericValue that represents the maximum value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathClamp/CSSMathClamp">MDN Web Docs: upper</see></param>
-    [ESInline("new CSSMathClamp(__arg1, __arg2, __arg3)")]
+    [Snippet("new CSSMathClamp(__arg1, __arg2, __arg3)")]
     public extern CSSMathClamp(CSSNumberish lower, CSSNumberish value, CSSNumberish upper);
 
     /// <summary>
@@ -721,7 +721,7 @@ public class CSSMathClamp : CSSMathValue
     /// </remarks>
     public extern CSSNumericValue Lower
     {
-        [ESInline("(__arg1).lower")]
+        [Snippet("(__arg1).lower")]
         get;
     }
 
@@ -733,7 +733,7 @@ public class CSSMathClamp : CSSMathValue
     /// </remarks>
     public extern CSSNumericValue Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
     }
 
@@ -745,7 +745,7 @@ public class CSSMathClamp : CSSMathValue
     /// </remarks>
     public extern CSSNumericValue Upper
     {
-        [ESInline("(__arg1).upper")]
+        [Snippet("(__arg1).upper")]
         get;
     }
 }
@@ -756,7 +756,7 @@ public class CSSMathClamp : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathInvert">MDN Web Docs: CSSMathInvert</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathInvert : CSSMathValue
 {
     /// <summary>
@@ -766,7 +766,7 @@ public class CSSMathInvert : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathInvert/CSSMathInvert">MDN Web Docs: CSSMathInvert.CSSMathInvert</see>
     /// </remarks>
     /// <param name="arg">A number or CSSNumericValue that represents the value to invert. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathInvert/CSSMathInvert">MDN Web Docs: arg</see></param>
-    [ESInline("new CSSMathInvert(__arg1)")]
+    [Snippet("new CSSMathInvert(__arg1)")]
     public extern CSSMathInvert(CSSNumberish arg);
 
     /// <summary>
@@ -777,7 +777,7 @@ public class CSSMathInvert : CSSMathValue
     /// </remarks>
     public extern CSSNumericValue Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
     }
 }
@@ -788,7 +788,7 @@ public class CSSMathInvert : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathMax">MDN Web Docs: CSSMathMax</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathMax : CSSMathValue
 {
     /// <summary>
@@ -798,7 +798,7 @@ public class CSSMathMax : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathMax/CSSMathMax">MDN Web Docs: CSSMathMax.CSSMathMax</see>
     /// </remarks>
     /// <param name="args"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathmax-cssmathmax-args-args">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see></param>
-    [ESInline("new CSSMathMax(...__arg1)")]
+    [Snippet("new CSSMathMax(...__arg1)")]
     public extern CSSMathMax(params CSSNumberish[] args);
 
     /// <summary>
@@ -809,7 +809,7 @@ public class CSSMathMax : CSSMathValue
     /// </remarks>
     public extern CSSNumericArray Values
     {
-        [ESInline("(__arg1).values")]
+        [Snippet("(__arg1).values")]
         get;
     }
 }
@@ -820,7 +820,7 @@ public class CSSMathMax : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathMin">MDN Web Docs: CSSMathMin</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathMin : CSSMathValue
 {
     /// <summary>
@@ -830,7 +830,7 @@ public class CSSMathMin : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathMin/CSSMathMin">MDN Web Docs: CSSMathMin.CSSMathMin</see>
     /// </remarks>
     /// <param name="args"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathmin-cssmathmin-args-args">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see></param>
-    [ESInline("new CSSMathMin(...__arg1)")]
+    [Snippet("new CSSMathMin(...__arg1)")]
     public extern CSSMathMin(params CSSNumberish[] args);
 
     /// <summary>
@@ -841,7 +841,7 @@ public class CSSMathMin : CSSMathValue
     /// </remarks>
     public extern CSSNumericArray Values
     {
-        [ESInline("(__arg1).values")]
+        [Snippet("(__arg1).values")]
         get;
     }
 }
@@ -852,7 +852,7 @@ public class CSSMathMin : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathNegate">MDN Web Docs: CSSMathNegate</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathNegate : CSSMathValue
 {
     /// <summary>
@@ -862,7 +862,7 @@ public class CSSMathNegate : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathNegate/CSSMathNegate">MDN Web Docs: CSSMathNegate.CSSMathNegate</see>
     /// </remarks>
     /// <param name="arg">A number or CSSNumericValue that represents the value to negate. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathNegate/CSSMathNegate">MDN Web Docs: arg</see></param>
-    [ESInline("new CSSMathNegate(__arg1)")]
+    [Snippet("new CSSMathNegate(__arg1)")]
     public extern CSSMathNegate(CSSNumberish arg);
 
     /// <summary>
@@ -873,7 +873,7 @@ public class CSSMathNegate : CSSMathValue
     /// </remarks>
     public extern CSSNumericValue Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
     }
 }
@@ -884,7 +884,7 @@ public class CSSMathNegate : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathProduct">MDN Web Docs: CSSMathProduct</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathProduct : CSSMathValue
 {
     /// <summary>
@@ -894,7 +894,7 @@ public class CSSMathProduct : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathProduct/CSSMathProduct">MDN Web Docs: CSSMathProduct.CSSMathProduct</see>
     /// </remarks>
     /// <param name="args"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathproduct-cssmathproduct-args-args">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see></param>
-    [ESInline("new CSSMathProduct(...__arg1)")]
+    [Snippet("new CSSMathProduct(...__arg1)")]
     public extern CSSMathProduct(params CSSNumberish[] args);
 
     /// <summary>
@@ -905,7 +905,7 @@ public class CSSMathProduct : CSSMathValue
     /// </remarks>
     public extern CSSNumericArray Values
     {
-        [ESInline("(__arg1).values")]
+        [Snippet("(__arg1).values")]
         get;
     }
 }
@@ -916,7 +916,7 @@ public class CSSMathProduct : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathSum">MDN Web Docs: CSSMathSum</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathSum : CSSMathValue
 {
     /// <summary>
@@ -926,7 +926,7 @@ public class CSSMathSum : CSSMathValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathSum/CSSMathSum">MDN Web Docs: CSSMathSum.CSSMathSum</see>
     /// </remarks>
     /// <param name="args"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssmathsum-cssmathsum-args-args">CSS Typed OM Level 1: 4.3.4 Complex Numeric Values: CSSMathValue objects</see></param>
-    [ESInline("new CSSMathSum(...__arg1)")]
+    [Snippet("new CSSMathSum(...__arg1)")]
     public extern CSSMathSum(params CSSNumberish[] args);
 
     /// <summary>
@@ -937,7 +937,7 @@ public class CSSMathSum : CSSMathValue
     /// </remarks>
     public extern CSSNumericArray Values
     {
-        [ESInline("(__arg1).values")]
+        [Snippet("(__arg1).values")]
         get;
     }
 }
@@ -948,7 +948,7 @@ public class CSSMathSum : CSSMathValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMathValue">MDN Web Docs: CSSMathValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMathValue : CSSNumericValue
 {
     /// <summary>
@@ -959,7 +959,7 @@ public class CSSMathValue : CSSNumericValue
     /// </remarks>
     public extern CSSMathOperator Operator
     {
-        [ESInline("(__arg1).operator")]
+        [Snippet("(__arg1).operator")]
         get;
     }
 }
@@ -970,7 +970,7 @@ public class CSSMathValue : CSSNumericValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMatrixComponent">MDN Web Docs: CSSMatrixComponent</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMatrixComponent : CSSTransformComponent
 {
     /// <summary>
@@ -981,7 +981,7 @@ public class CSSMatrixComponent : CSSTransformComponent
     /// </remarks>
     /// <param name="matrix">A 2d or 3d matrix. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMatrixComponent/CSSMatrixComponent">MDN Web Docs: matrix</see></param>
     /// <param name="options">An object with the following property: is2D A boolean indicating whether the constructed CSSMatrixComponent should be treated as a 2D matrix. If omitted, this defaults to the value of matrix&apos;s own is2D property. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMatrixComponent/CSSMatrixComponent">MDN Web Docs: options</see></param>
-    [ESInline("new CSSMatrixComponent(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new CSSMatrixComponent(__arg1, (__arg2 ?? undefined))")]
     public extern CSSMatrixComponent(DOMMatrixReadOnly matrix, CSSMatrixComponentOptions? options = default);
 
     /// <summary>
@@ -992,9 +992,9 @@ public class CSSMatrixComponent : CSSTransformComponent
     /// </remarks>
     public extern DOMMatrix Matrix
     {
-        [ESInline("(__arg1).matrix")]
+        [Snippet("(__arg1).matrix")]
         get;
-        [ESInline("((__arg1).matrix = __arg2)")]
+        [Snippet("((__arg1).matrix = __arg2)")]
         set;
     }
 }
@@ -1005,7 +1005,7 @@ public class CSSMatrixComponent : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSMediaRule">MDN Web Docs: CSSMediaRule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSMediaRule : CSSConditionRule
 {
     /// <summary>
@@ -1016,7 +1016,7 @@ public class CSSMediaRule : CSSConditionRule
     /// </remarks>
     public extern MediaList Media
     {
-        [ESInline("(__arg1).media")]
+        [Snippet("(__arg1).media")]
         get;
     }
 
@@ -1028,7 +1028,7 @@ public class CSSMediaRule : CSSConditionRule
     /// </remarks>
     public extern bool Matches
     {
-        [ESInline("(__arg1).matches")]
+        [Snippet("(__arg1).matches")]
         get;
     }
 }
@@ -1039,7 +1039,7 @@ public class CSSMediaRule : CSSConditionRule
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssnamespacerule">CSS Object Model (CSSOM) Module Level 1: 6.4.9 The CSSNamespaceRule Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSNamespaceRule : CSSRule
 {
     /// <summary>
@@ -1050,7 +1050,7 @@ public class CSSNamespaceRule : CSSRule
     /// </remarks>
     public extern string NamespaceURI
     {
-        [ESInline("(__arg1).namespaceURI")]
+        [Snippet("(__arg1).namespaceURI")]
         get;
     }
 
@@ -1062,7 +1062,7 @@ public class CSSNamespaceRule : CSSRule
     /// </remarks>
     public extern string Prefix
     {
-        [ESInline("(__arg1).prefix")]
+        [Snippet("(__arg1).prefix")]
         get;
     }
 }
@@ -1073,7 +1073,7 @@ public class CSSNamespaceRule : CSSRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSNumericArray">MDN Web Docs: CSSNumericArray</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSNumericArray : IEnumerable<CSSNumericValue>
 {
     /// <summary>
@@ -1093,7 +1093,7 @@ public class CSSNumericArray : IEnumerable<CSSNumericValue>
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 
@@ -1106,7 +1106,7 @@ public class CSSNumericArray : IEnumerable<CSSNumericValue>
     /// <param name="index">WebIDL 参数 index：unsigned long。调用时必须传入。 <see href="https://drafts.css-houdini.org/css-typed-om-1/">CSS Typed OM Level 1: index</see></param>
     public extern CSSNumericValue this[uint index]
     {
-        [ESInline("(__arg1)[__arg2]")]
+        [Snippet("(__arg1)[__arg2]")]
         get;
     }
 }
@@ -1117,7 +1117,7 @@ public class CSSNumericArray : IEnumerable<CSSNumericValue>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSNumericValue">MDN Web Docs: CSSNumericValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSNumericValue : CSSStyleValue
 {
     /// <summary>
@@ -1128,7 +1128,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-add-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSMathSum, or a CSSUnitValue if this and every argument share the same unit.</returns>
-    [ESInline("(__arg1).add(...__arg2)")]
+    [Snippet("(__arg1).add(...__arg2)")]
     public extern CSSNumericValue Add(params CSSNumberish[] values);
 
     /// <summary>
@@ -1139,7 +1139,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-sub-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSMathSum, or a CSSUnitValue if this and every argument share the same unit.</returns>
-    [ESInline("(__arg1).sub(...__arg2)")]
+    [Snippet("(__arg1).sub(...__arg2)")]
     public extern CSSNumericValue Sub(params CSSNumberish[] values);
 
     /// <summary>
@@ -1150,7 +1150,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-mul-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSMathProduct, or a CSSUnitValue if this and every argument are plain numbers, or all but one of them are.</returns>
-    [ESInline("(__arg1).mul(...__arg2)")]
+    [Snippet("(__arg1).mul(...__arg2)")]
     public extern CSSNumericValue Mul(params CSSNumberish[] values);
 
     /// <summary>
@@ -1161,7 +1161,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-div-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSMathProduct, or a CSSUnitValue if this and every argument are plain numbers, or all but one of them are.</returns>
-    [ESInline("(__arg1).div(...__arg2)")]
+    [Snippet("(__arg1).div(...__arg2)")]
     public extern CSSNumericValue Div(params CSSNumberish[] values);
 
     /// <summary>
@@ -1172,7 +1172,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-min-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSUnitValue.</returns>
-    [ESInline("(__arg1).min(...__arg2)")]
+    [Snippet("(__arg1).min(...__arg2)")]
     public extern CSSNumericValue Min(params CSSNumberish[] values);
 
     /// <summary>
@@ -1183,7 +1183,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="values"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-max-values-values">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSUnitValue.</returns>
-    [ESInline("(__arg1).max(...__arg2)")]
+    [Snippet("(__arg1).max(...__arg2)")]
     public extern CSSNumericValue Max(params CSSNumberish[] values);
 
     /// <summary>
@@ -1194,7 +1194,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="value"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-equals-value-value">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A boolean value.</returns>
-    [ESInline("(__arg1).equals(...__arg2)")]
+    [Snippet("(__arg1).equals(...__arg2)")]
     public extern bool Equals(params CSSNumberish[] value);
 
     /// <summary>
@@ -1205,7 +1205,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="unit">The unit to which you want to convert. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSNumericValue/to">MDN Web Docs: unit</see></param>
     /// <returns>A CSSUnitValue.</returns>
-    [ESInline("(__arg1).to(__arg2)")]
+    [Snippet("(__arg1).to(__arg2)")]
     public extern CSSUnitValue To(string unit);
 
     /// <summary>
@@ -1216,7 +1216,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="units"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssnumericvalue-tosum-units-units">CSS Typed OM Level 1: 4.3.1 Common Numeric Operations, and the CSSNumericValue Superclass</see></param>
     /// <returns>A CSSMathSum.</returns>
-    [ESInline("(__arg1).toSum(...__arg2)")]
+    [Snippet("(__arg1).toSum(...__arg2)")]
     public extern CSSMathSum ToSum(params string[] units);
 
     /// <summary>
@@ -1226,7 +1226,7 @@ public class CSSNumericValue : CSSStyleValue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSNumericValue/type">MDN Web Docs: CSSNumericValue.type</see>
     /// </remarks>
     /// <returns>A CSSNumericType dictionary, which contains the following properties: length angle time frequency resolution flex percent percentHint For each property except percentHint, the value is an integer representing the power of that unit. For example, a numeric value of calc(1px * 1em) will return { length: 2 }. The percentHint property is a string that indicates the type of value that the percent is applied to. The string value is the same as the type properties: &quot;length&quot;, &quot;angle&quot;, &quot;time&quot;, &quot;frequency&quot;, &quot;resolution&quot;, &quot;flex&quot;, or &quot;percent&quot;. It indicates that the type actually holds a percentage, but that percentage will eventually resolve to the hinted base type, and so has been replaced with it in the type.</returns>
-    [ESInline("(__arg1).type()")]
+    [Snippet("(__arg1).type()")]
     public extern CSSNumericType Type();
 
     /// <summary>
@@ -1237,7 +1237,7 @@ public class CSSNumericValue : CSSStyleValue
     /// </remarks>
     /// <param name="cssText">a string containing numeric and unit parts. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSNumericValue/parse_static">MDN Web Docs: cssText</see></param>
     /// <returns>A CSSNumericValue.</returns>
-    [ESInline("CSSNumericValue.parse(__arg1)")]
+    [Snippet("CSSNumericValue.parse(__arg1)")]
     public static extern CSSNumericValue Parse(string cssText);
 }
 
@@ -1247,7 +1247,7 @@ public class CSSNumericValue : CSSStyleValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#cssoklch">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSOKLCH : CSSColorValue
 {
     /// <summary>
@@ -1260,7 +1260,7 @@ public class CSSOKLCH : CSSColorValue
     /// <param name="c"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklch-cssoklch-l-c-h-alpha-c">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="h"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklch-cssoklch-l-c-h-alpha-h">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklch-cssoklch-l-c-h-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSOKLCH(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSOKLCH(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSOKLCH(CSSColorPercent l, CSSColorPercent c, CSSColorAngle h, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -1271,9 +1271,9 @@ public class CSSOKLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent L
     {
-        [ESInline("(__arg1).l")]
+        [Snippet("(__arg1).l")]
         get;
-        [ESInline("((__arg1).l = __arg2)")]
+        [Snippet("((__arg1).l = __arg2)")]
         set;
     }
 
@@ -1285,9 +1285,9 @@ public class CSSOKLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent C
     {
-        [ESInline("(__arg1).c")]
+        [Snippet("(__arg1).c")]
         get;
-        [ESInline("((__arg1).c = __arg2)")]
+        [Snippet("((__arg1).c = __arg2)")]
         set;
     }
 
@@ -1299,9 +1299,9 @@ public class CSSOKLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorAngle H
     {
-        [ESInline("(__arg1).h")]
+        [Snippet("(__arg1).h")]
         get;
-        [ESInline("((__arg1).h = __arg2)")]
+        [Snippet("((__arg1).h = __arg2)")]
         set;
     }
 
@@ -1313,9 +1313,9 @@ public class CSSOKLCH : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -1326,7 +1326,7 @@ public class CSSOKLCH : CSSColorValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#cssoklab">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSOKLab : CSSColorValue
 {
     /// <summary>
@@ -1339,7 +1339,7 @@ public class CSSOKLab : CSSColorValue
     /// <param name="a"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklab-cssoklab-l-a-b-alpha-a">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="b"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklab-cssoklab-l-a-b-alpha-b">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssoklab-cssoklab-l-a-b-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSOKLab(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSOKLab(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSOKLab(CSSColorPercent l, CSSColorNumber a, CSSColorNumber b, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -1350,9 +1350,9 @@ public class CSSOKLab : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent L
     {
-        [ESInline("(__arg1).l")]
+        [Snippet("(__arg1).l")]
         get;
-        [ESInline("((__arg1).l = __arg2)")]
+        [Snippet("((__arg1).l = __arg2)")]
         set;
     }
 
@@ -1364,9 +1364,9 @@ public class CSSOKLab : CSSColorValue
     /// </remarks>
     public extern CSSColorNumber A
     {
-        [ESInline("(__arg1).a")]
+        [Snippet("(__arg1).a")]
         get;
-        [ESInline("((__arg1).a = __arg2)")]
+        [Snippet("((__arg1).a = __arg2)")]
         set;
     }
 
@@ -1378,9 +1378,9 @@ public class CSSOKLab : CSSColorValue
     /// </remarks>
     public extern CSSColorNumber B
     {
-        [ESInline("(__arg1).b")]
+        [Snippet("(__arg1).b")]
         get;
-        [ESInline("((__arg1).b = __arg2)")]
+        [Snippet("((__arg1).b = __arg2)")]
         set;
     }
 
@@ -1392,9 +1392,9 @@ public class CSSOKLab : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -1405,7 +1405,7 @@ public class CSSOKLab : CSSColorValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSPageDescriptors">MDN Web Docs: CSSPageDescriptors</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSPageDescriptors : CSSStyleDeclaration
 {
     /// <summary>
@@ -1416,9 +1416,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Margin
     {
-        [ESInline("(__arg1).margin")]
+        [Snippet("(__arg1).margin")]
         get;
-        [ESInline("((__arg1).margin = __arg2)")]
+        [Snippet("((__arg1).margin = __arg2)")]
         set;
     }
 
@@ -1430,9 +1430,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string MarginTop
     {
-        [ESInline("(__arg1).marginTop")]
+        [Snippet("(__arg1).marginTop")]
         get;
-        [ESInline("((__arg1).marginTop = __arg2)")]
+        [Snippet("((__arg1).marginTop = __arg2)")]
         set;
     }
 
@@ -1444,9 +1444,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string MarginRight
     {
-        [ESInline("(__arg1).marginRight")]
+        [Snippet("(__arg1).marginRight")]
         get;
-        [ESInline("((__arg1).marginRight = __arg2)")]
+        [Snippet("((__arg1).marginRight = __arg2)")]
         set;
     }
 
@@ -1458,9 +1458,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string MarginBottom
     {
-        [ESInline("(__arg1).marginBottom")]
+        [Snippet("(__arg1).marginBottom")]
         get;
-        [ESInline("((__arg1).marginBottom = __arg2)")]
+        [Snippet("((__arg1).marginBottom = __arg2)")]
         set;
     }
 
@@ -1472,9 +1472,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string MarginLeft
     {
-        [ESInline("(__arg1).marginLeft")]
+        [Snippet("(__arg1).marginLeft")]
         get;
-        [ESInline("((__arg1).marginLeft = __arg2)")]
+        [Snippet("((__arg1).marginLeft = __arg2)")]
         set;
     }
 
@@ -1486,9 +1486,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Margin_Top
     {
-        [ESInline("(__arg1)[\u0022margin-top\u0022]")]
+        [Snippet("(__arg1)[\u0022margin-top\u0022]")]
         get;
-        [ESInline("((__arg1)[\u0022margin-top\u0022] = __arg2)")]
+        [Snippet("((__arg1)[\u0022margin-top\u0022] = __arg2)")]
         set;
     }
 
@@ -1500,9 +1500,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Margin_Right
     {
-        [ESInline("(__arg1)[\u0022margin-right\u0022]")]
+        [Snippet("(__arg1)[\u0022margin-right\u0022]")]
         get;
-        [ESInline("((__arg1)[\u0022margin-right\u0022] = __arg2)")]
+        [Snippet("((__arg1)[\u0022margin-right\u0022] = __arg2)")]
         set;
     }
 
@@ -1514,9 +1514,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Margin_Bottom
     {
-        [ESInline("(__arg1)[\u0022margin-bottom\u0022]")]
+        [Snippet("(__arg1)[\u0022margin-bottom\u0022]")]
         get;
-        [ESInline("((__arg1)[\u0022margin-bottom\u0022] = __arg2)")]
+        [Snippet("((__arg1)[\u0022margin-bottom\u0022] = __arg2)")]
         set;
     }
 
@@ -1528,9 +1528,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Margin_Left
     {
-        [ESInline("(__arg1)[\u0022margin-left\u0022]")]
+        [Snippet("(__arg1)[\u0022margin-left\u0022]")]
         get;
-        [ESInline("((__arg1)[\u0022margin-left\u0022] = __arg2)")]
+        [Snippet("((__arg1)[\u0022margin-left\u0022] = __arg2)")]
         set;
     }
 
@@ -1542,9 +1542,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Size
     {
-        [ESInline("(__arg1).size")]
+        [Snippet("(__arg1).size")]
         get;
-        [ESInline("((__arg1).size = __arg2)")]
+        [Snippet("((__arg1).size = __arg2)")]
         set;
     }
 
@@ -1556,9 +1556,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string PageOrientation
     {
-        [ESInline("(__arg1).pageOrientation")]
+        [Snippet("(__arg1).pageOrientation")]
         get;
-        [ESInline("((__arg1).pageOrientation = __arg2)")]
+        [Snippet("((__arg1).pageOrientation = __arg2)")]
         set;
     }
 
@@ -1570,9 +1570,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Page_Orientation
     {
-        [ESInline("(__arg1)[\u0022page-orientation\u0022]")]
+        [Snippet("(__arg1)[\u0022page-orientation\u0022]")]
         get;
-        [ESInline("((__arg1)[\u0022page-orientation\u0022] = __arg2)")]
+        [Snippet("((__arg1)[\u0022page-orientation\u0022] = __arg2)")]
         set;
     }
 
@@ -1584,9 +1584,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Marks
     {
-        [ESInline("(__arg1).marks")]
+        [Snippet("(__arg1).marks")]
         get;
-        [ESInline("((__arg1).marks = __arg2)")]
+        [Snippet("((__arg1).marks = __arg2)")]
         set;
     }
 
@@ -1598,9 +1598,9 @@ public class CSSPageDescriptors : CSSStyleDeclaration
     /// </remarks>
     public extern string Bleed
     {
-        [ESInline("(__arg1).bleed")]
+        [Snippet("(__arg1).bleed")]
         get;
-        [ESInline("((__arg1).bleed = __arg2)")]
+        [Snippet("((__arg1).bleed = __arg2)")]
         set;
     }
 }
@@ -1611,7 +1611,7 @@ public class CSSPageDescriptors : CSSStyleDeclaration
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#csspagerule">CSS Object Model (CSSOM) Module Level 1: 6.4.7 The CSSPageRule Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSPageRule : CSSGroupingRule
 {
     /// <summary>
@@ -1622,9 +1622,9 @@ public class CSSPageRule : CSSGroupingRule
     /// </remarks>
     public extern string SelectorText
     {
-        [ESInline("(__arg1).selectorText")]
+        [Snippet("(__arg1).selectorText")]
         get;
-        [ESInline("((__arg1).selectorText = __arg2)")]
+        [Snippet("((__arg1).selectorText = __arg2)")]
         set;
     }
 
@@ -1636,7 +1636,7 @@ public class CSSPageRule : CSSGroupingRule
     /// </remarks>
     public extern CSSPageDescriptors Style
     {
-        [ESInline("(__arg1).style")]
+        [Snippet("(__arg1).style")]
         get;
     }
 }
@@ -1647,7 +1647,7 @@ public class CSSPageRule : CSSGroupingRule
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparseratrule">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSParserAtRule : CSSParserRule
 {
     /// <summary>
@@ -1659,7 +1659,7 @@ public class CSSParserAtRule : CSSParserRule
     /// <param name="name"><see href="https://wicg.github.io/css-parser-api/#dom-cssparseratrule-cssparseratrule-name-prelude-body-name">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="prelude"><see href="https://wicg.github.io/css-parser-api/#dom-cssparseratrule-cssparseratrule-name-prelude-body-prelude">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="body"><see href="https://wicg.github.io/css-parser-api/#dom-cssparseratrule-cssparseratrule-name-prelude-body-body">CSS Parser API: 3 Parser Values</see></param>
-    [ESInline("new CSSParserAtRule(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [Snippet("new CSSParserAtRule(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern CSSParserAtRule(string name, CSSToken[] prelude, CSSParserRule[]? body = default);
 
     /// <summary>
@@ -1670,7 +1670,7 @@ public class CSSParserAtRule : CSSParserRule
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -1682,7 +1682,7 @@ public class CSSParserAtRule : CSSParserRule
     /// </remarks>
     public extern FrozenSet<CSSParserValue> Prelude
     {
-        [ESInline("(__arg1).prelude")]
+        [Snippet("(__arg1).prelude")]
         get;
     }
 
@@ -1694,7 +1694,7 @@ public class CSSParserAtRule : CSSParserRule
     /// </remarks>
     public extern FrozenSet<CSSParserRule>? Body
     {
-        [ESInline("(__arg1).body")]
+        [Snippet("(__arg1).body")]
         get;
     }
 }
@@ -1705,7 +1705,7 @@ public class CSSParserAtRule : CSSParserRule
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparserblock">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSParserBlock : CSSParserValue
 {
     /// <summary>
@@ -1716,7 +1716,7 @@ public class CSSParserBlock : CSSParserValue
     /// </remarks>
     /// <param name="name"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserblock-cssparserblock-name-body-name">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="body"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserblock-cssparserblock-name-body-body">CSS Parser API: 3 Parser Values</see></param>
-    [ESInline("new CSSParserBlock(__arg1, __arg2)")]
+    [Snippet("new CSSParserBlock(__arg1, __arg2)")]
     public extern CSSParserBlock(string name, CSSParserValue[] body);
 
     /// <summary>
@@ -1727,7 +1727,7 @@ public class CSSParserBlock : CSSParserValue
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -1739,7 +1739,7 @@ public class CSSParserBlock : CSSParserValue
     /// </remarks>
     public extern FrozenSet<CSSParserValue> Body
     {
-        [ESInline("(__arg1).body")]
+        [Snippet("(__arg1).body")]
         get;
     }
 }
@@ -1750,7 +1750,7 @@ public class CSSParserBlock : CSSParserValue
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparserdeclaration">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSParserDeclaration : CSSParserRule
 {
     /// <summary>
@@ -1761,7 +1761,7 @@ public class CSSParserDeclaration : CSSParserRule
     /// </remarks>
     /// <param name="name"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserdeclaration-cssparserdeclaration-name-body-name">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="body"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserdeclaration-cssparserdeclaration-name-body-body">CSS Parser API: 3 Parser Values</see></param>
-    [ESInline("new CSSParserDeclaration(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new CSSParserDeclaration(__arg1, (__arg2 ?? undefined))")]
     public extern CSSParserDeclaration(string name, CSSParserRule[]? body = default);
 
     /// <summary>
@@ -1772,7 +1772,7 @@ public class CSSParserDeclaration : CSSParserRule
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -1784,7 +1784,7 @@ public class CSSParserDeclaration : CSSParserRule
     /// </remarks>
     public extern FrozenSet<CSSParserValue> Body
     {
-        [ESInline("(__arg1).body")]
+        [Snippet("(__arg1).body")]
         get;
     }
 }
@@ -1795,7 +1795,7 @@ public class CSSParserDeclaration : CSSParserRule
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparserfunction">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSParserFunction : CSSParserValue
 {
     /// <summary>
@@ -1806,7 +1806,7 @@ public class CSSParserFunction : CSSParserValue
     /// </remarks>
     /// <param name="name"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserfunction-cssparserfunction-name-args-name">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="args"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserfunction-cssparserfunction-name-args-args">CSS Parser API: 3 Parser Values</see></param>
-    [ESInline("new CSSParserFunction(__arg1, __arg2)")]
+    [Snippet("new CSSParserFunction(__arg1, __arg2)")]
     public extern CSSParserFunction(string name, CSSParserValue[][] args);
 
     /// <summary>
@@ -1817,7 +1817,7 @@ public class CSSParserFunction : CSSParserValue
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -1829,7 +1829,7 @@ public class CSSParserFunction : CSSParserValue
     /// </remarks>
     public extern FrozenSet<FrozenSet<CSSParserValue>> Args
     {
-        [ESInline("(__arg1).args")]
+        [Snippet("(__arg1).args")]
         get;
     }
 }
@@ -1840,7 +1840,7 @@ public class CSSParserFunction : CSSParserValue
 /// <remarks>
 /// <see href="https://wicg.github.io/css-parser-api/#cssparserqualifiedrule">CSS Parser API: 3 Parser Values</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSParserQualifiedRule : CSSParserRule
 {
     /// <summary>
@@ -1851,7 +1851,7 @@ public class CSSParserQualifiedRule : CSSParserRule
     /// </remarks>
     /// <param name="prelude"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserqualifiedrule-cssparserqualifiedrule-prelude-body-prelude">CSS Parser API: 3 Parser Values</see></param>
     /// <param name="body"><see href="https://wicg.github.io/css-parser-api/#dom-cssparserqualifiedrule-cssparserqualifiedrule-prelude-body-body">CSS Parser API: 3 Parser Values</see></param>
-    [ESInline("new CSSParserQualifiedRule(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new CSSParserQualifiedRule(__arg1, (__arg2 ?? undefined))")]
     public extern CSSParserQualifiedRule(CSSToken[] prelude, CSSParserRule[]? body = default);
 
     /// <summary>
@@ -1862,7 +1862,7 @@ public class CSSParserQualifiedRule : CSSParserRule
     /// </remarks>
     public extern FrozenSet<CSSParserValue> Prelude
     {
-        [ESInline("(__arg1).prelude")]
+        [Snippet("(__arg1).prelude")]
         get;
     }
 
@@ -1874,7 +1874,7 @@ public class CSSParserQualifiedRule : CSSParserRule
     /// </remarks>
     public extern FrozenSet<CSSParserRule> Body
     {
-        [ESInline("(__arg1).body")]
+        [Snippet("(__arg1).body")]
         get;
     }
 }
@@ -1885,7 +1885,7 @@ public class CSSParserQualifiedRule : CSSParserRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSPerspective">MDN Web Docs: CSSPerspective</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSPerspective : CSSTransformComponent
 {
     /// <summary>
@@ -1895,7 +1895,7 @@ public class CSSPerspective : CSSTransformComponent
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSPerspective/CSSPerspective">MDN Web Docs: CSSPerspective.CSSPerspective</see>
     /// </remarks>
     /// <param name="length">A value for the distance from z=0 of the CSSPerspective object to be constructed. This must be a &lt;length&gt;. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSPerspective/CSSPerspective">MDN Web Docs: length</see></param>
-    [ESInline("new CSSPerspective(__arg1)")]
+    [Snippet("new CSSPerspective(__arg1)")]
     public extern CSSPerspective(CSSPerspectiveValue length);
 
     /// <summary>
@@ -1906,9 +1906,9 @@ public class CSSPerspective : CSSTransformComponent
     /// </remarks>
     public extern CSSPerspectiveValue Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
-        [ESInline("((__arg1).length = __arg2)")]
+        [Snippet("((__arg1).length = __arg2)")]
         set;
     }
 }
@@ -1919,7 +1919,7 @@ public class CSSPerspective : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSPropertyRule">MDN Web Docs: CSSPropertyRule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSPropertyRule : CSSRule
 {
     /// <summary>
@@ -1930,7 +1930,7 @@ public class CSSPropertyRule : CSSRule
     /// </remarks>
     public extern string Name
     {
-        [ESInline("(__arg1).name")]
+        [Snippet("(__arg1).name")]
         get;
     }
 
@@ -1942,7 +1942,7 @@ public class CSSPropertyRule : CSSRule
     /// </remarks>
     public extern string Syntax
     {
-        [ESInline("(__arg1).syntax")]
+        [Snippet("(__arg1).syntax")]
         get;
     }
 
@@ -1954,7 +1954,7 @@ public class CSSPropertyRule : CSSRule
     /// </remarks>
     public extern bool Inherits
     {
-        [ESInline("(__arg1).inherits")]
+        [Snippet("(__arg1).inherits")]
         get;
     }
 
@@ -1966,7 +1966,7 @@ public class CSSPropertyRule : CSSRule
     /// </remarks>
     public extern string? InitialValue
     {
-        [ESInline("(__arg1).initialValue")]
+        [Snippet("(__arg1).initialValue")]
         get;
     }
 }
@@ -1977,7 +1977,7 @@ public class CSSPropertyRule : CSSRule
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-typed-om-1/#cssrgb">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSRGB : CSSColorValue
 {
     /// <summary>
@@ -1990,7 +1990,7 @@ public class CSSRGB : CSSColorValue
     /// <param name="g"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssrgb-cssrgb-r-g-b-alpha-g">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="b"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssrgb-cssrgb-r-g-b-alpha-b">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
     /// <param name="alpha"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssrgb-cssrgb-r-g-b-alpha-alpha">CSS Typed OM Level 1: 4.6 CSSColorValue objects</see></param>
-    [ESInline("new CSSRGB(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("new CSSRGB(__arg1, __arg2, __arg3, (__arg4 ?? undefined))")]
     public extern CSSRGB(CSSColorRGBComp r, CSSColorRGBComp g, CSSColorRGBComp b, CSSColorPercent? alpha = default);
 
     /// <summary>
@@ -2001,9 +2001,9 @@ public class CSSRGB : CSSColorValue
     /// </remarks>
     public extern CSSColorRGBComp R
     {
-        [ESInline("(__arg1).r")]
+        [Snippet("(__arg1).r")]
         get;
-        [ESInline("((__arg1).r = __arg2)")]
+        [Snippet("((__arg1).r = __arg2)")]
         set;
     }
 
@@ -2015,9 +2015,9 @@ public class CSSRGB : CSSColorValue
     /// </remarks>
     public extern CSSColorRGBComp G
     {
-        [ESInline("(__arg1).g")]
+        [Snippet("(__arg1).g")]
         get;
-        [ESInline("((__arg1).g = __arg2)")]
+        [Snippet("((__arg1).g = __arg2)")]
         set;
     }
 
@@ -2029,9 +2029,9 @@ public class CSSRGB : CSSColorValue
     /// </remarks>
     public extern CSSColorRGBComp B
     {
-        [ESInline("(__arg1).b")]
+        [Snippet("(__arg1).b")]
         get;
-        [ESInline("((__arg1).b = __arg2)")]
+        [Snippet("((__arg1).b = __arg2)")]
         set;
     }
 
@@ -2043,9 +2043,9 @@ public class CSSRGB : CSSColorValue
     /// </remarks>
     public extern CSSColorPercent Alpha
     {
-        [ESInline("(__arg1).alpha")]
+        [Snippet("(__arg1).alpha")]
         get;
-        [ESInline("((__arg1).alpha = __arg2)")]
+        [Snippet("((__arg1).alpha = __arg2)")]
         set;
     }
 }
@@ -2056,7 +2056,7 @@ public class CSSRGB : CSSColorValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate">MDN Web Docs: CSSRotate</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSRotate : CSSTransformComponent
 {
     /// <summary>
@@ -2066,7 +2066,7 @@ public class CSSRotate : CSSTransformComponent
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate/CSSRotate">MDN Web Docs: CSSRotate.CSSRotate</see>
     /// </remarks>
     /// <param name="angle">A value for the angle of rotation of the CSSRotate object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate/CSSRotate">MDN Web Docs: angle</see></param>
-    [ESInline("new CSSRotate(__arg1)")]
+    [Snippet("new CSSRotate(__arg1)")]
     public extern CSSRotate(CSSNumericValue angle);
 
     /// <summary>
@@ -2079,7 +2079,7 @@ public class CSSRotate : CSSTransformComponent
     /// <param name="y">A number or CSSNumericValue value indicating the y-coordinate of the rotation axis vector of the CSSRotate object to be constructed. Only used, and required, when constructing a 3D rotation. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate/CSSRotate">MDN Web Docs: y</see></param>
     /// <param name="z">A number or CSSNumericValue value indicating the z-coordinate of the rotation axis vector of the CSSRotate object to be constructed. Only used, and required, when constructing a 3D rotation. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate/CSSRotate">MDN Web Docs: z</see></param>
     /// <param name="angle">A value for the angle of rotation of the CSSRotate object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRotate/CSSRotate">MDN Web Docs: angle</see></param>
-    [ESInline("new CSSRotate(__arg1, __arg2, __arg3, __arg4)")]
+    [Snippet("new CSSRotate(__arg1, __arg2, __arg3, __arg4)")]
     public extern CSSRotate(CSSNumberish x, CSSNumberish y, CSSNumberish z, CSSNumericValue angle);
 
     /// <summary>
@@ -2090,9 +2090,9 @@ public class CSSRotate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish X
     {
-        [ESInline("(__arg1).x")]
+        [Snippet("(__arg1).x")]
         get;
-        [ESInline("((__arg1).x = __arg2)")]
+        [Snippet("((__arg1).x = __arg2)")]
         set;
     }
 
@@ -2104,9 +2104,9 @@ public class CSSRotate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish Y
     {
-        [ESInline("(__arg1).y")]
+        [Snippet("(__arg1).y")]
         get;
-        [ESInline("((__arg1).y = __arg2)")]
+        [Snippet("((__arg1).y = __arg2)")]
         set;
     }
 
@@ -2118,9 +2118,9 @@ public class CSSRotate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish Z
     {
-        [ESInline("(__arg1).z")]
+        [Snippet("(__arg1).z")]
         get;
-        [ESInline("((__arg1).z = __arg2)")]
+        [Snippet("((__arg1).z = __arg2)")]
         set;
     }
 
@@ -2132,9 +2132,9 @@ public class CSSRotate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Angle
     {
-        [ESInline("(__arg1).angle")]
+        [Snippet("(__arg1).angle")]
         get;
-        [ESInline("((__arg1).angle = __arg2)")]
+        [Snippet("((__arg1).angle = __arg2)")]
         set;
     }
 }
@@ -2145,7 +2145,7 @@ public class CSSRotate : CSSTransformComponent
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssrulelist">CSS Object Model (CSSOM) Module Level 1: 6.4.1 The CSSRuleList Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSRuleList
 {
     /// <summary>
@@ -2156,7 +2156,7 @@ public class CSSRuleList
     /// </remarks>
     /// <param name="index">An integer. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRuleList/item">MDN Web Docs: index</see></param>
     /// <returns>A CSSRule.</returns>
-    [ESInline("(__arg1).item(__arg2)")]
+    [Snippet("(__arg1).item(__arg2)")]
     public extern CSSRule? GetItem(uint index);
 
     /// <summary>
@@ -2167,7 +2167,7 @@ public class CSSRuleList
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 }
@@ -2178,7 +2178,7 @@ public class CSSRuleList
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSScale">MDN Web Docs: CSSScale</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSScale : CSSTransformComponent
 {
     /// <summary>
@@ -2190,7 +2190,7 @@ public class CSSScale : CSSTransformComponent
     /// <param name="x">A value for the x-axis of the CSSScale object to be constructed. This must either be a number (which is wrapped into a CSSUnitValue of unit: &quot;number&quot;) or a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSScale/CSSScale">MDN Web Docs: x</see></param>
     /// <param name="y">A value for the y-axis of the CSSScale object to be constructed. This must either be a number (which is wrapped into a CSSUnitValue of unit: &quot;number&quot;) or a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSScale/CSSScale">MDN Web Docs: y</see></param>
     /// <param name="z">A value for the z-axis of the CSSScale object to be constructed. This must either be a number (which is wrapped into a CSSUnitValue of unit: &quot;number&quot;) or a CSSNumericValue. If a value is passed, the value of is2D will be set to false. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSScale/CSSScale">MDN Web Docs: z</see></param>
-    [ESInline("new CSSScale(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [Snippet("new CSSScale(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern CSSScale(CSSNumberish x, CSSNumberish y, CSSNumberish? z = default);
 
     /// <summary>
@@ -2201,9 +2201,9 @@ public class CSSScale : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish X
     {
-        [ESInline("(__arg1).x")]
+        [Snippet("(__arg1).x")]
         get;
-        [ESInline("((__arg1).x = __arg2)")]
+        [Snippet("((__arg1).x = __arg2)")]
         set;
     }
 
@@ -2215,9 +2215,9 @@ public class CSSScale : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish Y
     {
-        [ESInline("(__arg1).y")]
+        [Snippet("(__arg1).y")]
         get;
-        [ESInline("((__arg1).y = __arg2)")]
+        [Snippet("((__arg1).y = __arg2)")]
         set;
     }
 
@@ -2229,9 +2229,9 @@ public class CSSScale : CSSTransformComponent
     /// </remarks>
     public extern CSSNumberish Z
     {
-        [ESInline("(__arg1).z")]
+        [Snippet("(__arg1).z")]
         get;
-        [ESInline("((__arg1).z = __arg2)")]
+        [Snippet("((__arg1).z = __arg2)")]
         set;
     }
 }
@@ -2242,7 +2242,7 @@ public class CSSScale : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkew">MDN Web Docs: CSSSkew</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSSkew : CSSTransformComponent
 {
     /// <summary>
@@ -2253,7 +2253,7 @@ public class CSSSkew : CSSTransformComponent
     /// </remarks>
     /// <param name="ax">A value for the ax (x-axis) angle of the CSSSkew object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkew/CSSSkew">MDN Web Docs: ax</see></param>
     /// <param name="ay">A value for the ay (y-axis) angle of the CSSSkew object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkew/CSSSkew">MDN Web Docs: ay</see></param>
-    [ESInline("new CSSSkew(__arg1, __arg2)")]
+    [Snippet("new CSSSkew(__arg1, __arg2)")]
     public extern CSSSkew(CSSNumericValue ax, CSSNumericValue ay);
 
     /// <summary>
@@ -2264,9 +2264,9 @@ public class CSSSkew : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Ax
     {
-        [ESInline("(__arg1).ax")]
+        [Snippet("(__arg1).ax")]
         get;
-        [ESInline("((__arg1).ax = __arg2)")]
+        [Snippet("((__arg1).ax = __arg2)")]
         set;
     }
 
@@ -2278,9 +2278,9 @@ public class CSSSkew : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Ay
     {
-        [ESInline("(__arg1).ay")]
+        [Snippet("(__arg1).ay")]
         get;
-        [ESInline("((__arg1).ay = __arg2)")]
+        [Snippet("((__arg1).ay = __arg2)")]
         set;
     }
 }
@@ -2291,7 +2291,7 @@ public class CSSSkew : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewX">MDN Web Docs: CSSSkewX</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSSkewX : CSSTransformComponent
 {
     /// <summary>
@@ -2301,7 +2301,7 @@ public class CSSSkewX : CSSTransformComponent
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewX/CSSSkewX">MDN Web Docs: CSSSkewX.CSSSkewX</see>
     /// </remarks>
     /// <param name="ax">A value for the ax angle of the CSSSkewX object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewX/CSSSkewX">MDN Web Docs: ax</see></param>
-    [ESInline("new CSSSkewX(__arg1)")]
+    [Snippet("new CSSSkewX(__arg1)")]
     public extern CSSSkewX(CSSNumericValue ax);
 
     /// <summary>
@@ -2312,9 +2312,9 @@ public class CSSSkewX : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Ax
     {
-        [ESInline("(__arg1).ax")]
+        [Snippet("(__arg1).ax")]
         get;
-        [ESInline("((__arg1).ax = __arg2)")]
+        [Snippet("((__arg1).ax = __arg2)")]
         set;
     }
 }
@@ -2325,7 +2325,7 @@ public class CSSSkewX : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewY">MDN Web Docs: CSSSkewY</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSSkewY : CSSTransformComponent
 {
     /// <summary>
@@ -2335,7 +2335,7 @@ public class CSSSkewY : CSSTransformComponent
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewY/CSSSkewY">MDN Web Docs: CSSSkewY.CSSSkewY</see>
     /// </remarks>
     /// <param name="ay">A value for the ay angle of the CSSSkewY object to be constructed. This must be a CSSNumericValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSSkewY/CSSSkewY">MDN Web Docs: ay</see></param>
-    [ESInline("new CSSSkewY(__arg1)")]
+    [Snippet("new CSSSkewY(__arg1)")]
     public extern CSSSkewY(CSSNumericValue ay);
 
     /// <summary>
@@ -2346,9 +2346,9 @@ public class CSSSkewY : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Ay
     {
-        [ESInline("(__arg1).ay")]
+        [Snippet("(__arg1).ay")]
         get;
-        [ESInline("((__arg1).ay = __arg2)")]
+        [Snippet("((__arg1).ay = __arg2)")]
         set;
     }
 }
@@ -2359,7 +2359,7 @@ public class CSSSkewY : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration">MDN Web Docs: CSSStyleDeclaration</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSStyleDeclaration
 {
     /// <summary>
@@ -2370,9 +2370,9 @@ public class CSSStyleDeclaration
     /// </remarks>
     public extern string CssText
     {
-        [ESInline("(__arg1).cssText")]
+        [Snippet("(__arg1).cssText")]
         get;
-        [ESInline("((__arg1).cssText = __arg2)")]
+        [Snippet("((__arg1).cssText = __arg2)")]
         set;
     }
 
@@ -2384,7 +2384,7 @@ public class CSSStyleDeclaration
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 
@@ -2396,7 +2396,7 @@ public class CSSStyleDeclaration
     /// </remarks>
     /// <param name="index">The index of the node to be fetched. The index is zero-based. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item">MDN Web Docs: index</see></param>
     /// <returns>A string that is the name of the CSS property at the specified index. JavaScript has a special simpler syntax for obtaining an item from a NodeList by index: jsconst propertyName = style[index];</returns>
-    [ESInline("(__arg1).item(__arg2)")]
+    [Snippet("(__arg1).item(__arg2)")]
     public extern string GetItem(uint index);
 
     /// <summary>
@@ -2406,7 +2406,7 @@ public class CSSStyleDeclaration
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertyvalue">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
     /// </remarks>
     /// <param name="property"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertyvalue-property-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
-    [ESInline("(__arg1).getPropertyValue(__arg2)")]
+    [Snippet("(__arg1).getPropertyValue(__arg2)")]
     public extern string GetPropertyValue(string property);
 
     /// <summary>
@@ -2416,7 +2416,7 @@ public class CSSStyleDeclaration
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertypriority">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
     /// </remarks>
     /// <param name="property"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertypriority-property-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
-    [ESInline("(__arg1).getPropertyPriority(__arg2)")]
+    [Snippet("(__arg1).getPropertyPriority(__arg2)")]
     public extern string GetPropertyPriority(string property);
 
     /// <summary>
@@ -2428,7 +2428,7 @@ public class CSSStyleDeclaration
     /// <param name="property"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-setproperty-property-value-priority-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
     /// <param name="value"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-setproperty-property-value-priority-value">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
     /// <param name="priority"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-setproperty-property-value-priority-priority">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
-    [ESInline("(__arg1).setProperty(__arg2, __arg3, __arg4)")]
+    [Snippet("(__arg1).setProperty(__arg2, __arg3, __arg4)")]
     public extern void SetProperty(string property, string value, string priority = "");
 
     /// <summary>
@@ -2438,7 +2438,7 @@ public class CSSStyleDeclaration
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-removeproperty">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see>
     /// </remarks>
     /// <param name="property"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-removeproperty-property-property">CSS Object Model (CSSOM) Module Level 1: 6.6.1 The CSSStyleDeclaration Interface</see></param>
-    [ESInline("(__arg1).removeProperty(__arg2)")]
+    [Snippet("(__arg1).removeProperty(__arg2)")]
     public extern string RemoveProperty(string property);
 
     /// <summary>
@@ -2449,7 +2449,7 @@ public class CSSStyleDeclaration
     /// </remarks>
     public extern CSSRule? ParentRule
     {
-        [ESInline("(__arg1).parentRule")]
+        [Snippet("(__arg1).parentRule")]
         get;
     }
 }
@@ -2460,7 +2460,7 @@ public class CSSStyleDeclaration
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleProperties">MDN Web Docs: CSSStyleProperties</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSStyleProperties : CSSStyleDeclaration
 {
     /// <summary>
@@ -2471,9 +2471,9 @@ public class CSSStyleProperties : CSSStyleDeclaration
     /// </remarks>
     public extern string CssFloat
     {
-        [ESInline("(__arg1).cssFloat")]
+        [Snippet("(__arg1).cssFloat")]
         get;
-        [ESInline("((__arg1).cssFloat = __arg2)")]
+        [Snippet("((__arg1).cssFloat = __arg2)")]
         set;
     }
 }
@@ -2484,7 +2484,7 @@ public class CSSStyleProperties : CSSStyleDeclaration
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleValue">MDN Web Docs: CSSStyleValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSStyleValue
 {
     /// <summary>
@@ -2496,7 +2496,7 @@ public class CSSStyleValue
     /// <param name="property">A CSS property to set. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleValue/parse_static">MDN Web Docs: property</see></param>
     /// <param name="cssText">A comma-separated string containing one or more values to apply to the provided property. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleValue/parse_static">MDN Web Docs: cssText</see></param>
     /// <returns>A CSSStyleValue object containing the first supplied value.</returns>
-    [ESInline("CSSStyleValue.parse(__arg1, __arg2)")]
+    [Snippet("CSSStyleValue.parse(__arg1, __arg2)")]
     public static extern CSSStyleValue Parse(string property, string cssText);
 
     /// <summary>
@@ -2508,7 +2508,7 @@ public class CSSStyleValue
     /// <param name="property">A CSS property to set. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleValue/parseAll_static">MDN Web Docs: property</see></param>
     /// <param name="cssText"><see href="https://drafts.css-houdini.org/css-typed-om-1/#dom-cssstylevalue-parseall-property-csstext-csstext">CSS Typed OM Level 1: 2 CSSStyleValue objects</see></param>
     /// <returns>An array of CSSStyleValue objects, each containing one of the supplied values.</returns>
-    [ESInline("CSSStyleValue.parseAll(__arg1, __arg2)")]
+    [Snippet("CSSStyleValue.parseAll(__arg1, __arg2)")]
     public static extern CSSStyleValue[] ParseAll(string property, string cssText);
 }
 
@@ -2518,7 +2518,7 @@ public class CSSStyleValue
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-conditional-3/#csssupportsrule">CSS Conditional Rules Module Level 3: 7.4 The CSSSupportsRule interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSSupportsRule : CSSConditionRule
 {
     /// <summary>
@@ -2529,7 +2529,7 @@ public class CSSSupportsRule : CSSConditionRule
     /// </remarks>
     public extern bool Matches
     {
-        [ESInline("(__arg1).matches")]
+        [Snippet("(__arg1).matches")]
         get;
     }
 }
@@ -2540,7 +2540,7 @@ public class CSSSupportsRule : CSSConditionRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformComponent">MDN Web Docs: CSSTransformComponent</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSTransformComponent
 {
     /// <summary>
@@ -2551,9 +2551,9 @@ public class CSSTransformComponent
     /// </remarks>
     public extern bool Is2D
     {
-        [ESInline("(__arg1).is2D")]
+        [Snippet("(__arg1).is2D")]
         get;
-        [ESInline("((__arg1).is2D = __arg2)")]
+        [Snippet("((__arg1).is2D = __arg2)")]
         set;
     }
 
@@ -2564,7 +2564,7 @@ public class CSSTransformComponent
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformComponent/toMatrix">MDN Web Docs: CSSTransformComponent.toMatrix</see>
     /// </remarks>
     /// <returns>A DOMMatrix object.</returns>
-    [ESInline("(__arg1).toMatrix()")]
+    [Snippet("(__arg1).toMatrix()")]
     public extern DOMMatrix ToMatrix();
 }
 
@@ -2574,7 +2574,7 @@ public class CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformValue">MDN Web Docs: CSSTransformValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponent>
 {
     /// <summary>
@@ -2584,7 +2584,7 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformValue/CSSTransformValue">MDN Web Docs: CSSTransformValue.CSSTransformValue</see>
     /// </remarks>
     /// <param name="transforms">An array of CSSTransformComponent objects. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformValue/CSSTransformValue">MDN Web Docs: transforms</see></param>
-    [ESInline("new CSSTransformValue(__arg1)")]
+    [Snippet("new CSSTransformValue(__arg1)")]
     public extern CSSTransformValue(CSSTransformComponent[] transforms);
 
     /// <summary>
@@ -2604,7 +2604,7 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 
@@ -2617,9 +2617,9 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
     /// <param name="index">WebIDL 参数 index：unsigned long。调用时必须传入。 <see href="https://drafts.css-houdini.org/css-typed-om-1/">CSS Typed OM Level 1: index</see></param>
     public extern CSSTransformComponent this[uint index]
     {
-        [ESInline("(__arg1)[__arg2]")]
+        [Snippet("(__arg1)[__arg2]")]
         get;
-        [ESInline("((__arg1)[__arg2] = __arg3)")]
+        [Snippet("((__arg1)[__arg2] = __arg3)")]
         set;
     }
 
@@ -2631,7 +2631,7 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
     /// </remarks>
     public extern bool Is2D
     {
-        [ESInline("(__arg1).is2D")]
+        [Snippet("(__arg1).is2D")]
         get;
     }
 
@@ -2642,7 +2642,7 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTransformValue/toMatrix">MDN Web Docs: CSSTransformValue.toMatrix</see>
     /// </remarks>
     /// <returns>A DOMMatrix object.</returns>
-    [ESInline("(__arg1).toMatrix()")]
+    [Snippet("(__arg1).toMatrix()")]
     public extern DOMMatrix ToMatrix();
 }
 
@@ -2652,7 +2652,7 @@ public class CSSTransformValue : CSSStyleValue, IEnumerable<CSSTransformComponen
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTranslate">MDN Web Docs: CSSTranslate</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSTranslate : CSSTransformComponent
 {
     /// <summary>
@@ -2664,7 +2664,7 @@ public class CSSTranslate : CSSTransformComponent
     /// <param name="x">A value for the x-axis of the CSSTranslate object to be constructed. This must be a &lt;length-percentage&gt;. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTranslate/CSSTranslate">MDN Web Docs: x</see></param>
     /// <param name="y">A value for the y-axis of the CSSTranslate object to be constructed. This must be a &lt;length-percentage&gt;. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTranslate/CSSTranslate">MDN Web Docs: y</see></param>
     /// <param name="z">A value for the z-axis of the CSSTranslate object to be constructed. This must be a &lt;length&gt;. If a value is passed for the z-axis this is a 3D transform. The value of is2D will be set to false. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSTranslate/CSSTranslate">MDN Web Docs: z</see></param>
-    [ESInline("new CSSTranslate(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [Snippet("new CSSTranslate(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern CSSTranslate(CSSNumericValue x, CSSNumericValue y, CSSNumericValue? z = default);
 
     /// <summary>
@@ -2675,9 +2675,9 @@ public class CSSTranslate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue X
     {
-        [ESInline("(__arg1).x")]
+        [Snippet("(__arg1).x")]
         get;
-        [ESInline("((__arg1).x = __arg2)")]
+        [Snippet("((__arg1).x = __arg2)")]
         set;
     }
 
@@ -2689,9 +2689,9 @@ public class CSSTranslate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Y
     {
-        [ESInline("(__arg1).y")]
+        [Snippet("(__arg1).y")]
         get;
-        [ESInline("((__arg1).y = __arg2)")]
+        [Snippet("((__arg1).y = __arg2)")]
         set;
     }
 
@@ -2703,9 +2703,9 @@ public class CSSTranslate : CSSTransformComponent
     /// </remarks>
     public extern CSSNumericValue Z
     {
-        [ESInline("(__arg1).z")]
+        [Snippet("(__arg1).z")]
         get;
-        [ESInline("((__arg1).z = __arg2)")]
+        [Snippet("((__arg1).z = __arg2)")]
         set;
     }
 }
@@ -2716,7 +2716,7 @@ public class CSSTranslate : CSSTransformComponent
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnitValue">MDN Web Docs: CSSUnitValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSUnitValue : CSSNumericValue
 {
     /// <summary>
@@ -2727,7 +2727,7 @@ public class CSSUnitValue : CSSNumericValue
     /// </remarks>
     /// <param name="value">A number indicating the number of units. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnitValue/CSSUnitValue">MDN Web Docs: value</see></param>
     /// <param name="unit">A string indicating the type of unit. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnitValue/CSSUnitValue">MDN Web Docs: unit</see></param>
-    [ESInline("new CSSUnitValue(__arg1, __arg2)")]
+    [Snippet("new CSSUnitValue(__arg1, __arg2)")]
     public extern CSSUnitValue(double value, string unit);
 
     /// <summary>
@@ -2738,9 +2738,9 @@ public class CSSUnitValue : CSSNumericValue
     /// </remarks>
     public extern double Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
-        [ESInline("((__arg1).value = __arg2)")]
+        [Snippet("((__arg1).value = __arg2)")]
         set;
     }
 
@@ -2752,7 +2752,7 @@ public class CSSUnitValue : CSSNumericValue
     /// </remarks>
     public extern string Unit
     {
-        [ESInline("(__arg1).unit")]
+        [Snippet("(__arg1).unit")]
         get;
     }
 }
@@ -2763,7 +2763,7 @@ public class CSSUnitValue : CSSNumericValue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnparsedValue">MDN Web Docs: CSSUnparsedValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSUnparsedValue : CSSStyleValue, IEnumerable<CSSUnparsedSegment>
 {
     /// <summary>
@@ -2773,7 +2773,7 @@ public class CSSUnparsedValue : CSSStyleValue, IEnumerable<CSSUnparsedSegment>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnparsedValue/CSSUnparsedValue">MDN Web Docs: CSSUnparsedValue.CSSUnparsedValue</see>
     /// </remarks>
     /// <param name="members">An array whose values must be either a string or a CSSVariableReferenceValue. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSUnparsedValue/CSSUnparsedValue">MDN Web Docs: members</see></param>
-    [ESInline("new CSSUnparsedValue(__arg1)")]
+    [Snippet("new CSSUnparsedValue(__arg1)")]
     public extern CSSUnparsedValue(CSSUnparsedSegment[] members);
 
     /// <summary>
@@ -2793,7 +2793,7 @@ public class CSSUnparsedValue : CSSStyleValue, IEnumerable<CSSUnparsedSegment>
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 
@@ -2806,9 +2806,9 @@ public class CSSUnparsedValue : CSSStyleValue, IEnumerable<CSSUnparsedSegment>
     /// <param name="index">WebIDL 参数 index：unsigned long。调用时必须传入。 <see href="https://drafts.css-houdini.org/css-typed-om-1/">CSS Typed OM Level 1: index</see></param>
     public extern CSSUnparsedSegment this[uint index]
     {
-        [ESInline("(__arg1)[__arg2]")]
+        [Snippet("(__arg1)[__arg2]")]
         get;
-        [ESInline("((__arg1)[__arg2] = __arg3)")]
+        [Snippet("((__arg1)[__arg2] = __arg3)")]
         set;
     }
 }
@@ -2819,7 +2819,7 @@ public class CSSUnparsedValue : CSSStyleValue, IEnumerable<CSSUnparsedSegment>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSVariableReferenceValue">MDN Web Docs: CSSVariableReferenceValue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class CSSVariableReferenceValue
 {
     /// <summary>
@@ -2830,7 +2830,7 @@ public class CSSVariableReferenceValue
     /// </remarks>
     /// <param name="variable">A custom property name. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSVariableReferenceValue/CSSVariableReferenceValue">MDN Web Docs: variable</see></param>
     /// <param name="fallback">A custom property fallback value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSVariableReferenceValue/CSSVariableReferenceValue">MDN Web Docs: fallback</see></param>
-    [ESInline("new CSSVariableReferenceValue(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new CSSVariableReferenceValue(__arg1, (__arg2 ?? undefined))")]
     public extern CSSVariableReferenceValue(string variable, CSSUnparsedValue? fallback = default);
 
     /// <summary>
@@ -2841,9 +2841,9 @@ public class CSSVariableReferenceValue
     /// </remarks>
     public extern string Variable
     {
-        [ESInline("(__arg1).variable")]
+        [Snippet("(__arg1).variable")]
         get;
-        [ESInline("((__arg1).variable = __arg2)")]
+        [Snippet("((__arg1).variable = __arg2)")]
         set;
     }
 
@@ -2855,7 +2855,7 @@ public class CSSVariableReferenceValue
     /// </remarks>
     public extern CSSUnparsedValue? Fallback
     {
-        [ESInline("(__arg1).fallback")]
+        [Snippet("(__arg1).fallback")]
         get;
     }
 }
@@ -2866,7 +2866,7 @@ public class CSSVariableReferenceValue
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#childbreaktoken">CSS Layout API Level 1: 4.5 Breaking and Fragmentation</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class ChildBreakToken
 {
     /// <summary>
@@ -2877,7 +2877,7 @@ public class ChildBreakToken
     /// </remarks>
     public extern BreakType BreakType
     {
-        [ESInline("(__arg1).breakType")]
+        [Snippet("(__arg1).breakType")]
         get;
     }
 
@@ -2889,7 +2889,7 @@ public class ChildBreakToken
     /// </remarks>
     public extern LayoutChild Child
     {
-        [ESInline("(__arg1).child")]
+        [Snippet("(__arg1).child")]
         get;
     }
 }
@@ -2900,7 +2900,7 @@ public class ChildBreakToken
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#fragmentresult">CSS Layout API Level 1: 6.2 Performing Layout</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class FragmentResult
 {
     /// <summary>
@@ -2910,7 +2910,7 @@ public class FragmentResult
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-fragmentresult-fragmentresult">CSS Layout API Level 1: 6.2 Performing Layout</see>
     /// </remarks>
     /// <param name="options"><see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-fragmentresult-fragmentresult-options-options">CSS Layout API Level 1: 6.2 Performing Layout</see></param>
-    [ESInline("new FragmentResult((__arg1 ?? undefined))")]
+    [Snippet("new FragmentResult((__arg1 ?? undefined))")]
     public extern FragmentResult(FragmentResultOptions? options = default);
 
     /// <summary>
@@ -2921,7 +2921,7 @@ public class FragmentResult
     /// </remarks>
     public extern double InlineSize
     {
-        [ESInline("(__arg1).inlineSize")]
+        [Snippet("(__arg1).inlineSize")]
         get;
     }
 
@@ -2933,7 +2933,7 @@ public class FragmentResult
     /// </remarks>
     public extern double BlockSize
     {
-        [ESInline("(__arg1).blockSize")]
+        [Snippet("(__arg1).blockSize")]
         get;
     }
 }
@@ -2944,7 +2944,7 @@ public class FragmentResult
 /// <remarks>
 /// <see href="https://drafts.csswg.org/css-highlight-api-1/#highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Highlight : ISet<AbstractRange>
 {
     /// <summary>
@@ -2954,7 +2954,7 @@ public class Highlight : ISet<AbstractRange>
     /// <see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-highlight">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see>
     /// </remarks>
     /// <param name="initialRanges"><see href="https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-highlight-initialranges-initialranges">CSS Custom Highlight API Module Level 1: 3.1 Creating Custom Highlights</see></param>
-    [ESInline("new Highlight(...__arg1)")]
+    [Snippet("new Highlight(...__arg1)")]
     public extern Highlight(params AbstractRange[] initialRanges);
 
     /// <summary>
@@ -2994,9 +2994,9 @@ public class Highlight : ISet<AbstractRange>
     /// </remarks>
     public extern int Priority
     {
-        [ESInline("(__arg1).priority")]
+        [Snippet("(__arg1).priority")]
         get;
-        [ESInline("((__arg1).priority = __arg2)")]
+        [Snippet("((__arg1).priority = __arg2)")]
         set;
     }
 
@@ -3008,9 +3008,9 @@ public class Highlight : ISet<AbstractRange>
     /// </remarks>
     public extern HighlightType Type
     {
-        [ESInline("(__arg1).type")]
+        [Snippet("(__arg1).type")]
         get;
-        [ESInline("((__arg1).type = __arg2)")]
+        [Snippet("((__arg1).type = __arg2)")]
         set;
     }
 }
@@ -3021,7 +3021,7 @@ public class Highlight : ISet<AbstractRange>
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#intrinsicsizes">CSS Layout API Level 1: 4.3 Intrinsic Sizes</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class IntrinsicSizes
 {
     /// <summary>
@@ -3032,7 +3032,7 @@ public class IntrinsicSizes
     /// </remarks>
     public extern double MinContentSize
     {
-        [ESInline("(__arg1).minContentSize")]
+        [Snippet("(__arg1).minContentSize")]
         get;
     }
 
@@ -3044,7 +3044,7 @@ public class IntrinsicSizes
     /// </remarks>
     public extern double MaxContentSize
     {
-        [ESInline("(__arg1).maxContentSize")]
+        [Snippet("(__arg1).maxContentSize")]
         get;
     }
 }
@@ -3055,7 +3055,7 @@ public class IntrinsicSizes
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#layoutchild">CSS Layout API Level 1: 4.1 Layout Children</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class LayoutChild
 {
     /// <summary>
@@ -3066,7 +3066,7 @@ public class LayoutChild
     /// </remarks>
     public extern StylePropertyMapReadOnly StyleMap
     {
-        [ESInline("(__arg1).styleMap")]
+        [Snippet("(__arg1).styleMap")]
         get;
     }
 
@@ -3076,7 +3076,7 @@ public class LayoutChild
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutchild-intrinsicsizes">CSS Layout API Level 1: 4.1 Layout Children</see>
     /// </remarks>
-    [ESInline("(__arg1).intrinsicSizes()")]
+    [Snippet("(__arg1).intrinsicSizes()")]
     public extern PromiseResult<IntrinsicSizes> IntrinsicSizes();
 
     /// <summary>
@@ -3087,7 +3087,7 @@ public class LayoutChild
     /// </remarks>
     /// <param name="constraints"><see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutchild-layoutnextfragment-constraints-breaktoken-constraints">CSS Layout API Level 1: 4.1 Layout Children</see></param>
     /// <param name="breakToken"><see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutchild-layoutnextfragment-constraints-breaktoken-breaktoken">CSS Layout API Level 1: 4.1 Layout Children</see></param>
-    [ESInline("(__arg1).layoutNextFragment(__arg2, __arg3)")]
+    [Snippet("(__arg1).layoutNextFragment(__arg2, __arg3)")]
     public extern PromiseResult<LayoutFragment> LayoutNextFragment(LayoutConstraintsOptions constraints, ChildBreakToken breakToken);
 }
 
@@ -3097,7 +3097,7 @@ public class LayoutChild
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#layoutconstraints">CSS Layout API Level 1: 4.4 Layout Constraints</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class LayoutConstraints
 {
     /// <summary>
@@ -3108,7 +3108,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double AvailableInlineSize
     {
-        [ESInline("(__arg1).availableInlineSize")]
+        [Snippet("(__arg1).availableInlineSize")]
         get;
     }
 
@@ -3120,7 +3120,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double AvailableBlockSize
     {
-        [ESInline("(__arg1).availableBlockSize")]
+        [Snippet("(__arg1).availableBlockSize")]
         get;
     }
 
@@ -3132,7 +3132,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double? FixedInlineSize
     {
-        [ESInline("(__arg1).fixedInlineSize")]
+        [Snippet("(__arg1).fixedInlineSize")]
         get;
     }
 
@@ -3144,7 +3144,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double? FixedBlockSize
     {
-        [ESInline("(__arg1).fixedBlockSize")]
+        [Snippet("(__arg1).fixedBlockSize")]
         get;
     }
 
@@ -3156,7 +3156,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double PercentageInlineSize
     {
-        [ESInline("(__arg1).percentageInlineSize")]
+        [Snippet("(__arg1).percentageInlineSize")]
         get;
     }
 
@@ -3168,7 +3168,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double PercentageBlockSize
     {
-        [ESInline("(__arg1).percentageBlockSize")]
+        [Snippet("(__arg1).percentageBlockSize")]
         get;
     }
 
@@ -3180,7 +3180,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern double? BlockFragmentationOffset
     {
-        [ESInline("(__arg1).blockFragmentationOffset")]
+        [Snippet("(__arg1).blockFragmentationOffset")]
         get;
     }
 
@@ -3192,7 +3192,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern BlockFragmentationType BlockFragmentationType
     {
-        [ESInline("(__arg1).blockFragmentationType")]
+        [Snippet("(__arg1).blockFragmentationType")]
         get;
     }
 
@@ -3204,7 +3204,7 @@ public class LayoutConstraints
     /// </remarks>
     public extern object Data
     {
-        [ESInline("(__arg1).data")]
+        [Snippet("(__arg1).data")]
         get;
     }
 }
@@ -3215,7 +3215,7 @@ public class LayoutConstraints
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#layoutedges">CSS Layout API Level 1: 4.6 Edges</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class LayoutEdges
 {
     /// <summary>
@@ -3226,7 +3226,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double InlineStart
     {
-        [ESInline("(__arg1).inlineStart")]
+        [Snippet("(__arg1).inlineStart")]
         get;
     }
 
@@ -3238,7 +3238,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double InlineEnd
     {
-        [ESInline("(__arg1).inlineEnd")]
+        [Snippet("(__arg1).inlineEnd")]
         get;
     }
 
@@ -3250,7 +3250,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double BlockStart
     {
-        [ESInline("(__arg1).blockStart")]
+        [Snippet("(__arg1).blockStart")]
         get;
     }
 
@@ -3262,7 +3262,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double BlockEnd
     {
-        [ESInline("(__arg1).blockEnd")]
+        [Snippet("(__arg1).blockEnd")]
         get;
     }
 
@@ -3274,7 +3274,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double Inline
     {
-        [ESInline("(__arg1).inline")]
+        [Snippet("(__arg1).inline")]
         get;
     }
 
@@ -3286,7 +3286,7 @@ public class LayoutEdges
     /// </remarks>
     public extern double Block
     {
-        [ESInline("(__arg1).block")]
+        [Snippet("(__arg1).block")]
         get;
     }
 }
@@ -3297,7 +3297,7 @@ public class LayoutEdges
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#layoutfragment">CSS Layout API Level 1: 4.2 Layout Fragments</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class LayoutFragment
 {
     /// <summary>
@@ -3308,7 +3308,7 @@ public class LayoutFragment
     /// </remarks>
     public extern double InlineSize
     {
-        [ESInline("(__arg1).inlineSize")]
+        [Snippet("(__arg1).inlineSize")]
         get;
     }
 
@@ -3320,7 +3320,7 @@ public class LayoutFragment
     /// </remarks>
     public extern double BlockSize
     {
-        [ESInline("(__arg1).blockSize")]
+        [Snippet("(__arg1).blockSize")]
         get;
     }
 
@@ -3332,9 +3332,9 @@ public class LayoutFragment
     /// </remarks>
     public extern double InlineOffset
     {
-        [ESInline("(__arg1).inlineOffset")]
+        [Snippet("(__arg1).inlineOffset")]
         get;
-        [ESInline("((__arg1).inlineOffset = __arg2)")]
+        [Snippet("((__arg1).inlineOffset = __arg2)")]
         set;
     }
 
@@ -3346,9 +3346,9 @@ public class LayoutFragment
     /// </remarks>
     public extern double BlockOffset
     {
-        [ESInline("(__arg1).blockOffset")]
+        [Snippet("(__arg1).blockOffset")]
         get;
-        [ESInline("((__arg1).blockOffset = __arg2)")]
+        [Snippet("((__arg1).blockOffset = __arg2)")]
         set;
     }
 
@@ -3360,7 +3360,7 @@ public class LayoutFragment
     /// </remarks>
     public extern object Data
     {
-        [ESInline("(__arg1).data")]
+        [Snippet("(__arg1).data")]
         get;
     }
 
@@ -3372,7 +3372,7 @@ public class LayoutFragment
     /// </remarks>
     public extern ChildBreakToken? BreakToken
     {
-        [ESInline("(__arg1).breakToken")]
+        [Snippet("(__arg1).breakToken")]
         get;
     }
 }
@@ -3383,7 +3383,7 @@ public class LayoutFragment
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-layout-api-1/#layoutworkletglobalscope">CSS Layout API Level 1: 3 Layout Worklet</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class LayoutWorkletGlobalScope : WorkletGlobalScope
 {
     /// <summary>
@@ -3394,7 +3394,7 @@ public class LayoutWorkletGlobalScope : WorkletGlobalScope
     /// </remarks>
     /// <param name="name"><see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutworkletglobalscope-registerlayout-name-layoutctor-name">CSS Layout API Level 1: 3 Layout Worklet</see></param>
     /// <param name="layoutCtor"><see href="https://drafts.css-houdini.org/css-layout-api-1/#dom-layoutworkletglobalscope-registerlayout-name-layoutctor-layoutctor">CSS Layout API Level 1: 3 Layout Worklet</see></param>
-    [ESInline("(__arg1).registerLayout(__arg2, __arg3)")]
+    [Snippet("(__arg1).registerLayout(__arg2, __arg3)")]
     public extern void RegisterLayout(string name, Action layoutCtor);
 }
 
@@ -3404,7 +3404,7 @@ public class LayoutWorkletGlobalScope : WorkletGlobalScope
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#medialist">CSS Object Model (CSSOM) Module Level 1: 4.4 The MediaList Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class MediaList
 {
     /// <summary>
@@ -3415,9 +3415,9 @@ public class MediaList
     /// </remarks>
     public extern string MediaText
     {
-        [ESInline("(__arg1).mediaText")]
+        [Snippet("(__arg1).mediaText")]
         get;
-        [ESInline("((__arg1).mediaText = __arg2)")]
+        [Snippet("((__arg1).mediaText = __arg2)")]
         set;
     }
 
@@ -3429,7 +3429,7 @@ public class MediaList
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 
@@ -3441,7 +3441,7 @@ public class MediaList
     /// </remarks>
     /// <param name="index">An integer. <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaList/item">MDN Web Docs: index</see></param>
     /// <returns>If the bracket ([]) syntax is used and there is no entry for the given index, undefined is returned.</returns>
-    [ESInline("(__arg1).item(__arg2)")]
+    [Snippet("(__arg1).item(__arg2)")]
     public extern string? GetItem(uint index);
 
     /// <summary>
@@ -3451,7 +3451,7 @@ public class MediaList
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaList/appendMedium">MDN Web Docs: MediaList.appendMedium</see>
     /// </remarks>
     /// <param name="medium">A string containing the media query to add. <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaList/appendMedium">MDN Web Docs: medium</see></param>
-    [ESInline("(__arg1).appendMedium(__arg2)")]
+    [Snippet("(__arg1).appendMedium(__arg2)")]
     public extern void AppendMedium(string medium);
 
     /// <summary>
@@ -3461,7 +3461,7 @@ public class MediaList
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaList/deleteMedium">MDN Web Docs: MediaList.deleteMedium</see>
     /// </remarks>
     /// <param name="medium">A string containing the media query to remove from the list. <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaList/deleteMedium">MDN Web Docs: medium</see></param>
-    [ESInline("(__arg1).deleteMedium(__arg2)")]
+    [Snippet("(__arg1).deleteMedium(__arg2)")]
     public extern void DeleteMedium(string medium);
 }
 
@@ -3471,7 +3471,7 @@ public class MediaList
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/PaintRenderingContext2D">MDN Web Docs: PaintRenderingContext2D</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class PaintRenderingContext2D
 {
 }
@@ -3482,7 +3482,7 @@ public class PaintRenderingContext2D
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/PaintSize">MDN Web Docs: PaintSize</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class PaintSize
 {
     /// <summary>
@@ -3493,7 +3493,7 @@ public class PaintSize
     /// </remarks>
     public extern double Width
     {
-        [ESInline("(__arg1).width")]
+        [Snippet("(__arg1).width")]
         get;
     }
 
@@ -3505,7 +3505,7 @@ public class PaintSize
     /// </remarks>
     public extern double Height
     {
-        [ESInline("(__arg1).height")]
+        [Snippet("(__arg1).height")]
         get;
     }
 }
@@ -3516,7 +3516,7 @@ public class PaintSize
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/PaintWorkletGlobalScope">MDN Web Docs: PaintWorkletGlobalScope</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class PaintWorkletGlobalScope : WorkletGlobalScope
 {
     /// <summary>
@@ -3527,7 +3527,7 @@ public class PaintWorkletGlobalScope : WorkletGlobalScope
     /// </remarks>
     /// <param name="name">The name of the worklet class to register. <see href="https://developer.mozilla.org/en-US/docs/Web/API/PaintWorkletGlobalScope/registerPaint">MDN Web Docs: name</see></param>
     /// <param name="paintCtor"><see href="https://drafts.css-houdini.org/css-paint-api-1/#dom-paintworkletglobalscope-registerpaint-name-paintctor-paintctor">CSS Painting API Level 1: 2 Paint Worklet</see></param>
-    [ESInline("(__arg1).registerPaint(__arg2, __arg3)")]
+    [Snippet("(__arg1).registerPaint(__arg2, __arg3)")]
     public extern void RegisterPaint(string name, Action paintCtor);
 
     /// <summary>
@@ -3538,7 +3538,7 @@ public class PaintWorkletGlobalScope : WorkletGlobalScope
     /// </remarks>
     public extern double DevicePixelRatio
     {
-        [ESInline("(__arg1).devicePixelRatio")]
+        [Snippet("(__arg1).devicePixelRatio")]
         get;
     }
 }
@@ -3549,7 +3549,7 @@ public class PaintWorkletGlobalScope : WorkletGlobalScope
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap">MDN Web Docs: StylePropertyMap</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class StylePropertyMap : StylePropertyMapReadOnly
 {
     /// <summary>
@@ -3560,7 +3560,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to change. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).set(__arg2, ...__arg3)")]
+    [Snippet("(__arg1).set(__arg2, ...__arg3)")]
     public extern void Set(string property, params StylePropertyMapSetValues[] values);
 
     /// <summary>
@@ -3571,7 +3571,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to change. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).set(__arg2, __arg3)")]
+    [Snippet("(__arg1).set(__arg2, __arg3)")]
     public extern void Set(string property, CSSStyleValue values);
 
     /// <summary>
@@ -3582,7 +3582,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to change. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/set">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).set(__arg2, __arg3)")]
+    [Snippet("(__arg1).set(__arg2, __arg3)")]
     public extern void Set(string property, string values);
 
     /// <summary>
@@ -3593,7 +3593,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to add. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).append(__arg2, ...__arg3)")]
+    [Snippet("(__arg1).append(__arg2, ...__arg3)")]
     public extern void Append(string property, params StylePropertyMapAppendValues[] values);
 
     /// <summary>
@@ -3604,7 +3604,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to add. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).append(__arg2, __arg3)")]
+    [Snippet("(__arg1).append(__arg2, __arg3)")]
     public extern void Append(string property, CSSStyleValue values);
 
     /// <summary>
@@ -3615,7 +3615,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to add. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: property</see></param>
     /// <param name="values">WebIDL 参数 values：CSSStyleValue, USVString。调用时必须传入。 <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/append">MDN Web Docs: values</see></param>
-    [ESInline("(__arg1).append(__arg2, __arg3)")]
+    [Snippet("(__arg1).append(__arg2, __arg3)")]
     public extern void Append(string property, string values);
 
     /// <summary>
@@ -3625,7 +3625,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/delete">MDN Web Docs: StylePropertyMap.delete</see>
     /// </remarks>
     /// <param name="property">An identifier indicating the stylistic feature (e.g., font, width, background color) to remove. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/delete">MDN Web Docs: property</see></param>
-    [ESInline("(__arg1).delete(__arg2)")]
+    [Snippet("(__arg1).delete(__arg2)")]
     public extern void Delete(string property);
 
     /// <summary>
@@ -3634,7 +3634,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMap/clear">MDN Web Docs: StylePropertyMap.clear</see>
     /// </remarks>
-    [ESInline("(__arg1).clear()")]
+    [Snippet("(__arg1).clear()")]
     public extern void Clear();
 }
 
@@ -3644,7 +3644,7 @@ public class StylePropertyMap : StylePropertyMapReadOnly
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMapReadOnly">MDN Web Docs: StylePropertyMapReadOnly</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
 {
     /// <summary>
@@ -3664,7 +3664,7 @@ public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
     /// </remarks>
     /// <param name="property">The name of the property. Custom property names (starting with --) are matched case-sensitively; standard property names are not. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMapReadOnly/get">MDN Web Docs: property</see></param>
     /// <returns>A CSSStyleValue-derived object, or undefined if property has no value in the map. The concrete type of the returned object depends on the property and its value. For example, a property assigned a keyword might return a CSSKeywordValue, while a property assigned the result of a mathematical operation might return a CSSMathSum.</returns>
-    [ESInline("(__arg1).get(__arg2)")]
+    [Snippet("(__arg1).get(__arg2)")]
     public extern CSSStyleValue? Get(string property);
 
     /// <summary>
@@ -3675,7 +3675,7 @@ public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
     /// </remarks>
     /// <param name="property">The name of the property to retrieve all values of. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMapReadOnly/getAll">MDN Web Docs: property</see></param>
     /// <returns>An array of CSSStyleValue objects.</returns>
-    [ESInline("(__arg1).getAll(__arg2)")]
+    [Snippet("(__arg1).getAll(__arg2)")]
     public extern CSSStyleValue[] GetAll(string property);
 
     /// <summary>
@@ -3686,7 +3686,7 @@ public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
     /// </remarks>
     /// <param name="property">The name of a property. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StylePropertyMapReadOnly/has">MDN Web Docs: property</see></param>
     /// <returns>A boolean value.</returns>
-    [ESInline("(__arg1).has(__arg2)")]
+    [Snippet("(__arg1).has(__arg2)")]
     public extern bool Has(string property);
 
     /// <summary>
@@ -3697,7 +3697,7 @@ public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
     /// </remarks>
     public extern uint Size
     {
-        [ESInline("(__arg1).size")]
+        [Snippet("(__arg1).size")]
         get;
     }
 }
@@ -3708,7 +3708,7 @@ public class StylePropertyMapReadOnly : IEnumerable<(string, CSSStyleValue[])>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StyleSheet">MDN Web Docs: StyleSheet</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class StyleSheet
 {
     /// <summary>
@@ -3719,7 +3719,7 @@ public class StyleSheet
     /// </remarks>
     public extern string Type
     {
-        [ESInline("(__arg1).type")]
+        [Snippet("(__arg1).type")]
         get;
     }
 
@@ -3731,7 +3731,7 @@ public class StyleSheet
     /// </remarks>
     public extern string? Href
     {
-        [ESInline("(__arg1).href")]
+        [Snippet("(__arg1).href")]
         get;
     }
 
@@ -3743,7 +3743,7 @@ public class StyleSheet
     /// </remarks>
     public extern StyleSheetOwnerNode? OwnerNode
     {
-        [ESInline("(__arg1).ownerNode")]
+        [Snippet("(__arg1).ownerNode")]
         get;
     }
 
@@ -3755,7 +3755,7 @@ public class StyleSheet
     /// </remarks>
     public extern CSSStyleSheet? ParentStyleSheet
     {
-        [ESInline("(__arg1).parentStyleSheet")]
+        [Snippet("(__arg1).parentStyleSheet")]
         get;
     }
 
@@ -3767,7 +3767,7 @@ public class StyleSheet
     /// </remarks>
     public extern string? Title
     {
-        [ESInline("(__arg1).title")]
+        [Snippet("(__arg1).title")]
         get;
     }
 
@@ -3779,7 +3779,7 @@ public class StyleSheet
     /// </remarks>
     public extern MediaList Media
     {
-        [ESInline("(__arg1).media")]
+        [Snippet("(__arg1).media")]
         get;
     }
 
@@ -3791,9 +3791,9 @@ public class StyleSheet
     /// </remarks>
     public extern bool Disabled
     {
-        [ESInline("(__arg1).disabled")]
+        [Snippet("(__arg1).disabled")]
         get;
-        [ESInline("((__arg1).disabled = __arg2)")]
+        [Snippet("((__arg1).disabled = __arg2)")]
         set;
     }
 }
@@ -3804,7 +3804,7 @@ public class StyleSheet
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/StyleSheetList">MDN Web Docs: StyleSheetList</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class StyleSheetList
 {
     /// <summary>
@@ -3815,7 +3815,7 @@ public class StyleSheetList
     /// </remarks>
     /// <param name="index">An integer which is the index of the item in the collection to be returned. <see href="https://developer.mozilla.org/en-US/docs/Web/API/StyleSheetList/item">MDN Web Docs: index</see></param>
     /// <returns>A CSSStyleSheet object, or null if one does not exist for this index.</returns>
-    [ESInline("(__arg1).item(__arg2)")]
+    [Snippet("(__arg1).item(__arg2)")]
     public extern CSSStyleSheet? GetItem(uint index);
 
     /// <summary>
@@ -3826,7 +3826,7 @@ public class StyleSheetList
     /// </remarks>
     public extern uint Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 }
@@ -3837,7 +3837,7 @@ public class StyleSheetList
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#workletanimation">CSS Animation Worklet API: 5.1 Worklet Animation</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class WorkletAnimation(AnimationEffect? effect, AnimationTimeline? timeline) : Animation(effect, timeline)
 {
     /// <summary>
@@ -3850,7 +3850,7 @@ public class WorkletAnimation(AnimationEffect? effect, AnimationTimeline? timeli
     /// <param name="effects"><see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletanimation-workletanimation-animatorname-effects-timeline-options-effects">CSS Animation Worklet API: 5.1 Worklet Animation</see></param>
     /// <param name="timeline"><see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletanimation-workletanimation-animatorname-effects-timeline-options-timeline">CSS Animation Worklet API: 5.1 Worklet Animation</see></param>
     /// <param name="options"><see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletanimation-workletanimation-animatorname-effects-timeline-options-options">CSS Animation Worklet API: 5.1 Worklet Animation</see></param>
-    [ESInline("new WorkletAnimation(__arg1, (__arg2 ?? undefined), (__arg3 ?? undefined), (__arg4 ?? undefined))")]
+    [Snippet("new WorkletAnimation(__arg1, (__arg2 ?? undefined), (__arg3 ?? undefined), (__arg4 ?? undefined))")]
     public extern WorkletAnimation(string animatorName, WorkletAnimationEffects? effects = default, AnimationTimeline? timeline = default, object? options = default);
 
     /// <summary>
@@ -3861,7 +3861,7 @@ public class WorkletAnimation(AnimationEffect? effect, AnimationTimeline? timeli
     /// </remarks>
     public extern string AnimatorName
     {
-        [ESInline("(__arg1).animatorName")]
+        [Snippet("(__arg1).animatorName")]
         get;
     }
 }
@@ -3872,7 +3872,7 @@ public class WorkletAnimation(AnimationEffect? effect, AnimationTimeline? timeli
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#workletanimationeffect">CSS Animation Worklet API: 3.5 Animator Effect</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class WorkletAnimationEffect
 {
     /// <summary>
@@ -3881,7 +3881,7 @@ public class WorkletAnimationEffect
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletanimationeffect-gettiming">CSS Animation Worklet API: 3.5 Animator Effect</see>
     /// </remarks>
-    [ESInline("(__arg1).getTiming()")]
+    [Snippet("(__arg1).getTiming()")]
     public extern EffectTiming GetTiming();
 
     /// <summary>
@@ -3890,7 +3890,7 @@ public class WorkletAnimationEffect
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletanimationeffect-getcomputedtiming">CSS Animation Worklet API: 3.5 Animator Effect</see>
     /// </remarks>
-    [ESInline("(__arg1).getComputedTiming()")]
+    [Snippet("(__arg1).getComputedTiming()")]
     public extern ComputedEffectTiming GetComputedTiming();
 
     /// <summary>
@@ -3901,9 +3901,9 @@ public class WorkletAnimationEffect
     /// </remarks>
     public extern double? LocalTime
     {
-        [ESInline("(__arg1).localTime")]
+        [Snippet("(__arg1).localTime")]
         get;
-        [ESInline("((__arg1).localTime = __arg2)")]
+        [Snippet("((__arg1).localTime = __arg2)")]
         set;
     }
 }
@@ -3914,7 +3914,7 @@ public class WorkletAnimationEffect
 /// <remarks>
 /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#workletgroupeffect">CSS Animation Worklet API: 6.1 Worklet Group Effect</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class WorkletGroupEffect
 {
     /// <summary>
@@ -3923,7 +3923,7 @@ public class WorkletGroupEffect
     /// <remarks>
     /// <see href="https://drafts.css-houdini.org/css-animationworklet-1/#dom-workletgroupeffect-getchildren">CSS Animation Worklet API: 6.1 Worklet Group Effect</see>
     /// </remarks>
-    [ESInline("(__arg1).getChildren()")]
+    [Snippet("(__arg1).getChildren()")]
     public extern WorkletAnimationEffect[] GetChildren();
 }
 
@@ -3933,7 +3933,7 @@ public class WorkletGroupEffect
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSRule">MDN Web Docs: CSSRule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class CSSRule
 {
     /// <summary>
@@ -3952,9 +3952,9 @@ public partial class CSSRule
     /// </remarks>
     public extern string CssText
     {
-        [ESInline("(__arg1).cssText")]
+        [Snippet("(__arg1).cssText")]
         get;
-        [ESInline("((__arg1).cssText = __arg2)")]
+        [Snippet("((__arg1).cssText = __arg2)")]
         set;
     }
 
@@ -3966,7 +3966,7 @@ public partial class CSSRule
     /// </remarks>
     public extern CSSRule? ParentRule
     {
-        [ESInline("(__arg1).parentRule")]
+        [Snippet("(__arg1).parentRule")]
         get;
     }
 
@@ -3978,7 +3978,7 @@ public partial class CSSRule
     /// </remarks>
     public extern CSSStyleSheet? ParentStyleSheet
     {
-        [ESInline("(__arg1).parentStyleSheet")]
+        [Snippet("(__arg1).parentStyleSheet")]
         get;
     }
 
@@ -3990,7 +3990,7 @@ public partial class CSSRule
     /// </remarks>
     public extern ushort Type
     {
-        [ESInline("(__arg1).type")]
+        [Snippet("(__arg1).type")]
         get;
     }
 
@@ -4065,7 +4065,7 @@ public partial class CSSRule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleRule">MDN Web Docs: CSSStyleRule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class CSSStyleRule : CSSGroupingRule
 {
     /// <summary>
@@ -4076,7 +4076,7 @@ public partial class CSSStyleRule : CSSGroupingRule
     /// </remarks>
     public extern StylePropertyMap StyleMap
     {
-        [ESInline("(__arg1).styleMap")]
+        [Snippet("(__arg1).styleMap")]
         get;
     }
 
@@ -4088,9 +4088,9 @@ public partial class CSSStyleRule : CSSGroupingRule
     /// </remarks>
     public extern string SelectorText
     {
-        [ESInline("(__arg1).selectorText")]
+        [Snippet("(__arg1).selectorText")]
         get;
-        [ESInline("((__arg1).selectorText = __arg2)")]
+        [Snippet("((__arg1).selectorText = __arg2)")]
         set;
     }
 
@@ -4102,7 +4102,7 @@ public partial class CSSStyleRule : CSSGroupingRule
     /// </remarks>
     public extern CSSStyleProperties Style
     {
-        [ESInline("(__arg1).style")]
+        [Snippet("(__arg1).style")]
         get;
     }
 }
@@ -4113,7 +4113,7 @@ public partial class CSSStyleRule : CSSGroupingRule
 /// <remarks>
 /// <see href="https://drafts.csswg.org/cssom-1/#cssstylesheet">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class CSSStyleSheet : StyleSheet
 {
     /// <summary>
@@ -4123,7 +4123,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// <see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-cssstylesheet">CSS Object Model (CSSOM) Module Level 1: 6.1 CSS Style Sheets</see>
     /// </remarks>
     /// <param name="options"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-cssstylesheet-options-options">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
-    [ESInline("new CSSStyleSheet((__arg1 ?? undefined))")]
+    [Snippet("new CSSStyleSheet((__arg1 ?? undefined))")]
     public extern CSSStyleSheet(CSSStyleSheetInit? options = default);
 
     /// <summary>
@@ -4134,7 +4134,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// </remarks>
     public extern CSSRule? OwnerRule
     {
-        [ESInline("(__arg1).ownerRule")]
+        [Snippet("(__arg1).ownerRule")]
         get;
     }
 
@@ -4146,7 +4146,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// </remarks>
     public extern CSSRuleList CssRules
     {
-        [ESInline("(__arg1).cssRules")]
+        [Snippet("(__arg1).cssRules")]
         get;
     }
 
@@ -4158,7 +4158,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// </remarks>
     /// <param name="rule"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-rule">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
     /// <param name="index"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-insertrule-rule-index-index">CSS Object Model (CSSOM) Module Level 1: 6.1.2 The CSSStyleSheet Interface</see></param>
-    [ESInline("(__arg1).insertRule(__arg2, __arg3)")]
+    [Snippet("(__arg1).insertRule(__arg2, __arg3)")]
     public extern uint InsertRule(string rule, uint index = 0);
 
     /// <summary>
@@ -4168,7 +4168,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/deleteRule">MDN Web Docs: CSSStyleSheet.deleteRule</see>
     /// </remarks>
     /// <param name="index">The index into the stylesheet&apos;s CSSRuleList indicating the rule to be removed. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/deleteRule">MDN Web Docs: index</see></param>
-    [ESInline("(__arg1).deleteRule(__arg2)")]
+    [Snippet("(__arg1).deleteRule(__arg2)")]
     public extern void DeleteRule(uint index);
 
     /// <summary>
@@ -4179,7 +4179,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// </remarks>
     /// <param name="text">A string containing the style rules to replace the content of the stylesheet. If the string does not contain a parsable list of rules, then the value will be set to an empty string. Note: If any of the rules passed in text are an external stylesheet imported with the @import rule, those rules will be removed, and a warning printed to the console. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/replace">MDN Web Docs: text</see></param>
     /// <returns>A Promise that resolves with the CSSStyleSheet.</returns>
-    [ESInline("(__arg1).replace(__arg2)")]
+    [Snippet("(__arg1).replace(__arg2)")]
     public extern PromiseResult<CSSStyleSheet> Replace(string text);
 
     /// <summary>
@@ -4189,7 +4189,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/replaceSync">MDN Web Docs: CSSStyleSheet.replaceSync</see>
     /// </remarks>
     /// <param name="text">A string containing the style rules to replace the content of the stylesheet. If the string does not contain a parsable list of rules, then the value will be set to an empty string. Note: If any of the rules passed in text are an external stylesheet imported with the @import rule, those rules will be removed, and a warning printed to the console. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/replaceSync">MDN Web Docs: text</see></param>
-    [ESInline("(__arg1).replaceSync(__arg2)")]
+    [Snippet("(__arg1).replaceSync(__arg2)")]
     public extern void ReplaceSync(string text);
 
     /// <summary>
@@ -4200,7 +4200,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// </remarks>
     public extern CSSRuleList Rules
     {
-        [ESInline("(__arg1).rules")]
+        [Snippet("(__arg1).rules")]
         get;
     }
 
@@ -4214,7 +4214,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// <param name="style"><see href="https://drafts.csswg.org/cssom-1/#dom-cssstylesheet-addrule-selector-style-index-style">CSS Object Model (CSSOM) Module Level 1: 6.1.2.1 Deprecated CSSStyleSheet members</see></param>
     /// <param name="index">An optional index into the stylesheet&apos;s CSSRuleList at which to insert the new rule. If index is not specified, the next index after the last item currently in the list is used (that is, the value of cssStyleSheet.cssRules.length). <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/addRule">MDN Web Docs: index</see></param>
     /// <returns>Always returns -1. Note that due to somewhat esoteric rules about where you can legally insert rules, it&apos;s possible that an exception may be thrown. See insertRule() for more information.</returns>
-    [ESInline("(__arg1).addRule(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).addRule(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern int AddRule(string selector = "undefined", string style = "undefined", uint? index = default);
 
     /// <summary>
@@ -4224,7 +4224,7 @@ public partial class CSSStyleSheet : StyleSheet
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/removeRule">MDN Web Docs: CSSStyleSheet.removeRule</see>
     /// </remarks>
     /// <param name="index">The index into the stylesheet&apos;s CSSRuleList indicating the rule to be removed. <see href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/removeRule">MDN Web Docs: index</see></param>
-    [ESInline("(__arg1).removeRule(__arg2)")]
+    [Snippet("(__arg1).removeRule(__arg2)")]
     public extern void RemoveRule(uint index = 0);
 }
 
@@ -4234,7 +4234,7 @@ public partial class CSSStyleSheet : StyleSheet
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Element">MDN Web Docs: Element</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class Element
 {
     /// <summary>
@@ -4244,7 +4244,7 @@ public partial class Element
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Element/computedStyleMap">MDN Web Docs: Element.computedStyleMap</see>
     /// </remarks>
     /// <returns>A StylePropertyMapReadOnly object. Unlike Window.getComputedStyle, the return value contains computed values, not resolved values. For most properties, they are the same, except a few layout-related properties, where the resolved value is the used value instead of the computed value. See the comparison with getComputedStyle() example for details.</returns>
-    [ESInline("(__arg1).computedStyleMap()")]
+    [Snippet("(__arg1).computedStyleMap()")]
     public extern StylePropertyMapReadOnly ComputedStyleMap();
 }
 
@@ -4254,7 +4254,7 @@ public partial class Element
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/HighlightRegistry">MDN Web Docs: HighlightRegistry</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class HighlightRegistry : IDictionary<string, Highlight>
 {
     /// <summary>
@@ -4292,7 +4292,7 @@ public partial class HighlightRegistry : IDictionary<string, Highlight>
     /// <param name="y">The y-coordinate of the point within the viewport from which to return custom highlight information. <see href="https://developer.mozilla.org/en-US/docs/Web/API/HighlightRegistry/highlightsFromPoint">MDN Web Docs: y</see></param>
     /// <param name="options">An object containing options, which can include: shadowRoots An array of ShadowRoot objects. Custom highlights that exist at the specified point inside shadow roots in the array will also be included in the return value, in addition to those present in the light DOM. By default, highlights inside shadow roots are not returned. <see href="https://developer.mozilla.org/en-US/docs/Web/API/HighlightRegistry/highlightsFromPoint">MDN Web Docs: options</see></param>
     /// <returns>An array of objects representing the custom highlights applied at the point in the viewport specified by the x and y parameters. Each object contains the following properties: highlight A Highlight object representing the applied custom highlight. ranges An array of AbstractRange objects representing the ranges to which the custom highlight is applied. If no custom highlights are applied at the specified point, or the specified point is outside the viewport, the method returns an empty array.</returns>
-    [ESInline("(__arg1).highlightsFromPoint(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).highlightsFromPoint(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern HighlightHitResult[] HighlightsFromPoint(float x, float y, HighlightsFromPointOptions? options = default);
 }
 
@@ -4302,7 +4302,7 @@ public partial class HighlightRegistry : IDictionary<string, Highlight>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Window">MDN Web Docs: Window</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class WindowRef
 {
     /// <summary>
@@ -4313,6 +4313,6 @@ public partial class WindowRef
     /// </remarks>
     /// <param name="elt"><see href="https://drafts.csswg.org/cssom-1/#dom-window-getcomputedstyle-elt-pseudoelt-elt">CSS Object Model (CSSOM) Module Level 1: 7.2 Extensions to the Window Interface</see></param>
     /// <param name="pseudoElt"><see href="https://drafts.csswg.org/cssom-1/#dom-window-getcomputedstyle-elt-pseudoelt-pseudoelt">CSS Object Model (CSSOM) Module Level 1: 7.2 Extensions to the Window Interface</see></param>
-    [ESInline("(__arg1).getComputedStyle(__arg2, (__arg3 ?? undefined))")]
+    [Snippet("(__arg1).getComputedStyle(__arg2, (__arg3 ?? undefined))")]
     public extern CSSStyleProperties GetComputedStyle(Element elt, string? pseudoElt = default);
 }

@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 /// <summary>HashSet 与字典共享键索引、槽位复用和枚举版本规则。</summary>
 /// <remarks>键规范化与比较由 <see cref="KeyCollectionModule"/> 的载体方法维护，接口模块对同一个载体走同一份实现。</remarks>
 [Jazor(Op.Allowed, "System.Collections.Generic.HashSet<T>")]
-[SharpJs.Web.ESModule("bcl/HashSetT1Module.js")]
+[SharpJs.Web.Chunk("bcl/HashSetT1Module.js")]
 internal static class HashSetT1Module
 {
     private const string CopyCase = "language:collections/KeyCollectionCopy.cs";

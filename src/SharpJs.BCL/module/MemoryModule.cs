@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>维护字节区间、托管引用与 CIL 指针操作之间的对应关系。</summary>
-[SharpJs.Web.ESModule("bcl/MemoryModule.js")]
+[SharpJs.Web.Chunk("bcl/MemoryModule.js")]
 internal static class MemoryModule
 {
     // Each address interval belongs to one invocation. Typed views and fixed

@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-float32.js")]
+[Chunk("scenario-float32.js")]
 public static class Float32Scenarios
 {
     public static float Add(float a, float b) => a + b;

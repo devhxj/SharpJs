@@ -12,8 +12,8 @@ namespace SharpJs.Web;
 /// 回收时机不能由此 C# binding 控制；<c>Deref</c> 返回 <see langword="null"/> 仅表示 JavaScript <c>undefined</c>
 /// 在投影中的缺失值，不可据此推断目标的精确生命周期。
 /// </remarks>
-[ESHost]
-[ESName("WeakRef")]
+[Realm]
+[Wire("WeakRef")]
 public sealed class WeakRef
 {
     /// <summary>
@@ -21,7 +21,7 @@ public sealed class WeakRef
     /// This stays on the constructor host to preserve the runtime host boundary in the public API.
     /// 获取 JavaScript <c>WeakRef.prototype</c> 对象；保留在构造器宿主上以维持公开 API 的运行时宿主边界。
     /// </summary>
-    [ESName("prototype")]
+    [Wire("prototype")]
     public extern static WeakRef Prototype { get; }
 
     /// <summary>Creates a weak reference to <paramref name="target"/>. 创建指向 <paramref name="target"/> 的弱引用。</summary>
@@ -33,7 +33,7 @@ public sealed class WeakRef
     /// 当弱引用目标仍可用时返回它；JavaScript 在回收后返回 <c>undefined</c>，此 C# 投影将该缺失值表示为 <see langword="null"/>。
     /// </summary>
     /// <returns>The target, or <see langword="null"/> when unavailable. 目标；不可用时为 <see langword="null"/>。</returns>
-    [ESName("deref")]
+    [Wire("deref")]
     public extern object? Deref();
 }
 
@@ -42,8 +42,8 @@ public sealed class WeakRef
 /// The <c>class</c> constraint is only a C# approximation of JavaScript weakly held values; the runtime still performs the final validity check.
 /// JavaScript <c>WeakRef</c> 的泛型投影；<c>class</c> 约束仅近似表示 JavaScript 可弱持有值，最终有效性仍由运行时检查。
 /// </summary>
-[ESHost]
-[ESName("WeakRef")]
+[Realm]
+[Wire("WeakRef")]
 public sealed class WeakRef<T> where T : class
 {
     /// <summary>Creates a typed weak reference to <paramref name="target"/>. 创建指向 <paramref name="target"/> 的强类型弱引用。</summary>
@@ -55,6 +55,6 @@ public sealed class WeakRef<T> where T : class
     /// 当弱引用目标仍可用时返回它；JavaScript 在回收后返回 <c>undefined</c>，此 C# 投影将该缺失值表示为 <see langword="null"/>。
     /// </summary>
     /// <returns>The target, or <see langword="null"/> when unavailable. 目标；不可用时为 <see langword="null"/>。</returns>
-    [ESName("deref")]
+    [Wire("deref")]
     public extern T? Deref();
 }

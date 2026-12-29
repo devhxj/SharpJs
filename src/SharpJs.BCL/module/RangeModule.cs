@@ -10,7 +10,7 @@ namespace SharpJs.BCL;
 /// <c>initobj</c> 与隐式 <c>.ctor()</c> 路由到这里。<c>default(Range)</c> 是 0..0，不等于 <c>Range.All</c>。
 /// </remarks>
 [Jazor(Op.Allowed, "System.Range")]
-[SharpJs.Web.ESModule("bcl/RangeModule.js")]
+[SharpJs.Web.Chunk("bcl/RangeModule.js")]
 internal static class RangeModule
 {
     internal static object? RangeWindow(object? source, object? range, bool text)

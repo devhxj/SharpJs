@@ -7,7 +7,7 @@ namespace SharpJs.Web;
 /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#enumdef-aacbitstreamformat">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
 /// </remarks>
 [String]
-[ESName("AacBitstreamFormat")]
+[Wire("AacBitstreamFormat")]
 public enum AacBitstreamFormat
 {
     /// <summary>
@@ -16,7 +16,7 @@ public enum AacBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-aac">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
     /// </remarks>
-    [ESName("aac")]
+    [Wire("aac")]
     Aac = 0,
 
     /// <summary>
@@ -25,7 +25,7 @@ public enum AacBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/aac_codec_registration.html#dom-aacbitstreamformat-adts">AAC WebCodecs Registration: 6.2 AacBitstreamFormat</see>
     /// </remarks>
-    [ESName("adts")]
+    [Wire("adts")]
     Adts = 1
 }
 
@@ -36,7 +36,7 @@ public enum AacBitstreamFormat
 /// <see href="https://w3c.github.io/accelerometer/#enumdef-accelerometerlocalcoordinatesystem">Accelerometer: 7.1 The Accelerometer Interface</see>
 /// </remarks>
 [String]
-[ESName("AccelerometerLocalCoordinateSystem")]
+[Wire("AccelerometerLocalCoordinateSystem")]
 public enum AccelerometerLocalCoordinateSystem
 {
     /// <summary>
@@ -45,7 +45,7 @@ public enum AccelerometerLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/accelerometer/#dom-accelerometerlocalcoordinatesystem-device">Accelerometer: 7.1 The Accelerometer Interface</see>
     /// </remarks>
-    [ESName("device")]
+    [Wire("device")]
     Device = 0,
 
     /// <summary>
@@ -54,7 +54,7 @@ public enum AccelerometerLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/accelerometer/#dom-accelerometerlocalcoordinatesystem-screen">Accelerometer: 7.1 The Accelerometer Interface</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 1
 }
 
@@ -65,7 +65,7 @@ public enum AccelerometerLocalCoordinateSystem
 /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#enumdef-activationblockersmixinblockerreason">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
 /// </remarks>
 [String]
-[ESName("ActivationBlockersMixinBlockerReason")]
+[Wire("ActivationBlockersMixinBlockerReason")]
 public enum ActivationBlockersMixinBlockerReason
 {
     /// <summary>
@@ -74,7 +74,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html">The HTML Geolocation Element: ActivationBlockersMixinBlockerReason.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -83,7 +83,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-illegal_subframe">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("illegal_subframe")]
+    [Wire("illegal_subframe")]
     IllegalSubframe = 1,
 
     /// <summary>
@@ -92,7 +92,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-unsuccessful_registration">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("unsuccessful_registration")]
+    [Wire("unsuccessful_registration")]
     UnsuccessfulRegistration = 2,
 
     /// <summary>
@@ -101,7 +101,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-recently_attached">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("recently_attached")]
+    [Wire("recently_attached")]
     RecentlyAttached = 3,
 
     /// <summary>
@@ -110,7 +110,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-intersection_changed">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("intersection_changed")]
+    [Wire("intersection_changed")]
     IntersectionChanged = 4,
 
     /// <summary>
@@ -119,7 +119,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-intersection_out_of_viewport_or_clipped">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("intersection_out_of_viewport_or_clipped")]
+    [Wire("intersection_out_of_viewport_or_clipped")]
     IntersectionOutOfViewportOrClipped = 5,
 
     /// <summary>
@@ -128,7 +128,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-intersection_occluded_or_distorted">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("intersection_occluded_or_distorted")]
+    [Wire("intersection_occluded_or_distorted")]
     IntersectionOccludedOrDistorted = 6,
 
     /// <summary>
@@ -137,7 +137,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-style_invalid">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("style_invalid")]
+    [Wire("style_invalid")]
     StyleInvalid = 7,
 
     /// <summary>
@@ -146,7 +146,7 @@ public enum ActivationBlockersMixinBlockerReason
     /// <remarks>
     /// <see href="https://wicg.github.io/PEPC/geolocation-element.html#dom-activationblockersmixinblockerreason-type_invalid">The HTML Geolocation Element: 3.1.2 Action Blockers, Blocker Reasons, and Blocker Lifetimes</see>
     /// </remarks>
-    [ESName("type_invalid")]
+    [Wire("type_invalid")]
     TypeInvalid = 8
 }
 
@@ -157,7 +157,7 @@ public enum ActivationBlockersMixinBlockerReason
 /// <see href="https://w3c.github.io/webvtt/#enumdef-alignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
 [String]
-[ESName("AlignSetting")]
+[Wire("AlignSetting")]
 public enum AlignSetting
 {
     /// <summary>
@@ -166,7 +166,7 @@ public enum AlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-alignsetting-start">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("start")]
+    [Wire("start")]
     Start = 0,
 
     /// <summary>
@@ -175,7 +175,7 @@ public enum AlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-alignsetting-center">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("center")]
+    [Wire("center")]
     Center = 1,
 
     /// <summary>
@@ -184,7 +184,7 @@ public enum AlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-alignsetting-end">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("end")]
+    [Wire("end")]
     End = 2,
 
     /// <summary>
@@ -193,7 +193,7 @@ public enum AlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-alignsetting-left">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 3,
 
     /// <summary>
@@ -202,7 +202,7 @@ public enum AlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-alignsetting-right">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 4
 }
 
@@ -213,7 +213,7 @@ public enum AlignSetting
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-alphaoption">WebCodecs: 7.10 Alpha Option</see>
 /// </remarks>
 [String]
-[ESName("AlphaOption")]
+[Wire("AlphaOption")]
 public enum AlphaOption
 {
     /// <summary>
@@ -222,7 +222,7 @@ public enum AlphaOption
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-alphaoption-keep">WebCodecs: 7.10 Alpha Option</see>
     /// </remarks>
-    [ESName("keep")]
+    [Wire("keep")]
     Keep = 0,
 
     /// <summary>
@@ -231,7 +231,7 @@ public enum AlphaOption
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-alphaoption-discard">WebCodecs: 7.10 Alpha Option</see>
     /// </remarks>
-    [ESName("discard")]
+    [Wire("discard")]
     Discard = 1
 }
 
@@ -242,7 +242,7 @@ public enum AlphaOption
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-animationplaystate">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
 /// </remarks>
 [String]
-[ESName("AnimationPlayState")]
+[Wire("AnimationPlayState")]
 public enum AnimationPlayState
 {
     /// <summary>
@@ -251,7 +251,7 @@ public enum AnimationPlayState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationplaystate-idle">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
     /// </remarks>
-    [ESName("idle")]
+    [Wire("idle")]
     Idle = 0,
 
     /// <summary>
@@ -260,7 +260,7 @@ public enum AnimationPlayState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationplaystate-running">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
     /// </remarks>
-    [ESName("running")]
+    [Wire("running")]
     Running = 1,
 
     /// <summary>
@@ -269,7 +269,7 @@ public enum AnimationPlayState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationplaystate-paused">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
     /// </remarks>
-    [ESName("paused")]
+    [Wire("paused")]
     Paused = 2,
 
     /// <summary>
@@ -278,7 +278,7 @@ public enum AnimationPlayState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationplaystate-finished">Web Animations Module Level 1: 6.4.1 The AnimationPlayState enumeration</see>
     /// </remarks>
-    [ESName("finished")]
+    [Wire("finished")]
     Finished = 3
 }
 
@@ -289,7 +289,7 @@ public enum AnimationPlayState
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-animationreplacestate">Web Animations Module Level 1: 6.4.2 The AnimationReplaceState enumeration</see>
 /// </remarks>
 [String]
-[ESName("AnimationReplaceState")]
+[Wire("AnimationReplaceState")]
 public enum AnimationReplaceState
 {
     /// <summary>
@@ -298,7 +298,7 @@ public enum AnimationReplaceState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationreplacestate-active">Web Animations Module Level 1: 6.4.2 The AnimationReplaceState enumeration</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 0,
 
     /// <summary>
@@ -307,7 +307,7 @@ public enum AnimationReplaceState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationreplacestate-removed">Web Animations Module Level 1: 6.4.2 The AnimationReplaceState enumeration</see>
     /// </remarks>
-    [ESName("removed")]
+    [Wire("removed")]
     Removed = 1,
 
     /// <summary>
@@ -316,7 +316,7 @@ public enum AnimationReplaceState
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-animationreplacestate-persisted">Web Animations Module Level 1: 6.4.2 The AnimationReplaceState enumeration</see>
     /// </remarks>
-    [ESName("persisted")]
+    [Wire("persisted")]
     Persisted = 2
 }
 
@@ -327,7 +327,7 @@ public enum AnimationReplaceState
 /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior</see>
 /// </remarks>
 [String]
-[ESName("AnimationTriggerBehavior")]
+[Wire("AnimationTriggerBehavior")]
 public enum AnimationTriggerBehavior
 {
     /// <summary>
@@ -336,7 +336,7 @@ public enum AnimationTriggerBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.once</see>
     /// </remarks>
-    [ESName("once")]
+    [Wire("once")]
     Once = 0,
 
     /// <summary>
@@ -345,7 +345,7 @@ public enum AnimationTriggerBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.repeat</see>
     /// </remarks>
-    [ESName("repeat")]
+    [Wire("repeat")]
     Repeat = 1,
 
     /// <summary>
@@ -354,7 +354,7 @@ public enum AnimationTriggerBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.alternate</see>
     /// </remarks>
-    [ESName("alternate")]
+    [Wire("alternate")]
     Alternate = 2,
 
     /// <summary>
@@ -363,7 +363,7 @@ public enum AnimationTriggerBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/animation-triggers-1/">Animation Triggers: AnimationTriggerBehavior.state</see>
     /// </remarks>
-    [ESName("state")]
+    [Wire("state")]
     State = 3
 }
 
@@ -374,7 +374,7 @@ public enum AnimationTriggerBehavior
 /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
 /// </remarks>
 [String]
-[ESName("AppBannerPromptOutcome")]
+[Wire("AppBannerPromptOutcome")]
 public enum AppBannerPromptOutcome
 {
     /// <summary>
@@ -383,7 +383,7 @@ public enum AppBannerPromptOutcome
     /// <remarks>
     /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome-accepted">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
     /// </remarks>
-    [ESName("accepted")]
+    [Wire("accepted")]
     Accepted = 0,
 
     /// <summary>
@@ -392,7 +392,7 @@ public enum AppBannerPromptOutcome
     /// <remarks>
     /// <see href="https://wicg.github.io/manifest-incubations/#dom-appbannerpromptoutcome-dismissed">Manifest Incubations: 16.1.3 AppBannerPromptOutcome enum</see>
     /// </remarks>
-    [ESName("dismissed")]
+    [Wire("dismissed")]
     Dismissed = 1
 }
 
@@ -403,7 +403,7 @@ public enum AppBannerPromptOutcome
 /// <see href="https://w3c.github.io/media-source/#dom-appendmode">Media Source Extensions™: 5 SourceBuffer interface</see>
 /// </remarks>
 [String]
-[ESName("AppendMode")]
+[Wire("AppendMode")]
 public enum AppendMode
 {
     /// <summary>
@@ -412,7 +412,7 @@ public enum AppendMode
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-appendmode-segments">Media Source Extensions™: 5 SourceBuffer interface</see>
     /// </remarks>
-    [ESName("segments")]
+    [Wire("segments")]
     Segments = 0,
 
     /// <summary>
@@ -421,7 +421,7 @@ public enum AppendMode
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-appendmode-sequence">Media Source Extensions™: 5 SourceBuffer interface</see>
     /// </remarks>
-    [ESName("sequence")]
+    [Wire("sequence")]
     Sequence = 1
 }
 
@@ -432,7 +432,7 @@ public enum AppendMode
 /// <see href="https://w3c.github.io/aria/#dom-arianotifypriority">Accessible Rich Internet Applications (WAI-ARIA) 1.3: 10.2 Interface Mixin ARIANotifyMixin</see>
 /// </remarks>
 [String]
-[ESName("AriaNotifyPriority")]
+[Wire("AriaNotifyPriority")]
 public enum AriaNotifyPriority
 {
     /// <summary>
@@ -441,7 +441,7 @@ public enum AriaNotifyPriority
     /// <remarks>
     /// <see href="https://w3c.github.io/aria/#dom-arianotifypriority-normal">Accessible Rich Internet Applications (WAI-ARIA) 1.3: 10.2 Interface Mixin ARIANotifyMixin</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 0,
 
     /// <summary>
@@ -450,7 +450,7 @@ public enum AriaNotifyPriority
     /// <remarks>
     /// <see href="https://w3c.github.io/aria/#dom-arianotifypriority-high">Accessible Rich Internet Applications (WAI-ARIA) 1.3: 10.2 Interface Mixin ARIANotifyMixin</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 1
 }
 
@@ -461,7 +461,7 @@ public enum AriaNotifyPriority
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-attestationconveyancepreference">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
 /// </remarks>
 [String]
-[ESName("AttestationConveyancePreference")]
+[Wire("AttestationConveyancePreference")]
 public enum AttestationConveyancePreference
 {
     /// <summary>
@@ -470,7 +470,7 @@ public enum AttestationConveyancePreference
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-none">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -479,7 +479,7 @@ public enum AttestationConveyancePreference
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-indirect">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
-    [ESName("indirect")]
+    [Wire("indirect")]
     Indirect = 1,
 
     /// <summary>
@@ -488,7 +488,7 @@ public enum AttestationConveyancePreference
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-direct">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
-    [ESName("direct")]
+    [Wire("direct")]
     Direct = 2,
 
     /// <summary>
@@ -497,7 +497,7 @@ public enum AttestationConveyancePreference
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-attestationconveyancepreference-enterprise">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.7 Attestation Conveyance Preference Enumeration (enum AttestationConveyancePreference)</see>
     /// </remarks>
-    [ESName("enterprise")]
+    [Wire("enterprise")]
     Enterprise = 3
 }
 
@@ -508,7 +508,7 @@ public enum AttestationConveyancePreference
 /// <see href="https://w3c.github.io/attribution/#enumdef-attributionaggregationprotocol">Attribution Level 1: 3.3 Finding a Supported Aggregation Service</see>
 /// </remarks>
 [String]
-[ESName("AttributionAggregationProtocol")]
+[Wire("AttributionAggregationProtocol")]
 public enum AttributionAggregationProtocol
 {
     /// <summary>
@@ -517,7 +517,7 @@ public enum AttributionAggregationProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/attribution/#dom-attributionaggregationprotocol-dap-18-histogram">Attribution Level 1: 3.3 Finding a Supported Aggregation Service</see>
     /// </remarks>
-    [ESName("dap-18-histogram")]
+    [Wire("dap-18-histogram")]
     Dap18Histogram = 0
 }
 
@@ -528,7 +528,7 @@ public enum AttributionAggregationProtocol
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/AudioContext">MDN Web Docs: AudioContextLatencyCategory</see>
 /// </remarks>
 [String]
-[ESName("AudioContextLatencyCategory")]
+[Wire("AudioContextLatencyCategory")]
 public enum AudioContextLatencyCategory
 {
     /// <summary>
@@ -537,7 +537,7 @@ public enum AudioContextLatencyCategory
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextlatencycategory-balanced">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
     /// </remarks>
-    [ESName("balanced")]
+    [Wire("balanced")]
     Balanced = 0,
 
     /// <summary>
@@ -546,7 +546,7 @@ public enum AudioContextLatencyCategory
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextlatencycategory-interactive">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
     /// </remarks>
-    [ESName("interactive")]
+    [Wire("interactive")]
     Interactive = 1,
 
     /// <summary>
@@ -555,7 +555,7 @@ public enum AudioContextLatencyCategory
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextlatencycategory-playback">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
     /// </remarks>
-    [ESName("playback")]
+    [Wire("playback")]
     Playback = 2
 }
 
@@ -566,7 +566,7 @@ public enum AudioContextLatencyCategory
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiocontextrendersizecategory">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
 /// </remarks>
 [String]
-[ESName("AudioContextRenderSizeCategory")]
+[Wire("AudioContextRenderSizeCategory")]
 public enum AudioContextRenderSizeCategory
 {
     /// <summary>
@@ -575,7 +575,7 @@ public enum AudioContextRenderSizeCategory
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextrendersizecategory-default">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -584,7 +584,7 @@ public enum AudioContextRenderSizeCategory
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextrendersizecategory-hardware">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("hardware")]
+    [Wire("hardware")]
     Hardware = 1
 }
 
@@ -595,7 +595,7 @@ public enum AudioContextRenderSizeCategory
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiocontextstate">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
 /// </remarks>
 [String]
-[ESName("AudioContextState")]
+[Wire("AudioContextState")]
 public enum AudioContextState
 {
     /// <summary>
@@ -604,7 +604,7 @@ public enum AudioContextState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextstate-suspended">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("suspended")]
+    [Wire("suspended")]
     Suspended = 0,
 
     /// <summary>
@@ -613,7 +613,7 @@ public enum AudioContextState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextstate-running">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("running")]
+    [Wire("running")]
     Running = 1,
 
     /// <summary>
@@ -622,7 +622,7 @@ public enum AudioContextState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextstate-closed">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 2,
 
     /// <summary>
@@ -631,7 +631,7 @@ public enum AudioContextState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiocontextstate-interrupted">Web Audio API 1.1: 1.1 The BaseAudioContext Interface</see>
     /// </remarks>
-    [ESName("interrupted")]
+    [Wire("interrupted")]
     Interrupted = 3
 }
 
@@ -642,7 +642,7 @@ public enum AudioContextState
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-audiosampleformat">WebCodecs: 9.3 Audio Sample Format</see>
 /// </remarks>
 [String]
-[ESName("AudioSampleFormat")]
+[Wire("AudioSampleFormat")]
 public enum AudioSampleFormat
 {
     /// <summary>
@@ -651,7 +651,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-u8">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("u8")]
+    [Wire("u8")]
     U8 = 0,
 
     /// <summary>
@@ -660,7 +660,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-s16">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("s16")]
+    [Wire("s16")]
     S16 = 1,
 
     /// <summary>
@@ -669,7 +669,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-s32">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("s32")]
+    [Wire("s32")]
     S32 = 2,
 
     /// <summary>
@@ -678,7 +678,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-f32">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("f32")]
+    [Wire("f32")]
     F32 = 3,
 
     /// <summary>
@@ -687,7 +687,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-u8-planar">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("u8-planar")]
+    [Wire("u8-planar")]
     U8Planar = 4,
 
     /// <summary>
@@ -696,7 +696,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-s16-planar">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("s16-planar")]
+    [Wire("s16-planar")]
     S16Planar = 5,
 
     /// <summary>
@@ -705,7 +705,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-s32-planar">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("s32-planar")]
+    [Wire("s32-planar")]
     S32Planar = 6,
 
     /// <summary>
@@ -714,7 +714,7 @@ public enum AudioSampleFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-audiosampleformat-f32-planar">WebCodecs: 9.3 Audio Sample Format</see>
     /// </remarks>
-    [ESName("f32-planar")]
+    [Wire("f32-planar")]
     F32Planar = 7
 }
 
@@ -725,7 +725,7 @@ public enum AudioSampleFormat
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-audioselectionpreferenceenum">Screen Capture: 5.4.9 AudioSelectionPreferenceEnum</see>
 /// </remarks>
 [String]
-[ESName("AudioSelectionPreferenceEnum")]
+[Wire("AudioSelectionPreferenceEnum")]
 public enum AudioSelectionPreferenceEnum
 {
     /// <summary>
@@ -734,7 +734,7 @@ public enum AudioSelectionPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-AudioSelectionPreferenceEnum.preferred">Screen Capture: 5.4.9 AudioSelectionPreferenceEnum</see>
     /// </remarks>
-    [ESName("preferred")]
+    [Wire("preferred")]
     Preferred = 0
 }
 
@@ -745,7 +745,7 @@ public enum AudioSelectionPreferenceEnum
 /// <see href="https://w3c.github.io/audio-session/#enumdef-audiosessionstate">Audio Session: 3.2 Audio session states</see>
 /// </remarks>
 [String]
-[ESName("AudioSessionState")]
+[Wire("AudioSessionState")]
 public enum AudioSessionState
 {
     /// <summary>
@@ -754,7 +754,7 @@ public enum AudioSessionState
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessionstate-inactive">Audio Session: 3.2 Audio session states</see>
     /// </remarks>
-    [ESName("inactive")]
+    [Wire("inactive")]
     Inactive = 0,
 
     /// <summary>
@@ -763,7 +763,7 @@ public enum AudioSessionState
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessionstate-active">Audio Session: 3.2 Audio session states</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 1,
 
     /// <summary>
@@ -772,7 +772,7 @@ public enum AudioSessionState
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessionstate-interrupted">Audio Session: 3.2 Audio session states</see>
     /// </remarks>
-    [ESName("interrupted")]
+    [Wire("interrupted")]
     Interrupted = 2
 }
 
@@ -783,7 +783,7 @@ public enum AudioSessionState
 /// <see href="https://w3c.github.io/audio-session/#enumdef-audiosessiontype">Audio Session: 3.1 Audio session types</see>
 /// </remarks>
 [String]
-[ESName("AudioSessionType")]
+[Wire("AudioSessionType")]
 public enum AudioSessionType
 {
     /// <summary>
@@ -792,7 +792,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-auto">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -801,7 +801,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-playback">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("playback")]
+    [Wire("playback")]
     Playback = 1,
 
     /// <summary>
@@ -810,7 +810,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-transient">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("transient")]
+    [Wire("transient")]
     Transient = 2,
 
     /// <summary>
@@ -819,7 +819,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-transient-solo">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("transient-solo")]
+    [Wire("transient-solo")]
     TransientSolo = 3,
 
     /// <summary>
@@ -828,7 +828,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-ambient">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("ambient")]
+    [Wire("ambient")]
     Ambient = 4,
 
     /// <summary>
@@ -837,7 +837,7 @@ public enum AudioSessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/audio-session/#dom-audiosessiontype-play-and-record">Audio Session: 3.1 Audio session types</see>
     /// </remarks>
-    [ESName("play-and-record")]
+    [Wire("play-and-record")]
     PlayAndRecord = 5
 }
 
@@ -848,7 +848,7 @@ public enum AudioSessionType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-audiosinktype">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
 /// </remarks>
 [String]
-[ESName("AudioSinkType")]
+[Wire("AudioSinkType")]
 public enum AudioSinkType
 {
     /// <summary>
@@ -857,7 +857,7 @@ public enum AudioSinkType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-audiosinktype-none">Web Audio API 1.1: 1.2 The AudioContext Interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0
 }
 
@@ -868,7 +868,7 @@ public enum AudioSinkType
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-authenticatorattachment">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
 /// </remarks>
 [String]
-[ESName("AuthenticatorAttachment")]
+[Wire("AuthenticatorAttachment")]
 public enum AuthenticatorAttachment
 {
     /// <summary>
@@ -877,7 +877,7 @@ public enum AuthenticatorAttachment
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatorattachment-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
     /// </remarks>
-    [ESName("platform")]
+    [Wire("platform")]
     Platform = 0,
 
     /// <summary>
@@ -886,7 +886,7 @@ public enum AuthenticatorAttachment
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatorattachment-cross-platform">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.5 Authenticator Attachment Enumeration (enum AuthenticatorAttachment)</see>
     /// </remarks>
-    [ESName("cross-platform")]
+    [Wire("cross-platform")]
     CrossPlatform = 1
 }
 
@@ -897,7 +897,7 @@ public enum AuthenticatorAttachment
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-authenticatortransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
 /// </remarks>
 [String]
-[ESName("AuthenticatorTransport")]
+[Wire("AuthenticatorTransport")]
 public enum AuthenticatorTransport
 {
     /// <summary>
@@ -906,7 +906,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-usb">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("usb")]
+    [Wire("usb")]
     Usb = 0,
 
     /// <summary>
@@ -915,7 +915,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-nfc">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("nfc")]
+    [Wire("nfc")]
     Nfc = 1,
 
     /// <summary>
@@ -924,7 +924,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-ble">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("ble")]
+    [Wire("ble")]
     Ble = 2,
 
     /// <summary>
@@ -933,7 +933,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-smart-card">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("smart-card")]
+    [Wire("smart-card")]
     SmartCard = 3,
 
     /// <summary>
@@ -942,7 +942,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("hybrid")]
+    [Wire("hybrid")]
     Hybrid = 4,
 
     /// <summary>
@@ -951,7 +951,7 @@ public enum AuthenticatorTransport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-authenticatortransport-internal">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.4 Authenticator Transport Enumeration (enum AuthenticatorTransport)</see>
     /// </remarks>
-    [ESName("internal")]
+    [Wire("internal")]
     Internal = 5
 }
 
@@ -962,7 +962,7 @@ public enum AuthenticatorTransport
 /// <see href="https://w3c.github.io/webvtt/#enumdef-autokeyword">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
 [String]
-[ESName("AutoKeyword")]
+[Wire("AutoKeyword")]
 public enum AutoKeyword
 {
     /// <summary>
@@ -971,7 +971,7 @@ public enum AutoKeyword
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-autokeyword-auto">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0
 }
 
@@ -982,7 +982,7 @@ public enum AutoKeyword
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-automationrate">Web Audio API 1.1: 1.6 The AudioParam Interface</see>
 /// </remarks>
 [String]
-[ESName("AutomationRate")]
+[Wire("AutomationRate")]
 public enum AutomationRate
 {
     /// <summary>
@@ -991,7 +991,7 @@ public enum AutomationRate
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-automationrate-a-rate">Web Audio API 1.1: 1.6 The AudioParam Interface</see>
     /// </remarks>
-    [ESName("a-rate")]
+    [Wire("a-rate")]
     ARate = 0,
 
     /// <summary>
@@ -1000,7 +1000,7 @@ public enum AutomationRate
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-automationrate-k-rate">Web Audio API 1.1: 1.6 The AudioParam Interface</see>
     /// </remarks>
-    [ESName("k-rate")]
+    [Wire("k-rate")]
     KRate = 1
 }
 
@@ -1011,7 +1011,7 @@ public enum AutomationRate
 /// <see href="https://w3c.github.io/autoplay/#enumdef-autoplaypolicy">Autoplay Policy Detection: 2.1 Autoplay Policy Enum</see>
 /// </remarks>
 [String]
-[ESName("AutoplayPolicy")]
+[Wire("AutoplayPolicy")]
 public enum AutoplayPolicy
 {
     /// <summary>
@@ -1020,7 +1020,7 @@ public enum AutoplayPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicy-allowed">Autoplay Policy Detection: 2.1 Autoplay Policy Enum</see>
     /// </remarks>
-    [ESName("allowed")]
+    [Wire("allowed")]
     Allowed = 0,
 
     /// <summary>
@@ -1029,7 +1029,7 @@ public enum AutoplayPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicy-allowed-muted">Autoplay Policy Detection: 2.1 Autoplay Policy Enum</see>
     /// </remarks>
-    [ESName("allowed-muted")]
+    [Wire("allowed-muted")]
     AllowedMuted = 1,
 
     /// <summary>
@@ -1038,7 +1038,7 @@ public enum AutoplayPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicy-disallowed">Autoplay Policy Detection: 2.1 Autoplay Policy Enum</see>
     /// </remarks>
-    [ESName("disallowed")]
+    [Wire("disallowed")]
     Disallowed = 2
 }
 
@@ -1049,7 +1049,7 @@ public enum AutoplayPolicy
 /// <see href="https://w3c.github.io/autoplay/#enumdef-autoplaypolicymediatype">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
 /// </remarks>
 [String]
-[ESName("AutoplayPolicyMediaType")]
+[Wire("AutoplayPolicyMediaType")]
 public enum AutoplayPolicyMediaType
 {
     /// <summary>
@@ -1058,7 +1058,7 @@ public enum AutoplayPolicyMediaType
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicymediatype-mediaelement">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
     /// </remarks>
-    [ESName("mediaelement")]
+    [Wire("mediaelement")]
     Mediaelement = 0,
 
     /// <summary>
@@ -1067,7 +1067,7 @@ public enum AutoplayPolicyMediaType
     /// <remarks>
     /// <see href="https://w3c.github.io/autoplay/#dom-autoplaypolicymediatype-audiocontext">Autoplay Policy Detection: 2.2 The Autoplay Detection Methods</see>
     /// </remarks>
-    [ESName("audiocontext")]
+    [Wire("audiocontext")]
     Audiocontext = 1
 }
 
@@ -1078,7 +1078,7 @@ public enum AutoplayPolicyMediaType
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-availability">Writing Assistance APIs: 5.1 Common APIs</see>
 /// </remarks>
 [String]
-[ESName("Availability")]
+[Wire("Availability")]
 public enum Availability
 {
     /// <summary>
@@ -1087,7 +1087,7 @@ public enum Availability
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-unavailable">Writing Assistance APIs: 5.1 Common APIs</see>
     /// </remarks>
-    [ESName("unavailable")]
+    [Wire("unavailable")]
     Unavailable = 0,
 
     /// <summary>
@@ -1096,7 +1096,7 @@ public enum Availability
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-downloadable">Writing Assistance APIs: 5.1 Common APIs</see>
     /// </remarks>
-    [ESName("downloadable")]
+    [Wire("downloadable")]
     Downloadable = 1,
 
     /// <summary>
@@ -1105,7 +1105,7 @@ public enum Availability
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-downloading">Writing Assistance APIs: 5.1 Common APIs</see>
     /// </remarks>
-    [ESName("downloading")]
+    [Wire("downloading")]
     Downloading = 2,
 
     /// <summary>
@@ -1114,7 +1114,7 @@ public enum Availability
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-availability-available">Writing Assistance APIs: 5.1 Common APIs</see>
     /// </remarks>
-    [ESName("available")]
+    [Wire("available")]
     Available = 3
 }
 
@@ -1125,7 +1125,7 @@ public enum Availability
 /// <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#enumdef-avcbitstreamformat">AVC (H.264) WebCodecs Registration: 5.2 AvcBitstreamFormat</see>
 /// </remarks>
 [String]
-[ESName("AvcBitstreamFormat")]
+[Wire("AvcBitstreamFormat")]
 public enum AvcBitstreamFormat
 {
     /// <summary>
@@ -1134,7 +1134,7 @@ public enum AvcBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#dom-avcbitstreamformat-annexb">AVC (H.264) WebCodecs Registration: 5.2 AvcBitstreamFormat</see>
     /// </remarks>
-    [ESName("annexb")]
+    [Wire("annexb")]
     Annexb = 0,
 
     /// <summary>
@@ -1143,7 +1143,7 @@ public enum AvcBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/avc_codec_registration.html#dom-avcbitstreamformat-avc">AVC (H.264) WebCodecs Registration: 5.2 AvcBitstreamFormat</see>
     /// </remarks>
-    [ESName("avc")]
+    [Wire("avc")]
     Avc = 1
 }
 
@@ -1154,7 +1154,7 @@ public enum AvcBitstreamFormat
 /// <see href="https://wicg.github.io/background-fetch/#enumdef-backgroundfetchfailurereason">Background Fetch: 6.4 BackgroundFetchRegistration</see>
 /// </remarks>
 [String]
-[ESName("BackgroundFetchFailureReason")]
+[Wire("BackgroundFetchFailureReason")]
 public enum BackgroundFetchFailureReason
 {
     /// <summary>
@@ -1163,7 +1163,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/">Background Fetch: BackgroundFetchFailureReason.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -1172,7 +1172,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchfailurereason-aborted">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("aborted")]
+    [Wire("aborted")]
     Aborted = 1,
 
     /// <summary>
@@ -1181,7 +1181,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchfailurereason-bad-status">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("bad-status")]
+    [Wire("bad-status")]
     BadStatus = 2,
 
     /// <summary>
@@ -1190,7 +1190,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchfailurereason-fetch-error">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("fetch-error")]
+    [Wire("fetch-error")]
     FetchError = 3,
 
     /// <summary>
@@ -1199,7 +1199,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchfailurereason-quota-exceeded">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("quota-exceeded")]
+    [Wire("quota-exceeded")]
     QuotaExceeded = 4,
 
     /// <summary>
@@ -1208,7 +1208,7 @@ public enum BackgroundFetchFailureReason
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchfailurereason-download-total-exceeded">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("download-total-exceeded")]
+    [Wire("download-total-exceeded")]
     DownloadTotalExceeded = 5
 }
 
@@ -1219,7 +1219,7 @@ public enum BackgroundFetchFailureReason
 /// <see href="https://wicg.github.io/background-fetch/#enumdef-backgroundfetchresult">Background Fetch: 6.4 BackgroundFetchRegistration</see>
 /// </remarks>
 [String]
-[ESName("BackgroundFetchResult")]
+[Wire("BackgroundFetchResult")]
 public enum BackgroundFetchResult
 {
     /// <summary>
@@ -1228,7 +1228,7 @@ public enum BackgroundFetchResult
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/">Background Fetch: BackgroundFetchResult.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -1237,7 +1237,7 @@ public enum BackgroundFetchResult
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchresult-success">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("success")]
+    [Wire("success")]
     Success = 1,
 
     /// <summary>
@@ -1246,7 +1246,7 @@ public enum BackgroundFetchResult
     /// <remarks>
     /// <see href="https://wicg.github.io/background-fetch/#dom-backgroundfetchresult-failure">Background Fetch: 6.4 BackgroundFetchRegistration</see>
     /// </remarks>
-    [ESName("failure")]
+    [Wire("failure")]
     Failure = 2
 }
 
@@ -1257,7 +1257,7 @@ public enum BackgroundFetchResult
 /// <see href="https://wicg.github.io/shape-detection-api/#enumdef-barcodeformat">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
 /// </remarks>
 [String]
-[ESName("BarcodeFormat")]
+[Wire("BarcodeFormat")]
 public enum BarcodeFormat
 {
     /// <summary>
@@ -1266,7 +1266,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-aztec">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("aztec")]
+    [Wire("aztec")]
     Aztec = 0,
 
     /// <summary>
@@ -1275,7 +1275,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-code_128">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("code_128")]
+    [Wire("code_128")]
     Code128 = 1,
 
     /// <summary>
@@ -1284,7 +1284,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-code_39">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("code_39")]
+    [Wire("code_39")]
     Code39 = 2,
 
     /// <summary>
@@ -1293,7 +1293,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-code_93">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("code_93")]
+    [Wire("code_93")]
     Code93 = 3,
 
     /// <summary>
@@ -1302,7 +1302,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-codabar">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("codabar")]
+    [Wire("codabar")]
     Codabar = 4,
 
     /// <summary>
@@ -1311,7 +1311,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-data_matrix">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("data_matrix")]
+    [Wire("data_matrix")]
     DataMatrix = 5,
 
     /// <summary>
@@ -1320,7 +1320,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-ean_13">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("ean_13")]
+    [Wire("ean_13")]
     Ean13 = 6,
 
     /// <summary>
@@ -1329,7 +1329,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-ean_8">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("ean_8")]
+    [Wire("ean_8")]
     Ean8 = 7,
 
     /// <summary>
@@ -1338,7 +1338,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-itf">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("itf")]
+    [Wire("itf")]
     Itf = 8,
 
     /// <summary>
@@ -1347,7 +1347,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-pdf417">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("pdf417")]
+    [Wire("pdf417")]
     Pdf417 = 9,
 
     /// <summary>
@@ -1356,7 +1356,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-qr_code">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("qr_code")]
+    [Wire("qr_code")]
     QrCode = 10,
 
     /// <summary>
@@ -1365,7 +1365,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-unknown">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 11,
 
     /// <summary>
@@ -1374,7 +1374,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-upc_a">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("upc_a")]
+    [Wire("upc_a")]
     UpcA = 12,
 
     /// <summary>
@@ -1383,7 +1383,7 @@ public enum BarcodeFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-barcodeformat-upc_e">Accelerated Shape Detection in Images: 2.3.3 BarcodeFormat</see>
     /// </remarks>
-    [ESName("upc_e")]
+    [Wire("upc_e")]
     UpcE = 13
 }
 
@@ -1394,7 +1394,7 @@ public enum BarcodeFormat
 /// <see href="https://websockets.spec.whatwg.org/#enumdef-binarytype">WebSockets Standard: 3.1 Interface definition</see>
 /// </remarks>
 [String]
-[ESName("BinaryType")]
+[Wire("BinaryType")]
 public enum BinaryType
 {
     /// <summary>
@@ -1406,7 +1406,7 @@ public enum BinaryType
     /// <example>
     /// <code>&quot;blob&quot;</code>
     /// </example>
-    [ESName("blob")]
+    [Wire("blob")]
     Blob = 0,
 
     /// <summary>
@@ -1418,7 +1418,7 @@ public enum BinaryType
     /// <example>
     /// <code>&quot;arraybuffer&quot;</code>
     /// </example>
-    [ESName("arraybuffer")]
+    [Wire("arraybuffer")]
     Arraybuffer = 1
 }
 
@@ -1429,7 +1429,7 @@ public enum BinaryType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-biquadfiltertype">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
 /// </remarks>
 [String]
-[ESName("BiquadFilterType")]
+[Wire("BiquadFilterType")]
 public enum BiquadFilterType
 {
     /// <summary>
@@ -1438,7 +1438,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-lowpass">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("lowpass")]
+    [Wire("lowpass")]
     Lowpass = 0,
 
     /// <summary>
@@ -1447,7 +1447,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-highpass">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("highpass")]
+    [Wire("highpass")]
     Highpass = 1,
 
     /// <summary>
@@ -1456,7 +1456,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-bandpass">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("bandpass")]
+    [Wire("bandpass")]
     Bandpass = 2,
 
     /// <summary>
@@ -1465,7 +1465,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-lowshelf">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("lowshelf")]
+    [Wire("lowshelf")]
     Lowshelf = 3,
 
     /// <summary>
@@ -1474,7 +1474,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-highshelf">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("highshelf")]
+    [Wire("highshelf")]
     Highshelf = 4,
 
     /// <summary>
@@ -1483,7 +1483,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-peaking">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("peaking")]
+    [Wire("peaking")]
     Peaking = 5,
 
     /// <summary>
@@ -1492,7 +1492,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-notch">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("notch")]
+    [Wire("notch")]
     Notch = 6,
 
     /// <summary>
@@ -1501,7 +1501,7 @@ public enum BiquadFilterType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-biquadfiltertype-allpass">Web Audio API 1.1: 1.13 The BiquadFilterNode Interface</see>
     /// </remarks>
-    [ESName("allpass")]
+    [Wire("allpass")]
     Allpass = 7
 }
 
@@ -1512,7 +1512,7 @@ public enum BiquadFilterType
 /// <see href="https://w3c.github.io/mediacapture-record/#enumdef-bitratemode">MediaStream Recording: 2.6 BitrateMode</see>
 /// </remarks>
 [String]
-[ESName("BitrateMode")]
+[Wire("BitrateMode")]
 public enum BitrateMode
 {
     /// <summary>
@@ -1521,7 +1521,7 @@ public enum BitrateMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-bitratemode-constant">MediaStream Recording: 2.6.1 Values</see>
     /// </remarks>
-    [ESName("constant")]
+    [Wire("constant")]
     Constant = 0,
 
     /// <summary>
@@ -1530,7 +1530,7 @@ public enum BitrateMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-bitratemode-variable">MediaStream Recording: 2.6.1 Values</see>
     /// </remarks>
-    [ESName("variable")]
+    [Wire("variable")]
     Variable = 1
 }
 
@@ -1541,7 +1541,7 @@ public enum BitrateMode
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-cssboxtype">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
 /// </remarks>
 [String]
-[ESName("CSSBoxType")]
+[Wire("CSSBoxType")]
 public enum CSSBoxType
 {
     /// <summary>
@@ -1550,7 +1550,7 @@ public enum CSSBoxType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-cssboxtype-margin">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
     /// </remarks>
-    [ESName("margin")]
+    [Wire("margin")]
     Margin = 0,
 
     /// <summary>
@@ -1559,7 +1559,7 @@ public enum CSSBoxType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-cssboxtype-border">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
     /// </remarks>
-    [ESName("border")]
+    [Wire("border")]
     Border = 1,
 
     /// <summary>
@@ -1568,7 +1568,7 @@ public enum CSSBoxType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-cssboxtype-padding">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
     /// </remarks>
-    [ESName("padding")]
+    [Wire("padding")]
     Padding = 2,
 
     /// <summary>
@@ -1577,7 +1577,7 @@ public enum CSSBoxType
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-cssboxtype-content">CSSOM View Module Level 1: 11.1 The GeometryUtils Interface</see>
     /// </remarks>
-    [ESName("content")]
+    [Wire("content")]
     Content = 3
 }
 
@@ -1588,7 +1588,7 @@ public enum CSSBoxType
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#canplaytyperesult">HTML Standard: 4.8.11 Media elements</see>
 /// </remarks>
 [String]
-[ESName("CanPlayTypeResult")]
+[Wire("CanPlayTypeResult")]
 public enum CanPlayTypeResult
 {
     /// <summary>
@@ -1597,7 +1597,7 @@ public enum CanPlayTypeResult
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanPlayTypeResult.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -1606,7 +1606,7 @@ public enum CanPlayTypeResult
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-canplaytyperesult-maybe">HTML Standard: 4.8.11.3 MIME types</see>
     /// </remarks>
-    [ESName("maybe")]
+    [Wire("maybe")]
     Maybe = 1,
 
     /// <summary>
@@ -1615,7 +1615,7 @@ public enum CanPlayTypeResult
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-canplaytyperesult-probably">HTML Standard: 4.8.11.3 MIME types</see>
     /// </remarks>
-    [ESName("probably")]
+    [Wire("probably")]
     Probably = 2
 }
 
@@ -1626,7 +1626,7 @@ public enum CanPlayTypeResult
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvascolortype">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasColorType")]
+[Wire("CanvasColorType")]
 public enum CanvasColorType
 {
     /// <summary>
@@ -1635,7 +1635,7 @@ public enum CanvasColorType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvascolortype-unorm8">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("unorm8")]
+    [Wire("unorm8")]
     Unorm8 = 0,
 
     /// <summary>
@@ -1644,7 +1644,7 @@ public enum CanvasColorType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvascolortype-float16">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("float16")]
+    [Wire("float16")]
     Float16 = 1
 }
 
@@ -1655,7 +1655,7 @@ public enum CanvasColorType
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasdirection">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasDirection")]
+[Wire("CanvasDirection")]
 public enum CanvasDirection
 {
     /// <summary>
@@ -1664,7 +1664,7 @@ public enum CanvasDirection
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction-ltr">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("ltr")]
+    [Wire("ltr")]
     Ltr = 0,
 
     /// <summary>
@@ -1673,7 +1673,7 @@ public enum CanvasDirection
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction-rtl">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("rtl")]
+    [Wire("rtl")]
     Rtl = 1,
 
     /// <summary>
@@ -1682,7 +1682,7 @@ public enum CanvasDirection
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction-inherit">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("inherit")]
+    [Wire("inherit")]
     Inherit = 2
 }
 
@@ -1693,7 +1693,7 @@ public enum CanvasDirection
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfillrule">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasFillRule")]
+[Wire("CanvasFillRule")]
 public enum CanvasFillRule
 {
     /// <summary>
@@ -1702,7 +1702,7 @@ public enum CanvasFillRule
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrule-nonzero">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("nonzero")]
+    [Wire("nonzero")]
     Nonzero = 0,
 
     /// <summary>
@@ -1711,7 +1711,7 @@ public enum CanvasFillRule
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrule-evenodd">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("evenodd")]
+    [Wire("evenodd")]
     Evenodd = 1
 }
 
@@ -1722,7 +1722,7 @@ public enum CanvasFillRule
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontkerning">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasFontKerning")]
+[Wire("CanvasFontKerning")]
 public enum CanvasFontKerning
 {
     /// <summary>
@@ -1731,7 +1731,7 @@ public enum CanvasFontKerning
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontkerning-auto">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -1740,7 +1740,7 @@ public enum CanvasFontKerning
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontkerning-normal">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 1,
 
     /// <summary>
@@ -1749,7 +1749,7 @@ public enum CanvasFontKerning
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontkerning-none">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 2
 }
 
@@ -1760,7 +1760,7 @@ public enum CanvasFontKerning
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontstretch">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasFontStretch")]
+[Wire("CanvasFontStretch")]
 public enum CanvasFontStretch
 {
     /// <summary>
@@ -1769,7 +1769,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-ultra-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("ultra-condensed")]
+    [Wire("ultra-condensed")]
     UltraCondensed = 0,
 
     /// <summary>
@@ -1778,7 +1778,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-extra-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("extra-condensed")]
+    [Wire("extra-condensed")]
     ExtraCondensed = 1,
 
     /// <summary>
@@ -1787,7 +1787,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("condensed")]
+    [Wire("condensed")]
     Condensed = 2,
 
     /// <summary>
@@ -1796,7 +1796,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-semi-condensed">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("semi-condensed")]
+    [Wire("semi-condensed")]
     SemiCondensed = 3,
 
     /// <summary>
@@ -1805,7 +1805,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-normal">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 4,
 
     /// <summary>
@@ -1814,7 +1814,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-semi-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("semi-expanded")]
+    [Wire("semi-expanded")]
     SemiExpanded = 5,
 
     /// <summary>
@@ -1823,7 +1823,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("expanded")]
+    [Wire("expanded")]
     Expanded = 6,
 
     /// <summary>
@@ -1832,7 +1832,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-extra-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("extra-expanded")]
+    [Wire("extra-expanded")]
     ExtraExpanded = 7,
 
     /// <summary>
@@ -1841,7 +1841,7 @@ public enum CanvasFontStretch
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch-ultra-expanded">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("ultra-expanded")]
+    [Wire("ultra-expanded")]
     UltraExpanded = 8
 }
 
@@ -1852,7 +1852,7 @@ public enum CanvasFontStretch
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvasfontvariantcaps">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasFontVariantCaps")]
+[Wire("CanvasFontVariantCaps")]
 public enum CanvasFontVariantCaps
 {
     /// <summary>
@@ -1861,7 +1861,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-normal">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 0,
 
     /// <summary>
@@ -1870,7 +1870,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-small-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("small-caps")]
+    [Wire("small-caps")]
     SmallCaps = 1,
 
     /// <summary>
@@ -1879,7 +1879,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-all-small-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("all-small-caps")]
+    [Wire("all-small-caps")]
     AllSmallCaps = 2,
 
     /// <summary>
@@ -1888,7 +1888,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-petite-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("petite-caps")]
+    [Wire("petite-caps")]
     PetiteCaps = 3,
 
     /// <summary>
@@ -1897,7 +1897,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-all-petite-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("all-petite-caps")]
+    [Wire("all-petite-caps")]
     AllPetiteCaps = 4,
 
     /// <summary>
@@ -1906,7 +1906,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-unicase">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("unicase")]
+    [Wire("unicase")]
     Unicase = 5,
 
     /// <summary>
@@ -1915,7 +1915,7 @@ public enum CanvasFontVariantCaps
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps-titling-caps">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("titling-caps")]
+    [Wire("titling-caps")]
     TitlingCaps = 6
 }
 
@@ -1926,7 +1926,7 @@ public enum CanvasFontVariantCaps
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvaslinecap">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasLineCap")]
+[Wire("CanvasLineCap")]
 public enum CanvasLineCap
 {
     /// <summary>
@@ -1935,7 +1935,7 @@ public enum CanvasLineCap
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineCap.butt</see>
     /// </remarks>
-    [ESName("butt")]
+    [Wire("butt")]
     Butt = 0,
 
     /// <summary>
@@ -1944,7 +1944,7 @@ public enum CanvasLineCap
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineCap.round</see>
     /// </remarks>
-    [ESName("round")]
+    [Wire("round")]
     Round = 1,
 
     /// <summary>
@@ -1953,7 +1953,7 @@ public enum CanvasLineCap
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineCap.square</see>
     /// </remarks>
-    [ESName("square")]
+    [Wire("square")]
     Square = 2
 }
 
@@ -1964,7 +1964,7 @@ public enum CanvasLineCap
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvaslinejoin">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasLineJoin")]
+[Wire("CanvasLineJoin")]
 public enum CanvasLineJoin
 {
     /// <summary>
@@ -1973,7 +1973,7 @@ public enum CanvasLineJoin
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineJoin.round</see>
     /// </remarks>
-    [ESName("round")]
+    [Wire("round")]
     Round = 0,
 
     /// <summary>
@@ -1982,7 +1982,7 @@ public enum CanvasLineJoin
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineJoin.bevel</see>
     /// </remarks>
-    [ESName("bevel")]
+    [Wire("bevel")]
     Bevel = 1,
 
     /// <summary>
@@ -1991,7 +1991,7 @@ public enum CanvasLineJoin
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: CanvasLineJoin.miter</see>
     /// </remarks>
-    [ESName("miter")]
+    [Wire("miter")]
     Miter = 2
 }
 
@@ -2002,7 +2002,7 @@ public enum CanvasLineJoin
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextalign">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasTextAlign")]
+[Wire("CanvasTextAlign")]
 public enum CanvasTextAlign
 {
     /// <summary>
@@ -2011,7 +2011,7 @@ public enum CanvasTextAlign
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign-start">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("start")]
+    [Wire("start")]
     Start = 0,
 
     /// <summary>
@@ -2020,7 +2020,7 @@ public enum CanvasTextAlign
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign-end">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("end")]
+    [Wire("end")]
     End = 1,
 
     /// <summary>
@@ -2029,7 +2029,7 @@ public enum CanvasTextAlign
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign-left">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 2,
 
     /// <summary>
@@ -2038,7 +2038,7 @@ public enum CanvasTextAlign
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign-right">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 3,
 
     /// <summary>
@@ -2047,7 +2047,7 @@ public enum CanvasTextAlign
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign-center">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("center")]
+    [Wire("center")]
     Center = 4
 }
 
@@ -2058,7 +2058,7 @@ public enum CanvasTextAlign
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextbaseline">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasTextBaseline")]
+[Wire("CanvasTextBaseline")]
 public enum CanvasTextBaseline
 {
     /// <summary>
@@ -2067,7 +2067,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-top">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("top")]
+    [Wire("top")]
     Top = 0,
 
     /// <summary>
@@ -2076,7 +2076,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-hanging">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("hanging")]
+    [Wire("hanging")]
     Hanging = 1,
 
     /// <summary>
@@ -2085,7 +2085,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-middle">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("middle")]
+    [Wire("middle")]
     Middle = 2,
 
     /// <summary>
@@ -2094,7 +2094,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-alphabetic">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("alphabetic")]
+    [Wire("alphabetic")]
     Alphabetic = 3,
 
     /// <summary>
@@ -2103,7 +2103,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-ideographic">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("ideographic")]
+    [Wire("ideographic")]
     Ideographic = 4,
 
     /// <summary>
@@ -2112,7 +2112,7 @@ public enum CanvasTextBaseline
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline-bottom">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("bottom")]
+    [Wire("bottom")]
     Bottom = 5
 }
 
@@ -2123,7 +2123,7 @@ public enum CanvasTextBaseline
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastextrendering">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("CanvasTextRendering")]
+[Wire("CanvasTextRendering")]
 public enum CanvasTextRendering
 {
     /// <summary>
@@ -2132,7 +2132,7 @@ public enum CanvasTextRendering
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-auto">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -2141,7 +2141,7 @@ public enum CanvasTextRendering
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-optimizespeed">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("optimizeSpeed")]
+    [Wire("optimizeSpeed")]
     OptimizeSpeed = 1,
 
     /// <summary>
@@ -2150,7 +2150,7 @@ public enum CanvasTextRendering
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-optimizelegibility">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("optimizeLegibility")]
+    [Wire("optimizeLegibility")]
     OptimizeLegibility = 2,
 
     /// <summary>
@@ -2159,7 +2159,7 @@ public enum CanvasTextRendering
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering-geometricprecision">HTML Standard: 4.12.5.1.5 Text styles</see>
     /// </remarks>
-    [ESName("geometricPrecision")]
+    [Wire("geometricPrecision")]
     GeometricPrecision = 3
 }
 
@@ -2170,7 +2170,7 @@ public enum CanvasTextRendering
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#canvastonemappingmode">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
 /// </remarks>
 [String]
-[ESName("CanvasToneMappingMode")]
+[Wire("CanvasToneMappingMode")]
 public enum CanvasToneMappingMode
 {
     /// <summary>
@@ -2179,7 +2179,7 @@ public enum CanvasToneMappingMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvastonemappingmode-standard">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("standard")]
+    [Wire("standard")]
     Standard = 0,
 
     /// <summary>
@@ -2188,7 +2188,7 @@ public enum CanvasToneMappingMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-canvastonemappingmode-extended">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("extended")]
+    [Wire("extended")]
     Extended = 1
 }
 
@@ -2199,7 +2199,7 @@ public enum CanvasToneMappingMode
 /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
 /// </remarks>
 [String]
-[ESName("CaptureAction")]
+[Wire("CaptureAction")]
 public enum CaptureAction
 {
     /// <summary>
@@ -2208,7 +2208,7 @@ public enum CaptureAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction-next">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
     /// </remarks>
-    [ESName("next")]
+    [Wire("next")]
     Next = 0,
 
     /// <summary>
@@ -2217,7 +2217,7 @@ public enum CaptureAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction-previous">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
     /// </remarks>
-    [ESName("previous")]
+    [Wire("previous")]
     Previous = 1,
 
     /// <summary>
@@ -2226,7 +2226,7 @@ public enum CaptureAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction-first">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
     /// </remarks>
-    [ESName("first")]
+    [Wire("first")]
     First = 2,
 
     /// <summary>
@@ -2235,7 +2235,7 @@ public enum CaptureAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-handle/actions/#dom-captureaction-last">The Capture-Handle Actions Mechanism: 3.1.1 Registering and responding to capture actions</see>
     /// </remarks>
-    [ESName("last")]
+    [Wire("last")]
     Last = 3
 }
 
@@ -2246,7 +2246,7 @@ public enum CaptureAction
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-capturestartfocusbehavior">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
 /// </remarks>
 [String]
-[ESName("CaptureStartFocusBehavior")]
+[Wire("CaptureStartFocusBehavior")]
 public enum CaptureStartFocusBehavior
 {
     /// <summary>
@@ -2255,7 +2255,7 @@ public enum CaptureStartFocusBehavior
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CaptureStartFocusBehavior.focus-capturing-application">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
     /// </remarks>
-    [ESName("focus-capturing-application")]
+    [Wire("focus-capturing-application")]
     FocusCapturingApplication = 0,
 
     /// <summary>
@@ -2264,7 +2264,7 @@ public enum CaptureStartFocusBehavior
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CaptureStartFocusBehavior.focus-captured-surface">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
     /// </remarks>
-    [ESName("focus-captured-surface")]
+    [Wire("focus-captured-surface")]
     FocusCapturedSurface = 1,
 
     /// <summary>
@@ -2273,7 +2273,7 @@ public enum CaptureStartFocusBehavior
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CaptureStartFocusBehavior.no-focus-change">Screen Capture: 5.4.2 CaptureStartFocusBehavior</see>
     /// </remarks>
-    [ESName("no-focus-change")]
+    [Wire("no-focus-change")]
     NoFocusChange = 2
 }
 
@@ -2284,7 +2284,7 @@ public enum CaptureStartFocusBehavior
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-channelcountmode">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
 /// </remarks>
 [String]
-[ESName("ChannelCountMode")]
+[Wire("ChannelCountMode")]
 public enum ChannelCountMode
 {
     /// <summary>
@@ -2293,7 +2293,7 @@ public enum ChannelCountMode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-channelcountmode-max">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
     /// </remarks>
-    [ESName("max")]
+    [Wire("max")]
     Max = 0,
 
     /// <summary>
@@ -2302,7 +2302,7 @@ public enum ChannelCountMode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-channelcountmode-clamped-max">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
     /// </remarks>
-    [ESName("clamped-max")]
+    [Wire("clamped-max")]
     ClampedMax = 1,
 
     /// <summary>
@@ -2311,7 +2311,7 @@ public enum ChannelCountMode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-channelcountmode-explicit">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
     /// </remarks>
-    [ESName("explicit")]
+    [Wire("explicit")]
     Explicit = 2
 }
 
@@ -2322,7 +2322,7 @@ public enum ChannelCountMode
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-channelinterpretation">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
 /// </remarks>
 [String]
-[ESName("ChannelInterpretation")]
+[Wire("ChannelInterpretation")]
 public enum ChannelInterpretation
 {
     /// <summary>
@@ -2331,7 +2331,7 @@ public enum ChannelInterpretation
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-channelinterpretation-speakers">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
     /// </remarks>
-    [ESName("speakers")]
+    [Wire("speakers")]
     Speakers = 0,
 
     /// <summary>
@@ -2340,7 +2340,7 @@ public enum ChannelInterpretation
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-channelinterpretation-discrete">Web Audio API 1.1: 1.5.1 AudioNode Creation</see>
     /// </remarks>
-    [ESName("discrete")]
+    [Wire("discrete")]
     Discrete = 1
 }
 
@@ -2351,7 +2351,7 @@ public enum ChannelInterpretation
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-clientcapability">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
 /// </remarks>
 [String]
-[ESName("ClientCapability")]
+[Wire("ClientCapability")]
 public enum ClientCapability
 {
     /// <summary>
@@ -2360,7 +2360,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-conditionalcreate">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("conditionalCreate")]
+    [Wire("conditionalCreate")]
     ConditionalCreate = 0,
 
     /// <summary>
@@ -2369,7 +2369,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-conditionalget">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("conditionalGet")]
+    [Wire("conditionalGet")]
     ConditionalGet = 1,
 
     /// <summary>
@@ -2378,7 +2378,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-hybridtransport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("hybridTransport")]
+    [Wire("hybridTransport")]
     HybridTransport = 2,
 
     /// <summary>
@@ -2387,7 +2387,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-passkeyplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("passkeyPlatformAuthenticator")]
+    [Wire("passkeyPlatformAuthenticator")]
     PasskeyPlatformAuthenticator = 3,
 
     /// <summary>
@@ -2396,7 +2396,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-userverifyingplatformauthenticator">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("userVerifyingPlatformAuthenticator")]
+    [Wire("userVerifyingPlatformAuthenticator")]
     UserVerifyingPlatformAuthenticator = 4,
 
     /// <summary>
@@ -2405,7 +2405,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-relatedorigins">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("relatedOrigins")]
+    [Wire("relatedOrigins")]
     RelatedOrigins = 5,
 
     /// <summary>
@@ -2414,7 +2414,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalallacceptedcredentials">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("signalAllAcceptedCredentials")]
+    [Wire("signalAllAcceptedCredentials")]
     SignalAllAcceptedCredentials = 6,
 
     /// <summary>
@@ -2423,7 +2423,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalcurrentuserdetails">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("signalCurrentUserDetails")]
+    [Wire("signalCurrentUserDetails")]
     SignalCurrentUserDetails = 7,
 
     /// <summary>
@@ -2432,7 +2432,7 @@ public enum ClientCapability
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-clientcapability-signalunknowncredential">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.7 Client Capability Enumeration (enum ClientCapability)</see>
     /// </remarks>
-    [ESName("signalUnknownCredential")]
+    [Wire("signalUnknownCredential")]
     SignalUnknownCredential = 8
 }
 
@@ -2443,7 +2443,7 @@ public enum ClientCapability
 /// <see href="https://wicg.github.io/page-lifecycle/#enumdef-clientlifecyclestate">Page Lifecycle: 5.3.1 Client</see>
 /// </remarks>
 [String]
-[ESName("ClientLifecycleState")]
+[Wire("ClientLifecycleState")]
 public enum ClientLifecycleState
 {
     /// <summary>
@@ -2452,7 +2452,7 @@ public enum ClientLifecycleState
     /// <remarks>
     /// <see href="https://wicg.github.io/page-lifecycle/#dom-clientlifecyclestate-active">Page Lifecycle: 5.3.1 Client</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 0,
 
     /// <summary>
@@ -2461,7 +2461,7 @@ public enum ClientLifecycleState
     /// <remarks>
     /// <see href="https://wicg.github.io/page-lifecycle/#dom-clientlifecyclestate-frozen">Page Lifecycle: 5.3.1 Client</see>
     /// </remarks>
-    [ESName("frozen")]
+    [Wire("frozen")]
     Frozen = 1
 }
 
@@ -2472,7 +2472,7 @@ public enum ClientLifecycleState
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-clienttype">Service Workers Nightly: 4.3 Clients</see>
 /// </remarks>
 [String]
-[ESName("ClientType")]
+[Wire("ClientType")]
 public enum ClientType
 {
     /// <summary>
@@ -2481,7 +2481,7 @@ public enum ClientType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-clienttype-window">Service Workers Nightly: 4.3 Clients</see>
     /// </remarks>
-    [ESName("window")]
+    [Wire("window")]
     Window = 0,
 
     /// <summary>
@@ -2490,7 +2490,7 @@ public enum ClientType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-clienttype-worker">Service Workers Nightly: 4.3 Clients</see>
     /// </remarks>
-    [ESName("worker")]
+    [Wire("worker")]
     Worker = 1,
 
     /// <summary>
@@ -2499,7 +2499,7 @@ public enum ClientType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-clienttype-sharedworker">Service Workers Nightly: 4.3 Clients</see>
     /// </remarks>
-    [ESName("sharedworker")]
+    [Wire("sharedworker")]
     Sharedworker = 2,
 
     /// <summary>
@@ -2508,7 +2508,7 @@ public enum ClientType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-clienttype-all">Service Workers Nightly: 4.3 Clients</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 3
 }
 
@@ -2519,7 +2519,7 @@ public enum ClientType
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-codecstate">WebCodecs: 7.15 CodecState</see>
 /// </remarks>
 [String]
-[ESName("CodecState")]
+[Wire("CodecState")]
 public enum CodecState
 {
     /// <summary>
@@ -2528,7 +2528,7 @@ public enum CodecState
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-codecstate-unconfigured">WebCodecs: 7.15 CodecState</see>
     /// </remarks>
-    [ESName("unconfigured")]
+    [Wire("unconfigured")]
     Unconfigured = 0,
 
     /// <summary>
@@ -2537,7 +2537,7 @@ public enum CodecState
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-codecstate-configured">WebCodecs: 7.15 CodecState</see>
     /// </remarks>
-    [ESName("configured")]
+    [Wire("configured")]
     Configured = 1,
 
     /// <summary>
@@ -2546,7 +2546,7 @@ public enum CodecState
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-codecstate-closed">WebCodecs: 7.15 CodecState</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 2
 }
 
@@ -2557,7 +2557,7 @@ public enum CodecState
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-colorgamut">Media Capabilities: 2.1.6 ColorGamut</see>
 /// </remarks>
 [String]
-[ESName("ColorGamut")]
+[Wire("ColorGamut")]
 public enum ColorGamut
 {
     /// <summary>
@@ -2566,7 +2566,7 @@ public enum ColorGamut
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-colorgamut-srgb">Media Capabilities: 2.1.6 ColorGamut</see>
     /// </remarks>
-    [ESName("srgb")]
+    [Wire("srgb")]
     Srgb = 0,
 
     /// <summary>
@@ -2575,7 +2575,7 @@ public enum ColorGamut
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-colorgamut-p3">Media Capabilities: 2.1.6 ColorGamut</see>
     /// </remarks>
-    [ESName("p3")]
+    [Wire("p3")]
     P3 = 1,
 
     /// <summary>
@@ -2584,7 +2584,7 @@ public enum ColorGamut
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-colorgamut-rec2020">Media Capabilities: 2.1.6 ColorGamut</see>
     /// </remarks>
-    [ESName("rec2020")]
+    [Wire("rec2020")]
     Rec2020 = 2
 }
 
@@ -2595,7 +2595,7 @@ public enum ColorGamut
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#colorspaceconversion">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
 [String]
-[ESName("ColorSpaceConversion")]
+[Wire("ColorSpaceConversion")]
 public enum ColorSpaceConversion
 {
     /// <summary>
@@ -2604,7 +2604,7 @@ public enum ColorSpaceConversion
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-colorspaceconversion-none">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -2613,7 +2613,7 @@ public enum ColorSpaceConversion
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-colorspaceconversion-default">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 1
 }
 
@@ -2624,7 +2624,7 @@ public enum ColorSpaceConversion
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-compositeoperation">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
 /// </remarks>
 [String]
-[ESName("CompositeOperation")]
+[Wire("CompositeOperation")]
 public enum CompositeOperation
 {
     /// <summary>
@@ -2633,7 +2633,7 @@ public enum CompositeOperation
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-replace">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 0,
 
     /// <summary>
@@ -2642,7 +2642,7 @@ public enum CompositeOperation
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-add">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("add")]
+    [Wire("add")]
     Add = 1,
 
     /// <summary>
@@ -2651,7 +2651,7 @@ public enum CompositeOperation
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-accumulate">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("accumulate")]
+    [Wire("accumulate")]
     Accumulate = 2
 }
 
@@ -2662,7 +2662,7 @@ public enum CompositeOperation
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-compositeoperationorauto">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
 /// </remarks>
 [String]
-[ESName("CompositeOperationOrAuto")]
+[Wire("CompositeOperationOrAuto")]
 public enum CompositeOperationOrAuto
 {
     /// <summary>
@@ -2671,7 +2671,7 @@ public enum CompositeOperationOrAuto
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-replace">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 0,
 
     /// <summary>
@@ -2680,7 +2680,7 @@ public enum CompositeOperationOrAuto
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-add">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("add")]
+    [Wire("add")]
     Add = 1,
 
     /// <summary>
@@ -2689,7 +2689,7 @@ public enum CompositeOperationOrAuto
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperation-accumulate">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("accumulate")]
+    [Wire("accumulate")]
     Accumulate = 2,
 
     /// <summary>
@@ -2698,7 +2698,7 @@ public enum CompositeOperationOrAuto
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-compositeoperationorauto-auto">Web Animations Module Level 1: 6.7 The CompositeOperation and CompositeOperationOrAuto enumerations</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 3
 }
 
@@ -2709,7 +2709,7 @@ public enum CompositeOperationOrAuto
 /// <see href="https://compression.spec.whatwg.org/#enumdef-compressionformat">Compression Standard: 4 Interface CompressionStream</see>
 /// </remarks>
 [String]
-[ESName("CompressionFormat")]
+[Wire("CompressionFormat")]
 public enum CompressionFormat
 {
     /// <summary>
@@ -2718,7 +2718,7 @@ public enum CompressionFormat
     /// <remarks>
     /// <see href="https://compression.spec.whatwg.org/#dom-compressionformat-brotli">Compression Standard: 4 Interface CompressionStream</see>
     /// </remarks>
-    [ESName("brotli")]
+    [Wire("brotli")]
     Brotli = 0,
 
     /// <summary>
@@ -2727,7 +2727,7 @@ public enum CompressionFormat
     /// <remarks>
     /// <see href="https://compression.spec.whatwg.org/#dom-compressionformat-deflate">Compression Standard: 4 Interface CompressionStream</see>
     /// </remarks>
-    [ESName("deflate")]
+    [Wire("deflate")]
     Deflate = 1,
 
     /// <summary>
@@ -2736,7 +2736,7 @@ public enum CompressionFormat
     /// <remarks>
     /// <see href="https://compression.spec.whatwg.org/#dom-compressionformat-deflate-raw">Compression Standard: 4 Interface CompressionStream</see>
     /// </remarks>
-    [ESName("deflate-raw")]
+    [Wire("deflate-raw")]
     DeflateRaw = 2,
 
     /// <summary>
@@ -2745,7 +2745,7 @@ public enum CompressionFormat
     /// <remarks>
     /// <see href="https://compression.spec.whatwg.org/#dom-compressionformat-gzip">Compression Standard: 4 Interface CompressionStream</see>
     /// </remarks>
-    [ESName("gzip")]
+    [Wire("gzip")]
     Gzip = 3
 }
 
@@ -2756,7 +2756,7 @@ public enum CompressionFormat
 /// <see href="https://w3c.github.io/connection-allowlists/#enumdef-connectionallowlistdisposition">Connection Allowlists: 3.3 Reporting</see>
 /// </remarks>
 [String]
-[ESName("ConnectionAllowlistDisposition")]
+[Wire("ConnectionAllowlistDisposition")]
 public enum ConnectionAllowlistDisposition
 {
     /// <summary>
@@ -2765,7 +2765,7 @@ public enum ConnectionAllowlistDisposition
     /// <remarks>
     /// <see href="https://w3c.github.io/connection-allowlists/#dom-connectionallowlistdisposition-enforce">Connection Allowlists: 3.3 Reporting</see>
     /// </remarks>
-    [ESName("enforce")]
+    [Wire("enforce")]
     Enforce = 0,
 
     /// <summary>
@@ -2774,7 +2774,7 @@ public enum ConnectionAllowlistDisposition
     /// <remarks>
     /// <see href="https://w3c.github.io/connection-allowlists/#dom-connectionallowlistdisposition-report">Connection Allowlists: 3.3 Reporting</see>
     /// </remarks>
-    [ESName("report")]
+    [Wire("report")]
     Report = 1
 }
 
@@ -2785,7 +2785,7 @@ public enum ConnectionAllowlistDisposition
 /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype">Network Information API: 4.2 ConnectionType enum</see>
 /// </remarks>
 [String]
-[ESName("ConnectionType")]
+[Wire("ConnectionType")]
 public enum ConnectionType
 {
     /// <summary>
@@ -2794,7 +2794,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-bluetooth">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("bluetooth")]
+    [Wire("bluetooth")]
     Bluetooth = 0,
 
     /// <summary>
@@ -2803,7 +2803,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-cellular">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("cellular")]
+    [Wire("cellular")]
     Cellular = 1,
 
     /// <summary>
@@ -2812,7 +2812,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-ethernet">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("ethernet")]
+    [Wire("ethernet")]
     Ethernet = 2,
 
     /// <summary>
@@ -2821,7 +2821,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-mixed">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("mixed")]
+    [Wire("mixed")]
     Mixed = 3,
 
     /// <summary>
@@ -2830,7 +2830,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-none">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 4,
 
     /// <summary>
@@ -2839,7 +2839,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-other">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 5,
 
     /// <summary>
@@ -2848,7 +2848,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-unknown">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 6,
 
     /// <summary>
@@ -2857,7 +2857,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-wifi">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("wifi")]
+    [Wire("wifi")]
     Wifi = 7,
 
     /// <summary>
@@ -2866,7 +2866,7 @@ public enum ConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-connectiontype-wimax">Network Information API: 4.1 Underlying connection technology</see>
     /// </remarks>
-    [ESName("wimax")]
+    [Wire("wimax")]
     Wimax = 8
 }
 
@@ -2877,7 +2877,7 @@ public enum ConnectionType
 /// <see href="https://w3c.github.io/contact-picker/#enumdef-contactproperty">Contact Picker API: 6.2 ContactProperty</see>
 /// </remarks>
 [String]
-[ESName("ContactProperty")]
+[Wire("ContactProperty")]
 public enum ContactProperty
 {
     /// <summary>
@@ -2886,7 +2886,7 @@ public enum ContactProperty
     /// <remarks>
     /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-address">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
-    [ESName("address")]
+    [Wire("address")]
     Address = 0,
 
     /// <summary>
@@ -2895,7 +2895,7 @@ public enum ContactProperty
     /// <remarks>
     /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-email">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
-    [ESName("email")]
+    [Wire("email")]
     Email = 1,
 
     /// <summary>
@@ -2904,7 +2904,7 @@ public enum ContactProperty
     /// <remarks>
     /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-icon">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
-    [ESName("icon")]
+    [Wire("icon")]
     Icon = 2,
 
     /// <summary>
@@ -2913,7 +2913,7 @@ public enum ContactProperty
     /// <remarks>
     /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-name">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
-    [ESName("name")]
+    [Wire("name")]
     Name = 3,
 
     /// <summary>
@@ -2922,7 +2922,7 @@ public enum ContactProperty
     /// <remarks>
     /// <see href="https://w3c.github.io/contact-picker/#dom-contactproperty-tel">Contact Picker API: 6.2 ContactProperty</see>
     /// </remarks>
-    [ESName("tel")]
+    [Wire("tel")]
     Tel = 4
 }
 
@@ -2933,7 +2933,7 @@ public enum ContactProperty
 /// <see href="https://wicg.github.io/content-index/spec/#enumdef-contentcategory">Content Index: 5.3 ContentIndex</see>
 /// </remarks>
 [String]
-[ESName("ContentCategory")]
+[Wire("ContentCategory")]
 public enum ContentCategory
 {
     /// <summary>
@@ -2942,7 +2942,7 @@ public enum ContentCategory
     /// <remarks>
     /// <see href="https://wicg.github.io/content-index/spec/">Content Index: ContentCategory.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -2951,7 +2951,7 @@ public enum ContentCategory
     /// <remarks>
     /// <see href="https://wicg.github.io/content-index/spec/#dom-contentcategory-homepage">Content Index: 5.3 ContentIndex</see>
     /// </remarks>
-    [ESName("homepage")]
+    [Wire("homepage")]
     Homepage = 1,
 
     /// <summary>
@@ -2960,7 +2960,7 @@ public enum ContentCategory
     /// <remarks>
     /// <see href="https://wicg.github.io/content-index/spec/#dom-contentcategory-article">Content Index: 5.3 ContentIndex</see>
     /// </remarks>
-    [ESName("article")]
+    [Wire("article")]
     Article = 2,
 
     /// <summary>
@@ -2969,7 +2969,7 @@ public enum ContentCategory
     /// <remarks>
     /// <see href="https://wicg.github.io/content-index/spec/#dom-contentcategory-video">Content Index: 5.3 ContentIndex</see>
     /// </remarks>
-    [ESName("video")]
+    [Wire("video")]
     Video = 3,
 
     /// <summary>
@@ -2978,7 +2978,7 @@ public enum ContentCategory
     /// <remarks>
     /// <see href="https://wicg.github.io/content-index/spec/#dom-contentcategory-audio">Content Index: 5.3 ContentIndex</see>
     /// </remarks>
-    [ESName("audio")]
+    [Wire("audio")]
     Audio = 4
 }
 
@@ -2989,7 +2989,7 @@ public enum ContentCategory
 /// <see href="https://cookiestore.spec.whatwg.org/#enumdef-cookiesamesite">Cookie Store API Standard: 3 The CookieStore interface</see>
 /// </remarks>
 [String]
-[ESName("CookieSameSite")]
+[Wire("CookieSameSite")]
 public enum CookieSameSite
 {
     /// <summary>
@@ -2998,7 +2998,7 @@ public enum CookieSameSite
     /// <remarks>
     /// <see href="https://cookiestore.spec.whatwg.org/#dom-cookiesamesite-strict">Cookie Store API Standard: 3 The CookieStore interface</see>
     /// </remarks>
-    [ESName("strict")]
+    [Wire("strict")]
     Strict = 0,
 
     /// <summary>
@@ -3007,7 +3007,7 @@ public enum CookieSameSite
     /// <remarks>
     /// <see href="https://cookiestore.spec.whatwg.org/#dom-cookiesamesite-lax">Cookie Store API Standard: 3 The CookieStore interface</see>
     /// </remarks>
-    [ESName("lax")]
+    [Wire("lax")]
     Lax = 1,
 
     /// <summary>
@@ -3016,7 +3016,7 @@ public enum CookieSameSite
     /// <remarks>
     /// <see href="https://cookiestore.spec.whatwg.org/#dom-cookiesamesite-none">Cookie Store API Standard: 3 The CookieStore interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 2
 }
 
@@ -3027,7 +3027,7 @@ public enum CookieSameSite
 /// <see href="https://webmachinelearning.github.io/proofreader-api/#enumdef-correctiontype">Proofreader API: 3 The proofreader API</see>
 /// </remarks>
 [String]
-[ESName("CorrectionType")]
+[Wire("CorrectionType")]
 public enum CorrectionType
 {
     /// <summary>
@@ -3036,7 +3036,7 @@ public enum CorrectionType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/proofreader-api/#dom-correctiontype-spelling">Proofreader API: 3 The proofreader API</see>
     /// </remarks>
-    [ESName("spelling")]
+    [Wire("spelling")]
     Spelling = 0,
 
     /// <summary>
@@ -3045,7 +3045,7 @@ public enum CorrectionType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/proofreader-api/#dom-correctiontype-punctuation">Proofreader API: 3 The proofreader API</see>
     /// </remarks>
-    [ESName("punctuation")]
+    [Wire("punctuation")]
     Punctuation = 1,
 
     /// <summary>
@@ -3054,7 +3054,7 @@ public enum CorrectionType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/proofreader-api/#dom-correctiontype-capitalization">Proofreader API: 3 The proofreader API</see>
     /// </remarks>
-    [ESName("capitalization")]
+    [Wire("capitalization")]
     Capitalization = 2,
 
     /// <summary>
@@ -3063,7 +3063,7 @@ public enum CorrectionType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/proofreader-api/#dom-correctiontype-grammar">Proofreader API: 3 The proofreader API</see>
     /// </remarks>
-    [ESName("grammar")]
+    [Wire("grammar")]
     Grammar = 3
 }
 
@@ -3074,7 +3074,7 @@ public enum CorrectionType
 /// <see href="https://w3c.github.io/webappsec-credential-management/#enumdef-credentialmediationrequirement">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
 /// </remarks>
 [String]
-[ESName("CredentialMediationRequirement")]
+[Wire("CredentialMediationRequirement")]
 public enum CredentialMediationRequirement
 {
     /// <summary>
@@ -3083,7 +3083,7 @@ public enum CredentialMediationRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialmediationrequirement-silent">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
     /// </remarks>
-    [ESName("silent")]
+    [Wire("silent")]
     Silent = 0,
 
     /// <summary>
@@ -3092,7 +3092,7 @@ public enum CredentialMediationRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialmediationrequirement-optional">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
     /// </remarks>
-    [ESName("optional")]
+    [Wire("optional")]
     Optional = 1,
 
     /// <summary>
@@ -3101,7 +3101,7 @@ public enum CredentialMediationRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialmediationrequirement-conditional">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
     /// </remarks>
-    [ESName("conditional")]
+    [Wire("conditional")]
     Conditional = 2,
 
     /// <summary>
@@ -3110,7 +3110,7 @@ public enum CredentialMediationRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialmediationrequirement-required">Credential Management Level 1: 2.3.2 Mediation Requirements</see>
     /// </remarks>
-    [ESName("required")]
+    [Wire("required")]
     Required = 3
 }
 
@@ -3121,7 +3121,7 @@ public enum CredentialMediationRequirement
 /// <see href="https://w3c.github.io/webappsec-credential-management/#enumdef-credentialuimode">Credential Management Level 1: 2.3.3 UI Mode</see>
 /// </remarks>
 [String]
-[ESName("CredentialUiMode")]
+[Wire("CredentialUiMode")]
 public enum CredentialUiMode
 {
     /// <summary>
@@ -3130,7 +3130,7 @@ public enum CredentialUiMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-credential-management/#dom-credentialuimode-immediate">Credential Management Level 1: 2.3.3 UI Mode</see>
     /// </remarks>
-    [ESName("immediate")]
+    [Wire("immediate")]
     Immediate = 0
 }
 
@@ -3141,7 +3141,7 @@ public enum CredentialUiMode
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-cursorcaptureconstraint">Screen Capture: 5.4.16 CursorCaptureConstraint</see>
 /// </remarks>
 [String]
-[ESName("CursorCaptureConstraint")]
+[Wire("CursorCaptureConstraint")]
 public enum CursorCaptureConstraint
 {
     /// <summary>
@@ -3150,7 +3150,7 @@ public enum CursorCaptureConstraint
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CursorCaptureConstraint.never">Screen Capture: 5.4.16 CursorCaptureConstraint</see>
     /// </remarks>
-    [ESName("never")]
+    [Wire("never")]
     Never = 0,
 
     /// <summary>
@@ -3159,7 +3159,7 @@ public enum CursorCaptureConstraint
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CursorCaptureConstraint.always">Screen Capture: 5.4.16 CursorCaptureConstraint</see>
     /// </remarks>
-    [ESName("always")]
+    [Wire("always")]
     Always = 1,
 
     /// <summary>
@@ -3168,7 +3168,7 @@ public enum CursorCaptureConstraint
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-CursorCaptureConstraint.motion">Screen Capture: 5.4.16 CursorCaptureConstraint</see>
     /// </remarks>
-    [ESName("motion")]
+    [Wire("motion")]
     Motion = 2
 }
 
@@ -3179,7 +3179,7 @@ public enum CursorCaptureConstraint
 /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#domparsersupportedtype">HTML Standard: 8.5.1 The DOMParser interface</see>
 /// </remarks>
 [String]
-[ESName("DOMParserSupportedType")]
+[Wire("DOMParserSupportedType")]
 public enum DOMParserSupportedType
 {
     /// <summary>
@@ -3188,7 +3188,7 @@ public enum DOMParserSupportedType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-domparsersupportedtype-texthtml">HTML Standard: 8.5.1 The DOMParser interface</see>
     /// </remarks>
-    [ESName("text/html")]
+    [Wire("text/html")]
     TextHtml = 0,
 
     /// <summary>
@@ -3197,7 +3197,7 @@ public enum DOMParserSupportedType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DOMParserSupportedType.text/xml</see>
     /// </remarks>
-    [ESName("text/xml")]
+    [Wire("text/xml")]
     TextXml = 1,
 
     /// <summary>
@@ -3206,7 +3206,7 @@ public enum DOMParserSupportedType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DOMParserSupportedType.application/xml</see>
     /// </remarks>
-    [ESName("application/xml")]
+    [Wire("application/xml")]
     ApplicationXml = 2,
 
     /// <summary>
@@ -3215,7 +3215,7 @@ public enum DOMParserSupportedType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DOMParserSupportedType.application/xhtml+xml</see>
     /// </remarks>
-    [ESName("application/xhtml\u002Bxml")]
+    [Wire("application/xhtml\u002Bxml")]
     ApplicationXhtmlXml = 3,
 
     /// <summary>
@@ -3224,7 +3224,7 @@ public enum DOMParserSupportedType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DOMParserSupportedType.image/svg+xml</see>
     /// </remarks>
-    [ESName("image/svg\u002Bxml")]
+    [Wire("image/svg\u002Bxml")]
     ImageSvgXml = 4
 }
 
@@ -3235,7 +3235,7 @@ public enum DOMParserSupportedType
 /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype">Device Posture API: 4 The DevicePosture interface</see>
 /// </remarks>
 [String]
-[ESName("DevicePostureType")]
+[Wire("DevicePostureType")]
 public enum DevicePostureType
 {
     /// <summary>
@@ -3244,7 +3244,7 @@ public enum DevicePostureType
     /// <remarks>
     /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype-continuous">Device Posture API: 4 The DevicePosture interface</see>
     /// </remarks>
-    [ESName("continuous")]
+    [Wire("continuous")]
     Continuous = 0,
 
     /// <summary>
@@ -3253,7 +3253,7 @@ public enum DevicePostureType
     /// <remarks>
     /// <see href="https://w3c.github.io/device-posture/#dom-deviceposturetype-folded">Device Posture API: 4 The DevicePosture interface</see>
     /// </remarks>
-    [ESName("folded")]
+    [Wire("folded")]
     Folded = 1
 }
 
@@ -3264,7 +3264,7 @@ public enum DevicePostureType
 /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialissuanceprotocol">Digital Credentials: 7.8.3 The DigitalCredentialIssuanceProtocol enumeration</see>
 /// </remarks>
 [String]
-[ESName("DigitalCredentialIssuanceProtocol")]
+[Wire("DigitalCredentialIssuanceProtocol")]
 public enum DigitalCredentialIssuanceProtocol
 {
     /// <summary>
@@ -3273,7 +3273,7 @@ public enum DigitalCredentialIssuanceProtocol
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialissuanceprotocol-openid4vci-v1">Digital Credentials: 5 Protocols</see>
     /// </remarks>
-    [ESName("openid4vci-v1")]
+    [Wire("openid4vci-v1")]
     Openid4vciV1 = 0
 }
 
@@ -3284,7 +3284,7 @@ public enum DigitalCredentialIssuanceProtocol
 /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol">Digital Credentials: 7.8.2 The DigitalCredentialPresentationProtocol enumeration</see>
 /// </remarks>
 [String]
-[ESName("DigitalCredentialPresentationProtocol")]
+[Wire("DigitalCredentialPresentationProtocol")]
 public enum DigitalCredentialPresentationProtocol
 {
     /// <summary>
@@ -3293,7 +3293,7 @@ public enum DigitalCredentialPresentationProtocol
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol-openid4vp-v1-unsigned">Digital Credentials: 5 Protocols</see>
     /// </remarks>
-    [ESName("openid4vp-v1-unsigned")]
+    [Wire("openid4vp-v1-unsigned")]
     Openid4vpV1Unsigned = 0,
 
     /// <summary>
@@ -3302,7 +3302,7 @@ public enum DigitalCredentialPresentationProtocol
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol-openid4vp-v1-signed">Digital Credentials: 5 Protocols</see>
     /// </remarks>
-    [ESName("openid4vp-v1-signed")]
+    [Wire("openid4vp-v1-signed")]
     Openid4vpV1Signed = 1,
 
     /// <summary>
@@ -3311,7 +3311,7 @@ public enum DigitalCredentialPresentationProtocol
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol-openid4vp-v1-multisigned">Digital Credentials: 5 Protocols</see>
     /// </remarks>
-    [ESName("openid4vp-v1-multisigned")]
+    [Wire("openid4vp-v1-multisigned")]
     Openid4vpV1Multisigned = 2,
 
     /// <summary>
@@ -3320,7 +3320,7 @@ public enum DigitalCredentialPresentationProtocol
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/digital-credentials/#dom-digitalcredentialpresentationprotocol-org-iso-mdoc">Digital Credentials: 5 Protocols</see>
     /// </remarks>
-    [ESName("org-iso-mdoc")]
+    [Wire("org-iso-mdoc")]
     OrgIsoMdoc = 3
 }
 
@@ -3331,7 +3331,7 @@ public enum DigitalCredentialPresentationProtocol
 /// <see href="https://w3c.github.io/webvtt/#enumdef-directionsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
 [String]
-[ESName("DirectionSetting")]
+[Wire("DirectionSetting")]
 public enum DirectionSetting
 {
     /// <summary>
@@ -3340,7 +3340,7 @@ public enum DirectionSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/">WebVTT: The Web Video Text Tracks Format: DirectionSetting.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -3349,7 +3349,7 @@ public enum DirectionSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-directionsetting-rl">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("rl")]
+    [Wire("rl")]
     Rl = 1,
 
     /// <summary>
@@ -3358,7 +3358,7 @@ public enum DirectionSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-directionsetting-lr">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("lr")]
+    [Wire("lr")]
     Lr = 2
 }
 
@@ -3369,7 +3369,7 @@ public enum DirectionSetting
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-displaycapturesurfacetype">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
 /// </remarks>
 [String]
-[ESName("DisplayCaptureSurfaceType")]
+[Wire("DisplayCaptureSurfaceType")]
 public enum DisplayCaptureSurfaceType
 {
     /// <summary>
@@ -3378,7 +3378,7 @@ public enum DisplayCaptureSurfaceType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-DisplayCaptureSurfaceType.monitor">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
     /// </remarks>
-    [ESName("monitor")]
+    [Wire("monitor")]
     Monitor = 0,
 
     /// <summary>
@@ -3387,7 +3387,7 @@ public enum DisplayCaptureSurfaceType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-DisplayCaptureSurfaceType.window">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
     /// </remarks>
-    [ESName("window")]
+    [Wire("window")]
     Window = 1,
 
     /// <summary>
@@ -3396,7 +3396,7 @@ public enum DisplayCaptureSurfaceType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-DisplayCaptureSurfaceType.browser">Screen Capture: 5.4.15 DisplayCaptureSurfaceType</see>
     /// </remarks>
-    [ESName("browser")]
+    [Wire("browser")]
     Browser = 2
 }
 
@@ -3407,7 +3407,7 @@ public enum DisplayCaptureSurfaceType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-distancemodeltype">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
 /// </remarks>
 [String]
-[ESName("DistanceModelType")]
+[Wire("DistanceModelType")]
 public enum DistanceModelType
 {
     /// <summary>
@@ -3416,7 +3416,7 @@ public enum DistanceModelType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-distancemodeltype-linear">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
     /// </remarks>
-    [ESName("linear")]
+    [Wire("linear")]
     Linear = 0,
 
     /// <summary>
@@ -3425,7 +3425,7 @@ public enum DistanceModelType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-distancemodeltype-inverse">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
     /// </remarks>
-    [ESName("inverse")]
+    [Wire("inverse")]
     Inverse = 1,
 
     /// <summary>
@@ -3434,7 +3434,7 @@ public enum DistanceModelType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-distancemodeltype-exponential">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
     /// </remarks>
-    [ESName("exponential")]
+    [Wire("exponential")]
     Exponential = 2
 }
 
@@ -3445,7 +3445,7 @@ public enum DistanceModelType
 /// <see href="https://html.spec.whatwg.org/multipage/dom.html#documentreadystate">HTML Standard: 3.1.1 The Document object</see>
 /// </remarks>
 [String]
-[ESName("DocumentReadyState")]
+[Wire("DocumentReadyState")]
 public enum DocumentReadyState
 {
     /// <summary>
@@ -3454,7 +3454,7 @@ public enum DocumentReadyState
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DocumentReadyState.loading</see>
     /// </remarks>
-    [ESName("loading")]
+    [Wire("loading")]
     Loading = 0,
 
     /// <summary>
@@ -3463,7 +3463,7 @@ public enum DocumentReadyState
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DocumentReadyState.interactive</see>
     /// </remarks>
-    [ESName("interactive")]
+    [Wire("interactive")]
     Interactive = 1,
 
     /// <summary>
@@ -3472,7 +3472,7 @@ public enum DocumentReadyState
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DocumentReadyState.complete</see>
     /// </remarks>
-    [ESName("complete")]
+    [Wire("complete")]
     Complete = 2
 }
 
@@ -3483,7 +3483,7 @@ public enum DocumentReadyState
 /// <see href="https://html.spec.whatwg.org/multipage/dom.html#documentvisibilitystate">HTML Standard: 3.1.1 The Document object</see>
 /// </remarks>
 [String]
-[ESName("DocumentVisibilityState")]
+[Wire("DocumentVisibilityState")]
 public enum DocumentVisibilityState
 {
     /// <summary>
@@ -3492,7 +3492,7 @@ public enum DocumentVisibilityState
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DocumentVisibilityState.visible</see>
     /// </remarks>
-    [ESName("visible")]
+    [Wire("visible")]
     Visible = 0,
 
     /// <summary>
@@ -3501,7 +3501,7 @@ public enum DocumentVisibilityState
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: DocumentVisibilityState.hidden</see>
     /// </remarks>
-    [ESName("hidden")]
+    [Wire("hidden")]
     Hidden = 1
 }
 
@@ -3512,7 +3512,7 @@ public enum DocumentVisibilityState
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
 [String]
-[ESName("EchoCancellationModeEnum")]
+[Wire("EchoCancellationModeEnum")]
 public enum EchoCancellationModeEnum
 {
     /// <summary>
@@ -3521,7 +3521,7 @@ public enum EchoCancellationModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-all">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 0,
 
     /// <summary>
@@ -3530,7 +3530,7 @@ public enum EchoCancellationModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-echocancellationmodeenum-remote-only">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("remote-only")]
+    [Wire("remote-only")]
     RemoteOnly = 1
 }
 
@@ -3541,7 +3541,7 @@ public enum EchoCancellationModeEnum
 /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype">Network Information API: 4.4 EffectiveConnectionType enum</see>
 /// </remarks>
 [String]
-[ESName("EffectiveConnectionType")]
+[Wire("EffectiveConnectionType")]
 public enum EffectiveConnectionType
 {
     /// <summary>
@@ -3550,7 +3550,7 @@ public enum EffectiveConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype-2g">Network Information API: 4.3 Effective connection types</see>
     /// </remarks>
-    [ESName("2g")]
+    [Wire("2g")]
     _2g = 0,
 
     /// <summary>
@@ -3559,7 +3559,7 @@ public enum EffectiveConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype-3g">Network Information API: 4.3 Effective connection types</see>
     /// </remarks>
-    [ESName("3g")]
+    [Wire("3g")]
     _3g = 1,
 
     /// <summary>
@@ -3568,7 +3568,7 @@ public enum EffectiveConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype-4g">Network Information API: 4.3 Effective connection types</see>
     /// </remarks>
-    [ESName("4g")]
+    [Wire("4g")]
     _4g = 2,
 
     /// <summary>
@@ -3577,7 +3577,7 @@ public enum EffectiveConnectionType
     /// <remarks>
     /// <see href="https://wicg.github.io/netinfo/#dom-effectiveconnectiontype-slow-2g">Network Information API: 4.3 Effective connection types</see>
     /// </remarks>
-    [ESName("slow-2g")]
+    [Wire("slow-2g")]
     Slow2g = 3
 }
 
@@ -3588,7 +3588,7 @@ public enum EffectiveConnectionType
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-encodedaudiochunktype">WebCodecs: 8.1 EncodedAudioChunk Interface</see>
 /// </remarks>
 [String]
-[ESName("EncodedAudioChunkType")]
+[Wire("EncodedAudioChunkType")]
 public enum EncodedAudioChunkType
 {
     /// <summary>
@@ -3597,7 +3597,7 @@ public enum EncodedAudioChunkType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-encodedaudiochunktype-key">WebCodecs: 8.1 EncodedAudioChunk Interface</see>
     /// </remarks>
-    [ESName("key")]
+    [Wire("key")]
     Key = 0,
 
     /// <summary>
@@ -3606,7 +3606,7 @@ public enum EncodedAudioChunkType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-encodedaudiochunktype-delta">WebCodecs: 8.1 EncodedAudioChunk Interface</see>
     /// </remarks>
-    [ESName("delta")]
+    [Wire("delta")]
     Delta = 1
 }
 
@@ -3617,7 +3617,7 @@ public enum EncodedAudioChunkType
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-encodedvideochunktype">WebCodecs: 8.2 EncodedVideoChunk Interface</see>
 /// </remarks>
 [String]
-[ESName("EncodedVideoChunkType")]
+[Wire("EncodedVideoChunkType")]
 public enum EncodedVideoChunkType
 {
     /// <summary>
@@ -3626,7 +3626,7 @@ public enum EncodedVideoChunkType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-encodedvideochunktype-key">WebCodecs: 8.2 EncodedVideoChunk Interface</see>
     /// </remarks>
-    [ESName("key")]
+    [Wire("key")]
     Key = 0,
 
     /// <summary>
@@ -3635,7 +3635,7 @@ public enum EncodedVideoChunkType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-encodedvideochunktype-delta">WebCodecs: 8.2 EncodedVideoChunk Interface</see>
     /// </remarks>
-    [ESName("delta")]
+    [Wire("delta")]
     Delta = 1
 }
 
@@ -3646,7 +3646,7 @@ public enum EncodedVideoChunkType
 /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror">Media Source Extensions™: 3 MediaSource interface</see>
 /// </remarks>
 [String]
-[ESName("EndOfStreamError")]
+[Wire("EndOfStreamError")]
 public enum EndOfStreamError
 {
     /// <summary>
@@ -3655,7 +3655,7 @@ public enum EndOfStreamError
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror-network">Media Source Extensions™: 3 MediaSource interface</see>
     /// </remarks>
-    [ESName("network")]
+    [Wire("network")]
     Network = 0,
 
     /// <summary>
@@ -3664,7 +3664,7 @@ public enum EndOfStreamError
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-endofstreamerror-decode">Media Source Extensions™: 3 MediaSource interface</see>
     /// </remarks>
-    [ESName("decode")]
+    [Wire("decode")]
     Decode = 1
 }
 
@@ -3675,7 +3675,7 @@ public enum EndOfStreamError
 /// <see href="https://w3c.github.io/FileAPI/#enumdef-endingtype">File API: 3 The Blob Interface and Binary Data</see>
 /// </remarks>
 [String]
-[ESName("EndingType")]
+[Wire("EndingType")]
 public enum EndingType
 {
     /// <summary>
@@ -3684,7 +3684,7 @@ public enum EndingType
     /// <remarks>
     /// <see href="https://w3c.github.io/FileAPI/#dom-endingtype-transparent">File API: 3 The Blob Interface and Binary Data</see>
     /// </remarks>
-    [ESName("transparent")]
+    [Wire("transparent")]
     Transparent = 0,
 
     /// <summary>
@@ -3693,7 +3693,7 @@ public enum EndingType
     /// <remarks>
     /// <see href="https://w3c.github.io/FileAPI/#dom-endingtype-native">File API: 3 The Blob Interface and Binary Data</see>
     /// </remarks>
-    [ESName("native")]
+    [Wire("native")]
     Native = 1
 }
 
@@ -3704,7 +3704,7 @@ public enum EndingType
 /// <see href="https://w3c.github.io/webextensions/specification/#enumdef-executionworld">Web Extensions: 13.2.13 ExecutionWorld enum</see>
 /// </remarks>
 [String]
-[ESName("ExecutionWorld")]
+[Wire("ExecutionWorld")]
 public enum ExecutionWorld
 {
     /// <summary>
@@ -3713,7 +3713,7 @@ public enum ExecutionWorld
     /// <remarks>
     /// <see href="https://w3c.github.io/webextensions/specification/#dom-executionworld-isolated">Web Extensions: 13.2.13 ExecutionWorld enum</see>
     /// </remarks>
-    [ESName("ISOLATED")]
+    [Wire("ISOLATED")]
     ISOLATED = 0,
 
     /// <summary>
@@ -3722,7 +3722,7 @@ public enum ExecutionWorld
     /// <remarks>
     /// <see href="https://w3c.github.io/webextensions/specification/#dom-executionworld-main">Web Extensions: 13.2.13 ExecutionWorld enum</see>
     /// </remarks>
-    [ESName("MAIN")]
+    [Wire("MAIN")]
     MAIN = 1
 }
 
@@ -3733,7 +3733,7 @@ public enum ExecutionWorld
 /// <see href="https://wicg.github.io/fenced-frame/#enumdef-fencereportingdestination">Fenced Frame: 2.4 The Fence interface</see>
 /// </remarks>
 [String]
-[ESName("FenceReportingDestination")]
+[Wire("FenceReportingDestination")]
 public enum FenceReportingDestination
 {
     /// <summary>
@@ -3742,7 +3742,7 @@ public enum FenceReportingDestination
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-fencereportingdestination-buyer">Fenced Frame: 2.4 The Fence interface</see>
     /// </remarks>
-    [ESName("buyer")]
+    [Wire("buyer")]
     Buyer = 0,
 
     /// <summary>
@@ -3751,7 +3751,7 @@ public enum FenceReportingDestination
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-fencereportingdestination-seller">Fenced Frame: 2.4 The Fence interface</see>
     /// </remarks>
-    [ESName("seller")]
+    [Wire("seller")]
     Seller = 1,
 
     /// <summary>
@@ -3760,7 +3760,7 @@ public enum FenceReportingDestination
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-fencereportingdestination-component-seller">Fenced Frame: 2.4 The Fence interface</see>
     /// </remarks>
-    [ESName("component-seller")]
+    [Wire("component-seller")]
     ComponentSeller = 2,
 
     /// <summary>
@@ -3769,7 +3769,7 @@ public enum FenceReportingDestination
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-fencereportingdestination-direct-seller">Fenced Frame: 2.4 The Fence interface</see>
     /// </remarks>
-    [ESName("direct-seller")]
+    [Wire("direct-seller")]
     DirectSeller = 3,
 
     /// <summary>
@@ -3778,7 +3778,7 @@ public enum FenceReportingDestination
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-fencereportingdestination-shared-storage-select-url">Fenced Frame: 2.4 The Fence interface</see>
     /// </remarks>
-    [ESName("shared-storage-select-url")]
+    [Wire("shared-storage-select-url")]
     SharedStorageSelectUrl = 4
 }
 
@@ -3789,7 +3789,7 @@ public enum FenceReportingDestination
 /// <see href="https://fs.spec.whatwg.org/#enumdef-filesystemhandlekind">File System Standard: 2.2 The FileSystemHandle interface</see>
 /// </remarks>
 [String]
-[ESName("FileSystemHandleKind")]
+[Wire("FileSystemHandleKind")]
 public enum FileSystemHandleKind
 {
     /// <summary>
@@ -3798,7 +3798,7 @@ public enum FileSystemHandleKind
     /// <remarks>
     /// <see href="https://fs.spec.whatwg.org/#dom-filesystemhandlekind-file">File System Standard: 2.2 The FileSystemHandle interface</see>
     /// </remarks>
-    [ESName("file")]
+    [Wire("file")]
     File = 0,
 
     /// <summary>
@@ -3807,7 +3807,7 @@ public enum FileSystemHandleKind
     /// <remarks>
     /// <see href="https://fs.spec.whatwg.org/#dom-filesystemhandlekind-directory">File System Standard: 2.2 The FileSystemHandle interface</see>
     /// </remarks>
-    [ESName("directory")]
+    [Wire("directory")]
     Directory = 1
 }
 
@@ -3818,7 +3818,7 @@ public enum FileSystemHandleKind
 /// <see href="https://wicg.github.io/file-system-access/#enumdef-filesystempermissionmode">File System Access: 2.2 Permissions</see>
 /// </remarks>
 [String]
-[ESName("FileSystemPermissionMode")]
+[Wire("FileSystemPermissionMode")]
 public enum FileSystemPermissionMode
 {
     /// <summary>
@@ -3830,7 +3830,7 @@ public enum FileSystemPermissionMode
     /// <example>
     /// <code>status = await handle.queryPermission({ mode : &quot;read&quot; })</code>
     /// </example>
-    [ESName("read")]
+    [Wire("read")]
     Read = 0,
 
     /// <summary>
@@ -3842,7 +3842,7 @@ public enum FileSystemPermissionMode
     /// <example>
     /// <code>status = await handle.queryPermission({ mode : &quot;readwrite&quot; })</code>
     /// </example>
-    [ESName("readwrite")]
+    [Wire("readwrite")]
     Readwrite = 1
 }
 
@@ -3853,7 +3853,7 @@ public enum FileSystemPermissionMode
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-filllightmode">MediaStream Image Capture: 8 FillLightMode</see>
 /// </remarks>
 [String]
-[ESName("FillLightMode")]
+[Wire("FillLightMode")]
 public enum FillLightMode
 {
     /// <summary>
@@ -3862,7 +3862,7 @@ public enum FillLightMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-filllightmode-auto">MediaStream Image Capture: 8.1 Values</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -3871,7 +3871,7 @@ public enum FillLightMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-filllightmode-off">MediaStream Image Capture: 8.1 Values</see>
     /// </remarks>
-    [ESName("off")]
+    [Wire("off")]
     Off = 1,
 
     /// <summary>
@@ -3880,7 +3880,7 @@ public enum FillLightMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-filllightmode-flash">MediaStream Image Capture: 8.1 Values</see>
     /// </remarks>
-    [ESName("flash")]
+    [Wire("flash")]
     Flash = 2
 }
 
@@ -3891,7 +3891,7 @@ public enum FillLightMode
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-fillmode">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
 /// </remarks>
 [String]
-[ESName("FillMode")]
+[Wire("FillMode")]
 public enum FillMode
 {
     /// <summary>
@@ -3900,7 +3900,7 @@ public enum FillMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-fillmode-none">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -3909,7 +3909,7 @@ public enum FillMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-fillmode-forwards">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
     /// </remarks>
-    [ESName("forwards")]
+    [Wire("forwards")]
     Forwards = 1,
 
     /// <summary>
@@ -3918,7 +3918,7 @@ public enum FillMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-fillmode-backwards">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
     /// </remarks>
-    [ESName("backwards")]
+    [Wire("backwards")]
     Backwards = 2,
 
     /// <summary>
@@ -3927,7 +3927,7 @@ public enum FillMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-fillmode-both">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
     /// </remarks>
-    [ESName("both")]
+    [Wire("both")]
     Both = 3,
 
     /// <summary>
@@ -3936,7 +3936,7 @@ public enum FillMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-fillmode-auto">Web Animations Module Level 1: 6.5.2 The FillMode enumeration</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 4
 }
 
@@ -3947,7 +3947,7 @@ public enum FillMode
 /// <see href="https://serial.spec.whatwg.org/#enumdef-flowcontroltype">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
 /// </remarks>
 [String]
-[ESName("FlowControlType")]
+[Wire("FlowControlType")]
 public enum FlowControlType
 {
     /// <summary>
@@ -3956,7 +3956,7 @@ public enum FlowControlType
     /// <remarks>
     /// <see href="https://serial.spec.whatwg.org/#dom-flowcontroltype-none">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -3965,7 +3965,7 @@ public enum FlowControlType
     /// <remarks>
     /// <see href="https://serial.spec.whatwg.org/#dom-flowcontroltype-hardware">WebSerial Standard: 4.4.1.2 FlowControlType enum</see>
     /// </remarks>
-    [ESName("hardware")]
+    [Wire("hardware")]
     Hardware = 1
 }
 
@@ -3976,7 +3976,7 @@ public enum FlowControlType
 /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#enumdef-focusableareasearchmode">CSS Spatial Navigation Module Level 1: 5.2 Low level APIs</see>
 /// </remarks>
 [String]
-[ESName("FocusableAreaSearchMode")]
+[Wire("FocusableAreaSearchMode")]
 public enum FocusableAreaSearchMode
 {
     /// <summary>
@@ -3985,7 +3985,7 @@ public enum FocusableAreaSearchMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-focusableareasearchmode-visible">CSS Spatial Navigation Module Level 1: 5.2 Low level APIs</see>
     /// </remarks>
-    [ESName("visible")]
+    [Wire("visible")]
     Visible = 0,
 
     /// <summary>
@@ -3994,7 +3994,7 @@ public enum FocusableAreaSearchMode
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-focusableareasearchmode-all">CSS Spatial Navigation Module Level 1: 5.2 Low level APIs</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 1
 }
 
@@ -4005,7 +4005,7 @@ public enum FocusableAreaSearchMode
 /// <see href="https://drafts.csswg.org/css-font-loading-3/#enumdef-fontfaceloadstatus">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
 /// </remarks>
 [String]
-[ESName("FontFaceLoadStatus")]
+[Wire("FontFaceLoadStatus")]
 public enum FontFaceLoadStatus
 {
     /// <summary>
@@ -4014,7 +4014,7 @@ public enum FontFaceLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfaceloadstatus-unloaded">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
     /// </remarks>
-    [ESName("unloaded")]
+    [Wire("unloaded")]
     Unloaded = 0,
 
     /// <summary>
@@ -4023,7 +4023,7 @@ public enum FontFaceLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfaceloadstatus-loading">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
     /// </remarks>
-    [ESName("loading")]
+    [Wire("loading")]
     Loading = 1,
 
     /// <summary>
@@ -4032,7 +4032,7 @@ public enum FontFaceLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfaceloadstatus-loaded">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
     /// </remarks>
-    [ESName("loaded")]
+    [Wire("loaded")]
     Loaded = 2,
 
     /// <summary>
@@ -4041,7 +4041,7 @@ public enum FontFaceLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfaceloadstatus-error">CSS Font Loading Module Level 3: 2 The FontFace Interface</see>
     /// </remarks>
-    [ESName("error")]
+    [Wire("error")]
     Error = 3
 }
 
@@ -4052,7 +4052,7 @@ public enum FontFaceLoadStatus
 /// <see href="https://drafts.csswg.org/css-font-loading-3/#enumdef-fontfacesetloadstatus">CSS Font Loading Module Level 3: 3 The FontFaceSet Interface</see>
 /// </remarks>
 [String]
-[ESName("FontFaceSetLoadStatus")]
+[Wire("FontFaceSetLoadStatus")]
 public enum FontFaceSetLoadStatus
 {
     /// <summary>
@@ -4061,7 +4061,7 @@ public enum FontFaceSetLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfacesetloadstatus-loading">CSS Font Loading Module Level 3: 3 The FontFaceSet Interface</see>
     /// </remarks>
-    [ESName("loading")]
+    [Wire("loading")]
     Loading = 0,
 
     /// <summary>
@@ -4070,7 +4070,7 @@ public enum FontFaceSetLoadStatus
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-font-loading-3/#dom-fontfacesetloadstatus-loaded">CSS Font Loading Module Level 3: 3 The FontFaceSet Interface</see>
     /// </remarks>
-    [ESName("loaded")]
+    [Wire("loaded")]
     Loaded = 1
 }
 
@@ -4081,7 +4081,7 @@ public enum FontFaceSetLoadStatus
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-frametype">Service Workers Nightly: 4.2 Client</see>
 /// </remarks>
 [String]
-[ESName("FrameType")]
+[Wire("FrameType")]
 public enum FrameType
 {
     /// <summary>
@@ -4090,7 +4090,7 @@ public enum FrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-frametype-auxiliary">Service Workers Nightly: 4.2 Client</see>
     /// </remarks>
-    [ESName("auxiliary")]
+    [Wire("auxiliary")]
     Auxiliary = 0,
 
     /// <summary>
@@ -4099,7 +4099,7 @@ public enum FrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-frametype-top-level">Service Workers Nightly: 4.2 Client</see>
     /// </remarks>
-    [ESName("top-level")]
+    [Wire("top-level")]
     TopLevel = 1,
 
     /// <summary>
@@ -4108,7 +4108,7 @@ public enum FrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-frametype-nested">Service Workers Nightly: 4.2 Client</see>
     /// </remarks>
-    [ESName("nested")]
+    [Wire("nested")]
     Nested = 2,
 
     /// <summary>
@@ -4117,7 +4117,7 @@ public enum FrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-frametype-none">Service Workers Nightly: 4.2 Client</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 3
 }
 
@@ -4128,7 +4128,7 @@ public enum FrameType
 /// <see href="https://fullscreen.spec.whatwg.org/#enumdef-fullscreenkeyboardlock">Fullscreen API Standard: 3 API</see>
 /// </remarks>
 [String]
-[ESName("FullscreenKeyboardLock")]
+[Wire("FullscreenKeyboardLock")]
 public enum FullscreenKeyboardLock
 {
     /// <summary>
@@ -4137,7 +4137,7 @@ public enum FullscreenKeyboardLock
     /// <remarks>
     /// <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreenkeyboardlock-browser">Fullscreen API Standard: 3 API</see>
     /// </remarks>
-    [ESName("browser")]
+    [Wire("browser")]
     Browser = 0,
 
     /// <summary>
@@ -4146,7 +4146,7 @@ public enum FullscreenKeyboardLock
     /// <remarks>
     /// <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreenkeyboardlock-none">Fullscreen API Standard: 3 API</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 1
 }
 
@@ -4157,7 +4157,7 @@ public enum FullscreenKeyboardLock
 /// <see href="https://fullscreen.spec.whatwg.org/#enumdef-fullscreennavigationui">Fullscreen API Standard: 3 API</see>
 /// </remarks>
 [String]
-[ESName("FullscreenNavigationUI")]
+[Wire("FullscreenNavigationUI")]
 public enum FullscreenNavigationUI
 {
     /// <summary>
@@ -4166,7 +4166,7 @@ public enum FullscreenNavigationUI
     /// <remarks>
     /// <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreennavigationui-auto">Fullscreen API Standard: 3 API</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -4175,7 +4175,7 @@ public enum FullscreenNavigationUI
     /// <remarks>
     /// <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreennavigationui-show">Fullscreen API Standard: 3 API</see>
     /// </remarks>
-    [ESName("show")]
+    [Wire("show")]
     Show = 1,
 
     /// <summary>
@@ -4184,7 +4184,7 @@ public enum FullscreenNavigationUI
     /// <remarks>
     /// <see href="https://fullscreen.spec.whatwg.org/#dom-fullscreennavigationui-hide">Fullscreen API Standard: 3 API</see>
     /// </remarks>
-    [ESName("hide")]
+    [Wire("hide")]
     Hide = 2
 }
 
@@ -4195,7 +4195,7 @@ public enum FullscreenNavigationUI
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype">Gamepad: 10. GamepadHapticEffectType Enum</see>
 /// </remarks>
 [String]
-[ESName("GamepadHapticEffectType")]
+[Wire("GamepadHapticEffectType")]
 public enum GamepadHapticEffectType
 {
     /// <summary>
@@ -4204,7 +4204,7 @@ public enum GamepadHapticEffectType
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype-dual-rumble">Gamepad: 10. GamepadHapticEffectType Enum</see>
     /// </remarks>
-    [ESName("dual-rumble")]
+    [Wire("dual-rumble")]
     DualRumble = 0,
 
     /// <summary>
@@ -4213,7 +4213,7 @@ public enum GamepadHapticEffectType
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticeffecttype-trigger-rumble">Gamepad: 10. GamepadHapticEffectType Enum</see>
     /// </remarks>
-    [ESName("trigger-rumble")]
+    [Wire("trigger-rumble")]
     TriggerRumble = 1
 }
 
@@ -4224,7 +4224,7 @@ public enum GamepadHapticEffectType
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult">Gamepad: 9 GamepadHapticsResult Enum</see>
 /// </remarks>
 [String]
-[ESName("GamepadHapticsResult")]
+[Wire("GamepadHapticsResult")]
 public enum GamepadHapticsResult
 {
     /// <summary>
@@ -4233,7 +4233,7 @@ public enum GamepadHapticsResult
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult-complete">Gamepad: 9 GamepadHapticsResult Enum</see>
     /// </remarks>
-    [ESName("complete")]
+    [Wire("complete")]
     Complete = 0,
 
     /// <summary>
@@ -4242,7 +4242,7 @@ public enum GamepadHapticsResult
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadhapticsresult-preempted">Gamepad: 9 GamepadHapticsResult Enum</see>
     /// </remarks>
-    [ESName("preempted")]
+    [Wire("preempted")]
     Preempted = 1
 }
 
@@ -4253,7 +4253,7 @@ public enum GamepadHapticsResult
 /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype">Gamepad: 7 GamepadMappingType Enum</see>
 /// </remarks>
 [String]
-[ESName("GamepadMappingType")]
+[Wire("GamepadMappingType")]
 public enum GamepadMappingType
 {
     /// <summary>
@@ -4262,7 +4262,7 @@ public enum GamepadMappingType
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/">Gamepad: GamepadMappingType.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -4271,7 +4271,7 @@ public enum GamepadMappingType
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype-standard">Gamepad: 7 GamepadMappingType Enum</see>
     /// </remarks>
-    [ESName("standard")]
+    [Wire("standard")]
     Standard = 1,
 
     /// <summary>
@@ -4280,7 +4280,7 @@ public enum GamepadMappingType
     /// <remarks>
     /// <see href="https://w3c.github.io/gamepad/#dom-gamepadmappingtype-xr-standard">Gamepad: 7 GamepadMappingType Enum</see>
     /// </remarks>
-    [ESName("xr-standard")]
+    [Wire("xr-standard")]
     XrStandard = 2
 }
 
@@ -4291,7 +4291,7 @@ public enum GamepadMappingType
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-getusermediasemantics">Media Capture and Streams Extensions: 4.5 GetUserMediaSemantics enum</see>
 /// </remarks>
 [String]
-[ESName("GetUserMediaSemantics")]
+[Wire("GetUserMediaSemantics")]
 public enum GetUserMediaSemantics
 {
     /// <summary>
@@ -4300,7 +4300,7 @@ public enum GetUserMediaSemantics
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-getusermediasemantics-browser-chooses">Media Capture and Streams Extensions: 4.5 GetUserMediaSemantics enum</see>
     /// </remarks>
-    [ESName("browser-chooses")]
+    [Wire("browser-chooses")]
     BrowserChooses = 0,
 
     /// <summary>
@@ -4309,7 +4309,7 @@ public enum GetUserMediaSemantics
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-getusermediasemantics-user-chooses">Media Capture and Streams Extensions: 4.5 GetUserMediaSemantics enum</see>
     /// </remarks>
-    [ESName("user-chooses")]
+    [Wire("user-chooses")]
     UserChooses = 1
 }
 
@@ -4320,7 +4320,7 @@ public enum GetUserMediaSemantics
 /// <see href="https://w3c.github.io/gyroscope/#enumdef-gyroscopelocalcoordinatesystem">Gyroscope: 7.1 The Gyroscope Interface</see>
 /// </remarks>
 [String]
-[ESName("GyroscopeLocalCoordinateSystem")]
+[Wire("GyroscopeLocalCoordinateSystem")]
 public enum GyroscopeLocalCoordinateSystem
 {
     /// <summary>
@@ -4329,7 +4329,7 @@ public enum GyroscopeLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/gyroscope/#dom-gyroscopelocalcoordinatesystem-device">Gyroscope: 7.1 The Gyroscope Interface</see>
     /// </remarks>
-    [ESName("device")]
+    [Wire("device")]
     Device = 0,
 
     /// <summary>
@@ -4338,7 +4338,7 @@ public enum GyroscopeLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/gyroscope/#dom-gyroscopelocalcoordinatesystem-screen">Gyroscope: 7.1 The Gyroscope Interface</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 1
 }
 
@@ -4349,7 +4349,7 @@ public enum GyroscopeLocalCoordinateSystem
 /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem">WebHID Standard: 13. HIDUnitSystem enum</see>
 /// </remarks>
 [String]
-[ESName("HIDUnitSystem")]
+[Wire("HIDUnitSystem")]
 public enum HIDUnitSystem
 {
     /// <summary>
@@ -4358,7 +4358,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-none">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -4367,7 +4367,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-si-linear">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("si-linear")]
+    [Wire("si-linear")]
     SiLinear = 1,
 
     /// <summary>
@@ -4376,7 +4376,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-si-rotation">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("si-rotation")]
+    [Wire("si-rotation")]
     SiRotation = 2,
 
     /// <summary>
@@ -4385,7 +4385,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-english-linear">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("english-linear")]
+    [Wire("english-linear")]
     EnglishLinear = 3,
 
     /// <summary>
@@ -4394,7 +4394,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-english-rotation">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("english-rotation")]
+    [Wire("english-rotation")]
     EnglishRotation = 4,
 
     /// <summary>
@@ -4403,7 +4403,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-vendor-defined">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("vendor-defined")]
+    [Wire("vendor-defined")]
     VendorDefined = 5,
 
     /// <summary>
@@ -4412,7 +4412,7 @@ public enum HIDUnitSystem
     /// <remarks>
     /// <see href="https://hid.spec.whatwg.org/#dom-hidunitsystem-reserved">WebHID Standard: 13. HIDUnitSystem enum</see>
     /// </remarks>
-    [ESName("reserved")]
+    [Wire("reserved")]
     Reserved = 6
 }
 
@@ -4423,7 +4423,7 @@ public enum HIDUnitSystem
 /// <see href="https://wicg.github.io/handwriting-recognition/#enumdef-handwritinginputtype">Handwriting Recognition API: 3 Feature Query</see>
 /// </remarks>
 [String]
-[ESName("HandwritingInputType")]
+[Wire("HandwritingInputType")]
 public enum HandwritingInputType
 {
     /// <summary>
@@ -4432,7 +4432,7 @@ public enum HandwritingInputType
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritinginputtype-mouse">Handwriting Recognition API: 3 Feature Query</see>
     /// </remarks>
-    [ESName("mouse")]
+    [Wire("mouse")]
     Mouse = 0,
 
     /// <summary>
@@ -4441,7 +4441,7 @@ public enum HandwritingInputType
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritinginputtype-stylus">Handwriting Recognition API: 3 Feature Query</see>
     /// </remarks>
-    [ESName("stylus")]
+    [Wire("stylus")]
     Stylus = 1,
 
     /// <summary>
@@ -4450,7 +4450,7 @@ public enum HandwritingInputType
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritinginputtype-touch">Handwriting Recognition API: 3 Feature Query</see>
     /// </remarks>
-    [ESName("touch")]
+    [Wire("touch")]
     Touch = 2
 }
 
@@ -4461,7 +4461,7 @@ public enum HandwritingInputType
 /// <see href="https://wicg.github.io/handwriting-recognition/#enumdef-handwritingrecognitiontype">Handwriting Recognition API: 3 Feature Query</see>
 /// </remarks>
 [String]
-[ESName("HandwritingRecognitionType")]
+[Wire("HandwritingRecognitionType")]
 public enum HandwritingRecognitionType
 {
     /// <summary>
@@ -4470,7 +4470,7 @@ public enum HandwritingRecognitionType
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritingrecognitiontype-text">Handwriting Recognition API: 3 Feature Query</see>
     /// </remarks>
-    [ESName("text")]
+    [Wire("text")]
     Text = 0,
 
     /// <summary>
@@ -4479,7 +4479,7 @@ public enum HandwritingRecognitionType
     /// <remarks>
     /// <see href="https://wicg.github.io/handwriting-recognition/#dom-handwritingrecognitiontype-per-character">Handwriting Recognition API: 3 Feature Query</see>
     /// </remarks>
-    [ESName("per-character")]
+    [Wire("per-character")]
     PerCharacter = 1
 }
 
@@ -4490,7 +4490,7 @@ public enum HandwritingRecognitionType
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-hardwareacceleration">WebCodecs: 7.9 Hardware Acceleration</see>
 /// </remarks>
 [String]
-[ESName("HardwareAcceleration")]
+[Wire("HardwareAcceleration")]
 public enum HardwareAcceleration
 {
     /// <summary>
@@ -4499,7 +4499,7 @@ public enum HardwareAcceleration
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-no-preference">WebCodecs: 7.9 Hardware Acceleration</see>
     /// </remarks>
-    [ESName("no-preference")]
+    [Wire("no-preference")]
     NoPreference = 0,
 
     /// <summary>
@@ -4508,7 +4508,7 @@ public enum HardwareAcceleration
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-prefer-hardware">WebCodecs: 7.9 Hardware Acceleration</see>
     /// </remarks>
-    [ESName("prefer-hardware")]
+    [Wire("prefer-hardware")]
     PreferHardware = 1,
 
     /// <summary>
@@ -4517,7 +4517,7 @@ public enum HardwareAcceleration
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-hardwareacceleration-prefer-software">WebCodecs: 7.9 Hardware Acceleration</see>
     /// </remarks>
-    [ESName("prefer-software")]
+    [Wire("prefer-software")]
     PreferSoftware = 2
 }
 
@@ -4528,7 +4528,7 @@ public enum HardwareAcceleration
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-hdrmetadatatype">Media Capabilities: 2.1.5 HdrMetadataType</see>
 /// </remarks>
 [String]
-[ESName("HdrMetadataType")]
+[Wire("HdrMetadataType")]
 public enum HdrMetadataType
 {
     /// <summary>
@@ -4537,7 +4537,7 @@ public enum HdrMetadataType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2086">Media Capabilities: 2.1.5 HdrMetadataType</see>
     /// </remarks>
-    [ESName("smpteSt2086")]
+    [Wire("smpteSt2086")]
     SmpteSt2086 = 0,
 
     /// <summary>
@@ -4546,7 +4546,7 @@ public enum HdrMetadataType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2094-10">Media Capabilities: 2.1.5 HdrMetadataType</see>
     /// </remarks>
-    [ESName("smpteSt2094-10")]
+    [Wire("smpteSt2094-10")]
     SmpteSt209410 = 1,
 
     /// <summary>
@@ -4555,7 +4555,7 @@ public enum HdrMetadataType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-hdrmetadatatype-smptest2094-40">Media Capabilities: 2.1.5 HdrMetadataType</see>
     /// </remarks>
-    [ESName("smpteSt2094-40")]
+    [Wire("smpteSt2094-40")]
     SmpteSt209440 = 2
 }
 
@@ -4566,7 +4566,7 @@ public enum HdrMetadataType
 /// <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#enumdef-hevcbitstreamformat">HEVC (H.265) WebCodecs Registration: 5.2 HevcBitstreamFormat</see>
 /// </remarks>
 [String]
-[ESName("HevcBitstreamFormat")]
+[Wire("HevcBitstreamFormat")]
 public enum HevcBitstreamFormat
 {
     /// <summary>
@@ -4575,7 +4575,7 @@ public enum HevcBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#dom-hevcbitstreamformat-annexb">HEVC (H.265) WebCodecs Registration: 5.2 HevcBitstreamFormat</see>
     /// </remarks>
-    [ESName("annexb")]
+    [Wire("annexb")]
     Annexb = 0,
 
     /// <summary>
@@ -4584,7 +4584,7 @@ public enum HevcBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/hevc_codec_registration.html#dom-hevcbitstreamformat-hevc">HEVC (H.265) WebCodecs Registration: 5.2 HevcBitstreamFormat</see>
     /// </remarks>
-    [ESName("hevc")]
+    [Wire("hevc")]
     Hevc = 1
 }
 
@@ -4595,7 +4595,7 @@ public enum HevcBitstreamFormat
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum">Media Capture and Streams Extensions: 17.7 HumanFaceDetectionModeEnum</see>
 /// </remarks>
 [String]
-[ESName("HumanFaceDetectionModeEnum")]
+[Wire("HumanFaceDetectionModeEnum")]
 public enum HumanFaceDetectionModeEnum
 {
     /// <summary>
@@ -4604,7 +4604,7 @@ public enum HumanFaceDetectionModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum-none">Media Capture and Streams Extensions: HumanFaceDetectionModeEnum Enumeration Description</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -4613,7 +4613,7 @@ public enum HumanFaceDetectionModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum-bounding-box">Media Capture and Streams Extensions: HumanFaceDetectionModeEnum Enumeration Description</see>
     /// </remarks>
-    [ESName("bounding-box")]
+    [Wire("bounding-box")]
     BoundingBox = 1,
 
     /// <summary>
@@ -4622,7 +4622,7 @@ public enum HumanFaceDetectionModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-humanfacedetectionmodeenum-bounding-box-with-landmark-center-point">Media Capture and Streams Extensions: HumanFaceDetectionModeEnum Enumeration Description</see>
     /// </remarks>
-    [ESName("bounding-box-with-landmark-center-point")]
+    [Wire("bounding-box-with-landmark-center-point")]
     BoundingBoxWithLandmarkCenterPoint = 2
 }
 
@@ -4633,7 +4633,7 @@ public enum HumanFaceDetectionModeEnum
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbcursordirection">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
 /// </remarks>
 [String]
-[ESName("IDBCursorDirection")]
+[Wire("IDBCursorDirection")]
 public enum IDBCursorDirection
 {
     /// <summary>
@@ -4642,7 +4642,7 @@ public enum IDBCursorDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbcursordirection-next">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
     /// </remarks>
-    [ESName("next")]
+    [Wire("next")]
     Next = 0,
 
     /// <summary>
@@ -4651,7 +4651,7 @@ public enum IDBCursorDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbcursordirection-nextunique">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
     /// </remarks>
-    [ESName("nextunique")]
+    [Wire("nextunique")]
     Nextunique = 1,
 
     /// <summary>
@@ -4660,7 +4660,7 @@ public enum IDBCursorDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbcursordirection-prev">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
     /// </remarks>
-    [ESName("prev")]
+    [Wire("prev")]
     Prev = 2,
 
     /// <summary>
@@ -4669,7 +4669,7 @@ public enum IDBCursorDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbcursordirection-prevunique">Indexed Database API 3.0: 4.9 The IDBCursor interface</see>
     /// </remarks>
-    [ESName("prevunique")]
+    [Wire("prevunique")]
     Prevunique = 3
 }
 
@@ -4680,7 +4680,7 @@ public enum IDBCursorDirection
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbrequestreadystate">Indexed Database API 3.0: 4.1 The IDBRequest interface</see>
 /// </remarks>
 [String]
-[ESName("IDBRequestReadyState")]
+[Wire("IDBRequestReadyState")]
 public enum IDBRequestReadyState
 {
     /// <summary>
@@ -4689,7 +4689,7 @@ public enum IDBRequestReadyState
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbrequestreadystate-pending">Indexed Database API 3.0: 4.1 The IDBRequest interface</see>
     /// </remarks>
-    [ESName("pending")]
+    [Wire("pending")]
     Pending = 0,
 
     /// <summary>
@@ -4698,7 +4698,7 @@ public enum IDBRequestReadyState
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbrequestreadystate-done">Indexed Database API 3.0: 4.1 The IDBRequest interface</see>
     /// </remarks>
-    [ESName("done")]
+    [Wire("done")]
     Done = 1
 }
 
@@ -4709,7 +4709,7 @@ public enum IDBRequestReadyState
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbtransactiondurability">Indexed Database API 3.0: 4.4 The IDBDatabase interface</see>
 /// </remarks>
 [String]
-[ESName("IDBTransactionDurability")]
+[Wire("IDBTransactionDurability")]
 public enum IDBTransactionDurability
 {
     /// <summary>
@@ -4718,7 +4718,7 @@ public enum IDBTransactionDurability
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactiondurability-default">Indexed Database API 3.0: 4.4 The IDBDatabase interface</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -4727,7 +4727,7 @@ public enum IDBTransactionDurability
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactiondurability-strict">Indexed Database API 3.0: 4.4 The IDBDatabase interface</see>
     /// </remarks>
-    [ESName("strict")]
+    [Wire("strict")]
     Strict = 1,
 
     /// <summary>
@@ -4736,7 +4736,7 @@ public enum IDBTransactionDurability
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactiondurability-relaxed">Indexed Database API 3.0: 4.4 The IDBDatabase interface</see>
     /// </remarks>
-    [ESName("relaxed")]
+    [Wire("relaxed")]
     Relaxed = 2
 }
 
@@ -4747,7 +4747,7 @@ public enum IDBTransactionDurability
 /// <see href="https://w3c.github.io/IndexedDB/#enumdef-idbtransactionmode">Indexed Database API 3.0: 4.10 The IDBTransaction interface</see>
 /// </remarks>
 [String]
-[ESName("IDBTransactionMode")]
+[Wire("IDBTransactionMode")]
 public enum IDBTransactionMode
 {
     /// <summary>
@@ -4756,7 +4756,7 @@ public enum IDBTransactionMode
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactionmode-readonly">Indexed Database API 3.0: 4.10 The IDBTransaction interface</see>
     /// </remarks>
-    [ESName("readonly")]
+    [Wire("readonly")]
     Readonly = 0,
 
     /// <summary>
@@ -4765,7 +4765,7 @@ public enum IDBTransactionMode
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactionmode-readwrite">Indexed Database API 3.0: 4.10 The IDBTransaction interface</see>
     /// </remarks>
-    [ESName("readwrite")]
+    [Wire("readwrite")]
     Readwrite = 1,
 
     /// <summary>
@@ -4774,7 +4774,7 @@ public enum IDBTransactionMode
     /// <remarks>
     /// <see href="https://w3c.github.io/IndexedDB/#dom-idbtransactionmode-versionchange">Indexed Database API 3.0: 4.10 The IDBTransaction interface</see>
     /// </remarks>
-    [ESName("versionchange")]
+    [Wire("versionchange")]
     Versionchange = 2
 }
 
@@ -4785,7 +4785,7 @@ public enum IDBTransactionMode
 /// <see href="https://wicg.github.io/local-network-access/#enumdef-ipaddressspace">Local Network Access: 2.1 IP Address Space</see>
 /// </remarks>
 [String]
-[ESName("IPAddressSpace")]
+[Wire("IPAddressSpace")]
 public enum IPAddressSpace
 {
     /// <summary>
@@ -4794,7 +4794,7 @@ public enum IPAddressSpace
     /// <remarks>
     /// <see href="https://wicg.github.io/local-network-access/#dom-ipaddressspace-public">Local Network Access: 2.1 IP Address Space</see>
     /// </remarks>
-    [ESName("public")]
+    [Wire("public")]
     Public = 0,
 
     /// <summary>
@@ -4803,7 +4803,7 @@ public enum IPAddressSpace
     /// <remarks>
     /// <see href="https://wicg.github.io/local-network-access/#dom-ipaddressspace-local">Local Network Access: 2.1 IP Address Space</see>
     /// </remarks>
-    [ESName("local")]
+    [Wire("local")]
     Local = 1,
 
     /// <summary>
@@ -4812,7 +4812,7 @@ public enum IPAddressSpace
     /// <remarks>
     /// <see href="https://wicg.github.io/local-network-access/#dom-ipaddressspace-loopback">Local Network Access: 2.1 IP Address Space</see>
     /// </remarks>
-    [ESName("loopback")]
+    [Wire("loopback")]
     Loopback = 2
 }
 
@@ -4823,7 +4823,7 @@ public enum IPAddressSpace
 /// <see href="https://w3c-fedid.github.io/FedCM/#enumdef-identitycredentialrequestoptionscontext">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
 /// </remarks>
 [String]
-[ESName("IdentityCredentialRequestOptionsContext")]
+[Wire("IdentityCredentialRequestOptionsContext")]
 public enum IdentityCredentialRequestOptionsContext
 {
     /// <summary>
@@ -4832,7 +4832,7 @@ public enum IdentityCredentialRequestOptionsContext
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionscontext-signin">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("signin")]
+    [Wire("signin")]
     Signin = 0,
 
     /// <summary>
@@ -4841,7 +4841,7 @@ public enum IdentityCredentialRequestOptionsContext
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionscontext-signup">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("signup")]
+    [Wire("signup")]
     Signup = 1,
 
     /// <summary>
@@ -4850,7 +4850,7 @@ public enum IdentityCredentialRequestOptionsContext
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionscontext-use">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("use")]
+    [Wire("use")]
     Use = 2,
 
     /// <summary>
@@ -4859,7 +4859,7 @@ public enum IdentityCredentialRequestOptionsContext
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionscontext-continue">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("continue")]
+    [Wire("continue")]
     Continue = 3
 }
 
@@ -4870,7 +4870,7 @@ public enum IdentityCredentialRequestOptionsContext
 /// <see href="https://w3c-fedid.github.io/FedCM/#enumdef-identitycredentialrequestoptionsmode">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
 /// </remarks>
 [String]
-[ESName("IdentityCredentialRequestOptionsMode")]
+[Wire("IdentityCredentialRequestOptionsMode")]
 public enum IdentityCredentialRequestOptionsMode
 {
     /// <summary>
@@ -4879,7 +4879,7 @@ public enum IdentityCredentialRequestOptionsMode
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionsmode-active">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 0,
 
     /// <summary>
@@ -4888,7 +4888,7 @@ public enum IdentityCredentialRequestOptionsMode
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/FedCM/#dom-identitycredentialrequestoptionsmode-passive">Federated Credential Management API: 2.4 The CredentialRequestOptions</see>
     /// </remarks>
-    [ESName("passive")]
+    [Wire("passive")]
     Passive = 1
 }
 
@@ -4899,7 +4899,7 @@ public enum IdentityCredentialRequestOptionsMode
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedatapixelformat">HTML Standard: 8.11.1 The ImageData interface</see>
 /// </remarks>
 [String]
-[ESName("ImageDataPixelFormat")]
+[Wire("ImageDataPixelFormat")]
 public enum ImageDataPixelFormat
 {
     /// <summary>
@@ -4908,7 +4908,7 @@ public enum ImageDataPixelFormat
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedatapixelformat-rgba-unorm8">HTML Standard: 8.11.1 The ImageData interface</see>
     /// </remarks>
-    [ESName("rgba-unorm8")]
+    [Wire("rgba-unorm8")]
     RgbaUnorm8 = 0,
 
     /// <summary>
@@ -4917,7 +4917,7 @@ public enum ImageDataPixelFormat
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedatapixelformat-rgba-float16">HTML Standard: 8.11.1 The ImageData interface</see>
     /// </remarks>
-    [ESName("rgba-float16")]
+    [Wire("rgba-float16")]
     RgbaFloat16 = 1
 }
 
@@ -4928,7 +4928,7 @@ public enum ImageDataPixelFormat
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imageorientation">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
 [String]
-[ESName("ImageOrientation")]
+[Wire("ImageOrientation")]
 public enum ImageOrientation
 {
     /// <summary>
@@ -4937,7 +4937,7 @@ public enum ImageOrientation
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imageorientation-from-image">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("from-image")]
+    [Wire("from-image")]
     FromImage = 0,
 
     /// <summary>
@@ -4946,7 +4946,7 @@ public enum ImageOrientation
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imageorientation-flipy">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("flipY")]
+    [Wire("flipY")]
     FlipY = 1
 }
 
@@ -4957,7 +4957,7 @@ public enum ImageOrientation
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#imagesmoothingquality">HTML Standard: 4.12.5.1 The 2D rendering context</see>
 /// </remarks>
 [String]
-[ESName("ImageSmoothingQuality")]
+[Wire("ImageSmoothingQuality")]
 public enum ImageSmoothingQuality
 {
     /// <summary>
@@ -4966,7 +4966,7 @@ public enum ImageSmoothingQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality-low">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("low")]
+    [Wire("low")]
     Low = 0,
 
     /// <summary>
@@ -4975,7 +4975,7 @@ public enum ImageSmoothingQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality-medium">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("medium")]
+    [Wire("medium")]
     Medium = 1,
 
     /// <summary>
@@ -4984,7 +4984,7 @@ public enum ImageSmoothingQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality-high">HTML Standard: 4.12.5.1 The 2D rendering context</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 2
 }
 
@@ -4995,7 +4995,7 @@ public enum ImageSmoothingQuality
 /// <see href="https://wicg.github.io/install-element/#dom-installresult">Web Install: 13. The &lt;install&gt; element</see>
 /// </remarks>
 [String]
-[ESName("InstallResult")]
+[Wire("InstallResult")]
 public enum InstallResult
 {
     /// <summary>
@@ -5004,7 +5004,7 @@ public enum InstallResult
     /// <remarks>
     /// <see href="https://wicg.github.io/install-element/#dom-installresult-success">Web Install: 13. The &lt;install&gt; element</see>
     /// </remarks>
-    [ESName("success")]
+    [Wire("success")]
     Success = 0,
 
     /// <summary>
@@ -5013,7 +5013,7 @@ public enum InstallResult
     /// <remarks>
     /// <see href="https://wicg.github.io/install-element/#dom-installresult-aborted">Web Install: 13. The &lt;install&gt; element</see>
     /// </remarks>
-    [ESName("aborted")]
+    [Wire("aborted")]
     Aborted = 1,
 
     /// <summary>
@@ -5022,7 +5022,7 @@ public enum InstallResult
     /// <remarks>
     /// <see href="https://wicg.github.io/install-element/#dom-installresult-invalid-data">Web Install: 13. The &lt;install&gt; element</see>
     /// </remarks>
-    [ESName("invalid-data")]
+    [Wire("invalid-data")]
     InvalidData = 2
 }
 
@@ -5033,7 +5033,7 @@ public enum InstallResult
 /// <see href="https://wicg.github.io/digital-goods/#enumdef-itemtype">Digital Goods API: 2.2 DigitalGoodsService interface</see>
 /// </remarks>
 [String]
-[ESName("ItemType")]
+[Wire("ItemType")]
 public enum ItemType
 {
     /// <summary>
@@ -5042,7 +5042,7 @@ public enum ItemType
     /// <remarks>
     /// <see href="https://wicg.github.io/digital-goods/#dom-itemtype-product">Digital Goods API: 2.2 DigitalGoodsService interface</see>
     /// </remarks>
-    [ESName("product")]
+    [Wire("product")]
     Product = 0,
 
     /// <summary>
@@ -5051,7 +5051,7 @@ public enum ItemType
     /// <remarks>
     /// <see href="https://wicg.github.io/digital-goods/#dom-itemtype-subscription">Digital Goods API: 2.2 DigitalGoodsService interface</see>
     /// </remarks>
-    [ESName("subscription")]
+    [Wire("subscription")]
     Subscription = 1
 }
 
@@ -5062,7 +5062,7 @@ public enum ItemType
 /// <see href="https://drafts.csswg.org/web-animations-2/#enumdef-iterationcompositeoperation">Web Animations Module Level 2: 4.11 The IterationCompositeOperation enumeration</see>
 /// </remarks>
 [String]
-[ESName("IterationCompositeOperation")]
+[Wire("IterationCompositeOperation")]
 public enum IterationCompositeOperation
 {
     /// <summary>
@@ -5071,7 +5071,7 @@ public enum IterationCompositeOperation
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-2/#dom-iterationcompositeoperation-replace">Web Animations Module Level 2: 4.11 The IterationCompositeOperation enumeration</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 0,
 
     /// <summary>
@@ -5080,7 +5080,7 @@ public enum IterationCompositeOperation
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-2/#dom-iterationcompositeoperation-accumulate">Web Animations Module Level 2: 4.11 The IterationCompositeOperation enumeration</see>
     /// </remarks>
-    [ESName("accumulate")]
+    [Wire("accumulate")]
     Accumulate = 1
 }
 
@@ -5091,7 +5091,7 @@ public enum IterationCompositeOperation
 /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
 /// </remarks>
 [String]
-[ESName("KeyFormat")]
+[Wire("KeyFormat")]
 public enum KeyFormat
 {
     /// <summary>
@@ -5100,7 +5100,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-public">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("raw-public")]
+    [Wire("raw-public")]
     RawPublic = 0,
 
     /// <summary>
@@ -5109,7 +5109,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-private">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("raw-private")]
+    [Wire("raw-private")]
     RawPrivate = 1,
 
     /// <summary>
@@ -5118,7 +5118,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-seed">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("raw-seed")]
+    [Wire("raw-seed")]
     RawSeed = 2,
 
     /// <summary>
@@ -5127,7 +5127,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw-secret">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("raw-secret")]
+    [Wire("raw-secret")]
     RawSecret = 3,
 
     /// <summary>
@@ -5136,7 +5136,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-raw">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("raw")]
+    [Wire("raw")]
     Raw = 4,
 
     /// <summary>
@@ -5145,7 +5145,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-spki">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("spki")]
+    [Wire("spki")]
     Spki = 5,
 
     /// <summary>
@@ -5154,7 +5154,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-pkcs8">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("pkcs8")]
+    [Wire("pkcs8")]
     Pkcs8 = 6,
 
     /// <summary>
@@ -5163,7 +5163,7 @@ public enum KeyFormat
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyformat-jwk">Modern Algorithms in the Web Cryptography API: 3.1.1 Key Formats</see>
     /// </remarks>
-    [ESName("jwk")]
+    [Wire("jwk")]
     Jwk = 7
 }
 
@@ -5174,7 +5174,7 @@ public enum KeyFormat
 /// <see href="https://w3c.github.io/webcrypto/#dom-keytype">Web Cryptography API Level 2: 13.2 Key interface data types</see>
 /// </remarks>
 [String]
-[ESName("KeyType")]
+[Wire("KeyType")]
 public enum KeyType
 {
     /// <summary>
@@ -5183,7 +5183,7 @@ public enum KeyType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcrypto/#dom-keytype-public">Web Cryptography API Level 2: 13.2 Key interface data types</see>
     /// </remarks>
-    [ESName("public")]
+    [Wire("public")]
     Public = 0,
 
     /// <summary>
@@ -5192,7 +5192,7 @@ public enum KeyType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcrypto/#dom-keytype-private">Web Cryptography API Level 2: 13.2 Key interface data types</see>
     /// </remarks>
-    [ESName("private")]
+    [Wire("private")]
     Private = 1,
 
     /// <summary>
@@ -5201,7 +5201,7 @@ public enum KeyType
     /// <remarks>
     /// <see href="https://w3c.github.io/webcrypto/#dom-keytype-secret">Web Cryptography API Level 2: 13.2 Key interface data types</see>
     /// </remarks>
-    [ESName("secret")]
+    [Wire("secret")]
     Secret = 2
 }
 
@@ -5212,7 +5212,7 @@ public enum KeyType
 /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
 /// </remarks>
 [String]
-[ESName("KeyUsage")]
+[Wire("KeyUsage")]
 public enum KeyUsage
 {
     /// <summary>
@@ -5221,7 +5221,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-encrypt">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("encrypt")]
+    [Wire("encrypt")]
     Encrypt = 0,
 
     /// <summary>
@@ -5230,7 +5230,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-decrypt">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("decrypt")]
+    [Wire("decrypt")]
     Decrypt = 1,
 
     /// <summary>
@@ -5239,7 +5239,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-sign">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("sign")]
+    [Wire("sign")]
     Sign = 2,
 
     /// <summary>
@@ -5248,7 +5248,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-verify">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("verify")]
+    [Wire("verify")]
     Verify = 3,
 
     /// <summary>
@@ -5257,7 +5257,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-derivekey">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("deriveKey")]
+    [Wire("deriveKey")]
     DeriveKey = 4,
 
     /// <summary>
@@ -5266,7 +5266,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-derivebits">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("deriveBits")]
+    [Wire("deriveBits")]
     DeriveBits = 5,
 
     /// <summary>
@@ -5275,7 +5275,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-wrapkey">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("wrapKey")]
+    [Wire("wrapKey")]
     WrapKey = 6,
 
     /// <summary>
@@ -5284,7 +5284,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-unwrapkey">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("unwrapKey")]
+    [Wire("unwrapKey")]
     UnwrapKey = 7,
 
     /// <summary>
@@ -5293,7 +5293,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-encapsulatekey">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("encapsulateKey")]
+    [Wire("encapsulateKey")]
     EncapsulateKey = 8,
 
     /// <summary>
@@ -5302,7 +5302,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-encapsulatebits">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("encapsulateBits")]
+    [Wire("encapsulateBits")]
     EncapsulateBits = 9,
 
     /// <summary>
@@ -5311,7 +5311,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-decapsulatekey">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("decapsulateKey")]
+    [Wire("decapsulateKey")]
     DecapsulateKey = 10,
 
     /// <summary>
@@ -5320,7 +5320,7 @@ public enum KeyUsage
     /// <remarks>
     /// <see href="https://wicg.github.io/webcrypto-modern-algos/#dom-keyusage-decapsulatebits">Modern Algorithms in the Web Cryptography API: 3.1.2 Key Usages</see>
     /// </remarks>
-    [ESName("decapsulateBits")]
+    [Wire("decapsulateBits")]
     DecapsulateBits = 11
 }
 
@@ -5331,7 +5331,7 @@ public enum KeyUsage
 /// <see href="https://wicg.github.io/shape-detection-api/#enumdef-landmarktype">Accelerated Shape Detection in Images: 2.2.2 DetectedFace</see>
 /// </remarks>
 [String]
-[ESName("LandmarkType")]
+[Wire("LandmarkType")]
 public enum LandmarkType
 {
     /// <summary>
@@ -5340,7 +5340,7 @@ public enum LandmarkType
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-landmarktype-mouth">Accelerated Shape Detection in Images: 2.2.2 DetectedFace</see>
     /// </remarks>
-    [ESName("mouth")]
+    [Wire("mouth")]
     Mouth = 0,
 
     /// <summary>
@@ -5349,7 +5349,7 @@ public enum LandmarkType
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-landmarktype-eye">Accelerated Shape Detection in Images: 2.2.2 DetectedFace</see>
     /// </remarks>
-    [ESName("eye")]
+    [Wire("eye")]
     Eye = 1,
 
     /// <summary>
@@ -5358,7 +5358,7 @@ public enum LandmarkType
     /// <remarks>
     /// <see href="https://wicg.github.io/shape-detection-api/#dom-landmarktype-nose">Accelerated Shape Detection in Images: 2.2.2 DetectedFace</see>
     /// </remarks>
-    [ESName("nose")]
+    [Wire("nose")]
     Nose = 2
 }
 
@@ -5369,7 +5369,7 @@ public enum LandmarkType
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelmessagerole">Prompt API: 3 The API</see>
 /// </remarks>
 [String]
-[ESName("LanguageModelMessageRole")]
+[Wire("LanguageModelMessageRole")]
 public enum LanguageModelMessageRole
 {
     /// <summary>
@@ -5378,7 +5378,7 @@ public enum LanguageModelMessageRole
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagerole-system">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("system")]
+    [Wire("system")]
     System = 0,
 
     /// <summary>
@@ -5387,7 +5387,7 @@ public enum LanguageModelMessageRole
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagerole-user">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("user")]
+    [Wire("user")]
     User = 1,
 
     /// <summary>
@@ -5396,7 +5396,7 @@ public enum LanguageModelMessageRole
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagerole-assistant">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("assistant")]
+    [Wire("assistant")]
     Assistant = 2
 }
 
@@ -5407,7 +5407,7 @@ public enum LanguageModelMessageRole
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelmessagetype">Prompt API: 3 The API</see>
 /// </remarks>
 [String]
-[ESName("LanguageModelMessageType")]
+[Wire("LanguageModelMessageType")]
 public enum LanguageModelMessageType
 {
     /// <summary>
@@ -5416,7 +5416,7 @@ public enum LanguageModelMessageType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagetype-text">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("text")]
+    [Wire("text")]
     Text = 0,
 
     /// <summary>
@@ -5425,7 +5425,7 @@ public enum LanguageModelMessageType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagetype-image">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("image")]
+    [Wire("image")]
     Image = 1,
 
     /// <summary>
@@ -5434,7 +5434,7 @@ public enum LanguageModelMessageType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagetype-audio">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("audio")]
+    [Wire("audio")]
     Audio = 2,
 
     /// <summary>
@@ -5443,7 +5443,7 @@ public enum LanguageModelMessageType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagetype-tool-call">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("tool-call")]
+    [Wire("tool-call")]
     ToolCall = 3,
 
     /// <summary>
@@ -5452,7 +5452,7 @@ public enum LanguageModelMessageType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelmessagetype-tool-response">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("tool-response")]
+    [Wire("tool-response")]
     ToolResponse = 4
 }
 
@@ -5463,7 +5463,7 @@ public enum LanguageModelMessageType
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodelsamplingmode">Prompt API: 3 The API</see>
 /// </remarks>
 [String]
-[ESName("LanguageModelSamplingMode")]
+[Wire("LanguageModelSamplingMode")]
 public enum LanguageModelSamplingMode
 {
     /// <summary>
@@ -5472,7 +5472,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-most-predictable">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("most-predictable")]
+    [Wire("most-predictable")]
     MostPredictable = 0,
 
     /// <summary>
@@ -5481,7 +5481,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-predictable">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("predictable")]
+    [Wire("predictable")]
     Predictable = 1,
 
     /// <summary>
@@ -5490,7 +5490,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-slightly-predictable">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("slightly-predictable")]
+    [Wire("slightly-predictable")]
     SlightlyPredictable = 2,
 
     /// <summary>
@@ -5499,7 +5499,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-balanced">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("balanced")]
+    [Wire("balanced")]
     Balanced = 3,
 
     /// <summary>
@@ -5508,7 +5508,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-slightly-creative">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("slightly-creative")]
+    [Wire("slightly-creative")]
     SlightlyCreative = 4,
 
     /// <summary>
@@ -5517,7 +5517,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-creative">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("creative")]
+    [Wire("creative")]
     Creative = 5,
 
     /// <summary>
@@ -5526,7 +5526,7 @@ public enum LanguageModelSamplingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodelsamplingmode-most-creative">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("most-creative")]
+    [Wire("most-creative")]
     MostCreative = 6
 }
 
@@ -5537,7 +5537,7 @@ public enum LanguageModelSamplingMode
 /// <see href="https://webmachinelearning.github.io/prompt-api/#enumdef-languagemodeltoolresulttype">Prompt API: 3 The API</see>
 /// </remarks>
 [String]
-[ESName("LanguageModelToolResultType")]
+[Wire("LanguageModelToolResultType")]
 public enum LanguageModelToolResultType
 {
     /// <summary>
@@ -5546,7 +5546,7 @@ public enum LanguageModelToolResultType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-text">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("text")]
+    [Wire("text")]
     Text = 0,
 
     /// <summary>
@@ -5555,7 +5555,7 @@ public enum LanguageModelToolResultType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-image">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("image")]
+    [Wire("image")]
     Image = 1,
 
     /// <summary>
@@ -5564,7 +5564,7 @@ public enum LanguageModelToolResultType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-audio">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("audio")]
+    [Wire("audio")]
     Audio = 2,
 
     /// <summary>
@@ -5573,7 +5573,7 @@ public enum LanguageModelToolResultType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/prompt-api/#dom-languagemodeltoolresulttype-object">Prompt API: 3 The API</see>
     /// </remarks>
-    [ESName("object")]
+    [Wire("object")]
     Object = 3
 }
 
@@ -5584,7 +5584,7 @@ public enum LanguageModelToolResultType
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-largeblobsupport">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
 /// </remarks>
 [String]
-[ESName("LargeBlobSupport")]
+[Wire("LargeBlobSupport")]
 public enum LargeBlobSupport
 {
     /// <summary>
@@ -5593,7 +5593,7 @@ public enum LargeBlobSupport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-largeblobsupport-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
     /// </remarks>
-    [ESName("required")]
+    [Wire("required")]
     Required = 0,
 
     /// <summary>
@@ -5602,7 +5602,7 @@ public enum LargeBlobSupport
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-largeblobsupport-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 10.1.5 Large blob storage extension (largeBlob)</see>
     /// </remarks>
-    [ESName("preferred")]
+    [Wire("preferred")]
     Preferred = 1
 }
 
@@ -5613,7 +5613,7 @@ public enum LargeBlobSupport
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-latencymode">WebCodecs: 7.11 Latency Mode</see>
 /// </remarks>
 [String]
-[ESName("LatencyMode")]
+[Wire("LatencyMode")]
 public enum LatencyMode
 {
     /// <summary>
@@ -5622,7 +5622,7 @@ public enum LatencyMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-latencymode-quality">WebCodecs: 7.11 Latency Mode</see>
     /// </remarks>
-    [ESName("quality")]
+    [Wire("quality")]
     Quality = 0,
 
     /// <summary>
@@ -5631,7 +5631,7 @@ public enum LatencyMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-latencymode-realtime">WebCodecs: 7.11 Latency Mode</see>
     /// </remarks>
-    [ESName("realtime")]
+    [Wire("realtime")]
     Realtime = 1
 }
 
@@ -5642,7 +5642,7 @@ public enum LatencyMode
 /// <see href="https://w3c.github.io/webvtt/#enumdef-linealignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
 [String]
-[ESName("LineAlignSetting")]
+[Wire("LineAlignSetting")]
 public enum LineAlignSetting
 {
     /// <summary>
@@ -5651,7 +5651,7 @@ public enum LineAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-linealignsetting-start">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("start")]
+    [Wire("start")]
     Start = 0,
 
     /// <summary>
@@ -5660,7 +5660,7 @@ public enum LineAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-linealignsetting-center">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("center")]
+    [Wire("center")]
     Center = 1,
 
     /// <summary>
@@ -5669,7 +5669,7 @@ public enum LineAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-linealignsetting-end">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("end")]
+    [Wire("end")]
     End = 2
 }
 
@@ -5680,7 +5680,7 @@ public enum LineAlignSetting
 /// <see href="https://w3c.github.io/web-locks/#enumdef-lockmode">Web Locks API: 3.2 LockManager class</see>
 /// </remarks>
 [String]
-[ESName("LockMode")]
+[Wire("LockMode")]
 public enum LockMode
 {
     /// <summary>
@@ -5689,7 +5689,7 @@ public enum LockMode
     /// <remarks>
     /// <see href="https://w3c.github.io/web-locks/#dom-lockmode-shared">Web Locks API: 3.2 LockManager class</see>
     /// </remarks>
-    [ESName("shared")]
+    [Wire("shared")]
     Shared = 0,
 
     /// <summary>
@@ -5698,7 +5698,7 @@ public enum LockMode
     /// <remarks>
     /// <see href="https://w3c.github.io/web-locks/#dom-lockmode-exclusive">Web Locks API: 3.2 LockManager class</see>
     /// </remarks>
-    [ESName("exclusive")]
+    [Wire("exclusive")]
     Exclusive = 1
 }
 
@@ -5709,7 +5709,7 @@ public enum LockMode
 /// <see href="https://w3c-fedid.github.io/login-status/#enumdef-loginstatus">Login Status API: 5 JavaScript API</see>
 /// </remarks>
 [String]
-[ESName("LoginStatus")]
+[Wire("LoginStatus")]
 public enum LoginStatus
 {
     /// <summary>
@@ -5718,7 +5718,7 @@ public enum LoginStatus
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/login-status/#dom-loginstatus-logged-in">Login Status API: Login Status API</see>
     /// </remarks>
-    [ESName("logged-in")]
+    [Wire("logged-in")]
     LoggedIn = 0,
 
     /// <summary>
@@ -5727,7 +5727,7 @@ public enum LoginStatus
     /// <remarks>
     /// <see href="https://w3c-fedid.github.io/login-status/#dom-loginstatus-logged-out">Login Status API: Login Status API</see>
     /// </remarks>
-    [ESName("logged-out")]
+    [Wire("logged-out")]
     LoggedOut = 1
 }
 
@@ -5738,7 +5738,7 @@ public enum LoginStatus
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
 /// </remarks>
 [String]
-[ESName("MIDIPortConnectionState")]
+[Wire("MIDIPortConnectionState")]
 public enum MIDIPortConnectionState
 {
     /// <summary>
@@ -5747,7 +5747,7 @@ public enum MIDIPortConnectionState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-open">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
     /// </remarks>
-    [ESName("open")]
+    [Wire("open")]
     Open = 0,
 
     /// <summary>
@@ -5756,7 +5756,7 @@ public enum MIDIPortConnectionState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-closed">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 1,
 
     /// <summary>
@@ -5765,7 +5765,7 @@ public enum MIDIPortConnectionState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportconnectionstate-pending">Web MIDI API: 5.4.5 MIDIPortConnectionState Enum</see>
     /// </remarks>
-    [ESName("pending")]
+    [Wire("pending")]
     Pending = 2
 }
 
@@ -5776,7 +5776,7 @@ public enum MIDIPortConnectionState
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
 /// </remarks>
 [String]
-[ESName("MIDIPortDeviceState")]
+[Wire("MIDIPortDeviceState")]
 public enum MIDIPortDeviceState
 {
     /// <summary>
@@ -5785,7 +5785,7 @@ public enum MIDIPortDeviceState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate-disconnected">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
     /// </remarks>
-    [ESName("disconnected")]
+    [Wire("disconnected")]
     Disconnected = 0,
 
     /// <summary>
@@ -5794,7 +5794,7 @@ public enum MIDIPortDeviceState
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiportdevicestate-connected">Web MIDI API: 5.4.4 MIDIPortDeviceState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 1
 }
 
@@ -5805,7 +5805,7 @@ public enum MIDIPortDeviceState
 /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiporttype">Web MIDI API: 5.4.3 MIDIPortType Enum</see>
 /// </remarks>
 [String]
-[ESName("MIDIPortType")]
+[Wire("MIDIPortType")]
 public enum MIDIPortType
 {
     /// <summary>
@@ -5814,7 +5814,7 @@ public enum MIDIPortType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiporttype-input">Web MIDI API: 5.4.3 MIDIPortType Enum</see>
     /// </remarks>
-    [ESName("input")]
+    [Wire("input")]
     Input = 0,
 
     /// <summary>
@@ -5823,7 +5823,7 @@ public enum MIDIPortType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-midi-api/#dom-midiporttype-output">Web MIDI API: 5.4.3 MIDIPortType Enum</see>
     /// </remarks>
-    [ESName("output")]
+    [Wire("output")]
     Output = 1
 }
 
@@ -5834,7 +5834,7 @@ public enum MIDIPortType
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlconv2dfilteroperandlayout">Web Neural Network API: 8.9.10 conv2d</see>
 /// </remarks>
 [String]
-[ESName("MLConv2dFilterOperandLayout")]
+[Wire("MLConv2dFilterOperandLayout")]
 public enum MLConv2dFilterOperandLayout
 {
     /// <summary>
@@ -5843,7 +5843,7 @@ public enum MLConv2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconv2dfilteroperandlayout-oihw">Web Neural Network API: 8.9.10 conv2d</see>
     /// </remarks>
-    [ESName("oihw")]
+    [Wire("oihw")]
     Oihw = 0,
 
     /// <summary>
@@ -5852,7 +5852,7 @@ public enum MLConv2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconv2dfilteroperandlayout-hwio">Web Neural Network API: 8.9.10 conv2d</see>
     /// </remarks>
-    [ESName("hwio")]
+    [Wire("hwio")]
     Hwio = 1,
 
     /// <summary>
@@ -5861,7 +5861,7 @@ public enum MLConv2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconv2dfilteroperandlayout-ohwi">Web Neural Network API: 8.9.10 conv2d</see>
     /// </remarks>
-    [ESName("ohwi")]
+    [Wire("ohwi")]
     Ohwi = 2,
 
     /// <summary>
@@ -5870,7 +5870,7 @@ public enum MLConv2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconv2dfilteroperandlayout-ihwo">Web Neural Network API: 8.9.10 conv2d</see>
     /// </remarks>
-    [ESName("ihwo")]
+    [Wire("ihwo")]
     Ihwo = 3
 }
 
@@ -5881,7 +5881,7 @@ public enum MLConv2dFilterOperandLayout
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlconvtranspose2dfilteroperandlayout">Web Neural Network API: 8.9.11 convTranspose2d</see>
 /// </remarks>
 [String]
-[ESName("MLConvTranspose2dFilterOperandLayout")]
+[Wire("MLConvTranspose2dFilterOperandLayout")]
 public enum MLConvTranspose2dFilterOperandLayout
 {
     /// <summary>
@@ -5890,7 +5890,7 @@ public enum MLConvTranspose2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconvtranspose2dfilteroperandlayout-iohw">Web Neural Network API: 8.9.11 convTranspose2d</see>
     /// </remarks>
-    [ESName("iohw")]
+    [Wire("iohw")]
     Iohw = 0,
 
     /// <summary>
@@ -5899,7 +5899,7 @@ public enum MLConvTranspose2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconvtranspose2dfilteroperandlayout-hwoi">Web Neural Network API: 8.9.11 convTranspose2d</see>
     /// </remarks>
-    [ESName("hwoi")]
+    [Wire("hwoi")]
     Hwoi = 1,
 
     /// <summary>
@@ -5908,7 +5908,7 @@ public enum MLConvTranspose2dFilterOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlconvtranspose2dfilteroperandlayout-ohwi">Web Neural Network API: 8.9.11 convTranspose2d</see>
     /// </remarks>
-    [ESName("ohwi")]
+    [Wire("ohwi")]
     Ohwi = 2
 }
 
@@ -5919,7 +5919,7 @@ public enum MLConvTranspose2dFilterOperandLayout
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlgruweightlayout">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
 [String]
-[ESName("MLGruWeightLayout")]
+[Wire("MLGruWeightLayout")]
 public enum MLGruWeightLayout
 {
     /// <summary>
@@ -5928,7 +5928,7 @@ public enum MLGruWeightLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlgruweightlayout-zrn">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("zrn")]
+    [Wire("zrn")]
     Zrn = 0,
 
     /// <summary>
@@ -5937,7 +5937,7 @@ public enum MLGruWeightLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlgruweightlayout-rzn">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("rzn")]
+    [Wire("rzn")]
     Rzn = 1
 }
 
@@ -5948,7 +5948,7 @@ public enum MLGruWeightLayout
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlinputoperandlayout">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
 /// </remarks>
 [String]
-[ESName("MLInputOperandLayout")]
+[Wire("MLInputOperandLayout")]
 public enum MLInputOperandLayout
 {
     /// <summary>
@@ -5957,7 +5957,7 @@ public enum MLInputOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlinputoperandlayout-nchw">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("nchw")]
+    [Wire("nchw")]
     Nchw = 0,
 
     /// <summary>
@@ -5966,7 +5966,7 @@ public enum MLInputOperandLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlinputoperandlayout-nhwc">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("nhwc")]
+    [Wire("nhwc")]
     Nhwc = 1
 }
 
@@ -5977,7 +5977,7 @@ public enum MLInputOperandLayout
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlinterpolationmode">Web Neural Network API: 8.9.41 resample2d</see>
 /// </remarks>
 [String]
-[ESName("MLInterpolationMode")]
+[Wire("MLInterpolationMode")]
 public enum MLInterpolationMode
 {
     /// <summary>
@@ -5986,7 +5986,7 @@ public enum MLInterpolationMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlinterpolationmode-nearest-neighbor">Web Neural Network API: 8.9.41 resample2d</see>
     /// </remarks>
-    [ESName("nearest-neighbor")]
+    [Wire("nearest-neighbor")]
     NearestNeighbor = 0,
 
     /// <summary>
@@ -5995,7 +5995,7 @@ public enum MLInterpolationMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlinterpolationmode-linear">Web Neural Network API: 8.9.41 resample2d</see>
     /// </remarks>
-    [ESName("linear")]
+    [Wire("linear")]
     Linear = 1
 }
 
@@ -6006,7 +6006,7 @@ public enum MLInterpolationMode
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mllstmweightlayout">Web Neural Network API: 8.9.33 lstm</see>
 /// </remarks>
 [String]
-[ESName("MLLstmWeightLayout")]
+[Wire("MLLstmWeightLayout")]
 public enum MLLstmWeightLayout
 {
     /// <summary>
@@ -6015,7 +6015,7 @@ public enum MLLstmWeightLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mllstmweightlayout-iofg">Web Neural Network API: 8.9.33 lstm</see>
     /// </remarks>
-    [ESName("iofg")]
+    [Wire("iofg")]
     Iofg = 0,
 
     /// <summary>
@@ -6024,7 +6024,7 @@ public enum MLLstmWeightLayout
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mllstmweightlayout-ifgo">Web Neural Network API: 8.9.33 lstm</see>
     /// </remarks>
-    [ESName("ifgo")]
+    [Wire("ifgo")]
     Ifgo = 1
 }
 
@@ -6035,7 +6035,7 @@ public enum MLLstmWeightLayout
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mloperanddatatype">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
 /// </remarks>
 [String]
-[ESName("MLOperandDataType")]
+[Wire("MLOperandDataType")]
 public enum MLOperandDataType
 {
     /// <summary>
@@ -6044,7 +6044,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-float32">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("float32")]
+    [Wire("float32")]
     Float32 = 0,
 
     /// <summary>
@@ -6053,7 +6053,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-float16">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("float16")]
+    [Wire("float16")]
     Float16 = 1,
 
     /// <summary>
@@ -6062,7 +6062,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-int32">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("int32")]
+    [Wire("int32")]
     Int32 = 2,
 
     /// <summary>
@@ -6071,7 +6071,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-uint32">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("uint32")]
+    [Wire("uint32")]
     Uint32 = 3,
 
     /// <summary>
@@ -6080,7 +6080,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-int64">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("int64")]
+    [Wire("int64")]
     Int64 = 4,
 
     /// <summary>
@@ -6089,7 +6089,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-uint64">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("uint64")]
+    [Wire("uint64")]
     Uint64 = 5,
 
     /// <summary>
@@ -6098,7 +6098,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-int8">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("int8")]
+    [Wire("int8")]
     Int8 = 6,
 
     /// <summary>
@@ -6107,7 +6107,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-uint8">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("uint8")]
+    [Wire("uint8")]
     Uint8 = 7,
 
     /// <summary>
@@ -6116,7 +6116,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-bfloat16">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("bfloat16")]
+    [Wire("bfloat16")]
     Bfloat16 = 8,
 
     /// <summary>
@@ -6125,7 +6125,7 @@ public enum MLOperandDataType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mloperanddatatype-float8e4m3">Web Neural Network API: 8.5 MLOperandDescriptor dictionary</see>
     /// </remarks>
-    [ESName("float8e4m3")]
+    [Wire("float8e4m3")]
     Float8e4m3 = 9
 }
 
@@ -6136,7 +6136,7 @@ public enum MLOperandDataType
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlpaddingmode">Web Neural Network API: 8.9.36 pad</see>
 /// </remarks>
 [String]
-[ESName("MLPaddingMode")]
+[Wire("MLPaddingMode")]
 public enum MLPaddingMode
 {
     /// <summary>
@@ -6145,7 +6145,7 @@ public enum MLPaddingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpaddingmode-constant">Web Neural Network API: 8.9.36 pad</see>
     /// </remarks>
-    [ESName("constant")]
+    [Wire("constant")]
     Constant = 0,
 
     /// <summary>
@@ -6154,7 +6154,7 @@ public enum MLPaddingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpaddingmode-edge">Web Neural Network API: 8.9.36 pad</see>
     /// </remarks>
-    [ESName("edge")]
+    [Wire("edge")]
     Edge = 1,
 
     /// <summary>
@@ -6163,7 +6163,7 @@ public enum MLPaddingMode
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpaddingmode-reflection">Web Neural Network API: 8.9.36 pad</see>
     /// </remarks>
-    [ESName("reflection")]
+    [Wire("reflection")]
     Reflection = 2
 }
 
@@ -6174,7 +6174,7 @@ public enum MLPaddingMode
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlpowerpreference">Web Neural Network API: 8.2.1 MLContextOptions</see>
 /// </remarks>
 [String]
-[ESName("MLPowerPreference")]
+[Wire("MLPowerPreference")]
 public enum MLPowerPreference
 {
     /// <summary>
@@ -6183,7 +6183,7 @@ public enum MLPowerPreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpowerpreference-default">Web Neural Network API: 8.2.1 MLContextOptions</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -6192,7 +6192,7 @@ public enum MLPowerPreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpowerpreference-high-performance">Web Neural Network API: 8.2.1 MLContextOptions</see>
     /// </remarks>
-    [ESName("high-performance")]
+    [Wire("high-performance")]
     HighPerformance = 1,
 
     /// <summary>
@@ -6201,7 +6201,7 @@ public enum MLPowerPreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlpowerpreference-low-power">Web Neural Network API: 8.2.1 MLContextOptions</see>
     /// </remarks>
-    [ESName("low-power")]
+    [Wire("low-power")]
     LowPower = 2
 }
 
@@ -6212,7 +6212,7 @@ public enum MLPowerPreference
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlrecurrentnetworkactivation">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
 [String]
-[ESName("MLRecurrentNetworkActivation")]
+[Wire("MLRecurrentNetworkActivation")]
 public enum MLRecurrentNetworkActivation
 {
     /// <summary>
@@ -6221,7 +6221,7 @@ public enum MLRecurrentNetworkActivation
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkactivation-relu">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("relu")]
+    [Wire("relu")]
     Relu = 0,
 
     /// <summary>
@@ -6230,7 +6230,7 @@ public enum MLRecurrentNetworkActivation
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkactivation-sigmoid">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("sigmoid")]
+    [Wire("sigmoid")]
     Sigmoid = 1,
 
     /// <summary>
@@ -6239,7 +6239,7 @@ public enum MLRecurrentNetworkActivation
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkactivation-tanh">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("tanh")]
+    [Wire("tanh")]
     Tanh = 2
 }
 
@@ -6250,7 +6250,7 @@ public enum MLRecurrentNetworkActivation
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlrecurrentnetworkdirection">Web Neural Network API: 8.9.25 gru</see>
 /// </remarks>
 [String]
-[ESName("MLRecurrentNetworkDirection")]
+[Wire("MLRecurrentNetworkDirection")]
 public enum MLRecurrentNetworkDirection
 {
     /// <summary>
@@ -6259,7 +6259,7 @@ public enum MLRecurrentNetworkDirection
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkdirection-forward">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("forward")]
+    [Wire("forward")]
     Forward = 0,
 
     /// <summary>
@@ -6268,7 +6268,7 @@ public enum MLRecurrentNetworkDirection
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkdirection-backward">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("backward")]
+    [Wire("backward")]
     Backward = 1,
 
     /// <summary>
@@ -6277,7 +6277,7 @@ public enum MLRecurrentNetworkDirection
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlrecurrentnetworkdirection-both">Web Neural Network API: 8.9.25 gru</see>
     /// </remarks>
-    [ESName("both")]
+    [Wire("both")]
     Both = 2
 }
 
@@ -6288,7 +6288,7 @@ public enum MLRecurrentNetworkDirection
 /// <see href="https://webmachinelearning.github.io/webnn/#enumdef-mlroundingtype">Web Neural Network API: 8.9.37 Pooling operations</see>
 /// </remarks>
 [String]
-[ESName("MLRoundingType")]
+[Wire("MLRoundingType")]
 public enum MLRoundingType
 {
     /// <summary>
@@ -6297,7 +6297,7 @@ public enum MLRoundingType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlroundingtype-floor">Web Neural Network API: 8.9.37 Pooling operations</see>
     /// </remarks>
-    [ESName("floor")]
+    [Wire("floor")]
     Floor = 0,
 
     /// <summary>
@@ -6306,7 +6306,7 @@ public enum MLRoundingType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/webnn/#dom-mlroundingtype-ceil">Web Neural Network API: 8.9.37 Pooling operations</see>
     /// </remarks>
-    [ESName("ceil")]
+    [Wire("ceil")]
     Ceil = 1
 }
 
@@ -6317,7 +6317,7 @@ public enum MLRoundingType
 /// <see href="https://w3c.github.io/magnetometer/#enumdef-magnetometerlocalcoordinatesystem">Magnetometer: 6.1 The Magnetometer Interface</see>
 /// </remarks>
 [String]
-[ESName("MagnetometerLocalCoordinateSystem")]
+[Wire("MagnetometerLocalCoordinateSystem")]
 public enum MagnetometerLocalCoordinateSystem
 {
     /// <summary>
@@ -6326,7 +6326,7 @@ public enum MagnetometerLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/magnetometer/#dom-magnetometerlocalcoordinatesystem-device">Magnetometer: 6.1 The Magnetometer Interface</see>
     /// </remarks>
-    [ESName("device")]
+    [Wire("device")]
     Device = 0,
 
     /// <summary>
@@ -6335,7 +6335,7 @@ public enum MagnetometerLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/magnetometer/#dom-magnetometerlocalcoordinatesystem-screen">Magnetometer: 6.1 The Magnetometer Interface</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 1
 }
 
@@ -6346,7 +6346,7 @@ public enum MagnetometerLocalCoordinateSystem
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-makeupgainoptions">Web Audio API 1.1: 1.19 The DynamicsCompressorNode Interface</see>
 /// </remarks>
 [String]
-[ESName("MakeupGainOptions")]
+[Wire("MakeupGainOptions")]
 public enum MakeupGainOptions
 {
     /// <summary>
@@ -6355,7 +6355,7 @@ public enum MakeupGainOptions
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-makeupgainoptions-automatic">Web Audio API 1.1: 1.19 The DynamicsCompressorNode Interface</see>
     /// </remarks>
-    [ESName("automatic")]
+    [Wire("automatic")]
     Automatic = 0
 }
 
@@ -6366,7 +6366,7 @@ public enum MakeupGainOptions
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-mediadecodingtype">Media Capabilities: 2.1.2 MediaDecodingType</see>
 /// </remarks>
 [String]
-[ESName("MediaDecodingType")]
+[Wire("MediaDecodingType")]
 public enum MediaDecodingType
 {
     /// <summary>
@@ -6375,7 +6375,7 @@ public enum MediaDecodingType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-file">Media Capabilities: 2.1.2 MediaDecodingType</see>
     /// </remarks>
-    [ESName("file")]
+    [Wire("file")]
     File = 0,
 
     /// <summary>
@@ -6384,7 +6384,7 @@ public enum MediaDecodingType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-media-source">Media Capabilities: 2.1.2 MediaDecodingType</see>
     /// </remarks>
-    [ESName("media-source")]
+    [Wire("media-source")]
     MediaSource = 1,
 
     /// <summary>
@@ -6393,7 +6393,7 @@ public enum MediaDecodingType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediadecodingtype-webrtc">Media Capabilities: 2.1.2 MediaDecodingType</see>
     /// </remarks>
-    [ESName("webrtc")]
+    [Wire("webrtc")]
     Webrtc = 2
 }
 
@@ -6404,7 +6404,7 @@ public enum MediaDecodingType
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-mediadevicekind">Media Capture and Streams: 9.3 Device Info</see>
 /// </remarks>
 [String]
-[ESName("MediaDeviceKind")]
+[Wire("MediaDeviceKind")]
 public enum MediaDeviceKind
 {
     /// <summary>
@@ -6413,7 +6413,7 @@ public enum MediaDeviceKind
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaDeviceKind.audioinput">Media Capture and Streams: 9.3 Device Info</see>
     /// </remarks>
-    [ESName("audioinput")]
+    [Wire("audioinput")]
     Audioinput = 0,
 
     /// <summary>
@@ -6422,7 +6422,7 @@ public enum MediaDeviceKind
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaDeviceKind.audiooutput">Media Capture and Streams: 9.3 Device Info</see>
     /// </remarks>
-    [ESName("audiooutput")]
+    [Wire("audiooutput")]
     Audiooutput = 1,
 
     /// <summary>
@@ -6431,7 +6431,7 @@ public enum MediaDeviceKind
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaDeviceKind.videoinput">Media Capture and Streams: 9.3 Device Info</see>
     /// </remarks>
-    [ESName("videoinput")]
+    [Wire("videoinput")]
     Videoinput = 2
 }
 
@@ -6442,7 +6442,7 @@ public enum MediaDeviceKind
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-mediaencodingtype">Media Capabilities: 2.1.3 MediaEncodingType</see>
 /// </remarks>
 [String]
-[ESName("MediaEncodingType")]
+[Wire("MediaEncodingType")]
 public enum MediaEncodingType
 {
     /// <summary>
@@ -6451,7 +6451,7 @@ public enum MediaEncodingType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediaencodingtype-record">Media Capabilities: 2.1.3 MediaEncodingType</see>
     /// </remarks>
-    [ESName("record")]
+    [Wire("record")]
     Record = 0,
 
     /// <summary>
@@ -6460,7 +6460,7 @@ public enum MediaEncodingType
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-mediaencodingtype-webrtc">Media Capabilities: 2.1.3 MediaEncodingType</see>
     /// </remarks>
-    [ESName("webrtc")]
+    [Wire("webrtc")]
     Webrtc = 1
 }
 
@@ -6471,7 +6471,7 @@ public enum MediaEncodingType
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
 /// </remarks>
 [String]
-[ESName("MediaKeyMessageType")]
+[Wire("MediaKeyMessageType")]
 public enum MediaKeyMessageType
 {
     /// <summary>
@@ -6480,7 +6480,7 @@ public enum MediaKeyMessageType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-license-request">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
     /// </remarks>
-    [ESName("license-request")]
+    [Wire("license-request")]
     LicenseRequest = 0,
 
     /// <summary>
@@ -6489,7 +6489,7 @@ public enum MediaKeyMessageType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-license-renewal">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
     /// </remarks>
-    [ESName("license-renewal")]
+    [Wire("license-renewal")]
     LicenseRenewal = 1,
 
     /// <summary>
@@ -6498,7 +6498,7 @@ public enum MediaKeyMessageType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-license-release">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
     /// </remarks>
-    [ESName("license-release")]
+    [Wire("license-release")]
     LicenseRelease = 2,
 
     /// <summary>
@@ -6507,7 +6507,7 @@ public enum MediaKeyMessageType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeymessagetype-individualization-request">Encrypted Media Extensions: 6.4 MediaKeyMessageEvent</see>
     /// </remarks>
-    [ESName("individualization-request")]
+    [Wire("individualization-request")]
     IndividualizationRequest = 3
 }
 
@@ -6518,7 +6518,7 @@ public enum MediaKeyMessageType
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
 /// </remarks>
 [String]
-[ESName("MediaKeySessionClosedReason")]
+[Wire("MediaKeySessionClosedReason")]
 public enum MediaKeySessionClosedReason
 {
     /// <summary>
@@ -6527,7 +6527,7 @@ public enum MediaKeySessionClosedReason
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-internal-error">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
     /// </remarks>
-    [ESName("internal-error")]
+    [Wire("internal-error")]
     InternalError = 0,
 
     /// <summary>
@@ -6536,7 +6536,7 @@ public enum MediaKeySessionClosedReason
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-closed-by-application">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
     /// </remarks>
-    [ESName("closed-by-application")]
+    [Wire("closed-by-application")]
     ClosedByApplication = 1,
 
     /// <summary>
@@ -6545,7 +6545,7 @@ public enum MediaKeySessionClosedReason
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-release-acknowledged">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
     /// </remarks>
-    [ESName("release-acknowledged")]
+    [Wire("release-acknowledged")]
     ReleaseAcknowledged = 2,
 
     /// <summary>
@@ -6554,7 +6554,7 @@ public enum MediaKeySessionClosedReason
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-hardware-context-reset">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
     /// </remarks>
-    [ESName("hardware-context-reset")]
+    [Wire("hardware-context-reset")]
     HardwareContextReset = 3,
 
     /// <summary>
@@ -6563,7 +6563,7 @@ public enum MediaKeySessionClosedReason
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessionclosedreason-resource-evicted">Encrypted Media Extensions: 6 MediaKeySession Interface</see>
     /// </remarks>
-    [ESName("resource-evicted")]
+    [Wire("resource-evicted")]
     ResourceEvicted = 4
 }
 
@@ -6574,7 +6574,7 @@ public enum MediaKeySessionClosedReason
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype">Encrypted Media Extensions: 5 MediaKeys Interface</see>
 /// </remarks>
 [String]
-[ESName("MediaKeySessionType")]
+[Wire("MediaKeySessionType")]
 public enum MediaKeySessionType
 {
     /// <summary>
@@ -6583,7 +6583,7 @@ public enum MediaKeySessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype-temporary">Encrypted Media Extensions: 5 MediaKeys Interface</see>
     /// </remarks>
-    [ESName("temporary")]
+    [Wire("temporary")]
     Temporary = 0,
 
     /// <summary>
@@ -6592,7 +6592,7 @@ public enum MediaKeySessionType
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysessiontype-persistent-license">Encrypted Media Extensions: 5 MediaKeys Interface</see>
     /// </remarks>
-    [ESName("persistent-license")]
+    [Wire("persistent-license")]
     PersistentLicense = 1
 }
 
@@ -6603,7 +6603,7 @@ public enum MediaKeySessionType
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
 /// </remarks>
 [String]
-[ESName("MediaKeyStatus")]
+[Wire("MediaKeyStatus")]
 public enum MediaKeyStatus
 {
     /// <summary>
@@ -6612,7 +6612,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-usable">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("usable")]
+    [Wire("usable")]
     Usable = 0,
 
     /// <summary>
@@ -6621,7 +6621,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-expired">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("expired")]
+    [Wire("expired")]
     Expired = 1,
 
     /// <summary>
@@ -6630,7 +6630,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-released">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("released")]
+    [Wire("released")]
     Released = 2,
 
     /// <summary>
@@ -6639,7 +6639,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-output-restricted">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("output-restricted")]
+    [Wire("output-restricted")]
     OutputRestricted = 3,
 
     /// <summary>
@@ -6648,7 +6648,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-output-downscaled">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("output-downscaled")]
+    [Wire("output-downscaled")]
     OutputDownscaled = 4,
 
     /// <summary>
@@ -6657,7 +6657,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-usable-in-future">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("usable-in-future")]
+    [Wire("usable-in-future")]
     UsableInFuture = 5,
 
     /// <summary>
@@ -6666,7 +6666,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-status-pending">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("status-pending")]
+    [Wire("status-pending")]
     StatusPending = 6,
 
     /// <summary>
@@ -6675,7 +6675,7 @@ public enum MediaKeyStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeystatus-internal-error">Encrypted Media Extensions: 6.3 MediaKeyStatusMap Interface</see>
     /// </remarks>
-    [ESName("internal-error")]
+    [Wire("internal-error")]
     InternalError = 7
 }
 
@@ -6686,7 +6686,7 @@ public enum MediaKeyStatus
 /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
 /// </remarks>
 [String]
-[ESName("MediaKeysRequirement")]
+[Wire("MediaKeysRequirement")]
 public enum MediaKeysRequirement
 {
     /// <summary>
@@ -6695,7 +6695,7 @@ public enum MediaKeysRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-required">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
     /// </remarks>
-    [ESName("required")]
+    [Wire("required")]
     Required = 0,
 
     /// <summary>
@@ -6704,7 +6704,7 @@ public enum MediaKeysRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-optional">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
     /// </remarks>
-    [ESName("optional")]
+    [Wire("optional")]
     Optional = 1,
 
     /// <summary>
@@ -6713,7 +6713,7 @@ public enum MediaKeysRequirement
     /// <remarks>
     /// <see href="https://w3c.github.io/encrypted-media/#dom-mediakeysrequirement-not-allowed">Encrypted Media Extensions: 3.3 MediaKeySystemConfiguration dictionary</see>
     /// </remarks>
-    [ESName("not-allowed")]
+    [Wire("not-allowed")]
     NotAllowed = 2
 }
 
@@ -6724,7 +6724,7 @@ public enum MediaKeysRequirement
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/MediaSession/setActionHandler">MDN Web Docs: MediaSessionAction</see>
 /// </remarks>
 [String]
-[ESName("MediaSessionAction")]
+[Wire("MediaSessionAction")]
 public enum MediaSessionAction
 {
     /// <summary>
@@ -6733,7 +6733,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-play">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("play")]
+    [Wire("play")]
     Play = 0,
 
     /// <summary>
@@ -6742,7 +6742,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-pause">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("pause")]
+    [Wire("pause")]
     Pause = 1,
 
     /// <summary>
@@ -6751,7 +6751,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekbackward">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("seekbackward")]
+    [Wire("seekbackward")]
     Seekbackward = 2,
 
     /// <summary>
@@ -6760,7 +6760,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekforward">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("seekforward")]
+    [Wire("seekforward")]
     Seekforward = 3,
 
     /// <summary>
@@ -6769,7 +6769,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-previoustrack">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("previoustrack")]
+    [Wire("previoustrack")]
     Previoustrack = 4,
 
     /// <summary>
@@ -6778,7 +6778,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-nexttrack">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("nexttrack")]
+    [Wire("nexttrack")]
     Nexttrack = 5,
 
     /// <summary>
@@ -6787,7 +6787,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-skipad">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("skipad")]
+    [Wire("skipad")]
     Skipad = 6,
 
     /// <summary>
@@ -6796,7 +6796,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-stop">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("stop")]
+    [Wire("stop")]
     Stop = 7,
 
     /// <summary>
@@ -6805,7 +6805,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-seekto">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("seekto")]
+    [Wire("seekto")]
     Seekto = 8,
 
     /// <summary>
@@ -6814,7 +6814,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglemicrophone">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("togglemicrophone")]
+    [Wire("togglemicrophone")]
     Togglemicrophone = 9,
 
     /// <summary>
@@ -6823,7 +6823,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglecamera">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("togglecamera")]
+    [Wire("togglecamera")]
     Togglecamera = 10,
 
     /// <summary>
@@ -6832,7 +6832,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-togglescreenshare">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("togglescreenshare")]
+    [Wire("togglescreenshare")]
     Togglescreenshare = 11,
 
     /// <summary>
@@ -6841,7 +6841,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-hangup">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("hangup")]
+    [Wire("hangup")]
     Hangup = 12,
 
     /// <summary>
@@ -6850,7 +6850,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-previousslide">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("previousslide")]
+    [Wire("previousslide")]
     Previousslide = 13,
 
     /// <summary>
@@ -6859,7 +6859,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-nextslide">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("nextslide")]
+    [Wire("nextslide")]
     Nextslide = 14,
 
     /// <summary>
@@ -6868,7 +6868,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-enterpictureinpicture">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("enterpictureinpicture")]
+    [Wire("enterpictureinpicture")]
     Enterpictureinpicture = 15,
 
     /// <summary>
@@ -6877,7 +6877,7 @@ public enum MediaSessionAction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionaction-voiceactivity">Media Session: 4.4 Actions</see>
     /// </remarks>
-    [ESName("voiceactivity")]
+    [Wire("voiceactivity")]
     Voiceactivity = 16
 }
 
@@ -6888,7 +6888,7 @@ public enum MediaSessionAction
 /// <see href="https://w3c.github.io/mediasession/#enumdef-mediasessionenterpictureinpicturereason">Media Session: 5 The MediaSession interface</see>
 /// </remarks>
 [String]
-[ESName("MediaSessionEnterPictureInPictureReason")]
+[Wire("MediaSessionEnterPictureInPictureReason")]
 public enum MediaSessionEnterPictureInPictureReason
 {
     /// <summary>
@@ -6897,7 +6897,7 @@ public enum MediaSessionEnterPictureInPictureReason
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-other">Media Session: 10. The MediaSessionActionDetails dictionary</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 0,
 
     /// <summary>
@@ -6906,7 +6906,7 @@ public enum MediaSessionEnterPictureInPictureReason
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-useraction">Media Session: 10. The MediaSessionActionDetails dictionary</see>
     /// </remarks>
-    [ESName("useraction")]
+    [Wire("useraction")]
     Useraction = 1,
 
     /// <summary>
@@ -6915,7 +6915,7 @@ public enum MediaSessionEnterPictureInPictureReason
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionenterpictureinpicturereason-contentoccluded">Media Session: 10. The MediaSessionActionDetails dictionary</see>
     /// </remarks>
-    [ESName("contentoccluded")]
+    [Wire("contentoccluded")]
     Contentoccluded = 2
 }
 
@@ -6926,7 +6926,7 @@ public enum MediaSessionEnterPictureInPictureReason
 /// <see href="https://w3c.github.io/mediasession/#enumdef-mediasessionplaybackstate">Media Session: 5 The MediaSession interface</see>
 /// </remarks>
 [String]
-[ESName("MediaSessionPlaybackState")]
+[Wire("MediaSessionPlaybackState")]
 public enum MediaSessionPlaybackState
 {
     /// <summary>
@@ -6935,7 +6935,7 @@ public enum MediaSessionPlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-none">Media Session: 5 The MediaSession interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -6944,7 +6944,7 @@ public enum MediaSessionPlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-paused">Media Session: 5 The MediaSession interface</see>
     /// </remarks>
-    [ESName("paused")]
+    [Wire("paused")]
     Paused = 1,
 
     /// <summary>
@@ -6953,7 +6953,7 @@ public enum MediaSessionPlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediasession/#dom-mediasessionplaybackstate-playing">Media Session: 5 The MediaSession interface</see>
     /// </remarks>
-    [ESName("playing")]
+    [Wire("playing")]
     Playing = 2
 }
 
@@ -6964,7 +6964,7 @@ public enum MediaSessionPlaybackState
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-mediastreamtrackstate">Media Capture and Streams: 4.3.3 Interface Definition</see>
 /// </remarks>
 [String]
-[ESName("MediaStreamTrackState")]
+[Wire("MediaStreamTrackState")]
 public enum MediaStreamTrackState
 {
     /// <summary>
@@ -6973,7 +6973,7 @@ public enum MediaStreamTrackState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaStreamTrackState.live">Media Capture and Streams: 4.3.3 Interface Definition</see>
     /// </remarks>
-    [ESName("live")]
+    [Wire("live")]
     Live = 0,
 
     /// <summary>
@@ -6982,7 +6982,7 @@ public enum MediaStreamTrackState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-MediaStreamTrackState.ended">Media Capture and Streams: 4.3.3 Interface Definition</see>
     /// </remarks>
-    [ESName("ended")]
+    [Wire("ended")]
     Ended = 1
 }
 
@@ -6993,7 +6993,7 @@ public enum MediaStreamTrackState
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-meteringmode">MediaStream Image Capture: 11. MeteringMode</see>
 /// </remarks>
 [String]
-[ESName("MeteringMode")]
+[Wire("MeteringMode")]
 public enum MeteringMode
 {
     /// <summary>
@@ -7002,7 +7002,7 @@ public enum MeteringMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-meteringmode-none">MediaStream Image Capture: 11.1 Values</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -7011,7 +7011,7 @@ public enum MeteringMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-meteringmode-manual">MediaStream Image Capture: 11.1 Values</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 1,
 
     /// <summary>
@@ -7020,7 +7020,7 @@ public enum MeteringMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-meteringmode-single-shot">MediaStream Image Capture: 11.1 Values</see>
     /// </remarks>
-    [ESName("single-shot")]
+    [Wire("single-shot")]
     SingleShot = 2,
 
     /// <summary>
@@ -7029,7 +7029,7 @@ public enum MeteringMode
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-meteringmode-continuous">MediaStream Image Capture: 11.1 Values</see>
     /// </remarks>
-    [ESName("continuous")]
+    [Wire("continuous")]
     Continuous = 3
 }
 
@@ -7040,7 +7040,7 @@ public enum MeteringMode
 /// <see href="https://w3c.github.io/mediacapture-automation/#dom-mockcapturepromptresult">Media Capture Automation: 3.1.1 Set capture prompt result</see>
 /// </remarks>
 [String]
-[ESName("MockCapturePromptResult")]
+[Wire("MockCapturePromptResult")]
 public enum MockCapturePromptResult
 {
     /// <summary>
@@ -7049,7 +7049,7 @@ public enum MockCapturePromptResult
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-automation/#dom-mockcapturepromptresult-granted">Media Capture Automation: 3.1.1 Set capture prompt result</see>
     /// </remarks>
-    [ESName("granted")]
+    [Wire("granted")]
     Granted = 0,
 
     /// <summary>
@@ -7058,7 +7058,7 @@ public enum MockCapturePromptResult
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-automation/#dom-mockcapturepromptresult-denied">Media Capture Automation: 3.1.1 Set capture prompt result</see>
     /// </remarks>
-    [ESName("denied")]
+    [Wire("denied")]
     Denied = 1
 }
 
@@ -7069,7 +7069,7 @@ public enum MockCapturePromptResult
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-monitortypesurfacesenum">Screen Capture: 5.4.8 MonitorTypeSurfacesEnum</see>
 /// </remarks>
 [String]
-[ESName("MonitorTypeSurfacesEnum")]
+[Wire("MonitorTypeSurfacesEnum")]
 public enum MonitorTypeSurfacesEnum
 {
     /// <summary>
@@ -7078,7 +7078,7 @@ public enum MonitorTypeSurfacesEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-MonitorTypeSurfacesEnum.include">Screen Capture: 5.4.8 MonitorTypeSurfacesEnum</see>
     /// </remarks>
-    [ESName("include")]
+    [Wire("include")]
     Include = 0,
 
     /// <summary>
@@ -7087,7 +7087,7 @@ public enum MonitorTypeSurfacesEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-MonitorTypeSurfacesEnum.exclude">Screen Capture: 5.4.8 MonitorTypeSurfacesEnum</see>
     /// </remarks>
-    [ESName("exclude")]
+    [Wire("exclude")]
     Exclude = 1
 }
 
@@ -7098,7 +7098,7 @@ public enum MonitorTypeSurfacesEnum
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationfocusreset">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
 /// </remarks>
 [String]
-[ESName("NavigationFocusReset")]
+[Wire("NavigationFocusReset")]
 public enum NavigationFocusReset
 {
     /// <summary>
@@ -7107,7 +7107,7 @@ public enum NavigationFocusReset
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationfocusreset-after-transition">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
     /// </remarks>
-    [ESName("after-transition")]
+    [Wire("after-transition")]
     AfterTransition = 0,
 
     /// <summary>
@@ -7116,7 +7116,7 @@ public enum NavigationFocusReset
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationfocusreset-manual">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 1
 }
 
@@ -7127,7 +7127,7 @@ public enum NavigationFocusReset
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationhistorybehavior">HTML Standard: 7.2.6.2 The Navigation interface</see>
 /// </remarks>
 [String]
-[ESName("NavigationHistoryBehavior")]
+[Wire("NavigationHistoryBehavior")]
 public enum NavigationHistoryBehavior
 {
     /// <summary>
@@ -7136,7 +7136,7 @@ public enum NavigationHistoryBehavior
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigationhistorybehavior-auto">HTML Standard: 7.4.2.1 Supporting concepts</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -7145,7 +7145,7 @@ public enum NavigationHistoryBehavior
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigationhistorybehavior-push">HTML Standard: 7.4.2.1 Supporting concepts</see>
     /// </remarks>
-    [ESName("push")]
+    [Wire("push")]
     Push = 1,
 
     /// <summary>
@@ -7154,7 +7154,7 @@ public enum NavigationHistoryBehavior
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigationhistorybehavior-replace">HTML Standard: 7.4.2.1 Supporting concepts</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 2
 }
 
@@ -7165,7 +7165,7 @@ public enum NavigationHistoryBehavior
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationscrollbehavior">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
 /// </remarks>
 [String]
-[ESName("NavigationScrollBehavior")]
+[Wire("NavigationScrollBehavior")]
 public enum NavigationScrollBehavior
 {
     /// <summary>
@@ -7174,7 +7174,7 @@ public enum NavigationScrollBehavior
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationscrollbehavior-after-transition">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
     /// </remarks>
-    [ESName("after-transition")]
+    [Wire("after-transition")]
     AfterTransition = 0,
 
     /// <summary>
@@ -7183,7 +7183,7 @@ public enum NavigationScrollBehavior
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationscrollbehavior-manual">HTML Standard: 7.2.6.10.1 The NavigateEvent interface</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 1
 }
 
@@ -7194,7 +7194,7 @@ public enum NavigationScrollBehavior
 /// <see href="https://w3c.github.io/navigation-timing/#enumdef-navigationtimingtype">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
 /// </remarks>
 [String]
-[ESName("NavigationTimingType")]
+[Wire("NavigationTimingType")]
 public enum NavigationTimingType
 {
     /// <summary>
@@ -7203,7 +7203,7 @@ public enum NavigationTimingType
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-navigationtimingtype-navigate">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
     /// </remarks>
-    [ESName("navigate")]
+    [Wire("navigate")]
     Navigate = 0,
 
     /// <summary>
@@ -7212,7 +7212,7 @@ public enum NavigationTimingType
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-navigationtimingtype-reload">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
     /// </remarks>
-    [ESName("reload")]
+    [Wire("reload")]
     Reload = 1,
 
     /// <summary>
@@ -7221,7 +7221,7 @@ public enum NavigationTimingType
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-navigationtimingtype-back_forward">Navigation Timing Level 2: 3.3.1 The NavigationTimingType enum</see>
     /// </remarks>
-    [ESName("back_forward")]
+    [Wire("back_forward")]
     BackForward = 2
 }
 
@@ -7232,7 +7232,7 @@ public enum NavigationTimingType
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype">HTML Standard: 7.2.6.3 Core infrastructure</see>
 /// </remarks>
 [String]
-[ESName("NavigationType")]
+[Wire("NavigationType")]
 public enum NavigationType
 {
     /// <summary>
@@ -7241,7 +7241,7 @@ public enum NavigationType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push">HTML Standard: 7.2.6.3 Core infrastructure</see>
     /// </remarks>
-    [ESName("push")]
+    [Wire("push")]
     Push = 0,
 
     /// <summary>
@@ -7250,7 +7250,7 @@ public enum NavigationType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace">HTML Standard: 7.2.6.3 Core infrastructure</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 1,
 
     /// <summary>
@@ -7259,7 +7259,7 @@ public enum NavigationType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-reload">HTML Standard: 7.2.6.3 Core infrastructure</see>
     /// </remarks>
-    [ESName("reload")]
+    [Wire("reload")]
     Reload = 2,
 
     /// <summary>
@@ -7268,7 +7268,7 @@ public enum NavigationType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-traverse">HTML Standard: 7.2.6.3 Core infrastructure</see>
     /// </remarks>
-    [ESName("traverse")]
+    [Wire("traverse")]
     Traverse = 3
 }
 
@@ -7279,7 +7279,7 @@ public enum NavigationType
 /// <see href="https://notifications.spec.whatwg.org/#enumdef-notificationdirection">Notifications API Standard: 3 API</see>
 /// </remarks>
 [String]
-[ESName("NotificationDirection")]
+[Wire("NotificationDirection")]
 public enum NotificationDirection
 {
     /// <summary>
@@ -7288,7 +7288,7 @@ public enum NotificationDirection
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationdirection-auto">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -7297,7 +7297,7 @@ public enum NotificationDirection
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationdirection-ltr">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("ltr")]
+    [Wire("ltr")]
     Ltr = 1,
 
     /// <summary>
@@ -7306,7 +7306,7 @@ public enum NotificationDirection
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationdirection-rtl">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("rtl")]
+    [Wire("rtl")]
     Rtl = 2
 }
 
@@ -7317,7 +7317,7 @@ public enum NotificationDirection
 /// <see href="https://notifications.spec.whatwg.org/#enumdef-notificationpermission">Notifications API Standard: 3 API</see>
 /// </remarks>
 [String]
-[ESName("NotificationPermission")]
+[Wire("NotificationPermission")]
 public enum NotificationPermission
 {
     /// <summary>
@@ -7326,7 +7326,7 @@ public enum NotificationPermission
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationpermission-default">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -7335,7 +7335,7 @@ public enum NotificationPermission
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationpermission-denied">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("denied")]
+    [Wire("denied")]
     Denied = 1,
 
     /// <summary>
@@ -7344,7 +7344,7 @@ public enum NotificationPermission
     /// <remarks>
     /// <see href="https://notifications.spec.whatwg.org/#dom-notificationpermission-granted">Notifications API Standard: 3 API</see>
     /// </remarks>
-    [ESName("granted")]
+    [Wire("granted")]
     Granted = 2
 }
 
@@ -7355,7 +7355,7 @@ public enum NotificationPermission
 /// <see href="https://wicg.github.io/web-otp/#enumdef-otpcredentialtransporttype">WebOTP API: 2.4 OTPCredentialTransportType</see>
 /// </remarks>
 [String]
-[ESName("OTPCredentialTransportType")]
+[Wire("OTPCredentialTransportType")]
 public enum OTPCredentialTransportType
 {
     /// <summary>
@@ -7364,7 +7364,7 @@ public enum OTPCredentialTransportType
     /// <remarks>
     /// <see href="https://wicg.github.io/web-otp/#dom-otpcredentialtransporttype-sms">WebOTP API: 2.4 OTPCredentialTransportType</see>
     /// </remarks>
-    [ESName("sms")]
+    [Wire("sms")]
     Sms = 0
 }
 
@@ -7375,7 +7375,7 @@ public enum OTPCredentialTransportType
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#offscreenrenderingcontextid">HTML Standard: 4.12.5.3 The OffscreenCanvas interface</see>
 /// </remarks>
 [String]
-[ESName("OffscreenRenderingContextId")]
+[Wire("OffscreenRenderingContextId")]
 public enum OffscreenRenderingContextId
 {
     /// <summary>
@@ -7384,7 +7384,7 @@ public enum OffscreenRenderingContextId
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: OffscreenRenderingContextId.2d</see>
     /// </remarks>
-    [ESName("2d")]
+    [Wire("2d")]
     _2d = 0,
 
     /// <summary>
@@ -7393,7 +7393,7 @@ public enum OffscreenRenderingContextId
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: OffscreenRenderingContextId.bitmaprenderer</see>
     /// </remarks>
-    [ESName("bitmaprenderer")]
+    [Wire("bitmaprenderer")]
     Bitmaprenderer = 1,
 
     /// <summary>
@@ -7402,7 +7402,7 @@ public enum OffscreenRenderingContextId
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: OffscreenRenderingContextId.webgl</see>
     /// </remarks>
-    [ESName("webgl")]
+    [Wire("webgl")]
     Webgl = 2,
 
     /// <summary>
@@ -7411,7 +7411,7 @@ public enum OffscreenRenderingContextId
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: OffscreenRenderingContextId.webgl2</see>
     /// </remarks>
-    [ESName("webgl2")]
+    [Wire("webgl2")]
     Webgl2 = 3,
 
     /// <summary>
@@ -7420,7 +7420,7 @@ public enum OffscreenRenderingContextId
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: OffscreenRenderingContextId.webgpu</see>
     /// </remarks>
-    [ESName("webgpu")]
+    [Wire("webgpu")]
     Webgpu = 4
 }
 
@@ -7431,7 +7431,7 @@ public enum OffscreenRenderingContextId
 /// <see href="https://wicg.github.io/fenced-frame/#enumdef-opaqueproperty">Fenced Frame: 2.3.5 The FencedFrameConfig interface</see>
 /// </remarks>
 [String]
-[ESName("OpaqueProperty")]
+[Wire("OpaqueProperty")]
 public enum OpaqueProperty
 {
     /// <summary>
@@ -7440,7 +7440,7 @@ public enum OpaqueProperty
     /// <remarks>
     /// <see href="https://wicg.github.io/fenced-frame/#dom-opaqueproperty-opaque">Fenced Frame: 2.3.5 The FencedFrameConfig interface</see>
     /// </remarks>
-    [ESName("opaque")]
+    [Wire("opaque")]
     Opaque = 0
 }
 
@@ -7451,7 +7451,7 @@ public enum OpaqueProperty
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-operationtype">Private State Token API: Private State Token API</see>
 /// </remarks>
 [String]
-[ESName("OperationType")]
+[Wire("OperationType")]
 public enum OperationType
 {
     /// <summary>
@@ -7460,7 +7460,7 @@ public enum OperationType
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-operationtype-token-request">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("token-request")]
+    [Wire("token-request")]
     TokenRequest = 0,
 
     /// <summary>
@@ -7469,7 +7469,7 @@ public enum OperationType
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-operationtype-send-redemption-record">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("send-redemption-record")]
+    [Wire("send-redemption-record")]
     SendRedemptionRecord = 1,
 
     /// <summary>
@@ -7478,7 +7478,7 @@ public enum OperationType
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-operationtype-token-redemption">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("token-redemption")]
+    [Wire("token-redemption")]
     TokenRedemption = 2
 }
 
@@ -7489,7 +7489,7 @@ public enum OperationType
 /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusapplication">Opus WebCodecs Registration: 6.4 OpusApplication</see>
 /// </remarks>
 [String]
-[ESName("OpusApplication")]
+[Wire("OpusApplication")]
 public enum OpusApplication
 {
     /// <summary>
@@ -7498,7 +7498,7 @@ public enum OpusApplication
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-voip">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
-    [ESName("voip")]
+    [Wire("voip")]
     Voip = 0,
 
     /// <summary>
@@ -7507,7 +7507,7 @@ public enum OpusApplication
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-audio">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
-    [ESName("audio")]
+    [Wire("audio")]
     Audio = 1,
 
     /// <summary>
@@ -7516,7 +7516,7 @@ public enum OpusApplication
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusapplication-lowdelay">Opus WebCodecs Registration: 6.4 OpusApplication</see>
     /// </remarks>
-    [ESName("lowdelay")]
+    [Wire("lowdelay")]
     Lowdelay = 2
 }
 
@@ -7527,7 +7527,7 @@ public enum OpusApplication
 /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opusbitstreamformat">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
 /// </remarks>
 [String]
-[ESName("OpusBitstreamFormat")]
+[Wire("OpusBitstreamFormat")]
 public enum OpusBitstreamFormat
 {
     /// <summary>
@@ -7536,7 +7536,7 @@ public enum OpusBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-opus">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
     /// </remarks>
-    [ESName("opus")]
+    [Wire("opus")]
     Opus = 0,
 
     /// <summary>
@@ -7545,7 +7545,7 @@ public enum OpusBitstreamFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opusbitstreamformat-ogg">Opus WebCodecs Registration: 6.2 OpusBitstreamFormat</see>
     /// </remarks>
-    [ESName("ogg")]
+    [Wire("ogg")]
     Ogg = 1
 }
 
@@ -7556,7 +7556,7 @@ public enum OpusBitstreamFormat
 /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#enumdef-opussignal">Opus WebCodecs Registration: 6.3 OpusSignal</see>
 /// </remarks>
 [String]
-[ESName("OpusSignal")]
+[Wire("OpusSignal")]
 public enum OpusSignal
 {
     /// <summary>
@@ -7565,7 +7565,7 @@ public enum OpusSignal
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-auto">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -7574,7 +7574,7 @@ public enum OpusSignal
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-music">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
-    [ESName("music")]
+    [Wire("music")]
     Music = 1,
 
     /// <summary>
@@ -7583,7 +7583,7 @@ public enum OpusSignal
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/opus_codec_registration.html#dom-opussignal-voice">Opus WebCodecs Registration: 6.3 OpusSignal</see>
     /// </remarks>
-    [ESName("voice")]
+    [Wire("voice")]
     Voice = 2
 }
 
@@ -7594,7 +7594,7 @@ public enum OpusSignal
 /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype">Screen Orientation: 6 OrientationLockType enum</see>
 /// </remarks>
 [String]
-[ESName("OrientationLockType")]
+[Wire("OrientationLockType")]
 public enum OrientationLockType
 {
     /// <summary>
@@ -7603,7 +7603,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-any">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("any")]
+    [Wire("any")]
     Any = 0,
 
     /// <summary>
@@ -7612,7 +7612,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-natural">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("natural")]
+    [Wire("natural")]
     Natural = 1,
 
     /// <summary>
@@ -7621,7 +7621,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("landscape")]
+    [Wire("landscape")]
     Landscape = 2,
 
     /// <summary>
@@ -7630,7 +7630,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-portrait">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("portrait")]
+    [Wire("portrait")]
     Portrait = 3,
 
     /// <summary>
@@ -7639,7 +7639,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-portrait-primary">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("portrait-primary")]
+    [Wire("portrait-primary")]
     PortraitPrimary = 4,
 
     /// <summary>
@@ -7648,7 +7648,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-portrait-secondary">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("portrait-secondary")]
+    [Wire("portrait-secondary")]
     PortraitSecondary = 5,
 
     /// <summary>
@@ -7657,7 +7657,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape-primary">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("landscape-primary")]
+    [Wire("landscape-primary")]
     LandscapePrimary = 6,
 
     /// <summary>
@@ -7666,7 +7666,7 @@ public enum OrientationLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationlocktype-landscape-secondary">Screen Orientation: 6 OrientationLockType enum</see>
     /// </remarks>
-    [ESName("landscape-secondary")]
+    [Wire("landscape-secondary")]
     LandscapeSecondary = 7
 }
 
@@ -7677,7 +7677,7 @@ public enum OrientationLockType
 /// <see href="https://w3c.github.io/orientation-sensor/#enumdef-orientationsensorlocalcoordinatesystem">Orientation Sensor: 6.1 The OrientationSensor Interface</see>
 /// </remarks>
 [String]
-[ESName("OrientationSensorLocalCoordinateSystem")]
+[Wire("OrientationSensorLocalCoordinateSystem")]
 public enum OrientationSensorLocalCoordinateSystem
 {
     /// <summary>
@@ -7686,7 +7686,7 @@ public enum OrientationSensorLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/orientation-sensor/#dom-orientationsensorlocalcoordinatesystem-device">Orientation Sensor: 6.1 The OrientationSensor Interface</see>
     /// </remarks>
-    [ESName("device")]
+    [Wire("device")]
     Device = 0,
 
     /// <summary>
@@ -7695,7 +7695,7 @@ public enum OrientationSensorLocalCoordinateSystem
     /// <remarks>
     /// <see href="https://w3c.github.io/orientation-sensor/#dom-orientationsensorlocalcoordinatesystem-screen">Orientation Sensor: 6.1 The OrientationSensor Interface</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 1
 }
 
@@ -7706,7 +7706,7 @@ public enum OrientationSensorLocalCoordinateSystem
 /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype">Screen Orientation: 7 OrientationType enum</see>
 /// </remarks>
 [String]
-[ESName("OrientationType")]
+[Wire("OrientationType")]
 public enum OrientationType
 {
     /// <summary>
@@ -7715,7 +7715,7 @@ public enum OrientationType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-portrait-primary">Screen Orientation: 7 OrientationType enum</see>
     /// </remarks>
-    [ESName("portrait-primary")]
+    [Wire("portrait-primary")]
     PortraitPrimary = 0,
 
     /// <summary>
@@ -7724,7 +7724,7 @@ public enum OrientationType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-portrait-secondary">Screen Orientation: 7 OrientationType enum</see>
     /// </remarks>
-    [ESName("portrait-secondary")]
+    [Wire("portrait-secondary")]
     PortraitSecondary = 1,
 
     /// <summary>
@@ -7733,7 +7733,7 @@ public enum OrientationType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-landscape-primary">Screen Orientation: 7 OrientationType enum</see>
     /// </remarks>
-    [ESName("landscape-primary")]
+    [Wire("landscape-primary")]
     LandscapePrimary = 2,
 
     /// <summary>
@@ -7742,7 +7742,7 @@ public enum OrientationType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-orientation/#dom-orientationtype-landscape-secondary">Screen Orientation: 7 OrientationType enum</see>
     /// </remarks>
-    [ESName("landscape-secondary")]
+    [Wire("landscape-secondary")]
     LandscapeSecondary = 3
 }
 
@@ -7753,7 +7753,7 @@ public enum OrientationType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-oscillatortype">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
 /// </remarks>
 [String]
-[ESName("OscillatorType")]
+[Wire("OscillatorType")]
 public enum OscillatorType
 {
     /// <summary>
@@ -7762,7 +7762,7 @@ public enum OscillatorType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oscillatortype-sine">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
     /// </remarks>
-    [ESName("sine")]
+    [Wire("sine")]
     Sine = 0,
 
     /// <summary>
@@ -7771,7 +7771,7 @@ public enum OscillatorType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oscillatortype-square">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
     /// </remarks>
-    [ESName("square")]
+    [Wire("square")]
     Square = 1,
 
     /// <summary>
@@ -7780,7 +7780,7 @@ public enum OscillatorType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oscillatortype-sawtooth">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
     /// </remarks>
-    [ESName("sawtooth")]
+    [Wire("sawtooth")]
     Sawtooth = 2,
 
     /// <summary>
@@ -7789,7 +7789,7 @@ public enum OscillatorType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oscillatortype-triangle">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
     /// </remarks>
-    [ESName("triangle")]
+    [Wire("triangle")]
     Triangle = 3,
 
     /// <summary>
@@ -7798,7 +7798,7 @@ public enum OscillatorType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oscillatortype-custom">Web Audio API 1.1: 1.26 The OscillatorNode Interface</see>
     /// </remarks>
-    [ESName("custom")]
+    [Wire("custom")]
     Custom = 4
 }
 
@@ -7809,7 +7809,7 @@ public enum OscillatorType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-oversampletype">Web Audio API 1.1: 1.31 The WaveShaperNode Interface</see>
 /// </remarks>
 [String]
-[ESName("OverSampleType")]
+[Wire("OverSampleType")]
 public enum OverSampleType
 {
     /// <summary>
@@ -7818,7 +7818,7 @@ public enum OverSampleType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oversampletype-none">Web Audio API 1.1: 1.31 The WaveShaperNode Interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -7827,7 +7827,7 @@ public enum OverSampleType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oversampletype-2x">Web Audio API 1.1: 1.31 The WaveShaperNode Interface</see>
     /// </remarks>
-    [ESName("2x")]
+    [Wire("2x")]
     _2x = 1,
 
     /// <summary>
@@ -7836,7 +7836,7 @@ public enum OverSampleType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-oversampletype-4x">Web Audio API 1.1: 1.31 The WaveShaperNode Interface</see>
     /// </remarks>
-    [ESName("4x")]
+    [Wire("4x")]
     _4x = 2
 }
 
@@ -7847,7 +7847,7 @@ public enum OverSampleType
 /// <see href="https://webaudio.github.io/web-audio-api/#enumdef-panningmodeltype">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
 /// </remarks>
 [String]
-[ESName("PanningModelType")]
+[Wire("PanningModelType")]
 public enum PanningModelType
 {
     /// <summary>
@@ -7856,7 +7856,7 @@ public enum PanningModelType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-panningmodeltype-equalpower">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
     /// </remarks>
-    [ESName("equalpower")]
+    [Wire("equalpower")]
     Equalpower = 0,
 
     /// <summary>
@@ -7865,7 +7865,7 @@ public enum PanningModelType
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-audio-api/#dom-panningmodeltype-hrtf">Web Audio API 1.1: 1.27 The PannerNode Interface</see>
     /// </remarks>
-    [ESName("HRTF")]
+    [Wire("HRTF")]
     HRTF = 1
 }
 
@@ -7876,7 +7876,7 @@ public enum PanningModelType
 /// <see href="https://serial.spec.whatwg.org/#enumdef-paritytype">WebSerial Standard: 4.4.1.1 ParityType enum</see>
 /// </remarks>
 [String]
-[ESName("ParityType")]
+[Wire("ParityType")]
 public enum ParityType
 {
     /// <summary>
@@ -7885,7 +7885,7 @@ public enum ParityType
     /// <remarks>
     /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-none">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -7894,7 +7894,7 @@ public enum ParityType
     /// <remarks>
     /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-even">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
-    [ESName("even")]
+    [Wire("even")]
     Even = 1,
 
     /// <summary>
@@ -7903,7 +7903,7 @@ public enum ParityType
     /// <remarks>
     /// <see href="https://serial.spec.whatwg.org/#dom-paritytype-odd">WebSerial Standard: 4.4.1.1 ParityType enum</see>
     /// </remarks>
-    [ESName("odd")]
+    [Wire("odd")]
     Odd = 2
 }
 
@@ -7914,7 +7914,7 @@ public enum ParityType
 /// <see href="https://w3c.github.io/payment-request/#dom-paymentcomplete">Payment Request API: 12. PaymentComplete enum</see>
 /// </remarks>
 [String]
-[ESName("PaymentComplete")]
+[Wire("PaymentComplete")]
 public enum PaymentComplete
 {
     /// <summary>
@@ -7923,7 +7923,7 @@ public enum PaymentComplete
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentcomplete-fail">Payment Request API: 12. PaymentComplete enum</see>
     /// </remarks>
-    [ESName("fail")]
+    [Wire("fail")]
     Fail = 0,
 
     /// <summary>
@@ -7932,7 +7932,7 @@ public enum PaymentComplete
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentcomplete-success">Payment Request API: 12. PaymentComplete enum</see>
     /// </remarks>
-    [ESName("success")]
+    [Wire("success")]
     Success = 1,
 
     /// <summary>
@@ -7941,7 +7941,7 @@ public enum PaymentComplete
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentcomplete-unknown">Payment Request API: 12. PaymentComplete enum</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 2
 }
 
@@ -7952,7 +7952,7 @@ public enum PaymentComplete
 /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
 /// </remarks>
 [String]
-[ESName("PaymentDelegation")]
+[Wire("PaymentDelegation")]
 public enum PaymentDelegation
 {
     /// <summary>
@@ -7961,7 +7961,7 @@ public enum PaymentDelegation
     /// <remarks>
     /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation-shippingaddress">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
     /// </remarks>
-    [ESName("shippingAddress")]
+    [Wire("shippingAddress")]
     ShippingAddress = 0,
 
     /// <summary>
@@ -7970,7 +7970,7 @@ public enum PaymentDelegation
     /// <remarks>
     /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation-payername">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
     /// </remarks>
-    [ESName("payerName")]
+    [Wire("payerName")]
     PayerName = 1,
 
     /// <summary>
@@ -7979,7 +7979,7 @@ public enum PaymentDelegation
     /// <remarks>
     /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation-payerphone">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
     /// </remarks>
-    [ESName("payerPhone")]
+    [Wire("payerPhone")]
     PayerPhone = 2,
 
     /// <summary>
@@ -7988,7 +7988,7 @@ public enum PaymentDelegation
     /// <remarks>
     /// <see href="https://w3c.github.io/web-based-payment-handler/#dom-paymentdelegation-payeremail">Web-based Payment Handler API: 4.3 PaymentDelegation enum</see>
     /// </remarks>
-    [ESName("payerEmail")]
+    [Wire("payerEmail")]
     PayerEmail = 3
 }
 
@@ -7999,7 +7999,7 @@ public enum PaymentDelegation
 /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype">Payment Request API: 8 PaymentShippingType enum</see>
 /// </remarks>
 [String]
-[ESName("PaymentShippingType")]
+[Wire("PaymentShippingType")]
 public enum PaymentShippingType
 {
     /// <summary>
@@ -8008,7 +8008,7 @@ public enum PaymentShippingType
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-shipping">Payment Request API: 8 PaymentShippingType enum</see>
     /// </remarks>
-    [ESName("shipping")]
+    [Wire("shipping")]
     Shipping = 0,
 
     /// <summary>
@@ -8017,7 +8017,7 @@ public enum PaymentShippingType
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-delivery">Payment Request API: 8 PaymentShippingType enum</see>
     /// </remarks>
-    [ESName("delivery")]
+    [Wire("delivery")]
     Delivery = 1,
 
     /// <summary>
@@ -8026,7 +8026,7 @@ public enum PaymentShippingType
     /// <remarks>
     /// <see href="https://w3c.github.io/payment-request/#dom-paymentshippingtype-pickup">Payment Request API: 8 PaymentShippingType enum</see>
     /// </remarks>
-    [ESName("pickup")]
+    [Wire("pickup")]
     Pickup = 2
 }
 
@@ -8037,7 +8037,7 @@ public enum PaymentShippingType
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-performancepreference">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
 [String]
-[ESName("PerformancePreference")]
+[Wire("PerformancePreference")]
 public enum PerformancePreference
 {
     /// <summary>
@@ -8046,7 +8046,7 @@ public enum PerformancePreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-performancepreference-auto">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -8055,7 +8055,7 @@ public enum PerformancePreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-performancepreference-speed">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("speed")]
+    [Wire("speed")]
     Speed = 1,
 
     /// <summary>
@@ -8064,7 +8064,7 @@ public enum PerformancePreference
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-performancepreference-capability">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("capability")]
+    [Wire("capability")]
     Capability = 2
 }
 
@@ -8075,7 +8075,7 @@ public enum PerformancePreference
 /// <see href="https://w3c.github.io/navigation-timing/#enumdef-performancetimingconfidencevalue">Navigation Timing Level 2: 3.3.3 The PerformanceTimingConfidenceValue enum</see>
 /// </remarks>
 [String]
-[ESName("PerformanceTimingConfidenceValue")]
+[Wire("PerformanceTimingConfidenceValue")]
 public enum PerformanceTimingConfidenceValue
 {
     /// <summary>
@@ -8084,7 +8084,7 @@ public enum PerformanceTimingConfidenceValue
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-performancetimingconfidencevalue-high">Navigation Timing Level 2: 3.3.3 The PerformanceTimingConfidenceValue enum</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 0,
 
     /// <summary>
@@ -8093,7 +8093,7 @@ public enum PerformanceTimingConfidenceValue
     /// <remarks>
     /// <see href="https://w3c.github.io/navigation-timing/#dom-performancetimingconfidencevalue-low">Navigation Timing Level 2: 3.3.3 The PerformanceTimingConfidenceValue enum</see>
     /// </remarks>
-    [ESName("low")]
+    [Wire("low")]
     Low = 1
 }
 
@@ -8104,7 +8104,7 @@ public enum PerformanceTimingConfidenceValue
 /// <see href="https://w3c.github.io/permissions/#dom-permissionstate">Permissions: 6.3 PermissionStatus interface</see>
 /// </remarks>
 [String]
-[ESName("PermissionState")]
+[Wire("PermissionState")]
 public enum PermissionState
 {
     /// <summary>
@@ -8113,7 +8113,7 @@ public enum PermissionState
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-granted">Permissions: 6.3 PermissionStatus interface</see>
     /// </remarks>
-    [ESName("granted")]
+    [Wire("granted")]
     Granted = 0,
 
     /// <summary>
@@ -8122,7 +8122,7 @@ public enum PermissionState
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-denied">Permissions: 6.3 PermissionStatus interface</see>
     /// </remarks>
-    [ESName("denied")]
+    [Wire("denied")]
     Denied = 1,
 
     /// <summary>
@@ -8131,7 +8131,7 @@ public enum PermissionState
     /// <remarks>
     /// <see href="https://w3c.github.io/permissions/#dom-permissionstate-prompt">Permissions: 6.3 PermissionStatus interface</see>
     /// </remarks>
-    [ESName("prompt")]
+    [Wire("prompt")]
     Prompt = 2
 }
 
@@ -8142,7 +8142,7 @@ public enum PermissionState
 /// <see href="https://drafts.csswg.org/web-animations-1/#enumdef-playbackdirection">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
 /// </remarks>
 [String]
-[ESName("PlaybackDirection")]
+[Wire("PlaybackDirection")]
 public enum PlaybackDirection
 {
     /// <summary>
@@ -8151,7 +8151,7 @@ public enum PlaybackDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-playbackdirection-normal">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
     /// </remarks>
-    [ESName("normal")]
+    [Wire("normal")]
     Normal = 0,
 
     /// <summary>
@@ -8160,7 +8160,7 @@ public enum PlaybackDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-playbackdirection-reverse">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
     /// </remarks>
-    [ESName("reverse")]
+    [Wire("reverse")]
     Reverse = 1,
 
     /// <summary>
@@ -8169,7 +8169,7 @@ public enum PlaybackDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-playbackdirection-alternate">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
     /// </remarks>
-    [ESName("alternate")]
+    [Wire("alternate")]
     Alternate = 2,
 
     /// <summary>
@@ -8178,7 +8178,7 @@ public enum PlaybackDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/web-animations-1/#dom-playbackdirection-alternate-reverse">Web Animations Module Level 1: 6.5.3 The PlaybackDirection enumeration</see>
     /// </remarks>
-    [ESName("alternate-reverse")]
+    [Wire("alternate-reverse")]
     AlternateReverse = 3
 }
 
@@ -8189,7 +8189,7 @@ public enum PlaybackDirection
 /// <see href="https://drafts.csswg.org/pointer-animations-1/#enumdef-pointeraxis">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
 /// </remarks>
 [String]
-[ESName("PointerAxis")]
+[Wire("PointerAxis")]
 public enum PointerAxis
 {
     /// <summary>
@@ -8198,7 +8198,7 @@ public enum PointerAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/pointer-animations-1/#dom-pointeraxis-block">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
     /// </remarks>
-    [ESName("block")]
+    [Wire("block")]
     Block = 0,
 
     /// <summary>
@@ -8207,7 +8207,7 @@ public enum PointerAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/pointer-animations-1/#dom-pointeraxis-inline">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
     /// </remarks>
-    [ESName("inline")]
+    [Wire("inline")]
     Inline = 1,
 
     /// <summary>
@@ -8216,7 +8216,7 @@ public enum PointerAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/pointer-animations-1/#dom-pointeraxis-x">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
     /// </remarks>
-    [ESName("x")]
+    [Wire("x")]
     X = 2,
 
     /// <summary>
@@ -8225,7 +8225,7 @@ public enum PointerAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/pointer-animations-1/#dom-pointeraxis-y">Pointer-driven Animations Module Level 1: 2.3.2 The PointerTimeline Interface</see>
     /// </remarks>
-    [ESName("y")]
+    [Wire("y")]
     Y = 3
 }
 
@@ -8236,7 +8236,7 @@ public enum PointerAxis
 /// <see href="https://w3c.github.io/webvtt/#enumdef-positionalignsetting">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
 /// </remarks>
 [String]
-[ESName("PositionAlignSetting")]
+[Wire("PositionAlignSetting")]
 public enum PositionAlignSetting
 {
     /// <summary>
@@ -8245,7 +8245,7 @@ public enum PositionAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-positionalignsetting-line-left">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("line-left")]
+    [Wire("line-left")]
     LineLeft = 0,
 
     /// <summary>
@@ -8254,7 +8254,7 @@ public enum PositionAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-positionalignsetting-center">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("center")]
+    [Wire("center")]
     Center = 1,
 
     /// <summary>
@@ -8263,7 +8263,7 @@ public enum PositionAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-positionalignsetting-line-right">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("line-right")]
+    [Wire("line-right")]
     LineRight = 2,
 
     /// <summary>
@@ -8272,7 +8272,7 @@ public enum PositionAlignSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-positionalignsetting-auto">WebVTT: The Web Video Text Tracks Format: 9.1 The VTTCue interface</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 3
 }
 
@@ -8283,7 +8283,7 @@ public enum PositionAlignSetting
 /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#predefinedcolorspace">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
 /// </remarks>
 [String]
-[ESName("PredefinedColorSpace")]
+[Wire("PredefinedColorSpace")]
 public enum PredefinedColorSpace
 {
     /// <summary>
@@ -8292,7 +8292,7 @@ public enum PredefinedColorSpace
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-srgb">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("srgb")]
+    [Wire("srgb")]
     Srgb = 0,
 
     /// <summary>
@@ -8301,7 +8301,7 @@ public enum PredefinedColorSpace
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-srgb-linear">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("srgb-linear")]
+    [Wire("srgb-linear")]
     SrgbLinear = 1,
 
     /// <summary>
@@ -8310,7 +8310,7 @@ public enum PredefinedColorSpace
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-display-p3">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("display-p3")]
+    [Wire("display-p3")]
     DisplayP3 = 2,
 
     /// <summary>
@@ -8319,7 +8319,7 @@ public enum PredefinedColorSpace
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/canvas.html#dom-predefinedcolorspace-display-p3-linear">HTML Standard: 4.12.5.4 Color spaces and color space conversion</see>
     /// </remarks>
-    [ESName("display-p3-linear")]
+    [Wire("display-p3-linear")]
     DisplayP3Linear = 3
 }
 
@@ -8330,7 +8330,7 @@ public enum PredefinedColorSpace
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#premultiplyalpha">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
 [String]
-[ESName("PremultiplyAlpha")]
+[Wire("PremultiplyAlpha")]
 public enum PremultiplyAlpha
 {
     /// <summary>
@@ -8339,7 +8339,7 @@ public enum PremultiplyAlpha
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-none">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -8348,7 +8348,7 @@ public enum PremultiplyAlpha
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-premultiply">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("premultiply")]
+    [Wire("premultiply")]
     Premultiply = 1,
 
     /// <summary>
@@ -8357,7 +8357,7 @@ public enum PremultiplyAlpha
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-premultiplyalpha-default">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 2
 }
 
@@ -8368,7 +8368,7 @@ public enum PremultiplyAlpha
 /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
 /// </remarks>
 [String]
-[ESName("PresentationConnectionCloseReason")]
+[Wire("PresentationConnectionCloseReason")]
 public enum PresentationConnectionCloseReason
 {
     /// <summary>
@@ -8377,7 +8377,7 @@ public enum PresentationConnectionCloseReason
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-error">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
     /// </remarks>
-    [ESName("error")]
+    [Wire("error")]
     Error = 0,
 
     /// <summary>
@@ -8386,7 +8386,7 @@ public enum PresentationConnectionCloseReason
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-closed">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 1,
 
     /// <summary>
@@ -8395,7 +8395,7 @@ public enum PresentationConnectionCloseReason
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionclosereason-wentaway">Presentation API: 6.5.4 Interface PresentationConnectionCloseEvent</see>
     /// </remarks>
-    [ESName("wentaway")]
+    [Wire("wentaway")]
     Wentaway = 2
 }
 
@@ -8406,7 +8406,7 @@ public enum PresentationConnectionCloseReason
 /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate">Presentation API: 6.5 Interface PresentationConnection</see>
 /// </remarks>
 [String]
-[ESName("PresentationConnectionState")]
+[Wire("PresentationConnectionState")]
 public enum PresentationConnectionState
 {
     /// <summary>
@@ -8415,7 +8415,7 @@ public enum PresentationConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-connecting">Presentation API: 6.5 Interface PresentationConnection</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 0,
 
     /// <summary>
@@ -8424,7 +8424,7 @@ public enum PresentationConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-connected">Presentation API: 6.5 Interface PresentationConnection</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 1,
 
     /// <summary>
@@ -8433,7 +8433,7 @@ public enum PresentationConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-closed">Presentation API: 6.5 Interface PresentationConnection</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 2,
 
     /// <summary>
@@ -8442,7 +8442,7 @@ public enum PresentationConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/presentation-api/#dom-presentationconnectionstate-terminated">Presentation API: 6.5 Interface PresentationConnection</see>
     /// </remarks>
-    [ESName("terminated")]
+    [Wire("terminated")]
     Terminated = 3
 }
 
@@ -8453,7 +8453,7 @@ public enum PresentationConnectionState
 /// <see href="https://w3c.github.io/clipboard-apis/#enumdef-presentationstyle">Clipboard API and events: 7.2 ClipboardItem Interface</see>
 /// </remarks>
 [String]
-[ESName("PresentationStyle")]
+[Wire("PresentationStyle")]
 public enum PresentationStyle
 {
     /// <summary>
@@ -8462,7 +8462,7 @@ public enum PresentationStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/clipboard-apis/#dom-presentationstyle-unspecified">Clipboard API and events: 7.2 ClipboardItem Interface</see>
     /// </remarks>
-    [ESName("unspecified")]
+    [Wire("unspecified")]
     Unspecified = 0,
 
     /// <summary>
@@ -8471,7 +8471,7 @@ public enum PresentationStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/clipboard-apis/#dom-presentationstyle-inline">Clipboard API and events: 7.2 ClipboardItem Interface</see>
     /// </remarks>
-    [ESName("inline")]
+    [Wire("inline")]
     Inline = 1,
 
     /// <summary>
@@ -8480,7 +8480,7 @@ public enum PresentationStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/clipboard-apis/#dom-presentationstyle-attachment">Clipboard API and events: 7.2 ClipboardItem Interface</see>
     /// </remarks>
-    [ESName("attachment")]
+    [Wire("attachment")]
     Attachment = 2
 }
 
@@ -8491,7 +8491,7 @@ public enum PresentationStyle
 /// <see href="https://w3c.github.io/compute-pressure/#dom-pressuresource">Compute Pressure Level 1: 3.2 Pressure sources</see>
 /// </remarks>
 [String]
-[ESName("PressureSource")]
+[Wire("PressureSource")]
 public enum PressureSource
 {
     /// <summary>
@@ -8500,7 +8500,7 @@ public enum PressureSource
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressuresource-cpu">Compute Pressure Level 1: 3.2 Pressure sources</see>
     /// </remarks>
-    [ESName("cpu")]
+    [Wire("cpu")]
     Cpu = 0
 }
 
@@ -8511,7 +8511,7 @@ public enum PressureSource
 /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate">Compute Pressure Level 1: 8 Pressure States</see>
 /// </remarks>
 [String]
-[ESName("PressureState")]
+[Wire("PressureState")]
 public enum PressureState
 {
     /// <summary>
@@ -8520,7 +8520,7 @@ public enum PressureState
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-nominal">Compute Pressure Level 1: 8 Pressure States</see>
     /// </remarks>
-    [ESName("nominal")]
+    [Wire("nominal")]
     Nominal = 0,
 
     /// <summary>
@@ -8529,7 +8529,7 @@ public enum PressureState
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-fair">Compute Pressure Level 1: 8 Pressure States</see>
     /// </remarks>
-    [ESName("fair")]
+    [Wire("fair")]
     Fair = 1,
 
     /// <summary>
@@ -8538,7 +8538,7 @@ public enum PressureState
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-serious">Compute Pressure Level 1: 8 Pressure States</see>
     /// </remarks>
-    [ESName("serious")]
+    [Wire("serious")]
     Serious = 2,
 
     /// <summary>
@@ -8547,7 +8547,7 @@ public enum PressureState
     /// <remarks>
     /// <see href="https://w3c.github.io/compute-pressure/#dom-pressurestate-critical">Compute Pressure Level 1: 8 Pressure States</see>
     /// </remarks>
-    [ESName("critical")]
+    [Wire("critical")]
     Critical = 3
 }
 
@@ -8558,7 +8558,7 @@ public enum PressureState
 /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
 /// </remarks>
 [String]
-[ESName("ProfilerMarker")]
+[Wire("ProfilerMarker")]
 public enum ProfilerMarker
 {
     /// <summary>
@@ -8567,7 +8567,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-script">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("script")]
+    [Wire("script")]
     Script = 0,
 
     /// <summary>
@@ -8576,7 +8576,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-gc">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("gc")]
+    [Wire("gc")]
     Gc = 1,
 
     /// <summary>
@@ -8585,7 +8585,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-style">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("style")]
+    [Wire("style")]
     Style = 2,
 
     /// <summary>
@@ -8594,7 +8594,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-layout">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("layout")]
+    [Wire("layout")]
     Layout = 3,
 
     /// <summary>
@@ -8603,7 +8603,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-paint">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("paint")]
+    [Wire("paint")]
     Paint = 4,
 
     /// <summary>
@@ -8612,7 +8612,7 @@ public enum ProfilerMarker
     /// <remarks>
     /// <see href="https://wicg.github.io/js-self-profiling/#dom-profilermarker-other">JS Self-Profiling API: 7.1 The ProfilerSample Dictionary</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 5
 }
 
@@ -8623,7 +8623,7 @@ public enum ProfilerMarker
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-publickeycredentialhint">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
 /// </remarks>
 [String]
-[ESName("PublicKeyCredentialHint")]
+[Wire("PublicKeyCredentialHint")]
 public enum PublicKeyCredentialHint
 {
     /// <summary>
@@ -8632,7 +8632,7 @@ public enum PublicKeyCredentialHint
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-security-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
-    [ESName("security-key")]
+    [Wire("security-key")]
     SecurityKey = 0,
 
     /// <summary>
@@ -8641,7 +8641,7 @@ public enum PublicKeyCredentialHint
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-client-device">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
-    [ESName("client-device")]
+    [Wire("client-device")]
     ClientDevice = 1,
 
     /// <summary>
@@ -8650,7 +8650,7 @@ public enum PublicKeyCredentialHint
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialhint-hybrid">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.8 User-agent Hints Enumeration (enum PublicKeyCredentialHint)</see>
     /// </remarks>
-    [ESName("hybrid")]
+    [Wire("hybrid")]
     Hybrid = 2
 }
 
@@ -8661,7 +8661,7 @@ public enum PublicKeyCredentialHint
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-publickeycredentialtype">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
 /// </remarks>
 [String]
-[ESName("PublicKeyCredentialType")]
+[Wire("PublicKeyCredentialType")]
 public enum PublicKeyCredentialType
 {
     /// <summary>
@@ -8670,7 +8670,7 @@ public enum PublicKeyCredentialType
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialtype-public-key">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.2 Credential Type Enumeration (enum PublicKeyCredentialType)</see>
     /// </remarks>
-    [ESName("public-key")]
+    [Wire("public-key")]
     PublicKey = 0
 }
 
@@ -8681,7 +8681,7 @@ public enum PublicKeyCredentialType
 /// <see href="https://w3c.github.io/push-api/#dom-pushencryptionkeyname">Push API: 8.1 PushEncryptionKeyName enumeration</see>
 /// </remarks>
 [String]
-[ESName("PushEncryptionKeyName")]
+[Wire("PushEncryptionKeyName")]
 public enum PushEncryptionKeyName
 {
     /// <summary>
@@ -8690,7 +8690,7 @@ public enum PushEncryptionKeyName
     /// <remarks>
     /// <see href="https://w3c.github.io/push-api/#dom-pushencryptionkeyname-p256dh">Push API: 8.1 PushEncryptionKeyName enumeration</see>
     /// </remarks>
-    [ESName("p256dh")]
+    [Wire("p256dh")]
     P256dh = 0,
 
     /// <summary>
@@ -8699,7 +8699,7 @@ public enum PushEncryptionKeyName
     /// <remarks>
     /// <see href="https://w3c.github.io/push-api/#dom-pushencryptionkeyname-auth">Push API: 8.1 PushEncryptionKeyName enumeration</see>
     /// </remarks>
-    [ESName("auth")]
+    [Wire("auth")]
     Auth = 1
 }
 
@@ -8710,7 +8710,7 @@ public enum PushEncryptionKeyName
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCBundlePolicy")]
+[Wire("RTCBundlePolicy")]
 public enum RTCBundlePolicy
 {
     /// <summary>
@@ -8719,7 +8719,7 @@ public enum RTCBundlePolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy-balanced">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
     /// </remarks>
-    [ESName("balanced")]
+    [Wire("balanced")]
     Balanced = 0,
 
     /// <summary>
@@ -8728,7 +8728,7 @@ public enum RTCBundlePolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy-max-compat">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
     /// </remarks>
-    [ESName("max-compat")]
+    [Wire("max-compat")]
     MaxCompat = 1,
 
     /// <summary>
@@ -8737,7 +8737,7 @@ public enum RTCBundlePolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcbundlepolicy-max-bundle">WebRTC: Real-Time Communication in Browsers: 4.2.4 RTCBundlePolicy Enum</see>
     /// </remarks>
-    [ESName("max-bundle")]
+    [Wire("max-bundle")]
     MaxBundle = 2
 }
 
@@ -8748,7 +8748,7 @@ public enum RTCBundlePolicy
 /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency">WebRTC Extensions: 18. RTCConfiguration target latency extension</see>
 /// </remarks>
 [String]
-[ESName("RTCConfigurationTargetLatency")]
+[Wire("RTCConfigurationTargetLatency")]
 public enum RTCConfigurationTargetLatency
 {
     /// <summary>
@@ -8757,7 +8757,7 @@ public enum RTCConfigurationTargetLatency
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency-lowest">WebRTC Extensions: 18.1 RTCConfiguration target latency extension</see>
     /// </remarks>
-    [ESName("lowest")]
+    [Wire("lowest")]
     Lowest = 0,
 
     /// <summary>
@@ -8766,7 +8766,7 @@ public enum RTCConfigurationTargetLatency
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcconfigurationtargetlatency-none">WebRTC Extensions: 18.1 RTCConfiguration target latency extension</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 1
 }
 
@@ -8777,7 +8777,7 @@ public enum RTCConfigurationTargetLatency
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
 /// </remarks>
 [String]
-[ESName("RTCDataChannelState")]
+[Wire("RTCDataChannelState")]
 public enum RTCDataChannelState
 {
     /// <summary>
@@ -8786,7 +8786,7 @@ public enum RTCDataChannelState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-connecting">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 0,
 
     /// <summary>
@@ -8795,7 +8795,7 @@ public enum RTCDataChannelState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-open">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
     /// </remarks>
-    [ESName("open")]
+    [Wire("open")]
     Open = 1,
 
     /// <summary>
@@ -8804,7 +8804,7 @@ public enum RTCDataChannelState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-closing">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
     /// </remarks>
-    [ESName("closing")]
+    [Wire("closing")]
     Closing = 2,
 
     /// <summary>
@@ -8813,7 +8813,7 @@ public enum RTCDataChannelState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdatachannelstate-closed">WebRTC: Real-Time Communication in Browsers: 6.2 RTCDataChannel</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 3
 }
 
@@ -8824,7 +8824,7 @@ public enum RTCDataChannelState
 /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
 /// </remarks>
 [String]
-[ESName("RTCDegradationPreference")]
+[Wire("RTCDegradationPreference")]
 public enum RTCDegradationPreference
 {
     /// <summary>
@@ -8833,7 +8833,7 @@ public enum RTCDegradationPreference
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-maintain-framerate">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
     /// </remarks>
-    [ESName("maintain-framerate")]
+    [Wire("maintain-framerate")]
     MaintainFramerate = 0,
 
     /// <summary>
@@ -8842,7 +8842,7 @@ public enum RTCDegradationPreference
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-maintain-resolution">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
     /// </remarks>
-    [ESName("maintain-resolution")]
+    [Wire("maintain-resolution")]
     MaintainResolution = 1,
 
     /// <summary>
@@ -8851,7 +8851,7 @@ public enum RTCDegradationPreference
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-balanced">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
     /// </remarks>
-    [ESName("balanced")]
+    [Wire("balanced")]
     Balanced = 2,
 
     /// <summary>
@@ -8860,7 +8860,7 @@ public enum RTCDegradationPreference
     /// <remarks>
     /// <see href="https://w3c.github.io/mst-content-hint/#dom-rtcdegradationpreference-maintain-framerate-and-resolution">MediaStreamTrack Content Hints: 4.2 Degradation preference when encoding</see>
     /// </remarks>
-    [ESName("maintain-framerate-and-resolution")]
+    [Wire("maintain-framerate-and-resolution")]
     MaintainFramerateAndResolution = 3
 }
 
@@ -8871,7 +8871,7 @@ public enum RTCDegradationPreference
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
 /// </remarks>
 [String]
-[ESName("RTCDtlsRole")]
+[Wire("RTCDtlsRole")]
 public enum RTCDtlsRole
 {
     /// <summary>
@@ -8880,7 +8880,7 @@ public enum RTCDtlsRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-client">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
     /// </remarks>
-    [ESName("client")]
+    [Wire("client")]
     Client = 0,
 
     /// <summary>
@@ -8889,7 +8889,7 @@ public enum RTCDtlsRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-server">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
     /// </remarks>
-    [ESName("server")]
+    [Wire("server")]
     Server = 1,
 
     /// <summary>
@@ -8898,7 +8898,7 @@ public enum RTCDtlsRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcdtlsrole-unknown">Identifiers for WebRTC&apos;s Statistics API: RTCDtlsRole enum</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 2
 }
 
@@ -8909,7 +8909,7 @@ public enum RTCDtlsRole
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCDtlsTransportState")]
+[Wire("RTCDtlsTransportState")]
 public enum RTCDtlsTransportState
 {
     /// <summary>
@@ -8918,7 +8918,7 @@ public enum RTCDtlsTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-new">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 0,
 
     /// <summary>
@@ -8927,7 +8927,7 @@ public enum RTCDtlsTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-connecting">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 1,
 
     /// <summary>
@@ -8936,7 +8936,7 @@ public enum RTCDtlsTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-connected">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 2,
 
     /// <summary>
@@ -8945,7 +8945,7 @@ public enum RTCDtlsTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-closed">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 3,
 
     /// <summary>
@@ -8954,7 +8954,7 @@ public enum RTCDtlsTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcdtlstransportstate-failed">WebRTC: Real-Time Communication in Browsers: 5.5.1 RTCDtlsTransportState Enum</see>
     /// </remarks>
-    [ESName("failed")]
+    [Wire("failed")]
     Failed = 4
 }
 
@@ -8965,7 +8965,7 @@ public enum RTCDtlsTransportState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCErrorDetailType")]
+[Wire("RTCErrorDetailType")]
 public enum RTCErrorDetailType
 {
     /// <summary>
@@ -8974,7 +8974,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-data-channel-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("data-channel-failure")]
+    [Wire("data-channel-failure")]
     DataChannelFailure = 0,
 
     /// <summary>
@@ -8983,7 +8983,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-dtls-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("dtls-failure")]
+    [Wire("dtls-failure")]
     DtlsFailure = 1,
 
     /// <summary>
@@ -8992,7 +8992,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-fingerprint-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("fingerprint-failure")]
+    [Wire("fingerprint-failure")]
     FingerprintFailure = 2,
 
     /// <summary>
@@ -9001,7 +9001,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-sctp-failure">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("sctp-failure")]
+    [Wire("sctp-failure")]
     SctpFailure = 3,
 
     /// <summary>
@@ -9010,7 +9010,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-sdp-syntax-error">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("sdp-syntax-error")]
+    [Wire("sdp-syntax-error")]
     SdpSyntaxError = 4,
 
     /// <summary>
@@ -9019,7 +9019,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-hardware-encoder-not-available">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("hardware-encoder-not-available")]
+    [Wire("hardware-encoder-not-available")]
     HardwareEncoderNotAvailable = 5,
 
     /// <summary>
@@ -9028,7 +9028,7 @@ public enum RTCErrorDetailType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcerrordetailtype-hardware-encoder-error">WebRTC: Real-Time Communication in Browsers: 11.2 RTCErrorDetailType Enum</see>
     /// </remarks>
-    [ESName("hardware-encoder-error")]
+    [Wire("hardware-encoder-error")]
     HardwareEncoderError = 6
 }
 
@@ -9039,7 +9039,7 @@ public enum RTCErrorDetailType
 /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCErrorDetailTypeIdp")]
+[Wire("RTCErrorDetailTypeIdp")]
 public enum RTCErrorDetailTypeIdp
 {
     /// <summary>
@@ -9048,7 +9048,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-bad-script-failure">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-bad-script-failure")]
+    [Wire("idp-bad-script-failure")]
     IdpBadScriptFailure = 0,
 
     /// <summary>
@@ -9057,7 +9057,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-execution-failure">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-execution-failure")]
+    [Wire("idp-execution-failure")]
     IdpExecutionFailure = 1,
 
     /// <summary>
@@ -9066,7 +9066,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-load-failure">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-load-failure")]
+    [Wire("idp-load-failure")]
     IdpLoadFailure = 2,
 
     /// <summary>
@@ -9075,7 +9075,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-need-login">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-need-login")]
+    [Wire("idp-need-login")]
     IdpNeedLogin = 3,
 
     /// <summary>
@@ -9084,7 +9084,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-timeout">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-timeout")]
+    [Wire("idp-timeout")]
     IdpTimeout = 4,
 
     /// <summary>
@@ -9093,7 +9093,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-tls-failure">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-tls-failure")]
+    [Wire("idp-tls-failure")]
     IdpTlsFailure = 5,
 
     /// <summary>
@@ -9102,7 +9102,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-token-expired">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-token-expired")]
+    [Wire("idp-token-expired")]
     IdpTokenExpired = 6,
 
     /// <summary>
@@ -9111,7 +9111,7 @@ public enum RTCErrorDetailTypeIdp
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-identity/#dom-rtcerrordetailtypeidp-idp-token-invalid">Identity for WebRTC 1.0: 10.3 RTCErrorDetailTypeIdp Enum</see>
     /// </remarks>
-    [ESName("idp-token-invalid")]
+    [Wire("idp-token-invalid")]
     IdpTokenInvalid = 7
 }
 
@@ -9122,7 +9122,7 @@ public enum RTCErrorDetailTypeIdp
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceCandidateType")]
+[Wire("RTCIceCandidateType")]
 public enum RTCIceCandidateType
 {
     /// <summary>
@@ -9131,7 +9131,7 @@ public enum RTCIceCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype-host">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
     /// </remarks>
-    [ESName("host")]
+    [Wire("host")]
     Host = 0,
 
     /// <summary>
@@ -9140,7 +9140,7 @@ public enum RTCIceCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype-srflx">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
     /// </remarks>
-    [ESName("srflx")]
+    [Wire("srflx")]
     Srflx = 1,
 
     /// <summary>
@@ -9149,7 +9149,7 @@ public enum RTCIceCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype-prflx">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
     /// </remarks>
-    [ESName("prflx")]
+    [Wire("prflx")]
     Prflx = 2,
 
     /// <summary>
@@ -9158,7 +9158,7 @@ public enum RTCIceCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecandidatetype-relay">WebRTC: Real-Time Communication in Browsers: 4.8.1.4 RTCIceCandidateType Enum</see>
     /// </remarks>
-    [ESName("relay")]
+    [Wire("relay")]
     Relay = 3
 }
 
@@ -9169,7 +9169,7 @@ public enum RTCIceCandidateType
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceComponent")]
+[Wire("RTCIceComponent")]
 public enum RTCIceComponent
 {
     /// <summary>
@@ -9178,7 +9178,7 @@ public enum RTCIceComponent
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent-rtp">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
     /// </remarks>
-    [ESName("rtp")]
+    [Wire("rtp")]
     Rtp = 0,
 
     /// <summary>
@@ -9187,7 +9187,7 @@ public enum RTCIceComponent
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicecomponent-rtcp">WebRTC: Real-Time Communication in Browsers: 5.6.6 RTCIceComponent Enum</see>
     /// </remarks>
-    [ESName("rtcp")]
+    [Wire("rtcp")]
     Rtcp = 1
 }
 
@@ -9198,7 +9198,7 @@ public enum RTCIceComponent
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceConnectionState")]
+[Wire("RTCIceConnectionState")]
 public enum RTCIceConnectionState
 {
     /// <summary>
@@ -9207,7 +9207,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 0,
 
     /// <summary>
@@ -9216,7 +9216,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-failed">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("failed")]
+    [Wire("failed")]
     Failed = 1,
 
     /// <summary>
@@ -9225,7 +9225,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-disconnected">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("disconnected")]
+    [Wire("disconnected")]
     Disconnected = 2,
 
     /// <summary>
@@ -9234,7 +9234,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-new">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 3,
 
     /// <summary>
@@ -9243,7 +9243,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-checking">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("checking")]
+    [Wire("checking")]
     Checking = 4,
 
     /// <summary>
@@ -9252,7 +9252,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-completed">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("completed")]
+    [Wire("completed")]
     Completed = 5,
 
     /// <summary>
@@ -9261,7 +9261,7 @@ public enum RTCIceConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceconnectionstate-connected">WebRTC: Real-Time Communication in Browsers: 4.3.4 RTCIceConnectionState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 6
 }
 
@@ -9272,7 +9272,7 @@ public enum RTCIceConnectionState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceGathererState")]
+[Wire("RTCIceGathererState")]
 public enum RTCIceGathererState
 {
     /// <summary>
@@ -9281,7 +9281,7 @@ public enum RTCIceGathererState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate-new">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 0,
 
     /// <summary>
@@ -9290,7 +9290,7 @@ public enum RTCIceGathererState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate-gathering">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
     /// </remarks>
-    [ESName("gathering")]
+    [Wire("gathering")]
     Gathering = 1,
 
     /// <summary>
@@ -9299,7 +9299,7 @@ public enum RTCIceGathererState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegathererstate-complete">WebRTC: Real-Time Communication in Browsers: 5.6.3 RTCIceGathererState Enum</see>
     /// </remarks>
-    [ESName("complete")]
+    [Wire("complete")]
     Complete = 2
 }
 
@@ -9310,7 +9310,7 @@ public enum RTCIceGathererState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceGatheringState")]
+[Wire("RTCIceGatheringState")]
 public enum RTCIceGatheringState
 {
     /// <summary>
@@ -9319,7 +9319,7 @@ public enum RTCIceGatheringState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate-new">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 0,
 
     /// <summary>
@@ -9328,7 +9328,7 @@ public enum RTCIceGatheringState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate-gathering">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
     /// </remarks>
-    [ESName("gathering")]
+    [Wire("gathering")]
     Gathering = 1,
 
     /// <summary>
@@ -9337,7 +9337,7 @@ public enum RTCIceGatheringState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicegatheringstate-complete">WebRTC: Real-Time Communication in Browsers: 4.3.2 RTCIceGatheringState Enum</see>
     /// </remarks>
-    [ESName("complete")]
+    [Wire("complete")]
     Complete = 2
 }
 
@@ -9348,7 +9348,7 @@ public enum RTCIceGatheringState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceProtocol")]
+[Wire("RTCIceProtocol")]
 public enum RTCIceProtocol
 {
     /// <summary>
@@ -9357,7 +9357,7 @@ public enum RTCIceProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol-udp">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
     /// </remarks>
-    [ESName("udp")]
+    [Wire("udp")]
     Udp = 0,
 
     /// <summary>
@@ -9366,7 +9366,7 @@ public enum RTCIceProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceprotocol-tcp">WebRTC: Real-Time Communication in Browsers: 4.8.1.2 RTCIceProtocol Enum</see>
     /// </remarks>
-    [ESName("tcp")]
+    [Wire("tcp")]
     Tcp = 1
 }
 
@@ -9377,7 +9377,7 @@ public enum RTCIceProtocol
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceRole")]
+[Wire("RTCIceRole")]
 public enum RTCIceRole
 {
     /// <summary>
@@ -9386,7 +9386,7 @@ public enum RTCIceRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-unknown">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 0,
 
     /// <summary>
@@ -9395,7 +9395,7 @@ public enum RTCIceRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-controlling">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
     /// </remarks>
-    [ESName("controlling")]
+    [Wire("controlling")]
     Controlling = 1,
 
     /// <summary>
@@ -9404,7 +9404,7 @@ public enum RTCIceRole
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicerole-controlled">WebRTC: Real-Time Communication in Browsers: 5.6.5 RTCIceRole Enum</see>
     /// </remarks>
-    [ESName("controlled")]
+    [Wire("controlled")]
     Controlled = 2
 }
 
@@ -9415,7 +9415,7 @@ public enum RTCIceRole
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceservertransportprotocol">WebRTC: Real-Time Communication in Browsers: 4.8.1.5 RTCIceServerTransportProtocol Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceServerTransportProtocol")]
+[Wire("RTCIceServerTransportProtocol")]
 public enum RTCIceServerTransportProtocol
 {
     /// <summary>
@@ -9424,7 +9424,7 @@ public enum RTCIceServerTransportProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceservertransportprotocol-udp">WebRTC: Real-Time Communication in Browsers: 4.8.1.5 RTCIceServerTransportProtocol Enum</see>
     /// </remarks>
-    [ESName("udp")]
+    [Wire("udp")]
     Udp = 0,
 
     /// <summary>
@@ -9433,7 +9433,7 @@ public enum RTCIceServerTransportProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceservertransportprotocol-tcp">WebRTC: Real-Time Communication in Browsers: 4.8.1.5 RTCIceServerTransportProtocol Enum</see>
     /// </remarks>
-    [ESName("tcp")]
+    [Wire("tcp")]
     Tcp = 1,
 
     /// <summary>
@@ -9442,7 +9442,7 @@ public enum RTCIceServerTransportProtocol
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtciceservertransportprotocol-tls">WebRTC: Real-Time Communication in Browsers: 4.8.1.5 RTCIceServerTransportProtocol Enum</see>
     /// </remarks>
-    [ESName("tls")]
+    [Wire("tls")]
     Tls = 2
 }
 
@@ -9453,7 +9453,7 @@ public enum RTCIceServerTransportProtocol
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceTcpCandidateType")]
+[Wire("RTCIceTcpCandidateType")]
 public enum RTCIceTcpCandidateType
 {
     /// <summary>
@@ -9462,7 +9462,7 @@ public enum RTCIceTcpCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype-active">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 0,
 
     /// <summary>
@@ -9471,7 +9471,7 @@ public enum RTCIceTcpCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype-passive">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
     /// </remarks>
-    [ESName("passive")]
+    [Wire("passive")]
     Passive = 1,
 
     /// <summary>
@@ -9480,7 +9480,7 @@ public enum RTCIceTcpCandidateType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetcpcandidatetype-so">WebRTC: Real-Time Communication in Browsers: 4.8.1.3 RTCIceTcpCandidateType Enum</see>
     /// </remarks>
-    [ESName("so")]
+    [Wire("so")]
     So = 2
 }
 
@@ -9491,7 +9491,7 @@ public enum RTCIceTcpCandidateType
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceTransportPolicy")]
+[Wire("RTCIceTransportPolicy")]
 public enum RTCIceTransportPolicy
 {
     /// <summary>
@@ -9500,7 +9500,7 @@ public enum RTCIceTransportPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy-relay">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
     /// </remarks>
-    [ESName("relay")]
+    [Wire("relay")]
     Relay = 0,
 
     /// <summary>
@@ -9509,7 +9509,7 @@ public enum RTCIceTransportPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportpolicy-all">WebRTC: Real-Time Communication in Browsers: 4.2.3 RTCIceTransportPolicy Enum</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 1
 }
 
@@ -9520,7 +9520,7 @@ public enum RTCIceTransportPolicy
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCIceTransportState")]
+[Wire("RTCIceTransportState")]
 public enum RTCIceTransportState
 {
     /// <summary>
@@ -9529,7 +9529,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-closed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 0,
 
     /// <summary>
@@ -9538,7 +9538,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-failed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("failed")]
+    [Wire("failed")]
     Failed = 1,
 
     /// <summary>
@@ -9547,7 +9547,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-disconnected">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("disconnected")]
+    [Wire("disconnected")]
     Disconnected = 2,
 
     /// <summary>
@@ -9556,7 +9556,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-new">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 3,
 
     /// <summary>
@@ -9565,7 +9565,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-checking">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("checking")]
+    [Wire("checking")]
     Checking = 4,
 
     /// <summary>
@@ -9574,7 +9574,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-completed">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("completed")]
+    [Wire("completed")]
     Completed = 5,
 
     /// <summary>
@@ -9583,7 +9583,7 @@ public enum RTCIceTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate-connected">WebRTC: Real-Time Communication in Browsers: 5.6.4 RTCIceTransportState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 6
 }
 
@@ -9594,7 +9594,7 @@ public enum RTCIceTransportState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCPeerConnectionState")]
+[Wire("RTCPeerConnectionState")]
 public enum RTCPeerConnectionState
 {
     /// <summary>
@@ -9603,7 +9603,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 0,
 
     /// <summary>
@@ -9612,7 +9612,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-failed">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("failed")]
+    [Wire("failed")]
     Failed = 1,
 
     /// <summary>
@@ -9621,7 +9621,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-disconnected">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("disconnected")]
+    [Wire("disconnected")]
     Disconnected = 2,
 
     /// <summary>
@@ -9630,7 +9630,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-new">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("new")]
+    [Wire("new")]
     New = 3,
 
     /// <summary>
@@ -9639,7 +9639,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-connecting">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 4,
 
     /// <summary>
@@ -9648,7 +9648,7 @@ public enum RTCPeerConnectionState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnectionstate-connected">WebRTC: Real-Time Communication in Browsers: 4.3.3 RTCPeerConnectionState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 5
 }
 
@@ -9659,7 +9659,7 @@ public enum RTCPeerConnectionState
 /// <see href="https://w3c.github.io/webrtc-priority/#enumdef-rtcprioritytype">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCPriorityType")]
+[Wire("RTCPriorityType")]
 public enum RTCPriorityType
 {
     /// <summary>
@@ -9668,7 +9668,7 @@ public enum RTCPriorityType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-priority/#dom-rtcprioritytype-very-low">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
     /// </remarks>
-    [ESName("very-low")]
+    [Wire("very-low")]
     VeryLow = 0,
 
     /// <summary>
@@ -9677,7 +9677,7 @@ public enum RTCPriorityType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-priority/#dom-rtcprioritytype-low">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
     /// </remarks>
-    [ESName("low")]
+    [Wire("low")]
     Low = 1,
 
     /// <summary>
@@ -9686,7 +9686,7 @@ public enum RTCPriorityType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-priority/#dom-rtcprioritytype-medium">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
     /// </remarks>
-    [ESName("medium")]
+    [Wire("medium")]
     Medium = 2,
 
     /// <summary>
@@ -9695,7 +9695,7 @@ public enum RTCPriorityType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-priority/#dom-rtcprioritytype-high">WebRTC Priority Control API: 3.1 RTCPriorityType Enum</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 3
 }
 
@@ -9706,7 +9706,7 @@ public enum RTCPriorityType
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
 /// </remarks>
 [String]
-[ESName("RTCQualityLimitationReason")]
+[Wire("RTCQualityLimitationReason")]
 public enum RTCQualityLimitationReason
 {
     /// <summary>
@@ -9715,7 +9715,7 @@ public enum RTCQualityLimitationReason
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-none">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -9724,7 +9724,7 @@ public enum RTCQualityLimitationReason
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-cpu">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
     /// </remarks>
-    [ESName("cpu")]
+    [Wire("cpu")]
     Cpu = 1,
 
     /// <summary>
@@ -9733,7 +9733,7 @@ public enum RTCQualityLimitationReason
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-bandwidth">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
     /// </remarks>
-    [ESName("bandwidth")]
+    [Wire("bandwidth")]
     Bandwidth = 2,
 
     /// <summary>
@@ -9742,7 +9742,7 @@ public enum RTCQualityLimitationReason
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcqualitylimitationreason-other">Identifiers for WebRTC&apos;s Statistics API: 8.9 RTCQualityLimitationReason enum</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 3
 }
 
@@ -9753,7 +9753,7 @@ public enum RTCQualityLimitationReason
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtcpmuxpolicy">WebRTC: Real-Time Communication in Browsers: 4.2.5 RTCRtcpMuxPolicy Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCRtcpMuxPolicy")]
+[Wire("RTCRtcpMuxPolicy")]
 public enum RTCRtcpMuxPolicy
 {
     /// <summary>
@@ -9762,7 +9762,7 @@ public enum RTCRtcpMuxPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtcpmuxpolicy-require">WebRTC: Real-Time Communication in Browsers: 4.2.5 RTCRtcpMuxPolicy Enum</see>
     /// </remarks>
-    [ESName("require")]
+    [Wire("require")]
     Require = 0
 }
 
@@ -9773,7 +9773,7 @@ public enum RTCRtcpMuxPolicy
 /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCRtpHeaderEncryptionPolicy")]
+[Wire("RTCRtpHeaderEncryptionPolicy")]
 public enum RTCRtpHeaderEncryptionPolicy
 {
     /// <summary>
@@ -9782,7 +9782,7 @@ public enum RTCRtpHeaderEncryptionPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-disable">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
     /// </remarks>
-    [ESName("disable")]
+    [Wire("disable")]
     Disable = 0,
 
     /// <summary>
@@ -9791,7 +9791,7 @@ public enum RTCRtpHeaderEncryptionPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-negotiate">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
     /// </remarks>
-    [ESName("negotiate")]
+    [Wire("negotiate")]
     Negotiate = 1,
 
     /// <summary>
@@ -9800,7 +9800,7 @@ public enum RTCRtpHeaderEncryptionPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-extensions/#dom-rtcrtpheaderencryptionpolicy-require">WebRTC Extensions: 12.1 RTCRtpHeaderEncryptionPolicy Enum</see>
     /// </remarks>
-    [ESName("require")]
+    [Wire("require")]
     Require = 2
 }
 
@@ -9811,7 +9811,7 @@ public enum RTCRtpHeaderEncryptionPolicy
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-rtcrtpscripttransformtype">WebRTC Encoded Transform: 5 RTCRtpScriptTransform interface</see>
 /// </remarks>
 [String]
-[ESName("RTCRtpScriptTransformType")]
+[Wire("RTCRtpScriptTransformType")]
 public enum RTCRtpScriptTransformType
 {
     /// <summary>
@@ -9820,7 +9820,7 @@ public enum RTCRtpScriptTransformType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-rtcrtpscripttransformtype-sframe">WebRTC Encoded Transform: 5 RTCRtpScriptTransform interface</see>
     /// </remarks>
-    [ESName("sframe")]
+    [Wire("sframe")]
     Sframe = 0
 }
 
@@ -9831,7 +9831,7 @@ public enum RTCRtpScriptTransformType
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
 /// </remarks>
 [String]
-[ESName("RTCRtpTransceiverDirection")]
+[Wire("RTCRtpTransceiverDirection")]
 public enum RTCRtpTransceiverDirection
 {
     /// <summary>
@@ -9840,7 +9840,7 @@ public enum RTCRtpTransceiverDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-sendrecv">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
     /// </remarks>
-    [ESName("sendrecv")]
+    [Wire("sendrecv")]
     Sendrecv = 0,
 
     /// <summary>
@@ -9849,7 +9849,7 @@ public enum RTCRtpTransceiverDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-sendonly">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
     /// </remarks>
-    [ESName("sendonly")]
+    [Wire("sendonly")]
     Sendonly = 1,
 
     /// <summary>
@@ -9858,7 +9858,7 @@ public enum RTCRtpTransceiverDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-recvonly">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
     /// </remarks>
-    [ESName("recvonly")]
+    [Wire("recvonly")]
     Recvonly = 2,
 
     /// <summary>
@@ -9867,7 +9867,7 @@ public enum RTCRtpTransceiverDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-inactive">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
     /// </remarks>
-    [ESName("inactive")]
+    [Wire("inactive")]
     Inactive = 3,
 
     /// <summary>
@@ -9876,7 +9876,7 @@ public enum RTCRtpTransceiverDirection
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcrtptransceiverdirection-stopped">WebRTC: Real-Time Communication in Browsers: 5.1 RTCPeerConnection Interface Extensions</see>
     /// </remarks>
-    [ESName("stopped")]
+    [Wire("stopped")]
     Stopped = 4
 }
 
@@ -9887,7 +9887,7 @@ public enum RTCRtpTransceiverDirection
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsctptransportstate">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCSctpTransportState")]
+[Wire("RTCSctpTransportState")]
 public enum RTCSctpTransportState
 {
     /// <summary>
@@ -9896,7 +9896,7 @@ public enum RTCSctpTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.connecting">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 0,
 
     /// <summary>
@@ -9905,7 +9905,7 @@ public enum RTCSctpTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.connected">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 1,
 
     /// <summary>
@@ -9914,7 +9914,7 @@ public enum RTCSctpTransportState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#idl-def-RTCSctpTransportState.closed">WebRTC: Real-Time Communication in Browsers: 6.1.2 RTCSctpTransportState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 2
 }
 
@@ -9925,7 +9925,7 @@ public enum RTCSctpTransportState
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
 /// </remarks>
 [String]
-[ESName("RTCSdpType")]
+[Wire("RTCSdpType")]
 public enum RTCSdpType
 {
     /// <summary>
@@ -9934,7 +9934,7 @@ public enum RTCSdpType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-offer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
     /// </remarks>
-    [ESName("offer")]
+    [Wire("offer")]
     Offer = 0,
 
     /// <summary>
@@ -9943,7 +9943,7 @@ public enum RTCSdpType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-pranswer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
     /// </remarks>
-    [ESName("pranswer")]
+    [Wire("pranswer")]
     Pranswer = 1,
 
     /// <summary>
@@ -9952,7 +9952,7 @@ public enum RTCSdpType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-answer">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
     /// </remarks>
-    [ESName("answer")]
+    [Wire("answer")]
     Answer = 2,
 
     /// <summary>
@@ -9961,7 +9961,7 @@ public enum RTCSdpType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsdptype-rollback">WebRTC: Real-Time Communication in Browsers: 4.6.1 RTCSdpType</see>
     /// </remarks>
-    [ESName("rollback")]
+    [Wire("rollback")]
     Rollback = 3
 }
 
@@ -9972,7 +9972,7 @@ public enum RTCSdpType
 /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
 /// </remarks>
 [String]
-[ESName("RTCSignalingState")]
+[Wire("RTCSignalingState")]
 public enum RTCSignalingState
 {
     /// <summary>
@@ -9981,7 +9981,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-stable">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("stable")]
+    [Wire("stable")]
     Stable = 0,
 
     /// <summary>
@@ -9990,7 +9990,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-local-offer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("have-local-offer")]
+    [Wire("have-local-offer")]
     HaveLocalOffer = 1,
 
     /// <summary>
@@ -9999,7 +9999,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-remote-offer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("have-remote-offer")]
+    [Wire("have-remote-offer")]
     HaveRemoteOffer = 2,
 
     /// <summary>
@@ -10008,7 +10008,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-local-pranswer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("have-local-pranswer")]
+    [Wire("have-local-pranswer")]
     HaveLocalPranswer = 3,
 
     /// <summary>
@@ -10017,7 +10017,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-have-remote-pranswer">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("have-remote-pranswer")]
+    [Wire("have-remote-pranswer")]
     HaveRemotePranswer = 4,
 
     /// <summary>
@@ -10026,7 +10026,7 @@ public enum RTCSignalingState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-pc/#dom-rtcsignalingstate-closed">WebRTC: Real-Time Communication in Browsers: 4.3.1 RTCSignalingState Enum</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 5
 }
 
@@ -10037,7 +10037,7 @@ public enum RTCSignalingState
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
 /// </remarks>
 [String]
-[ESName("RTCStatsIceCandidatePairState")]
+[Wire("RTCStatsIceCandidatePairState")]
 public enum RTCStatsIceCandidatePairState
 {
     /// <summary>
@@ -10046,7 +10046,7 @@ public enum RTCStatsIceCandidatePairState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate-frozen">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
     /// </remarks>
-    [ESName("frozen")]
+    [Wire("frozen")]
     Frozen = 0,
 
     /// <summary>
@@ -10055,7 +10055,7 @@ public enum RTCStatsIceCandidatePairState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate-waiting">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
     /// </remarks>
-    [ESName("waiting")]
+    [Wire("waiting")]
     Waiting = 1,
 
     /// <summary>
@@ -10064,7 +10064,7 @@ public enum RTCStatsIceCandidatePairState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate-in-progress">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
     /// </remarks>
-    [ESName("in-progress")]
+    [Wire("in-progress")]
     InProgress = 2,
 
     /// <summary>
@@ -10073,7 +10073,7 @@ public enum RTCStatsIceCandidatePairState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate-failed">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
     /// </remarks>
-    [ESName("failed")]
+    [Wire("failed")]
     Failed = 3,
 
     /// <summary>
@@ -10082,7 +10082,7 @@ public enum RTCStatsIceCandidatePairState
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatsicecandidatepairstate-succeeded">Identifiers for WebRTC&apos;s Statistics API: 8.19.1 RTCStatsIceCandidatePairState enum</see>
     /// </remarks>
-    [ESName("succeeded")]
+    [Wire("succeeded")]
     Succeeded = 4
 }
 
@@ -10093,7 +10093,7 @@ public enum RTCStatsIceCandidatePairState
 /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
 /// </remarks>
 [String]
-[ESName("RTCStatsType")]
+[Wire("RTCStatsType")]
 public enum RTCStatsType
 {
     /// <summary>
@@ -10102,7 +10102,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-codec">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("codec")]
+    [Wire("codec")]
     Codec = 0,
 
     /// <summary>
@@ -10111,7 +10111,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-inbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("inbound-rtp")]
+    [Wire("inbound-rtp")]
     InboundRtp = 1,
 
     /// <summary>
@@ -10120,7 +10120,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-outbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("outbound-rtp")]
+    [Wire("outbound-rtp")]
     OutboundRtp = 2,
 
     /// <summary>
@@ -10129,7 +10129,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-inbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("remote-inbound-rtp")]
+    [Wire("remote-inbound-rtp")]
     RemoteInboundRtp = 3,
 
     /// <summary>
@@ -10138,7 +10138,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-outbound-rtp">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("remote-outbound-rtp")]
+    [Wire("remote-outbound-rtp")]
     RemoteOutboundRtp = 4,
 
     /// <summary>
@@ -10147,7 +10147,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-media-source">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("media-source")]
+    [Wire("media-source")]
     MediaSource = 5,
 
     /// <summary>
@@ -10156,7 +10156,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-media-playout">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("media-playout")]
+    [Wire("media-playout")]
     MediaPlayout = 6,
 
     /// <summary>
@@ -10165,7 +10165,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-peer-connection">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("peer-connection")]
+    [Wire("peer-connection")]
     PeerConnection = 7,
 
     /// <summary>
@@ -10174,7 +10174,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-data-channel">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("data-channel")]
+    [Wire("data-channel")]
     DataChannel = 8,
 
     /// <summary>
@@ -10183,7 +10183,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-transport">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("transport")]
+    [Wire("transport")]
     Transport = 9,
 
     /// <summary>
@@ -10192,7 +10192,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-candidate-pair">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("candidate-pair")]
+    [Wire("candidate-pair")]
     CandidatePair = 10,
 
     /// <summary>
@@ -10201,7 +10201,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-local-candidate">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("local-candidate")]
+    [Wire("local-candidate")]
     LocalCandidate = 11,
 
     /// <summary>
@@ -10210,7 +10210,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-remote-candidate">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("remote-candidate")]
+    [Wire("remote-candidate")]
     RemoteCandidate = 12,
 
     /// <summary>
@@ -10219,7 +10219,7 @@ public enum RTCStatsType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-stats/#dom-rtcstatstype-certificate">Identifiers for WebRTC&apos;s Statistics API: 7.1 RTCStatsType enum</see>
     /// </remarks>
-    [ESName("certificate")]
+    [Wire("certificate")]
     Certificate = 13
 }
 
@@ -10230,7 +10230,7 @@ public enum RTCStatsType
 /// <see href="https://streams.spec.whatwg.org/#enumdef-readablestreamreadermode">Streams Standard: 4.2.1 Interface definition</see>
 /// </remarks>
 [String]
-[ESName("ReadableStreamReaderMode")]
+[Wire("ReadableStreamReaderMode")]
 public enum ReadableStreamReaderMode
 {
     /// <summary>
@@ -10242,7 +10242,7 @@ public enum ReadableStreamReaderMode
     /// <example>
     /// <code>reader = stream.getReader({ mode: &quot;byob&quot; })</code>
     /// </example>
-    [ESName("byob")]
+    [Wire("byob")]
     Byob = 0
 }
 
@@ -10253,7 +10253,7 @@ public enum ReadableStreamReaderMode
 /// <see href="https://streams.spec.whatwg.org/#enumdef-readablestreamtype">Streams Standard: 4.2.3 The underlying source API</see>
 /// </remarks>
 [String]
-[ESName("ReadableStreamType")]
+[Wire("ReadableStreamType")]
 public enum ReadableStreamType
 {
     /// <summary>
@@ -10262,7 +10262,7 @@ public enum ReadableStreamType
     /// <remarks>
     /// <see href="https://streams.spec.whatwg.org/#dom-readablestreamtype-bytes">Streams Standard: 4.2.3 The underlying source API</see>
     /// </remarks>
-    [ESName("bytes")]
+    [Wire("bytes")]
     Bytes = 0
 }
 
@@ -10273,7 +10273,7 @@ public enum ReadableStreamType
 /// <see href="https://w3c.github.io/media-source/#dom-readystate">Media Source Extensions™: 3 MediaSource interface</see>
 /// </remarks>
 [String]
-[ESName("ReadyState")]
+[Wire("ReadyState")]
 public enum ReadyState
 {
     /// <summary>
@@ -10282,7 +10282,7 @@ public enum ReadyState
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-closed">Media Source Extensions™: 3 MediaSource interface</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 0,
 
     /// <summary>
@@ -10291,7 +10291,7 @@ public enum ReadyState
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-open">Media Source Extensions™: 3 MediaSource interface</see>
     /// </remarks>
-    [ESName("open")]
+    [Wire("open")]
     Open = 1,
 
     /// <summary>
@@ -10300,7 +10300,7 @@ public enum ReadyState
     /// <remarks>
     /// <see href="https://w3c.github.io/media-source/#dom-readystate-ended">Media Source Extensions™: 3 MediaSource interface</see>
     /// </remarks>
-    [ESName("ended")]
+    [Wire("ended")]
     Ended = 2
 }
 
@@ -10311,7 +10311,7 @@ public enum ReadyState
 /// <see href="https://w3c.github.io/mediacapture-record/#enumdef-recordingstate">MediaStream Recording: 2.7 RecordingState</see>
 /// </remarks>
 [String]
-[ESName("RecordingState")]
+[Wire("RecordingState")]
 public enum RecordingState
 {
     /// <summary>
@@ -10320,7 +10320,7 @@ public enum RecordingState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-recordingstate-inactive">MediaStream Recording: 2.7.1 Values</see>
     /// </remarks>
-    [ESName("inactive")]
+    [Wire("inactive")]
     Inactive = 0,
 
     /// <summary>
@@ -10329,7 +10329,7 @@ public enum RecordingState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-recordingstate-recording">MediaStream Recording: 2.7.1 Values</see>
     /// </remarks>
-    [ESName("recording")]
+    [Wire("recording")]
     Recording = 1,
 
     /// <summary>
@@ -10338,7 +10338,7 @@ public enum RecordingState
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-record/#dom-recordingstate-paused">MediaStream Recording: 2.7.1 Values</see>
     /// </remarks>
-    [ESName("paused")]
+    [Wire("paused")]
     Paused = 2
 }
 
@@ -10349,7 +10349,7 @@ public enum RecordingState
 /// <see href="https://w3c.github.io/mediacapture-image/#enumdef-redeyereduction">MediaStream Image Capture: 7 RedEyeReduction</see>
 /// </remarks>
 [String]
-[ESName("RedEyeReduction")]
+[Wire("RedEyeReduction")]
 public enum RedEyeReduction
 {
     /// <summary>
@@ -10358,7 +10358,7 @@ public enum RedEyeReduction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-redeyereduction-never">MediaStream Image Capture: 7.1 Values</see>
     /// </remarks>
-    [ESName("never")]
+    [Wire("never")]
     Never = 0,
 
     /// <summary>
@@ -10367,7 +10367,7 @@ public enum RedEyeReduction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-redeyereduction-always">MediaStream Image Capture: 7.1 Values</see>
     /// </remarks>
-    [ESName("always")]
+    [Wire("always")]
     Always = 1,
 
     /// <summary>
@@ -10376,7 +10376,7 @@ public enum RedEyeReduction
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-image/#dom-redeyereduction-controllable">MediaStream Image Capture: 7.1 Values</see>
     /// </remarks>
-    [ESName("controllable")]
+    [Wire("controllable")]
     Controllable = 2
 }
 
@@ -10387,7 +10387,7 @@ public enum RedEyeReduction
 /// <see href="https://w3c.github.io/webappsec-referrer-policy/#enumdef-referrerpolicy">Referrer Policy: 3 Referrer Policies</see>
 /// </remarks>
 [String]
-[ESName("ReferrerPolicy")]
+[Wire("ReferrerPolicy")]
 public enum ReferrerPolicy
 {
     /// <summary>
@@ -10396,7 +10396,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/">Referrer Policy: ReferrerPolicy.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -10405,7 +10405,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-no-referrer">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("no-referrer")]
+    [Wire("no-referrer")]
     NoReferrer = 1,
 
     /// <summary>
@@ -10414,7 +10414,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-no-referrer-when-downgrade">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("no-referrer-when-downgrade")]
+    [Wire("no-referrer-when-downgrade")]
     NoReferrerWhenDowngrade = 2,
 
     /// <summary>
@@ -10423,7 +10423,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-same-origin">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("same-origin")]
+    [Wire("same-origin")]
     SameOrigin = 3,
 
     /// <summary>
@@ -10432,7 +10432,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-origin">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("origin")]
+    [Wire("origin")]
     Origin = 4,
 
     /// <summary>
@@ -10441,7 +10441,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-strict-origin">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("strict-origin")]
+    [Wire("strict-origin")]
     StrictOrigin = 5,
 
     /// <summary>
@@ -10450,7 +10450,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-origin-when-cross-origin">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("origin-when-cross-origin")]
+    [Wire("origin-when-cross-origin")]
     OriginWhenCrossOrigin = 6,
 
     /// <summary>
@@ -10459,7 +10459,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-strict-origin-when-cross-origin">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("strict-origin-when-cross-origin")]
+    [Wire("strict-origin-when-cross-origin")]
     StrictOriginWhenCrossOrigin = 7,
 
     /// <summary>
@@ -10468,7 +10468,7 @@ public enum ReferrerPolicy
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-referrer-policy/#dom-referrerpolicy-unsafe-url">Referrer Policy: 3 Referrer Policies</see>
     /// </remarks>
-    [ESName("unsafe-url")]
+    [Wire("unsafe-url")]
     UnsafeUrl = 8
 }
 
@@ -10479,7 +10479,7 @@ public enum ReferrerPolicy
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-refreshpolicy">Private State Token API: 6.1 Definitions</see>
 /// </remarks>
 [String]
-[ESName("RefreshPolicy")]
+[Wire("RefreshPolicy")]
 public enum RefreshPolicy
 {
     /// <summary>
@@ -10488,7 +10488,7 @@ public enum RefreshPolicy
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-refreshpolicy-none">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -10497,7 +10497,7 @@ public enum RefreshPolicy
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-refreshpolicy-refresh">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("refresh")]
+    [Wire("refresh")]
     Refresh = 1
 }
 
@@ -10508,7 +10508,7 @@ public enum RefreshPolicy
 /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate">Remote Playback API: 5.2 RemotePlayback interface</see>
 /// </remarks>
 [String]
-[ESName("RemotePlaybackState")]
+[Wire("RemotePlaybackState")]
 public enum RemotePlaybackState
 {
     /// <summary>
@@ -10517,7 +10517,7 @@ public enum RemotePlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-connecting">Remote Playback API: 5.2.3 The state attribute</see>
     /// </remarks>
-    [ESName("connecting")]
+    [Wire("connecting")]
     Connecting = 0,
 
     /// <summary>
@@ -10526,7 +10526,7 @@ public enum RemotePlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-connected">Remote Playback API: 5.2.3 The state attribute</see>
     /// </remarks>
-    [ESName("connected")]
+    [Wire("connected")]
     Connected = 1,
 
     /// <summary>
@@ -10535,7 +10535,7 @@ public enum RemotePlaybackState
     /// <remarks>
     /// <see href="https://w3c.github.io/remote-playback/#dom-remoteplaybackstate-disconnected">Remote Playback API: 5.2.3 The state attribute</see>
     /// </remarks>
-    [ESName("disconnected")]
+    [Wire("disconnected")]
     Disconnected = 2
 }
 
@@ -10546,7 +10546,7 @@ public enum RemotePlaybackState
 /// <see href="https://w3c.github.io/resource-timing/#enumdef-renderblockingstatustype">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
 /// </remarks>
 [String]
-[ESName("RenderBlockingStatusType")]
+[Wire("RenderBlockingStatusType")]
 public enum RenderBlockingStatusType
 {
     /// <summary>
@@ -10555,7 +10555,7 @@ public enum RenderBlockingStatusType
     /// <remarks>
     /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-blocking">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
     /// </remarks>
-    [ESName("blocking")]
+    [Wire("blocking")]
     Blocking = 0,
 
     /// <summary>
@@ -10564,7 +10564,7 @@ public enum RenderBlockingStatusType
     /// <remarks>
     /// <see href="https://w3c.github.io/resource-timing/#dom-renderblockingstatustype-non-blocking">Resource Timing: 3.4.1 RenderBlockingStatusType enum</see>
     /// </remarks>
-    [ESName("non-blocking")]
+    [Wire("non-blocking")]
     NonBlocking = 1
 }
 
@@ -10575,7 +10575,7 @@ public enum RenderBlockingStatusType
 /// <see href="https://fetch.spec.whatwg.org/#requestcache">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestCache")]
+[Wire("RequestCache")]
 public enum RequestCache
 {
     /// <summary>
@@ -10584,7 +10584,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-default">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -10593,7 +10593,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-no-store">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("no-store")]
+    [Wire("no-store")]
     NoStore = 1,
 
     /// <summary>
@@ -10602,7 +10602,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-reload">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("reload")]
+    [Wire("reload")]
     Reload = 2,
 
     /// <summary>
@@ -10611,7 +10611,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-no-cache">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("no-cache")]
+    [Wire("no-cache")]
     NoCache = 3,
 
     /// <summary>
@@ -10620,7 +10620,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-force-cache">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("force-cache")]
+    [Wire("force-cache")]
     ForceCache = 4,
 
     /// <summary>
@@ -10629,7 +10629,7 @@ public enum RequestCache
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcache-only-if-cached">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("only-if-cached")]
+    [Wire("only-if-cached")]
     OnlyIfCached = 5
 }
 
@@ -10640,7 +10640,7 @@ public enum RequestCache
 /// <see href="https://fetch.spec.whatwg.org/#requestcredentials">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestCredentials")]
+[Wire("RequestCredentials")]
 public enum RequestCredentials
 {
     /// <summary>
@@ -10649,7 +10649,7 @@ public enum RequestCredentials
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-omit">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("omit")]
+    [Wire("omit")]
     Omit = 0,
 
     /// <summary>
@@ -10658,7 +10658,7 @@ public enum RequestCredentials
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-same-origin">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("same-origin")]
+    [Wire("same-origin")]
     SameOrigin = 1,
 
     /// <summary>
@@ -10667,7 +10667,7 @@ public enum RequestCredentials
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestcredentials-include">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("include")]
+    [Wire("include")]
     Include = 2
 }
 
@@ -10678,7 +10678,7 @@ public enum RequestCredentials
 /// <see href="https://fetch.spec.whatwg.org/#requestdestination">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestDestination")]
+[Wire("RequestDestination")]
 public enum RequestDestination
 {
     /// <summary>
@@ -10687,7 +10687,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/">Fetch Standard: RequestDestination.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -10696,7 +10696,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-audio">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("audio")]
+    [Wire("audio")]
     Audio = 1,
 
     /// <summary>
@@ -10705,7 +10705,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-audioworklet">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("audioworklet")]
+    [Wire("audioworklet")]
     Audioworklet = 2,
 
     /// <summary>
@@ -10714,7 +10714,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-document">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("document")]
+    [Wire("document")]
     Document = 3,
 
     /// <summary>
@@ -10723,7 +10723,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-embed">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("embed")]
+    [Wire("embed")]
     Embed = 4,
 
     /// <summary>
@@ -10732,7 +10732,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-font">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("font")]
+    [Wire("font")]
     Font = 5,
 
     /// <summary>
@@ -10741,7 +10741,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-frame">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("frame")]
+    [Wire("frame")]
     Frame = 6,
 
     /// <summary>
@@ -10750,7 +10750,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-iframe">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("iframe")]
+    [Wire("iframe")]
     Iframe = 7,
 
     /// <summary>
@@ -10759,7 +10759,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-image">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("image")]
+    [Wire("image")]
     Image = 8,
 
     /// <summary>
@@ -10768,7 +10768,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-json">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("json")]
+    [Wire("json")]
     Json = 9,
 
     /// <summary>
@@ -10777,7 +10777,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-manifest">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("manifest")]
+    [Wire("manifest")]
     Manifest = 10,
 
     /// <summary>
@@ -10786,7 +10786,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-object">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("object")]
+    [Wire("object")]
     Object = 11,
 
     /// <summary>
@@ -10795,7 +10795,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-paintworklet">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("paintworklet")]
+    [Wire("paintworklet")]
     Paintworklet = 12,
 
     /// <summary>
@@ -10804,7 +10804,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-report">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("report")]
+    [Wire("report")]
     Report = 13,
 
     /// <summary>
@@ -10813,7 +10813,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-script">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("script")]
+    [Wire("script")]
     Script = 14,
 
     /// <summary>
@@ -10822,7 +10822,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-sharedworker">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("sharedworker")]
+    [Wire("sharedworker")]
     Sharedworker = 15,
 
     /// <summary>
@@ -10831,7 +10831,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-style">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("style")]
+    [Wire("style")]
     Style = 16,
 
     /// <summary>
@@ -10840,7 +10840,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-text">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("text")]
+    [Wire("text")]
     Text = 17,
 
     /// <summary>
@@ -10849,7 +10849,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-track">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("track")]
+    [Wire("track")]
     Track = 18,
 
     /// <summary>
@@ -10858,7 +10858,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-video">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("video")]
+    [Wire("video")]
     Video = 19,
 
     /// <summary>
@@ -10867,7 +10867,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-worker">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("worker")]
+    [Wire("worker")]
     Worker = 20,
 
     /// <summary>
@@ -10876,7 +10876,7 @@ public enum RequestDestination
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestdestination-xslt">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("xslt")]
+    [Wire("xslt")]
     Xslt = 21
 }
 
@@ -10887,7 +10887,7 @@ public enum RequestDestination
 /// <see href="https://fetch.spec.whatwg.org/#enumdef-requestduplex">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestDuplex")]
+[Wire("RequestDuplex")]
 public enum RequestDuplex
 {
     /// <summary>
@@ -10896,7 +10896,7 @@ public enum RequestDuplex
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestduplex-half">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("half")]
+    [Wire("half")]
     Half = 0
 }
 
@@ -10907,7 +10907,7 @@ public enum RequestDuplex
 /// <see href="https://fetch.spec.whatwg.org/#requestmode">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestMode")]
+[Wire("RequestMode")]
 public enum RequestMode
 {
     /// <summary>
@@ -10916,7 +10916,7 @@ public enum RequestMode
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-navigate">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("navigate")]
+    [Wire("navigate")]
     Navigate = 0,
 
     /// <summary>
@@ -10925,7 +10925,7 @@ public enum RequestMode
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-same-origin">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("same-origin")]
+    [Wire("same-origin")]
     SameOrigin = 1,
 
     /// <summary>
@@ -10934,7 +10934,7 @@ public enum RequestMode
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-no-cors">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("no-cors")]
+    [Wire("no-cors")]
     NoCors = 2,
 
     /// <summary>
@@ -10943,7 +10943,7 @@ public enum RequestMode
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestmode-cors">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("cors")]
+    [Wire("cors")]
     Cors = 3
 }
 
@@ -10954,7 +10954,7 @@ public enum RequestMode
 /// <see href="https://fetch.spec.whatwg.org/#enumdef-requestpriority">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestPriority")]
+[Wire("RequestPriority")]
 public enum RequestPriority
 {
     /// <summary>
@@ -10963,7 +10963,7 @@ public enum RequestPriority
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-high">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 0,
 
     /// <summary>
@@ -10972,7 +10972,7 @@ public enum RequestPriority
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-low">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("low")]
+    [Wire("low")]
     Low = 1,
 
     /// <summary>
@@ -10981,7 +10981,7 @@ public enum RequestPriority
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestpriority-auto">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 2
 }
 
@@ -10992,7 +10992,7 @@ public enum RequestPriority
 /// <see href="https://fetch.spec.whatwg.org/#requestredirect">Fetch Standard: 5.4 Request class</see>
 /// </remarks>
 [String]
-[ESName("RequestRedirect")]
+[Wire("RequestRedirect")]
 public enum RequestRedirect
 {
     /// <summary>
@@ -11001,7 +11001,7 @@ public enum RequestRedirect
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-follow">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("follow")]
+    [Wire("follow")]
     Follow = 0,
 
     /// <summary>
@@ -11010,7 +11010,7 @@ public enum RequestRedirect
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-error">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("error")]
+    [Wire("error")]
     Error = 1,
 
     /// <summary>
@@ -11019,7 +11019,7 @@ public enum RequestRedirect
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-requestredirect-manual">Fetch Standard: 5.4 Request class</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 2
 }
 
@@ -11030,7 +11030,7 @@ public enum RequestRedirect
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-residentkeyrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
 /// </remarks>
 [String]
-[ESName("ResidentKeyRequirement")]
+[Wire("ResidentKeyRequirement")]
 public enum ResidentKeyRequirement
 {
     /// <summary>
@@ -11039,7 +11039,7 @@ public enum ResidentKeyRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
-    [ESName("discouraged")]
+    [Wire("discouraged")]
     Discouraged = 0,
 
     /// <summary>
@@ -11048,7 +11048,7 @@ public enum ResidentKeyRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
-    [ESName("preferred")]
+    [Wire("preferred")]
     Preferred = 1,
 
     /// <summary>
@@ -11057,7 +11057,7 @@ public enum ResidentKeyRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-residentkeyrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.4.6 Resident Key Requirement Enumeration (enum ResidentKeyRequirement)</see>
     /// </remarks>
-    [ESName("required")]
+    [Wire("required")]
     Required = 2
 }
 
@@ -11068,7 +11068,7 @@ public enum ResidentKeyRequirement
 /// <see href="https://drafts.csswg.org/resize-observer-1/#enumdef-resizeobserverboxoptions">Resize Observer Module Level 1: 2.1 ResizeObserver interface</see>
 /// </remarks>
 [String]
-[ESName("ResizeObserverBoxOptions")]
+[Wire("ResizeObserverBoxOptions")]
 public enum ResizeObserverBoxOptions
 {
     /// <summary>
@@ -11077,7 +11077,7 @@ public enum ResizeObserverBoxOptions
     /// <remarks>
     /// <see href="https://drafts.csswg.org/resize-observer-1/#dom-resizeobserverboxoptions-border-box">Resize Observer Module Level 1: 2.1 ResizeObserver interface</see>
     /// </remarks>
-    [ESName("border-box")]
+    [Wire("border-box")]
     BorderBox = 0,
 
     /// <summary>
@@ -11086,7 +11086,7 @@ public enum ResizeObserverBoxOptions
     /// <remarks>
     /// <see href="https://drafts.csswg.org/resize-observer-1/#dom-resizeobserverboxoptions-content-box">Resize Observer Module Level 1: 2.1 ResizeObserver interface</see>
     /// </remarks>
-    [ESName("content-box")]
+    [Wire("content-box")]
     ContentBox = 1,
 
     /// <summary>
@@ -11095,7 +11095,7 @@ public enum ResizeObserverBoxOptions
     /// <remarks>
     /// <see href="https://drafts.csswg.org/resize-observer-1/#dom-resizeobserverboxoptions-device-pixel-content-box">Resize Observer Module Level 1: 2.1 ResizeObserver interface</see>
     /// </remarks>
-    [ESName("device-pixel-content-box")]
+    [Wire("device-pixel-content-box")]
     DevicePixelContentBox = 2
 }
 
@@ -11106,7 +11106,7 @@ public enum ResizeObserverBoxOptions
 /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#resizequality">HTML Standard: 8.11.2 The ImageBitmap interface</see>
 /// </remarks>
 [String]
-[ESName("ResizeQuality")]
+[Wire("ResizeQuality")]
 public enum ResizeQuality
 {
     /// <summary>
@@ -11115,7 +11115,7 @@ public enum ResizeQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-pixelated">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("pixelated")]
+    [Wire("pixelated")]
     Pixelated = 0,
 
     /// <summary>
@@ -11124,7 +11124,7 @@ public enum ResizeQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-low">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("low")]
+    [Wire("low")]
     Low = 1,
 
     /// <summary>
@@ -11133,7 +11133,7 @@ public enum ResizeQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-medium">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("medium")]
+    [Wire("medium")]
     Medium = 2,
 
     /// <summary>
@@ -11142,7 +11142,7 @@ public enum ResizeQuality
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-resizequality-high">HTML Standard: 8.11.2 The ImageBitmap interface</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 3
 }
 
@@ -11153,7 +11153,7 @@ public enum ResizeQuality
 /// <see href="https://fetch.spec.whatwg.org/#responsetype">Fetch Standard: 5.5 Response class</see>
 /// </remarks>
 [String]
-[ESName("ResponseType")]
+[Wire("ResponseType")]
 public enum ResponseType
 {
     /// <summary>
@@ -11162,7 +11162,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-basic">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("basic")]
+    [Wire("basic")]
     Basic = 0,
 
     /// <summary>
@@ -11171,7 +11171,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-cors">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("cors")]
+    [Wire("cors")]
     Cors = 1,
 
     /// <summary>
@@ -11180,7 +11180,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-default">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 2,
 
     /// <summary>
@@ -11189,7 +11189,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-error">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("error")]
+    [Wire("error")]
     Error = 3,
 
     /// <summary>
@@ -11198,7 +11198,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-opaque">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("opaque")]
+    [Wire("opaque")]
     Opaque = 4,
 
     /// <summary>
@@ -11207,7 +11207,7 @@ public enum ResponseType
     /// <remarks>
     /// <see href="https://fetch.spec.whatwg.org/#dom-responsetype-opaqueredirect">Fetch Standard: 5.5 Response class</see>
     /// </remarks>
-    [ESName("opaqueredirect")]
+    [Wire("opaqueredirect")]
     Opaqueredirect = 5
 }
 
@@ -11218,7 +11218,7 @@ public enum ResponseType
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewriterformat">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
 [String]
-[ESName("RewriterFormat")]
+[Wire("RewriterFormat")]
 public enum RewriterFormat
 {
     /// <summary>
@@ -11227,7 +11227,7 @@ public enum RewriterFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterformat-as-is">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("as-is")]
+    [Wire("as-is")]
     AsIs = 0,
 
     /// <summary>
@@ -11236,7 +11236,7 @@ public enum RewriterFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterformat-plain-text">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("plain-text")]
+    [Wire("plain-text")]
     PlainText = 1,
 
     /// <summary>
@@ -11245,7 +11245,7 @@ public enum RewriterFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterformat-markdown">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("markdown")]
+    [Wire("markdown")]
     Markdown = 2
 }
 
@@ -11256,7 +11256,7 @@ public enum RewriterFormat
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewriterlength">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
 [String]
-[ESName("RewriterLength")]
+[Wire("RewriterLength")]
 public enum RewriterLength
 {
     /// <summary>
@@ -11265,7 +11265,7 @@ public enum RewriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterlength-as-is">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("as-is")]
+    [Wire("as-is")]
     AsIs = 0,
 
     /// <summary>
@@ -11274,7 +11274,7 @@ public enum RewriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterlength-shorter">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("shorter")]
+    [Wire("shorter")]
     Shorter = 1,
 
     /// <summary>
@@ -11283,7 +11283,7 @@ public enum RewriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewriterlength-longer">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("longer")]
+    [Wire("longer")]
     Longer = 2
 }
 
@@ -11294,7 +11294,7 @@ public enum RewriterLength
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-rewritertone">Writing Assistance APIs: 4 The rewriter API</see>
 /// </remarks>
 [String]
-[ESName("RewriterTone")]
+[Wire("RewriterTone")]
 public enum RewriterTone
 {
     /// <summary>
@@ -11303,7 +11303,7 @@ public enum RewriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewritertone-as-is">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("as-is")]
+    [Wire("as-is")]
     AsIs = 0,
 
     /// <summary>
@@ -11312,7 +11312,7 @@ public enum RewriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewritertone-more-formal">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("more-formal")]
+    [Wire("more-formal")]
     MoreFormal = 1,
 
     /// <summary>
@@ -11321,7 +11321,7 @@ public enum RewriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-rewritertone-more-casual">Writing Assistance APIs: 4.4.3 Options</see>
     /// </remarks>
-    [ESName("more-casual")]
+    [Wire("more-casual")]
     MoreCasual = 2
 }
 
@@ -11332,7 +11332,7 @@ public enum RewriterTone
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-routersourceenum">Service Workers Nightly: 4.5 InstallEvent</see>
 /// </remarks>
 [String]
-[ESName("RouterSourceEnum")]
+[Wire("RouterSourceEnum")]
 public enum RouterSourceEnum
 {
     /// <summary>
@@ -11341,7 +11341,7 @@ public enum RouterSourceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-routersourceenum-cache">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("cache")]
+    [Wire("cache")]
     Cache = 0,
 
     /// <summary>
@@ -11350,7 +11350,7 @@ public enum RouterSourceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-routersourceenum-fetch-event">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("fetch-event")]
+    [Wire("fetch-event")]
     FetchEvent = 1,
 
     /// <summary>
@@ -11359,7 +11359,7 @@ public enum RouterSourceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-routersourceenum-network">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("network")]
+    [Wire("network")]
     Network = 2,
 
     /// <summary>
@@ -11368,7 +11368,7 @@ public enum RouterSourceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-routersourceenum-race-network-and-fetch-handler">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("race-network-and-fetch-handler")]
+    [Wire("race-network-and-fetch-handler")]
     RaceNetworkAndFetchHandler = 3
 }
 
@@ -11379,7 +11379,7 @@ public enum RouterSourceEnum
 /// <see href="https://w3c.github.io/webextensions/specification/#enumdef-runat">Web Extensions: 13.2.12 RunAt enum</see>
 /// </remarks>
 [String]
-[ESName("RunAt")]
+[Wire("RunAt")]
 public enum RunAt
 {
     /// <summary>
@@ -11388,7 +11388,7 @@ public enum RunAt
     /// <remarks>
     /// <see href="https://w3c.github.io/webextensions/specification/#dom-runat-document_start">Web Extensions: 13.2.12 RunAt enum</see>
     /// </remarks>
-    [ESName("document_start")]
+    [Wire("document_start")]
     DocumentStart = 0,
 
     /// <summary>
@@ -11397,7 +11397,7 @@ public enum RunAt
     /// <remarks>
     /// <see href="https://w3c.github.io/webextensions/specification/#dom-runat-document_end">Web Extensions: 13.2.12 RunAt enum</see>
     /// </remarks>
-    [ESName("document_end")]
+    [Wire("document_end")]
     DocumentEnd = 1,
 
     /// <summary>
@@ -11406,7 +11406,7 @@ public enum RunAt
     /// <remarks>
     /// <see href="https://w3c.github.io/webextensions/specification/#dom-runat-document_idle">Web Extensions: 13.2.12 RunAt enum</see>
     /// </remarks>
-    [ESName("document_idle")]
+    [Wire("document_idle")]
     DocumentIdle = 2
 }
 
@@ -11417,7 +11417,7 @@ public enum RunAt
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-runningstatus">Service Workers Nightly: 4.5 InstallEvent</see>
 /// </remarks>
 [String]
-[ESName("RunningStatus")]
+[Wire("RunningStatus")]
 public enum RunningStatus
 {
     /// <summary>
@@ -11426,7 +11426,7 @@ public enum RunningStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-runningstatus-running">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("running")]
+    [Wire("running")]
     Running = 0,
 
     /// <summary>
@@ -11435,7 +11435,7 @@ public enum RunningStatus
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-runningstatus-not-running">Service Workers Nightly: 4.5 InstallEvent</see>
     /// </remarks>
-    [ESName("not-running")]
+    [Wire("not-running")]
     NotRunning = 1
 }
 
@@ -11446,7 +11446,7 @@ public enum RunningStatus
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframeciphersuite">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
 [String]
-[ESName("SFrameCipherSuite")]
+[Wire("SFrameCipherSuite")]
 public enum SFrameCipherSuite
 {
     /// <summary>
@@ -11455,7 +11455,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_128_ctr_hmac_sha256_80">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_128_CTR_HMAC_SHA256_80")]
+    [Wire("AES_128_CTR_HMAC_SHA256_80")]
     AES128CTRHMACSHA25680 = 0,
 
     /// <summary>
@@ -11464,7 +11464,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_128_ctr_hmac_sha256_64">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_128_CTR_HMAC_SHA256_64")]
+    [Wire("AES_128_CTR_HMAC_SHA256_64")]
     AES128CTRHMACSHA25664 = 1,
 
     /// <summary>
@@ -11473,7 +11473,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_128_ctr_hmac_sha256_32">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_128_CTR_HMAC_SHA256_32")]
+    [Wire("AES_128_CTR_HMAC_SHA256_32")]
     AES128CTRHMACSHA25632 = 2,
 
     /// <summary>
@@ -11482,7 +11482,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_128_gcm_sha256_128">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_128_GCM_SHA256_128")]
+    [Wire("AES_128_GCM_SHA256_128")]
     AES128GCMSHA256128 = 3,
 
     /// <summary>
@@ -11491,7 +11491,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_256_gcm_sha512_128">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_256_GCM_SHA512_128")]
+    [Wire("AES_256_GCM_SHA512_128")]
     AES256GCMSHA512128 = 4,
 
     /// <summary>
@@ -11500,7 +11500,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_256_ctr_hmac_sha512_80">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_256_CTR_HMAC_SHA512_80")]
+    [Wire("AES_256_CTR_HMAC_SHA512_80")]
     AES256CTRHMACSHA51280 = 5,
 
     /// <summary>
@@ -11509,7 +11509,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_256_ctr_hmac_sha512_64">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_256_CTR_HMAC_SHA512_64")]
+    [Wire("AES_256_CTR_HMAC_SHA512_64")]
     AES256CTRHMACSHA51264 = 6,
 
     /// <summary>
@@ -11518,7 +11518,7 @@ public enum SFrameCipherSuite
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframeciphersuite-aes_256_ctr_hmac_sha512_32">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("AES_256_CTR_HMAC_SHA512_32")]
+    [Wire("AES_256_CTR_HMAC_SHA512_32")]
     AES256CTRHMACSHA51232 = 7
 }
 
@@ -11529,7 +11529,7 @@ public enum SFrameCipherSuite
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframetransformerroreventtype">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
 [String]
-[ESName("SFrameTransformErrorEventType")]
+[Wire("SFrameTransformErrorEventType")]
 public enum SFrameTransformErrorEventType
 {
     /// <summary>
@@ -11538,7 +11538,7 @@ public enum SFrameTransformErrorEventType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframetransformerroreventtype-authentication">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("authentication")]
+    [Wire("authentication")]
     Authentication = 0,
 
     /// <summary>
@@ -11547,7 +11547,7 @@ public enum SFrameTransformErrorEventType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframetransformerroreventtype-keyid">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("keyID")]
+    [Wire("keyID")]
     KeyID = 1,
 
     /// <summary>
@@ -11556,7 +11556,7 @@ public enum SFrameTransformErrorEventType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframetransformerroreventtype-syntax">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("syntax")]
+    [Wire("syntax")]
     Syntax = 2
 }
 
@@ -11567,7 +11567,7 @@ public enum SFrameTransformErrorEventType
 /// <see href="https://w3c.github.io/webrtc-encoded-transform/#enumdef-sframetype">WebRTC Encoded Transform: 3 SFrame transforms</see>
 /// </remarks>
 [String]
-[ESName("SFrameType")]
+[Wire("SFrameType")]
 public enum SFrameType
 {
     /// <summary>
@@ -11576,7 +11576,7 @@ public enum SFrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframetype-per-frame">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("per-frame")]
+    [Wire("per-frame")]
     PerFrame = 0,
 
     /// <summary>
@@ -11585,7 +11585,7 @@ public enum SFrameType
     /// <remarks>
     /// <see href="https://w3c.github.io/webrtc-encoded-transform/#dom-sframetype-per-packet">WebRTC Encoded Transform: 3 SFrame transforms</see>
     /// </remarks>
-    [ESName("per-packet")]
+    [Wire("per-packet")]
     PerPacket = 1
 }
 
@@ -11596,7 +11596,7 @@ public enum SFrameType
 /// <see href="https://privacycg.github.io/saa-non-cookie-storage/#enumdef-samesitecookiestype">Extending Storage Access API (SAA) to non-cookie storage: 2.3.9 Shared Workers</see>
 /// </remarks>
 [String]
-[ESName("SameSiteCookiesType")]
+[Wire("SameSiteCookiesType")]
 public enum SameSiteCookiesType
 {
     /// <summary>
@@ -11605,7 +11605,7 @@ public enum SameSiteCookiesType
     /// <remarks>
     /// <see href="https://privacycg.github.io/saa-non-cookie-storage/#dom-samesitecookiestype-all">Extending Storage Access API (SAA) to non-cookie storage: 2.3.9 Shared Workers</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 0,
 
     /// <summary>
@@ -11614,7 +11614,7 @@ public enum SameSiteCookiesType
     /// <remarks>
     /// <see href="https://privacycg.github.io/saa-non-cookie-storage/#dom-samesitecookiestype-none">Extending Storage Access API (SAA) to non-cookie storage: 2.3.9 Shared Workers</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 1
 }
 
@@ -11625,7 +11625,7 @@ public enum SameSiteCookiesType
 /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#sanitizerpresets">HTML Standard: 8.5 DOM parsing and serialization APIs</see>
 /// </remarks>
 [String]
-[ESName("SanitizerPresets")]
+[Wire("SanitizerPresets")]
 public enum SanitizerPresets
 {
     /// <summary>
@@ -11634,7 +11634,7 @@ public enum SanitizerPresets
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizerpresets-default">HTML Standard: 8.6.3.1 Configuration invariants</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0
 }
 
@@ -11645,7 +11645,7 @@ public enum SanitizerPresets
 /// <see href="https://wicg.github.io/idle-detection/#enumdef-screenidlestate">Idle Detection API: 2.1.2 The ScreenIdleState enum</see>
 /// </remarks>
 [String]
-[ESName("ScreenIdleState")]
+[Wire("ScreenIdleState")]
 public enum ScreenIdleState
 {
     /// <summary>
@@ -11654,7 +11654,7 @@ public enum ScreenIdleState
     /// <remarks>
     /// <see href="https://wicg.github.io/idle-detection/#dom-screenidlestate-locked">Idle Detection API: 2.1.2 The ScreenIdleState enum</see>
     /// </remarks>
-    [ESName("locked")]
+    [Wire("locked")]
     Locked = 0,
 
     /// <summary>
@@ -11663,7 +11663,7 @@ public enum ScreenIdleState
     /// <remarks>
     /// <see href="https://wicg.github.io/idle-detection/#dom-screenidlestate-unlocked">Idle Detection API: 2.1.2 The ScreenIdleState enum</see>
     /// </remarks>
-    [ESName("unlocked")]
+    [Wire("unlocked")]
     Unlocked = 1
 }
 
@@ -11674,7 +11674,7 @@ public enum ScreenIdleState
 /// <see href="https://w3c.github.io/long-animation-frames/#enumdef-scriptinvokertype">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
 /// </remarks>
 [String]
-[ESName("ScriptInvokerType")]
+[Wire("ScriptInvokerType")]
 public enum ScriptInvokerType
 {
     /// <summary>
@@ -11683,7 +11683,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-classic-script">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("classic-script")]
+    [Wire("classic-script")]
     ClassicScript = 0,
 
     /// <summary>
@@ -11692,7 +11692,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-module-script">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("module-script")]
+    [Wire("module-script")]
     ModuleScript = 1,
 
     /// <summary>
@@ -11701,7 +11701,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-event-listener">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("event-listener")]
+    [Wire("event-listener")]
     EventListener = 2,
 
     /// <summary>
@@ -11710,7 +11710,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-user-callback">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("user-callback")]
+    [Wire("user-callback")]
     UserCallback = 3,
 
     /// <summary>
@@ -11719,7 +11719,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-resolve-promise">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("resolve-promise")]
+    [Wire("resolve-promise")]
     ResolvePromise = 4,
 
     /// <summary>
@@ -11728,7 +11728,7 @@ public enum ScriptInvokerType
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptinvokertype-reject-promise">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("reject-promise")]
+    [Wire("reject-promise")]
     RejectPromise = 5
 }
 
@@ -11739,7 +11739,7 @@ public enum ScriptInvokerType
 /// <see href="https://w3c.github.io/long-animation-frames/#enumdef-scriptwindowattribution">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
 /// </remarks>
 [String]
-[ESName("ScriptWindowAttribution")]
+[Wire("ScriptWindowAttribution")]
 public enum ScriptWindowAttribution
 {
     /// <summary>
@@ -11748,7 +11748,7 @@ public enum ScriptWindowAttribution
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptwindowattribution-self">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("self")]
+    [Wire("self")]
     Self = 0,
 
     /// <summary>
@@ -11757,7 +11757,7 @@ public enum ScriptWindowAttribution
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptwindowattribution-descendant">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("descendant")]
+    [Wire("descendant")]
     Descendant = 1,
 
     /// <summary>
@@ -11766,7 +11766,7 @@ public enum ScriptWindowAttribution
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptwindowattribution-ancestor">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("ancestor")]
+    [Wire("ancestor")]
     Ancestor = 2,
 
     /// <summary>
@@ -11775,7 +11775,7 @@ public enum ScriptWindowAttribution
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptwindowattribution-same-page">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("same-page")]
+    [Wire("same-page")]
     SamePage = 3,
 
     /// <summary>
@@ -11784,7 +11784,7 @@ public enum ScriptWindowAttribution
     /// <remarks>
     /// <see href="https://w3c.github.io/long-animation-frames/#dom-scriptwindowattribution-other">Long Animation Frames API: 2.2 PerformanceScriptTiming interface</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 4
 }
 
@@ -11795,7 +11795,7 @@ public enum ScriptWindowAttribution
 /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#enumdef-scriptingpolicyviolationtype">Scripting Policy: 2.7 Reporting Violations</see>
 /// </remarks>
 [String]
-[ESName("ScriptingPolicyViolationType")]
+[Wire("ScriptingPolicyViolationType")]
 public enum ScriptingPolicyViolationType
 {
     /// <summary>
@@ -11804,7 +11804,7 @@ public enum ScriptingPolicyViolationType
     /// <remarks>
     /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#dom-scriptingpolicyviolationtype-externalscript">Scripting Policy: 2.7 Reporting Violations</see>
     /// </remarks>
-    [ESName("externalScript")]
+    [Wire("externalScript")]
     ExternalScript = 0,
 
     /// <summary>
@@ -11813,7 +11813,7 @@ public enum ScriptingPolicyViolationType
     /// <remarks>
     /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#dom-scriptingpolicyviolationtype-inlinescript">Scripting Policy: 2.7 Reporting Violations</see>
     /// </remarks>
-    [ESName("inlineScript")]
+    [Wire("inlineScript")]
     InlineScript = 1,
 
     /// <summary>
@@ -11822,7 +11822,7 @@ public enum ScriptingPolicyViolationType
     /// <remarks>
     /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#dom-scriptingpolicyviolationtype-inlineeventhandler">Scripting Policy: 2.7 Reporting Violations</see>
     /// </remarks>
-    [ESName("inlineEventHandler")]
+    [Wire("inlineEventHandler")]
     InlineEventHandler = 2,
 
     /// <summary>
@@ -11831,7 +11831,7 @@ public enum ScriptingPolicyViolationType
     /// <remarks>
     /// <see href="https://wicg.github.io/csp-next/scripting-policy.html#dom-scriptingpolicyviolationtype-eval">Scripting Policy: 2.7 Reporting Violations</see>
     /// </remarks>
-    [ESName("eval")]
+    [Wire("eval")]
     Eval = 3
 }
 
@@ -11842,7 +11842,7 @@ public enum ScriptingPolicyViolationType
 /// <see href="https://drafts.csswg.org/scroll-animations-1/#enumdef-scrollaxis">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollAxis")]
+[Wire("ScrollAxis")]
 public enum ScrollAxis
 {
     /// <summary>
@@ -11851,7 +11851,7 @@ public enum ScrollAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/scroll-animations-1/#dom-scrollaxis-block">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
     /// </remarks>
-    [ESName("block")]
+    [Wire("block")]
     Block = 0,
 
     /// <summary>
@@ -11860,7 +11860,7 @@ public enum ScrollAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/scroll-animations-1/#dom-scrollaxis-inline">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
     /// </remarks>
-    [ESName("inline")]
+    [Wire("inline")]
     Inline = 1,
 
     /// <summary>
@@ -11869,7 +11869,7 @@ public enum ScrollAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/scroll-animations-1/#dom-scrollaxis-x">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
     /// </remarks>
-    [ESName("x")]
+    [Wire("x")]
     X = 2,
 
     /// <summary>
@@ -11878,7 +11878,7 @@ public enum ScrollAxis
     /// <remarks>
     /// <see href="https://drafts.csswg.org/scroll-animations-1/#dom-scrollaxis-y">Scroll-driven Animations Module Level 1: 2.2.2 The ScrollTimeline Interface</see>
     /// </remarks>
-    [ESName("y")]
+    [Wire("y")]
     Y = 3
 }
 
@@ -11889,7 +11889,7 @@ public enum ScrollAxis
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrollbehavior">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollBehavior")]
+[Wire("ScrollBehavior")]
 public enum ScrollBehavior
 {
     /// <summary>
@@ -11898,7 +11898,7 @@ public enum ScrollBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollbehavior-auto">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -11907,7 +11907,7 @@ public enum ScrollBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollbehavior-instant">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
     /// </remarks>
-    [ESName("instant")]
+    [Wire("instant")]
     Instant = 1,
 
     /// <summary>
@@ -11916,7 +11916,7 @@ public enum ScrollBehavior
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollbehavior-smooth">CSSOM View Module Level 1: 4 Extensions to the Window Interface</see>
     /// </remarks>
-    [ESName("smooth")]
+    [Wire("smooth")]
     Smooth = 2
 }
 
@@ -11927,7 +11927,7 @@ public enum ScrollBehavior
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrollintoviewcontainer">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollIntoViewContainer")]
+[Wire("ScrollIntoViewContainer")]
 public enum ScrollIntoViewContainer
 {
     /// <summary>
@@ -11936,7 +11936,7 @@ public enum ScrollIntoViewContainer
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollintoviewcontainer-all">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 0,
 
     /// <summary>
@@ -11945,7 +11945,7 @@ public enum ScrollIntoViewContainer
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrollintoviewcontainer-nearest">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("nearest")]
+    [Wire("nearest")]
     Nearest = 1
 }
 
@@ -11956,7 +11956,7 @@ public enum ScrollIntoViewContainer
 /// <see href="https://drafts.csswg.org/cssom-view-1/#enumdef-scrolllogicalposition">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollLogicalPosition")]
+[Wire("ScrollLogicalPosition")]
 public enum ScrollLogicalPosition
 {
     /// <summary>
@@ -11965,7 +11965,7 @@ public enum ScrollLogicalPosition
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrolllogicalposition-start">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("start")]
+    [Wire("start")]
     Start = 0,
 
     /// <summary>
@@ -11974,7 +11974,7 @@ public enum ScrollLogicalPosition
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrolllogicalposition-center">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("center")]
+    [Wire("center")]
     Center = 1,
 
     /// <summary>
@@ -11983,7 +11983,7 @@ public enum ScrollLogicalPosition
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrolllogicalposition-end">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("end")]
+    [Wire("end")]
     End = 2,
 
     /// <summary>
@@ -11992,7 +11992,7 @@ public enum ScrollLogicalPosition
     /// <remarks>
     /// <see href="https://drafts.csswg.org/cssom-view-1/#dom-scrolllogicalposition-nearest">CSSOM View Module Level 1: 6 Extensions to the Element Interface</see>
     /// </remarks>
-    [ESName("nearest")]
+    [Wire("nearest")]
     Nearest = 3
 }
 
@@ -12003,7 +12003,7 @@ public enum ScrollLogicalPosition
 /// <see href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#scrollrestoration">HTML Standard: 7.2.5 The History interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollRestoration")]
+[Wire("ScrollRestoration")]
 public enum ScrollRestoration
 {
     /// <summary>
@@ -12012,7 +12012,7 @@ public enum ScrollRestoration
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#dom-scrollrestoration-auto">HTML Standard: 7.4.1.1 Session history entries</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0,
 
     /// <summary>
@@ -12021,7 +12021,7 @@ public enum ScrollRestoration
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#dom-scrollrestoration-manual">HTML Standard: 7.4.1.1 Session history entries</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 1
 }
 
@@ -12032,7 +12032,7 @@ public enum ScrollRestoration
 /// <see href="https://w3c.github.io/webvtt/#enumdef-scrollsetting">WebVTT: The Web Video Text Tracks Format: 9.2 The VTTRegion interface</see>
 /// </remarks>
 [String]
-[ESName("ScrollSetting")]
+[Wire("ScrollSetting")]
 public enum ScrollSetting
 {
     /// <summary>
@@ -12041,7 +12041,7 @@ public enum ScrollSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/">WebVTT: The Web Video Text Tracks Format: ScrollSetting.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -12050,7 +12050,7 @@ public enum ScrollSetting
     /// <remarks>
     /// <see href="https://w3c.github.io/webvtt/#dom-scrollsetting-up">WebVTT: The Web Video Text Tracks Format: 9.2 The VTTRegion interface</see>
     /// </remarks>
-    [ESName("up")]
+    [Wire("up")]
     Up = 1
 }
 
@@ -12061,7 +12061,7 @@ public enum ScrollSetting
 /// <see href="https://w3c.github.io/secure-payment-confirmation/#enumdef-securepaymentconfirmationavailability">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
 /// </remarks>
 [String]
-[ESName("SecurePaymentConfirmationAvailability")]
+[Wire("SecurePaymentConfirmationAvailability")]
 public enum SecurePaymentConfirmationAvailability
 {
     /// <summary>
@@ -12070,7 +12070,7 @@ public enum SecurePaymentConfirmationAvailability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationavailability-available">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
     /// </remarks>
-    [ESName("available")]
+    [Wire("available")]
     Available = 0,
 
     /// <summary>
@@ -12079,7 +12079,7 @@ public enum SecurePaymentConfirmationAvailability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationavailability-unavailable-unknown-reason">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
     /// </remarks>
-    [ESName("unavailable-unknown-reason")]
+    [Wire("unavailable-unknown-reason")]
     UnavailableUnknownReason = 1,
 
     /// <summary>
@@ -12088,7 +12088,7 @@ public enum SecurePaymentConfirmationAvailability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationavailability-unavailable-feature-not-enabled">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
     /// </remarks>
-    [ESName("unavailable-feature-not-enabled")]
+    [Wire("unavailable-feature-not-enabled")]
     UnavailableFeatureNotEnabled = 2,
 
     /// <summary>
@@ -12097,7 +12097,7 @@ public enum SecurePaymentConfirmationAvailability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationavailability-unavailable-no-permission-policy">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
     /// </remarks>
-    [ESName("unavailable-no-permission-policy")]
+    [Wire("unavailable-no-permission-policy")]
     UnavailableNoPermissionPolicy = 3,
 
     /// <summary>
@@ -12106,7 +12106,7 @@ public enum SecurePaymentConfirmationAvailability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationavailability-unavailable-no-user-verifying-platform-authenticator">Secure Payment Confirmation: 4.6 Checking if Secure Payment Confirmation is available</see>
     /// </remarks>
-    [ESName("unavailable-no-user-verifying-platform-authenticator")]
+    [Wire("unavailable-no-user-verifying-platform-authenticator")]
     UnavailableNoUserVerifyingPlatformAuthenticator = 4
 }
 
@@ -12117,7 +12117,7 @@ public enum SecurePaymentConfirmationAvailability
 /// <see href="https://w3c.github.io/secure-payment-confirmation/#enumdef-securepaymentconfirmationcapability">Secure Payment Confirmation: 4.7.1 SecurePaymentConfirmationCapability Enumeration</see>
 /// </remarks>
 [String]
-[ESName("SecurePaymentConfirmationCapability")]
+[Wire("SecurePaymentConfirmationCapability")]
 public enum SecurePaymentConfirmationCapability
 {
     /// <summary>
@@ -12126,7 +12126,7 @@ public enum SecurePaymentConfirmationCapability
     /// <remarks>
     /// <see href="https://w3c.github.io/secure-payment-confirmation/#dom-securepaymentconfirmationcapability-browserboundkeyhardware">Secure Payment Confirmation: 4.7.1 SecurePaymentConfirmationCapability Enumeration</see>
     /// </remarks>
-    [ESName("browserBoundKeyHardware")]
+    [Wire("browserBoundKeyHardware")]
     BrowserBoundKeyHardware = 0
 }
 
@@ -12137,7 +12137,7 @@ public enum SecurePaymentConfirmationCapability
 /// <see href="https://w3c.github.io/webappsec-csp/#enumdef-securitypolicyviolationeventdisposition">Content Security Policy Level 3: 5.1 Violation DOM Events</see>
 /// </remarks>
 [String]
-[ESName("SecurityPolicyViolationEventDisposition")]
+[Wire("SecurityPolicyViolationEventDisposition")]
 public enum SecurityPolicyViolationEventDisposition
 {
     /// <summary>
@@ -12146,7 +12146,7 @@ public enum SecurityPolicyViolationEventDisposition
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-csp/#dom-securitypolicyviolationeventdisposition-enforce">Content Security Policy Level 3: 5.1 Violation DOM Events</see>
     /// </remarks>
-    [ESName("enforce")]
+    [Wire("enforce")]
     Enforce = 0,
 
     /// <summary>
@@ -12155,7 +12155,7 @@ public enum SecurityPolicyViolationEventDisposition
     /// <remarks>
     /// <see href="https://w3c.github.io/webappsec-csp/#dom-securitypolicyviolationeventdisposition-report">Content Security Policy Level 3: 5.1 Violation DOM Events</see>
     /// </remarks>
-    [ESName("report")]
+    [Wire("report")]
     Report = 1
 }
 
@@ -12166,7 +12166,7 @@ public enum SecurityPolicyViolationEventDisposition
 /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype">Media Capture and Streams Extensions: 17.2 Segment</see>
 /// </remarks>
 [String]
-[ESName("SegmentType")]
+[Wire("SegmentType")]
 public enum SegmentType
 {
     /// <summary>
@@ -12175,7 +12175,7 @@ public enum SegmentType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype-human-face">Media Capture and Streams Extensions: Dictionary Segment Members</see>
     /// </remarks>
-    [ESName("human-face")]
+    [Wire("human-face")]
     HumanFace = 0,
 
     /// <summary>
@@ -12184,7 +12184,7 @@ public enum SegmentType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype-left-eye">Media Capture and Streams Extensions: Dictionary Segment Members</see>
     /// </remarks>
-    [ESName("left-eye")]
+    [Wire("left-eye")]
     LeftEye = 1,
 
     /// <summary>
@@ -12193,7 +12193,7 @@ public enum SegmentType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype-right-eye">Media Capture and Streams Extensions: Dictionary Segment Members</see>
     /// </remarks>
-    [ESName("right-eye")]
+    [Wire("right-eye")]
     RightEye = 2,
 
     /// <summary>
@@ -12202,7 +12202,7 @@ public enum SegmentType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype-eye">Media Capture and Streams Extensions: Dictionary Segment Members</see>
     /// </remarks>
-    [ESName("eye")]
+    [Wire("eye")]
     Eye = 3,
 
     /// <summary>
@@ -12211,7 +12211,7 @@ public enum SegmentType
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-extensions/#dom-segmenttype-mouth">Media Capture and Streams Extensions: Dictionary Segment Members</see>
     /// </remarks>
-    [ESName("mouth")]
+    [Wire("mouth")]
     Mouth = 4
 }
 
@@ -12222,7 +12222,7 @@ public enum SegmentType
 /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#selectionmode">HTML Standard: 4.10.20 APIs for the text control selections</see>
 /// </remarks>
 [String]
-[ESName("SelectionMode")]
+[Wire("SelectionMode")]
 public enum SelectionMode
 {
     /// <summary>
@@ -12231,7 +12231,7 @@ public enum SelectionMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-select">HTML Standard: 4.10.20 APIs for the text control selections</see>
     /// </remarks>
-    [ESName("select")]
+    [Wire("select")]
     Select = 0,
 
     /// <summary>
@@ -12240,7 +12240,7 @@ public enum SelectionMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-start">HTML Standard: 4.10.20 APIs for the text control selections</see>
     /// </remarks>
-    [ESName("start")]
+    [Wire("start")]
     Start = 1,
 
     /// <summary>
@@ -12249,7 +12249,7 @@ public enum SelectionMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-end">HTML Standard: 4.10.20 APIs for the text control selections</see>
     /// </remarks>
-    [ESName("end")]
+    [Wire("end")]
     End = 2,
 
     /// <summary>
@@ -12258,7 +12258,7 @@ public enum SelectionMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-selectionmode-preserve">HTML Standard: 4.10.20 APIs for the text control selections</see>
     /// </remarks>
-    [ESName("preserve")]
+    [Wire("preserve")]
     Preserve = 3
 }
 
@@ -12269,7 +12269,7 @@ public enum SelectionMode
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-selfcapturepreferenceenum">Screen Capture: 5.4.4 SelfCapturePreferenceEnum</see>
 /// </remarks>
 [String]
-[ESName("SelfCapturePreferenceEnum")]
+[Wire("SelfCapturePreferenceEnum")]
 public enum SelfCapturePreferenceEnum
 {
     /// <summary>
@@ -12278,7 +12278,7 @@ public enum SelfCapturePreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SelfCapturePreferenceEnum.include">Screen Capture: 5.4.4 SelfCapturePreferenceEnum</see>
     /// </remarks>
-    [ESName("include")]
+    [Wire("include")]
     Include = 0,
 
     /// <summary>
@@ -12287,7 +12287,7 @@ public enum SelfCapturePreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SelfCapturePreferenceEnum.exclude">Screen Capture: 5.4.4 SelfCapturePreferenceEnum</see>
     /// </remarks>
-    [ESName("exclude")]
+    [Wire("exclude")]
     Exclude = 1
 }
 
@@ -12298,7 +12298,7 @@ public enum SelfCapturePreferenceEnum
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker/state">MDN Web Docs: ServiceWorkerState</see>
 /// </remarks>
 [String]
-[ESName("ServiceWorkerState")]
+[Wire("ServiceWorkerState")]
 public enum ServiceWorkerState
 {
     /// <summary>
@@ -12307,7 +12307,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-parsed">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("parsed")]
+    [Wire("parsed")]
     Parsed = 0,
 
     /// <summary>
@@ -12316,7 +12316,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-installing">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("installing")]
+    [Wire("installing")]
     Installing = 1,
 
     /// <summary>
@@ -12325,7 +12325,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-installed">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("installed")]
+    [Wire("installed")]
     Installed = 2,
 
     /// <summary>
@@ -12334,7 +12334,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-activating">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("activating")]
+    [Wire("activating")]
     Activating = 3,
 
     /// <summary>
@@ -12343,7 +12343,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-activated">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("activated")]
+    [Wire("activated")]
     Activated = 4,
 
     /// <summary>
@@ -12352,7 +12352,7 @@ public enum ServiceWorkerState
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerstate-redundant">Service Workers Nightly: 3.1 ServiceWorker</see>
     /// </remarks>
-    [ESName("redundant")]
+    [Wire("redundant")]
     Redundant = 5
 }
 
@@ -12363,7 +12363,7 @@ public enum ServiceWorkerState
 /// <see href="https://w3c.github.io/ServiceWorker/#enumdef-serviceworkerupdateviacache">Service Workers Nightly: 3.2 ServiceWorkerRegistration</see>
 /// </remarks>
 [String]
-[ESName("ServiceWorkerUpdateViaCache")]
+[Wire("ServiceWorkerUpdateViaCache")]
 public enum ServiceWorkerUpdateViaCache
 {
     /// <summary>
@@ -12372,7 +12372,7 @@ public enum ServiceWorkerUpdateViaCache
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerupdateviacache-imports">Service Workers Nightly: 3.2 ServiceWorkerRegistration</see>
     /// </remarks>
-    [ESName("imports")]
+    [Wire("imports")]
     Imports = 0,
 
     /// <summary>
@@ -12381,7 +12381,7 @@ public enum ServiceWorkerUpdateViaCache
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerupdateviacache-all">Service Workers Nightly: 3.2 ServiceWorkerRegistration</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 1,
 
     /// <summary>
@@ -12390,7 +12390,7 @@ public enum ServiceWorkerUpdateViaCache
     /// <remarks>
     /// <see href="https://w3c.github.io/ServiceWorker/#dom-serviceworkerupdateviacache-none">Service Workers Nightly: 3.2 ServiceWorkerRegistration</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 2
 }
 
@@ -12401,7 +12401,7 @@ public enum ServiceWorkerUpdateViaCache
 /// <see href="https://dom.spec.whatwg.org/#enumdef-shadowrootmode">DOM Standard: 4.8 Interface ShadowRoot</see>
 /// </remarks>
 [String]
-[ESName("ShadowRootMode")]
+[Wire("ShadowRootMode")]
 public enum ShadowRootMode
 {
     /// <summary>
@@ -12410,7 +12410,7 @@ public enum ShadowRootMode
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-shadowrootmode-open">DOM Standard: 4.8 Interface ShadowRoot</see>
     /// </remarks>
-    [ESName("open")]
+    [Wire("open")]
     Open = 0,
 
     /// <summary>
@@ -12419,7 +12419,7 @@ public enum ShadowRootMode
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-shadowrootmode-closed">DOM Standard: 4.8 Interface ShadowRoot</see>
     /// </remarks>
-    [ESName("closed")]
+    [Wire("closed")]
     Closed = 1
 }
 
@@ -12430,7 +12430,7 @@ public enum ShadowRootMode
 /// <see href="https://dom.spec.whatwg.org/#enumdef-slotassignmentmode">DOM Standard: 4.8 Interface ShadowRoot</see>
 /// </remarks>
 [String]
-[ESName("SlotAssignmentMode")]
+[Wire("SlotAssignmentMode")]
 public enum SlotAssignmentMode
 {
     /// <summary>
@@ -12439,7 +12439,7 @@ public enum SlotAssignmentMode
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-slotassignmentmode-manual">DOM Standard: 4.8 Interface ShadowRoot</see>
     /// </remarks>
-    [ESName("manual")]
+    [Wire("manual")]
     Manual = 0,
 
     /// <summary>
@@ -12448,7 +12448,7 @@ public enum SlotAssignmentMode
     /// <remarks>
     /// <see href="https://dom.spec.whatwg.org/#dom-slotassignmentmode-named">DOM Standard: 4.8 Interface ShadowRoot</see>
     /// </remarks>
-    [ESName("named")]
+    [Wire("named")]
     Named = 1
 }
 
@@ -12459,7 +12459,7 @@ public enum SlotAssignmentMode
 /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#enumdef-spatialnavigationdirection">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
 /// </remarks>
 [String]
-[ESName("SpatialNavigationDirection")]
+[Wire("SpatialNavigationDirection")]
 public enum SpatialNavigationDirection
 {
     /// <summary>
@@ -12468,7 +12468,7 @@ public enum SpatialNavigationDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-spatialnavigationdirection-up">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
     /// </remarks>
-    [ESName("up")]
+    [Wire("up")]
     Up = 0,
 
     /// <summary>
@@ -12477,7 +12477,7 @@ public enum SpatialNavigationDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-spatialnavigationdirection-down">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
     /// </remarks>
-    [ESName("down")]
+    [Wire("down")]
     Down = 1,
 
     /// <summary>
@@ -12486,7 +12486,7 @@ public enum SpatialNavigationDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-spatialnavigationdirection-left">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 2,
 
     /// <summary>
@@ -12495,7 +12495,7 @@ public enum SpatialNavigationDirection
     /// <remarks>
     /// <see href="https://drafts.csswg.org/css-spatial-nav-1/#dom-spatialnavigationdirection-right">CSS Spatial Navigation Module Level 1: 5.1 Triggering Navigation Programmatically</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 3
 }
 
@@ -12506,7 +12506,7 @@ public enum SpatialNavigationDirection
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionavailabilitystatus">Web Speech API: 4.1 The SpeechRecognition Interface</see>
 /// </remarks>
 [String]
-[ESName("SpeechRecognitionAvailabilityStatus")]
+[Wire("SpeechRecognitionAvailabilityStatus")]
 public enum SpeechRecognitionAvailabilityStatus
 {
     /// <summary>
@@ -12515,7 +12515,7 @@ public enum SpeechRecognitionAvailabilityStatus
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-unavailable">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
     /// </remarks>
-    [ESName("unavailable")]
+    [Wire("unavailable")]
     Unavailable = 0,
 
     /// <summary>
@@ -12524,7 +12524,7 @@ public enum SpeechRecognitionAvailabilityStatus
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-downloadable">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
     /// </remarks>
-    [ESName("downloadable")]
+    [Wire("downloadable")]
     Downloadable = 1,
 
     /// <summary>
@@ -12533,7 +12533,7 @@ public enum SpeechRecognitionAvailabilityStatus
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-downloading">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
     /// </remarks>
-    [ESName("downloading")]
+    [Wire("downloading")]
     Downloading = 2,
 
     /// <summary>
@@ -12542,7 +12542,7 @@ public enum SpeechRecognitionAvailabilityStatus
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionavailabilitystatus-available">Web Speech API: 4.1.3 SpeechRecognitionAvailabilityStatus Enum Values</see>
     /// </remarks>
-    [ESName("available")]
+    [Wire("available")]
     Available = 3
 }
 
@@ -12553,7 +12553,7 @@ public enum SpeechRecognitionAvailabilityStatus
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionerrorcode">Web Speech API: 4.1 The SpeechRecognition Interface</see>
 /// </remarks>
 [String]
-[ESName("SpeechRecognitionErrorCode")]
+[Wire("SpeechRecognitionErrorCode")]
 public enum SpeechRecognitionErrorCode
 {
     /// <summary>
@@ -12562,7 +12562,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-no-speech">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("no-speech")]
+    [Wire("no-speech")]
     NoSpeech = 0,
 
     /// <summary>
@@ -12571,7 +12571,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-aborted">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("aborted")]
+    [Wire("aborted")]
     Aborted = 1,
 
     /// <summary>
@@ -12580,7 +12580,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-audio-capture">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("audio-capture")]
+    [Wire("audio-capture")]
     AudioCapture = 2,
 
     /// <summary>
@@ -12589,7 +12589,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-network">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("network")]
+    [Wire("network")]
     Network = 3,
 
     /// <summary>
@@ -12598,7 +12598,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-not-allowed">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("not-allowed")]
+    [Wire("not-allowed")]
     NotAllowed = 4,
 
     /// <summary>
@@ -12607,7 +12607,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-service-not-allowed">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("service-not-allowed")]
+    [Wire("service-not-allowed")]
     ServiceNotAllowed = 5,
 
     /// <summary>
@@ -12616,7 +12616,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-language-not-supported">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("language-not-supported")]
+    [Wire("language-not-supported")]
     LanguageNotSupported = 6,
 
     /// <summary>
@@ -12625,7 +12625,7 @@ public enum SpeechRecognitionErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionerrorcode-phrases-not-supported">Web Speech API: 4.1.6 SpeechRecognitionErrorEvent</see>
     /// </remarks>
-    [ESName("phrases-not-supported")]
+    [Wire("phrases-not-supported")]
     PhrasesNotSupported = 7
 }
 
@@ -12636,7 +12636,7 @@ public enum SpeechRecognitionErrorCode
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechrecognitionquality">Web Speech API: 4.1 The SpeechRecognition Interface</see>
 /// </remarks>
 [String]
-[ESName("SpeechRecognitionQuality")]
+[Wire("SpeechRecognitionQuality")]
 public enum SpeechRecognitionQuality
 {
     /// <summary>
@@ -12645,7 +12645,7 @@ public enum SpeechRecognitionQuality
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionquality-command">Web Speech API: 4.1.4 SpeechRecognitionQuality Enum Values</see>
     /// </remarks>
-    [ESName("command")]
+    [Wire("command")]
     Command = 0,
 
     /// <summary>
@@ -12654,7 +12654,7 @@ public enum SpeechRecognitionQuality
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionquality-dictation">Web Speech API: 4.1.4 SpeechRecognitionQuality Enum Values</see>
     /// </remarks>
-    [ESName("dictation")]
+    [Wire("dictation")]
     Dictation = 1,
 
     /// <summary>
@@ -12663,7 +12663,7 @@ public enum SpeechRecognitionQuality
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechrecognitionquality-conversation">Web Speech API: 4.1.4 SpeechRecognitionQuality Enum Values</see>
     /// </remarks>
-    [ESName("conversation")]
+    [Wire("conversation")]
     Conversation = 2
 }
 
@@ -12674,7 +12674,7 @@ public enum SpeechRecognitionQuality
 /// <see href="https://webaudio.github.io/web-speech-api/#enumdef-speechsynthesiserrorcode">Web Speech API: 4.2 The SpeechSynthesis Interface</see>
 /// </remarks>
 [String]
-[ESName("SpeechSynthesisErrorCode")]
+[Wire("SpeechSynthesisErrorCode")]
 public enum SpeechSynthesisErrorCode
 {
     /// <summary>
@@ -12683,7 +12683,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-canceled">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("canceled")]
+    [Wire("canceled")]
     Canceled = 0,
 
     /// <summary>
@@ -12692,7 +12692,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-interrupted">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("interrupted")]
+    [Wire("interrupted")]
     Interrupted = 1,
 
     /// <summary>
@@ -12701,7 +12701,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-audio-busy">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("audio-busy")]
+    [Wire("audio-busy")]
     AudioBusy = 2,
 
     /// <summary>
@@ -12710,7 +12710,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-audio-hardware">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("audio-hardware")]
+    [Wire("audio-hardware")]
     AudioHardware = 3,
 
     /// <summary>
@@ -12719,7 +12719,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-network">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("network")]
+    [Wire("network")]
     Network = 4,
 
     /// <summary>
@@ -12728,7 +12728,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-synthesis-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("synthesis-unavailable")]
+    [Wire("synthesis-unavailable")]
     SynthesisUnavailable = 5,
 
     /// <summary>
@@ -12737,7 +12737,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-synthesis-failed">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("synthesis-failed")]
+    [Wire("synthesis-failed")]
     SynthesisFailed = 6,
 
     /// <summary>
@@ -12746,7 +12746,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-language-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("language-unavailable")]
+    [Wire("language-unavailable")]
     LanguageUnavailable = 7,
 
     /// <summary>
@@ -12755,7 +12755,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-voice-unavailable">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("voice-unavailable")]
+    [Wire("voice-unavailable")]
     VoiceUnavailable = 8,
 
     /// <summary>
@@ -12764,7 +12764,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-text-too-long">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("text-too-long")]
+    [Wire("text-too-long")]
     TextTooLong = 9,
 
     /// <summary>
@@ -12773,7 +12773,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-invalid-argument">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("invalid-argument")]
+    [Wire("invalid-argument")]
     InvalidArgument = 10,
 
     /// <summary>
@@ -12782,7 +12782,7 @@ public enum SpeechSynthesisErrorCode
     /// <remarks>
     /// <see href="https://webaudio.github.io/web-speech-api/#dom-speechsynthesiserrorcode-not-allowed">Web Speech API: 4.2.7 SpeechSynthesisErrorEvent Attributes</see>
     /// </remarks>
-    [ESName("not-allowed")]
+    [Wire("not-allowed")]
     NotAllowed = 11
 }
 
@@ -12793,7 +12793,7 @@ public enum SpeechSynthesisErrorCode
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizerformat">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
 [String]
-[ESName("SummarizerFormat")]
+[Wire("SummarizerFormat")]
 public enum SummarizerFormat
 {
     /// <summary>
@@ -12802,7 +12802,7 @@ public enum SummarizerFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerformat-plain-text">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("plain-text")]
+    [Wire("plain-text")]
     PlainText = 0,
 
     /// <summary>
@@ -12811,7 +12811,7 @@ public enum SummarizerFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerformat-markdown">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("markdown")]
+    [Wire("markdown")]
     Markdown = 1
 }
 
@@ -12822,7 +12822,7 @@ public enum SummarizerFormat
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizerlength">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
 [String]
-[ESName("SummarizerLength")]
+[Wire("SummarizerLength")]
 public enum SummarizerLength
 {
     /// <summary>
@@ -12831,7 +12831,7 @@ public enum SummarizerLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerlength-short">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("short")]
+    [Wire("short")]
     Short = 0,
 
     /// <summary>
@@ -12840,7 +12840,7 @@ public enum SummarizerLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerlength-medium">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("medium")]
+    [Wire("medium")]
     Medium = 1,
 
     /// <summary>
@@ -12849,7 +12849,7 @@ public enum SummarizerLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizerlength-long">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("long")]
+    [Wire("long")]
     Long = 2
 }
 
@@ -12860,7 +12860,7 @@ public enum SummarizerLength
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-summarizertype">Writing Assistance APIs: 2 The summarizer API</see>
 /// </remarks>
 [String]
-[ESName("SummarizerType")]
+[Wire("SummarizerType")]
 public enum SummarizerType
 {
     /// <summary>
@@ -12869,7 +12869,7 @@ public enum SummarizerType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-tldr">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("tldr")]
+    [Wire("tldr")]
     Tldr = 0,
 
     /// <summary>
@@ -12878,7 +12878,7 @@ public enum SummarizerType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-teaser">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("teaser")]
+    [Wire("teaser")]
     Teaser = 1,
 
     /// <summary>
@@ -12887,7 +12887,7 @@ public enum SummarizerType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-key-points">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("key-points")]
+    [Wire("key-points")]
     KeyPoints = 2,
 
     /// <summary>
@@ -12896,7 +12896,7 @@ public enum SummarizerType
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-summarizertype-headline">Writing Assistance APIs: 2.4.3 Options</see>
     /// </remarks>
-    [ESName("headline")]
+    [Wire("headline")]
     Headline = 3
 }
 
@@ -12907,7 +12907,7 @@ public enum SummarizerType
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-surfaceswitchingpreferenceenum">Screen Capture: 5.4.7 SurfaceSwitchingPreferenceEnum</see>
 /// </remarks>
 [String]
-[ESName("SurfaceSwitchingPreferenceEnum")]
+[Wire("SurfaceSwitchingPreferenceEnum")]
 public enum SurfaceSwitchingPreferenceEnum
 {
     /// <summary>
@@ -12916,7 +12916,7 @@ public enum SurfaceSwitchingPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SurfaceSwitchingPreferenceEnum.include">Screen Capture: 5.4.7 SurfaceSwitchingPreferenceEnum</see>
     /// </remarks>
-    [ESName("include")]
+    [Wire("include")]
     Include = 0,
 
     /// <summary>
@@ -12925,7 +12925,7 @@ public enum SurfaceSwitchingPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SurfaceSwitchingPreferenceEnum.exclude">Screen Capture: 5.4.7 SurfaceSwitchingPreferenceEnum</see>
     /// </remarks>
-    [ESName("exclude")]
+    [Wire("exclude")]
     Exclude = 1
 }
 
@@ -12936,7 +12936,7 @@ public enum SurfaceSwitchingPreferenceEnum
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-systemaudiopreferenceenum">Screen Capture: 5.4.5 SystemAudioPreferenceEnum</see>
 /// </remarks>
 [String]
-[ESName("SystemAudioPreferenceEnum")]
+[Wire("SystemAudioPreferenceEnum")]
 public enum SystemAudioPreferenceEnum
 {
     /// <summary>
@@ -12945,7 +12945,7 @@ public enum SystemAudioPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SystemAudioPreferenceEnum.include">Screen Capture: 5.4.5 SystemAudioPreferenceEnum</see>
     /// </remarks>
-    [ESName("include")]
+    [Wire("include")]
     Include = 0,
 
     /// <summary>
@@ -12954,7 +12954,7 @@ public enum SystemAudioPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-SystemAudioPreferenceEnum.exclude">Screen Capture: 5.4.5 SystemAudioPreferenceEnum</see>
     /// </remarks>
-    [ESName("exclude")]
+    [Wire("exclude")]
     Exclude = 1
 }
 
@@ -12965,7 +12965,7 @@ public enum SystemAudioPreferenceEnum
 /// <see href="https://wicg.github.io/scheduling-apis/#enumdef-taskpriority">Prioritized Task Scheduling: 2.1 Task and Continuation Priorities</see>
 /// </remarks>
 [String]
-[ESName("TaskPriority")]
+[Wire("TaskPriority")]
 public enum TaskPriority
 {
     /// <summary>
@@ -12974,7 +12974,7 @@ public enum TaskPriority
     /// <remarks>
     /// <see href="https://wicg.github.io/scheduling-apis/#dom-taskpriority-user-blocking">Prioritized Task Scheduling: 2.1 Task and Continuation Priorities</see>
     /// </remarks>
-    [ESName("user-blocking")]
+    [Wire("user-blocking")]
     UserBlocking = 0,
 
     /// <summary>
@@ -12983,7 +12983,7 @@ public enum TaskPriority
     /// <remarks>
     /// <see href="https://wicg.github.io/scheduling-apis/#dom-taskpriority-user-visible">Prioritized Task Scheduling: 2.1 Task and Continuation Priorities</see>
     /// </remarks>
-    [ESName("user-visible")]
+    [Wire("user-visible")]
     UserVisible = 1,
 
     /// <summary>
@@ -12992,7 +12992,7 @@ public enum TaskPriority
     /// <remarks>
     /// <see href="https://wicg.github.io/scheduling-apis/#dom-taskpriority-background">Prioritized Task Scheduling: 2.1 Task and Continuation Priorities</see>
     /// </remarks>
-    [ESName("background")]
+    [Wire("background")]
     Background = 2
 }
 
@@ -13003,7 +13003,7 @@ public enum TaskPriority
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#texttrackkind">HTML Standard: 4.8.11.11.5 Text track API</see>
 /// </remarks>
 [String]
-[ESName("TextTrackKind")]
+[Wire("TextTrackKind")]
 public enum TextTrackKind
 {
     /// <summary>
@@ -13012,7 +13012,7 @@ public enum TextTrackKind
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: TextTrackKind.subtitles</see>
     /// </remarks>
-    [ESName("subtitles")]
+    [Wire("subtitles")]
     Subtitles = 0,
 
     /// <summary>
@@ -13021,7 +13021,7 @@ public enum TextTrackKind
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: TextTrackKind.captions</see>
     /// </remarks>
-    [ESName("captions")]
+    [Wire("captions")]
     Captions = 1,
 
     /// <summary>
@@ -13030,7 +13030,7 @@ public enum TextTrackKind
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: TextTrackKind.descriptions</see>
     /// </remarks>
-    [ESName("descriptions")]
+    [Wire("descriptions")]
     Descriptions = 2,
 
     /// <summary>
@@ -13039,7 +13039,7 @@ public enum TextTrackKind
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: TextTrackKind.chapters</see>
     /// </remarks>
-    [ESName("chapters")]
+    [Wire("chapters")]
     Chapters = 3,
 
     /// <summary>
@@ -13048,7 +13048,7 @@ public enum TextTrackKind
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: TextTrackKind.metadata</see>
     /// </remarks>
-    [ESName("metadata")]
+    [Wire("metadata")]
     Metadata = 4
 }
 
@@ -13059,7 +13059,7 @@ public enum TextTrackKind
 /// <see href="https://html.spec.whatwg.org/multipage/media.html#texttrackmode">HTML Standard: 4.8.11.11.5 Text track API</see>
 /// </remarks>
 [String]
-[ESName("TextTrackMode")]
+[Wire("TextTrackMode")]
 public enum TextTrackMode
 {
     /// <summary>
@@ -13068,7 +13068,7 @@ public enum TextTrackMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-disabled">HTML Standard: 4.8.11.11.5 Text track API</see>
     /// </remarks>
-    [ESName("disabled")]
+    [Wire("disabled")]
     Disabled = 0,
 
     /// <summary>
@@ -13077,7 +13077,7 @@ public enum TextTrackMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-hidden">HTML Standard: 4.8.11.11.5 Text track API</see>
     /// </remarks>
-    [ESName("hidden")]
+    [Wire("hidden")]
     Hidden = 1,
 
     /// <summary>
@@ -13086,7 +13086,7 @@ public enum TextTrackMode
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrack-showing">HTML Standard: 4.8.11.11.5 Text track API</see>
     /// </remarks>
-    [ESName("showing")]
+    [Wire("showing")]
     Showing = 2
 }
 
@@ -13097,7 +13097,7 @@ public enum TextTrackMode
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-tokenbindingstatus">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
 /// </remarks>
 [String]
-[ESName("TokenBindingStatus")]
+[Wire("TokenBindingStatus")]
 public enum TokenBindingStatus
 {
     /// <summary>
@@ -13106,7 +13106,7 @@ public enum TokenBindingStatus
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-tokenbindingstatus-present">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
     /// </remarks>
-    [ESName("present")]
+    [Wire("present")]
     Present = 0,
 
     /// <summary>
@@ -13115,7 +13115,7 @@ public enum TokenBindingStatus
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-tokenbindingstatus-supported">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.1 Client Data Used in WebAuthn Signatures (dictionary CollectedClientData)</see>
     /// </remarks>
-    [ESName("supported")]
+    [Wire("supported")]
     Supported = 1
 }
 
@@ -13126,7 +13126,7 @@ public enum TokenBindingStatus
 /// <see href="https://wicg.github.io/trust-token-api/#enumdef-tokenversion">Private State Token API: Private State Token API</see>
 /// </remarks>
 [String]
-[ESName("TokenVersion")]
+[Wire("TokenVersion")]
 public enum TokenVersion
 {
     /// <summary>
@@ -13135,7 +13135,7 @@ public enum TokenVersion
     /// <remarks>
     /// <see href="https://wicg.github.io/trust-token-api/#dom-tokenversion-1">Private State Token API: Private State Token API</see>
     /// </remarks>
-    [ESName("1")]
+    [Wire("1")]
     _1 = 0
 }
 
@@ -13146,7 +13146,7 @@ public enum TokenVersion
 /// <see href="https://w3c.github.io/touch-events/#dom-touchtype">Touch Events - Level 2: 3 Touch Interface</see>
 /// </remarks>
 [String]
-[ESName("TouchType")]
+[Wire("TouchType")]
 public enum TouchType
 {
     /// <summary>
@@ -13155,7 +13155,7 @@ public enum TouchType
     /// <remarks>
     /// <see href="https://w3c.github.io/touch-events/#dom-touchtype-direct">Touch Events - Level 2: 3 Touch Interface</see>
     /// </remarks>
-    [ESName("direct")]
+    [Wire("direct")]
     Direct = 0,
 
     /// <summary>
@@ -13164,7 +13164,7 @@ public enum TouchType
     /// <remarks>
     /// <see href="https://w3c.github.io/touch-events/#dom-touchtype-stylus">Touch Events - Level 2: 3 Touch Interface</see>
     /// </remarks>
-    [ESName("stylus")]
+    [Wire("stylus")]
     Stylus = 1
 }
 
@@ -13175,7 +13175,7 @@ public enum TouchType
 /// <see href="https://w3c.github.io/media-capabilities/#enumdef-transferfunction">Media Capabilities: 2.1.7 TransferFunction</see>
 /// </remarks>
 [String]
-[ESName("TransferFunction")]
+[Wire("TransferFunction")]
 public enum TransferFunction
 {
     /// <summary>
@@ -13184,7 +13184,7 @@ public enum TransferFunction
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-transferfunction-srgb">Media Capabilities: 2.1.7 TransferFunction</see>
     /// </remarks>
-    [ESName("srgb")]
+    [Wire("srgb")]
     Srgb = 0,
 
     /// <summary>
@@ -13193,7 +13193,7 @@ public enum TransferFunction
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-transferfunction-pq">Media Capabilities: 2.1.7 TransferFunction</see>
     /// </remarks>
-    [ESName("pq")]
+    [Wire("pq")]
     Pq = 1,
 
     /// <summary>
@@ -13202,7 +13202,7 @@ public enum TransferFunction
     /// <remarks>
     /// <see href="https://w3c.github.io/media-capabilities/#dom-transferfunction-hlg">Media Capabilities: 2.1.7 TransferFunction</see>
     /// </remarks>
-    [ESName("hlg")]
+    [Wire("hlg")]
     Hlg = 2
 }
 
@@ -13213,7 +13213,7 @@ public enum TransferFunction
 /// <see href="https://usb.spec.whatwg.org/#enumdef-usbdirection">WebUSB API: 6.6 The USBEndpoint Interface</see>
 /// </remarks>
 [String]
-[ESName("USBDirection")]
+[Wire("USBDirection")]
 public enum USBDirection
 {
     /// <summary>
@@ -13222,7 +13222,7 @@ public enum USBDirection
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbdirection-in">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
-    [ESName("in")]
+    [Wire("in")]
     In = 0,
 
     /// <summary>
@@ -13231,7 +13231,7 @@ public enum USBDirection
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbdirection-out">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
-    [ESName("out")]
+    [Wire("out")]
     Out = 1
 }
 
@@ -13242,7 +13242,7 @@ public enum USBDirection
 /// <see href="https://usb.spec.whatwg.org/#enumdef-usbendpointtype">WebUSB API: 6.6 The USBEndpoint Interface</see>
 /// </remarks>
 [String]
-[ESName("USBEndpointType")]
+[Wire("USBEndpointType")]
 public enum USBEndpointType
 {
     /// <summary>
@@ -13251,7 +13251,7 @@ public enum USBEndpointType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-bulk">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
-    [ESName("bulk")]
+    [Wire("bulk")]
     Bulk = 0,
 
     /// <summary>
@@ -13260,7 +13260,7 @@ public enum USBEndpointType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-interrupt">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
-    [ESName("interrupt")]
+    [Wire("interrupt")]
     Interrupt = 1,
 
     /// <summary>
@@ -13269,7 +13269,7 @@ public enum USBEndpointType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbendpointtype-isochronous">WebUSB API: 6.6 The USBEndpoint Interface</see>
     /// </remarks>
-    [ESName("isochronous")]
+    [Wire("isochronous")]
     Isochronous = 2
 }
 
@@ -13280,7 +13280,7 @@ public enum USBEndpointType
 /// <see href="https://usb.spec.whatwg.org/#enumdef-usbrecipient">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
 /// </remarks>
 [String]
-[ESName("USBRecipient")]
+[Wire("USBRecipient")]
 public enum USBRecipient
 {
     /// <summary>
@@ -13289,7 +13289,7 @@ public enum USBRecipient
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-device">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("device")]
+    [Wire("device")]
     Device = 0,
 
     /// <summary>
@@ -13298,7 +13298,7 @@ public enum USBRecipient
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-interface">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("interface")]
+    [Wire("interface")]
     Interface = 1,
 
     /// <summary>
@@ -13307,7 +13307,7 @@ public enum USBRecipient
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-endpoint">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("endpoint")]
+    [Wire("endpoint")]
     Endpoint = 2,
 
     /// <summary>
@@ -13316,7 +13316,7 @@ public enum USBRecipient
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrecipient-other">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("other")]
+    [Wire("other")]
     Other = 3
 }
 
@@ -13327,7 +13327,7 @@ public enum USBRecipient
 /// <see href="https://usb.spec.whatwg.org/#enumdef-usbrequesttype">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
 /// </remarks>
 [String]
-[ESName("USBRequestType")]
+[Wire("USBRequestType")]
 public enum USBRequestType
 {
     /// <summary>
@@ -13336,7 +13336,7 @@ public enum USBRequestType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-standard">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("standard")]
+    [Wire("standard")]
     Standard = 0,
 
     /// <summary>
@@ -13345,7 +13345,7 @@ public enum USBRequestType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-class">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("class")]
+    [Wire("class")]
     Class = 1,
 
     /// <summary>
@@ -13354,7 +13354,7 @@ public enum USBRequestType
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbrequesttype-vendor">WebUSB API: 6.2 The USBControlTransferParameters Dictionary</see>
     /// </remarks>
-    [ESName("vendor")]
+    [Wire("vendor")]
     Vendor = 2
 }
 
@@ -13365,7 +13365,7 @@ public enum USBRequestType
 /// <see href="https://usb.spec.whatwg.org/#enumdef-usbtransferstatus">WebUSB API: 6.1 The USBDevice Interface</see>
 /// </remarks>
 [String]
-[ESName("USBTransferStatus")]
+[Wire("USBTransferStatus")]
 public enum USBTransferStatus
 {
     /// <summary>
@@ -13374,7 +13374,7 @@ public enum USBTransferStatus
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-ok">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
-    [ESName("ok")]
+    [Wire("ok")]
     Ok = 0,
 
     /// <summary>
@@ -13383,7 +13383,7 @@ public enum USBTransferStatus
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-stall">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
-    [ESName("stall")]
+    [Wire("stall")]
     Stall = 1,
 
     /// <summary>
@@ -13392,7 +13392,7 @@ public enum USBTransferStatus
     /// <remarks>
     /// <see href="https://usb.spec.whatwg.org/#dom-usbtransferstatus-babble">WebUSB API: 6.1 The USBDevice Interface</see>
     /// </remarks>
-    [ESName("babble")]
+    [Wire("babble")]
     Babble = 2
 }
 
@@ -13403,7 +13403,7 @@ public enum USBTransferStatus
 /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle">EditContext API: 4.2 TextFormatUpdateEvent</see>
 /// </remarks>
 [String]
-[ESName("UnderlineStyle")]
+[Wire("UnderlineStyle")]
 public enum UnderlineStyle
 {
     /// <summary>
@@ -13412,7 +13412,7 @@ public enum UnderlineStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle-none">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -13421,7 +13421,7 @@ public enum UnderlineStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle-solid">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("solid")]
+    [Wire("solid")]
     Solid = 1,
 
     /// <summary>
@@ -13430,7 +13430,7 @@ public enum UnderlineStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle-dotted">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("dotted")]
+    [Wire("dotted")]
     Dotted = 2,
 
     /// <summary>
@@ -13439,7 +13439,7 @@ public enum UnderlineStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle-dashed">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("dashed")]
+    [Wire("dashed")]
     Dashed = 3,
 
     /// <summary>
@@ -13448,7 +13448,7 @@ public enum UnderlineStyle
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinestyle-wavy">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("wavy")]
+    [Wire("wavy")]
     Wavy = 4
 }
 
@@ -13459,7 +13459,7 @@ public enum UnderlineStyle
 /// <see href="https://w3c.github.io/edit-context/#dom-underlinethickness">EditContext API: 4.2 TextFormatUpdateEvent</see>
 /// </remarks>
 [String]
-[ESName("UnderlineThickness")]
+[Wire("UnderlineThickness")]
 public enum UnderlineThickness
 {
     /// <summary>
@@ -13468,7 +13468,7 @@ public enum UnderlineThickness
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinethickness-none">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -13477,7 +13477,7 @@ public enum UnderlineThickness
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinethickness-thin">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("thin")]
+    [Wire("thin")]
     Thin = 1,
 
     /// <summary>
@@ -13486,7 +13486,7 @@ public enum UnderlineThickness
     /// <remarks>
     /// <see href="https://w3c.github.io/edit-context/#dom-underlinethickness-thick">EditContext API: 4.2 TextFormatUpdateEvent</see>
     /// </remarks>
-    [ESName("thick")]
+    [Wire("thick")]
     Thick = 2
 }
 
@@ -13497,7 +13497,7 @@ public enum UnderlineThickness
 /// <see href="https://wicg.github.io/idle-detection/#enumdef-useridlestate">Idle Detection API: 2.1.1 The UserIdleState enum</see>
 /// </remarks>
 [String]
-[ESName("UserIdleState")]
+[Wire("UserIdleState")]
 public enum UserIdleState
 {
     /// <summary>
@@ -13506,7 +13506,7 @@ public enum UserIdleState
     /// <remarks>
     /// <see href="https://wicg.github.io/idle-detection/#dom-useridlestate-active">Idle Detection API: 2.1.1 The UserIdleState enum</see>
     /// </remarks>
-    [ESName("active")]
+    [Wire("active")]
     Active = 0,
 
     /// <summary>
@@ -13515,7 +13515,7 @@ public enum UserIdleState
     /// <remarks>
     /// <see href="https://wicg.github.io/idle-detection/#dom-useridlestate-idle">Idle Detection API: 2.1.1 The UserIdleState enum</see>
     /// </remarks>
-    [ESName("idle")]
+    [Wire("idle")]
     Idle = 1
 }
 
@@ -13526,7 +13526,7 @@ public enum UserIdleState
 /// <see href="https://www.w3.org/TR/webauthn-3/#enumdef-userverificationrequirement">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
 /// </remarks>
 [String]
-[ESName("UserVerificationRequirement")]
+[Wire("UserVerificationRequirement")]
 public enum UserVerificationRequirement
 {
     /// <summary>
@@ -13535,7 +13535,7 @@ public enum UserVerificationRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-required">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
-    [ESName("required")]
+    [Wire("required")]
     Required = 0,
 
     /// <summary>
@@ -13544,7 +13544,7 @@ public enum UserVerificationRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-preferred">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
-    [ESName("preferred")]
+    [Wire("preferred")]
     Preferred = 1,
 
     /// <summary>
@@ -13553,7 +13553,7 @@ public enum UserVerificationRequirement
     /// <remarks>
     /// <see href="https://www.w3.org/TR/webauthn-3/#dom-userverificationrequirement-discouraged">Web Authentication: An API for accessing Public Key Credentials - Level 3: 5.8.6 User Verification Requirement Enumeration (enum UserVerificationRequirement)</see>
     /// </remarks>
-    [ESName("discouraged")]
+    [Wire("discouraged")]
     Discouraged = 2
 }
 
@@ -13564,7 +13564,7 @@ public enum UserVerificationRequirement
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videocolorprimaries">WebCodecs: 9.11 Video Color Primaries</see>
 /// </remarks>
 [String]
-[ESName("VideoColorPrimaries")]
+[Wire("VideoColorPrimaries")]
 public enum VideoColorPrimaries
 {
     /// <summary>
@@ -13573,7 +13573,7 @@ public enum VideoColorPrimaries
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt709">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
-    [ESName("bt709")]
+    [Wire("bt709")]
     Bt709 = 0,
 
     /// <summary>
@@ -13582,7 +13582,7 @@ public enum VideoColorPrimaries
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt470bg">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
-    [ESName("bt470bg")]
+    [Wire("bt470bg")]
     Bt470bg = 1,
 
     /// <summary>
@@ -13591,7 +13591,7 @@ public enum VideoColorPrimaries
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte170m">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
-    [ESName("smpte170m")]
+    [Wire("smpte170m")]
     Smpte170m = 2,
 
     /// <summary>
@@ -13600,7 +13600,7 @@ public enum VideoColorPrimaries
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-bt2020">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
-    [ESName("bt2020")]
+    [Wire("bt2020")]
     Bt2020 = 3,
 
     /// <summary>
@@ -13609,7 +13609,7 @@ public enum VideoColorPrimaries
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videocolorprimaries-smpte432">WebCodecs: 9.11 Video Color Primaries</see>
     /// </remarks>
-    [ESName("smpte432")]
+    [Wire("smpte432")]
     Smpte432 = 4
 }
 
@@ -13620,7 +13620,7 @@ public enum VideoColorPrimaries
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videoencoderbitratemode">WebCodecs: 7.14 VideoEncoderBitrateMode</see>
 /// </remarks>
 [String]
-[ESName("VideoEncoderBitrateMode")]
+[Wire("VideoEncoderBitrateMode")]
 public enum VideoEncoderBitrateMode
 {
     /// <summary>
@@ -13629,7 +13629,7 @@ public enum VideoEncoderBitrateMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videoencoderbitratemode-constant">WebCodecs: 7.14 VideoEncoderBitrateMode</see>
     /// </remarks>
-    [ESName("constant")]
+    [Wire("constant")]
     Constant = 0,
 
     /// <summary>
@@ -13638,7 +13638,7 @@ public enum VideoEncoderBitrateMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videoencoderbitratemode-variable">WebCodecs: 7.14 VideoEncoderBitrateMode</see>
     /// </remarks>
-    [ESName("variable")]
+    [Wire("variable")]
     Variable = 1,
 
     /// <summary>
@@ -13647,7 +13647,7 @@ public enum VideoEncoderBitrateMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videoencoderbitratemode-quantizer">WebCodecs: 7.14 VideoEncoderBitrateMode</see>
     /// </remarks>
-    [ESName("quantizer")]
+    [Wire("quantizer")]
     Quantizer = 2
 }
 
@@ -13658,7 +13658,7 @@ public enum VideoEncoderBitrateMode
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
 [String]
-[ESName("VideoFacingModeEnum")]
+[Wire("VideoFacingModeEnum")]
 public enum VideoFacingModeEnum
 {
     /// <summary>
@@ -13667,7 +13667,7 @@ public enum VideoFacingModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-user">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("user")]
+    [Wire("user")]
     User = 0,
 
     /// <summary>
@@ -13676,7 +13676,7 @@ public enum VideoFacingModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-environment">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("environment")]
+    [Wire("environment")]
     Environment = 1,
 
     /// <summary>
@@ -13685,7 +13685,7 @@ public enum VideoFacingModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-left">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 2,
 
     /// <summary>
@@ -13694,7 +13694,7 @@ public enum VideoFacingModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#dom-videofacingmodeenum-right">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 3
 }
 
@@ -13705,7 +13705,7 @@ public enum VideoFacingModeEnum
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videomatrixcoefficients">WebCodecs: 9.13 Video Matrix Coefficients</see>
 /// </remarks>
 [String]
-[ESName("VideoMatrixCoefficients")]
+[Wire("VideoMatrixCoefficients")]
 public enum VideoMatrixCoefficients
 {
     /// <summary>
@@ -13714,7 +13714,7 @@ public enum VideoMatrixCoefficients
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-rgb">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
-    [ESName("rgb")]
+    [Wire("rgb")]
     Rgb = 0,
 
     /// <summary>
@@ -13723,7 +13723,7 @@ public enum VideoMatrixCoefficients
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt709">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
-    [ESName("bt709")]
+    [Wire("bt709")]
     Bt709 = 1,
 
     /// <summary>
@@ -13732,7 +13732,7 @@ public enum VideoMatrixCoefficients
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt470bg">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
-    [ESName("bt470bg")]
+    [Wire("bt470bg")]
     Bt470bg = 2,
 
     /// <summary>
@@ -13741,7 +13741,7 @@ public enum VideoMatrixCoefficients
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-smpte170m">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
-    [ESName("smpte170m")]
+    [Wire("smpte170m")]
     Smpte170m = 3,
 
     /// <summary>
@@ -13750,7 +13750,7 @@ public enum VideoMatrixCoefficients
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videomatrixcoefficients-bt2020-ncl">WebCodecs: 9.13 Video Matrix Coefficients</see>
     /// </remarks>
-    [ESName("bt2020-ncl")]
+    [Wire("bt2020-ncl")]
     Bt2020Ncl = 4
 }
 
@@ -13761,7 +13761,7 @@ public enum VideoMatrixCoefficients
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videopixelformat">WebCodecs: 9.9 Pixel Format</see>
 /// </remarks>
 [String]
-[ESName("VideoPixelFormat")]
+[Wire("VideoPixelFormat")]
 public enum VideoPixelFormat
 {
     /// <summary>
@@ -13770,7 +13770,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420")]
+    [Wire("I420")]
     I420 = 0,
 
     /// <summary>
@@ -13779,7 +13779,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420P10")]
+    [Wire("I420P10")]
     I420P10 = 1,
 
     /// <summary>
@@ -13788,7 +13788,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420P12")]
+    [Wire("I420P12")]
     I420P12 = 2,
 
     /// <summary>
@@ -13797,7 +13797,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420A")]
+    [Wire("I420A")]
     I420A = 3,
 
     /// <summary>
@@ -13806,7 +13806,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420AP10")]
+    [Wire("I420AP10")]
     I420AP10 = 4,
 
     /// <summary>
@@ -13815,7 +13815,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i420ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I420AP12")]
+    [Wire("I420AP12")]
     I420AP12 = 5,
 
     /// <summary>
@@ -13824,7 +13824,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422")]
+    [Wire("I422")]
     I422 = 6,
 
     /// <summary>
@@ -13833,7 +13833,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422P10")]
+    [Wire("I422P10")]
     I422P10 = 7,
 
     /// <summary>
@@ -13842,7 +13842,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422P12")]
+    [Wire("I422P12")]
     I422P12 = 8,
 
     /// <summary>
@@ -13851,7 +13851,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422A")]
+    [Wire("I422A")]
     I422A = 9,
 
     /// <summary>
@@ -13860,7 +13860,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422AP10")]
+    [Wire("I422AP10")]
     I422AP10 = 10,
 
     /// <summary>
@@ -13869,7 +13869,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i422ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I422AP12")]
+    [Wire("I422AP12")]
     I422AP12 = 11,
 
     /// <summary>
@@ -13878,7 +13878,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444")]
+    [Wire("I444")]
     I444 = 12,
 
     /// <summary>
@@ -13887,7 +13887,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444P10")]
+    [Wire("I444P10")]
     I444P10 = 13,
 
     /// <summary>
@@ -13896,7 +13896,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444p12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444P12")]
+    [Wire("I444P12")]
     I444P12 = 14,
 
     /// <summary>
@@ -13905,7 +13905,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444a">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444A")]
+    [Wire("I444A")]
     I444A = 15,
 
     /// <summary>
@@ -13914,7 +13914,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap10">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444AP10")]
+    [Wire("I444AP10")]
     I444AP10 = 16,
 
     /// <summary>
@@ -13923,7 +13923,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-i444ap12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("I444AP12")]
+    [Wire("I444AP12")]
     I444AP12 = 17,
 
     /// <summary>
@@ -13932,7 +13932,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-nv12">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("NV12")]
+    [Wire("NV12")]
     NV12 = 18,
 
     /// <summary>
@@ -13941,7 +13941,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgba">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("RGBA")]
+    [Wire("RGBA")]
     RGBA = 19,
 
     /// <summary>
@@ -13950,7 +13950,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-rgbx">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("RGBX")]
+    [Wire("RGBX")]
     RGBX = 20,
 
     /// <summary>
@@ -13959,7 +13959,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgra">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("BGRA")]
+    [Wire("BGRA")]
     BGRA = 21,
 
     /// <summary>
@@ -13968,7 +13968,7 @@ public enum VideoPixelFormat
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videopixelformat-bgrx">WebCodecs: 9.9 Pixel Format</see>
     /// </remarks>
-    [ESName("BGRX")]
+    [Wire("BGRX")]
     BGRX = 22
 }
 
@@ -13979,7 +13979,7 @@ public enum VideoPixelFormat
 /// <see href="https://w3c.github.io/mediacapture-main/#dom-videoresizemodeenum">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
 /// </remarks>
 [String]
-[ESName("VideoResizeModeEnum")]
+[Wire("VideoResizeModeEnum")]
 public enum VideoResizeModeEnum
 {
     /// <summary>
@@ -13988,7 +13988,7 @@ public enum VideoResizeModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.none">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -13997,7 +13997,7 @@ public enum VideoResizeModeEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-main/#idl-def-VideoResizeModeEnum.cropandscale">Media Capture and Streams: 4.3.9 Constrainable Properties</see>
     /// </remarks>
-    [ESName("crop-and-scale")]
+    [Wire("crop-and-scale")]
     CropAndScale = 1
 }
 
@@ -14008,7 +14008,7 @@ public enum VideoResizeModeEnum
 /// <see href="https://w3c.github.io/webcodecs/#enumdef-videotransfercharacteristics">WebCodecs: 9.12 Video Transfer Characteristics</see>
 /// </remarks>
 [String]
-[ESName("VideoTransferCharacteristics")]
+[Wire("VideoTransferCharacteristics")]
 public enum VideoTransferCharacteristics
 {
     /// <summary>
@@ -14017,7 +14017,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-bt709">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("bt709")]
+    [Wire("bt709")]
     Bt709 = 0,
 
     /// <summary>
@@ -14026,7 +14026,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-smpte170m">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("smpte170m")]
+    [Wire("smpte170m")]
     Smpte170m = 1,
 
     /// <summary>
@@ -14035,7 +14035,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-iec61966-2-1">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("iec61966-2-1")]
+    [Wire("iec61966-2-1")]
     Iec6196621 = 2,
 
     /// <summary>
@@ -14044,7 +14044,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-linear">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("linear")]
+    [Wire("linear")]
     Linear = 3,
 
     /// <summary>
@@ -14053,7 +14053,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-pq">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("pq")]
+    [Wire("pq")]
     Pq = 4,
 
     /// <summary>
@@ -14062,7 +14062,7 @@ public enum VideoTransferCharacteristics
     /// <remarks>
     /// <see href="https://w3c.github.io/webcodecs/#dom-videotransfercharacteristics-hlg">WebCodecs: 9.12 Video Transfer Characteristics</see>
     /// </remarks>
-    [ESName("hlg")]
+    [Wire("hlg")]
     Hlg = 5
 }
 
@@ -14073,7 +14073,7 @@ public enum VideoTransferCharacteristics
 /// <see href="https://w3c.github.io/screen-wake-lock/#dom-wakelocktype">Screen Wake Lock API: 10. The WakeLockType enum</see>
 /// </remarks>
 [String]
-[ESName("WakeLockType")]
+[Wire("WakeLockType")]
 public enum WakeLockType
 {
     /// <summary>
@@ -14082,7 +14082,7 @@ public enum WakeLockType
     /// <remarks>
     /// <see href="https://w3c.github.io/screen-wake-lock/#dom-wakelocktype-screen">Screen Wake Lock API: 10. The WakeLockType enum</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 0
 }
 
@@ -14093,7 +14093,7 @@ public enum WakeLockType
 /// <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLPowerPreference</see>
 /// </remarks>
 [String]
-[ESName("WebGLPowerPreference")]
+[Wire("WebGLPowerPreference")]
 public enum WebGLPowerPreference
 {
     /// <summary>
@@ -14102,7 +14102,7 @@ public enum WebGLPowerPreference
     /// <remarks>
     /// <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLPowerPreference.default</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -14111,7 +14111,7 @@ public enum WebGLPowerPreference
     /// <remarks>
     /// <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLPowerPreference.low-power</see>
     /// </remarks>
-    [ESName("low-power")]
+    [Wire("low-power")]
     LowPower = 1,
 
     /// <summary>
@@ -14120,7 +14120,7 @@ public enum WebGLPowerPreference
     /// <remarks>
     /// <see href="https://registry.khronos.org/webgl/specs/latest/1.0/">WebGL Specification: WebGLPowerPreference.high-performance</see>
     /// </remarks>
-    [ESName("high-performance")]
+    [Wire("high-performance")]
     HighPerformance = 2
 }
 
@@ -14131,7 +14131,7 @@ public enum WebGLPowerPreference
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransportcongestioncontrol">WebTransport: 6.9 Configuration</see>
 /// </remarks>
 [String]
-[ESName("WebTransportCongestionControl")]
+[Wire("WebTransportCongestionControl")]
 public enum WebTransportCongestionControl
 {
     /// <summary>
@@ -14140,7 +14140,7 @@ public enum WebTransportCongestionControl
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportcongestioncontrol-default">WebTransport: 6.9 Configuration</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -14149,7 +14149,7 @@ public enum WebTransportCongestionControl
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportcongestioncontrol-throughput">WebTransport: 6.9 Configuration</see>
     /// </remarks>
-    [ESName("throughput")]
+    [Wire("throughput")]
     Throughput = 1,
 
     /// <summary>
@@ -14158,7 +14158,7 @@ public enum WebTransportCongestionControl
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportcongestioncontrol-low-latency">WebTransport: 6.9 Configuration</see>
     /// </remarks>
-    [ESName("low-latency")]
+    [Wire("low-latency")]
     LowLatency = 2
 }
 
@@ -14169,7 +14169,7 @@ public enum WebTransportCongestionControl
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransporterrorsource">WebTransport: 12. WebTransportError Interface</see>
 /// </remarks>
 [String]
-[ESName("WebTransportErrorSource")]
+[Wire("WebTransportErrorSource")]
 public enum WebTransportErrorSource
 {
     /// <summary>
@@ -14178,7 +14178,7 @@ public enum WebTransportErrorSource
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransporterrorsource-stream">WebTransport: 12. WebTransportError Interface</see>
     /// </remarks>
-    [ESName("stream")]
+    [Wire("stream")]
     Stream = 0,
 
     /// <summary>
@@ -14187,7 +14187,7 @@ public enum WebTransportErrorSource
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransporterrorsource-session">WebTransport: 12. WebTransportError Interface</see>
     /// </remarks>
-    [ESName("session")]
+    [Wire("session")]
     Session = 1
 }
 
@@ -14198,7 +14198,7 @@ public enum WebTransportErrorSource
 /// <see href="https://w3c.github.io/webtransport/#enumdef-webtransportreliabilitymode">WebTransport: 6 WebTransport Interface</see>
 /// </remarks>
 [String]
-[ESName("WebTransportReliabilityMode")]
+[Wire("WebTransportReliabilityMode")]
 public enum WebTransportReliabilityMode
 {
     /// <summary>
@@ -14207,7 +14207,7 @@ public enum WebTransportReliabilityMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportreliabilitymode-pending">WebTransport: 6 WebTransport Interface</see>
     /// </remarks>
-    [ESName("pending")]
+    [Wire("pending")]
     Pending = 0,
 
     /// <summary>
@@ -14216,7 +14216,7 @@ public enum WebTransportReliabilityMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportreliabilitymode-reliable-only">WebTransport: 6 WebTransport Interface</see>
     /// </remarks>
-    [ESName("reliable-only")]
+    [Wire("reliable-only")]
     ReliableOnly = 1,
 
     /// <summary>
@@ -14225,7 +14225,7 @@ public enum WebTransportReliabilityMode
     /// <remarks>
     /// <see href="https://w3c.github.io/webtransport/#dom-webtransportreliabilitymode-supports-unreliable">WebTransport: 6 WebTransport Interface</see>
     /// </remarks>
-    [ESName("supports-unreliable")]
+    [Wire("supports-unreliable")]
     SupportsUnreliable = 2
 }
 
@@ -14236,7 +14236,7 @@ public enum WebTransportReliabilityMode
 /// <see href="https://wicg.github.io/file-system-access/#enumdef-wellknowndirectory">File System Access: 3.2.2 Starting Directory</see>
 /// </remarks>
 [String]
-[ESName("WellKnownDirectory")]
+[Wire("WellKnownDirectory")]
 public enum WellKnownDirectory
 {
     /// <summary>
@@ -14245,7 +14245,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-desktop">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("desktop")]
+    [Wire("desktop")]
     Desktop = 0,
 
     /// <summary>
@@ -14254,7 +14254,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-documents">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("documents")]
+    [Wire("documents")]
     Documents = 1,
 
     /// <summary>
@@ -14263,7 +14263,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-downloads">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("downloads")]
+    [Wire("downloads")]
     Downloads = 2,
 
     /// <summary>
@@ -14272,7 +14272,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-music">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("music")]
+    [Wire("music")]
     Music = 3,
 
     /// <summary>
@@ -14281,7 +14281,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-pictures">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("pictures")]
+    [Wire("pictures")]
     Pictures = 4,
 
     /// <summary>
@@ -14290,7 +14290,7 @@ public enum WellKnownDirectory
     /// <remarks>
     /// <see href="https://wicg.github.io/file-system-access/#dom-wellknowndirectory-videos">File System Access: 3.2.2 Starting Directory</see>
     /// </remarks>
-    [ESName("videos")]
+    [Wire("videos")]
     Videos = 5
 }
 
@@ -14301,7 +14301,7 @@ public enum WellKnownDirectory
 /// <see href="https://w3c.github.io/mediacapture-screen-share/#dom-windowaudiopreferenceenum">Screen Capture: 5.4.6 WindowAudioPreferenceEnum</see>
 /// </remarks>
 [String]
-[ESName("WindowAudioPreferenceEnum")]
+[Wire("WindowAudioPreferenceEnum")]
 public enum WindowAudioPreferenceEnum
 {
     /// <summary>
@@ -14310,7 +14310,7 @@ public enum WindowAudioPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-WindowAudioPreferenceEnum.system">Screen Capture: 5.4.6 WindowAudioPreferenceEnum</see>
     /// </remarks>
-    [ESName("system")]
+    [Wire("system")]
     System = 0,
 
     /// <summary>
@@ -14319,7 +14319,7 @@ public enum WindowAudioPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-WindowAudioPreferenceEnum.window">Screen Capture: 5.4.6 WindowAudioPreferenceEnum</see>
     /// </remarks>
-    [ESName("window")]
+    [Wire("window")]
     Window = 1,
 
     /// <summary>
@@ -14328,7 +14328,7 @@ public enum WindowAudioPreferenceEnum
     /// <remarks>
     /// <see href="https://w3c.github.io/mediacapture-screen-share/#idl-def-WindowAudioPreferenceEnum.exclude">Screen Capture: 5.4.6 WindowAudioPreferenceEnum</see>
     /// </remarks>
-    [ESName("exclude")]
+    [Wire("exclude")]
     Exclude = 2
 }
 
@@ -14339,7 +14339,7 @@ public enum WindowAudioPreferenceEnum
 /// <see href="https://html.spec.whatwg.org/multipage/workers.html#workertype">HTML Standard: 10.2.6.3 Dedicated workers and the Worker interface</see>
 /// </remarks>
 [String]
-[ESName("WorkerType")]
+[Wire("WorkerType")]
 public enum WorkerType
 {
     /// <summary>
@@ -14348,7 +14348,7 @@ public enum WorkerType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: WorkerType.classic</see>
     /// </remarks>
-    [ESName("classic")]
+    [Wire("classic")]
     Classic = 0,
 
     /// <summary>
@@ -14357,7 +14357,7 @@ public enum WorkerType
     /// <remarks>
     /// <see href="https://html.spec.whatwg.org/multipage/">HTML Standard: WorkerType.module</see>
     /// </remarks>
-    [ESName("module")]
+    [Wire("module")]
     Module = 1
 }
 
@@ -14368,7 +14368,7 @@ public enum WorkerType
 /// <see href="https://fs.spec.whatwg.org/#enumdef-writecommandtype">File System Standard: 2.5 The FileSystemWritableFileStream interface</see>
 /// </remarks>
 [String]
-[ESName("WriteCommandType")]
+[Wire("WriteCommandType")]
 public enum WriteCommandType
 {
     /// <summary>
@@ -14380,7 +14380,7 @@ public enum WriteCommandType
     /// <example>
     /// <code>await stream.write({ type: &quot;write&quot;, data: data })</code>
     /// </example>
-    [ESName("write")]
+    [Wire("write")]
     Write = 0,
 
     /// <summary>
@@ -14392,7 +14392,7 @@ public enum WriteCommandType
     /// <example>
     /// <code>await stream.write({ type: &quot;seek&quot;, position: position })</code>
     /// </example>
-    [ESName("seek")]
+    [Wire("seek")]
     Seek = 1,
 
     /// <summary>
@@ -14404,7 +14404,7 @@ public enum WriteCommandType
     /// <example>
     /// <code>await stream.write({ type: &quot;truncate&quot;, size: size })</code>
     /// </example>
-    [ESName("truncate")]
+    [Wire("truncate")]
     Truncate = 2
 }
 
@@ -14415,7 +14415,7 @@ public enum WriteCommandType
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writerformat">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
 [String]
-[ESName("WriterFormat")]
+[Wire("WriterFormat")]
 public enum WriterFormat
 {
     /// <summary>
@@ -14424,7 +14424,7 @@ public enum WriterFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerformat-plain-text">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("plain-text")]
+    [Wire("plain-text")]
     PlainText = 0,
 
     /// <summary>
@@ -14433,7 +14433,7 @@ public enum WriterFormat
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerformat-markdown">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("markdown")]
+    [Wire("markdown")]
     Markdown = 1
 }
 
@@ -14444,7 +14444,7 @@ public enum WriterFormat
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writerlength">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
 [String]
-[ESName("WriterLength")]
+[Wire("WriterLength")]
 public enum WriterLength
 {
     /// <summary>
@@ -14453,7 +14453,7 @@ public enum WriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerlength-short">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("short")]
+    [Wire("short")]
     Short = 0,
 
     /// <summary>
@@ -14462,7 +14462,7 @@ public enum WriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerlength-medium">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("medium")]
+    [Wire("medium")]
     Medium = 1,
 
     /// <summary>
@@ -14471,7 +14471,7 @@ public enum WriterLength
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writerlength-long">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("long")]
+    [Wire("long")]
     Long = 2
 }
 
@@ -14482,7 +14482,7 @@ public enum WriterLength
 /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#enumdef-writertone">Writing Assistance APIs: 3 The writer API</see>
 /// </remarks>
 [String]
-[ESName("WriterTone")]
+[Wire("WriterTone")]
 public enum WriterTone
 {
     /// <summary>
@@ -14491,7 +14491,7 @@ public enum WriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-formal">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("formal")]
+    [Wire("formal")]
     Formal = 0,
 
     /// <summary>
@@ -14500,7 +14500,7 @@ public enum WriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-neutral">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("neutral")]
+    [Wire("neutral")]
     Neutral = 1,
 
     /// <summary>
@@ -14509,7 +14509,7 @@ public enum WriterTone
     /// <remarks>
     /// <see href="https://webmachinelearning.github.io/writing-assistance-apis/#dom-writertone-casual">Writing Assistance APIs: 3.4.3 Options</see>
     /// </remarks>
-    [ESName("casual")]
+    [Wire("casual")]
     Casual = 2
 }
 
@@ -14520,7 +14520,7 @@ public enum WriterTone
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/responseType">MDN Web Docs: XMLHttpRequestResponseType</see>
 /// </remarks>
 [String]
-[ESName("XMLHttpRequestResponseType")]
+[Wire("XMLHttpRequestResponseType")]
 public enum XMLHttpRequestResponseType
 {
     /// <summary>
@@ -14529,7 +14529,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/">XMLHttpRequest Standard: XMLHttpRequestResponseType.</see>
     /// </remarks>
-    [ESName("")]
+    [Wire("")]
     Empty = 0,
 
     /// <summary>
@@ -14538,7 +14538,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-arraybuffer">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
     /// </remarks>
-    [ESName("arraybuffer")]
+    [Wire("arraybuffer")]
     Arraybuffer = 1,
 
     /// <summary>
@@ -14547,7 +14547,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-blob">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
     /// </remarks>
-    [ESName("blob")]
+    [Wire("blob")]
     Blob = 2,
 
     /// <summary>
@@ -14556,7 +14556,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-document">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
     /// </remarks>
-    [ESName("document")]
+    [Wire("document")]
     Document = 3,
 
     /// <summary>
@@ -14565,7 +14565,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-json">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
     /// </remarks>
-    [ESName("json")]
+    [Wire("json")]
     Json = 4,
 
     /// <summary>
@@ -14574,7 +14574,7 @@ public enum XMLHttpRequestResponseType
     /// <remarks>
     /// <see href="https://xhr.spec.whatwg.org/#dom-xmlhttprequestresponsetype-text">XMLHttpRequest Standard: 3 Interface XMLHttpRequest</see>
     /// </remarks>
-    [ESName("text")]
+    [Wire("text")]
     Text = 5
 }
 
@@ -14585,7 +14585,7 @@ public enum XMLHttpRequestResponseType
 /// <see href="https://immersive-web.github.io/body-tracking/#enumdef-xrbodyjoint">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
 /// </remarks>
 [String]
-[ESName("XRBodyJoint")]
+[Wire("XRBodyJoint")]
 public enum XRBodyJoint
 {
     /// <summary>
@@ -14594,7 +14594,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-hips">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("hips")]
+    [Wire("hips")]
     Hips = 0,
 
     /// <summary>
@@ -14603,7 +14603,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-spine-lower">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("spine-lower")]
+    [Wire("spine-lower")]
     SpineLower = 1,
 
     /// <summary>
@@ -14612,7 +14612,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-spine-middle">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("spine-middle")]
+    [Wire("spine-middle")]
     SpineMiddle = 2,
 
     /// <summary>
@@ -14621,7 +14621,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-spine-upper">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("spine-upper")]
+    [Wire("spine-upper")]
     SpineUpper = 3,
 
     /// <summary>
@@ -14630,7 +14630,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-chest">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("chest")]
+    [Wire("chest")]
     Chest = 4,
 
     /// <summary>
@@ -14639,7 +14639,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-neck">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("neck")]
+    [Wire("neck")]
     Neck = 5,
 
     /// <summary>
@@ -14648,7 +14648,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-head">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("head")]
+    [Wire("head")]
     Head = 6,
 
     /// <summary>
@@ -14657,7 +14657,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-shoulder">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-shoulder")]
+    [Wire("left-shoulder")]
     LeftShoulder = 7,
 
     /// <summary>
@@ -14666,7 +14666,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-scapula">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-scapula")]
+    [Wire("left-scapula")]
     LeftScapula = 8,
 
     /// <summary>
@@ -14675,7 +14675,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-arm-upper">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-arm-upper")]
+    [Wire("left-arm-upper")]
     LeftArmUpper = 9,
 
     /// <summary>
@@ -14684,7 +14684,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-arm-lower">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-arm-lower")]
+    [Wire("left-arm-lower")]
     LeftArmLower = 10,
 
     /// <summary>
@@ -14693,7 +14693,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-wrist-twist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-wrist-twist")]
+    [Wire("left-hand-wrist-twist")]
     LeftHandWristTwist = 11,
 
     /// <summary>
@@ -14702,7 +14702,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-shoulder">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-shoulder")]
+    [Wire("right-shoulder")]
     RightShoulder = 12,
 
     /// <summary>
@@ -14711,7 +14711,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-scapula">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-scapula")]
+    [Wire("right-scapula")]
     RightScapula = 13,
 
     /// <summary>
@@ -14720,7 +14720,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-arm-upper">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-arm-upper")]
+    [Wire("right-arm-upper")]
     RightArmUpper = 14,
 
     /// <summary>
@@ -14729,7 +14729,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-arm-lower">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-arm-lower")]
+    [Wire("right-arm-lower")]
     RightArmLower = 15,
 
     /// <summary>
@@ -14738,7 +14738,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-wrist-twist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-wrist-twist")]
+    [Wire("right-hand-wrist-twist")]
     RightHandWristTwist = 16,
 
     /// <summary>
@@ -14747,7 +14747,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-palm">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-palm")]
+    [Wire("left-hand-palm")]
     LeftHandPalm = 17,
 
     /// <summary>
@@ -14756,7 +14756,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-wrist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-wrist")]
+    [Wire("left-hand-wrist")]
     LeftHandWrist = 18,
 
     /// <summary>
@@ -14765,7 +14765,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-thumb-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-thumb-metacarpal")]
+    [Wire("left-hand-thumb-metacarpal")]
     LeftHandThumbMetacarpal = 19,
 
     /// <summary>
@@ -14774,7 +14774,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-thumb-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-thumb-phalanx-proximal")]
+    [Wire("left-hand-thumb-phalanx-proximal")]
     LeftHandThumbPhalanxProximal = 20,
 
     /// <summary>
@@ -14783,7 +14783,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-thumb-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-thumb-phalanx-distal")]
+    [Wire("left-hand-thumb-phalanx-distal")]
     LeftHandThumbPhalanxDistal = 21,
 
     /// <summary>
@@ -14792,7 +14792,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-thumb-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-thumb-tip")]
+    [Wire("left-hand-thumb-tip")]
     LeftHandThumbTip = 22,
 
     /// <summary>
@@ -14801,7 +14801,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-index-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-index-metacarpal")]
+    [Wire("left-hand-index-metacarpal")]
     LeftHandIndexMetacarpal = 23,
 
     /// <summary>
@@ -14810,7 +14810,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-index-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-index-phalanx-proximal")]
+    [Wire("left-hand-index-phalanx-proximal")]
     LeftHandIndexPhalanxProximal = 24,
 
     /// <summary>
@@ -14819,7 +14819,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-index-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-index-phalanx-intermediate")]
+    [Wire("left-hand-index-phalanx-intermediate")]
     LeftHandIndexPhalanxIntermediate = 25,
 
     /// <summary>
@@ -14828,7 +14828,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-index-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-index-phalanx-distal")]
+    [Wire("left-hand-index-phalanx-distal")]
     LeftHandIndexPhalanxDistal = 26,
 
     /// <summary>
@@ -14837,7 +14837,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-index-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-index-tip")]
+    [Wire("left-hand-index-tip")]
     LeftHandIndexTip = 27,
 
     /// <summary>
@@ -14846,7 +14846,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-middle-phalanx-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-middle-phalanx-metacarpal")]
+    [Wire("left-hand-middle-phalanx-metacarpal")]
     LeftHandMiddlePhalanxMetacarpal = 28,
 
     /// <summary>
@@ -14855,7 +14855,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-middle-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-middle-phalanx-proximal")]
+    [Wire("left-hand-middle-phalanx-proximal")]
     LeftHandMiddlePhalanxProximal = 29,
 
     /// <summary>
@@ -14864,7 +14864,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-middle-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-middle-phalanx-intermediate")]
+    [Wire("left-hand-middle-phalanx-intermediate")]
     LeftHandMiddlePhalanxIntermediate = 30,
 
     /// <summary>
@@ -14873,7 +14873,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-middle-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-middle-phalanx-distal")]
+    [Wire("left-hand-middle-phalanx-distal")]
     LeftHandMiddlePhalanxDistal = 31,
 
     /// <summary>
@@ -14882,7 +14882,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-middle-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-middle-tip")]
+    [Wire("left-hand-middle-tip")]
     LeftHandMiddleTip = 32,
 
     /// <summary>
@@ -14891,7 +14891,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-ring-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-ring-metacarpal")]
+    [Wire("left-hand-ring-metacarpal")]
     LeftHandRingMetacarpal = 33,
 
     /// <summary>
@@ -14900,7 +14900,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-ring-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-ring-phalanx-proximal")]
+    [Wire("left-hand-ring-phalanx-proximal")]
     LeftHandRingPhalanxProximal = 34,
 
     /// <summary>
@@ -14909,7 +14909,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-ring-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-ring-phalanx-intermediate")]
+    [Wire("left-hand-ring-phalanx-intermediate")]
     LeftHandRingPhalanxIntermediate = 35,
 
     /// <summary>
@@ -14918,7 +14918,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-ring-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-ring-phalanx-distal")]
+    [Wire("left-hand-ring-phalanx-distal")]
     LeftHandRingPhalanxDistal = 36,
 
     /// <summary>
@@ -14927,7 +14927,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-ring-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-ring-tip")]
+    [Wire("left-hand-ring-tip")]
     LeftHandRingTip = 37,
 
     /// <summary>
@@ -14936,7 +14936,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-little-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-little-metacarpal")]
+    [Wire("left-hand-little-metacarpal")]
     LeftHandLittleMetacarpal = 38,
 
     /// <summary>
@@ -14945,7 +14945,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-little-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-little-phalanx-proximal")]
+    [Wire("left-hand-little-phalanx-proximal")]
     LeftHandLittlePhalanxProximal = 39,
 
     /// <summary>
@@ -14954,7 +14954,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-little-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-little-phalanx-intermediate")]
+    [Wire("left-hand-little-phalanx-intermediate")]
     LeftHandLittlePhalanxIntermediate = 40,
 
     /// <summary>
@@ -14963,7 +14963,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-little-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-little-phalanx-distal")]
+    [Wire("left-hand-little-phalanx-distal")]
     LeftHandLittlePhalanxDistal = 41,
 
     /// <summary>
@@ -14972,7 +14972,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-hand-little-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-hand-little-tip")]
+    [Wire("left-hand-little-tip")]
     LeftHandLittleTip = 42,
 
     /// <summary>
@@ -14981,7 +14981,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-palm">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-palm")]
+    [Wire("right-hand-palm")]
     RightHandPalm = 43,
 
     /// <summary>
@@ -14990,7 +14990,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-wrist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-wrist")]
+    [Wire("right-hand-wrist")]
     RightHandWrist = 44,
 
     /// <summary>
@@ -14999,7 +14999,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-thumb-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-thumb-metacarpal")]
+    [Wire("right-hand-thumb-metacarpal")]
     RightHandThumbMetacarpal = 45,
 
     /// <summary>
@@ -15008,7 +15008,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-thumb-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-thumb-phalanx-proximal")]
+    [Wire("right-hand-thumb-phalanx-proximal")]
     RightHandThumbPhalanxProximal = 46,
 
     /// <summary>
@@ -15017,7 +15017,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-thumb-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-thumb-phalanx-distal")]
+    [Wire("right-hand-thumb-phalanx-distal")]
     RightHandThumbPhalanxDistal = 47,
 
     /// <summary>
@@ -15026,7 +15026,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-thumb-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-thumb-tip")]
+    [Wire("right-hand-thumb-tip")]
     RightHandThumbTip = 48,
 
     /// <summary>
@@ -15035,7 +15035,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-index-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-index-metacarpal")]
+    [Wire("right-hand-index-metacarpal")]
     RightHandIndexMetacarpal = 49,
 
     /// <summary>
@@ -15044,7 +15044,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-index-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-index-phalanx-proximal")]
+    [Wire("right-hand-index-phalanx-proximal")]
     RightHandIndexPhalanxProximal = 50,
 
     /// <summary>
@@ -15053,7 +15053,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-index-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-index-phalanx-intermediate")]
+    [Wire("right-hand-index-phalanx-intermediate")]
     RightHandIndexPhalanxIntermediate = 51,
 
     /// <summary>
@@ -15062,7 +15062,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-index-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-index-phalanx-distal")]
+    [Wire("right-hand-index-phalanx-distal")]
     RightHandIndexPhalanxDistal = 52,
 
     /// <summary>
@@ -15071,7 +15071,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-index-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-index-tip")]
+    [Wire("right-hand-index-tip")]
     RightHandIndexTip = 53,
 
     /// <summary>
@@ -15080,7 +15080,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-middle-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-middle-metacarpal")]
+    [Wire("right-hand-middle-metacarpal")]
     RightHandMiddleMetacarpal = 54,
 
     /// <summary>
@@ -15089,7 +15089,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-middle-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-middle-phalanx-proximal")]
+    [Wire("right-hand-middle-phalanx-proximal")]
     RightHandMiddlePhalanxProximal = 55,
 
     /// <summary>
@@ -15098,7 +15098,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-middle-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-middle-phalanx-intermediate")]
+    [Wire("right-hand-middle-phalanx-intermediate")]
     RightHandMiddlePhalanxIntermediate = 56,
 
     /// <summary>
@@ -15107,7 +15107,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-middle-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-middle-phalanx-distal")]
+    [Wire("right-hand-middle-phalanx-distal")]
     RightHandMiddlePhalanxDistal = 57,
 
     /// <summary>
@@ -15116,7 +15116,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-middle-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-middle-tip")]
+    [Wire("right-hand-middle-tip")]
     RightHandMiddleTip = 58,
 
     /// <summary>
@@ -15125,7 +15125,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-ring-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-ring-metacarpal")]
+    [Wire("right-hand-ring-metacarpal")]
     RightHandRingMetacarpal = 59,
 
     /// <summary>
@@ -15134,7 +15134,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-ring-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-ring-phalanx-proximal")]
+    [Wire("right-hand-ring-phalanx-proximal")]
     RightHandRingPhalanxProximal = 60,
 
     /// <summary>
@@ -15143,7 +15143,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-ring-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-ring-phalanx-intermediate")]
+    [Wire("right-hand-ring-phalanx-intermediate")]
     RightHandRingPhalanxIntermediate = 61,
 
     /// <summary>
@@ -15152,7 +15152,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-ring-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-ring-phalanx-distal")]
+    [Wire("right-hand-ring-phalanx-distal")]
     RightHandRingPhalanxDistal = 62,
 
     /// <summary>
@@ -15161,7 +15161,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-ring-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-ring-tip")]
+    [Wire("right-hand-ring-tip")]
     RightHandRingTip = 63,
 
     /// <summary>
@@ -15170,7 +15170,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-little-metacarpal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-little-metacarpal")]
+    [Wire("right-hand-little-metacarpal")]
     RightHandLittleMetacarpal = 64,
 
     /// <summary>
@@ -15179,7 +15179,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-little-phalanx-proximal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-little-phalanx-proximal")]
+    [Wire("right-hand-little-phalanx-proximal")]
     RightHandLittlePhalanxProximal = 65,
 
     /// <summary>
@@ -15188,7 +15188,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-little-phalanx-intermediate">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-little-phalanx-intermediate")]
+    [Wire("right-hand-little-phalanx-intermediate")]
     RightHandLittlePhalanxIntermediate = 66,
 
     /// <summary>
@@ -15197,7 +15197,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-little-phalanx-distal">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-little-phalanx-distal")]
+    [Wire("right-hand-little-phalanx-distal")]
     RightHandLittlePhalanxDistal = 67,
 
     /// <summary>
@@ -15206,7 +15206,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-hand-little-tip">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-hand-little-tip")]
+    [Wire("right-hand-little-tip")]
     RightHandLittleTip = 68,
 
     /// <summary>
@@ -15215,7 +15215,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-upper-leg">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-upper-leg")]
+    [Wire("left-upper-leg")]
     LeftUpperLeg = 69,
 
     /// <summary>
@@ -15224,7 +15224,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-lower-leg">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-lower-leg")]
+    [Wire("left-lower-leg")]
     LeftLowerLeg = 70,
 
     /// <summary>
@@ -15233,7 +15233,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-foot-ankle-twist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-foot-ankle-twist")]
+    [Wire("left-foot-ankle-twist")]
     LeftFootAnkleTwist = 71,
 
     /// <summary>
@@ -15242,7 +15242,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-foot-ankle">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-foot-ankle")]
+    [Wire("left-foot-ankle")]
     LeftFootAnkle = 72,
 
     /// <summary>
@@ -15251,7 +15251,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-foot-subtalar">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-foot-subtalar")]
+    [Wire("left-foot-subtalar")]
     LeftFootSubtalar = 73,
 
     /// <summary>
@@ -15260,7 +15260,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-foot-transverse">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-foot-transverse")]
+    [Wire("left-foot-transverse")]
     LeftFootTransverse = 74,
 
     /// <summary>
@@ -15269,7 +15269,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-left-foot-ball">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("left-foot-ball")]
+    [Wire("left-foot-ball")]
     LeftFootBall = 75,
 
     /// <summary>
@@ -15278,7 +15278,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-upper-leg">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-upper-leg")]
+    [Wire("right-upper-leg")]
     RightUpperLeg = 76,
 
     /// <summary>
@@ -15287,7 +15287,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-lower-leg">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-lower-leg")]
+    [Wire("right-lower-leg")]
     RightLowerLeg = 77,
 
     /// <summary>
@@ -15296,7 +15296,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-foot-ankle-twist">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-foot-ankle-twist")]
+    [Wire("right-foot-ankle-twist")]
     RightFootAnkleTwist = 78,
 
     /// <summary>
@@ -15305,7 +15305,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-foot-ankle">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-foot-ankle")]
+    [Wire("right-foot-ankle")]
     RightFootAnkle = 79,
 
     /// <summary>
@@ -15314,7 +15314,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-foot-subtalar">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-foot-subtalar")]
+    [Wire("right-foot-subtalar")]
     RightFootSubtalar = 80,
 
     /// <summary>
@@ -15323,7 +15323,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-foot-transverse">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-foot-transverse")]
+    [Wire("right-foot-transverse")]
     RightFootTransverse = 81,
 
     /// <summary>
@@ -15332,7 +15332,7 @@ public enum XRBodyJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/body-tracking/#dom-xrbodyjoint-right-foot-ball">WebXR Body Tracking Module - Level 1: 2.3 XRBody</see>
     /// </remarks>
-    [ESName("right-foot-ball")]
+    [Wire("right-foot-ball")]
     RightFootBall = 82
 }
 
@@ -15343,7 +15343,7 @@ public enum XRBodyJoint
 /// <see href="https://immersive-web.github.io/dom-overlays/#enumdef-xrdomoverlaytype">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see>
 /// </remarks>
 [String]
-[ESName("XRDOMOverlayType")]
+[Wire("XRDOMOverlayType")]
 public enum XRDOMOverlayType
 {
     /// <summary>
@@ -15352,7 +15352,7 @@ public enum XRDOMOverlayType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/dom-overlays/#dom-xrdomoverlaytype-screen">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 0,
 
     /// <summary>
@@ -15361,7 +15361,7 @@ public enum XRDOMOverlayType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/dom-overlays/#dom-xrdomoverlaytype-floating">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see>
     /// </remarks>
-    [ESName("floating")]
+    [Wire("floating")]
     Floating = 1,
 
     /// <summary>
@@ -15370,7 +15370,7 @@ public enum XRDOMOverlayType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/dom-overlays/#dom-xrdomoverlaytype-head-locked">WebXR DOM Overlays Module: WebXR DOM Overlays Module</see>
     /// </remarks>
-    [ESName("head-locked")]
+    [Wire("head-locked")]
     HeadLocked = 2
 }
 
@@ -15381,7 +15381,7 @@ public enum XRDOMOverlayType
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthdataformat">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
 [String]
-[ESName("XRDepthDataFormat")]
+[Wire("XRDepthDataFormat")]
 public enum XRDepthDataFormat
 {
     /// <summary>
@@ -15390,7 +15390,7 @@ public enum XRDepthDataFormat
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthdataformat-luminance-alpha">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("luminance-alpha")]
+    [Wire("luminance-alpha")]
     LuminanceAlpha = 0,
 
     /// <summary>
@@ -15399,7 +15399,7 @@ public enum XRDepthDataFormat
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthdataformat-float32">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("float32")]
+    [Wire("float32")]
     Float32 = 1,
 
     /// <summary>
@@ -15408,7 +15408,7 @@ public enum XRDepthDataFormat
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthdataformat-unsigned-short">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("unsigned-short")]
+    [Wire("unsigned-short")]
     UnsignedShort = 2
 }
 
@@ -15419,7 +15419,7 @@ public enum XRDepthDataFormat
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthtype">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
 [String]
-[ESName("XRDepthType")]
+[Wire("XRDepthType")]
 public enum XRDepthType
 {
     /// <summary>
@@ -15428,7 +15428,7 @@ public enum XRDepthType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthtype-raw">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("raw")]
+    [Wire("raw")]
     Raw = 0,
 
     /// <summary>
@@ -15437,7 +15437,7 @@ public enum XRDepthType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthtype-smooth">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("smooth")]
+    [Wire("smooth")]
     Smooth = 1
 }
 
@@ -15448,7 +15448,7 @@ public enum XRDepthType
 /// <see href="https://immersive-web.github.io/depth-sensing/#enumdef-xrdepthusage">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
 /// </remarks>
 [String]
-[ESName("XRDepthUsage")]
+[Wire("XRDepthUsage")]
 public enum XRDepthUsage
 {
     /// <summary>
@@ -15457,7 +15457,7 @@ public enum XRDepthUsage
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthusage-cpu-optimized">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("cpu-optimized")]
+    [Wire("cpu-optimized")]
     CpuOptimized = 0,
 
     /// <summary>
@@ -15466,7 +15466,7 @@ public enum XRDepthUsage
     /// <remarks>
     /// <see href="https://immersive-web.github.io/depth-sensing/#dom-xrdepthusage-gpu-optimized">WebXR Depth Sensing Module: 2.2 Intended depth type, data usage, and data formats</see>
     /// </remarks>
-    [ESName("gpu-optimized")]
+    [Wire("gpu-optimized")]
     GpuOptimized = 1
 }
 
@@ -15477,7 +15477,7 @@ public enum XRDepthUsage
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/environmentBlendMode">MDN Web Docs: XREnvironmentBlendMode</see>
 /// </remarks>
 [String]
-[ESName("XREnvironmentBlendMode")]
+[Wire("XREnvironmentBlendMode")]
 public enum XREnvironmentBlendMode
 {
     /// <summary>
@@ -15486,7 +15486,7 @@ public enum XREnvironmentBlendMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-ar-module/#dom-xrenvironmentblendmode-opaque">WebXR Augmented Reality Module - Level 1: 2.2 XREnvironmentBlendMode</see>
     /// </remarks>
-    [ESName("opaque")]
+    [Wire("opaque")]
     Opaque = 0,
 
     /// <summary>
@@ -15495,7 +15495,7 @@ public enum XREnvironmentBlendMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-ar-module/#dom-xrenvironmentblendmode-alpha-blend">WebXR Augmented Reality Module - Level 1: 2.2 XREnvironmentBlendMode</see>
     /// </remarks>
-    [ESName("alpha-blend")]
+    [Wire("alpha-blend")]
     AlphaBlend = 1,
 
     /// <summary>
@@ -15504,7 +15504,7 @@ public enum XREnvironmentBlendMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-ar-module/#dom-xrenvironmentblendmode-additive">WebXR Augmented Reality Module - Level 1: 2.2 XREnvironmentBlendMode</see>
     /// </remarks>
-    [ESName("additive")]
+    [Wire("additive")]
     Additive = 2
 }
 
@@ -15515,7 +15515,7 @@ public enum XREnvironmentBlendMode
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRView/eye">MDN Web Docs: XREye</see>
 /// </remarks>
 [String]
-[ESName("XREye")]
+[Wire("XREye")]
 public enum XREye
 {
     /// <summary>
@@ -15524,7 +15524,7 @@ public enum XREye
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xreye-none">WebXR Device API: 7.2 XRView</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -15533,7 +15533,7 @@ public enum XREye
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xreye-left">WebXR Device API: 7.2 XRView</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 1,
 
     /// <summary>
@@ -15542,7 +15542,7 @@ public enum XREye
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xreye-right">WebXR Device API: 7.2 XRView</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 2
 }
 
@@ -15553,7 +15553,7 @@ public enum XREye
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrfisheyemodel">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
 /// </remarks>
 [String]
-[ESName("XRFisheyeModel")]
+[Wire("XRFisheyeModel")]
 public enum XRFisheyeModel
 {
     /// <summary>
@@ -15562,7 +15562,7 @@ public enum XRFisheyeModel
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-equidistant">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
     /// </remarks>
-    [ESName("equidistant")]
+    [Wire("equidistant")]
     Equidistant = 0,
 
     /// <summary>
@@ -15571,7 +15571,7 @@ public enum XRFisheyeModel
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-equisolid">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
     /// </remarks>
-    [ESName("equisolid")]
+    [Wire("equisolid")]
     Equisolid = 1,
 
     /// <summary>
@@ -15580,7 +15580,7 @@ public enum XRFisheyeModel
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-polynomial">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
     /// </remarks>
-    [ESName("polynomial")]
+    [Wire("polynomial")]
     Polynomial = 2,
 
     /// <summary>
@@ -15589,7 +15589,7 @@ public enum XRFisheyeModel
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyemodel-omnidirectional">WebXR Layers API Level 1: 3.10.1 XRFisheyeLens</see>
     /// </remarks>
-    [ESName("omnidirectional")]
+    [Wire("omnidirectional")]
     Omnidirectional = 3
 }
 
@@ -15600,7 +15600,7 @@ public enum XRFisheyeModel
 /// <see href="https://immersive-web.github.io/webxr-hand-input/#enumdef-xrhandjoint">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
 /// </remarks>
 [String]
-[ESName("XRHandJoint")]
+[Wire("XRHandJoint")]
 public enum XRHandJoint
 {
     /// <summary>
@@ -15609,7 +15609,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-wrist">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("wrist")]
+    [Wire("wrist")]
     Wrist = 0,
 
     /// <summary>
@@ -15618,7 +15618,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("thumb-metacarpal")]
+    [Wire("thumb-metacarpal")]
     ThumbMetacarpal = 1,
 
     /// <summary>
@@ -15627,7 +15627,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("thumb-phalanx-proximal")]
+    [Wire("thumb-phalanx-proximal")]
     ThumbPhalanxProximal = 2,
 
     /// <summary>
@@ -15636,7 +15636,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("thumb-phalanx-distal")]
+    [Wire("thumb-phalanx-distal")]
     ThumbPhalanxDistal = 3,
 
     /// <summary>
@@ -15645,7 +15645,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-thumb-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("thumb-tip")]
+    [Wire("thumb-tip")]
     ThumbTip = 4,
 
     /// <summary>
@@ -15654,7 +15654,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("index-finger-metacarpal")]
+    [Wire("index-finger-metacarpal")]
     IndexFingerMetacarpal = 5,
 
     /// <summary>
@@ -15663,7 +15663,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("index-finger-phalanx-proximal")]
+    [Wire("index-finger-phalanx-proximal")]
     IndexFingerPhalanxProximal = 6,
 
     /// <summary>
@@ -15672,7 +15672,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("index-finger-phalanx-intermediate")]
+    [Wire("index-finger-phalanx-intermediate")]
     IndexFingerPhalanxIntermediate = 7,
 
     /// <summary>
@@ -15681,7 +15681,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("index-finger-phalanx-distal")]
+    [Wire("index-finger-phalanx-distal")]
     IndexFingerPhalanxDistal = 8,
 
     /// <summary>
@@ -15690,7 +15690,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-index-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("index-finger-tip")]
+    [Wire("index-finger-tip")]
     IndexFingerTip = 9,
 
     /// <summary>
@@ -15699,7 +15699,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("middle-finger-metacarpal")]
+    [Wire("middle-finger-metacarpal")]
     MiddleFingerMetacarpal = 10,
 
     /// <summary>
@@ -15708,7 +15708,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("middle-finger-phalanx-proximal")]
+    [Wire("middle-finger-phalanx-proximal")]
     MiddleFingerPhalanxProximal = 11,
 
     /// <summary>
@@ -15717,7 +15717,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("middle-finger-phalanx-intermediate")]
+    [Wire("middle-finger-phalanx-intermediate")]
     MiddleFingerPhalanxIntermediate = 12,
 
     /// <summary>
@@ -15726,7 +15726,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("middle-finger-phalanx-distal")]
+    [Wire("middle-finger-phalanx-distal")]
     MiddleFingerPhalanxDistal = 13,
 
     /// <summary>
@@ -15735,7 +15735,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-middle-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("middle-finger-tip")]
+    [Wire("middle-finger-tip")]
     MiddleFingerTip = 14,
 
     /// <summary>
@@ -15744,7 +15744,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("ring-finger-metacarpal")]
+    [Wire("ring-finger-metacarpal")]
     RingFingerMetacarpal = 15,
 
     /// <summary>
@@ -15753,7 +15753,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("ring-finger-phalanx-proximal")]
+    [Wire("ring-finger-phalanx-proximal")]
     RingFingerPhalanxProximal = 16,
 
     /// <summary>
@@ -15762,7 +15762,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("ring-finger-phalanx-intermediate")]
+    [Wire("ring-finger-phalanx-intermediate")]
     RingFingerPhalanxIntermediate = 17,
 
     /// <summary>
@@ -15771,7 +15771,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("ring-finger-phalanx-distal")]
+    [Wire("ring-finger-phalanx-distal")]
     RingFingerPhalanxDistal = 18,
 
     /// <summary>
@@ -15780,7 +15780,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-ring-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("ring-finger-tip")]
+    [Wire("ring-finger-tip")]
     RingFingerTip = 19,
 
     /// <summary>
@@ -15789,7 +15789,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-metacarpal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("pinky-finger-metacarpal")]
+    [Wire("pinky-finger-metacarpal")]
     PinkyFingerMetacarpal = 20,
 
     /// <summary>
@@ -15798,7 +15798,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-proximal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("pinky-finger-phalanx-proximal")]
+    [Wire("pinky-finger-phalanx-proximal")]
     PinkyFingerPhalanxProximal = 21,
 
     /// <summary>
@@ -15807,7 +15807,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-intermediate">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("pinky-finger-phalanx-intermediate")]
+    [Wire("pinky-finger-phalanx-intermediate")]
     PinkyFingerPhalanxIntermediate = 22,
 
     /// <summary>
@@ -15816,7 +15816,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-phalanx-distal">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("pinky-finger-phalanx-distal")]
+    [Wire("pinky-finger-phalanx-distal")]
     PinkyFingerPhalanxDistal = 23,
 
     /// <summary>
@@ -15825,7 +15825,7 @@ public enum XRHandJoint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandjoint-pinky-finger-tip">WebXR Hand Input Module - Level 1: 3.3 XRHand</see>
     /// </remarks>
-    [ESName("pinky-finger-tip")]
+    [Wire("pinky-finger-tip")]
     PinkyFingerTip = 24
 }
 
@@ -15836,7 +15836,7 @@ public enum XRHandJoint
 /// <see href="https://immersive-web.github.io/webxr-hand-input/#enumdef-xrhandtrackingfrequencyhint">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
 /// </remarks>
 [String]
-[ESName("XRHandTrackingFrequencyHint")]
+[Wire("XRHandTrackingFrequencyHint")]
 public enum XRHandTrackingFrequencyHint
 {
     /// <summary>
@@ -15845,7 +15845,7 @@ public enum XRHandTrackingFrequencyHint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandtrackingfrequencyhint-default">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -15854,7 +15854,7 @@ public enum XRHandTrackingFrequencyHint
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-hand-input/#dom-xrhandtrackingfrequencyhint-high">WebXR Hand Input Module - Level 1: 2.1 Hand-tracking configuration</see>
     /// </remarks>
-    [ESName("high")]
+    [Wire("high")]
     High = 1
 }
 
@@ -15865,7 +15865,7 @@ public enum XRHandTrackingFrequencyHint
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRInputSource/handedness">MDN Web Docs: XRHandedness</see>
 /// </remarks>
 [String]
-[ESName("XRHandedness")]
+[Wire("XRHandedness")]
 public enum XRHandedness
 {
     /// <summary>
@@ -15874,7 +15874,7 @@ public enum XRHandedness
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrhandedness-none">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -15883,7 +15883,7 @@ public enum XRHandedness
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrhandedness-left">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("left")]
+    [Wire("left")]
     Left = 1,
 
     /// <summary>
@@ -15892,7 +15892,7 @@ public enum XRHandedness
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrhandedness-right">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("right")]
+    [Wire("right")]
     Right = 2
 }
 
@@ -15903,7 +15903,7 @@ public enum XRHandedness
 /// <see href="https://immersive-web.github.io/hit-test/#enumdef-xrhittesttrackabletype">WebXR Hit Test Module: WebXR Hit Test Module</see>
 /// </remarks>
 [String]
-[ESName("XRHitTestTrackableType")]
+[Wire("XRHitTestTrackableType")]
 public enum XRHitTestTrackableType
 {
     /// <summary>
@@ -15912,7 +15912,7 @@ public enum XRHitTestTrackableType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-point">WebXR Hit Test Module: WebXR Hit Test Module</see>
     /// </remarks>
-    [ESName("point")]
+    [Wire("point")]
     Point = 0,
 
     /// <summary>
@@ -15921,7 +15921,7 @@ public enum XRHitTestTrackableType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-plane">WebXR Hit Test Module: WebXR Hit Test Module</see>
     /// </remarks>
-    [ESName("plane")]
+    [Wire("plane")]
     Plane = 1,
 
     /// <summary>
@@ -15930,7 +15930,7 @@ public enum XRHitTestTrackableType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/hit-test/#dom-xrhittesttrackabletype-mesh">WebXR Hit Test Module: WebXR Hit Test Module</see>
     /// </remarks>
-    [ESName("mesh")]
+    [Wire("mesh")]
     Mesh = 2
 }
 
@@ -15941,7 +15941,7 @@ public enum XRHitTestTrackableType
 /// <see href="https://immersive-web.github.io/webxr-ar-module/#enumdef-xrinteractionmode">WebXR Augmented Reality Module - Level 1: 2.3 XRInteractionMode</see>
 /// </remarks>
 [String]
-[ESName("XRInteractionMode")]
+[Wire("XRInteractionMode")]
 public enum XRInteractionMode
 {
     /// <summary>
@@ -15950,7 +15950,7 @@ public enum XRInteractionMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-ar-module/#dom-xrinteractionmode-screen-space">WebXR Augmented Reality Module - Level 1: 2.3 XRInteractionMode</see>
     /// </remarks>
-    [ESName("screen-space")]
+    [Wire("screen-space")]
     ScreenSpace = 0,
 
     /// <summary>
@@ -15959,7 +15959,7 @@ public enum XRInteractionMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr-ar-module/#dom-xrinteractionmode-world-space">WebXR Augmented Reality Module - Level 1: 2.3 XRInteractionMode</see>
     /// </remarks>
-    [ESName("world-space")]
+    [Wire("world-space")]
     WorldSpace = 1
 }
 
@@ -15970,7 +15970,7 @@ public enum XRInteractionMode
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrlayerlayout">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
 /// </remarks>
 [String]
-[ESName("XRLayerLayout")]
+[Wire("XRLayerLayout")]
 public enum XRLayerLayout
 {
     /// <summary>
@@ -15979,7 +15979,7 @@ public enum XRLayerLayout
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-default">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -15988,7 +15988,7 @@ public enum XRLayerLayout
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-mono">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
     /// </remarks>
-    [ESName("mono")]
+    [Wire("mono")]
     Mono = 1,
 
     /// <summary>
@@ -15997,7 +15997,7 @@ public enum XRLayerLayout
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
     /// </remarks>
-    [ESName("stereo")]
+    [Wire("stereo")]
     Stereo = 2,
 
     /// <summary>
@@ -16006,7 +16006,7 @@ public enum XRLayerLayout
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo-left-right">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
     /// </remarks>
-    [ESName("stereo-left-right")]
+    [Wire("stereo-left-right")]
     StereoLeftRight = 3,
 
     /// <summary>
@@ -16015,7 +16015,7 @@ public enum XRLayerLayout
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo-top-bottom">WebXR Layers API Level 1: 3.2 XRLayerLayout</see>
     /// </remarks>
-    [ESName("stereo-top-bottom")]
+    [Wire("stereo-top-bottom")]
     StereoTopBottom = 4
 }
 
@@ -16026,7 +16026,7 @@ public enum XRLayerLayout
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrlayerquality">WebXR Layers API Level 1: 3.3 XRLayerQuality</see>
 /// </remarks>
 [String]
-[ESName("XRLayerQuality")]
+[Wire("XRLayerQuality")]
 public enum XRLayerQuality
 {
     /// <summary>
@@ -16035,7 +16035,7 @@ public enum XRLayerQuality
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerquality-default">WebXR Layers API Level 1: 3.3 XRLayerQuality</see>
     /// </remarks>
-    [ESName("default")]
+    [Wire("default")]
     Default = 0,
 
     /// <summary>
@@ -16044,7 +16044,7 @@ public enum XRLayerQuality
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerquality-text-optimized">WebXR Layers API Level 1: 3.3 XRLayerQuality</see>
     /// </remarks>
-    [ESName("text-optimized")]
+    [Wire("text-optimized")]
     TextOptimized = 1,
 
     /// <summary>
@@ -16053,7 +16053,7 @@ public enum XRLayerQuality
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrlayerquality-graphics-optimized">WebXR Layers API Level 1: 3.3 XRLayerQuality</see>
     /// </remarks>
-    [ESName("graphics-optimized")]
+    [Wire("graphics-optimized")]
     GraphicsOptimized = 2
 }
 
@@ -16064,7 +16064,7 @@ public enum XRLayerQuality
 /// <see href="https://immersive-web.github.io/plane-detection/#enumdef-xrplaneorientation">WebXR Plane Detection Module: 3.1 XRPlaneOrientation</see>
 /// </remarks>
 [String]
-[ESName("XRPlaneOrientation")]
+[Wire("XRPlaneOrientation")]
 public enum XRPlaneOrientation
 {
     /// <summary>
@@ -16073,7 +16073,7 @@ public enum XRPlaneOrientation
     /// <remarks>
     /// <see href="https://immersive-web.github.io/plane-detection/#dom-xrplaneorientation-horizontal">WebXR Plane Detection Module: 3.1 XRPlaneOrientation</see>
     /// </remarks>
-    [ESName("horizontal")]
+    [Wire("horizontal")]
     Horizontal = 0,
 
     /// <summary>
@@ -16082,7 +16082,7 @@ public enum XRPlaneOrientation
     /// <remarks>
     /// <see href="https://immersive-web.github.io/plane-detection/#dom-xrplaneorientation-vertical">WebXR Plane Detection Module: 3.1 XRPlaneOrientation</see>
     /// </remarks>
-    [ESName("vertical")]
+    [Wire("vertical")]
     Vertical = 1
 }
 
@@ -16093,7 +16093,7 @@ public enum XRPlaneOrientation
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestReferenceSpace">MDN Web Docs: XRReferenceSpaceType</see>
 /// </remarks>
 [String]
-[ESName("XRReferenceSpaceType")]
+[Wire("XRReferenceSpaceType")]
 public enum XRReferenceSpaceType
 {
     /// <summary>
@@ -16102,7 +16102,7 @@ public enum XRReferenceSpaceType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-viewer">WebXR Device API: 6.2 XRReferenceSpace</see>
     /// </remarks>
-    [ESName("viewer")]
+    [Wire("viewer")]
     Viewer = 0,
 
     /// <summary>
@@ -16111,7 +16111,7 @@ public enum XRReferenceSpaceType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-local">WebXR Device API: 6.2 XRReferenceSpace</see>
     /// </remarks>
-    [ESName("local")]
+    [Wire("local")]
     Local = 1,
 
     /// <summary>
@@ -16120,7 +16120,7 @@ public enum XRReferenceSpaceType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-local-floor">WebXR Device API: 6.2 XRReferenceSpace</see>
     /// </remarks>
-    [ESName("local-floor")]
+    [Wire("local-floor")]
     LocalFloor = 2,
 
     /// <summary>
@@ -16129,7 +16129,7 @@ public enum XRReferenceSpaceType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-bounded-floor">WebXR Device API: 6.2 XRReferenceSpace</see>
     /// </remarks>
-    [ESName("bounded-floor")]
+    [Wire("bounded-floor")]
     BoundedFloor = 3,
 
     /// <summary>
@@ -16138,7 +16138,7 @@ public enum XRReferenceSpaceType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-unbounded">WebXR Device API: 6.2 XRReferenceSpace</see>
     /// </remarks>
-    [ESName("unbounded")]
+    [Wire("unbounded")]
     Unbounded = 4
 }
 
@@ -16149,7 +16149,7 @@ public enum XRReferenceSpaceType
 /// <see href="https://immersive-web.github.io/lighting-estimation/#enumdef-xrreflectionformat">WebXR Lighting Estimation API Level 1: 2.2 XRReflectionFormat</see>
 /// </remarks>
 [String]
-[ESName("XRReflectionFormat")]
+[Wire("XRReflectionFormat")]
 public enum XRReflectionFormat
 {
     /// <summary>
@@ -16158,7 +16158,7 @@ public enum XRReflectionFormat
     /// <remarks>
     /// <see href="https://immersive-web.github.io/lighting-estimation/#dom-xrreflectionformat-srgba8">WebXR Lighting Estimation API Level 1: 2.2 XRReflectionFormat</see>
     /// </remarks>
-    [ESName("srgba8")]
+    [Wire("srgba8")]
     Srgba8 = 0,
 
     /// <summary>
@@ -16167,7 +16167,7 @@ public enum XRReflectionFormat
     /// <remarks>
     /// <see href="https://immersive-web.github.io/lighting-estimation/#dom-xrreflectionformat-rgba16f">WebXR Lighting Estimation API Level 1: 2.2 XRReflectionFormat</see>
     /// </remarks>
-    [ESName("rgba16f")]
+    [Wire("rgba16f")]
     Rgba16f = 1
 }
 
@@ -16178,7 +16178,7 @@ public enum XRReflectionFormat
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSystem/requestSession">MDN Web Docs: XRSessionMode</see>
 /// </remarks>
 [String]
-[ESName("XRSessionMode")]
+[Wire("XRSessionMode")]
 public enum XRSessionMode
 {
     /// <summary>
@@ -16187,7 +16187,7 @@ public enum XRSessionMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrsessionmode-inline">WebXR Device API: 3.3 XRSessionMode</see>
     /// </remarks>
-    [ESName("inline")]
+    [Wire("inline")]
     Inline = 0,
 
     /// <summary>
@@ -16196,7 +16196,7 @@ public enum XRSessionMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrsessionmode-immersive-vr">WebXR Device API: 3.3 XRSessionMode</see>
     /// </remarks>
-    [ESName("immersive-vr")]
+    [Wire("immersive-vr")]
     ImmersiveVr = 1,
 
     /// <summary>
@@ -16205,7 +16205,7 @@ public enum XRSessionMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrsessionmode-immersive-ar">WebXR Device API: 3.3 XRSessionMode</see>
     /// </remarks>
-    [ESName("immersive-ar")]
+    [Wire("immersive-ar")]
     ImmersiveAr = 2
 }
 
@@ -16216,7 +16216,7 @@ public enum XRSessionMode
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRInputSource/targetRayMode">MDN Web Docs: XRTargetRayMode</see>
 /// </remarks>
 [String]
-[ESName("XRTargetRayMode")]
+[Wire("XRTargetRayMode")]
 public enum XRTargetRayMode
 {
     /// <summary>
@@ -16225,7 +16225,7 @@ public enum XRTargetRayMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrtargetraymode-gaze">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("gaze")]
+    [Wire("gaze")]
     Gaze = 0,
 
     /// <summary>
@@ -16234,7 +16234,7 @@ public enum XRTargetRayMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrtargetraymode-tracked-pointer">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("tracked-pointer")]
+    [Wire("tracked-pointer")]
     TrackedPointer = 1,
 
     /// <summary>
@@ -16243,7 +16243,7 @@ public enum XRTargetRayMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrtargetraymode-screen">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("screen")]
+    [Wire("screen")]
     Screen = 2,
 
     /// <summary>
@@ -16252,7 +16252,7 @@ public enum XRTargetRayMode
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrtargetraymode-transient-pointer">WebXR Device API: 10.1 XRInputSource</see>
     /// </remarks>
-    [ESName("transient-pointer")]
+    [Wire("transient-pointer")]
     TransientPointer = 3
 }
 
@@ -16263,7 +16263,7 @@ public enum XRTargetRayMode
 /// <see href="https://immersive-web.github.io/layers/#enumdef-xrtexturetype">WebXR Layers API Level 1: 5.3 XRTextureType</see>
 /// </remarks>
 [String]
-[ESName("XRTextureType")]
+[Wire("XRTextureType")]
 public enum XRTextureType
 {
     /// <summary>
@@ -16272,7 +16272,7 @@ public enum XRTextureType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrtexturetype-texture">WebXR Layers API Level 1: 5.3 XRTextureType</see>
     /// </remarks>
-    [ESName("texture")]
+    [Wire("texture")]
     Texture = 0,
 
     /// <summary>
@@ -16281,7 +16281,7 @@ public enum XRTextureType
     /// <remarks>
     /// <see href="https://immersive-web.github.io/layers/#dom-xrtexturetype-texture-array">WebXR Layers API Level 1: 5.3 XRTextureType</see>
     /// </remarks>
-    [ESName("texture-array")]
+    [Wire("texture-array")]
     TextureArray = 1
 }
 
@@ -16292,7 +16292,7 @@ public enum XRTextureType
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/visibilityState">MDN Web Docs: XRVisibilityState</see>
 /// </remarks>
 [String]
-[ESName("XRVisibilityState")]
+[Wire("XRVisibilityState")]
 public enum XRVisibilityState
 {
     /// <summary>
@@ -16301,7 +16301,7 @@ public enum XRVisibilityState
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrvisibilitystate-visible">WebXR Device API: 4.1 XRSession</see>
     /// </remarks>
-    [ESName("visible")]
+    [Wire("visible")]
     Visible = 0,
 
     /// <summary>
@@ -16310,7 +16310,7 @@ public enum XRVisibilityState
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrvisibilitystate-visible-blurred">WebXR Device API: 4.1 XRSession</see>
     /// </remarks>
-    [ESName("visible-blurred")]
+    [Wire("visible-blurred")]
     VisibleBlurred = 1,
 
     /// <summary>
@@ -16319,6 +16319,6 @@ public enum XRVisibilityState
     /// <remarks>
     /// <see href="https://immersive-web.github.io/webxr/#dom-xrvisibilitystate-hidden">WebXR Device API: 4.1 XRSession</see>
     /// </remarks>
-    [ESName("hidden")]
+    [Wire("hidden")]
     Hidden = 2
 }

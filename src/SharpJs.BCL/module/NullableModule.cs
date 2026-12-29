@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>区分可空值的空状态、正常值和装箱语义。</summary>
-[SharpJs.Web.ESModule("bcl/NullableModule.js")]
+[SharpJs.Web.Chunk("bcl/NullableModule.js")]
 internal static class NullableModule
 {
     [Jazor(Op.Import, RuntimeOp.NullableCompareTyped)]

@@ -6,7 +6,7 @@ using Microsoft.CSharp.RuntimeBinder;
 namespace SharpJs.BCL;
 
 /// <summary>执行动态站点选择的运算、转换与成员访问。</summary>
-[SharpJs.Web.ESModule("bcl/DynamicModule.js")]
+[SharpJs.Web.Chunk("bcl/DynamicModule.js")]
 internal static class DynamicModule
 {
     private static System.Exception BinderError(string message)

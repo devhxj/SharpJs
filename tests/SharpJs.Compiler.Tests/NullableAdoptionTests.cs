@@ -12,7 +12,7 @@ public sealed class NullableAdoptionTests : TranslationTest
         var output = await RunAsync("""
             using System;
             using SharpJs.Web;
-            [ESModule("comparers.mjs")]
+            [Chunk("comparers.mjs")]
             public static class Comparers
             {
                 private static bool? Flag(int i) => i < 0 ? null : i != 0;
@@ -41,7 +41,7 @@ public sealed class NullableAdoptionTests : TranslationTest
             using SharpJs.Web;
             struct Custom { }
             struct Pair { public int X; public string Name; }
-            [ESModule("comparers.mjs")]
+            [Chunk("comparers.mjs")]
             public static class Comparers
             {
                 public static bool Equal() => Nullable.Equals<Custom>(new Custom(), new Custom());
@@ -61,7 +61,7 @@ public sealed class NullableAdoptionTests : TranslationTest
         var result = Compile("""
             using System;
             struct Custom { }
-            [SharpJs.Web.ESModule("comparers.mjs")]
+            [SharpJs.Web.Chunk("comparers.mjs")]
             public static class Comparers
             {
                 public static int Order() => Nullable.Compare<Custom>(new Custom(), new Custom());
@@ -95,7 +95,7 @@ public sealed class NullableAdoptionTests : TranslationTest
             {
                 public int Value;
             }
-            [ESModule("nullable.mjs")]
+            [Chunk("nullable.mjs")]
             public static class NullableCases
             {
                 public static int IntHasValue(bool has, int value) => (has ? value : (int?)null).HasValue ? 1 : 0;
@@ -151,7 +151,7 @@ public sealed class NullableAdoptionTests : TranslationTest
     {
         var output = await RunAsync("""
             using SharpJs.Web;
-            [ESModule("three-valued.mjs")]
+            [Chunk("three-valued.mjs")]
             public static class ThreeValued
             {
                 public static int And(bool aHas, bool aValue, bool bHas, bool bValue)
@@ -190,7 +190,7 @@ public sealed class NullableAdoptionTests : TranslationTest
     {
         var output = await RunAsync("""
             using SharpJs.Web;
-            [ESModule("nullable-arrays.mjs")]
+            [Chunk("nullable-arrays.mjs")]
             public static class NullableArrays
             {
                 public static int IntArray(bool has, int value, int index)
@@ -230,7 +230,7 @@ public sealed class NullableAdoptionTests : TranslationTest
     {
         var output = await RunAsync("""
             using SharpJs.Web;
-            [ESModule("nullable-order.mjs")]
+            [Chunk("nullable-order.mjs")]
             public static class NullableOrder
             {
                 private static int trace;
@@ -278,7 +278,7 @@ public sealed class NullableAdoptionTests : TranslationTest
     {
         var output = await RunAsync("""
             using SharpJs.Web;
-            [ESModule("nullable-defaults.mjs")]
+            [Chunk("nullable-defaults.mjs")]
             public static class NullableDefaults
             {
                 private static int trace;
@@ -338,7 +338,7 @@ public sealed class NullableAdoptionTests : TranslationTest
                 public override bool Equals(object obj) => false;
                 public override int GetHashCode() => 0;
             }
-            [ESModule("nullable-operators.mjs")]
+            [Chunk("nullable-operators.mjs")]
             public static class NullableOperators
             {
                 public static int Add(bool leftHas, int left, bool rightHas, int right)
@@ -385,7 +385,7 @@ public sealed class NullableAdoptionTests : TranslationTest
                 public int Value;
                 public Counter(int value) { Value = value; }
             }
-            [ESModule("nullable-patterns.mjs")]
+            [Chunk("nullable-patterns.mjs")]
             public static class NullablePatterns
             {
                 public static int IntSwitch(bool has, int value)
@@ -436,7 +436,7 @@ public sealed class NullableAdoptionTests : TranslationTest
                 public int Value;
                 public Box(int value) { Value = value; }
             }
-            [ESModule("nullable-copy.mjs")]
+            [Chunk("nullable-copy.mjs")]
             public static class NullableCopy
             {
                 public static int IntCopy(bool has, int first, int second)

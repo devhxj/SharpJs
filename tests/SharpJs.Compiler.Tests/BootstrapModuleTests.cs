@@ -49,7 +49,7 @@ public sealed class BootstrapModuleTests : TranslationTest
             ProducerFixture.Emit(producer, """
                 using SharpJs.BCL.Contracts;
                 using SharpJs.Web;
-                [ESModule("custom/numbers.js")]
+                [Chunk("custom/numbers.js")]
                 static class Arithmetic
                 {
                     private static readonly Accumulator State = new Accumulator();
@@ -58,13 +58,13 @@ public sealed class BootstrapModuleTests : TranslationTest
                         private int count = StateSource.Initial();
                         public int Step() => ++count;
                     }
-                    [ESName("divide")]
+                    [Wire("divide")]
                     [Jazor(Op.Import, RuntimeOp.DivI4)]
                     [Jazor(Op.Import, "int32 Gate::Read(int32, int32)", TargetAssembly = "Example")]
                     private static int Apply(int x, int y) => StateSource.Combine(x, y) + State.Step();
                     public static int Unused() => 123;
                 }
-                [ESModule("support/state.js")]
+                [Chunk("support/state.js")]
                 static class StateSource
                 {
                     public static int Initial() => 40;
@@ -73,7 +73,7 @@ public sealed class BootstrapModuleTests : TranslationTest
                 }
                 """);
             var result = CompileApplication("""
-                [SharpJs.Web.ESModule("runtime.mjs")]
+                [SharpJs.Web.Chunk("runtime.mjs")]
                 public static class Program
                 {
                     public static int divide() => 1;
@@ -117,7 +117,7 @@ public sealed class BootstrapModuleTests : TranslationTest
             var application = Path.Combine(directory.FullName, "BindingBridge.dll");
             var producer = Path.Combine(directory.FullName, "Producer.dll");
             EmitAssembly(application, """
-                [SharpJs.Web.ESModule("entry.mjs")]
+                [SharpJs.Web.Chunk("entry.mjs")]
                 public static class Entry
                 {
                     public static int Call() => Api.Read();
@@ -161,7 +161,7 @@ public sealed class BootstrapModuleTests : TranslationTest
     public void GeneratedPathConflictsOnlyWhenTheApplicationRequestsTheImplementation()
     {
         var result = Compile("""
-            [SharpJs.Web.ESModule("bcl/NumericModule.js")]
+            [SharpJs.Web.Chunk("bcl/NumericModule.js")]
             public static class App { public static int Run(int x, int y) => x / y; }
             """);
         Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.DuplicateModulePath);
@@ -237,7 +237,7 @@ public sealed class BootstrapModuleTests : TranslationTest
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
                      BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
-            if (method.GetCustomAttribute<SharpJs.Web.ESInlineAttribute>() is not { } inline) continue;
+            if (method.GetCustomAttribute<SharpJs.Web.SnippetAttribute>() is not { } inline) continue;
             var nodes = new Stack<Node>();
             nodes.Push(parser.ParseExpression(inline.Template, null, true));
             while (nodes.TryPop(out var node))
@@ -276,9 +276,9 @@ public sealed class BootstrapModuleTests : TranslationTest
         {
             var method = pair.Value;
             Assert.NotNull(method.GetMethodBody());
-            Assert.Null(method.GetCustomAttribute<SharpJs.Web.ESInlineAttribute>());
+            Assert.Null(method.GetCustomAttribute<SharpJs.Web.SnippetAttribute>());
             var owner = method.DeclaringType!;
-            var module = Assert.IsType<SharpJs.Web.ESModuleAttribute>(owner.GetCustomAttribute<SharpJs.Web.ESModuleAttribute>());
+            var module = Assert.IsType<SharpJs.Web.ChunkAttribute>(owner.GetCustomAttribute<SharpJs.Web.ChunkAttribute>());
             Assert.Equal(module.Export, pair.Key.ModulePath);
             var args = string.Join(", ", method.GetParameters().Select(p => p.IsOut ? "out _" : "default"));
             return $"public static void Invoke{method.MetadataToken}() => {owner.FullName}.{method.Name}({args});";
@@ -332,7 +332,7 @@ public sealed class BootstrapModuleTests : TranslationTest
         {
             var path = Path.Combine(directory.FullName, "Calls.dll");
             ProducerFixture.Emit(path, $$"""
-                [SharpJs.Web.ESModule("consumer.js")]
+                [SharpJs.Web.Chunk("consumer.js")]
                 public static class Consumer
                 {
                     {{body}}

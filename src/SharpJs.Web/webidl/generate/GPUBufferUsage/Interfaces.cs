@@ -6,7 +6,7 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPU">MDN Web Docs: GPU</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPU
 {
     /// <summary>
@@ -17,7 +17,7 @@ public class GPU
     /// </remarks>
     /// <param name="options">An object that can contain the following properties: featureLevel Optional An enumerated value that specifies the set of features the returned adapter will support. Available values are: core The default value. Specifies that the GPUAdapter supports all core WebGPU features and limits, which allows applications to support devices with modern platform graphics APIs. This is referred to as &quot;core&quot; WebGPU. Adapters that support core WebGPU will have the core-features-and-limits feature available (see GPUSupportedFeatures). compatibility Specifies that the GPUAdapter supports a restricted subset of the WebGPU API capable of running in older graphics APIs such as OpenGL ES 3.1 and Direct3D 11. This setting opts WebGPU into compatibility mode. powerPreference Optional An enumerated value that can be used to provide a hint to the user agent indicating what class of adapter should be chosen from the system&apos;s available adapters. Available values are: undefined (or not specified) Provides no hint. &quot;low-power&quot; Provides a hint to prioritize power savings over performance. If your app runs OK with this setting, it is recommended to use it, as it can significantly improve battery life on portable devices. This is usually the default if no options are provided. &quot;high-performance&quot; Provides a hint to prioritize performance over power consumption. You are encouraged to only specify this value if absolutely necessary, since it may significantly decrease battery life on portable devices. It may also result in increased GPUDevice loss — the system will sometimes elect to switch to a lower-power adapter to save power. This hint&apos;s primary purpose is to influence which GPU is used in a multi-GPU system. For instance, some laptops have a low-power integrated GPU and a high-performance discrete GPU. Different factors may affect which adapter is returned including battery status, attached displays, or removable GPUs. Note: On Chrome running on dual-GPU macOS devices, if requestAdapter() is called without a powerPreference option, the high-performance discrete GPU is returned when the user&apos;s device is on AC power. Otherwise, the low-power integrated GPU is returned. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter">MDN Web Docs: options</see></param>
     /// <returns>A Promise that fulfills with a GPUAdapter object instance if the request is successful. requestAdapter() will resolve to null if an appropriate adapter is not available.</returns>
-    [ESInline("(__arg1).requestAdapter((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).requestAdapter((__arg2 ?? undefined))")]
     public extern PromiseResult<GPUAdapter?> RequestAdapter(GPURequestAdapterOptions? options = default);
 
     /// <summary>
@@ -27,7 +27,7 @@ public class GPU
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPU/getPreferredCanvasFormat">MDN Web Docs: GPU.getPreferredCanvasFormat</see>
     /// </remarks>
     /// <returns>A string indicating a canvas texture format. The value can be rgba8unorm or bgra8unorm.</returns>
-    [ESInline("(__arg1).getPreferredCanvasFormat()")]
+    [Snippet("(__arg1).getPreferredCanvasFormat()")]
     public extern GPUTextureFormat GetPreferredCanvasFormat();
 
     /// <summary>
@@ -38,7 +38,7 @@ public class GPU
     /// </remarks>
     public extern WGSLLanguageFeatures WgslLanguageFeatures
     {
-        [ESInline("(__arg1).wgslLanguageFeatures")]
+        [Snippet("(__arg1).wgslLanguageFeatures")]
         get;
     }
 }
@@ -49,7 +49,7 @@ public class GPU
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter">MDN Web Docs: GPUAdapter</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUAdapter
 {
     /// <summary>
@@ -60,7 +60,7 @@ public class GPUAdapter
     /// </remarks>
     public extern GPUSupportedFeatures Features
     {
-        [ESInline("(__arg1).features")]
+        [Snippet("(__arg1).features")]
         get;
     }
 
@@ -72,7 +72,7 @@ public class GPUAdapter
     /// </remarks>
     public extern GPUSupportedLimits Limits
     {
-        [ESInline("(__arg1).limits")]
+        [Snippet("(__arg1).limits")]
         get;
     }
 
@@ -84,7 +84,7 @@ public class GPUAdapter
     /// </remarks>
     public extern GPUAdapterInfo Info
     {
-        [ESInline("(__arg1).info")]
+        [Snippet("(__arg1).info")]
         get;
     }
 
@@ -96,7 +96,7 @@ public class GPUAdapter
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: defaultQueue Optional An object that provides information for the device&apos;s default GPUQueue (as returned by GPUDevice.queue). This object has a single property — label — which provides the default queue with a label value. If no value is provided, this defaults to an empty object, and the default queue&apos;s label will be an empty string. label Optional A string providing a label that can be used to identify the GPUDevice, for example in GPUError messages or console warnings. requiredFeatures Optional An array of strings representing additional functionality that you want supported by the returned GPUDevice. The requestDevice() call will fail if the GPUAdapter cannot provide these features. See GPUSupportedFeatures for a full list of possible features. This defaults to an empty array if no value is provided. requiredLimits Optional An object containing properties representing the limits that you want supported by the returned GPUDevice. The requestDevice() call will fail if the GPUAdapter cannot provide these limits. Each key with a non-undefined value must be the name of a member of GPUSupportedLimits. Note: You can request unknown limits when requesting a GPU device without causing an error. Such limits will be undefined. This is useful because it makes WebGPU code less brittle — a codebase won&apos;t stop working because a limit no longer exists in the adapter. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/requestDevice">MDN Web Docs: descriptor</see></param>
     /// <returns>A Promise that fulfills with a GPUDevice object instance. If you make a duplicate call, i.e., call requestDevice() on a GPUAdapter that requestDevice() was already called on, the promise rejects with an OperationError because the associated GPUAdapter is consumed when a GPUDevice is created.</returns>
-    [ESInline("(__arg1).requestDevice((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).requestDevice((__arg2 ?? undefined))")]
     public extern PromiseResult<GPUDevice> RequestDevice(GPUDeviceDescriptor? descriptor = default);
 }
 
@@ -106,7 +106,7 @@ public class GPUAdapter
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapterInfo">MDN Web Docs: GPUAdapterInfo</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUAdapterInfo
 {
     /// <summary>
@@ -117,7 +117,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern string Vendor
     {
-        [ESInline("(__arg1).vendor")]
+        [Snippet("(__arg1).vendor")]
         get;
     }
 
@@ -129,7 +129,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern string Architecture
     {
-        [ESInline("(__arg1).architecture")]
+        [Snippet("(__arg1).architecture")]
         get;
     }
 
@@ -141,7 +141,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern string Device
     {
-        [ESInline("(__arg1).device")]
+        [Snippet("(__arg1).device")]
         get;
     }
 
@@ -153,7 +153,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern string Description
     {
-        [ESInline("(__arg1).description")]
+        [Snippet("(__arg1).description")]
         get;
     }
 
@@ -165,7 +165,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern uint SubgroupMinSize
     {
-        [ESInline("(__arg1).subgroupMinSize")]
+        [Snippet("(__arg1).subgroupMinSize")]
         get;
     }
 
@@ -177,7 +177,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern uint SubgroupMaxSize
     {
-        [ESInline("(__arg1).subgroupMaxSize")]
+        [Snippet("(__arg1).subgroupMaxSize")]
         get;
     }
 
@@ -189,7 +189,7 @@ public class GPUAdapterInfo
     /// </remarks>
     public extern bool IsFallbackAdapter
     {
-        [ESInline("(__arg1).isFallbackAdapter")]
+        [Snippet("(__arg1).isFallbackAdapter")]
         get;
     }
 }
@@ -200,7 +200,7 @@ public class GPUAdapterInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBindGroup">MDN Web Docs: GPUBindGroup</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUBindGroup
 {
     #region mixin GPUObjectBase
@@ -212,9 +212,9 @@ public class GPUBindGroup
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -226,7 +226,7 @@ public class GPUBindGroup
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBindGroupLayout">MDN Web Docs: GPUBindGroupLayout</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUBindGroupLayout
 {
     #region mixin GPUObjectBase
@@ -238,9 +238,9 @@ public class GPUBindGroupLayout
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -252,7 +252,7 @@ public class GPUBindGroupLayout
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer">MDN Web Docs: GPUBuffer</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUBuffer
 {
     /// <summary>
@@ -263,7 +263,7 @@ public class GPUBuffer
     /// </remarks>
     public extern GPUSize64Out Size
     {
-        [ESInline("(__arg1).size")]
+        [Snippet("(__arg1).size")]
         get;
     }
 
@@ -275,7 +275,7 @@ public class GPUBuffer
     /// </remarks>
     public extern GPUFlagsConstant Usage
     {
-        [ESInline("(__arg1).usage")]
+        [Snippet("(__arg1).usage")]
         get;
     }
 
@@ -287,7 +287,7 @@ public class GPUBuffer
     /// </remarks>
     public extern GPUBufferMapState MapState
     {
-        [ESInline("(__arg1).mapState")]
+        [Snippet("(__arg1).mapState")]
         get;
     }
 
@@ -301,7 +301,7 @@ public class GPUBuffer
     /// <param name="offset">A number representing the offset, in bytes, from the start of the buffer to the start of the range to be mapped. If offset is omitted, it defaults to 0. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/mapAsync">MDN Web Docs: offset</see></param>
     /// <param name="size">A number representing the size, in bytes, of the range to be mapped. If size is omitted, the range mapped extends to the end of the GPUBuffer. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/mapAsync">MDN Web Docs: size</see></param>
     /// <returns>A Promise that resolves to undefined when the GPUBuffer&apos;s content is ready to be accessed.</returns>
-    [ESInline("(__arg1).mapAsync(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).mapAsync(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
     public extern PromiseResult MapAsync(GPUMapModeFlags mode, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -313,7 +313,7 @@ public class GPUBuffer
     /// <param name="offset">A number representing the offset, in bytes, from the start of the GPUBuffer&apos;s mapped range to the start of the range to be returned in the ArrayBuffer. If offset is omitted, it defaults to 0. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/getMappedRange">MDN Web Docs: offset</see></param>
     /// <param name="size">A number representing the size, in bytes, of the ArrayBuffer to return. If size is omitted, the range extends to the end of the GPUBuffer&apos;s mapped range. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/getMappedRange">MDN Web Docs: size</see></param>
     /// <returns>An ArrayBuffer.</returns>
-    [ESInline("(__arg1).getMappedRange((__arg2 ?? undefined), (__arg3 ?? undefined))")]
+    [Snippet("(__arg1).getMappedRange((__arg2 ?? undefined), (__arg3 ?? undefined))")]
     public extern ArrayBuffer GetMappedRange(GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -322,7 +322,7 @@ public class GPUBuffer
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/unmap">MDN Web Docs: GPUBuffer.unmap</see>
     /// </remarks>
-    [ESInline("(__arg1).unmap()")]
+    [Snippet("(__arg1).unmap()")]
     public extern void Unmap();
 
     /// <summary>
@@ -331,7 +331,7 @@ public class GPUBuffer
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/destroy">MDN Web Docs: GPUBuffer.destroy</see>
     /// </remarks>
-    [ESInline("(__arg1).destroy()")]
+    [Snippet("(__arg1).destroy()")]
     public extern void Destroy();
 
     #region mixin GPUObjectBase
@@ -343,9 +343,9 @@ public class GPUBuffer
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -357,7 +357,7 @@ public class GPUBuffer
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext">MDN Web Docs: GPUCanvasContext</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUCanvasContext
 {
     /// <summary>
@@ -368,7 +368,7 @@ public class GPUCanvasContext
     /// </remarks>
     public extern GPUCanvasContextCanvas Canvas
     {
-        [ESInline("(__arg1).canvas")]
+        [Snippet("(__arg1).canvas")]
         get;
     }
 
@@ -379,7 +379,7 @@ public class GPUCanvasContext
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/configure">MDN Web Docs: GPUCanvasContext.configure</see>
     /// </remarks>
     /// <param name="configuration">An object containing the following properties: alphaMode Optional An enumerated value that specifies the effect that alpha values will have on the content of textures returned by getCurrentTexture() when read, displayed, or used as an image source. Possible values are: opaque: Alpha values are ignored — if a texture is not already opaque, the alpha channel is cleared to 1.0 when it is used as an image source or displayed to the screen. This is the default value. premultiplied: Color values are premultiplied by their alpha value. For example, 100% red at 50% alpha is [0.5, 0, 0, 0.5]. colorSpace Optional The color space that values written into textures returned by getCurrentTexture() should be displayed with. Possible values are srgb (the default) and display-p3. device The GPUDevice that the rendering information for the context will come from. format The format that textures returned by getCurrentTexture() will have. This can be bgra8unorm, rgba8unorm, or rgba16float. The optimal canvas texture format for the current system can be returned by GPU.getPreferredCanvasFormat(). Using this is recommended — if you don&apos;t use the preferred format when configuring the canvas context, you may incur additional overhead, such as additional texture copies, depending on the platform. toneMapping Optional An object specifying parameters that define the tone mapping for the context — how the content of associated textures are to be displayed. This allows WebGPU to draw colors brighter than white (#FFFFFF). Possible properties are: mode Optional An enumerated value specifying the tone mapping mode for the canvas. Possible values include: standard The default value. Restricts rendered content to the Standard Dynamic Range (SDR) of the display. This mode is accomplished by clamping all color values in the color space of the screen to the [0, 1] interval. extended Allows content to be rendered in the full High Dynamic Range (HDR) of the display, where available. HDR mode allows a wider range of colors and brightness levels to be displayed, with more precise instructions as to what color should be displayed in each case. This mode matches &quot;standard&quot; in the [0, 1] range of the screen. Clamping or projection is done to the extended dynamic range of the screen but not [0, 1]. usage Optional Bitwise flags specifying the allowed usage for textures returned by getCurrentTexture(). Possible values are: GPUTextureUsage.COPY_SRC: The texture can be used as the source of a copy operation, for example the source argument of a GPUCommandEncoder.copyTextureToBuffer() call. GPUTextureUsage.COPY_DST: The texture can be used as the destination of a copy/write operation, for example the destination argument of a GPUCommandEncoder.copyTextureToTexture() call. GPUTextureUsage.RENDER_ATTACHMENT: The texture can be used as a color attachment in a render pass, for example in a color attachment view in a GPUCommandEncoder.beginRenderPass() call. GPUTextureUsage.RENDER_ATTACHMENT is the default usage, but note that it is not automatically included if a different value is explicitly set; in such cases you need to include it in addition. GPUTextureUsage.TEXTURE_BINDING: The texture can be bound for use as a sampled texture in a shader, for example in a bind group entry in a GPUDevice.createBindGroup() call. GPUTextureUsage.STORAGE_BINDING: The texture can be bound for use as a storage texture in a shader, for example in a bind group entry in a GPUDevice.createBindGroup() call. Note that multiple possible usages can be specified using the bitwise OR operator. For example, usage: GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT. viewFormats Optional An array of formats that views created from textures returned by getCurrentTexture() may use. See Texture Formats for all the possible values. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/configure">MDN Web Docs: configuration</see></param>
-    [ESInline("(__arg1).configure(__arg2)")]
+    [Snippet("(__arg1).configure(__arg2)")]
     public extern void Configure(GPUCanvasConfiguration configuration);
 
     /// <summary>
@@ -388,7 +388,7 @@ public class GPUCanvasContext
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/unconfigure">MDN Web Docs: GPUCanvasContext.unconfigure</see>
     /// </remarks>
-    [ESInline("(__arg1).unconfigure()")]
+    [Snippet("(__arg1).unconfigure()")]
     public extern void Unconfigure();
 
     /// <summary>
@@ -398,7 +398,7 @@ public class GPUCanvasContext
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/getConfiguration">MDN Web Docs: GPUCanvasContext.getConfiguration</see>
     /// </remarks>
     /// <returns>An object containing the configuration options set on the context (i.e., via the GPUCanvasContext.configure() method), or null if no configuration is set (either no configuration was previously set, or a configuration was set and then GPUCanvasContext.unconfigure() was called on the context).</returns>
-    [ESInline("(__arg1).getConfiguration()")]
+    [Snippet("(__arg1).getConfiguration()")]
     public extern GPUCanvasConfiguration? GetConfiguration();
 
     /// <summary>
@@ -408,7 +408,7 @@ public class GPUCanvasContext
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/getCurrentTexture">MDN Web Docs: GPUCanvasContext.getCurrentTexture</see>
     /// </remarks>
     /// <returns>A GPUTexture object instance.</returns>
-    [ESInline("(__arg1).getCurrentTexture()")]
+    [Snippet("(__arg1).getCurrentTexture()")]
     public extern GPUTexture GetCurrentTexture();
 }
 
@@ -418,7 +418,7 @@ public class GPUCanvasContext
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandBuffer">MDN Web Docs: GPUCommandBuffer</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUCommandBuffer
 {
     #region mixin GPUObjectBase
@@ -430,9 +430,9 @@ public class GPUCommandBuffer
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -444,7 +444,7 @@ public class GPUCommandBuffer
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder">MDN Web Docs: GPUCommandEncoder</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUCommandEncoder
 {
     /// <summary>
@@ -455,7 +455,7 @@ public class GPUCommandEncoder
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: colorAttachments An array of objects (see Color attachment object structure) defining the color attachments that will be output to when executing this render pass. depthStencilAttachment Optional An object (see Depth/stencil attachment object structure) defining the depth/stencil attachment that will be output to and tested against when executing this render pass. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. maxDrawCount Optional A number indicating the maximum number of draw calls that will be done in the render pass. This is used by some implementations to size work injected before the render pass. You should keep the default value — 50000000 — unless you know that more draw calls will be done. occlusionQuerySet Optional The GPUQuerySet that will store the occlusion query results for this pass. timestampWrites Optional An array of objects defining where and when timestamp query values will be written for this pass. These objects have the following properties: querySet A GPUQuerySet of type &quot;timestamp&quot; that the timestamp query results will be written to. beginningOfPassWriteIndex A number specifying the query index in querySet where the timestamp at the beginning of the render pass will be written. This is optional - if not defined, no timestamp will be written for the beginning of the pass. endOfPassWriteIndex A number specifying the query index in querySet where the timestamp at the end of the render pass will be written. This is optional - if not defined, no timestamp will be written for the end of the pass. Note: The timestamp-query feature needs to be enabled to use timestamp queries. Timestamp query values are written in nanoseconds, but how the value is determined is implementation-defined. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/beginRenderPass">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPURenderPassEncoder object instance.</returns>
-    [ESInline("(__arg1).beginRenderPass(__arg2)")]
+    [Snippet("(__arg1).beginRenderPass(__arg2)")]
     public extern GPURenderPassEncoder BeginRenderPass(GPURenderPassDescriptor descriptor);
 
     /// <summary>
@@ -466,7 +466,7 @@ public class GPUCommandEncoder
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. timestampWrites Optional An array of objects defining where and when timestamp query values will be written for this pass. These objects have the following properties: querySet A GPUQuerySet of type &quot;timestamp&quot; that the timestamp query results will be written to. beginningOfPassWriteIndex A number specifying the query index in querySet where the timestamp at the beginning of the render pass will be written. This is optional - if not defined, no timestamp will be written for the beginning of the pass. endOfPassWriteIndex A number specifying the query index in querySet where the timestamp at the end of the render pass will be written. This is optional - if not defined, no timestamp will be written for the end of the pass. Note: The timestamp-query feature needs to be enabled to use timestamp queries. Timestamp query values are written in nanoseconds, but how the value is determined is implementation-defined. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/beginComputePass">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUComputePassEncoder object instance.</returns>
-    [ESInline("(__arg1).beginComputePass((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).beginComputePass((__arg2 ?? undefined))")]
     public extern GPUComputePassEncoder BeginComputePass(GPUComputePassDescriptor? descriptor = default);
 
     /// <summary>
@@ -478,7 +478,7 @@ public class GPUCommandEncoder
     /// <param name="source">The GPUBuffer to copy from. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: source</see></param>
     /// <param name="destination">The GPUBuffer to copy to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: destination</see></param>
     /// <param name="size">The number of bytes to copy. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: size</see></param>
-    [ESInline("(__arg1).copyBufferToBuffer(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).copyBufferToBuffer(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern void CopyBufferToBuffer(GPUBuffer source, GPUBuffer destination, GPUSize64? size = default);
 
     /// <summary>
@@ -492,7 +492,7 @@ public class GPUCommandEncoder
     /// <param name="destination">The GPUBuffer to copy to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: destination</see></param>
     /// <param name="destinationOffset">The offset, in bytes, into the destination to begin copying to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: destinationOffset</see></param>
     /// <param name="size">The number of bytes to copy. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToBuffer">MDN Web Docs: size</see></param>
-    [ESInline("(__arg1).copyBufferToBuffer(__arg2, __arg3, __arg4, __arg5, (__arg6 ?? undefined))")]
+    [Snippet("(__arg1).copyBufferToBuffer(__arg2, __arg3, __arg4, __arg5, (__arg6 ?? undefined))")]
     public extern void CopyBufferToBuffer(GPUBuffer source, GPUSize64 sourceOffset, GPUBuffer destination, GPUSize64 destinationOffset, GPUSize64? size = default);
 
     /// <summary>
@@ -504,7 +504,7 @@ public class GPUCommandEncoder
     /// <param name="source">An object that defines the buffer to copy from, plus the layout of the data in the buffer to be copied to the texture. Combined with copySize, it defines the region of the source buffer. source can take the following properties: buffer The GPUBuffer to copy from. offset Optional The offset, in bytes, from the beginning of data to the start of the image data to be copied. If omitted, offset defaults to 0. bytesPerRow Optional A number representing the stride, in bytes, between the start of each block row (i.e., a row of complete texel blocks) and the subsequent block row. This is required if there are multiple block rows (i.e., the copy height or depth is more than one block). rowsPerImage Optional The number of block rows per single image inside the data. bytesPerRow × rowsPerImage will give you the stride, in bytes, between the start of each complete image. This is required if there are multiple images to copy. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToTexture">MDN Web Docs: source</see></param>
     /// <param name="destination">An object defining the texture to write the data to. Combined with copySize, defines the region of the destination texture subresource. destination can take the following properties: aspect Optional An enumerated value defining which aspects of the texture to write the data to. Possible values are: &quot;all&quot; All available aspects of the texture format will be written to, which can mean all or any of color, depth, and stencil, depending on what kind of format you are dealing with. &quot;depth-only&quot; Only the depth aspect of a depth-or-stencil format will be written to. &quot;stencil-only&quot; Only the stencil aspect of a depth-or-stencil format will be written to. If omitted, aspect takes a value of &quot;all&quot;. mipLevel Optional A number representing the mip-map level of the texture to write the data to. If omitted, mipLevel defaults to 0. origin Optional An object or array specifying the origin of the copy — the minimum corner of the texture region to write the data to. Together with size, this defines the full extent of the region to copy to. The x, y, and z values default to 0 if any of all of origin is omitted. For example, you can pass an array like [0, 0, 0], or its equivalent object { x: 0, y: 0, z: 0 }. texture A GPUTexture object representing the texture to write the data to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToTexture">MDN Web Docs: destination</see></param>
     /// <param name="copySize">An object or array specifying the width, height, and depth/array layer count of the copied data. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyBufferToTexture">MDN Web Docs: copySize</see></param>
-    [ESInline("(__arg1).copyBufferToTexture(__arg2, __arg3, __arg4)")]
+    [Snippet("(__arg1).copyBufferToTexture(__arg2, __arg3, __arg4)")]
     public extern void CopyBufferToTexture(GPUTexelCopyBufferInfo source, GPUTexelCopyTextureInfo destination, GPUExtent3D copySize);
 
     /// <summary>
@@ -516,7 +516,7 @@ public class GPUCommandEncoder
     /// <param name="source">An object defining the texture to copy the data from. Combined with copySize, defines the region of the source texture subresource. source can take the following properties: aspect Optional An enumerated value defining which aspects of the texture to copy the data from. Possible values are: &quot;all&quot; All available aspects of the texture format will be copied from, which can mean all or any of color, depth, and stencil, depending on what kind of format you are dealing with. &quot;depth-only&quot; Only the depth aspect of a depth-or-stencil format will be copied from. &quot;stencil-only&quot; Only the stencil aspect of a depth-or-stencil format will be copied from. If omitted, aspect takes a value of &quot;all&quot;. mipLevel Optional A number representing the mip-map level of the texture to copy the data from. If omitted, mipLevel defaults to 0. origin Optional An object or array specifying the origin of the copy — the minimum corner of the texture region to copy the data from. Together with size, this defines the full extent of the region to copy from. The x, y, and z values default to 0 if any of all of origin is omitted. For example, you can pass an array [0, 0, 0], or its equivalent object { x: 0, y: 0, z: 0 }. texture A GPUTexture object representing the texture to copy the data from. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToBuffer">MDN Web Docs: source</see></param>
     /// <param name="destination">An object that defines the buffer to write to, plus the layout of the data to write to the buffer. Combined with copySize, it defines the region of the destination buffer. source can take the following properties: buffer The GPUBuffer to write to. offset Optional The offset, in bytes, from the beginning of data to the start position to write the copied data to. If omitted, offset defaults to 0. bytesPerRow Optional A number representing the stride, in bytes, between the start of each block row (i.e., a row of complete texel blocks) and the subsequent block row. This is required if there are multiple block rows (i.e., the copy height or depth is more than one block). rowsPerImage Optional The number of block rows per single image inside the data. bytesPerRow × rowsPerImage will give you the stride, in bytes, between the start of each complete image. This is required if there are multiple images to copy. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToBuffer">MDN Web Docs: destination</see></param>
     /// <param name="copySize">An object or array specifying the width, height, and depth/array layer count of the copied data. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToBuffer">MDN Web Docs: copySize</see></param>
-    [ESInline("(__arg1).copyTextureToBuffer(__arg2, __arg3, __arg4)")]
+    [Snippet("(__arg1).copyTextureToBuffer(__arg2, __arg3, __arg4)")]
     public extern void CopyTextureToBuffer(GPUTexelCopyTextureInfo source, GPUTexelCopyBufferInfo destination, GPUExtent3D copySize);
 
     /// <summary>
@@ -528,7 +528,7 @@ public class GPUCommandEncoder
     /// <param name="source">An object (see Copy texture object structure) defining the texture to copy the data from. Combined with copySize, this defines the region of the source texture subresource. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToTexture">MDN Web Docs: source</see></param>
     /// <param name="destination">An object (see Copy texture object structure) defining the texture to write the data to. Combined with copySize, this defines the region of the destination texture subresource. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToTexture">MDN Web Docs: destination</see></param>
     /// <param name="copySize">An object or array specifying the width, height, and depth/array layer count of the copied data. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToTexture">MDN Web Docs: copySize</see></param>
-    [ESInline("(__arg1).copyTextureToTexture(__arg2, __arg3, __arg4)")]
+    [Snippet("(__arg1).copyTextureToTexture(__arg2, __arg3, __arg4)")]
     public extern void CopyTextureToTexture(GPUTexelCopyTextureInfo source, GPUTexelCopyTextureInfo destination, GPUExtent3D copySize);
 
     /// <summary>
@@ -540,7 +540,7 @@ public class GPUCommandEncoder
     /// <param name="buffer">A GPUBuffer object representing the buffer to clear. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/clearBuffer">MDN Web Docs: buffer</see></param>
     /// <param name="offset">A number representing the offset, in bytes, from the start of the buffer to the sub-region to clear. If omitted, offset defaults to 0. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/clearBuffer">MDN Web Docs: offset</see></param>
     /// <param name="size">A number representing the size, in bytes, of the sub-region to clear. If omitted, size defaults to the buffer size - offset. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/clearBuffer">MDN Web Docs: size</see></param>
-    [ESInline("(__arg1).clearBuffer(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).clearBuffer(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
     public extern void ClearBuffer(GPUBuffer buffer, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -554,7 +554,7 @@ public class GPUCommandEncoder
     /// <param name="queryCount">The number of queries to be copied over to the buffer, starting from firstQuery. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/resolveQuerySet">MDN Web Docs: queryCount</see></param>
     /// <param name="destination">A GPUBuffer representing the buffer to copy the query values to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/resolveQuerySet">MDN Web Docs: destination</see></param>
     /// <param name="destinationOffset">A number representing the offset, in bytes, from the start of the buffer to start writing the query values at. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/resolveQuerySet">MDN Web Docs: destinationOffset</see></param>
-    [ESInline("(__arg1).resolveQuerySet(__arg2, __arg3, __arg4, __arg5, __arg6)")]
+    [Snippet("(__arg1).resolveQuerySet(__arg2, __arg3, __arg4, __arg5, __arg6)")]
     public extern void ResolveQuerySet(GPUQuerySet querySet, GPUSize32 firstQuery, GPUSize32 queryCount, GPUBuffer destination, GPUSize64 destinationOffset);
 
     /// <summary>
@@ -565,7 +565,7 @@ public class GPUCommandEncoder
     /// </remarks>
     /// <param name="descriptor">An object that can contain the following properties: label Optional A string providing a label for the returned GPUCommandBuffer that can be used to identify it, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/finish">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUCommandBuffer object instance.</returns>
-    [ESInline("(__arg1).finish((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).finish((__arg2 ?? undefined))")]
     public extern GPUCommandBuffer Finish(GPUCommandBufferDescriptor? descriptor = default);
 
     #region mixin GPUObjectBase
@@ -577,9 +577,9 @@ public class GPUCommandEncoder
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -592,7 +592,7 @@ public class GPUCommandEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="groupLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup-grouplabel-grouplabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).pushDebugGroup(__arg2)")]
+    [Snippet("(__arg1).pushDebugGroup(__arg2)")]
     public extern void PushDebugGroup(string groupLabel);
 
     /// <summary>
@@ -601,7 +601,7 @@ public class GPUCommandEncoder
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-popdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
-    [ESInline("(__arg1).popDebugGroup()")]
+    [Snippet("(__arg1).popDebugGroup()")]
     public extern void PopDebugGroup();
 
     /// <summary>
@@ -611,7 +611,7 @@ public class GPUCommandEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="markerLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker-markerlabel-markerlabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).insertDebugMarker(__arg2)")]
+    [Snippet("(__arg1).insertDebugMarker(__arg2)")]
     public extern void InsertDebugMarker(string markerLabel);
     #endregion
 }
@@ -622,7 +622,7 @@ public class GPUCommandEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo">MDN Web Docs: GPUCompilationInfo</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUCompilationInfo
 {
     /// <summary>
@@ -633,7 +633,7 @@ public class GPUCompilationInfo
     /// </remarks>
     public extern FrozenSet<GPUCompilationMessage> Messages
     {
-        [ESInline("(__arg1).messages")]
+        [Snippet("(__arg1).messages")]
         get;
     }
 }
@@ -644,7 +644,7 @@ public class GPUCompilationInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationMessage">MDN Web Docs: GPUCompilationMessage</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUCompilationMessage
 {
     /// <summary>
@@ -655,7 +655,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern string Message
     {
-        [ESInline("(__arg1).message")]
+        [Snippet("(__arg1).message")]
         get;
     }
 
@@ -667,7 +667,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern GPUCompilationMessageType Type
     {
-        [ESInline("(__arg1).type")]
+        [Snippet("(__arg1).type")]
         get;
     }
 
@@ -679,7 +679,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern Number LineNum
     {
-        [ESInline("(__arg1).lineNum")]
+        [Snippet("(__arg1).lineNum")]
         get;
     }
 
@@ -691,7 +691,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern Number LinePos
     {
-        [ESInline("(__arg1).linePos")]
+        [Snippet("(__arg1).linePos")]
         get;
     }
 
@@ -703,7 +703,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern Number Offset
     {
-        [ESInline("(__arg1).offset")]
+        [Snippet("(__arg1).offset")]
         get;
     }
 
@@ -715,7 +715,7 @@ public class GPUCompilationMessage
     /// </remarks>
     public extern Number Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 }
@@ -726,7 +726,7 @@ public class GPUCompilationMessage
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder">MDN Web Docs: GPUComputePassEncoder</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUComputePassEncoder
 {
     /// <summary>
@@ -736,7 +736,7 @@ public class GPUComputePassEncoder
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/setPipeline">MDN Web Docs: GPUComputePassEncoder.setPipeline</see>
     /// </remarks>
     /// <param name="pipeline">The GPUComputePipeline to use for this compute pass. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/setPipeline">MDN Web Docs: pipeline</see></param>
-    [ESInline("(__arg1).setPipeline(__arg2)")]
+    [Snippet("(__arg1).setPipeline(__arg2)")]
     public extern void SetPipeline(GPUComputePipeline pipeline);
 
     /// <summary>
@@ -748,7 +748,7 @@ public class GPUComputePassEncoder
     /// <param name="workgroupCountX">The X dimension of the grid of workgroups to dispatch. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/dispatchWorkgroups">MDN Web Docs: workgroupCountX</see></param>
     /// <param name="workgroupCountY">The Y dimension of the grid of workgroups to dispatch. If omitted, workgroupCountY defaults to 1. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/dispatchWorkgroups">MDN Web Docs: workgroupCountY</see></param>
     /// <param name="workgroupCountZ">The Z dimension of the grid of workgroups to dispatch. If omitted, workgroupCountZ defaults to 1. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/dispatchWorkgroups">MDN Web Docs: workgroupCountZ</see></param>
-    [ESInline("(__arg1).dispatchWorkgroups(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).dispatchWorkgroups(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
     public extern void DispatchWorkgroups(GPUSize32 workgroupCountX, GPUSize32? workgroupCountY = default, GPUSize32? workgroupCountZ = default);
 
     /// <summary>
@@ -759,7 +759,7 @@ public class GPUComputePassEncoder
     /// </remarks>
     /// <param name="indirectBuffer">A GPUBuffer containing the X, Y, and Z dimensions of the grid of workgroups to dispatch. The buffer must contain a tightly packed block of three 32-bit unsigned integer values representing the dimensions (12 bytes total), given in the same order as the arguments for GPUComputePassEncoder.dispatchWorkgroups(). So for example: jsconst uint32 = new Uint32Array(3); uint32[0] = 25; // The X value uint32[1] = 1; // The Y value uint32[2] = 1; // The Z value // Write values into a GPUBuffer device.queue.writeBuffer(buffer, 0, uint32, 0, uint32.length); <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/dispatchWorkgroupsIndirect">MDN Web Docs: indirectBuffer</see></param>
     /// <param name="indirectOffset">The offset, in bytes, into indirectBuffer where the dimension data begins. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/dispatchWorkgroupsIndirect">MDN Web Docs: indirectOffset</see></param>
-    [ESInline("(__arg1).dispatchWorkgroupsIndirect(__arg2, __arg3)")]
+    [Snippet("(__arg1).dispatchWorkgroupsIndirect(__arg2, __arg3)")]
     public extern void DispatchWorkgroupsIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);
 
     /// <summary>
@@ -768,7 +768,7 @@ public class GPUComputePassEncoder
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder/end">MDN Web Docs: GPUComputePassEncoder.end</see>
     /// </remarks>
-    [ESInline("(__arg1).end()")]
+    [Snippet("(__arg1).end()")]
     public extern void End();
 
     #region mixin GPUObjectBase
@@ -780,9 +780,9 @@ public class GPUComputePassEncoder
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -795,7 +795,7 @@ public class GPUComputePassEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="groupLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup-grouplabel-grouplabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).pushDebugGroup(__arg2)")]
+    [Snippet("(__arg1).pushDebugGroup(__arg2)")]
     public extern void PushDebugGroup(string groupLabel);
 
     /// <summary>
@@ -804,7 +804,7 @@ public class GPUComputePassEncoder
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-popdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
-    [ESInline("(__arg1).popDebugGroup()")]
+    [Snippet("(__arg1).popDebugGroup()")]
     public extern void PopDebugGroup();
 
     /// <summary>
@@ -814,7 +814,7 @@ public class GPUComputePassEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="markerLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker-markerlabel-markerlabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).insertDebugMarker(__arg2)")]
+    [Snippet("(__arg1).insertDebugMarker(__arg2)")]
     public extern void InsertDebugMarker(string markerLabel);
     #endregion
 
@@ -828,7 +828,7 @@ public class GPUComputePassEncoder
     /// <param name="index"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="bindGroup"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-bindgroup">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsets"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-dynamicoffsets">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, GPUBufferDynamicOffset[]? dynamicOffsets = default);
 
     /// <summary>
@@ -842,7 +842,7 @@ public class GPUComputePassEncoder
     /// <param name="dynamicOffsetsData"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdata">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataStart"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatastart">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataLength"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatalength">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);
 
     /// <summary>
@@ -855,7 +855,7 @@ public class GPUComputePassEncoder
     /// <param name="data"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-data">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-dataoffset">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataSize"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-datasize">WebGPU: 14.2 Immediate Data</see></param>
-    [ESInline("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetImmediates(GPUSize32 rangeOffset, IAllowSharedBufferSource data, GPUSize64? dataOffset = default, GPUSize64? dataSize = default);
     #endregion
 }
@@ -866,7 +866,7 @@ public class GPUComputePassEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePipeline">MDN Web Docs: GPUComputePipeline</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUComputePipeline
 {
     #region mixin GPUObjectBase
@@ -878,9 +878,9 @@ public class GPUComputePipeline
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -893,7 +893,7 @@ public class GPUComputePipeline
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinebase-getbindgrouplayout">WebGPU: 10.1 Base pipelines</see>
     /// </remarks>
     /// <param name="index"><see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinebase-getbindgrouplayout-index-index">WebGPU: 10.1 Base pipelines</see></param>
-    [ESInline("(__arg1).getBindGroupLayout(__arg2)")]
+    [Snippet("(__arg1).getBindGroupLayout(__arg2)")]
     public extern GPUBindGroupLayout GetBindGroupLayout(uint index);
     #endregion
 }
@@ -904,7 +904,7 @@ public class GPUComputePipeline
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDeviceLostInfo">MDN Web Docs: GPUDeviceLostInfo</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUDeviceLostInfo
 {
     /// <summary>
@@ -915,7 +915,7 @@ public class GPUDeviceLostInfo
     /// </remarks>
     public extern GPUDeviceLostReason Reason
     {
-        [ESInline("(__arg1).reason")]
+        [Snippet("(__arg1).reason")]
         get;
     }
 
@@ -927,7 +927,7 @@ public class GPUDeviceLostInfo
     /// </remarks>
     public extern string Message
     {
-        [ESInline("(__arg1).message")]
+        [Snippet("(__arg1).message")]
         get;
     }
 }
@@ -938,7 +938,7 @@ public class GPUDeviceLostInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUError">MDN Web Docs: GPUError</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUError
 {
     /// <summary>
@@ -949,7 +949,7 @@ public class GPUError
     /// </remarks>
     public extern string Message
     {
-        [ESInline("(__arg1).message")]
+        [Snippet("(__arg1).message")]
         get;
     }
 }
@@ -960,7 +960,7 @@ public class GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUExternalTexture">MDN Web Docs: GPUExternalTexture</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUExternalTexture
 {
     #region mixin GPUObjectBase
@@ -972,9 +972,9 @@ public class GPUExternalTexture
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -986,7 +986,7 @@ public class GPUExternalTexture
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUInternalError">MDN Web Docs: GPUInternalError</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUInternalError : GPUError
 {
     /// <summary>
@@ -996,7 +996,7 @@ public class GPUInternalError : GPUError
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUInternalError/GPUInternalError">MDN Web Docs: GPUInternalError.GPUInternalError</see>
     /// </remarks>
     /// <param name="message">A string providing a human-readable message that explains why the error occurred. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUInternalError/GPUInternalError">MDN Web Docs: message</see></param>
-    [ESInline("new GPUInternalError(__arg1)")]
+    [Snippet("new GPUInternalError(__arg1)")]
     public extern GPUInternalError(string message);
 }
 
@@ -1006,7 +1006,7 @@ public class GPUInternalError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUOutOfMemoryError">MDN Web Docs: GPUOutOfMemoryError</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUOutOfMemoryError : GPUError
 {
     /// <summary>
@@ -1016,7 +1016,7 @@ public class GPUOutOfMemoryError : GPUError
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUOutOfMemoryError/GPUOutOfMemoryError">MDN Web Docs: GPUOutOfMemoryError.GPUOutOfMemoryError</see>
     /// </remarks>
     /// <param name="message">A string providing a human-readable message that explains why the error occurred. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUOutOfMemoryError/GPUOutOfMemoryError">MDN Web Docs: message</see></param>
-    [ESInline("new GPUOutOfMemoryError(__arg1)")]
+    [Snippet("new GPUOutOfMemoryError(__arg1)")]
     public extern GPUOutOfMemoryError(string message);
 }
 
@@ -1026,7 +1026,7 @@ public class GPUOutOfMemoryError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineError">MDN Web Docs: GPUPipelineError</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUPipelineError(string message, string name) : DOMException(message, name)
 {
     /// <summary>
@@ -1037,7 +1037,7 @@ public class GPUPipelineError(string message, string name) : DOMException(messag
     /// </remarks>
     /// <param name="message">A string providing a human-readable message that explains why the error occurred. If not specified, message defaults to an empty string (&quot;&quot;). <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineError/GPUPipelineError">MDN Web Docs: message</see></param>
     /// <param name="options">An object, which can contain the following properties: reason An enumerated value that defines the reason the pipeline creation failed in a machine-readable way. The value can be one of: &quot;internal&quot;: Pipeline creation failed because of an internal error (see GPUInternalError for more information about these kinds of error). &quot;validation&quot;: Pipeline creation failed because of a validation error (see GPUValidationError for more information about these kinds of error). <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineError/GPUPipelineError">MDN Web Docs: options</see></param>
-    [ESInline("new GPUPipelineError(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new GPUPipelineError(__arg1, (__arg2 ?? undefined))")]
     public extern GPUPipelineError(string message = "", GPUPipelineErrorInit? options = default);
 
     /// <summary>
@@ -1048,7 +1048,7 @@ public class GPUPipelineError(string message, string name) : DOMException(messag
     /// </remarks>
     public extern GPUPipelineErrorReason Reason
     {
-        [ESInline("(__arg1).reason")]
+        [Snippet("(__arg1).reason")]
         get;
     }
 }
@@ -1059,7 +1059,7 @@ public class GPUPipelineError(string message, string name) : DOMException(messag
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineLayout">MDN Web Docs: GPUPipelineLayout</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUPipelineLayout
 {
     #region mixin GPUObjectBase
@@ -1071,9 +1071,9 @@ public class GPUPipelineLayout
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1085,7 +1085,7 @@ public class GPUPipelineLayout
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQuerySet">MDN Web Docs: GPUQuerySet</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUQuerySet
 {
     /// <summary>
@@ -1094,7 +1094,7 @@ public class GPUQuerySet
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQuerySet/destroy">MDN Web Docs: GPUQuerySet.destroy</see>
     /// </remarks>
-    [ESInline("(__arg1).destroy()")]
+    [Snippet("(__arg1).destroy()")]
     public extern void Destroy();
 
     /// <summary>
@@ -1105,7 +1105,7 @@ public class GPUQuerySet
     /// </remarks>
     public extern GPUQueryType Type
     {
-        [ESInline("(__arg1).type")]
+        [Snippet("(__arg1).type")]
         get;
     }
 
@@ -1117,7 +1117,7 @@ public class GPUQuerySet
     /// </remarks>
     public extern GPUSize32Out Count
     {
-        [ESInline("(__arg1).count")]
+        [Snippet("(__arg1).count")]
         get;
     }
 
@@ -1130,9 +1130,9 @@ public class GPUQuerySet
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1144,7 +1144,7 @@ public class GPUQuerySet
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue">MDN Web Docs: GPUQueue</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUQueue
 {
     /// <summary>
@@ -1154,7 +1154,7 @@ public class GPUQueue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/submit">MDN Web Docs: GPUQueue.submit</see>
     /// </remarks>
     /// <param name="commandBuffers">An array of GPUCommandBuffer objects containing the commands to be enqueued for processing by the GPU. The array must not contain duplicate GPUCommandBuffer objects — each one can only be submitted once per submit() call. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/submit">MDN Web Docs: commandBuffers</see></param>
-    [ESInline("(__arg1).submit(__arg2)")]
+    [Snippet("(__arg1).submit(__arg2)")]
     public extern void Submit(GPUCommandBuffer[] commandBuffers);
 
     /// <summary>
@@ -1164,7 +1164,7 @@ public class GPUQueue
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/onSubmittedWorkDone">MDN Web Docs: GPUQueue.onSubmittedWorkDone</see>
     /// </remarks>
     /// <returns>A Promise that resolves with undefined.</returns>
-    [ESInline("(__arg1).onSubmittedWorkDone()")]
+    [Snippet("(__arg1).onSubmittedWorkDone()")]
     public extern PromiseResult OnSubmittedWorkDone();
 
     /// <summary>
@@ -1178,7 +1178,7 @@ public class GPUQueue
     /// <param name="data">An object representing the data source to write into the GPUBuffer. This can be an ArrayBuffer, TypedArray, or DataView. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeBuffer">MDN Web Docs: data</see></param>
     /// <param name="dataOffset">A number representing the offset to start writing the data from inside the data source. This value is a number of elements if data is a TypedArray, and a number of bytes if not. If omitted, dataOffset defaults to 0. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeBuffer">MDN Web Docs: dataOffset</see></param>
     /// <param name="size">A number representing the size of the content to write from data to buffer. This value is a number of elements if data is a TypedArray, and a number of bytes if not. If omitted, size will be equal to the overall size of data, minus dataOffset. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeBuffer">MDN Web Docs: size</see></param>
-    [ESInline("(__arg1).writeBuffer(__arg2, __arg3, __arg4, (__arg5 ?? undefined), (__arg6 ?? undefined))")]
+    [Snippet("(__arg1).writeBuffer(__arg2, __arg3, __arg4, (__arg5 ?? undefined), (__arg6 ?? undefined))")]
     public extern void WriteBuffer(GPUBuffer buffer, GPUSize64 bufferOffset, IAllowSharedBufferSource data, GPUSize64? dataOffset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -1191,7 +1191,7 @@ public class GPUQueue
     /// <param name="data">An object representing the data source to write into the GPUTexture. This can be an ArrayBuffer, TypedArray, or DataView. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeTexture">MDN Web Docs: data</see></param>
     /// <param name="dataLayout">An object that defines the layout of the content contained in data. Possible values are: offset Optional The offset, in bytes, from the beginning of data to the start of the image data to be copied. If omitted, offset defaults to 0. bytesPerRow Optional A number representing the stride, in bytes, between the start of each block row (i.e., a row of complete texel blocks) and the subsequent block row. This is required if there are multiple block rows (i.e., the copy height or depth is more than one block). rowsPerImage Optional The number of block rows per single image of the texture. bytesPerRow × rowsPerImage will give you the stride, in bytes, between the start of each complete image. This is required if there are multiple images to copy. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeTexture">MDN Web Docs: dataLayout</see></param>
     /// <param name="size">An object or array specifying the extent of the copy — the far corner of the texture region to write the data to. Together with destination.origin, this defines the full extent of the region to copy to. See destination.origin for examples of the object/array structure. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/writeTexture">MDN Web Docs: size</see></param>
-    [ESInline("(__arg1).writeTexture(__arg2, __arg3, __arg4, __arg5)")]
+    [Snippet("(__arg1).writeTexture(__arg2, __arg3, __arg4, __arg5)")]
     public extern void WriteTexture(GPUTexelCopyTextureInfo destination, IAllowSharedBufferSource data, GPUTexelCopyBufferLayout dataLayout, GPUExtent3D size);
 
     /// <summary>
@@ -1203,7 +1203,7 @@ public class GPUQueue
     /// <param name="source">An object providing the source of the snapshot to copy. This can be an HTMLCanvasElement, HTMLImageElement, HTMLVideoElement, ImageBitmap, ImageData, OffscreenCanvas, or VideoFrame object. The image source data is captured at the exact moment copyExternalImageToTexture() is invoked. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/copyExternalImageToTexture">MDN Web Docs: source</see></param>
     /// <param name="destination">An object defining the texture subresource and origin to write the captured image to, plus encoding metadata. This can take the following properties: aspect Optional An enumerated value defining which aspects of the texture to write the image to. Possible values are: &quot;all&quot; All available aspects of the texture format will be written to, which can mean all or any of color, depth, and stencil, depending on what kind of format you are dealing with. &quot;depth-only&quot; Only the depth aspect of a depth-or-stencil format will be written to. &quot;stencil-only&quot; Only the stencil aspect of a depth-or-stencil format will be written to. If omitted, aspect takes a value of &quot;all&quot;. colorSpace Optional An enumerated value describing the color space and encoding used to encode data into the destination texture. Possible values are &quot;srgb&quot; and &quot;display-p3&quot;. If omitted, colorSpace defaults to &quot;srgb&quot;. Note: The encoding may result in values outside of the range [0, 1] being written to the target texture, if its format can represent them. Otherwise, the results are clamped to the target texture format&apos;s range. Conversion may not be necessary if colorSpace matches the source image color space. mipLevel Optional A number representing the mip-map level of the texture to write the image to. If omitted, mipLevel defaults to 0. origin Optional An object or array specifying the origin of the copy — the minimum corner of the texture region to write the image data to. Together with copySize, this defines the full extent of the region to copy to. The x, y, and z values default to 0 if any of all of origin is omitted. For example, you can pass an array like [0, 0, 0], or its equivalent object { x: 0, y: 0, z: 0 }. premultipliedAlpha Optional A boolean. If set to true, the image data written into the texture will have its RGB channels premultiplied by the alpha channel. If omitted, premultipliedAlpha defaults to false. Note: If this option is set to true and the source is also premultiplied, the source RGB values must be preserved even if they exceed their corresponding alpha values. texture A GPUTexture object representing the texture to write the data to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/copyExternalImageToTexture">MDN Web Docs: destination</see></param>
     /// <param name="copySize">An object or array specifying width, height, and depthOrArrayLayers — of the region to copy from/to. For example, you can pass an array like [16, 1, 1], or its equivalent object { width: 16, height: 1, depthOrArrayLayers: 1 }. The width value has to be included. If the height or depthOrArrayLayers values are omitted, they default to 1. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/copyExternalImageToTexture">MDN Web Docs: copySize</see></param>
-    [ESInline("(__arg1).copyExternalImageToTexture(__arg2, __arg3, __arg4)")]
+    [Snippet("(__arg1).copyExternalImageToTexture(__arg2, __arg3, __arg4)")]
     public extern void CopyExternalImageToTexture(GPUCopyExternalImageSourceInfo source, GPUCopyExternalImageDestInfo destination, GPUExtent3D copySize);
 
     #region mixin GPUObjectBase
@@ -1215,9 +1215,9 @@ public class GPUQueue
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1229,7 +1229,7 @@ public class GPUQueue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundle">MDN Web Docs: GPURenderBundle</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPURenderBundle
 {
     #region mixin GPUObjectBase
@@ -1241,9 +1241,9 @@ public class GPURenderBundle
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1255,7 +1255,7 @@ public class GPURenderBundle
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundleEncoder">MDN Web Docs: GPURenderBundleEncoder</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPURenderBundleEncoder
 {
     /// <summary>
@@ -1266,7 +1266,7 @@ public class GPURenderBundleEncoder
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundleEncoder/finish">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPURenderBundle object instance.</returns>
-    [ESInline("(__arg1).finish((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).finish((__arg2 ?? undefined))")]
     public extern GPURenderBundle Finish(GPURenderBundleDescriptor? descriptor = default);
 
     #region mixin GPUObjectBase
@@ -1278,9 +1278,9 @@ public class GPURenderBundleEncoder
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1293,7 +1293,7 @@ public class GPURenderBundleEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="groupLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup-grouplabel-grouplabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).pushDebugGroup(__arg2)")]
+    [Snippet("(__arg1).pushDebugGroup(__arg2)")]
     public extern void PushDebugGroup(string groupLabel);
 
     /// <summary>
@@ -1302,7 +1302,7 @@ public class GPURenderBundleEncoder
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-popdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
-    [ESInline("(__arg1).popDebugGroup()")]
+    [Snippet("(__arg1).popDebugGroup()")]
     public extern void PopDebugGroup();
 
     /// <summary>
@@ -1312,7 +1312,7 @@ public class GPURenderBundleEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="markerLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker-markerlabel-markerlabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).insertDebugMarker(__arg2)")]
+    [Snippet("(__arg1).insertDebugMarker(__arg2)")]
     public extern void InsertDebugMarker(string markerLabel);
     #endregion
 
@@ -1326,7 +1326,7 @@ public class GPURenderBundleEncoder
     /// <param name="index"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="bindGroup"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-bindgroup">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsets"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-dynamicoffsets">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, GPUBufferDynamicOffset[]? dynamicOffsets = default);
 
     /// <summary>
@@ -1340,7 +1340,7 @@ public class GPURenderBundleEncoder
     /// <param name="dynamicOffsetsData"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdata">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataStart"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatastart">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataLength"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatalength">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);
 
     /// <summary>
@@ -1353,7 +1353,7 @@ public class GPURenderBundleEncoder
     /// <param name="data"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-data">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-dataoffset">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataSize"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-datasize">WebGPU: 14.2 Immediate Data</see></param>
-    [ESInline("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetImmediates(GPUSize32 rangeOffset, IAllowSharedBufferSource data, GPUSize64? dataOffset = default, GPUSize64? dataSize = default);
     #endregion
 
@@ -1365,7 +1365,7 @@ public class GPURenderBundleEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setpipeline">WebGPU: 17.2.1 Drawing</see>
     /// </remarks>
     /// <param name="pipeline"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setpipeline-pipeline-pipeline">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setPipeline(__arg2)")]
+    [Snippet("(__arg1).setPipeline(__arg2)")]
     public extern void SetPipeline(GPURenderPipeline pipeline);
 
     /// <summary>
@@ -1378,7 +1378,7 @@ public class GPURenderBundleEncoder
     /// <param name="indexFormat"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-indexformat">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="offset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-offset">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="size"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-size">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setIndexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setIndexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetIndexBuffer(GPUBuffer buffer, GPUIndexFormat indexFormat, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -1391,7 +1391,7 @@ public class GPURenderBundleEncoder
     /// <param name="buffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-buffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="offset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-offset">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="size"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-size">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setVertexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setVertexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetVertexBuffer(GPUIndex32 slot, GPUBuffer? buffer, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -1404,7 +1404,7 @@ public class GPURenderBundleEncoder
     /// <param name="instanceCount"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-instancecount">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstVertex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-firstvertex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstInstance"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-firstinstance">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).draw(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).draw(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void Draw(GPUSize32 vertexCount, GPUSize32? instanceCount = default, GPUSize32? firstVertex = default, GPUSize32? firstInstance = default);
 
     /// <summary>
@@ -1418,7 +1418,7 @@ public class GPURenderBundleEncoder
     /// <param name="firstIndex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-firstindex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="baseVertex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-basevertex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstInstance"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-firstinstance">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndexed(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined), (__arg6 ?? undefined))")]
+    [Snippet("(__arg1).drawIndexed(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined), (__arg6 ?? undefined))")]
     public extern void DrawIndexed(GPUSize32 indexCount, GPUSize32? instanceCount = default, GPUSize32? firstIndex = default, GPUSignedOffset32? baseVertex = default, GPUSize32? firstInstance = default);
 
     /// <summary>
@@ -1429,7 +1429,7 @@ public class GPURenderBundleEncoder
     /// </remarks>
     /// <param name="indirectBuffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindirect-indirectbuffer-indirectoffset-indirectbuffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="indirectOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindirect-indirectbuffer-indirectoffset-indirectoffset">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndirect(__arg2, __arg3)")]
+    [Snippet("(__arg1).drawIndirect(__arg2, __arg3)")]
     public extern void DrawIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);
 
     /// <summary>
@@ -1440,7 +1440,7 @@ public class GPURenderBundleEncoder
     /// </remarks>
     /// <param name="indirectBuffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexedindirect-indirectbuffer-indirectoffset-indirectbuffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="indirectOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexedindirect-indirectbuffer-indirectoffset-indirectoffset">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndexedIndirect(__arg2, __arg3)")]
+    [Snippet("(__arg1).drawIndexedIndirect(__arg2, __arg3)")]
     public extern void DrawIndexedIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);
     #endregion
 }
@@ -1451,7 +1451,7 @@ public class GPURenderBundleEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder">MDN Web Docs: GPURenderPassEncoder</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPURenderPassEncoder
 {
     /// <summary>
@@ -1466,7 +1466,7 @@ public class GPURenderPassEncoder
     /// <param name="height">A number representing the height of the viewport, in pixels. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setViewport">MDN Web Docs: height</see></param>
     /// <param name="minDepth">A number representing the minimum depth value of the viewport. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setViewport">MDN Web Docs: minDepth</see></param>
     /// <param name="maxDepth">A number representing the maximum depth value of the viewport. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setViewport">MDN Web Docs: maxDepth</see></param>
-    [ESInline("(__arg1).setViewport(__arg2, __arg3, __arg4, __arg5, __arg6, __arg7)")]
+    [Snippet("(__arg1).setViewport(__arg2, __arg3, __arg4, __arg5, __arg6, __arg7)")]
     public extern void SetViewport(float x, float y, float width, float height, float minDepth, float maxDepth);
 
     /// <summary>
@@ -1479,7 +1479,7 @@ public class GPURenderPassEncoder
     /// <param name="y">A number representing the minimum Y value of the scissor rectangle, in pixels. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setScissorRect">MDN Web Docs: y</see></param>
     /// <param name="width">A number representing the width of the scissor rectangle, in pixels. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setScissorRect">MDN Web Docs: width</see></param>
     /// <param name="height">A number representing the height of the scissor rectangle, in pixels. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setScissorRect">MDN Web Docs: height</see></param>
-    [ESInline("(__arg1).setScissorRect(__arg2, __arg3, __arg4, __arg5)")]
+    [Snippet("(__arg1).setScissorRect(__arg2, __arg3, __arg4, __arg5)")]
     public extern void SetScissorRect(GPUIntegerCoordinate x, GPUIntegerCoordinate y, GPUIntegerCoordinate width, GPUIntegerCoordinate height);
 
     /// <summary>
@@ -1489,7 +1489,7 @@ public class GPURenderPassEncoder
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setBlendConstant">MDN Web Docs: GPURenderPassEncoder.setBlendConstant</see>
     /// </remarks>
     /// <param name="color">An object or array representing the color to use when blending — the r, g, b, and a components are represented as floating point numbers between 0.0 and 1.0. What follows is an object example: jsconst color = { r: 0.0, g: 0.5, b: 1.0, a: 1.0 }; The array equivalent would look like this: jsconst color = [0.0, 0.5, 1.0, 1.0]; <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setBlendConstant">MDN Web Docs: color</see></param>
-    [ESInline("(__arg1).setBlendConstant(__arg2)")]
+    [Snippet("(__arg1).setBlendConstant(__arg2)")]
     public extern void SetBlendConstant(GPUColor color);
 
     /// <summary>
@@ -1499,7 +1499,7 @@ public class GPURenderPassEncoder
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setStencilReference">MDN Web Docs: GPURenderPassEncoder.setStencilReference</see>
     /// </remarks>
     /// <param name="reference">A number representing the new stencil reference value to set for the render pass. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/setStencilReference">MDN Web Docs: reference</see></param>
-    [ESInline("(__arg1).setStencilReference(__arg2)")]
+    [Snippet("(__arg1).setStencilReference(__arg2)")]
     public extern void SetStencilReference(GPUStencilValue reference);
 
     /// <summary>
@@ -1509,7 +1509,7 @@ public class GPURenderPassEncoder
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/beginOcclusionQuery">MDN Web Docs: GPURenderPassEncoder.beginOcclusionQuery</see>
     /// </remarks>
     /// <param name="queryIndex">The index in the GPUQuerySet to begin the occlusion query at. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/beginOcclusionQuery">MDN Web Docs: queryIndex</see></param>
-    [ESInline("(__arg1).beginOcclusionQuery(__arg2)")]
+    [Snippet("(__arg1).beginOcclusionQuery(__arg2)")]
     public extern void BeginOcclusionQuery(GPUSize32 queryIndex);
 
     /// <summary>
@@ -1518,7 +1518,7 @@ public class GPURenderPassEncoder
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/endOcclusionQuery">MDN Web Docs: GPURenderPassEncoder.endOcclusionQuery</see>
     /// </remarks>
-    [ESInline("(__arg1).endOcclusionQuery()")]
+    [Snippet("(__arg1).endOcclusionQuery()")]
     public extern void EndOcclusionQuery();
 
     /// <summary>
@@ -1528,7 +1528,7 @@ public class GPURenderPassEncoder
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/executeBundles">MDN Web Docs: GPURenderPassEncoder.executeBundles</see>
     /// </remarks>
     /// <param name="bundles">An array of GPURenderBundle objects, containing the pre-recorded commands to execute. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/executeBundles">MDN Web Docs: bundles</see></param>
-    [ESInline("(__arg1).executeBundles(__arg2)")]
+    [Snippet("(__arg1).executeBundles(__arg2)")]
     public extern void ExecuteBundles(GPURenderBundle[] bundles);
 
     /// <summary>
@@ -1537,7 +1537,7 @@ public class GPURenderPassEncoder
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder/end">MDN Web Docs: GPURenderPassEncoder.end</see>
     /// </remarks>
-    [ESInline("(__arg1).end()")]
+    [Snippet("(__arg1).end()")]
     public extern void End();
 
     #region mixin GPUObjectBase
@@ -1549,9 +1549,9 @@ public class GPURenderPassEncoder
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1564,7 +1564,7 @@ public class GPURenderPassEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="groupLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-pushdebuggroup-grouplabel-grouplabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).pushDebugGroup(__arg2)")]
+    [Snippet("(__arg1).pushDebugGroup(__arg2)")]
     public extern void PushDebugGroup(string groupLabel);
 
     /// <summary>
@@ -1573,7 +1573,7 @@ public class GPURenderPassEncoder
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-popdebuggroup">WebGPU: 15. Debug Markers</see>
     /// </remarks>
-    [ESInline("(__arg1).popDebugGroup()")]
+    [Snippet("(__arg1).popDebugGroup()")]
     public extern void PopDebugGroup();
 
     /// <summary>
@@ -1583,7 +1583,7 @@ public class GPURenderPassEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker">WebGPU: 15. Debug Markers</see>
     /// </remarks>
     /// <param name="markerLabel"><see href="https://gpuweb.github.io/gpuweb/#dom-gpudebugcommandsmixin-insertdebugmarker-markerlabel-markerlabel">WebGPU: 15. Debug Markers</see></param>
-    [ESInline("(__arg1).insertDebugMarker(__arg2)")]
+    [Snippet("(__arg1).insertDebugMarker(__arg2)")]
     public extern void InsertDebugMarker(string markerLabel);
     #endregion
 
@@ -1597,7 +1597,7 @@ public class GPURenderPassEncoder
     /// <param name="index"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="bindGroup"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-bindgroup">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsets"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-dynamicoffsets">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, (__arg4 ?? undefined))")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, GPUBufferDynamicOffset[]? dynamicOffsets = default);
 
     /// <summary>
@@ -1611,7 +1611,7 @@ public class GPURenderPassEncoder
     /// <param name="dynamicOffsetsData"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdata">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataStart"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatastart">WebGPU: 14.1 Bind Groups</see></param>
     /// <param name="dynamicOffsetsDataLength"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength-dynamicoffsetsdatalength">WebGPU: 14.1 Bind Groups</see></param>
-    [ESInline("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
+    [Snippet("(__arg1).setBindGroup(__arg2, __arg3, __arg4, __arg5, __arg6)")]
     public extern void SetBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);
 
     /// <summary>
@@ -1624,7 +1624,7 @@ public class GPURenderPassEncoder
     /// <param name="data"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-data">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-dataoffset">WebGPU: 14.2 Immediate Data</see></param>
     /// <param name="dataSize"><see href="https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setimmediates-rangeoffset-data-dataoffset-datasize-datasize">WebGPU: 14.2 Immediate Data</see></param>
-    [ESInline("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setImmediates(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetImmediates(GPUSize32 rangeOffset, IAllowSharedBufferSource data, GPUSize64? dataOffset = default, GPUSize64? dataSize = default);
     #endregion
 
@@ -1636,7 +1636,7 @@ public class GPURenderPassEncoder
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setpipeline">WebGPU: 17.2.1 Drawing</see>
     /// </remarks>
     /// <param name="pipeline"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setpipeline-pipeline-pipeline">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setPipeline(__arg2)")]
+    [Snippet("(__arg1).setPipeline(__arg2)")]
     public extern void SetPipeline(GPURenderPipeline pipeline);
 
     /// <summary>
@@ -1649,7 +1649,7 @@ public class GPURenderPassEncoder
     /// <param name="indexFormat"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-indexformat">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="offset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-offset">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="size"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setindexbuffer-buffer-indexformat-offset-size-size">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setIndexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setIndexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetIndexBuffer(GPUBuffer buffer, GPUIndexFormat indexFormat, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -1662,7 +1662,7 @@ public class GPURenderPassEncoder
     /// <param name="buffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-buffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="offset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-offset">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="size"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-setvertexbuffer-slot-buffer-offset-size-size">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).setVertexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).setVertexBuffer(__arg2, __arg3, (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void SetVertexBuffer(GPUIndex32 slot, GPUBuffer? buffer, GPUSize64? offset = default, GPUSize64? size = default);
 
     /// <summary>
@@ -1675,7 +1675,7 @@ public class GPURenderPassEncoder
     /// <param name="instanceCount"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-instancecount">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstVertex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-firstvertex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstInstance"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-draw-vertexcount-instancecount-firstvertex-firstinstance-firstinstance">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).draw(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined))")]
+    [Snippet("(__arg1).draw(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined))")]
     public extern void Draw(GPUSize32 vertexCount, GPUSize32? instanceCount = default, GPUSize32? firstVertex = default, GPUSize32? firstInstance = default);
 
     /// <summary>
@@ -1689,7 +1689,7 @@ public class GPURenderPassEncoder
     /// <param name="firstIndex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-firstindex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="baseVertex"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-basevertex">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="firstInstance"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexed-indexcount-instancecount-firstindex-basevertex-firstinstance-firstinstance">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndexed(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined), (__arg6 ?? undefined))")]
+    [Snippet("(__arg1).drawIndexed(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined), (__arg5 ?? undefined), (__arg6 ?? undefined))")]
     public extern void DrawIndexed(GPUSize32 indexCount, GPUSize32? instanceCount = default, GPUSize32? firstIndex = default, GPUSignedOffset32? baseVertex = default, GPUSize32? firstInstance = default);
 
     /// <summary>
@@ -1700,7 +1700,7 @@ public class GPURenderPassEncoder
     /// </remarks>
     /// <param name="indirectBuffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindirect-indirectbuffer-indirectoffset-indirectbuffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="indirectOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindirect-indirectbuffer-indirectoffset-indirectoffset">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndirect(__arg2, __arg3)")]
+    [Snippet("(__arg1).drawIndirect(__arg2, __arg3)")]
     public extern void DrawIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);
 
     /// <summary>
@@ -1711,7 +1711,7 @@ public class GPURenderPassEncoder
     /// </remarks>
     /// <param name="indirectBuffer"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexedindirect-indirectbuffer-indirectoffset-indirectbuffer">WebGPU: 17.2.1 Drawing</see></param>
     /// <param name="indirectOffset"><see href="https://gpuweb.github.io/gpuweb/#dom-gpurendercommandsmixin-drawindexedindirect-indirectbuffer-indirectoffset-indirectoffset">WebGPU: 17.2.1 Drawing</see></param>
-    [ESInline("(__arg1).drawIndexedIndirect(__arg2, __arg3)")]
+    [Snippet("(__arg1).drawIndexedIndirect(__arg2, __arg3)")]
     public extern void DrawIndexedIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);
     #endregion
 }
@@ -1722,7 +1722,7 @@ public class GPURenderPassEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPipeline">MDN Web Docs: GPURenderPipeline</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPURenderPipeline
 {
     #region mixin GPUObjectBase
@@ -1734,9 +1734,9 @@ public class GPURenderPipeline
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1749,7 +1749,7 @@ public class GPURenderPipeline
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinebase-getbindgrouplayout">WebGPU: 10.1 Base pipelines</see>
     /// </remarks>
     /// <param name="index"><see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinebase-getbindgrouplayout-index-index">WebGPU: 10.1 Base pipelines</see></param>
-    [ESInline("(__arg1).getBindGroupLayout(__arg2)")]
+    [Snippet("(__arg1).getBindGroupLayout(__arg2)")]
     public extern GPUBindGroupLayout GetBindGroupLayout(uint index);
     #endregion
 }
@@ -1760,7 +1760,7 @@ public class GPURenderPipeline
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSampler">MDN Web Docs: GPUSampler</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUSampler
 {
     #region mixin GPUObjectBase
@@ -1772,9 +1772,9 @@ public class GPUSampler
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1786,7 +1786,7 @@ public class GPUSampler
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUShaderModule">MDN Web Docs: GPUShaderModule</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUShaderModule
 {
     /// <summary>
@@ -1796,7 +1796,7 @@ public class GPUShaderModule
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUShaderModule/getCompilationInfo">MDN Web Docs: GPUShaderModule.getCompilationInfo</see>
     /// </remarks>
     /// <returns>A Promise that fulfills with a GPUCompilationInfo object. GPUCompilationInfo contains a messages property, which is an array of GPUCompilationMessage objects, each one containing the details of an individual compilation message.</returns>
-    [ESInline("(__arg1).getCompilationInfo()")]
+    [Snippet("(__arg1).getCompilationInfo()")]
     public extern PromiseResult<GPUCompilationInfo> GetCompilationInfo();
 
     #region mixin GPUObjectBase
@@ -1808,9 +1808,9 @@ public class GPUShaderModule
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -1822,7 +1822,7 @@ public class GPUShaderModule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedFeatures">MDN Web Docs: GPUSupportedFeatures</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUSupportedFeatures : ISet<string>
 {
     /// <summary>
@@ -1861,7 +1861,7 @@ public class GPUSupportedFeatures : ISet<string>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits">MDN Web Docs: GPUSupportedLimits</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUSupportedLimits
 {
     /// <summary>
@@ -1872,7 +1872,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxTextureDimension1D
     {
-        [ESInline("(__arg1).maxTextureDimension1D")]
+        [Snippet("(__arg1).maxTextureDimension1D")]
         get;
     }
 
@@ -1884,7 +1884,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxTextureDimension2D
     {
-        [ESInline("(__arg1).maxTextureDimension2D")]
+        [Snippet("(__arg1).maxTextureDimension2D")]
         get;
     }
 
@@ -1896,7 +1896,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxTextureDimension3D
     {
-        [ESInline("(__arg1).maxTextureDimension3D")]
+        [Snippet("(__arg1).maxTextureDimension3D")]
         get;
     }
 
@@ -1908,7 +1908,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxTextureArrayLayers
     {
-        [ESInline("(__arg1).maxTextureArrayLayers")]
+        [Snippet("(__arg1).maxTextureArrayLayers")]
         get;
     }
 
@@ -1920,7 +1920,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxBindGroups
     {
-        [ESInline("(__arg1).maxBindGroups")]
+        [Snippet("(__arg1).maxBindGroups")]
         get;
     }
 
@@ -1932,7 +1932,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxBindGroupsPlusVertexBuffers
     {
-        [ESInline("(__arg1).maxBindGroupsPlusVertexBuffers")]
+        [Snippet("(__arg1).maxBindGroupsPlusVertexBuffers")]
         get;
     }
 
@@ -1944,7 +1944,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxImmediateSize
     {
-        [ESInline("(__arg1).maxImmediateSize")]
+        [Snippet("(__arg1).maxImmediateSize")]
         get;
     }
 
@@ -1956,7 +1956,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxBindingsPerBindGroup
     {
-        [ESInline("(__arg1).maxBindingsPerBindGroup")]
+        [Snippet("(__arg1).maxBindingsPerBindGroup")]
         get;
     }
 
@@ -1968,7 +1968,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxDynamicUniformBuffersPerPipelineLayout
     {
-        [ESInline("(__arg1).maxDynamicUniformBuffersPerPipelineLayout")]
+        [Snippet("(__arg1).maxDynamicUniformBuffersPerPipelineLayout")]
         get;
     }
 
@@ -1980,7 +1980,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxDynamicStorageBuffersPerPipelineLayout
     {
-        [ESInline("(__arg1).maxDynamicStorageBuffersPerPipelineLayout")]
+        [Snippet("(__arg1).maxDynamicStorageBuffersPerPipelineLayout")]
         get;
     }
 
@@ -1992,7 +1992,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxSampledTexturesPerShaderStage
     {
-        [ESInline("(__arg1).maxSampledTexturesPerShaderStage")]
+        [Snippet("(__arg1).maxSampledTexturesPerShaderStage")]
         get;
     }
 
@@ -2004,7 +2004,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxSamplersPerShaderStage
     {
-        [ESInline("(__arg1).maxSamplersPerShaderStage")]
+        [Snippet("(__arg1).maxSamplersPerShaderStage")]
         get;
     }
 
@@ -2016,7 +2016,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageBuffersPerShaderStage
     {
-        [ESInline("(__arg1).maxStorageBuffersPerShaderStage")]
+        [Snippet("(__arg1).maxStorageBuffersPerShaderStage")]
         get;
     }
 
@@ -2028,7 +2028,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageBuffersInVertexStage
     {
-        [ESInline("(__arg1).maxStorageBuffersInVertexStage")]
+        [Snippet("(__arg1).maxStorageBuffersInVertexStage")]
         get;
     }
 
@@ -2040,7 +2040,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageBuffersInFragmentStage
     {
-        [ESInline("(__arg1).maxStorageBuffersInFragmentStage")]
+        [Snippet("(__arg1).maxStorageBuffersInFragmentStage")]
         get;
     }
 
@@ -2052,7 +2052,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageTexturesPerShaderStage
     {
-        [ESInline("(__arg1).maxStorageTexturesPerShaderStage")]
+        [Snippet("(__arg1).maxStorageTexturesPerShaderStage")]
         get;
     }
 
@@ -2064,7 +2064,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageTexturesInVertexStage
     {
-        [ESInline("(__arg1).maxStorageTexturesInVertexStage")]
+        [Snippet("(__arg1).maxStorageTexturesInVertexStage")]
         get;
     }
 
@@ -2076,7 +2076,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxStorageTexturesInFragmentStage
     {
-        [ESInline("(__arg1).maxStorageTexturesInFragmentStage")]
+        [Snippet("(__arg1).maxStorageTexturesInFragmentStage")]
         get;
     }
 
@@ -2088,7 +2088,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxUniformBuffersPerShaderStage
     {
-        [ESInline("(__arg1).maxUniformBuffersPerShaderStage")]
+        [Snippet("(__arg1).maxUniformBuffersPerShaderStage")]
         get;
     }
 
@@ -2100,7 +2100,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern Number MaxUniformBufferBindingSize
     {
-        [ESInline("(__arg1).maxUniformBufferBindingSize")]
+        [Snippet("(__arg1).maxUniformBufferBindingSize")]
         get;
     }
 
@@ -2112,7 +2112,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern Number MaxStorageBufferBindingSize
     {
-        [ESInline("(__arg1).maxStorageBufferBindingSize")]
+        [Snippet("(__arg1).maxStorageBufferBindingSize")]
         get;
     }
 
@@ -2124,7 +2124,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MinUniformBufferOffsetAlignment
     {
-        [ESInline("(__arg1).minUniformBufferOffsetAlignment")]
+        [Snippet("(__arg1).minUniformBufferOffsetAlignment")]
         get;
     }
 
@@ -2136,7 +2136,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MinStorageBufferOffsetAlignment
     {
-        [ESInline("(__arg1).minStorageBufferOffsetAlignment")]
+        [Snippet("(__arg1).minStorageBufferOffsetAlignment")]
         get;
     }
 
@@ -2148,7 +2148,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxVertexBuffers
     {
-        [ESInline("(__arg1).maxVertexBuffers")]
+        [Snippet("(__arg1).maxVertexBuffers")]
         get;
     }
 
@@ -2160,7 +2160,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern Number MaxBufferSize
     {
-        [ESInline("(__arg1).maxBufferSize")]
+        [Snippet("(__arg1).maxBufferSize")]
         get;
     }
 
@@ -2172,7 +2172,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxVertexAttributes
     {
-        [ESInline("(__arg1).maxVertexAttributes")]
+        [Snippet("(__arg1).maxVertexAttributes")]
         get;
     }
 
@@ -2184,7 +2184,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxVertexBufferArrayStride
     {
-        [ESInline("(__arg1).maxVertexBufferArrayStride")]
+        [Snippet("(__arg1).maxVertexBufferArrayStride")]
         get;
     }
 
@@ -2196,7 +2196,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxInterStageShaderVariables
     {
-        [ESInline("(__arg1).maxInterStageShaderVariables")]
+        [Snippet("(__arg1).maxInterStageShaderVariables")]
         get;
     }
 
@@ -2208,7 +2208,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxColorAttachments
     {
-        [ESInline("(__arg1).maxColorAttachments")]
+        [Snippet("(__arg1).maxColorAttachments")]
         get;
     }
 
@@ -2220,7 +2220,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxColorAttachmentBytesPerSample
     {
-        [ESInline("(__arg1).maxColorAttachmentBytesPerSample")]
+        [Snippet("(__arg1).maxColorAttachmentBytesPerSample")]
         get;
     }
 
@@ -2232,7 +2232,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeWorkgroupStorageSize
     {
-        [ESInline("(__arg1).maxComputeWorkgroupStorageSize")]
+        [Snippet("(__arg1).maxComputeWorkgroupStorageSize")]
         get;
     }
 
@@ -2244,7 +2244,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeInvocationsPerWorkgroup
     {
-        [ESInline("(__arg1).maxComputeInvocationsPerWorkgroup")]
+        [Snippet("(__arg1).maxComputeInvocationsPerWorkgroup")]
         get;
     }
 
@@ -2256,7 +2256,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeWorkgroupSizeX
     {
-        [ESInline("(__arg1).maxComputeWorkgroupSizeX")]
+        [Snippet("(__arg1).maxComputeWorkgroupSizeX")]
         get;
     }
 
@@ -2268,7 +2268,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeWorkgroupSizeY
     {
-        [ESInline("(__arg1).maxComputeWorkgroupSizeY")]
+        [Snippet("(__arg1).maxComputeWorkgroupSizeY")]
         get;
     }
 
@@ -2280,7 +2280,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeWorkgroupSizeZ
     {
-        [ESInline("(__arg1).maxComputeWorkgroupSizeZ")]
+        [Snippet("(__arg1).maxComputeWorkgroupSizeZ")]
         get;
     }
 
@@ -2292,7 +2292,7 @@ public class GPUSupportedLimits
     /// </remarks>
     public extern uint MaxComputeWorkgroupsPerDimension
     {
-        [ESInline("(__arg1).maxComputeWorkgroupsPerDimension")]
+        [Snippet("(__arg1).maxComputeWorkgroupsPerDimension")]
         get;
     }
 }
@@ -2303,7 +2303,7 @@ public class GPUSupportedLimits
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture">MDN Web Docs: GPUTexture</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUTexture
 {
     /// <summary>
@@ -2314,7 +2314,7 @@ public class GPUTexture
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: arrayLayerCount Optional A number defining how many array layers are accessible to the view, starting with the baseArrayLayer value. If arrayLayerCount is omitted, it is given a value as follows: If dimension is &quot;1d&quot;, &quot;2d&quot;, or &quot;3d&quot;, arrayLayerCount is 1. If dimension is &quot;cube&quot;, arrayLayerCount is 6. If dimension is &quot;2d-array&quot;, or &quot;cube-array&quot;, arrayLayerCount is GPUTexture.depthOrArrayLayers - baseArrayLayer. aspect Optional An enumerated value specifying which aspect(s) of the texture are accessible to the texture view. Possible values are: &quot;all&quot; All available aspects of the texture format will be accessible to the view, which can mean all or any of color, depth, and stencil, depending on what kind of format you are dealing with. &quot;depth-only&quot; Only the depth aspect of a depth-or-stencil format will be accessible to the view. &quot;stencil-only&quot; Only the stencil aspect of a depth-or-stencil format will be accessible to the view. If omitted, aspect takes a value of &quot;all&quot;. baseArrayLayer Optional A number defining the index of the first array layer accessible to the view. If omitted, baseArrayLayer takes a value of 0. baseMipLevel Optional A number representing the first (most detailed) mipmap level accessible to the view. If omitted, baseMipLevel takes a value of 0. dimension Optional An enumerated value specifying the format to view the texture as. Possible values are: &quot;1d&quot;: The texture is viewed as a one-dimensional image. &quot;2d&quot;: The texture is viewed as a single two-dimensional image. &quot;2d-array&quot;: The texture is viewed as an array of two-dimensional images. &quot;cube&quot;: The texture is viewed as a cubemap. The view has 6 array layers, corresponding to the [+X, -X, +Y, -Y, +Z, -Z] faces of the cube. Sampling is done seamlessly across the faces of the cubemap. &quot;cube-array&quot;: The texture is viewed as a packed array of N cubemaps, each with 6 array layers corresponding to the [+X, -X, +Y, -Y, +Z, -Z] faces of the cube. Sampling is done seamlessly across the faces of the cubemaps. &quot;3d&quot;: The texture is viewed as a three-dimensional image. If dimension is omitted, it is given a value as follows: If GPUTexture.dimension is &quot;1d&quot;, dimension is &quot;1d&quot;. If GPUTexture.dimension is &quot;2d&quot; and GPUTexture.depthOrArrayLayers is 1, dimension is &quot;2d&quot;. If GPUTexture.dimension is &quot;2d&quot; and GPUTexture.depthOrArrayLayers is more than 1, dimension is &quot;2d-array&quot;. If GPUTexture.dimension is &quot;3d&quot;, dimension is &quot;3d&quot;. format Optional An enumerated value specifying the format of the texture view. See the Texture formats section of the specification for all the possible values. If format is omitted, it will be given a value as follows: If aspect is &quot;depth-only&quot; or &quot;stencil-only&quot;, and GPUTexture.format is a depth-or-stencil format, format will be set equal to the appropriate aspect-specific format. Otherwise it will be set equal to GPUTexture.format. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mipLevelCount Optional A number defining how many mipmap levels are accessible to the view, starting with the baseMipLevel value. If mipLevelCount is omitted, it will be given a value of GPUTexture.mipLevelCount - baseMipLevel. swizzle Optional A string containing four characters. The position of each character maps to the texture view&apos;s red, green, blue, and alpha channel values, respectively. The value of each character specifies the value each of those channels will take when the view is accessed by a shader. Possible values are: r The texture&apos;s red channel value. g The texture&apos;s green channel value. b The texture&apos;s blue channel value. a The texture&apos;s alpha channel value. 0 Enforces a value of 0. 1 Enforces a value of 1. For example, swizzle: &quot;grba&quot; would result in the texture&apos;s red and green channel values being swapped when a shader accesses the view. Texture component swizzle allows developers to optimize performance, correct component ordering mismatches, and reuse shader code across various texture formats when sampling textures. Note: To use the swizzle property, you must enable the texture-component-swizzle feature in your GPUDevice by specifying it in the requiredFeatures array of the GPUAdapter.requestDevice() descriptor. If this feature is not enabled, the swizzle property will have no effect. usage Optional A set of bitwise flags representing a subset of the source texture&apos;s usage flags (available in the GPUTexture.usage property) that are compatible with the chosen view format. This can be used to restrict the allowed view usage in cases where the view format is incompatible with certain usages. The available usage flags are listed in the GPUTexture.usage value table. The default value is 0, which represents the source texture&apos;s full set of usage flags. If the view&apos;s format doesn&apos;t support all of the texture&apos;s usages, the default will fail, and the view&apos;s usage must be specified explicitly. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture/createView">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUTextureView object instance.</returns>
-    [ESInline("(__arg1).createView((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).createView((__arg2 ?? undefined))")]
     public extern GPUTextureView CreateView(GPUTextureViewDescriptor? descriptor = default);
 
     /// <summary>
@@ -2323,7 +2323,7 @@ public class GPUTexture
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture/destroy">MDN Web Docs: GPUTexture.destroy</see>
     /// </remarks>
-    [ESInline("(__arg1).destroy()")]
+    [Snippet("(__arg1).destroy()")]
     public extern void Destroy();
 
     /// <summary>
@@ -2334,7 +2334,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUIntegerCoordinateOut Width
     {
-        [ESInline("(__arg1).width")]
+        [Snippet("(__arg1).width")]
         get;
     }
 
@@ -2346,7 +2346,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUIntegerCoordinateOut Height
     {
-        [ESInline("(__arg1).height")]
+        [Snippet("(__arg1).height")]
         get;
     }
 
@@ -2358,7 +2358,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUIntegerCoordinateOut DepthOrArrayLayers
     {
-        [ESInline("(__arg1).depthOrArrayLayers")]
+        [Snippet("(__arg1).depthOrArrayLayers")]
         get;
     }
 
@@ -2370,7 +2370,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUIntegerCoordinateOut MipLevelCount
     {
-        [ESInline("(__arg1).mipLevelCount")]
+        [Snippet("(__arg1).mipLevelCount")]
         get;
     }
 
@@ -2382,7 +2382,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUSize32Out SampleCount
     {
-        [ESInline("(__arg1).sampleCount")]
+        [Snippet("(__arg1).sampleCount")]
         get;
     }
 
@@ -2394,7 +2394,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUTextureDimension Dimension
     {
-        [ESInline("(__arg1).dimension")]
+        [Snippet("(__arg1).dimension")]
         get;
     }
 
@@ -2406,7 +2406,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUTextureFormat Format
     {
-        [ESInline("(__arg1).format")]
+        [Snippet("(__arg1).format")]
         get;
     }
 
@@ -2418,7 +2418,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUFlagsConstant Usage
     {
-        [ESInline("(__arg1).usage")]
+        [Snippet("(__arg1).usage")]
         get;
     }
 
@@ -2430,7 +2430,7 @@ public class GPUTexture
     /// </remarks>
     public extern GPUTextureViewDimension? TextureBindingViewDimension
     {
-        [ESInline("(__arg1).textureBindingViewDimension")]
+        [Snippet("(__arg1).textureBindingViewDimension")]
         get;
     }
 
@@ -2443,9 +2443,9 @@ public class GPUTexture
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -2457,7 +2457,7 @@ public class GPUTexture
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTextureView">MDN Web Docs: GPUTextureView</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUTextureView
 {
     #region mixin GPUObjectBase
@@ -2469,9 +2469,9 @@ public class GPUTextureView
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion
@@ -2483,7 +2483,7 @@ public class GPUTextureView
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUUncapturedErrorEvent">MDN Web Docs: GPUUncapturedErrorEvent</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : EventRef(type, eventInitDict)
 {
     /// <summary>
@@ -2494,7 +2494,7 @@ public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : Eve
     /// </remarks>
     /// <param name="type">An enumerated value specifying the type of error. Possible values are: &quot;internal&quot; The error is a GPUInternalError. &quot;out-of-memory&quot; The error is a GPUOutOfMemoryError. &quot;validation&quot; The error is a GPUValidationError. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUUncapturedErrorEvent/GPUUncapturedErrorEvent">MDN Web Docs: type</see></param>
     /// <param name="gpuUncapturedErrorEventInitDict"><see href="https://gpuweb.github.io/gpuweb/#dom-gpuuncapturederrorevent-gpuuncapturederrorevent-type-gpuuncapturederroreventinitdict-gpuuncapturederroreventinitdict">WebGPU: 22.4 Telemetry</see></param>
-    [ESInline("new GPUUncapturedErrorEvent(__arg1, __arg2)")]
+    [Snippet("new GPUUncapturedErrorEvent(__arg1, __arg2)")]
     public extern GPUUncapturedErrorEvent(string type, GPUUncapturedErrorEventInit gpuUncapturedErrorEventInitDict);
 
     /// <summary>
@@ -2505,7 +2505,7 @@ public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : Eve
     /// </remarks>
     public extern GPUError Error
     {
-        [ESInline("(__arg1).error")]
+        [Snippet("(__arg1).error")]
         get;
     }
 }
@@ -2516,7 +2516,7 @@ public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : Eve
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUValidationError">MDN Web Docs: GPUValidationError</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class GPUValidationError : GPUError
 {
     /// <summary>
@@ -2526,7 +2526,7 @@ public class GPUValidationError : GPUError
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUValidationError/GPUValidationError">MDN Web Docs: GPUValidationError.GPUValidationError</see>
     /// </remarks>
     /// <param name="message">A string providing a human-readable message that explains why the error occurred. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUValidationError/GPUValidationError">MDN Web Docs: message</see></param>
-    [ESInline("new GPUValidationError(__arg1)")]
+    [Snippet("new GPUValidationError(__arg1)")]
     public extern GPUValidationError(string message);
 }
 
@@ -2536,7 +2536,7 @@ public class GPUValidationError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/WGSLLanguageFeatures">MDN Web Docs: WGSLLanguageFeatures</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class WGSLLanguageFeatures : ISet<string>
 {
     /// <summary>
@@ -2575,7 +2575,7 @@ public class WGSLLanguageFeatures : ISet<string>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice">MDN Web Docs: GPUDevice</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public partial class GPUDevice : EventTarget
 {
     /// <summary>
@@ -2586,7 +2586,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern GPUSupportedFeatures Features
     {
-        [ESInline("(__arg1).features")]
+        [Snippet("(__arg1).features")]
         get;
     }
 
@@ -2598,7 +2598,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern GPUSupportedLimits Limits
     {
-        [ESInline("(__arg1).limits")]
+        [Snippet("(__arg1).limits")]
         get;
     }
 
@@ -2610,7 +2610,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern GPUAdapterInfo AdapterInfo
     {
-        [ESInline("(__arg1).adapterInfo")]
+        [Snippet("(__arg1).adapterInfo")]
         get;
     }
 
@@ -2622,7 +2622,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern GPUQueue Queue
     {
-        [ESInline("(__arg1).queue")]
+        [Snippet("(__arg1).queue")]
         get;
     }
 
@@ -2632,7 +2632,7 @@ public partial class GPUDevice : EventTarget
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/destroy">MDN Web Docs: GPUDevice.destroy</see>
     /// </remarks>
-    [ESInline("(__arg1).destroy()")]
+    [Snippet("(__arg1).destroy()")]
     public extern void Destroy();
 
     /// <summary>
@@ -2643,7 +2643,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mappedAtCreation Optional A boolean. If set to true, the buffer will be mapped upon creation, meaning that you can set the values inside the buffer immediately by calling GPUBuffer.getMappedRange(). The default value is false. Note that it is valid to set mappedAtCreation: true so you can set the buffer&apos;s initial data, even if the GPUBufferUsage.MAP_READ or GPUBufferUsage.MAP_WRITE usage flags are not set. size A number representing the size of the buffer, in bytes. If mappedAtCreation is set to true, this must be a multiple of 4. usage The bitwise flags representing the allowed usages for the GPUBuffer. The possible values are in the GPUBuffer.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUBufferUsage.COPY_SRC | GPUBufferUsage.MAP_WRITE. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUBuffer object instance.</returns>
-    [ESInline("(__arg1).createBuffer(__arg2)")]
+    [Snippet("(__arg1).createBuffer(__arg2)")]
     public extern GPUBuffer CreateBuffer(GPUBufferDescriptor descriptor);
 
     /// <summary>
@@ -2654,7 +2654,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: dimension Optional An enumerated value indicating the dimension level of the texture. Possible values are: &quot;1d&quot;: The texture is one-dimensional. &quot;2d&quot;: The texture is two-dimensional or an array of two-dimensional layers. &quot;3d&quot;: The texture is three-dimensional. dimension defaults to &quot;2d&quot; if the value is omitted. format An enumerated value specifying the format of the texture. See the Texture formats section of the specification for all the possible values. Note: The depth32float-stencil8 feature needs to be enabled to create depth32float-stencil8-format GPUTextures. The texture-compression-bc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) BC compressed GPUTextures: bc1-rgba-unorm, bc1-rgba-unorm-srgb, bc2-rgba-unorm, bc2-rgba-unorm-srgb, bc3-rgba-unorm, bc3-rgba-unorm-srgb, bc4-r-unorm, bc4-r-snorm, bc5-rg-unorm, bc5-rg-snorm, bc6h-rgb-ufloat, bc6h-rgb-float, bc7-rgba-unorm, and bc7-rgba-unorm-srgb formats. The texture-compression-bc and texture-compression-bc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-astc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) ASTC compressed GPUTextures: astc-4x4-unorm, astc-4x4-unorm-srgb, astc-5x4-unorm, astc-5x4-unorm-srgb, astc-5x5-unorm, astc-5x5-unorm-srgb, astc-6x5-unorm, astc-6x5-unorm-srgb, astc-6x6-unorm, astc-6x6-unorm-srgb, astc-8x5-unorm, astc-8x5-unorm-srgb, astc-8x6-unorm, astc-8x6-unorm-srgb, astc-8x8-unorm, astc-8x8-unorm-srgb, astc-10x5-unorm, astc-10x5-unorm-srgb, astc-10x6-unorm, astc-10x6-unorm-srgb, astc-10x8-unorm, astc-10x8-unorm-srgb, astc-10x10-unorm, astc-10x10-unorm-srgb, astc-12x10-unorm, astc-12x10-unorm-srgb, astc-12x12-unorm, and astc-12x12-unorm-srgb formats. The texture-compression-astc and texture-compression-astc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-etc2 feature needs to be enabled to create two-dimensional ETC2 compressed GPUTextures: etc2-rgb8unorm, etc2-rgb8unorm-srgb, etc2-rgb8a1unorm, etc2-rgb8a1unorm-srgb, etc2-rgba8unorm, etc2-rgba8unorm-srgb, eac-r11unorm, eac-r11snorm, eac-rg11unorm, and eac-rg11snorm formats. See the Tier 1 and Tier 2 texture formats section for more information about those texture format sets and the requirements to create them. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mipLevelCount Optional A number specifying the number of mip levels the texture will contain. If omitted, this defaults to 1. sampleCount Optional A number specifying the texture&apos;s sample count. To be valid, the value must be 1 or 4. If omitted, this defaults to 1. A value higher than 1 indicates a multi-sampled texture. size An object or array specifying the width, height, and depth/array layer count of the texture. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array like [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. usage The bitwise flags representing the allowed usages for the GPUTexture. The possible values are in the GPUTexture.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT. Note: The bgra8unorm-storage feature needs to be enabled to specify STORAGE_BINDING usage for a bgra8unorm-format GPUTexture. The rg11b10ufloat-renderable feature needs to be enabled to specify RENDER_ATTACHMENT usage for a rg11b10ufloat-format GPUTexture, as well as its blending and multisampling. viewFormats Optional An array of enumerated values specifying other texture formats permitted when calling GPUTexture.createView() on this texture, in addition to the texture format specified in its format value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUTexture object instance.</returns>
-    [ESInline("(__arg1).createTexture(__arg2)")]
+    [Snippet("(__arg1).createTexture(__arg2)")]
     public extern GPUTexture CreateTexture(GPUTextureDescriptor descriptor);
 
     /// <summary>
@@ -2665,7 +2665,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: addressModeU Optional An enumerated value specifying the behavior of the sampler when the sample footprint width extends beyond the width of the texture. Possible values are: &quot;clamp-to-edge&quot;: The texture coordinates are clamped between 0.0 and 1.0, inclusive. &quot;repeat&quot;: The texture coordinates wrap to the other side of the texture. &quot;mirror-repeat&quot;: The texture coordinates wrap to the other side of the texture, but the texture is flipped when the integer part of the coordinate is odd. If omitted, addressModeU defaults to &quot;clamp-to-edge&quot;. addressModeV Optional An enumerated value specifying the behavior of the sampler when the sample footprint height extends beyond the height of the texture. Possible and default values are the same as for addressModeU. addressModeW Optional An enumerated value specifying the behavior of the sampler when the sample footprint depth extends beyond the depth of the texture. Possible and default values are the same as for addressModeU. compare Optional If specified, the sampler will be a comparison sampler of the specified type. Possible (enumerated) values are: &quot;never&quot;: Comparison tests never pass. &quot;less&quot;: A provided value passes the comparison test if it is less than the sampled value. &quot;equal&quot;: A provided value passes the comparison test if it is equal to the sampled value. &quot;less-equal&quot;: A provided value passes the comparison test if it is less than or equal to the sampled value. &quot;greater&quot;: A provided value passes the comparison test if it is greater than the sampled value. &quot;not-equal&quot;: A provided value passes the comparison test if it is not equal to the sampled value. &quot;greater-equal&quot;: A provided value passes the comparison test if it is greater than or equal to the sampled value. &quot;always&quot;: Comparison tests always pass. Comparison samplers may use filtering, but the sampling results will be implementation-dependent and may differ from the normal filtering rules. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. lodMinClamp Optional A number specifying the minimum level of detail used internally when sampling a texture. If omitted, lodMinClamp defaults to 0. lodMaxClamp Optional A number specifying the maximum level of detail used internally when sampling a texture. If omitted, lodMaxClamp defaults to 32. maxAnisotropy Optional Specifies the maximum anisotropy value clamp used by the sampler. If omitted, maxAnisotropy defaults to 1. Most implementations support maxAnisotropy values in a range between 1 and 16, inclusive. The value used will be clamped to the maximum value that the underlying platform supports. magFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is smaller than or equal to one texel. Possible values are: &quot;nearest&quot;: Return the value of the texel nearest to the texture coordinates. &quot;linear&quot;: Select two texels in each dimension and return a linear interpolation between their values. If omitted, magFilter defaults to &quot;nearest&quot;. Note: The float32-filterable feature needs to be enabled for r32float-, rg32float-, and rgba32float-format GPUTextures to be filterable. minFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is larger than one texel. Possible and default values are the same as for magFilter. mipmapFilter Optional An enumerated value specifying the behavior when sampling between mipmap levels. Possible and default values are the same as for magFilter. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUSampler object instance.</returns>
-    [ESInline("(__arg1).createSampler((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).createSampler((__arg2 ?? undefined))")]
     public extern GPUSampler CreateSampler(GPUSamplerDescriptor? descriptor = default);
 
     /// <summary>
@@ -2676,7 +2676,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: colorSpace Optional An enumerated value specifying the color space to use for the video frame. Possible values are &quot;srgb&quot; and &quot;display-p3&quot;. If omitted, colorSpace defaults to &quot;srgb&quot;. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. source The HTMLVideoElement or VideoFrame source of the video snapshot. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/importExternalTexture">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUExternalTexture object instance. Note that the moment when the GPUExternalTexture object expires (is destroyed) depends on what its source is: GPUExternalTexture objects with an HTMLVideoElement source expire as soon as they are used (for example in a bind group). GPUExternalTexture objects with a VideoFrame source expire only when the VideoFrame is closed, for example via a VideoFrame.close() call.</returns>
-    [ESInline("(__arg1).importExternalTexture(__arg2)")]
+    [Snippet("(__arg1).importExternalTexture(__arg2)")]
     public extern GPUExternalTexture ImportExternalTexture(GPUExternalTextureDescriptor descriptor);
 
     /// <summary>
@@ -2687,7 +2687,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: entries An array of entry objects, each one of which describes a single shader resource binding to be included in the GPUBindGroupLayout. Each entry will correspond to an entry defined in a GPUBindGroup (created via a GPUDevice.createBindGroup() call) that uses this GPUBindGroupLayout object as a template. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUBindGroupLayout object instance.</returns>
-    [ESInline("(__arg1).createBindGroupLayout(__arg2)")]
+    [Snippet("(__arg1).createBindGroupLayout(__arg2)")]
     public extern GPUBindGroupLayout CreateBindGroupLayout(GPUBindGroupLayoutDescriptor descriptor);
 
     /// <summary>
@@ -2698,7 +2698,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: bindGroupLayouts An array of values representing the bind group layouts for a pipeline. Each value can be: A GPUBindGroupLayout object, created via a call to GPUDevice.createBindGroupLayout(). Each object corresponds to a @group attribute in the shader code contained in the GPUShaderModule used in a related pipeline. null, which represents an empty bind group layout. null values are ignored when creating a pipeline layout. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createPipelineLayout">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUPipelineLayout object instance.</returns>
-    [ESInline("(__arg1).createPipelineLayout(__arg2)")]
+    [Snippet("(__arg1).createPipelineLayout(__arg2)")]
     public extern GPUPipelineLayout CreatePipelineLayout(GPUPipelineLayoutDescriptor descriptor);
 
     /// <summary>
@@ -2709,7 +2709,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: entries An array of entry objects describing the resources to expose to the shader. There will be one for each corresponding entry described by the GPUBindGroupLayout referenced in layout. Each entry object has the following properties: binding A number representing a unique identifier for this resource binding, which matches the binding value of a corresponding GPUBindGroupLayout entry. In addition, it matches the n index value of the corresponding @binding(n) attribute in the shader (GPUShaderModule) used in the related pipeline. resource The resource to bind. This can be one of the following: GPUBufferBinding: Wraps a GPUBuffer; see GPUBufferBinding objects for a definition. GPUBuffer: Can be used directly rather than being wrapped in a GPUBufferBinding, provided the default offset and size values are being used. GPUExternalTexture GPUTextureView: Can be used in place of a GPUExternalTexture provided it is compatible (a 2D format with a single subresource, that is, dimension: &quot;2d&quot;). GPUTexture: Can be used in place of a GPUTextureView, provided a default view is desired. When used in this context, GPUTexture is equivalent to a GPUTextureView object created using a GPUTexture.createView() call with no argument specified. GPUSampler label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout The GPUBindGroupLayout that the entries of this bind group will conform to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroup">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUBindGroup object instance.</returns>
-    [ESInline("(__arg1).createBindGroup(__arg2)")]
+    [Snippet("(__arg1).createBindGroup(__arg2)")]
     public extern GPUBindGroup CreateBindGroup(GPUBindGroupDescriptor descriptor);
 
     /// <summary>
@@ -2720,7 +2720,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: code A string representing the WGSL source code for the shader module. hints Optional A sequence of record types, with the structure (&quot;string&quot;, compilationHint). These behave like ordered maps. In each case, the &quot;string&quot; is a key used to identify or select the record, and the compilationHint is either a GPUPipelineLayout object instance or an enumerated value of &quot;auto&quot;. The point of hints is to provide information about the pipeline layout as early as possible to improve performance. The idea is to maximize the amount of compilation that can be done once by createShaderModule(), rather than multiple times in multiple calls to GPUDevice.createComputePipeline() and GPUDevice.createRenderPipeline(). Note: Different implementations may handle hints in different ways, including possibly ignoring them entirely. Providing hints does not guarantee improved shader compilation performance on all browsers/systems. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sourceMap Optional A source map definition to provide developer tool integration such as source-language debugging. WGSL names (identifiers) in source maps should follow the rules defined in WGSL identifier comparison. If defined, the source map may be interpreted as a source-map-v3 format. Note: Different implementations may handle sourceMaps in different ways, including possibly ignoring them entirely. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUShaderModule object instance.</returns>
-    [ESInline("(__arg1).createShaderModule(__arg2)")]
+    [Snippet("(__arg1).createShaderModule(__arg2)")]
     public extern GPUShaderModule CreateShaderModule(GPUShaderModuleDescriptor descriptor);
 
     /// <summary>
@@ -2731,7 +2731,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: compute An object describing the compute shader entry point of the pipeline. This object can contain the following properties: constants Optional A sequence of record types, with the structure (id, value), representing override values for WGSL constants that can be overridden in the pipeline. These behave like ordered maps. In each case, the id is a key used to identify or select the record, and the constant is an enumerated value representing a WGSL. Depending on which constant you want to override, the id may take the form of the numeric ID of the constant, if one is specified, or otherwise the constant&apos;s identifier name. A code snippet providing override values for several overridable constants might look like this: js({ // … constants: { 0: false, 1200: 3.0, 1300: 2.0, width: 20, depth: -1, height: 15, }, }); entryPoint Optional The name of the function in the module that this stage will use to perform its work. The corresponding shader function must have the @compute attribute to be identified as this entry point. See Entry Point Declaration for more information. You can omit the entryPoint property if your shader code contains a single function with the @compute attribute set — the browser will use this as the default entry point. If entryPoint is omitted and the browser cannot determine a default entry point, a GPUValidationError is generated and the resulting GPUComputePipeline will be invalid. module A GPUShaderModule object containing the WGSL code that this programmable stage will execute. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUComputePipeline object instance.</returns>
-    [ESInline("(__arg1).createComputePipeline(__arg2)")]
+    [Snippet("(__arg1).createComputePipeline(__arg2)")]
     public extern GPUComputePipeline CreateComputePipeline(GPUComputePipelineDescriptor descriptor);
 
     /// <summary>
@@ -2742,7 +2742,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: depthStencil Optional An object (see depthStencil object structure) describing depth-stencil properties including testing, operations, and bias. fragment Optional An object (see fragment object structure) describing the fragment shader entry point of the pipeline and its output colors. If no fragment shader entry point is defined, the pipeline will not produce any color attachment outputs, but it still performs rasterization and produces depth values based on the vertex position output. Depth testing and stencil operations can still be used. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. multisample Optional An object (see multisample object structure) describing how the pipeline interacts with a render pass&apos;s multisampled attachments. primitive Optional An object (see primitive object structure) describing how a pipeline constructs and rasterizes primitives from its vertex inputs. vertex An object (see vertex object structure) describing the vertex shader entry point of the pipeline and its input buffer layouts. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPURenderPipeline object instance.</returns>
-    [ESInline("(__arg1).createRenderPipeline(__arg2)")]
+    [Snippet("(__arg1).createRenderPipeline(__arg2)")]
     public extern GPURenderPipeline CreateRenderPipeline(GPURenderPipelineDescriptor descriptor);
 
     /// <summary>
@@ -2753,7 +2753,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">See the descriptor definition for the GPUDevice.createComputePipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipelineAsync">MDN Web Docs: descriptor</see></param>
     /// <returns>A Promise that fulfills with a GPUComputePipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
-    [ESInline("(__arg1).createComputePipelineAsync(__arg2)")]
+    [Snippet("(__arg1).createComputePipelineAsync(__arg2)")]
     public extern PromiseResult<GPUComputePipeline> CreateComputePipelineAsync(GPUComputePipelineDescriptor descriptor);
 
     /// <summary>
@@ -2764,7 +2764,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">See the descriptor definition for the GPUDevice.createRenderPipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync">MDN Web Docs: descriptor</see></param>
     /// <returns>A Promise that fulfills with a GPURenderPipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
-    [ESInline("(__arg1).createRenderPipelineAsync(__arg2)")]
+    [Snippet("(__arg1).createRenderPipelineAsync(__arg2)")]
     public extern PromiseResult<GPURenderPipeline> CreateRenderPipelineAsync(GPURenderPipelineDescriptor descriptor);
 
     /// <summary>
@@ -2775,7 +2775,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUCommandEncoder object instance.</returns>
-    [ESInline("(__arg1).createCommandEncoder((__arg2 ?? undefined))")]
+    [Snippet("(__arg1).createCommandEncoder((__arg2 ?? undefined))")]
     public extern GPUCommandEncoder CreateCommandEncoder(GPUCommandEncoderDescriptor? descriptor = default);
 
     /// <summary>
@@ -2786,7 +2786,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: colorFormats An array of enumerated values specifying the expected color formats for render targets. For possible values, see the GPUTextureFormat definition in the spec. depthReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the depth component of the depthStencilFormat when executed. If omitted, depthReadOnly will default to false. depthStencilFormat Optional An enumerated value that specifies the expected depth-or-stencil format for render targets. For possible values, see the Depth-stencil formats section of the spec. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sampleCount Optional A number representing the expected sample count for render targets. stencilReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the stencil component of the depthStencilFormat when executed. If omitted, stencilReadOnly will default to false. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderBundleEncoder">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPURenderBundleEncoder object instance.</returns>
-    [ESInline("(__arg1).createRenderBundleEncoder(__arg2)")]
+    [Snippet("(__arg1).createRenderBundleEncoder(__arg2)")]
     public extern GPURenderBundleEncoder CreateRenderBundleEncoder(GPURenderBundleEncoderDescriptor descriptor);
 
     /// <summary>
@@ -2797,7 +2797,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     /// <param name="descriptor">An object containing the following properties: count A number specifying the number of queries to be managed by the resulting GPUQuerySet. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. type An enumerated value specifying the type of queries to be managed by the resulting GPUQuerySet. Possible values are: &quot;occlusion&quot; Occlusion queries are available on render passes to query the number of fragment samples that pass all the per-fragment tests for a set of drawing commands (including scissor, sample mask, alpha to coverage, stencil, and depth tests). To run an occlusion query, an appropriate GPUQuerySet must be provided as the value of the occlusionQuerySet descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass. &quot;timestamp&quot; Timestamp queries allow applications to write timestamps to a GPUQuerySet. To run a timestamp query, appropriate GPUQuerySets must be provided inside the value of the timestampWrites descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass, or GPUCommandEncoder.beginComputePass() to run a compute pass. Alternatively, you can run a single timestamp query at any time by invoking GPUCommandEncoder.writeTimeStamp() with an appropriate GPUQuerySet as a parameter. Note: The timestamp-query feature needs to be enabled to use timestamp queries. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet">MDN Web Docs: descriptor</see></param>
     /// <returns>A GPUQuerySet object instance.</returns>
-    [ESInline("(__arg1).createQuerySet(__arg2)")]
+    [Snippet("(__arg1).createQuerySet(__arg2)")]
     public extern GPUQuerySet CreateQuerySet(GPUQuerySetDescriptor descriptor);
 
     /// <summary>
@@ -2808,7 +2808,7 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern PromiseResult<GPUDeviceLostInfo> Lost
     {
-        [ESInline("(__arg1).lost")]
+        [Snippet("(__arg1).lost")]
         get;
     }
 
@@ -2819,7 +2819,7 @@ public partial class GPUDevice : EventTarget
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: GPUDevice.pushErrorScope</see>
     /// </remarks>
     /// <param name="filter">An enumerated value that specifies what type of error will be caught in this particular error scope. Possible values are: &quot;internal&quot; The error scope will catch a GPUInternalError. &quot;out-of-memory&quot; The error scope will catch a GPUOutOfMemoryError. &quot;validation&quot; The error scope will catch a GPUValidationError. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: filter</see></param>
-    [ESInline("(__arg1).pushErrorScope(__arg2)")]
+    [Snippet("(__arg1).pushErrorScope(__arg2)")]
     public extern void PushErrorScope(GPUErrorFilter filter);
 
     /// <summary>
@@ -2829,7 +2829,7 @@ public partial class GPUDevice : EventTarget
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/popErrorScope">MDN Web Docs: GPUDevice.popErrorScope</see>
     /// </remarks>
     /// <returns>A Promise that resolves to an object describing the first error captured in the scope. This can be of type: GPUInternalError GPUOutOfMemoryError GPUValidationError If no error occurred, it resolves to null.</returns>
-    [ESInline("(__arg1).popErrorScope()")]
+    [Snippet("(__arg1).popErrorScope()")]
     public extern PromiseResult<GPUError?> PopErrorScope();
 
     /// <summary>
@@ -2840,9 +2840,9 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern EventHandler Onuncapturederror
     {
-        [ESInline("(__arg1).onuncapturederror")]
+        [Snippet("(__arg1).onuncapturederror")]
         get;
-        [ESInline("((__arg1).onuncapturederror = __arg2)")]
+        [Snippet("((__arg1).onuncapturederror = __arg2)")]
         set;
     }
 
@@ -2855,9 +2855,9 @@ public partial class GPUDevice : EventTarget
     /// </remarks>
     public extern string Label
     {
-        [ESInline("(__arg1).label")]
+        [Snippet("(__arg1).label")]
         get;
-        [ESInline("((__arg1).label = __arg2)")]
+        [Snippet("((__arg1).label = __arg2)")]
         set;
     }
     #endregion

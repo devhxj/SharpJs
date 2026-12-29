@@ -26,7 +26,7 @@ internal static class FrameworkWhiteList
             identity.PublicKeyToken.SequenceEqual(token);
     }
 
-    /// <summary>显式禁项在模块内外都生效；阻塞等待仅在 ESModule 内预检。</summary>
+    /// <summary>显式禁项在模块内外都生效；阻塞等待仅在 Chunk 内预检。</summary>
     internal static string? Check(Compilation compilation, IMethodSymbol method, bool inModule)
     {
         if (!inModule && !IsPotentialReject(method)) return null;

@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>ES2022 不公开 x86 指令集。能力查询让框架选择自己的软件实现。</summary>
 /// <remarks>直接调用硬件指令时仍要先求值实参，再抛出平台异常。这里不替换 BitOperations 的算法。</remarks>
-[ESModule("bcl/X86Module.js")]
+[Chunk("bcl/X86Module.js")]
 internal static class X86Module
 {
     [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Popcnt::get_IsSupported()", "false", DifferentialCase = "MathOps.PopCount32")]

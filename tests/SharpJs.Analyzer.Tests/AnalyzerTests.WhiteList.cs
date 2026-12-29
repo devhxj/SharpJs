@@ -10,7 +10,7 @@ public sealed partial class AnalyzerTests
     public async Task ConsumerAttributesCannotSuppressOrCreateWhitelistDiagnostics()
     {
         var diagnostics = await RunAsync(SharpJs.Tests.LookalikeMetadata.Definitions + """
-            [SharpJs.Web.ESModule("consumer.js")]
+            [SharpJs.Web.Chunk("consumer.js")]
             public static class Consumer
             {
                 [Jazor(Op.Import, "instance void System.Threading.Tasks.Task::Wait()")]
@@ -34,7 +34,7 @@ public sealed partial class AnalyzerTests
             using System.Collections.Generic;
             using System.Linq;
             using System.Numerics;
-            [SharpJs.Web.ESModule("supported.js")]
+            [SharpJs.Web.Chunk("supported.js")]
             public static class Supported
             {
                 private static T Add<T>(T x) where T : INumber<T> => checked(x + T.One);
@@ -72,7 +72,7 @@ public sealed partial class AnalyzerTests
             using System.Collections.Generic;
             using System.Linq;
             using System.Text;
-            [SharpJs.Web.ESModule("missing.js")]
+            [SharpJs.Web.Chunk("missing.js")]
             public static class Missing
             {
                 public static short MaxShort(short left, short right) => Math.Max(left, right);
@@ -108,7 +108,7 @@ public sealed partial class AnalyzerTests
         var diagnostics = await RunAsync("""
             using System;
             using System.Threading.Tasks;
-            [SharpJs.Web.ESModule("operators.js")]
+            [SharpJs.Web.Chunk("operators.js")]
             public static class Operators
             {
                 public static async Task<int> Resume() => await Task.FromResult(1).ConfigureAwait(false);
@@ -137,7 +137,7 @@ public sealed partial class AnalyzerTests
                 public static int Result => Task.FromResult(42).Result;
             }
 
-            [SharpJs.Web.ESModule("blocked.js")]
+            [SharpJs.Web.Chunk("blocked.js")]
             public static class BlockedModule
             {
                 public static void Wait() => Task.CompletedTask.Wait();
@@ -156,7 +156,7 @@ public sealed partial class AnalyzerTests
         var diagnostics = await RunAsync("""
             using System;
             using System.Linq.Expressions;
-            [SharpJs.Web.ESModule("factories.js")]
+            [SharpJs.Web.Chunk("factories.js")]
             public static class Factories
             {
                 public static string Show(InvalidOperationException e) => e.ToString();
@@ -179,7 +179,7 @@ public sealed partial class AnalyzerTests
         var diagnostics = await RunAsync("""
             using System;
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("language.js")]
+            [SharpJs.Web.Chunk("language.js")]
             public static class Language
             {
                 private sealed class InvalidBase : List<int> { }
@@ -219,7 +219,7 @@ public sealed partial class AnalyzerTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
         var diagnostics = await AnalyzeAsync("Consumer", """
             using ThirdParty;
-            [SharpJs.Web.ESModule("external.js")]
+            [SharpJs.Web.Chunk("external.js")]
             public static class Demo
             {
                 private static int Unmapped(int x) => x;

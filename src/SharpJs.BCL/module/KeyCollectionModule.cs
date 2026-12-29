@@ -3,7 +3,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>为字典与集合共用键索引、比较器策略和存储顺序。</summary>
-[SharpJs.Web.ESModule("bcl/KeyCollectionModule.js")]
+[SharpJs.Web.Chunk("bcl/KeyCollectionModule.js")]
 internal static partial class KeyCollectionModule
 {
     /// <summary>显式比较器保留原实例。未提供实例时与 EqualityComparer&lt;T&gt;.Default 共享闭合工厂。</summary>

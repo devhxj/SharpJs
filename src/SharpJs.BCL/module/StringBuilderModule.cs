@@ -4,22 +4,22 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="JsRuntime"/>.</summary>
-[SharpJs.Web.ESModule("bcl/StringBuilderModule.js")]
+[SharpJs.Web.Chunk("bcl/StringBuilderModule.js")]
 internal static class StringBuilderModule
 {
-    [ESInline("({ $type: \"System.Text.StringBuilder\", $parts: [], $len: 0 })")]
+    [Snippet("({ $type: \"System.Text.StringBuilder\", $parts: [], $len: 0 })")]
     private static extern object CreateEmpty();
 
-    [ESInline("((__arg1).$parts)")]
+    [Snippet("((__arg1).$parts)")]
     private static extern SharpJs.Web.Array<string> GetParts(object sb);
 
-    [ESInline("((__arg1).$len | 0)")]
+    [Snippet("((__arg1).$len | 0)")]
     private static extern int GetLen(object sb);
 
-    [ESInline("((__arg1).$len = (__arg2) | 0)")]
+    [Snippet("((__arg1).$len = (__arg2) | 0)")]
     private static extern void SetLen(object sb, int len);
 
-    [ESInline("String((__arg1) | 0)")]
+    [Snippet("String((__arg1) | 0)")]
     private static extern string FormatI32(int value);
 
     /// <summary>instance void System.Text.StringBuilder::.ctor()</summary>

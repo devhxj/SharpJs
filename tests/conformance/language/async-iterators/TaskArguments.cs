@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static IEnumerable<Task> TwoTasks()

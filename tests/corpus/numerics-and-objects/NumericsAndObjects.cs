@@ -64,7 +64,7 @@ internal struct StructAdder : IAdder
     public int Add(int x) => Base + x;
 }
 
-[ESModule("numerics.js")]
+[Chunk("numerics.js")]
 public static class Numerics
 {
     public static int I32AddWrap(int a, int b) => unchecked(a + b);
@@ -112,7 +112,7 @@ public static class Numerics
     }
 }
 
-[ESModule("objects.js")]
+[Chunk("objects.js")]
 public static class Objects
 {
     private static int _propValue;

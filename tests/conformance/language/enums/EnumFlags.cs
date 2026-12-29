@@ -1,7 +1,7 @@
 using System;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static bool Matches(Enum receiver, Enum flag) => receiver.HasFlag(flag);

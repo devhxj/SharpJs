@@ -6,7 +6,7 @@ namespace SharpJs.Web.WebAssembly;
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#exception">WebAssembly JavaScript Interface: 5.9 Exceptions</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Exception
 {
     /// <summary>
@@ -18,7 +18,7 @@ public class Exception
     /// <param name="exceptionTag"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-exceptiontag">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
     /// <param name="payload"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-payload">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
     /// <param name="options"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-exception-exceptiontag-payload-options-options">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
-    [ESInline("new WebAssembly.Exception(__arg1, __arg2, (__arg3 ?? undefined))")]
+    [Snippet("new WebAssembly.Exception(__arg1, __arg2, (__arg3 ?? undefined))")]
     public extern Exception(Tag exceptionTag, object[] payload, ExceptionOptions? options = default);
 
     /// <summary>
@@ -29,7 +29,7 @@ public class Exception
     /// </remarks>
     /// <param name="exceptionTag">WebIDL 参数 exceptionTag：Tag。调用时必须传入。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-getarg">WebAssembly JavaScript Interface: exceptionTag</see></param>
     /// <param name="index">WebIDL 参数 index：unsigned long。调用时必须传入。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-getarg">WebAssembly JavaScript Interface: index</see></param>
-    [ESInline("(__arg1).getArg(__arg2, __arg3)")]
+    [Snippet("(__arg1).getArg(__arg2, __arg3)")]
     public extern object GetArg(Tag exceptionTag, uint index);
 
     /// <summary>
@@ -39,7 +39,7 @@ public class Exception
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-is">WebAssembly JavaScript Interface: 5.9 Exceptions</see>
     /// </remarks>
     /// <param name="exceptionTag"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-exception-is-exceptiontag-exceptiontag">WebAssembly JavaScript Interface: 5.9 Exceptions</see></param>
-    [ESInline("(__arg1).is(__arg2)")]
+    [Snippet("(__arg1).is(__arg2)")]
     public extern bool Is(Tag exceptionTag);
 
     /// <summary>
@@ -50,7 +50,7 @@ public class Exception
     /// </remarks>
     public extern string? Stack
     {
-        [ESInline("(__arg1).stack")]
+        [Snippet("(__arg1).stack")]
         get;
     }
 }
@@ -61,7 +61,7 @@ public class Exception
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#global">WebAssembly JavaScript Interface: 5.5 Globals</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Global
 {
     /// <summary>
@@ -72,7 +72,7 @@ public class Global
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-global-global-descriptor-v-descriptor">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
     /// <param name="v"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-global-global-descriptor-v-v">WebAssembly JavaScript Interface: 5.5 Globals</see></param>
-    [ESInline("new WebAssembly.Global(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new WebAssembly.Global(__arg1, (__arg2 ?? undefined))")]
     public extern Global(GlobalDescriptor descriptor, object? v = default);
 
     /// <summary>
@@ -81,7 +81,7 @@ public class Global
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-global-valueof">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESInline("(__arg1).valueOf()")]
+    [Snippet("(__arg1).valueOf()")]
     public extern object ValueOf();
 
     /// <summary>
@@ -92,9 +92,9 @@ public class Global
     /// </remarks>
     public extern object Value
     {
-        [ESInline("(__arg1).value")]
+        [Snippet("(__arg1).value")]
         get;
-        [ESInline("((__arg1).value = __arg2)")]
+        [Snippet("((__arg1).value = __arg2)")]
         set;
     }
 }
@@ -105,7 +105,7 @@ public class Global
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#instance">WebAssembly JavaScript Interface: 5.2 Instances</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Instance
 {
     /// <summary>
@@ -116,7 +116,7 @@ public class Instance
     /// </remarks>
     /// <param name="module"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-instance-instance-module-importobject-module">WebAssembly JavaScript Interface: 5.2 Instances</see></param>
     /// <param name="importObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-instance-instance-module-importobject-importobject">WebAssembly JavaScript Interface: 5.2 Instances</see></param>
-    [ESInline("new WebAssembly.Instance(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new WebAssembly.Instance(__arg1, (__arg2 ?? undefined))")]
     public extern Instance(Module module, object? importObject = default);
 
     /// <summary>
@@ -127,7 +127,7 @@ public class Instance
     /// </remarks>
     public extern object Exports
     {
-        [ESInline("(__arg1).exports")]
+        [Snippet("(__arg1).exports")]
         get;
     }
 }
@@ -138,7 +138,7 @@ public class Instance
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#memory">WebAssembly JavaScript Interface: 5.3 Memories</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Memory
 {
     /// <summary>
@@ -148,7 +148,7 @@ public class Memory
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-memory">WebAssembly JavaScript Interface: 5.3 Memories</see>
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-memory-descriptor-descriptor">WebAssembly JavaScript Interface: 5.3 Memories</see></param>
-    [ESInline("new WebAssembly.Memory(__arg1)")]
+    [Snippet("new WebAssembly.Memory(__arg1)")]
     public extern Memory(MemoryDescriptor descriptor);
 
     /// <summary>
@@ -158,7 +158,7 @@ public class Memory
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-grow">WebAssembly JavaScript Interface: 5.3 Memories</see>
     /// </remarks>
     /// <param name="delta"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-grow-delta-delta">WebAssembly JavaScript Interface: 5.3 Memories</see></param>
-    [ESInline("(__arg1).grow(__arg2)")]
+    [Snippet("(__arg1).grow(__arg2)")]
     public extern AddressValue Grow(AddressValue delta);
 
     /// <summary>
@@ -167,7 +167,7 @@ public class Memory
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-tofixedlengthbuffer">WebAssembly JavaScript Interface: 5.3 Memories</see>
     /// </remarks>
-    [ESInline("(__arg1).toFixedLengthBuffer()")]
+    [Snippet("(__arg1).toFixedLengthBuffer()")]
     public extern ArrayBuffer ToFixedLengthBuffer();
 
     /// <summary>
@@ -176,7 +176,7 @@ public class Memory
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-memory-toresizablebuffer">WebAssembly JavaScript Interface: 5.3 Memories</see>
     /// </remarks>
-    [ESInline("(__arg1).toResizableBuffer()")]
+    [Snippet("(__arg1).toResizableBuffer()")]
     public extern ArrayBuffer ToResizableBuffer();
 
     /// <summary>
@@ -187,7 +187,7 @@ public class Memory
     /// </remarks>
     public extern ArrayBuffer Buffer
     {
-        [ESInline("(__arg1).buffer")]
+        [Snippet("(__arg1).buffer")]
         get;
     }
 }
@@ -198,7 +198,7 @@ public class Memory
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#module">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Module
 {
     /// <summary>
@@ -209,7 +209,7 @@ public class Module
     /// </remarks>
     /// <param name="bytes">WebIDL 参数 bytes：AllowSharedBufferSource。调用时必须传入。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-module">WebAssembly JavaScript Interface: bytes</see></param>
     /// <param name="options">WebIDL 参数 options：WebAssemblyCompileOptions。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-module">WebAssembly JavaScript Interface: options</see></param>
-    [ESInline("new WebAssembly.Module(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new WebAssembly.Module(__arg1, (__arg2 ?? undefined))")]
     public extern Module(IAllowSharedBufferSource bytes, WebAssemblyCompileOptions? options = default);
 
     /// <summary>
@@ -219,7 +219,7 @@ public class Module
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-exports">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-exports-moduleobject-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("WebAssembly.Module.exports(__arg1)")]
+    [Snippet("WebAssembly.Module.exports(__arg1)")]
     public static extern ModuleExportDescriptor[] Exports(Module moduleObject);
 
     /// <summary>
@@ -229,7 +229,7 @@ public class Module
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-imports">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-imports-moduleobject-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("WebAssembly.Module.imports(__arg1)")]
+    [Snippet("WebAssembly.Module.imports(__arg1)")]
     public static extern ModuleImportDescriptor[] Imports(Module moduleObject);
 
     /// <summary>
@@ -240,7 +240,7 @@ public class Module
     /// </remarks>
     /// <param name="moduleObject"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-customsections-moduleobject-sectionname-moduleobject">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
     /// <param name="sectionName"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-module-customsections-moduleobject-sectionname-sectionname">WebAssembly JavaScript Interface: 5.1 Modules</see></param>
-    [ESInline("WebAssembly.Module.customSections(__arg1, __arg2)")]
+    [Snippet("WebAssembly.Module.customSections(__arg1, __arg2)")]
     public static extern ArrayBuffer[] CustomSections(Module moduleObject, string sectionName);
 }
 
@@ -250,7 +250,7 @@ public class Module
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#table">WebAssembly JavaScript Interface: 5.4 Tables</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Table
 {
     /// <summary>
@@ -261,7 +261,7 @@ public class Table
     /// </remarks>
     /// <param name="descriptor"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-table-descriptor-value-descriptor">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
     /// <param name="value"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-table-descriptor-value-value">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
-    [ESInline("new WebAssembly.Table(__arg1, (__arg2 ?? undefined))")]
+    [Snippet("new WebAssembly.Table(__arg1, (__arg2 ?? undefined))")]
     public extern Table(TableDescriptor descriptor, object? value = default);
 
     /// <summary>
@@ -272,7 +272,7 @@ public class Table
     /// </remarks>
     /// <param name="delta"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-grow-delta-value-delta">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
     /// <param name="value"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-grow-delta-value-value">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
-    [ESInline("(__arg1).grow(__arg2, (__arg3 ?? undefined))")]
+    [Snippet("(__arg1).grow(__arg2, (__arg3 ?? undefined))")]
     public extern AddressValue Grow(AddressValue delta, object? value = default);
 
     /// <summary>
@@ -282,7 +282,7 @@ public class Table
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-get">WebAssembly JavaScript Interface: 5.4 Tables</see>
     /// </remarks>
     /// <param name="index"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-get-index-index">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
-    [ESInline("(__arg1).get(__arg2)")]
+    [Snippet("(__arg1).get(__arg2)")]
     public extern object Get(AddressValue index);
 
     /// <summary>
@@ -293,7 +293,7 @@ public class Table
     /// </remarks>
     /// <param name="index"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-set-index-value-index">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
     /// <param name="value"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-table-set-index-value-value">WebAssembly JavaScript Interface: 5.4 Tables</see></param>
-    [ESInline("(__arg1).set(__arg2, (__arg3 ?? undefined))")]
+    [Snippet("(__arg1).set(__arg2, (__arg3 ?? undefined))")]
     public extern void Set(AddressValue index, object? value = default);
 
     /// <summary>
@@ -304,7 +304,7 @@ public class Table
     /// </remarks>
     public extern AddressValue Length
     {
-        [ESInline("(__arg1).length")]
+        [Snippet("(__arg1).length")]
         get;
     }
 }
@@ -315,7 +315,7 @@ public class Table
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#tag">WebAssembly JavaScript Interface: 5.7.1 Tag types</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public class Tag
 {
     /// <summary>
@@ -325,6 +325,6 @@ public class Tag
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tag-tag">WebAssembly JavaScript Interface: 5.7.1 Tag types</see>
     /// </remarks>
     /// <param name="type"><see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tag-tag-type-type">WebAssembly JavaScript Interface: 5.7.1 Tag types</see></param>
-    [ESInline("new WebAssembly.Tag(__arg1)")]
+    [Snippet("new WebAssembly.Tag(__arg1)")]
     public extern Tag(TagType type);
 }

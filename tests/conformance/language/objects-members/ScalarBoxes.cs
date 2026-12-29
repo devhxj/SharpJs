@@ -1,7 +1,7 @@
 using System;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static bool Same<T>(T item, object? other) => item!.Equals(other);

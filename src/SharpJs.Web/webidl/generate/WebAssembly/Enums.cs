@@ -7,7 +7,7 @@ namespace SharpJs.Web.WebAssembly;
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-addresstype">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
 [String]
-[ESName("AddressType")]
+[Wire("AddressType")]
 public enum AddressType
 {
     /// <summary>
@@ -16,7 +16,7 @@ public enum AddressType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-addresstype-i32">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("i32")]
+    [Wire("i32")]
     I32 = 0,
 
     /// <summary>
@@ -25,7 +25,7 @@ public enum AddressType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-addresstype-i64">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("i64")]
+    [Wire("i64")]
     I64 = 1
 }
 
@@ -36,7 +36,7 @@ public enum AddressType
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-importexportkind">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
 [String]
-[ESName("ImportExportKind")]
+[Wire("ImportExportKind")]
 public enum ImportExportKind
 {
     /// <summary>
@@ -45,7 +45,7 @@ public enum ImportExportKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-importexportkind-function">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("function")]
+    [Wire("function")]
     Function = 0,
 
     /// <summary>
@@ -54,7 +54,7 @@ public enum ImportExportKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-importexportkind-table">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("table")]
+    [Wire("table")]
     Table = 1,
 
     /// <summary>
@@ -63,7 +63,7 @@ public enum ImportExportKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-importexportkind-memory">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("memory")]
+    [Wire("memory")]
     Memory = 2,
 
     /// <summary>
@@ -72,7 +72,7 @@ public enum ImportExportKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-importexportkind-global">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("global")]
+    [Wire("global")]
     Global = 3,
 
     /// <summary>
@@ -81,7 +81,7 @@ public enum ImportExportKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-importexportkind-tag">WebAssembly JavaScript Interface: 5.1 Modules</see>
     /// </remarks>
-    [ESName("tag")]
+    [Wire("tag")]
     Tag = 4
 }
 
@@ -92,7 +92,7 @@ public enum ImportExportKind
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-tablekind">WebAssembly JavaScript Interface: 5.4 Tables</see>
 /// </remarks>
 [String]
-[ESName("TableKind")]
+[Wire("TableKind")]
 public enum TableKind
 {
     /// <summary>
@@ -101,7 +101,7 @@ public enum TableKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tablekind-externref">WebAssembly JavaScript Interface: 5.4 Tables</see>
     /// </remarks>
-    [ESName("externref")]
+    [Wire("externref")]
     Externref = 0,
 
     /// <summary>
@@ -110,7 +110,7 @@ public enum TableKind
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-tablekind-anyfunc">WebAssembly JavaScript Interface: 5.4 Tables</see>
     /// </remarks>
-    [ESName("anyfunc")]
+    [Wire("anyfunc")]
     Anyfunc = 1
 }
 
@@ -121,7 +121,7 @@ public enum TableKind
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#enumdef-valuetype">WebAssembly JavaScript Interface: 5.5 Globals</see>
 /// </remarks>
 [String]
-[ESName("ValueType")]
+[Wire("ValueType")]
 public enum ValueType
 {
     /// <summary>
@@ -130,7 +130,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-i32">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("i32")]
+    [Wire("i32")]
     I32 = 0,
 
     /// <summary>
@@ -139,7 +139,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-i64">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("i64")]
+    [Wire("i64")]
     I64 = 1,
 
     /// <summary>
@@ -148,7 +148,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-f32">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("f32")]
+    [Wire("f32")]
     F32 = 2,
 
     /// <summary>
@@ -157,7 +157,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-f64">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("f64")]
+    [Wire("f64")]
     F64 = 3,
 
     /// <summary>
@@ -166,7 +166,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-v128">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("v128")]
+    [Wire("v128")]
     V128 = 4,
 
     /// <summary>
@@ -175,7 +175,7 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-externref">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("externref")]
+    [Wire("externref")]
     Externref = 5,
 
     /// <summary>
@@ -184,6 +184,6 @@ public enum ValueType
     /// <remarks>
     /// <see href="https://webassembly.github.io/content-security-policy/js-api/#dom-valuetype-anyfunc">WebAssembly JavaScript Interface: 5.5 Globals</see>
     /// </remarks>
-    [ESName("anyfunc")]
+    [Wire("anyfunc")]
     Anyfunc = 6
 }

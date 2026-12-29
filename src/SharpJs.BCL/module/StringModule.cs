@@ -7,7 +7,7 @@ namespace SharpJs.BCL;
 /// System.String bindings use internal <see cref="JsRuntime"/> operations for CLR-specific null and UTF-16 semantics.
 /// Bound entry points use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
 /// </summary>
-[SharpJs.Web.ESModule("bcl/StringModule.js")]
+[SharpJs.Web.Chunk("bcl/StringModule.js")]
 internal static partial class StringModule
 {
     [Jazor(Op.Inline, "ldsfld string System.String::Empty", "\"\"",
@@ -181,7 +181,7 @@ internal static partial class StringModule
     }
 
     // JS replaceAll 的字符串替换参数会解释 $&、$$、$` 和 $'。用字符串分隔后连接可原样保留它们。
-    [ESInline("(__arg1).split(__arg2).join(__arg3 ?? \"\")")]
+    [Snippet("(__arg1).split(__arg2).join(__arg3 ?? \"\")")]
     private static extern string ReplaceLiteral(string value, string oldValue, string? newValue);
 
     /// <summary>instance string System.String::Substring(int32)</summary>

@@ -45,7 +45,7 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- \
 
 清单使用 C# 元数据名称，例如 `field Account` 和 `call set_Snapshot(40)`。运行器按名称和参数个数筛选方法，优先选择所需转换次数最少的候选，同分时优先非泛型方法。仍有歧义则报告对应步骤。字面量后缀参与匹配，例如 `7`、`7L`、`7UL` 分别对应 `int`、`long`、`ulong`。泛型推断只处理直接作为形参类型的泛型参数，重复出现时必须推断出相同类型。清单只支持这组规则，未实现完整的 C# 重载决议。
 
-两端共用选定的输入签名。[StepBinding](Differential/StepBinding.cs) 从反射元数据独立读取字段、方法和属性的 `ESName`，显式访问器名称优先。传入 Node 的 `__steps.json` 只包含调用计划，不含 CoreCLR 结果。固定的 `runner.mjs` 依次检查导出是否存在、目标是否可调用，再转换实参并执行。缺失导出与参数转换失败直接终止运行，避免被计为被测方法抛出的异常。两端的输出行数必须分别等于声明的步骤数。
+两端共用选定的输入签名。[StepBinding](Differential/StepBinding.cs) 从反射元数据独立读取字段、方法和属性的 `Wire`，显式访问器名称优先。传入 Node 的 `__steps.json` 只包含调用计划，不含 CoreCLR 结果。固定的 `runner.mjs` 依次检查导出是否存在、目标是否可调用，再转换实参并执行。缺失导出与参数转换失败直接终止运行，避免被计为被测方法抛出的异常。两端的输出行数必须分别等于声明的步骤数。
 
 `SharpJs.Compiler.Tests/ScenarioTests.cs` 还会将每个场景注册为独立的 xUnit 测试，显示 ID 和意图。为保留静态字段和副作用，筛选单个场景时也会按顺序执行所属项目的清单。全量运行要求场景 ID 唯一、意图非空，且总数至少为 2000。指定目录运行时可以只验证该项目。
 

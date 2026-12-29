@@ -16,7 +16,7 @@ internal struct Cell
     public int Value;
 }
 
-[ESModule("type-scenarios.js")]
+[Chunk("type-scenarios.js")]
 public static partial class TypeScenarios
 {
     public static decimal ExactDecimal() => -792281625142643375935439503.35m;

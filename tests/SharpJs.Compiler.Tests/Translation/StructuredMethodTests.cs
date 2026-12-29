@@ -103,7 +103,7 @@ public sealed class StructuredMethodTests : TranslationTest
             {
                 public System.Action<int> Callback;
             }
-            [ESModule("callbacks.js")]
+            [Chunk("callbacks.js")]
             public static class Callbacks
             {
                 public static void Run(Holder holder, int value) => holder.Callback?.Invoke(value);
@@ -146,7 +146,7 @@ public sealed class StructuredMethodTests : TranslationTest
                 public Holder(int value) => Value = value;
             }
 
-            [ESModule("construct.js")]
+            [Chunk("construct.js")]
             public static class Factory
             {
                 public static Holder Create(int value) => new Holder(value);
@@ -183,7 +183,7 @@ public sealed class StructuredMethodTests : TranslationTest
             using SharpJs.Web;
             using System;
 
-            [ESModule("effects.js")]
+            [Chunk("effects.js")]
             public static class Effects
             {
                 public static int ReadTwice(Func<int> getValue)
@@ -210,7 +210,7 @@ public sealed class StructuredMethodTests : TranslationTest
     {
         var source = """
             using SharpJs.Web;
-            [ESModule("local.js")]
+            [Chunk("local.js")]
             public static class Local
             {
                 public static int Combine(int left, int right)
@@ -236,7 +236,7 @@ public sealed class StructuredMethodTests : TranslationTest
         var source = """
             using SharpJs.Web;
 
-            [ESModule("structured.js")]
+            [Chunk("structured.js")]
             public static class Structured
             {
                 public static int Combine(int left, int right) => (left + right) * 2;

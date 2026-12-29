@@ -1,6 +1,6 @@
 using System.Numerics;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private static int Compare<T>(T a, T b) where T : INumber<T> =>

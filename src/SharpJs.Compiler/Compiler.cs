@@ -78,7 +78,7 @@ internal sealed class CompilationSession : IDisposable
         BindingScanner.ValidateDefaultFactories(table, formatter, diagnostics);
         catalog = ModuleCatalog.Discover(set, formatter, diagnostics, table);
         if (catalog.Roots.Count == 0)
-            diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [ESModule] 模块类。"));
+            diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [Chunk] 模块类。"));
 
         symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
         frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null)

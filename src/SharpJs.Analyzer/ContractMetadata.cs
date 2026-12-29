@@ -12,10 +12,10 @@ namespace SharpJs.Analyzer;
 /// </remarks>
 internal static class ContractMetadata
 {
-    public const string ESInlineLabel = "ESInline";
-    public const string ESInlineParameter = "template";
-    public const string ESNameLabel = "ESName";
-    public const string ESNameParameter = "name";
+    public const string SnippetLabel = "Snippet";
+    public const string SnippetParameter = "template";
+    public const string WireLabel = "Wire";
+    public const string WireParameter = "name";
 
     public static bool Is(ITypeSymbol? type, string fullMetadataName) =>
         type is { ContainingType: null } && string.Equals(type.ContainingNamespace.ToDisplayString() + "." +

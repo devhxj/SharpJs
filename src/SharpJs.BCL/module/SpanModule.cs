@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>数组、字符串与内联存储的 Span 视图。切片共享底层存储，写入时保留只读约束。</summary>
-[SharpJs.Web.ESModule("bcl/SpanModule.js")]
+[SharpJs.Web.Chunk("bcl/SpanModule.js")]
 internal static partial class SpanModule
 {
     [Jazor(Op.Import, RuntimeOp.InlineArrayCreate)]

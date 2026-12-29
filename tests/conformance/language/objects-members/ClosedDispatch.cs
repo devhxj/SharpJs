@@ -17,7 +17,7 @@ public sealed class Derived(int n) : Holder<string>(n)
     public override int GetHashCode() => base.GetHashCode() + 17;
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static int Make<T>(int n) => ((object)new Cell<T>(n)).GetHashCode();

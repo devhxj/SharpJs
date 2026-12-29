@@ -9,50 +9,50 @@ internal static partial class JsRuntime
     internal const string CollectionVersion = "$version";
     internal const string KeyNormalizer = "$norm";
 
-    [ESInline("typeof __arg1?.next === \"function\"")]
+    [Snippet("typeof __arg1?.next === \"function\"")]
     public static extern bool HasNext(object? source);
 
-    [ESInline("(__arg1 === __arg1)")]
+    [Snippet("(__arg1 === __arg1)")]
     public static extern bool IsSelfEqual(object? value);
 
     // 载体识别与可变序列操作。接口模块只拿到 object 接收者，宿主类型没有运行时标签，
     // 不能用 castclass 还原成强类型数组，只能经由这些边界操作访问。
-    [ESInline("(__arg1).size")]
+    [Snippet("(__arg1).size")]
     public static extern int SetSize(object? set);
 
-    [ESInline("Array.from(__arg1)")]
+    [Snippet("Array.from(__arg1)")]
     public static extern object SnapshotIterable(object? items);
 
-    [ESInline("new WeakSet()")]
+    [Snippet("new WeakSet()")]
     public static extern object NewWeakSet();
 
     // 内部索引使用真实托管身份。普通宿主调用会把 object 投影成 JS 基元，
     // 例如捕获了装箱整数的委托必须以箱本身作为 WeakMap 的键。
-    [ESInline("(__arg1).has(__arg2)")]
+    [Snippet("(__arg1).has(__arg2)")]
     public static extern bool HasKey(object? collection, object? key);
 
-    [ESInline("(__arg1).get(__arg2)")]
+    [Snippet("(__arg1).get(__arg2)")]
     public static extern T? GetIdentity<T>(WeakMap<object, T> map, object? key);
 
-    [ESInline("(__arg1).set(__arg2, __arg3)")]
+    [Snippet("(__arg1).set(__arg2, __arg3)")]
     public static extern void SetIdentity<T>(WeakMap<object, T> map, object key, T value);
 
-    [ESInline("(__arg1).push(__arg2)")]
+    [Snippet("(__arg1).push(__arg2)")]
     public static extern void Push(object? array, object? value);
 
-    [ESInline("(__arg1).splice((__arg2) | 0, (__arg3) | 0)")]
+    [Snippet("(__arg1).splice((__arg2) | 0, (__arg3) | 0)")]
     public static extern void SpliceRemove(object? array, int index, int count);
 
-    [ESInline("(__arg1).splice((__arg2) | 0, 0, __arg3)")]
+    [Snippet("(__arg1).splice((__arg2) | 0, 0, __arg3)")]
     public static extern void SpliceInsert(object? array, int index, object? value);
 
-    [ESInline("((__arg1).length = 0)")]
+    [Snippet("((__arg1).length = 0)")]
     public static extern void Truncate(object? array);
 
-    [ESInline("(__arg1).add(__arg2)")]
+    [Snippet("(__arg1).add(__arg2)")]
     public static extern object SetAdd(object? set, object? value);
 
-    [ESInline("(__arg1).delete(__arg2)")]
+    [Snippet("(__arg1).delete(__arg2)")]
     public static extern bool SetDelete(object? set, object? value);
 
 }

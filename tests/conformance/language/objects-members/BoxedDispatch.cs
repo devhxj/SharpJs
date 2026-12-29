@@ -45,7 +45,7 @@ public struct Pair(Counter inner, Shared link)
     }
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static int trace;

@@ -66,7 +66,7 @@ internal sealed partial class PreviewBindingEmitter
             AppendBridgeDocumentation(builder, "仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。", 1);
             AppendDictionaryParameterDocumentation(builder, group, 1, factory: true);
             builder.AppendLine("    /// <returns>包含本组已指定成员的字典对象。</returns>");
-            // 分组工厂的参数以 ESName 声明当前组的键。编译器与主构造器共用记录投影，
+            // 分组工厂的参数以 Wire 声明当前组的键。编译器与主构造器共用记录投影，
             // 未列出的组没有实参，即使其 WebIDL 默认值非空也不写入对象。
             builder.Append($"    public extern static {recordName} Optional{methodNameSuffix}(");
             if (group.Length == 0)
@@ -118,7 +118,7 @@ internal sealed partial class PreviewBindingEmitter
             var requiredType = isNullable ? ToOptionalType(type) : typeKey;
             return new DictionaryParameterEmission(memberName, pascalName, pascalName.TrimStart('@'),
                 $"{requiredType} {pascalName}",
-                $"[ESName({JsonSerializer.Serialize(memberName)})] {requiredType} {pascalName}", documentation, Required: true);
+                $"[Wire({JsonSerializer.Serialize(memberName)})] {requiredType} {pascalName}", documentation, Required: true);
         }
 
         if (hasDefault)
@@ -154,7 +154,7 @@ internal sealed partial class PreviewBindingEmitter
                 pascalName,
                 argumentName.TrimStart('@'),
                 $"{type} {pascalName} = {value}",
-                $"[ESName({JsonSerializer.Serialize(memberName)})] {type} {argumentName} = {value}",
+                $"[Wire({JsonSerializer.Serialize(memberName)})] {type} {argumentName} = {value}",
                 documentation);
         }
 
@@ -164,7 +164,7 @@ internal sealed partial class PreviewBindingEmitter
             pascalName,
             pascalName.TrimStart('@'),
             $"{propertyType} {pascalName} = default",
-            $"[ESName({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
+            $"[Wire({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
             documentation);
     }
 
@@ -179,6 +179,6 @@ internal sealed partial class PreviewBindingEmitter
         bool Inherited = false)
     {
         public string PropertyDeclaration => Inherited ? Parameter :
-            $"[property: ESName({JsonSerializer.Serialize(WireName)})] {Parameter}";
+            $"[property: Wire({JsonSerializer.Serialize(WireName)})] {Parameter}";
     }
 }

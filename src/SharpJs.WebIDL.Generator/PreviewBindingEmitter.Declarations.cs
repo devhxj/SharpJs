@@ -36,7 +36,7 @@ internal sealed partial class PreviewBindingEmitter
         var builder = new StringBuilder();
         AppendDocumentation(builder, declaration.Documentation);
         builder.AppendLine("[String]");
-        builder.AppendLine($"[ESName({JsonSerializer.Serialize(enumName)})]");
+        builder.AppendLine($"[Wire({JsonSerializer.Serialize(enumName)})]");
         builder.AppendLine($"public enum {WebIdlNaming.ToTypeName(enumName)}");
         builder.AppendLine("{");
 
@@ -46,7 +46,7 @@ internal sealed partial class PreviewBindingEmitter
             var enumValueName = WebIdlNaming.ToPascalCase(string.IsNullOrEmpty(value) ? "Empty" : value);
             // WebIDL enum tokens are wire values. The C# name is only an authoring projection.
             AppendDocumentation(builder, GetMemberDocumentation(declaration, index)?.Documentation, 1);
-            builder.AppendLine($"    [ESName({JsonSerializer.Serialize(value)})]");
+            builder.AppendLine($"    [Wire({JsonSerializer.Serialize(value)})]");
             builder.Append($"    {enumValueName} = {index}");
             if (index < enumValues.Count - 1)
             {
@@ -128,7 +128,7 @@ internal sealed partial class PreviewBindingEmitter
                 var callbackName = WebIdlNaming.ToPascalCase(memberName);
                 var callbackBuilder = new StringBuilder();
                 AppendDocumentation(callbackBuilder, memberDocumentation?.Documentation);
-                callbackBuilder.AppendLine($"[ESName({JsonSerializer.Serialize(memberName)})]");
+                callbackBuilder.AppendLine($"[Wire({JsonSerializer.Serialize(memberName)})]");
                 callbackBuilder.Append($"public {callbackName}Callback? {callbackName} {{ get; set; }}");
                 bodyMembers.Add(Indent(callbackBuilder.ToString(), 1));
             }
@@ -175,7 +175,7 @@ internal sealed partial class PreviewBindingEmitter
         // JavaScript Number/BigInt hosts are not C# const-compatible. Keep these constants
         // bound to the native interface object; CLR primitive WebIDL constants remain const.
         builder.Append(_typeMapper.IsNonConstHostType(type)
-            ? $"public static extern {type} {propertyName} {{ [ESInline({EscapeInlineTemplate(FormatMemberAccess(owner, memberName))})] get; }}"
+            ? $"public static extern {type} {propertyName} {{ [Snippet({EscapeInlineTemplate(FormatMemberAccess(owner, memberName))})] get; }}"
             : $"public const {type} {propertyName} = {value};");
         return builder.ToString();
     }

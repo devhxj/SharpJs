@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>枚举标记、装箱及名称表格式化。</summary>
-[SharpJs.Web.ESModule("bcl/EnumModule.js")]
+[SharpJs.Web.Chunk("bcl/EnumModule.js")]
 internal static class EnumModule
 {
     /// <summary>两个箱必须来自同一个枚举定义。JS 的按位操作本身无法区分同值枚举。</summary>

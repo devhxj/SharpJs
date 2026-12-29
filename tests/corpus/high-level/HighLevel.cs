@@ -33,7 +33,7 @@ internal sealed class Digits : System.Collections.IEnumerable
     public System.Collections.IEnumerator GetEnumerator() => throw new NotSupportedException();
 }
 
-[ESModule("high-level.js")]
+[Chunk("high-level.js")]
 public static class HighLevel
 {
     private static Score total = new Score(0);

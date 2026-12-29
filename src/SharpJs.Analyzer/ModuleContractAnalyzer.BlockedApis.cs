@@ -15,7 +15,7 @@ public sealed partial class ModuleContractAnalyzer
         for (var parent = operation.Parent; parent != null; parent = parent.Parent)
             if (parent is INameOfOperation) return;
 
-        var inModule = IsInsideEsModuleClass(context.ContainingSymbol);
+        var inModule = IsInsideChunkClass(context.ContainingSymbol);
         switch (operation)
         {
             case IPropertyReferenceOperation property:
@@ -96,11 +96,11 @@ public sealed partial class ModuleContractAnalyzer
         _ => (true, false)
     };
 
-    private static bool IsInsideEsModuleClass(ISymbol? symbol)
+    private static bool IsInsideChunkClass(ISymbol? symbol)
     {
         for (var type = symbol?.ContainingType; type != null; type = type.ContainingType)
             if (type.TypeKind == TypeKind.Class &&
-                ContractMetadata.FindAttribute(type, ContractNames.ESModuleAttribute) != null)
+                ContractMetadata.FindAttribute(type, ContractNames.ChunkAttribute) != null)
                 return true;
         return false;
     }

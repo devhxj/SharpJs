@@ -16,7 +16,7 @@ internal static class ApplicationReferences
         var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
             .Where(path => Path.GetDirectoryName(path) == framework)
-            .Append(typeof(Web.ESModuleAttribute).Assembly.Location);
+            .Append(typeof(Web.ChunkAttribute).Assembly.Location);
         return [.. paths.Distinct(StringComparer.Ordinal).Select(path => MetadataReference.CreateFromFile(path))];
     }
 }

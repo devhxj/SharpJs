@@ -27,12 +27,12 @@
 
 ## Call C# from JavaScript
 
-Use `[ESModule]` to choose a module path. SharpJs exports public static methods as JavaScript functions. Browsers and Node.js can load the modules without a .NET runtime.
+Use `[Chunk]` to choose a module path. SharpJs exports public static methods as JavaScript functions. Browsers and Node.js can load the modules without a .NET runtime.
 
 ```csharp
 using SharpJs.Web;
 
-[ESModule("features/greetings.js")]
+[Chunk("features/greetings.js")]
 public static class Greetings
 {
     public static string Create(string name) => $"Hello, {name}";
@@ -90,7 +90,7 @@ An entry module with the `.mjs` extension gets a matching `.d.mts` file.
 
 ## Use SharpJs in your project
 
-Reference [SharpJs.Web](src/SharpJs.Web/SharpJs.Web.csproj) from your project. Use `[ESName]` to customize an export name and `[ESInline]` to supply a JavaScript expression for an `extern` member. Call methods across modules in C# and SharpJs generates the corresponding `import` statements. [Cross-module example](tests/corpus/two-modules/A.cs)
+Reference [SharpJs.Web](src/SharpJs.Web/SharpJs.Web.csproj) from your project. Use `[Wire]` to customize an export name and `[Snippet]` to supply a JavaScript expression for an `extern` member. Call methods across modules in C# and SharpJs generates the corresponding `import` statements. [Cross-module example](tests/corpus/two-modules/A.cs)
 
 Import [SharpJs.targets](src/SharpJs.Compiler/build/SharpJs.targets) to run incremental JavaScript compilation after `dotnet build` produces your assembly. Give each application its own output directory. Subsequent builds use `.sharpjs.hash` to remove obsolete outputs.
 
@@ -111,7 +111,9 @@ SharpJs reads the implementation assemblies produced by `dotnet build`. Compilab
 
 Call supported .NET APIs directly. Whitelist rewrites can improve readability and performance one overload at a time. The baseline ILAst translation and platform adapters stay active when optimizations are off. Some framework methods are still unsupported. See [framework support](docs/CIL-FIRST.md#框架-il-的当前边界).
 
-A data-only `record class` can become an object literal. Records that need type identity, virtual dispatch or custom behavior retain managed semantics. A `record struct` is copied by value. Enums default to `number`. Use `[String]` for text at the JS boundary and `[ESName]` to specify a member's spelling. [Record projection](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+`SharpJs.Web` uses `[Realm]` to mark a host scope and `[Pack]` to pass the entire array to `Promise.all(items)`. Both attributes are public. The compiler interprets them only in the built-in Web assembly. [Host declarations](docs/JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)
+
+A data-only `record class` can become an object literal. Records that need type identity, virtual dispatch or custom behavior retain managed semantics. A `record struct` is copied by value. Enums default to `number`. Use `[String]` for text at the JS boundary and `[Wire]` to specify a member's spelling. [Record projection](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [Enum projection](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## Documentation
 

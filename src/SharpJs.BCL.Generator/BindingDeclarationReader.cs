@@ -84,11 +84,11 @@ internal static class BindingDeclarationReader
         private static string? ReadPath(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
         {
             var attribute = AttributeDecoder.Decode(assembly, assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes(),
-                formatter, ContractNames.ESModuleAttribute).FirstOrDefault();
+                formatter, ContractNames.ChunkAttribute).FirstOrDefault();
             if (attribute == null) return null;
             if (!attribute.ArgumentsComplete || attribute.Arguments is not [string raw] ||
                 !ModuleOutputPath.TryNormalize(raw, out var path, out _))
-                throw new InvalidDataException($"Invalid ESModule path for {assembly.Name}::{assembly.TypeName(handle)}.");
+                throw new InvalidDataException($"Invalid Chunk path for {assembly.Name}::{assembly.TypeName(handle)}.");
             return path;
         }
 

@@ -17,7 +17,7 @@ public sealed class M12LanguageSemanticsTests : TranslationTest
             using System.Collections.Generic;
             using System.Numerics;
 
-            [SharpJs.Web.ESModule("probes.js")]
+            [SharpJs.Web.Chunk("probes.js")]
             public static class Probes
             {
                 private record Pair(int A, int B);

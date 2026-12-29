@@ -118,14 +118,14 @@ internal static class WebProjection
             var parameter = reader.GetParameter(parameterHandle);
             if (parameter.SequenceNumber == 0) continue;
             var attributes = parameter.GetCustomAttributes();
-            // 只有末尾 params 可展开。ESPreserve 表示宿主接收的是整个可迭代对象。
+            // 只有末尾 params 可展开。Pack 表示宿主接收的是整个可迭代对象。
             spread = AttributeDecoder.Decode(assembly, attributes, formatter, typeof(ParamArrayAttribute).FullName).Any() &&
-                !AttributeDecoder.Decode(assembly, attributes, formatter, ContractNames.ESPreserveAttribute).Any();
+                !AttributeDecoder.Decode(assembly, attributes, formatter, ContractNames.PackAttribute).Any();
             optional = parameter.Attributes.HasFlag(ParameterAttributes.Optional) ? optional + 1 : 0;
         }
         return new(operation, global, name, computed, spread, optional, parameterIndex);
 
         string? Name(EntityHandle member) =>
-            AttributeDecoder.ESName(assembly, member, formatter) is { Length: > 0 } value ? value : null;
+            AttributeDecoder.WireName(assembly, member, formatter) is { Length: > 0 } value ? value : null;
     }
 }

@@ -80,7 +80,7 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
                 continue;
             if (!Generated(accessors.Getter) || accessors.Setter.IsNil || !Generated(accessors.Setter)) return Managed();
             var name = metadata.GetString(property.Name);
-            var key = AttributeDecoder.ESName(image, propertyHandle, formatter) ?? name;
+            var key = AttributeDecoder.WireName(image, propertyHandle, formatter) ?? name;
             var spread = AttributeDecoder.Decode(image, property.GetCustomAttributes(), formatter, ContractNames.SpreadAttribute).Any();
             var propertyType = property.DecodeSignature(formatter, Instantiation.Empty).ReturnType;
             if (!platform && (shape.Properties.ContainsKey(name) || !spread &&
@@ -101,7 +101,7 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
             if (platform && HostDeclaration.IsPublicNative(method) && method.Attributes.HasFlag(MethodAttributes.Static) &&
                 method.DecodeSignature(formatter, Instantiation.Empty).ReturnType.Handle == type)
             {
-                // WebIDL 分组工厂以参数上的 ESName 选取主记录的一部分，未选择的键永远缺省。
+                // WebIDL 分组工厂以参数上的 Wire 选取主记录的一部分，未选择的键永远缺省。
                 if (FactoryEntries(image, method, shape, formatter) is { } group)
                     shape.Members[handle] = new(HostOperation.Literal, null, "", Entries: group);
                 continue;
@@ -174,7 +174,7 @@ internal sealed class RecordProjection(ILAstSession session, AssemblySet set)
         foreach (var handle in method.GetParameters())
         {
             if (image.Metadata.GetParameter(handle).SequenceNumber == 0) continue;
-            var key = AttributeDecoder.ESName(image, handle, formatter);
+            var key = AttributeDecoder.WireName(image, handle, formatter);
             var entry = shape.Properties.Values.FirstOrDefault(p => p.Entry.Key == key).Entry;
             if (entry.Key == null) return null;
             entries.Add(entry);

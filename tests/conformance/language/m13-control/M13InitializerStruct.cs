@@ -1,6 +1,6 @@
 using System;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private static class Cache

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     // 只有 int 闭合实例有用户实现。显式接口方法只接收 key 和 out 参数。

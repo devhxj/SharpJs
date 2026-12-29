@@ -9,7 +9,7 @@ namespace RealLibrary;
 /// Every algorithm under test is executed from referenced package IL;
 /// this type only supplies deterministic inputs and combines the results.
 /// </summary>
-[ESModule("real-library.js")]
+[Chunk("real-library.js")]
 public static class RealLibraryModule
 {
     public static long Run()

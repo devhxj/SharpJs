@@ -29,4 +29,4 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll
 ```
 
-验收要求 `problems=0 unverified=0 ilspyProblems=0`。语料自检只验证 CoreCLR 上的行为。带 `[ESModule]` 的执行差分另见 [tests/corpus](../../corpus/)。畸形方法体与原始诊断位置由 [M1CompilerTests](../../SharpJs.Compiler.Tests/M1CompilerTests.cs) 覆盖。
+验收要求 `problems=0 unverified=0 ilspyProblems=0`。语料自检只验证 CoreCLR 上的行为。带 `[Chunk]` 的执行差分另见 [tests/corpus](../../corpus/)。畸形方法体与原始诊断位置由 [M1CompilerTests](../../SharpJs.Compiler.Tests/M1CompilerTests.cs) 覆盖。

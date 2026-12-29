@@ -13,8 +13,8 @@ namespace SharpJs.Web;
 /// 正则语法、标志和匹配结果遵循 JavaScript <c>RegExp</c>，而不是
 /// <c>System.Text.RegularExpressions</c>；C# API 仅描述可映射的宿主表面。
 /// </remarks>
-[ESHost]
-[ESName("RegExp")]
+[Realm]
+[Wire("RegExp")]
 public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchPattern, ISplitPattern
 {
     /// <summary>
@@ -22,7 +22,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// Keeping it on the constructor host avoids splitting the runtime host into an extra CLR wrapper.
     /// 获取 JavaScript <c>RegExp.prototype</c> 对象；保留在构造器宿主上可避免额外的 CLR 包装类型。
     /// </summary>
-    [ESName("prototype")]
+    [Wire("prototype")]
     public extern static RegExp Prototype { get; }
 
     /// <summary>
@@ -30,7 +30,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// This is the direct projection of JavaScript <c>RegExp.escape</c>.
     /// 转义任意文本中的正则语法字符，以便按字面量匹配；直接映射 JavaScript <c>RegExp.escape</c>。
     /// </summary>
-    [ESName("escape")]
+    [Wire("escape")]
     public extern static string Escape(string text);
 
     /// <summary>
@@ -66,7 +66,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// </summary>
     /// <param name="s">The string to search. 要搜索的字符串。</param>
     /// <returns>The match result, or <see langword="null"/> when no match exists. 匹配结果；无匹配时为 <see langword="null"/>。</returns>
-    [ESName("exec")]
+    [Wire("exec")]
     public extern RegExpResult? Exec(string s);
 
     /// <summary>
@@ -76,14 +76,14 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// </summary>
     /// <param name="s">The string to test. 要测试的字符串。</param>
     /// <returns><see langword="true"/> when a match exists. 存在匹配时为 <see langword="true"/>。</returns>
-    [ESName("test")]
+    [Wire("test")]
     public extern bool Test(string s);
 
     /// <summary>
     /// Gets the source text of the regular-expression pattern, without literal delimiters or flags.
     /// 获取正则表达式的源文本，不包含字面量分隔符和标志。
     /// </summary>
-    [ESName("source")]
+    [Wire("source")]
     public extern string Source { get; }
 
     /// <summary>
@@ -91,35 +91,35 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// When enabled, matching APIs use <see cref="LastIndex"/> to continue across calls.
     /// 获取是否启用全局 <c>g</c> 标志；启用后匹配 API 使用 <see cref="LastIndex"/> 跨调用继续匹配。
     /// </summary>
-    [ESName("global")]
+    [Wire("global")]
     public extern bool Global { get; }
 
     /// <summary>
     /// Gets whether the case-insensitive <c>i</c> flag is enabled.
     /// 获取是否启用忽略大小写的 <c>i</c> 标志。
     /// </summary>
-    [ESName("ignoreCase")]
+    [Wire("ignoreCase")]
     public extern bool IgnoreCase { get; }
 
     /// <summary>
     /// Gets whether the multiline <c>m</c> flag is enabled, which changes the meaning of line anchors.
     /// 获取是否启用多行 <c>m</c> 标志；该标志会改变行锚点的匹配含义。
     /// </summary>
-    [ESName("multiline")]
+    [Wire("multiline")]
     public extern bool Multiline { get; }
 
     /// <summary>
     /// Gets the canonical JavaScript flag string for this expression.
     /// 获取此表达式的规范 JavaScript 标志字符串。
     /// </summary>
-    [ESName("flags")]
+    [Wire("flags")]
     public extern string Flags { get; }
 
     /// <summary>
     /// Gets whether the dot-all <c>s</c> flag is enabled, allowing <c>.</c> to match line terminators.
     /// 获取是否启用 dot-all <c>s</c> 标志；启用后 <c>.</c> 可以匹配行终止符。
     /// </summary>
-    [ESName("dotAll")]
+    [Wire("dotAll")]
     public extern bool DotAll { get; }
 
     /// <summary>
@@ -127,21 +127,21 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// Sticky matching must begin exactly at <see cref="LastIndex"/>.
     /// 获取是否启用粘连 <c>y</c> 标志；粘连匹配必须恰好从 <see cref="LastIndex"/> 开始。
     /// </summary>
-    [ESName("sticky")]
+    [Wire("sticky")]
     public extern bool Sticky { get; }
 
     /// <summary>
     /// Gets whether the Unicode <c>u</c> flag is enabled.
     /// 获取是否启用 Unicode <c>u</c> 标志。
     /// </summary>
-    [ESName("unicode")]
+    [Wire("unicode")]
     public extern bool Unicode { get; }
 
     /// <summary>
     /// Gets whether the Unicode sets <c>v</c> flag is enabled.
     /// 获取是否启用 Unicode 集合 <c>v</c> 标志。
     /// </summary>
-    [ESName("unicodeSets")]
+    [Wire("unicodeSets")]
     public extern bool UnicodeSets { get; }
 
     /// <summary>
@@ -149,7 +149,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// When enabled, match results expose index ranges through their JavaScript <c>indices</c> data.
     /// 获取是否启用匹配索引 <c>d</c> 标志；启用后匹配结果通过 JavaScript <c>indices</c> 数据公开索引范围。
     /// </summary>
-    [ESName("hasIndices")]
+    [Wire("hasIndices")]
     public extern bool HasIndices { get; }
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// <see cref="Exec"/> and <see cref="Test"/> can mutate this state, including resetting it after failure.
     /// 获取或设置全局或粘连匹配的零基 UTF-16 代码单元起始位置；<see cref="Exec"/> 和 <see cref="Test"/> 会改变该状态，包括失败后重置。
     /// </summary>
-    [ESName("lastIndex")]
+    [Wire("lastIndex")]
     public extern Number LastIndex { get; set; }
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// <param name="pattern">The replacement pattern source. 替换后的模式源。</param>
     /// <param name="flags">The replacement flags, or <see langword="null"/> to omit them. 替换后的标志；<see langword="null"/> 表示省略。</param>
     /// <returns>This recompiled expression. 重新编译后的当前表达式。</returns>
-    [ESName("compile")]
+    [Wire("compile")]
     public extern RegExp Compile(string pattern, string? flags);
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// This is the direct projection of <c>RegExp.prototype.toString()</c>.
     /// 返回包含分隔符和标志的 JavaScript 源形式；直接映射 <c>RegExp.prototype.toString()</c>。
     /// </summary>
-    [ESName("toString")]
+    [Wire("toString")]
     public extern override string ToString();
 
     /// <summary>
@@ -186,7 +186,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// JavaScript <c>RegExp.prototype[@@replace]</c> 的隐藏协议桥接；替换参数保留为 <see cref="object"/>，因为 JavaScript 支持字符串或回调函数。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("@@replace")]
+    [Wire("@@replace")]
     extern string IPattern.SymbolReplace(string value, object? replacement);
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// JavaScript <c>RegExp.prototype[@@match]</c> 的隐藏协议桥接。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("@@match")]
+    [Wire("@@match")]
     extern Array<string?>? IMatchPattern.SymbolMatch(string value);
 
     /// <summary>
@@ -202,7 +202,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// JavaScript <c>RegExp.prototype[@@matchAll]</c> 的隐藏协议桥接。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("@@matchAll")]
+    [Wire("@@matchAll")]
     extern IEnumerable<RegExpResult> IMatchAllPattern.SymbolMatchAll(string value);
 
     /// <summary>
@@ -210,7 +210,7 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// JavaScript <c>RegExp.prototype[@@search]</c> 的隐藏协议桥接。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("@@search")]
+    [Wire("@@search")]
     extern Number ISearchPattern.SymbolSearch(string value);
 
     /// <summary>
@@ -218,6 +218,6 @@ public sealed class RegExp : IPattern, IMatchPattern, IMatchAllPattern, ISearchP
     /// JavaScript <c>RegExp.prototype[@@split]</c> 的隐藏协议桥接。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("@@split")]
+    [Wire("@@split")]
     extern Array<string> ISplitPattern.SymbolSplit(string value, Number? limit);
 }

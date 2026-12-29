@@ -1,7 +1,7 @@
 using System;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private enum High : uint { Max = uint.MaxValue }

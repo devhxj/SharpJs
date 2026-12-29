@@ -7,7 +7,7 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuaddressmode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
 [String]
-[ESName("GPUAddressMode")]
+[Wire("GPUAddressMode")]
 public enum GPUAddressMode
 {
     /// <summary>
@@ -16,7 +16,7 @@ public enum GPUAddressMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuaddressmode-clamp-to-edge">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("clamp-to-edge")]
+    [Wire("clamp-to-edge")]
     ClampToEdge = 0,
 
     /// <summary>
@@ -25,7 +25,7 @@ public enum GPUAddressMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuaddressmode-repeat">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("repeat")]
+    [Wire("repeat")]
     Repeat = 1,
 
     /// <summary>
@@ -34,7 +34,7 @@ public enum GPUAddressMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuaddressmode-mirror-repeat">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("mirror-repeat")]
+    [Wire("mirror-repeat")]
     MirrorRepeat = 2
 }
 
@@ -45,7 +45,7 @@ public enum GPUAddressMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuautolayoutmode">WebGPU: 10.1 Base pipelines</see>
 /// </remarks>
 [String]
-[ESName("GPUAutoLayoutMode")]
+[Wire("GPUAutoLayoutMode")]
 public enum GPUAutoLayoutMode
 {
     /// <summary>
@@ -54,7 +54,7 @@ public enum GPUAutoLayoutMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuautolayoutmode-auto">WebGPU: 10.1 Base pipelines</see>
     /// </remarks>
-    [ESName("auto")]
+    [Wire("auto")]
     Auto = 0
 }
 
@@ -65,7 +65,7 @@ public enum GPUAutoLayoutMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpublendfactor">WebGPU: 10.3.5.1 Blend State</see>
 /// </remarks>
 [String]
-[ESName("GPUBlendFactor")]
+[Wire("GPUBlendFactor")]
 public enum GPUBlendFactor
 {
     /// <summary>
@@ -74,7 +74,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-zero">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("zero")]
+    [Wire("zero")]
     Zero = 0,
 
     /// <summary>
@@ -83,7 +83,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one")]
+    [Wire("one")]
     One = 1,
 
     /// <summary>
@@ -92,7 +92,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-src">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("src")]
+    [Wire("src")]
     Src = 2,
 
     /// <summary>
@@ -101,7 +101,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-src">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-src")]
+    [Wire("one-minus-src")]
     OneMinusSrc = 3,
 
     /// <summary>
@@ -110,7 +110,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-src-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("src-alpha")]
+    [Wire("src-alpha")]
     SrcAlpha = 4,
 
     /// <summary>
@@ -119,7 +119,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-src-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-src-alpha")]
+    [Wire("one-minus-src-alpha")]
     OneMinusSrcAlpha = 5,
 
     /// <summary>
@@ -128,7 +128,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-dst">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("dst")]
+    [Wire("dst")]
     Dst = 6,
 
     /// <summary>
@@ -137,7 +137,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-dst">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-dst")]
+    [Wire("one-minus-dst")]
     OneMinusDst = 7,
 
     /// <summary>
@@ -146,7 +146,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-dst-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("dst-alpha")]
+    [Wire("dst-alpha")]
     DstAlpha = 8,
 
     /// <summary>
@@ -155,7 +155,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-dst-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-dst-alpha")]
+    [Wire("one-minus-dst-alpha")]
     OneMinusDstAlpha = 9,
 
     /// <summary>
@@ -164,7 +164,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-src-alpha-saturated">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("src-alpha-saturated")]
+    [Wire("src-alpha-saturated")]
     SrcAlphaSaturated = 10,
 
     /// <summary>
@@ -173,7 +173,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-constant">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("constant")]
+    [Wire("constant")]
     Constant = 11,
 
     /// <summary>
@@ -182,7 +182,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-constant">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-constant")]
+    [Wire("one-minus-constant")]
     OneMinusConstant = 12,
 
     /// <summary>
@@ -191,7 +191,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-src1">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("src1")]
+    [Wire("src1")]
     Src1 = 13,
 
     /// <summary>
@@ -200,7 +200,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-src1">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-src1")]
+    [Wire("one-minus-src1")]
     OneMinusSrc1 = 14,
 
     /// <summary>
@@ -209,7 +209,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-src1-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("src1-alpha")]
+    [Wire("src1-alpha")]
     Src1Alpha = 15,
 
     /// <summary>
@@ -218,7 +218,7 @@ public enum GPUBlendFactor
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendfactor-one-minus-src1-alpha">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("one-minus-src1-alpha")]
+    [Wire("one-minus-src1-alpha")]
     OneMinusSrc1Alpha = 16
 }
 
@@ -229,7 +229,7 @@ public enum GPUBlendFactor
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpublendoperation">WebGPU: 10.3.5.1 Blend State</see>
 /// </remarks>
 [String]
-[ESName("GPUBlendOperation")]
+[Wire("GPUBlendOperation")]
 public enum GPUBlendOperation
 {
     /// <summary>
@@ -238,7 +238,7 @@ public enum GPUBlendOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendoperation-add">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("add")]
+    [Wire("add")]
     Add = 0,
 
     /// <summary>
@@ -247,7 +247,7 @@ public enum GPUBlendOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendoperation-subtract">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("subtract")]
+    [Wire("subtract")]
     Subtract = 1,
 
     /// <summary>
@@ -256,7 +256,7 @@ public enum GPUBlendOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendoperation-reverse-subtract">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("reverse-subtract")]
+    [Wire("reverse-subtract")]
     ReverseSubtract = 2,
 
     /// <summary>
@@ -265,7 +265,7 @@ public enum GPUBlendOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendoperation-min">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("min")]
+    [Wire("min")]
     Min = 3,
 
     /// <summary>
@@ -274,7 +274,7 @@ public enum GPUBlendOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendoperation-max">WebGPU: 10.3.5.1 Blend State</see>
     /// </remarks>
-    [ESName("max")]
+    [Wire("max")]
     Max = 4
 }
 
@@ -285,7 +285,7 @@ public enum GPUBlendOperation
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpubufferbindingtype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUBufferBindingType")]
+[Wire("GPUBufferBindingType")]
 public enum GPUBufferBindingType
 {
     /// <summary>
@@ -294,7 +294,7 @@ public enum GPUBufferBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbindingtype-uniform">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("uniform")]
+    [Wire("uniform")]
     Uniform = 0,
 
     /// <summary>
@@ -303,7 +303,7 @@ public enum GPUBufferBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbindingtype-storage">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("storage")]
+    [Wire("storage")]
     Storage = 1,
 
     /// <summary>
@@ -312,7 +312,7 @@ public enum GPUBufferBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbindingtype-read-only-storage">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("read-only-storage")]
+    [Wire("read-only-storage")]
     ReadOnlyStorage = 2
 }
 
@@ -323,7 +323,7 @@ public enum GPUBufferBindingType
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpubuffermapstate">WebGPU: 5.1 GPUBuffer</see>
 /// </remarks>
 [String]
-[ESName("GPUBufferMapState")]
+[Wire("GPUBufferMapState")]
 public enum GPUBufferMapState
 {
     /// <summary>
@@ -332,7 +332,7 @@ public enum GPUBufferMapState
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubuffermapstate-unmapped">WebGPU: 5.1 GPUBuffer</see>
     /// </remarks>
-    [ESName("unmapped")]
+    [Wire("unmapped")]
     Unmapped = 0,
 
     /// <summary>
@@ -341,7 +341,7 @@ public enum GPUBufferMapState
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubuffermapstate-pending">WebGPU: 5.1 GPUBuffer</see>
     /// </remarks>
-    [ESName("pending")]
+    [Wire("pending")]
     Pending = 1,
 
     /// <summary>
@@ -350,7 +350,7 @@ public enum GPUBufferMapState
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpubuffermapstate-mapped">WebGPU: 5.1 GPUBuffer</see>
     /// </remarks>
-    [ESName("mapped")]
+    [Wire("mapped")]
     Mapped = 2
 }
 
@@ -361,7 +361,7 @@ public enum GPUBufferMapState
 /// <see href="https://gpuweb.github.io/gpuweb/#gpucanvasalphamode">WebGPU: 21.5 GPUCanvasAlphaMode</see>
 /// </remarks>
 [String]
-[ESName("GPUCanvasAlphaMode")]
+[Wire("GPUCanvasAlphaMode")]
 public enum GPUCanvasAlphaMode
 {
     /// <summary>
@@ -370,7 +370,7 @@ public enum GPUCanvasAlphaMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-opaque">WebGPU: 21.5 GPUCanvasAlphaMode</see>
     /// </remarks>
-    [ESName("opaque")]
+    [Wire("opaque")]
     Opaque = 0,
 
     /// <summary>
@@ -379,7 +379,7 @@ public enum GPUCanvasAlphaMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasalphamode-premultiplied">WebGPU: 21.5 GPUCanvasAlphaMode</see>
     /// </remarks>
-    [ESName("premultiplied")]
+    [Wire("premultiplied")]
     Premultiplied = 1
 }
 
@@ -390,7 +390,7 @@ public enum GPUCanvasAlphaMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucomparefunction">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
 [String]
-[ESName("GPUCompareFunction")]
+[Wire("GPUCompareFunction")]
 public enum GPUCompareFunction
 {
     /// <summary>
@@ -399,7 +399,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-never">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("never")]
+    [Wire("never")]
     Never = 0,
 
     /// <summary>
@@ -408,7 +408,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-less">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("less")]
+    [Wire("less")]
     Less = 1,
 
     /// <summary>
@@ -417,7 +417,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-equal">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("equal")]
+    [Wire("equal")]
     Equal = 2,
 
     /// <summary>
@@ -426,7 +426,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-less-equal">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("less-equal")]
+    [Wire("less-equal")]
     LessEqual = 3,
 
     /// <summary>
@@ -435,7 +435,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-greater">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("greater")]
+    [Wire("greater")]
     Greater = 4,
 
     /// <summary>
@@ -444,7 +444,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-not-equal">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("not-equal")]
+    [Wire("not-equal")]
     NotEqual = 5,
 
     /// <summary>
@@ -453,7 +453,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-greater-equal">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("greater-equal")]
+    [Wire("greater-equal")]
     GreaterEqual = 6,
 
     /// <summary>
@@ -462,7 +462,7 @@ public enum GPUCompareFunction
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomparefunction-always">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("always")]
+    [Wire("always")]
     Always = 7
 }
 
@@ -473,7 +473,7 @@ public enum GPUCompareFunction
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucompilationmessagetype">WebGPU: 9.1.2 Shader Module Compilation Information</see>
 /// </remarks>
 [String]
-[ESName("GPUCompilationMessageType")]
+[Wire("GPUCompilationMessageType")]
 public enum GPUCompilationMessageType
 {
     /// <summary>
@@ -482,7 +482,7 @@ public enum GPUCompilationMessageType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucompilationmessagetype-error">WebGPU: 9.1.2 Shader Module Compilation Information</see>
     /// </remarks>
-    [ESName("error")]
+    [Wire("error")]
     Error = 0,
 
     /// <summary>
@@ -491,7 +491,7 @@ public enum GPUCompilationMessageType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucompilationmessagetype-warning">WebGPU: 9.1.2 Shader Module Compilation Information</see>
     /// </remarks>
-    [ESName("warning")]
+    [Wire("warning")]
     Warning = 1,
 
     /// <summary>
@@ -500,7 +500,7 @@ public enum GPUCompilationMessageType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucompilationmessagetype-info">WebGPU: 9.1.2 Shader Module Compilation Information</see>
     /// </remarks>
-    [ESName("info")]
+    [Wire("info")]
     Info = 2
 }
 
@@ -511,7 +511,7 @@ public enum GPUCompilationMessageType
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpucullmode">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
 [String]
-[ESName("GPUCullMode")]
+[Wire("GPUCullMode")]
 public enum GPUCullMode
 {
     /// <summary>
@@ -520,7 +520,7 @@ public enum GPUCullMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucullmode-none">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("none")]
+    [Wire("none")]
     None = 0,
 
     /// <summary>
@@ -529,7 +529,7 @@ public enum GPUCullMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucullmode-front">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("front")]
+    [Wire("front")]
     Front = 1,
 
     /// <summary>
@@ -538,7 +538,7 @@ public enum GPUCullMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpucullmode-back">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("back")]
+    [Wire("back")]
     Back = 2
 }
 
@@ -549,7 +549,7 @@ public enum GPUCullMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpudevicelostreason">WebGPU: 22.1 Fatal Errors</see>
 /// </remarks>
 [String]
-[ESName("GPUDeviceLostReason")]
+[Wire("GPUDeviceLostReason")]
 public enum GPUDeviceLostReason
 {
     /// <summary>
@@ -558,7 +558,7 @@ public enum GPUDeviceLostReason
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudevicelostreason-unknown">WebGPU: 22.1 Fatal Errors</see>
     /// </remarks>
-    [ESName("unknown")]
+    [Wire("unknown")]
     Unknown = 0,
 
     /// <summary>
@@ -567,7 +567,7 @@ public enum GPUDeviceLostReason
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudevicelostreason-destroyed">WebGPU: 22.1 Fatal Errors</see>
     /// </remarks>
-    [ESName("destroyed")]
+    [Wire("destroyed")]
     Destroyed = 1
 }
 
@@ -578,7 +578,7 @@ public enum GPUDeviceLostReason
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuerrorfilter">WebGPU: 22.3 Error Scopes</see>
 /// </remarks>
 [String]
-[ESName("GPUErrorFilter")]
+[Wire("GPUErrorFilter")]
 public enum GPUErrorFilter
 {
     /// <summary>
@@ -587,7 +587,7 @@ public enum GPUErrorFilter
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuerrorfilter-validation">WebGPU: 22.3 Error Scopes</see>
     /// </remarks>
-    [ESName("validation")]
+    [Wire("validation")]
     Validation = 0,
 
     /// <summary>
@@ -596,7 +596,7 @@ public enum GPUErrorFilter
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuerrorfilter-out-of-memory">WebGPU: 22.3 Error Scopes</see>
     /// </remarks>
-    [ESName("out-of-memory")]
+    [Wire("out-of-memory")]
     OutOfMemory = 1,
 
     /// <summary>
@@ -605,7 +605,7 @@ public enum GPUErrorFilter
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuerrorfilter-internal">WebGPU: 22.3 Error Scopes</see>
     /// </remarks>
-    [ESName("internal")]
+    [Wire("internal")]
     Internal = 2
 }
 
@@ -616,7 +616,7 @@ public enum GPUErrorFilter
 /// <see href="https://gpuweb.github.io/gpuweb/#gpufeaturename">WebGPU: 3.6.1.1 GPUFeatureName</see>
 /// </remarks>
 [String]
-[ESName("GPUFeatureName")]
+[Wire("GPUFeatureName")]
 public enum GPUFeatureName
 {
     /// <summary>
@@ -625,7 +625,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#core-features-and-limits">WebGPU: 25.1 &quot;core-features-and-limits&quot;</see>
     /// </remarks>
-    [ESName("core-features-and-limits")]
+    [Wire("core-features-and-limits")]
     CoreFeaturesAndLimits = 0,
 
     /// <summary>
@@ -634,7 +634,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#depth-clip-control">WebGPU: 25.2 &quot;depth-clip-control&quot;</see>
     /// </remarks>
-    [ESName("depth-clip-control")]
+    [Wire("depth-clip-control")]
     DepthClipControl = 1,
 
     /// <summary>
@@ -643,7 +643,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#depth32float-stencil8">WebGPU: 25.3 &quot;depth32float-stencil8&quot;</see>
     /// </remarks>
-    [ESName("depth32float-stencil8")]
+    [Wire("depth32float-stencil8")]
     Depth32floatStencil8 = 2,
 
     /// <summary>
@@ -652,7 +652,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-compression-bc">WebGPU: 25.4 &quot;texture-compression-bc&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-bc")]
+    [Wire("texture-compression-bc")]
     TextureCompressionBc = 3,
 
     /// <summary>
@@ -661,7 +661,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-compression-bc-sliced-3d">WebGPU: 25.5 &quot;texture-compression-bc-sliced-3d&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-bc-sliced-3d")]
+    [Wire("texture-compression-bc-sliced-3d")]
     TextureCompressionBcSliced3d = 4,
 
     /// <summary>
@@ -670,7 +670,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-compression-etc2">WebGPU: 25.6 &quot;texture-compression-etc2&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-etc2")]
+    [Wire("texture-compression-etc2")]
     TextureCompressionEtc2 = 5,
 
     /// <summary>
@@ -679,7 +679,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-compression-astc">WebGPU: 25.7 &quot;texture-compression-astc&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-astc")]
+    [Wire("texture-compression-astc")]
     TextureCompressionAstc = 6,
 
     /// <summary>
@@ -688,7 +688,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-compression-astc-sliced-3d">WebGPU: 25.8 &quot;texture-compression-astc-sliced-3d&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-astc-sliced-3d")]
+    [Wire("texture-compression-astc-sliced-3d")]
     TextureCompressionAstcSliced3d = 7,
 
     /// <summary>
@@ -697,7 +697,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#timestamp-query">WebGPU: 25.9 &quot;timestamp-query&quot;</see>
     /// </remarks>
-    [ESName("timestamp-query")]
+    [Wire("timestamp-query")]
     TimestampQuery = 8,
 
     /// <summary>
@@ -706,7 +706,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#indirect-first-instance">WebGPU: 25.10 &quot;indirect-first-instance&quot;</see>
     /// </remarks>
-    [ESName("indirect-first-instance")]
+    [Wire("indirect-first-instance")]
     IndirectFirstInstance = 9,
 
     /// <summary>
@@ -715,7 +715,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#shader-f16">WebGPU: 25.11 &quot;shader-f16&quot;</see>
     /// </remarks>
-    [ESName("shader-f16")]
+    [Wire("shader-f16")]
     ShaderF16 = 10,
 
     /// <summary>
@@ -724,7 +724,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#rg11b10ufloat-renderable">WebGPU: 25.12 &quot;rg11b10ufloat-renderable&quot;</see>
     /// </remarks>
-    [ESName("rg11b10ufloat-renderable")]
+    [Wire("rg11b10ufloat-renderable")]
     Rg11b10ufloatRenderable = 11,
 
     /// <summary>
@@ -733,7 +733,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#bgra8unorm-storage">WebGPU: 25.13 &quot;bgra8unorm-storage&quot;</see>
     /// </remarks>
-    [ESName("bgra8unorm-storage")]
+    [Wire("bgra8unorm-storage")]
     Bgra8unormStorage = 12,
 
     /// <summary>
@@ -742,7 +742,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#float32-filterable">WebGPU: 25.14 &quot;float32-filterable&quot;</see>
     /// </remarks>
-    [ESName("float32-filterable")]
+    [Wire("float32-filterable")]
     Float32Filterable = 13,
 
     /// <summary>
@@ -751,7 +751,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#float32-blendable">WebGPU: 25.15 &quot;float32-blendable&quot;</see>
     /// </remarks>
-    [ESName("float32-blendable")]
+    [Wire("float32-blendable")]
     Float32Blendable = 14,
 
     /// <summary>
@@ -760,7 +760,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-clip-distances">WebGPU: 25.16 &quot;clip-distances&quot;</see>
     /// </remarks>
-    [ESName("clip-distances")]
+    [Wire("clip-distances")]
     ClipDistances = 15,
 
     /// <summary>
@@ -769,7 +769,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-dual-source-blending">WebGPU: 25.17 &quot;dual-source-blending&quot;</see>
     /// </remarks>
-    [ESName("dual-source-blending")]
+    [Wire("dual-source-blending")]
     DualSourceBlending = 16,
 
     /// <summary>
@@ -778,7 +778,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#subgroups">WebGPU: 25.18 &quot;subgroups&quot;</see>
     /// </remarks>
-    [ESName("subgroups")]
+    [Wire("subgroups")]
     Subgroups = 17,
 
     /// <summary>
@@ -787,7 +787,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-formats-tier1">WebGPU: 25.19 &quot;texture-formats-tier1&quot;</see>
     /// </remarks>
-    [ESName("texture-formats-tier1")]
+    [Wire("texture-formats-tier1")]
     TextureFormatsTier1 = 18,
 
     /// <summary>
@@ -796,7 +796,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#texture-formats-tier2">WebGPU: 25.20 &quot;texture-formats-tier2&quot;</see>
     /// </remarks>
-    [ESName("texture-formats-tier2")]
+    [Wire("texture-formats-tier2")]
     TextureFormatsTier2 = 19,
 
     /// <summary>
@@ -805,7 +805,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-primitive-index">WebGPU: 25.21 &quot;primitive-index&quot;</see>
     /// </remarks>
-    [ESName("primitive-index")]
+    [Wire("primitive-index")]
     PrimitiveIndex = 20,
 
     /// <summary>
@@ -814,7 +814,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-texture-component-swizzle">WebGPU: 25.22 &quot;texture-component-swizzle&quot;</see>
     /// </remarks>
-    [ESName("texture-component-swizzle")]
+    [Wire("texture-component-swizzle")]
     TextureComponentSwizzle = 21,
 
     /// <summary>
@@ -823,7 +823,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-subgroup-size-control">WebGPU: 25.23 &quot;subgroup-size-control&quot;</see>
     /// </remarks>
-    [ESName("subgroup-size-control")]
+    [Wire("subgroup-size-control")]
     SubgroupSizeControl = 22,
 
     /// <summary>
@@ -832,7 +832,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-texture-compression-unaligned">WebGPU: 25.24 &quot;texture-compression-unaligned&quot;</see>
     /// </remarks>
-    [ESName("texture-compression-unaligned")]
+    [Wire("texture-compression-unaligned")]
     TextureCompressionUnaligned = 23,
 
     /// <summary>
@@ -841,7 +841,7 @@ public enum GPUFeatureName
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufeaturename-atomic-vec2u-min-max">WebGPU: 25.25 &quot;atomic-vec2u-min-max&quot;</see>
     /// </remarks>
-    [ESName("atomic-vec2u-min-max")]
+    [Wire("atomic-vec2u-min-max")]
     AtomicVec2uMinMax = 24
 }
 
@@ -852,7 +852,7 @@ public enum GPUFeatureName
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpufiltermode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
 [String]
-[ESName("GPUFilterMode")]
+[Wire("GPUFilterMode")]
 public enum GPUFilterMode
 {
     /// <summary>
@@ -861,7 +861,7 @@ public enum GPUFilterMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufiltermode-nearest">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("nearest")]
+    [Wire("nearest")]
     Nearest = 0,
 
     /// <summary>
@@ -870,7 +870,7 @@ public enum GPUFilterMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufiltermode-linear">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("linear")]
+    [Wire("linear")]
     Linear = 1
 }
 
@@ -881,7 +881,7 @@ public enum GPUFilterMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpufrontface">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
 [String]
-[ESName("GPUFrontFace")]
+[Wire("GPUFrontFace")]
 public enum GPUFrontFace
 {
     /// <summary>
@@ -890,7 +890,7 @@ public enum GPUFrontFace
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufrontface-ccw">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("ccw")]
+    [Wire("ccw")]
     Ccw = 0,
 
     /// <summary>
@@ -899,7 +899,7 @@ public enum GPUFrontFace
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpufrontface-cw">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("cw")]
+    [Wire("cw")]
     Cw = 1
 }
 
@@ -910,7 +910,7 @@ public enum GPUFrontFace
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuindexformat">WebGPU: 10.3.7 Vertex State</see>
 /// </remarks>
 [String]
-[ESName("GPUIndexFormat")]
+[Wire("GPUIndexFormat")]
 public enum GPUIndexFormat
 {
     /// <summary>
@@ -919,7 +919,7 @@ public enum GPUIndexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuindexformat-uint16">WebGPU: 10.3.7 Vertex State</see>
     /// </remarks>
-    [ESName("uint16")]
+    [Wire("uint16")]
     Uint16 = 0,
 
     /// <summary>
@@ -928,7 +928,7 @@ public enum GPUIndexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuindexformat-uint32">WebGPU: 10.3.7 Vertex State</see>
     /// </remarks>
-    [ESName("uint32")]
+    [Wire("uint32")]
     Uint32 = 1
 }
 
@@ -939,7 +939,7 @@ public enum GPUIndexFormat
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuloadop">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
 /// </remarks>
 [String]
-[ESName("GPULoadOp")]
+[Wire("GPULoadOp")]
 public enum GPULoadOp
 {
     /// <summary>
@@ -948,7 +948,7 @@ public enum GPULoadOp
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuloadop-load">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
     /// </remarks>
-    [ESName("load")]
+    [Wire("load")]
     Load = 0,
 
     /// <summary>
@@ -957,7 +957,7 @@ public enum GPULoadOp
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuloadop-clear">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
     /// </remarks>
-    [ESName("clear")]
+    [Wire("clear")]
     Clear = 1
 }
 
@@ -968,7 +968,7 @@ public enum GPULoadOp
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpumipmapfiltermode">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
 /// </remarks>
 [String]
-[ESName("GPUMipmapFilterMode")]
+[Wire("GPUMipmapFilterMode")]
 public enum GPUMipmapFilterMode
 {
     /// <summary>
@@ -977,7 +977,7 @@ public enum GPUMipmapFilterMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpumipmapfiltermode-nearest">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("nearest")]
+    [Wire("nearest")]
     Nearest = 0,
 
     /// <summary>
@@ -986,7 +986,7 @@ public enum GPUMipmapFilterMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpumipmapfiltermode-linear">WebGPU: 7.1.1 GPUSamplerDescriptor</see>
     /// </remarks>
-    [ESName("linear")]
+    [Wire("linear")]
     Linear = 1
 }
 
@@ -997,7 +997,7 @@ public enum GPUMipmapFilterMode
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpupipelineerrorreason">WebGPU: 10. Pipelines</see>
 /// </remarks>
 [String]
-[ESName("GPUPipelineErrorReason")]
+[Wire("GPUPipelineErrorReason")]
 public enum GPUPipelineErrorReason
 {
     /// <summary>
@@ -1006,7 +1006,7 @@ public enum GPUPipelineErrorReason
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelineerrorreason-validation">WebGPU: 10. Pipelines</see>
     /// </remarks>
-    [ESName("validation")]
+    [Wire("validation")]
     Validation = 0,
 
     /// <summary>
@@ -1015,7 +1015,7 @@ public enum GPUPipelineErrorReason
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelineerrorreason-internal">WebGPU: 10. Pipelines</see>
     /// </remarks>
-    [ESName("internal")]
+    [Wire("internal")]
     Internal = 1
 }
 
@@ -1026,7 +1026,7 @@ public enum GPUPipelineErrorReason
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpupowerpreference">WebGPU: 4.2.2 Adapter Selection</see>
 /// </remarks>
 [String]
-[ESName("GPUPowerPreference")]
+[Wire("GPUPowerPreference")]
 public enum GPUPowerPreference
 {
     /// <summary>
@@ -1035,7 +1035,7 @@ public enum GPUPowerPreference
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupowerpreference-low-power">WebGPU: 4.2.2 Adapter Selection</see>
     /// </remarks>
-    [ESName("low-power")]
+    [Wire("low-power")]
     LowPower = 0,
 
     /// <summary>
@@ -1044,7 +1044,7 @@ public enum GPUPowerPreference
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpupowerpreference-high-performance">WebGPU: 4.2.2 Adapter Selection</see>
     /// </remarks>
-    [ESName("high-performance")]
+    [Wire("high-performance")]
     HighPerformance = 1
 }
 
@@ -1055,7 +1055,7 @@ public enum GPUPowerPreference
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuprimitivetopology">WebGPU: 10.3.2 Primitive State</see>
 /// </remarks>
 [String]
-[ESName("GPUPrimitiveTopology")]
+[Wire("GPUPrimitiveTopology")]
 public enum GPUPrimitiveTopology
 {
     /// <summary>
@@ -1064,7 +1064,7 @@ public enum GPUPrimitiveTopology
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivetopology-point-list">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("point-list")]
+    [Wire("point-list")]
     PointList = 0,
 
     /// <summary>
@@ -1073,7 +1073,7 @@ public enum GPUPrimitiveTopology
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivetopology-line-list">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("line-list")]
+    [Wire("line-list")]
     LineList = 1,
 
     /// <summary>
@@ -1082,7 +1082,7 @@ public enum GPUPrimitiveTopology
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivetopology-line-strip">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("line-strip")]
+    [Wire("line-strip")]
     LineStrip = 2,
 
     /// <summary>
@@ -1091,7 +1091,7 @@ public enum GPUPrimitiveTopology
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivetopology-triangle-list">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("triangle-list")]
+    [Wire("triangle-list")]
     TriangleList = 3,
 
     /// <summary>
@@ -1100,7 +1100,7 @@ public enum GPUPrimitiveTopology
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivetopology-triangle-strip">WebGPU: 10.3.2 Primitive State</see>
     /// </remarks>
-    [ESName("triangle-strip")]
+    [Wire("triangle-strip")]
     TriangleStrip = 4
 }
 
@@ -1111,7 +1111,7 @@ public enum GPUPrimitiveTopology
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuquerytype">WebGPU: 20.2 QueryType</see>
 /// </remarks>
 [String]
-[ESName("GPUQueryType")]
+[Wire("GPUQueryType")]
 public enum GPUQueryType
 {
     /// <summary>
@@ -1120,7 +1120,7 @@ public enum GPUQueryType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuquerytype-occlusion">WebGPU: 20.2 QueryType</see>
     /// </remarks>
-    [ESName("occlusion")]
+    [Wire("occlusion")]
     Occlusion = 0,
 
     /// <summary>
@@ -1129,7 +1129,7 @@ public enum GPUQueryType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuquerytype-timestamp">WebGPU: 20.2 QueryType</see>
     /// </remarks>
-    [ESName("timestamp")]
+    [Wire("timestamp")]
     Timestamp = 1
 }
 
@@ -1140,7 +1140,7 @@ public enum GPUQueryType
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpusamplerbindingtype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUSamplerBindingType")]
+[Wire("GPUSamplerBindingType")]
 public enum GPUSamplerBindingType
 {
     /// <summary>
@@ -1149,7 +1149,7 @@ public enum GPUSamplerBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpusamplerbindingtype-filtering">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("filtering")]
+    [Wire("filtering")]
     Filtering = 0,
 
     /// <summary>
@@ -1158,7 +1158,7 @@ public enum GPUSamplerBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpusamplerbindingtype-non-filtering">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("non-filtering")]
+    [Wire("non-filtering")]
     NonFiltering = 1,
 
     /// <summary>
@@ -1167,7 +1167,7 @@ public enum GPUSamplerBindingType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpusamplerbindingtype-comparison">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("comparison")]
+    [Wire("comparison")]
     Comparison = 2
 }
 
@@ -1178,7 +1178,7 @@ public enum GPUSamplerBindingType
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustenciloperation">WebGPU: 10.3.6 Depth/Stencil State</see>
 /// </remarks>
 [String]
-[ESName("GPUStencilOperation")]
+[Wire("GPUStencilOperation")]
 public enum GPUStencilOperation
 {
     /// <summary>
@@ -1187,7 +1187,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-keep">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("keep")]
+    [Wire("keep")]
     Keep = 0,
 
     /// <summary>
@@ -1196,7 +1196,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-zero">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("zero")]
+    [Wire("zero")]
     Zero = 1,
 
     /// <summary>
@@ -1205,7 +1205,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-replace">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("replace")]
+    [Wire("replace")]
     Replace = 2,
 
     /// <summary>
@@ -1214,7 +1214,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-invert">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("invert")]
+    [Wire("invert")]
     Invert = 3,
 
     /// <summary>
@@ -1223,7 +1223,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-increment-clamp">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("increment-clamp")]
+    [Wire("increment-clamp")]
     IncrementClamp = 4,
 
     /// <summary>
@@ -1232,7 +1232,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-decrement-clamp">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("decrement-clamp")]
+    [Wire("decrement-clamp")]
     DecrementClamp = 5,
 
     /// <summary>
@@ -1241,7 +1241,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-increment-wrap">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("increment-wrap")]
+    [Wire("increment-wrap")]
     IncrementWrap = 6,
 
     /// <summary>
@@ -1250,7 +1250,7 @@ public enum GPUStencilOperation
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustenciloperation-decrement-wrap">WebGPU: 10.3.6 Depth/Stencil State</see>
     /// </remarks>
-    [ESName("decrement-wrap")]
+    [Wire("decrement-wrap")]
     DecrementWrap = 7
 }
 
@@ -1261,7 +1261,7 @@ public enum GPUStencilOperation
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustoragetextureaccess">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUStorageTextureAccess")]
+[Wire("GPUStorageTextureAccess")]
 public enum GPUStorageTextureAccess
 {
     /// <summary>
@@ -1270,7 +1270,7 @@ public enum GPUStorageTextureAccess
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoragetextureaccess-write-only">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("write-only")]
+    [Wire("write-only")]
     WriteOnly = 0,
 
     /// <summary>
@@ -1279,7 +1279,7 @@ public enum GPUStorageTextureAccess
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoragetextureaccess-read-only">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("read-only")]
+    [Wire("read-only")]
     ReadOnly = 1,
 
     /// <summary>
@@ -1288,7 +1288,7 @@ public enum GPUStorageTextureAccess
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoragetextureaccess-read-write">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("read-write")]
+    [Wire("read-write")]
     ReadWrite = 2
 }
 
@@ -1299,7 +1299,7 @@ public enum GPUStorageTextureAccess
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpustoreop">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
 /// </remarks>
 [String]
-[ESName("GPUStoreOp")]
+[Wire("GPUStoreOp")]
 public enum GPUStoreOp
 {
     /// <summary>
@@ -1308,7 +1308,7 @@ public enum GPUStoreOp
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoreop-store">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
     /// </remarks>
-    [ESName("store")]
+    [Wire("store")]
     Store = 0,
 
     /// <summary>
@@ -1317,7 +1317,7 @@ public enum GPUStoreOp
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoreop-discard">WebGPU: 17.1.1.3 Load &amp; Store Operations</see>
     /// </remarks>
-    [ESName("discard")]
+    [Wire("discard")]
     Discard = 1
 }
 
@@ -1328,7 +1328,7 @@ public enum GPUStoreOp
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureaspect">WebGPU: 6.2.1 Texture View Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUTextureAspect")]
+[Wire("GPUTextureAspect")]
 public enum GPUTextureAspect
 {
     /// <summary>
@@ -1337,7 +1337,7 @@ public enum GPUTextureAspect
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureaspect-all">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("all")]
+    [Wire("all")]
     All = 0,
 
     /// <summary>
@@ -1346,7 +1346,7 @@ public enum GPUTextureAspect
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureaspect-stencil-only">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("stencil-only")]
+    [Wire("stencil-only")]
     StencilOnly = 1,
 
     /// <summary>
@@ -1355,7 +1355,7 @@ public enum GPUTextureAspect
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureaspect-depth-only">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("depth-only")]
+    [Wire("depth-only")]
     DepthOnly = 2
 }
 
@@ -1366,7 +1366,7 @@ public enum GPUTextureAspect
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputexturedimension">WebGPU: 6.1.1 GPUTextureDescriptor</see>
 /// </remarks>
 [String]
-[ESName("GPUTextureDimension")]
+[Wire("GPUTextureDimension")]
 public enum GPUTextureDimension
 {
     /// <summary>
@@ -1375,7 +1375,7 @@ public enum GPUTextureDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-1d">WebGPU: 6.1.1 GPUTextureDescriptor</see>
     /// </remarks>
-    [ESName("1d")]
+    [Wire("1d")]
     _1d = 0,
 
     /// <summary>
@@ -1384,7 +1384,7 @@ public enum GPUTextureDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-2d">WebGPU: 6.1.1 GPUTextureDescriptor</see>
     /// </remarks>
-    [ESName("2d")]
+    [Wire("2d")]
     _2d = 1,
 
     /// <summary>
@@ -1393,7 +1393,7 @@ public enum GPUTextureDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-3d">WebGPU: 6.1.1 GPUTextureDescriptor</see>
     /// </remarks>
-    [ESName("3d")]
+    [Wire("3d")]
     _3d = 2
 }
 
@@ -1404,7 +1404,7 @@ public enum GPUTextureDimension
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureformat">WebGPU: 6.3 Texture Formats</see>
 /// </remarks>
 [String]
-[ESName("GPUTextureFormat")]
+[Wire("GPUTextureFormat")]
 public enum GPUTextureFormat
 {
     /// <summary>
@@ -1413,7 +1413,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r8unorm")]
+    [Wire("r8unorm")]
     R8unorm = 0,
 
     /// <summary>
@@ -1422,7 +1422,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r8snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r8snorm")]
+    [Wire("r8snorm")]
     R8snorm = 1,
 
     /// <summary>
@@ -1431,7 +1431,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r8uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r8uint")]
+    [Wire("r8uint")]
     R8uint = 2,
 
     /// <summary>
@@ -1440,7 +1440,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r8sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r8sint")]
+    [Wire("r8sint")]
     R8sint = 3,
 
     /// <summary>
@@ -1449,7 +1449,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r16unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r16unorm")]
+    [Wire("r16unorm")]
     R16unorm = 4,
 
     /// <summary>
@@ -1458,7 +1458,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r16snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r16snorm")]
+    [Wire("r16snorm")]
     R16snorm = 5,
 
     /// <summary>
@@ -1467,7 +1467,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r16uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r16uint")]
+    [Wire("r16uint")]
     R16uint = 6,
 
     /// <summary>
@@ -1476,7 +1476,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r16sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r16sint")]
+    [Wire("r16sint")]
     R16sint = 7,
 
     /// <summary>
@@ -1485,7 +1485,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r16float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r16float")]
+    [Wire("r16float")]
     R16float = 8,
 
     /// <summary>
@@ -1494,7 +1494,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg8unorm")]
+    [Wire("rg8unorm")]
     Rg8unorm = 9,
 
     /// <summary>
@@ -1503,7 +1503,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg8snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg8snorm")]
+    [Wire("rg8snorm")]
     Rg8snorm = 10,
 
     /// <summary>
@@ -1512,7 +1512,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg8uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg8uint")]
+    [Wire("rg8uint")]
     Rg8uint = 11,
 
     /// <summary>
@@ -1521,7 +1521,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg8sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg8sint")]
+    [Wire("rg8sint")]
     Rg8sint = 12,
 
     /// <summary>
@@ -1530,7 +1530,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r32uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r32uint")]
+    [Wire("r32uint")]
     R32uint = 13,
 
     /// <summary>
@@ -1539,7 +1539,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r32sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r32sint")]
+    [Wire("r32sint")]
     R32sint = 14,
 
     /// <summary>
@@ -1548,7 +1548,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-r32float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("r32float")]
+    [Wire("r32float")]
     R32float = 15,
 
     /// <summary>
@@ -1557,7 +1557,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg16unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg16unorm")]
+    [Wire("rg16unorm")]
     Rg16unorm = 16,
 
     /// <summary>
@@ -1566,7 +1566,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg16snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg16snorm")]
+    [Wire("rg16snorm")]
     Rg16snorm = 17,
 
     /// <summary>
@@ -1575,7 +1575,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg16uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg16uint")]
+    [Wire("rg16uint")]
     Rg16uint = 18,
 
     /// <summary>
@@ -1584,7 +1584,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg16sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg16sint")]
+    [Wire("rg16sint")]
     Rg16sint = 19,
 
     /// <summary>
@@ -1593,7 +1593,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg16float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg16float")]
+    [Wire("rg16float")]
     Rg16float = 20,
 
     /// <summary>
@@ -1602,7 +1602,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba8unorm")]
+    [Wire("rgba8unorm")]
     Rgba8unorm = 21,
 
     /// <summary>
@@ -1611,7 +1611,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba8unorm-srgb")]
+    [Wire("rgba8unorm-srgb")]
     Rgba8unormSrgb = 22,
 
     /// <summary>
@@ -1620,7 +1620,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba8snorm")]
+    [Wire("rgba8snorm")]
     Rgba8snorm = 23,
 
     /// <summary>
@@ -1629,7 +1629,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba8uint")]
+    [Wire("rgba8uint")]
     Rgba8uint = 24,
 
     /// <summary>
@@ -1638,7 +1638,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba8sint")]
+    [Wire("rgba8sint")]
     Rgba8sint = 25,
 
     /// <summary>
@@ -1647,7 +1647,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bgra8unorm")]
+    [Wire("bgra8unorm")]
     Bgra8unorm = 26,
 
     /// <summary>
@@ -1656,7 +1656,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bgra8unorm-srgb")]
+    [Wire("bgra8unorm-srgb")]
     Bgra8unormSrgb = 27,
 
     /// <summary>
@@ -1665,7 +1665,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgb9e5ufloat">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgb9e5ufloat")]
+    [Wire("rgb9e5ufloat")]
     Rgb9e5ufloat = 28,
 
     /// <summary>
@@ -1674,7 +1674,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgb10a2uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgb10a2uint")]
+    [Wire("rgb10a2uint")]
     Rgb10a2uint = 29,
 
     /// <summary>
@@ -1683,7 +1683,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgb10a2unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgb10a2unorm")]
+    [Wire("rgb10a2unorm")]
     Rgb10a2unorm = 30,
 
     /// <summary>
@@ -1692,7 +1692,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg11b10ufloat">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg11b10ufloat")]
+    [Wire("rg11b10ufloat")]
     Rg11b10ufloat = 31,
 
     /// <summary>
@@ -1701,7 +1701,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg32uint")]
+    [Wire("rg32uint")]
     Rg32uint = 32,
 
     /// <summary>
@@ -1710,7 +1710,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg32sint")]
+    [Wire("rg32sint")]
     Rg32sint = 33,
 
     /// <summary>
@@ -1719,7 +1719,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rg32float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rg32float")]
+    [Wire("rg32float")]
     Rg32float = 34,
 
     /// <summary>
@@ -1728,7 +1728,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba16unorm")]
+    [Wire("rgba16unorm")]
     Rgba16unorm = 35,
 
     /// <summary>
@@ -1737,7 +1737,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba16snorm")]
+    [Wire("rgba16snorm")]
     Rgba16snorm = 36,
 
     /// <summary>
@@ -1746,7 +1746,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba16uint")]
+    [Wire("rgba16uint")]
     Rgba16uint = 37,
 
     /// <summary>
@@ -1755,7 +1755,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba16sint")]
+    [Wire("rgba16sint")]
     Rgba16sint = 38,
 
     /// <summary>
@@ -1764,7 +1764,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba16float")]
+    [Wire("rgba16float")]
     Rgba16float = 39,
 
     /// <summary>
@@ -1773,7 +1773,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32uint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba32uint")]
+    [Wire("rgba32uint")]
     Rgba32uint = 40,
 
     /// <summary>
@@ -1782,7 +1782,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32sint">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba32sint")]
+    [Wire("rgba32sint")]
     Rgba32sint = 41,
 
     /// <summary>
@@ -1791,7 +1791,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba32float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("rgba32float")]
+    [Wire("rgba32float")]
     Rgba32float = 42,
 
     /// <summary>
@@ -1800,7 +1800,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("stencil8")]
+    [Wire("stencil8")]
     Stencil8 = 43,
 
     /// <summary>
@@ -1809,7 +1809,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth16unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("depth16unorm")]
+    [Wire("depth16unorm")]
     Depth16unorm = 44,
 
     /// <summary>
@@ -1818,7 +1818,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth24plus">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("depth24plus")]
+    [Wire("depth24plus")]
     Depth24plus = 45,
 
     /// <summary>
@@ -1827,7 +1827,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth24plus-stencil8">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("depth24plus-stencil8")]
+    [Wire("depth24plus-stencil8")]
     Depth24plusStencil8 = 46,
 
     /// <summary>
@@ -1836,7 +1836,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth32float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("depth32float")]
+    [Wire("depth32float")]
     Depth32float = 47,
 
     /// <summary>
@@ -1845,7 +1845,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-depth32float-stencil8">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("depth32float-stencil8")]
+    [Wire("depth32float-stencil8")]
     Depth32floatStencil8 = 48,
 
     /// <summary>
@@ -1854,7 +1854,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc1-rgba-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc1-rgba-unorm")]
+    [Wire("bc1-rgba-unorm")]
     Bc1RgbaUnorm = 49,
 
     /// <summary>
@@ -1863,7 +1863,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc1-rgba-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc1-rgba-unorm-srgb")]
+    [Wire("bc1-rgba-unorm-srgb")]
     Bc1RgbaUnormSrgb = 50,
 
     /// <summary>
@@ -1872,7 +1872,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc2-rgba-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc2-rgba-unorm")]
+    [Wire("bc2-rgba-unorm")]
     Bc2RgbaUnorm = 51,
 
     /// <summary>
@@ -1881,7 +1881,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc2-rgba-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc2-rgba-unorm-srgb")]
+    [Wire("bc2-rgba-unorm-srgb")]
     Bc2RgbaUnormSrgb = 52,
 
     /// <summary>
@@ -1890,7 +1890,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc3-rgba-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc3-rgba-unorm")]
+    [Wire("bc3-rgba-unorm")]
     Bc3RgbaUnorm = 53,
 
     /// <summary>
@@ -1899,7 +1899,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc3-rgba-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc3-rgba-unorm-srgb")]
+    [Wire("bc3-rgba-unorm-srgb")]
     Bc3RgbaUnormSrgb = 54,
 
     /// <summary>
@@ -1908,7 +1908,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc4-r-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc4-r-unorm")]
+    [Wire("bc4-r-unorm")]
     Bc4RUnorm = 55,
 
     /// <summary>
@@ -1917,7 +1917,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc4-r-snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc4-r-snorm")]
+    [Wire("bc4-r-snorm")]
     Bc4RSnorm = 56,
 
     /// <summary>
@@ -1926,7 +1926,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc5-rg-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc5-rg-unorm")]
+    [Wire("bc5-rg-unorm")]
     Bc5RgUnorm = 57,
 
     /// <summary>
@@ -1935,7 +1935,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc5-rg-snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc5-rg-snorm")]
+    [Wire("bc5-rg-snorm")]
     Bc5RgSnorm = 58,
 
     /// <summary>
@@ -1944,7 +1944,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc6h-rgb-ufloat">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc6h-rgb-ufloat")]
+    [Wire("bc6h-rgb-ufloat")]
     Bc6hRgbUfloat = 59,
 
     /// <summary>
@@ -1953,7 +1953,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc6h-rgb-float">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc6h-rgb-float")]
+    [Wire("bc6h-rgb-float")]
     Bc6hRgbFloat = 60,
 
     /// <summary>
@@ -1962,7 +1962,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc7-rgba-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc7-rgba-unorm")]
+    [Wire("bc7-rgba-unorm")]
     Bc7RgbaUnorm = 61,
 
     /// <summary>
@@ -1971,7 +1971,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bc7-rgba-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("bc7-rgba-unorm-srgb")]
+    [Wire("bc7-rgba-unorm-srgb")]
     Bc7RgbaUnormSrgb = 62,
 
     /// <summary>
@@ -1980,7 +1980,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgb8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgb8unorm")]
+    [Wire("etc2-rgb8unorm")]
     Etc2Rgb8unorm = 63,
 
     /// <summary>
@@ -1989,7 +1989,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgb8unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgb8unorm-srgb")]
+    [Wire("etc2-rgb8unorm-srgb")]
     Etc2Rgb8unormSrgb = 64,
 
     /// <summary>
@@ -1998,7 +1998,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgb8a1unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgb8a1unorm")]
+    [Wire("etc2-rgb8a1unorm")]
     Etc2Rgb8a1unorm = 65,
 
     /// <summary>
@@ -2007,7 +2007,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgb8a1unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgb8a1unorm-srgb")]
+    [Wire("etc2-rgb8a1unorm-srgb")]
     Etc2Rgb8a1unormSrgb = 66,
 
     /// <summary>
@@ -2016,7 +2016,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgba8unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgba8unorm")]
+    [Wire("etc2-rgba8unorm")]
     Etc2Rgba8unorm = 67,
 
     /// <summary>
@@ -2025,7 +2025,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-etc2-rgba8unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("etc2-rgba8unorm-srgb")]
+    [Wire("etc2-rgba8unorm-srgb")]
     Etc2Rgba8unormSrgb = 68,
 
     /// <summary>
@@ -2034,7 +2034,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-eac-r11unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("eac-r11unorm")]
+    [Wire("eac-r11unorm")]
     EacR11unorm = 69,
 
     /// <summary>
@@ -2043,7 +2043,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-eac-r11snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("eac-r11snorm")]
+    [Wire("eac-r11snorm")]
     EacR11snorm = 70,
 
     /// <summary>
@@ -2052,7 +2052,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-eac-rg11unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("eac-rg11unorm")]
+    [Wire("eac-rg11unorm")]
     EacRg11unorm = 71,
 
     /// <summary>
@@ -2061,7 +2061,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-eac-rg11snorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("eac-rg11snorm")]
+    [Wire("eac-rg11snorm")]
     EacRg11snorm = 72,
 
     /// <summary>
@@ -2070,7 +2070,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-4x4-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-4x4-unorm")]
+    [Wire("astc-4x4-unorm")]
     Astc4x4Unorm = 73,
 
     /// <summary>
@@ -2079,7 +2079,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-4x4-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-4x4-unorm-srgb")]
+    [Wire("astc-4x4-unorm-srgb")]
     Astc4x4UnormSrgb = 74,
 
     /// <summary>
@@ -2088,7 +2088,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-5x4-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-5x4-unorm")]
+    [Wire("astc-5x4-unorm")]
     Astc5x4Unorm = 75,
 
     /// <summary>
@@ -2097,7 +2097,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-5x4-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-5x4-unorm-srgb")]
+    [Wire("astc-5x4-unorm-srgb")]
     Astc5x4UnormSrgb = 76,
 
     /// <summary>
@@ -2106,7 +2106,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-5x5-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-5x5-unorm")]
+    [Wire("astc-5x5-unorm")]
     Astc5x5Unorm = 77,
 
     /// <summary>
@@ -2115,7 +2115,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-5x5-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-5x5-unorm-srgb")]
+    [Wire("astc-5x5-unorm-srgb")]
     Astc5x5UnormSrgb = 78,
 
     /// <summary>
@@ -2124,7 +2124,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-6x5-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-6x5-unorm")]
+    [Wire("astc-6x5-unorm")]
     Astc6x5Unorm = 79,
 
     /// <summary>
@@ -2133,7 +2133,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-6x5-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-6x5-unorm-srgb")]
+    [Wire("astc-6x5-unorm-srgb")]
     Astc6x5UnormSrgb = 80,
 
     /// <summary>
@@ -2142,7 +2142,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-6x6-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-6x6-unorm")]
+    [Wire("astc-6x6-unorm")]
     Astc6x6Unorm = 81,
 
     /// <summary>
@@ -2151,7 +2151,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-6x6-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-6x6-unorm-srgb")]
+    [Wire("astc-6x6-unorm-srgb")]
     Astc6x6UnormSrgb = 82,
 
     /// <summary>
@@ -2160,7 +2160,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x5-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x5-unorm")]
+    [Wire("astc-8x5-unorm")]
     Astc8x5Unorm = 83,
 
     /// <summary>
@@ -2169,7 +2169,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x5-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x5-unorm-srgb")]
+    [Wire("astc-8x5-unorm-srgb")]
     Astc8x5UnormSrgb = 84,
 
     /// <summary>
@@ -2178,7 +2178,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x6-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x6-unorm")]
+    [Wire("astc-8x6-unorm")]
     Astc8x6Unorm = 85,
 
     /// <summary>
@@ -2187,7 +2187,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x6-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x6-unorm-srgb")]
+    [Wire("astc-8x6-unorm-srgb")]
     Astc8x6UnormSrgb = 86,
 
     /// <summary>
@@ -2196,7 +2196,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x8-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x8-unorm")]
+    [Wire("astc-8x8-unorm")]
     Astc8x8Unorm = 87,
 
     /// <summary>
@@ -2205,7 +2205,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-8x8-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-8x8-unorm-srgb")]
+    [Wire("astc-8x8-unorm-srgb")]
     Astc8x8UnormSrgb = 88,
 
     /// <summary>
@@ -2214,7 +2214,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x5-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x5-unorm")]
+    [Wire("astc-10x5-unorm")]
     Astc10x5Unorm = 89,
 
     /// <summary>
@@ -2223,7 +2223,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x5-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x5-unorm-srgb")]
+    [Wire("astc-10x5-unorm-srgb")]
     Astc10x5UnormSrgb = 90,
 
     /// <summary>
@@ -2232,7 +2232,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x6-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x6-unorm")]
+    [Wire("astc-10x6-unorm")]
     Astc10x6Unorm = 91,
 
     /// <summary>
@@ -2241,7 +2241,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x6-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x6-unorm-srgb")]
+    [Wire("astc-10x6-unorm-srgb")]
     Astc10x6UnormSrgb = 92,
 
     /// <summary>
@@ -2250,7 +2250,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x8-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x8-unorm")]
+    [Wire("astc-10x8-unorm")]
     Astc10x8Unorm = 93,
 
     /// <summary>
@@ -2259,7 +2259,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x8-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x8-unorm-srgb")]
+    [Wire("astc-10x8-unorm-srgb")]
     Astc10x8UnormSrgb = 94,
 
     /// <summary>
@@ -2268,7 +2268,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x10-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x10-unorm")]
+    [Wire("astc-10x10-unorm")]
     Astc10x10Unorm = 95,
 
     /// <summary>
@@ -2277,7 +2277,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-10x10-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-10x10-unorm-srgb")]
+    [Wire("astc-10x10-unorm-srgb")]
     Astc10x10UnormSrgb = 96,
 
     /// <summary>
@@ -2286,7 +2286,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-12x10-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-12x10-unorm")]
+    [Wire("astc-12x10-unorm")]
     Astc12x10Unorm = 97,
 
     /// <summary>
@@ -2295,7 +2295,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-12x10-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-12x10-unorm-srgb")]
+    [Wire("astc-12x10-unorm-srgb")]
     Astc12x10UnormSrgb = 98,
 
     /// <summary>
@@ -2304,7 +2304,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-12x12-unorm">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-12x12-unorm")]
+    [Wire("astc-12x12-unorm")]
     Astc12x12Unorm = 99,
 
     /// <summary>
@@ -2313,7 +2313,7 @@ public enum GPUTextureFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-astc-12x12-unorm-srgb">WebGPU: 6.3 Texture Formats</see>
     /// </remarks>
-    [ESName("astc-12x12-unorm-srgb")]
+    [Wire("astc-12x12-unorm-srgb")]
     Astc12x12UnormSrgb = 100
 }
 
@@ -2324,7 +2324,7 @@ public enum GPUTextureFormat
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputexturesampletype">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUTextureSampleType")]
+[Wire("GPUTextureSampleType")]
 public enum GPUTextureSampleType
 {
     /// <summary>
@@ -2333,7 +2333,7 @@ public enum GPUTextureSampleType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-float">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("float")]
+    [Wire("float")]
     Float = 0,
 
     /// <summary>
@@ -2342,7 +2342,7 @@ public enum GPUTextureSampleType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-unfilterable-float">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("unfilterable-float")]
+    [Wire("unfilterable-float")]
     UnfilterableFloat = 1,
 
     /// <summary>
@@ -2351,7 +2351,7 @@ public enum GPUTextureSampleType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-depth">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("depth")]
+    [Wire("depth")]
     Depth = 2,
 
     /// <summary>
@@ -2360,7 +2360,7 @@ public enum GPUTextureSampleType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-sint">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("sint")]
+    [Wire("sint")]
     Sint = 3,
 
     /// <summary>
@@ -2369,7 +2369,7 @@ public enum GPUTextureSampleType
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturesampletype-uint">WebGPU: 8.1.1 Bind Group Layout Creation</see>
     /// </remarks>
-    [ESName("uint")]
+    [Wire("uint")]
     Uint = 4
 }
 
@@ -2380,7 +2380,7 @@ public enum GPUTextureSampleType
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gputextureviewdimension">WebGPU: 6.2.1 Texture View Creation</see>
 /// </remarks>
 [String]
-[ESName("GPUTextureViewDimension")]
+[Wire("GPUTextureViewDimension")]
 public enum GPUTextureViewDimension
 {
     /// <summary>
@@ -2389,7 +2389,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-1d">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("1d")]
+    [Wire("1d")]
     _1d = 0,
 
     /// <summary>
@@ -2398,7 +2398,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-2d">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("2d")]
+    [Wire("2d")]
     _2d = 1,
 
     /// <summary>
@@ -2407,7 +2407,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-2d-array">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("2d-array")]
+    [Wire("2d-array")]
     _2dArray = 2,
 
     /// <summary>
@@ -2416,7 +2416,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-cube">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("cube")]
+    [Wire("cube")]
     Cube = 3,
 
     /// <summary>
@@ -2425,7 +2425,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-cube-array">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("cube-array")]
+    [Wire("cube-array")]
     CubeArray = 4,
 
     /// <summary>
@@ -2434,7 +2434,7 @@ public enum GPUTextureViewDimension
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdimension-3d">WebGPU: 6.2.1 Texture View Creation</see>
     /// </remarks>
-    [ESName("3d")]
+    [Wire("3d")]
     _3d = 5
 }
 
@@ -2445,7 +2445,7 @@ public enum GPUTextureViewDimension
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuvertexformat">WebGPU: 10.3.7.1 Vertex Formats</see>
 /// </remarks>
 [String]
-[ESName("GPUVertexFormat")]
+[Wire("GPUVertexFormat")]
 public enum GPUVertexFormat
 {
     /// <summary>
@@ -2454,7 +2454,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint8">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint8")]
+    [Wire("uint8")]
     Uint8 = 0,
 
     /// <summary>
@@ -2463,7 +2463,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint8x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint8x2")]
+    [Wire("uint8x2")]
     Uint8x2 = 1,
 
     /// <summary>
@@ -2472,7 +2472,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint8x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint8x4")]
+    [Wire("uint8x4")]
     Uint8x4 = 2,
 
     /// <summary>
@@ -2481,7 +2481,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint8">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint8")]
+    [Wire("sint8")]
     Sint8 = 3,
 
     /// <summary>
@@ -2490,7 +2490,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint8x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint8x2")]
+    [Wire("sint8x2")]
     Sint8x2 = 4,
 
     /// <summary>
@@ -2499,7 +2499,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint8x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint8x4")]
+    [Wire("sint8x4")]
     Sint8x4 = 5,
 
     /// <summary>
@@ -2508,7 +2508,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm8">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm8")]
+    [Wire("unorm8")]
     Unorm8 = 6,
 
     /// <summary>
@@ -2517,7 +2517,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm8x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm8x2")]
+    [Wire("unorm8x2")]
     Unorm8x2 = 7,
 
     /// <summary>
@@ -2526,7 +2526,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm8x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm8x4")]
+    [Wire("unorm8x4")]
     Unorm8x4 = 8,
 
     /// <summary>
@@ -2535,7 +2535,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm8">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm8")]
+    [Wire("snorm8")]
     Snorm8 = 9,
 
     /// <summary>
@@ -2544,7 +2544,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm8x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm8x2")]
+    [Wire("snorm8x2")]
     Snorm8x2 = 10,
 
     /// <summary>
@@ -2553,7 +2553,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm8x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm8x4")]
+    [Wire("snorm8x4")]
     Snorm8x4 = 11,
 
     /// <summary>
@@ -2562,7 +2562,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint16">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint16")]
+    [Wire("uint16")]
     Uint16 = 12,
 
     /// <summary>
@@ -2571,7 +2571,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint16x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint16x2")]
+    [Wire("uint16x2")]
     Uint16x2 = 13,
 
     /// <summary>
@@ -2580,7 +2580,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint16x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint16x4")]
+    [Wire("uint16x4")]
     Uint16x4 = 14,
 
     /// <summary>
@@ -2589,7 +2589,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint16">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint16")]
+    [Wire("sint16")]
     Sint16 = 15,
 
     /// <summary>
@@ -2598,7 +2598,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint16x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint16x2")]
+    [Wire("sint16x2")]
     Sint16x2 = 16,
 
     /// <summary>
@@ -2607,7 +2607,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint16x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint16x4")]
+    [Wire("sint16x4")]
     Sint16x4 = 17,
 
     /// <summary>
@@ -2616,7 +2616,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm16">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm16")]
+    [Wire("unorm16")]
     Unorm16 = 18,
 
     /// <summary>
@@ -2625,7 +2625,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm16x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm16x2")]
+    [Wire("unorm16x2")]
     Unorm16x2 = 19,
 
     /// <summary>
@@ -2634,7 +2634,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm16x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm16x4")]
+    [Wire("unorm16x4")]
     Unorm16x4 = 20,
 
     /// <summary>
@@ -2643,7 +2643,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm16">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm16")]
+    [Wire("snorm16")]
     Snorm16 = 21,
 
     /// <summary>
@@ -2652,7 +2652,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm16x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm16x2")]
+    [Wire("snorm16x2")]
     Snorm16x2 = 22,
 
     /// <summary>
@@ -2661,7 +2661,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm16x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm16x4")]
+    [Wire("snorm16x4")]
     Snorm16x4 = 23,
 
     /// <summary>
@@ -2670,7 +2670,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float16">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float16")]
+    [Wire("float16")]
     Float16 = 24,
 
     /// <summary>
@@ -2679,7 +2679,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float16x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float16x2")]
+    [Wire("float16x2")]
     Float16x2 = 25,
 
     /// <summary>
@@ -2688,7 +2688,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float16x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float16x4")]
+    [Wire("float16x4")]
     Float16x4 = 26,
 
     /// <summary>
@@ -2697,7 +2697,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float32">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float32")]
+    [Wire("float32")]
     Float32 = 27,
 
     /// <summary>
@@ -2706,7 +2706,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float32x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float32x2")]
+    [Wire("float32x2")]
     Float32x2 = 28,
 
     /// <summary>
@@ -2715,7 +2715,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float32x3">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float32x3")]
+    [Wire("float32x3")]
     Float32x3 = 29,
 
     /// <summary>
@@ -2724,7 +2724,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-float32x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("float32x4")]
+    [Wire("float32x4")]
     Float32x4 = 30,
 
     /// <summary>
@@ -2733,7 +2733,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint32">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint32")]
+    [Wire("uint32")]
     Uint32 = 31,
 
     /// <summary>
@@ -2742,7 +2742,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint32x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint32x2")]
+    [Wire("uint32x2")]
     Uint32x2 = 32,
 
     /// <summary>
@@ -2751,7 +2751,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint32x3">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint32x3")]
+    [Wire("uint32x3")]
     Uint32x3 = 33,
 
     /// <summary>
@@ -2760,7 +2760,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-uint32x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("uint32x4")]
+    [Wire("uint32x4")]
     Uint32x4 = 34,
 
     /// <summary>
@@ -2769,7 +2769,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint32">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint32")]
+    [Wire("sint32")]
     Sint32 = 35,
 
     /// <summary>
@@ -2778,7 +2778,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint32x2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint32x2")]
+    [Wire("sint32x2")]
     Sint32x2 = 36,
 
     /// <summary>
@@ -2787,7 +2787,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint32x3">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint32x3")]
+    [Wire("sint32x3")]
     Sint32x3 = 37,
 
     /// <summary>
@@ -2796,7 +2796,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-sint32x4">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("sint32x4")]
+    [Wire("sint32x4")]
     Sint32x4 = 38,
 
     /// <summary>
@@ -2805,7 +2805,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm10-10-10-2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm10-10-10-2")]
+    [Wire("unorm10-10-10-2")]
     Unorm1010102 = 39,
 
     /// <summary>
@@ -2814,7 +2814,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-unorm8x4-bgra">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("unorm8x4-bgra")]
+    [Wire("unorm8x4-bgra")]
     Unorm8x4Bgra = 40,
 
     /// <summary>
@@ -2823,7 +2823,7 @@ public enum GPUVertexFormat
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexformat-snorm10-10-10-2">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("snorm10-10-10-2")]
+    [Wire("snorm10-10-10-2")]
     Snorm1010102 = 41
 }
 
@@ -2834,7 +2834,7 @@ public enum GPUVertexFormat
 /// <see href="https://gpuweb.github.io/gpuweb/#enumdef-gpuvertexstepmode">WebGPU: 10.3.7.1 Vertex Formats</see>
 /// </remarks>
 [String]
-[ESName("GPUVertexStepMode")]
+[Wire("GPUVertexStepMode")]
 public enum GPUVertexStepMode
 {
     /// <summary>
@@ -2843,7 +2843,7 @@ public enum GPUVertexStepMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexstepmode-vertex">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("vertex")]
+    [Wire("vertex")]
     Vertex = 0,
 
     /// <summary>
@@ -2852,6 +2852,6 @@ public enum GPUVertexStepMode
     /// <remarks>
     /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexstepmode-instance">WebGPU: 10.3.7.1 Vertex Formats</see>
     /// </remarks>
-    [ESName("instance")]
+    [Wire("instance")]
     Instance = 1
 }

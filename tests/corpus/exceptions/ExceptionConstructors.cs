@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("exception-constructors.js")]
+[Chunk("exception-constructors.js")]
 public static class ExceptionConstructors
 {
     public static void ThrowNested()

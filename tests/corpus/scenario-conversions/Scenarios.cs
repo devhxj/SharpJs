@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-conversions.js")]
+[Chunk("scenario-conversions.js")]
 public static class ConversionCases
 {
     public static sbyte Checked_uint_sbyte(uint value) => checked((sbyte)value);

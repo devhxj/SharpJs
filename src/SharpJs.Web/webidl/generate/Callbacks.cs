@@ -644,7 +644,7 @@ public sealed record EventListenerLiteral
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Web Docs: EventListener.handleEvent</see>
     /// </remarks>
-    [ESName("handleEvent")]
+    [Wire("handleEvent")]
     public HandleEventCallback? HandleEvent { get; set; }
 }
 
@@ -790,7 +790,7 @@ public sealed record NodeFilterLiteral
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter.acceptNode</see>
     /// </remarks>
-    [ESName("acceptNode")]
+    [Wire("acceptNode")]
     public AcceptNodeCallback? AcceptNode { get; set; }
 }
 
@@ -808,6 +808,6 @@ public sealed record XPathNSResolverLiteral
     /// <remarks>
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI">MDN Web Docs: XPathNSResolver.lookupNamespaceURI</see>
     /// </remarks>
-    [ESName("lookupNamespaceURI")]
+    [Wire("lookupNamespaceURI")]
     public LookupNamespaceURICallback? LookupNamespaceURI { get; set; }
 }

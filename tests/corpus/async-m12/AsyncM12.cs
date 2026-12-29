@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("async-m12.js")]
+[Chunk("async-m12.js")]
 public static class AsyncM12
 {
     public static async Task<int> WhenAllInts(int a, int b)

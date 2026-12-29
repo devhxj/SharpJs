@@ -151,7 +151,7 @@ internal sealed partial class PreviewBindingEmitter
         var abstractKeyword = inheritances.Length == 0 && bodyMembers.Count == 0 && isInheritedByOtherType ? " abstract" : string.Empty;
         var builder = new StringBuilder();
         AppendDocumentation(builder, SelectDocumentation(declarations));
-        builder.AppendLine("[ESHost]");
+        builder.AppendLine("[Realm]");
         builder.AppendLine($"public{abstractKeyword}{partialKeyword} class {className}{primaryConstructor}{inheritanceClause}");
         builder.AppendLine("{");
         if (bodyMembers.Count > 0)
@@ -192,7 +192,7 @@ internal sealed partial class PreviewBindingEmitter
         var partialKeyword = declarations.Any(static declaration => declaration.Partial == true) ? " partial" : string.Empty;
         var builder = new StringBuilder();
         AppendDocumentation(builder, SelectDocumentation(declarations));
-        builder.AppendLine("[ESHost]");
+        builder.AppendLine("[Realm]");
         builder.AppendLine($"public static{partialKeyword} class {className}");
         builder.AppendLine("{");
         if (bodyMembers.Count > 0)

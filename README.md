@@ -27,12 +27,12 @@
 
 ## 在 JavaScript 中调用 C#
 
-用 `[ESModule]` 指定模块路径，SharpJs 会把公开的静态方法导出为 JavaScript 函数。浏览器和 Node.js 都能直接加载生成的模块，无需安装 .NET 运行时。
+用 `[Chunk]` 指定模块路径，SharpJs 会把公开的静态方法导出为 JavaScript 函数。浏览器和 Node.js 都能直接加载生成的模块，无需安装 .NET 运行时。
 
 ```csharp
 using SharpJs.Web;
 
-[ESModule("features/greetings.js")]
+[Chunk("features/greetings.js")]
 public static class Greetings
 {
     public static string Create(string name) => $"Hello, {name}";
@@ -90,7 +90,7 @@ export function Create(name: string): string;
 
 ## 接入自己的项目
 
-业务项目引用 [SharpJs.Web](src/SharpJs.Web/SharpJs.Web.csproj)，用 `[ESName]` 自定义导出名，用 `[ESInline]` 为 `extern` 成员提供 JavaScript 表达式。跨模块调用直接写 C#，SharpJs 会生成对应的 `import`。[跨模块示例](tests/corpus/two-modules/A.cs)
+业务项目引用 [SharpJs.Web](src/SharpJs.Web/SharpJs.Web.csproj)，用 `[Wire]` 自定义导出名，用 `[Snippet]` 为 `extern` 成员提供 JavaScript 表达式。跨模块调用直接写 C#，SharpJs 会生成对应的 `import`。[跨模块示例](tests/corpus/two-modules/A.cs)
 
 导入 [SharpJs.targets](src/SharpJs.Compiler/build/SharpJs.targets) 后，`dotnet build` 会在生成程序集后增量编译 JavaScript。每个应用请使用独立的输出目录，后续构建会按 `.sharpjs.hash` 清理过期产物。
 
@@ -111,7 +111,9 @@ SharpJs 读取 `dotnet build` 生成的实现程序集。应用、引用库、.N
 
 可以直接调用受支持的 .NET API。白名单可逐个重载改善生成代码的可读性和性能。关闭优化后，基础 ILAst 翻译和平台适配仍然有效。部分框架方法尚未支持，详见[框架支持范围](docs/CIL-FIRST.md#框架-il-的当前边界)。
 
-纯数据 `record class` 可以生成对象字面量。需要类型身份、虚分派或自定义行为的记录保留托管语义。`record struct` 按值复制。枚举默认输出 `number`，标注 `[String]` 后在 JS 边界输出文本，可用 `[ESName]` 指定成员拼写。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
+`SharpJs.Web` 用 `[Realm]` 标记宿主作用域，用 `[Pack]` 让 `Promise.all(items)` 接收整个数组。两个特性均已公开，编译器只在内置 Web 程序集中解释它们。[原生声明规则](docs/JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)
+
+纯数据 `record class` 可以生成对象字面量。需要类型身份、虚分派或自定义行为的记录保留托管语义。`record struct` 按值复制。枚举默认输出 `number`，标注 `[String]` 后在 JS 边界输出文本，可用 `[Wire]` 指定成员拼写。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影) · [枚举投影](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)
 
 ## 相关文档
 

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private readonly struct Offset(int value) : IAdditionOperators<Offset, Offset, Offset>

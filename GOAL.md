@@ -11,7 +11,7 @@
 
 ## 0. 摘要
 
-SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生成可直接导入的 ES2022 模块和配套类型声明。首要目标是正确执行更多真实程序，并生成清晰、精简的 JavaScript。CIL 语义依据 ECMA-335，托管行为对照 CoreCLR。公开边界按 §4 验证 JS 值、类型与宿主交互。
+SharpJs 从实现程序集读取 CIL，以 `[Chunk]` 静态类为入口，生成可直接导入的 ES2022 模块和配套类型声明。首要目标是正确执行更多真实程序，并生成清晰、精简的 JavaScript。CIL 语义依据 ECMA-335，托管行为对照 CoreCLR。公开边界按 §4 验证 JS 值、类型与宿主交互。
 
 **用户、NuGet、BCL 和自举模块中的可编译方法体共用 CIL → ILAst → ESTree。** 基础翻译与平台适配保证程序可执行。白名单在已关联语义的 ILAst 上逐步改善生成代码的可读性和性能，有托管实现的重载同样可以优化。详见 [D6、D8 的实现指导](docs/CIL-FIRST.md)。
 
@@ -74,15 +74,17 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 ### 4.1 特性表与使用范围（O1 已关闭）
 
-业务项目的 SharpJs 编译引用只有 `SharpJs.Web`。CLI、分析器和 MSBuild 集成在工具侧运行。编译器和 `SharpJs.BCL`不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
+业务项目的 SharpJs 编译引用只有 `SharpJs.Web`。CLI、分析器和 MSBuild 集成在工具侧运行。编译器和 `SharpJs.BCL` 不进入业务项目的编译引用或部署目录。模块之间的引用由 CIL 调用和字段访问确定。
 
-| 特性 | 目标 | 语义 |
+| 公开特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESModuleAttribute("path.js")`（定义于 `SharpJs.Web`） | 静态类 | 声明一个模块：必填输出路径、导出面、私有状态、初始化 |
-| `SharpJs.Web.ESInlineAttribute("template")` | `extern` 方法、构造函数、访问器 | 声明单个 JS 表达式。参数占位符从 `__arg1` 开始，实例方法首个参数为接收者。不能替代已有 C# 实现 |
-| `SharpJs.Web.ESNameAttribute("name")` | 类、结构体、接口、枚举、方法、字段、属性、参数 | 指定模块成员拼写或宿主名称。模块属性的访问器命名见 §4.2。枚举项可保留空字符串 |
-| `[String]` | 枚举 | 按声明将枚举值投影为文本。`[ESName]` 只指定拼写 |
+| `[Chunk("path.js")]` | 静态类 | 声明模块并指定输出路径。类决定导出面、私有状态和初始化 |
+| `[Snippet("template")]` | `extern` 方法、构造函数、访问器 | 声明单个 JS 表达式。参数占位符从 `__arg1` 开始，实例方法首个参数为接收者。不能替代已有 C# 实现 |
+| `[Wire("name")]` | 类、结构体、接口、枚举、方法、字段、属性、参数 | 指定模块成员拼写或宿主名称。模块属性的访问器命名见 §4.2。枚举项可保留空字符串 |
+| `[String]` | 枚举 | 按声明将枚举值投影为文本。`[Wire]` 只指定拼写 |
 | `[Spread]` | 结构化记录的属性 | 将属性值的可枚举自有属性展开到外层对象，按声明顺序处理同名键 |
+| `[Realm]` | 宿主类、结构体或接口 | 确定原生作用域和 JS 名称路径的起点 |
+| `[Pack]` | 宿主方法的末尾 `params` 数组参数 | 将数组作为一个实参传入，例如 `Promise.all(items)` |
 
 **WebIDL**。从锁定的 WebRef 输入生成声明。字典保留原键、继承与必填性，联合值传递所选分支。省略可选参数的调用须能唯一解析。枚举的表示由声明决定，宿主调用、导出和类型声明共用同一事实。同步与异步迭代、Promise 和命名空间构造器以实际宿主行为验收。见[迁移对照](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影)。
 
@@ -90,18 +92,16 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 
 例如 `Console.Log(a)` 的声明在 `SharpJs.Web.Global`，由宿主声明确定 `console.log` 和参数展开。`Console.WriteLine(a)` 的声明在 `System.Console`，对应重载由 §8 的内部模块适配。虽然二者可能生成相同的 JS，但换一个重载后仍要分别遵守各自的空值、格式化和调用契约。源码别名、扩展语法或已经被 C# 消去的默认实参信息不能靠方法名猜回。
 
-`[ESHost]` 在最外层声明原生作用域，也是 JS 名称路径的根。嵌套类型沿声明关系找到根，路径包含根自身的 `[ESName]`。`Global` 显式命名为 `globalThis`，`Intl.NumberFormat` 按两级名称构造，`Intl.FormatPart` 仅通过已有实例访问。独立的 WebIDL 顶层类型分别声明宿主身份。命名空间和基类不传播这一身份。
+编译器只在核实 `SharpJs.Web` 的程序集名称和模块版本标识（MVID）后解释 `[Realm]` 和 `[Pack]`。业务代码可以引用这两个特性，标注它们不会把业务类型注册为宿主。嵌套的原生声明沿声明关系找到最外层 `[Realm]`，路径包含根自身的 `[Wire]`。`Global` 显式命名为 `globalThis`，`Intl.NumberFormat` 按两级名称构造，`Intl.FormatPart` 仅通过已有实例访问。独立的 WebIDL 顶层类型分别声明宿主身份。命名空间和基类不传播这一身份。
 
 编译器按成员决定是否追踪实现。`Global.TypeOf` 是宿主声明，`Global.GetAwaiter` 有 CIL，继续通过 ILSpy 编译。作用域内的枚举、委托、记录和编译器生成的辅助类型保留各自的表示。
 
 纯数据 `record class` 可以生成对象字面量。`with` 对非空接收者做浅复制，随后依序更新。业务属性保留 CLR 默认值。构造、访问、相等比较或类型测试需要托管语义时，整条记录继承链采用一致的托管表示。虚调用和类型观察应依据 ILSpy 能证明的接收者范围保留实现，不能仅因声明位于 `object` 或公共接口就改变无关记录的表示。`record struct` 遵循值类型复制规则。[记录投影](docs/JAZOR-ECMASCRIPT-REUSE.md#记录投影)说明平台选项的缺省约定。
 
-下表记录框架内部契约。`ESHost` 与 `ESPreserve` 由 Web 投影程序集声明。[SharpJs.BCL.Generator](src/SharpJs.BCL.Generator/Program.cs) 在构建时从 `SharpJs.BCL` 的[内部声明](src/SharpJs.BCL/Contracts/JazorContract.cs)生成白名单，另从 `SharpJs.Web` 读取平台元数据。规则见 §8。
+`SharpJs.BCL.Contracts` 是 [SharpJs.BCL](src/SharpJs.BCL/SharpJs.BCL.csproj) 内部的命名空间。[JazorAttribute 和 Op](src/SharpJs.BCL/Contracts/JazorContract.cs) 声明白名单规则，[RuntimeOp](src/SharpJs.BCL/Contracts/RuntimeOp.cs) 标识 CIL 翻译需要的操作。[SharpJs.BCL.Generator](src/SharpJs.BCL.Generator/Program.cs) 在构建时读取这些声明生成白名单，另从 `SharpJs.Web` 读取平台元数据。规则见 §8。
 
 | 内部特性 | 目标 | 语义 |
 | --- | --- | --- |
-| `SharpJs.Web.ESHostAttribute` | 原生作用域的根类型 | 核实平台映像后，根及其嵌套的原生声明共用宿主作用域和名称起点。可达的托管方法仍走 ILSpy |
-| `SharpJs.Web.ESPreserveAttribute` | 宿主投影方法参数 | 标记传递给可迭代宿主 API 的数组参数，按整体数组保留而非展开为变长实参 |
 | `SharpJs.BCL.Contracts.JazorAttribute(Op op, string member, string? value = null, string? modulePath = null)` | `SharpJs.BCL` 中的 `static` 方法 | `Import` 编译自举 C# 方法体，`Inline` 展开从 `__arg1` 开始的表达式模板，`Alias` 指定 JS 函数，`Compile` 交给编译器操作，`Discard` 排除优化，`Reject` 显式禁用。`Optimize` 为基础实现提供可选替换。声明范围、默认值工厂、附加实参和原始操作数约定见[契约与验证](docs/WHITELIST-DESIGN.md#契约与验证) |
 | `[Jazor(Op.Allowed, type)]` / `[Jazor(Op.Alias, type, alias)]` | 自举程序集、类或结构 | 声明运行时投影类型与原生别名。成员仍须按签名独立匹配 |
 | `[Jazor(Op.Import, RuntimeOp, member)]` | 任一自举模块中的静态实现 | 自举实现可同时为 CIL 指令或结构恢复提供操作身份。纯 CIL 操作省略 `member`，例如 `DivI4`。普通成员导入无需操作号 |
@@ -110,7 +110,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 匹配与校验规则：
 - 业务入口按公开特性的类型全名匹配，从元数据 blob 解码构造参数，不执行特性代码。词汇表外特性一律惰性（D3）。内部白名单只识别与生成索引的程序集名和 MVID 一致的内置映像。
 - 生成器按声明位置验证操作。类型投影只接受 `Allowed` 和 `Alias`，成员规则必须标在静态方法上。不可把成员操作解释为类型投影或忽略实例方法上的禁项。构建生成、加载和增量指纹使用同一份内部生产程序集清单。
-- `[ESModule]` 必须提供相对路径。缺参、空白、绝对路径、盘符、`..` 段、控制字符或占用编译器保留产物报 **`SJS0001`**。统一使用 `/` 分隔，跳过空段和 `.` 段。
+- `[Chunk]` 必须提供相对路径。缺参、空白、绝对路径、盘符、`..` 段、控制字符或占用编译器保留产物报 **`SJS0001`**。统一使用 `/` 分隔，跳过空段和 `.` 段。
 - 仅限静态类。非 `abstract + sealed` 类报 **`SJS0002`**，特性 blob 无法解码报 **`SJS0006`**。
 - 规范化后同时检查模块、配套声明文件（`.js` 对应 `.d.ts`，`.mjs` 对应 `.d.mts`）和父目录。文件重名或文件与目录冲突报 **`SJS0003`**。Windows 上比较路径时忽略大小写。
 
@@ -128,7 +128,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 | `public static readonly` 字段 | `export let`（仅 `.cctor` 内写） |
 | `private static` 字段 | 模块级 `let` |
 | `public const` / 公开 literal 字段 | `export const`，C# 调用方可内联常量。非公开常量不产生公开导出 |
-| `public static` 属性（O6 已关闭） | 使用属性的 `ESName` 或原名导出 `get_<Prop>` / `set_<Prop>`。访问器上单独声明的 `ESName` 覆盖该访问器的完整导出名 |
+| `public static` 属性（O6 已关闭） | 使用属性的 `Wire` 或原名导出 `get_<Prop>` / `set_<Prop>`。访问器上单独声明的 `Wire` 覆盖该访问器的完整导出名 |
 | `.cctor` | 模块顶层初始化语句（ESM 单次求值，O5 已关闭） |
 | 对另一模块类的引用 | `import { … } from "./that.js"` |
 | `partial static class` | 一个 TypeDef → 一个模块 |
@@ -149,7 +149,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 | `char` | `number`（UTF-16 code unit） | `string`（长度 1，边界 wrapper 转换） |
 | `string` | JS `string` | `string` |
 | 普通枚举 | CIL 按底层整数类型运算 | 默认 `number`。数值导出和显式 `ToString()` 分别验证 |
-| 带 `[String]` 的枚举 | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `ESName` 取值，缺省用成员名，保留显式空串 |
+| 带 `[String]` 的枚举 | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `Wire` 取值，缺省用成员名，保留显式空串 |
 | `Task` / `Task<T>` | `Promise` | `Promise` |
 | `delegate` | function / 绑定闭包 | function |
 | 基元数组 | `TypedArray`（`bool[]` 映射 `Array<boolean>`） | `TypedArray`（`bool[]` → `Array<boolean>`） |
@@ -172,7 +172,7 @@ SharpJs 从实现程序集读取 CIL，以 `[ESModule]` 静态类为入口，生
 ### 4.4 `.d.ts` 生成规则
 
 - 只为应用入口生成类型声明。`.js` 配套 `.d.ts`，`.mjs` 配套 `.d.mts`。自举模块与共享内部类型不产生独立声明文件。
-- 只渲染 `[ESModule]` 类的公开面（public static 方法、字段、属性），按 §4.3 投影。
+- 只渲染 `[Chunk]` 类的公开面（public static 方法、字段、属性），按 §4.3 投影。
 - 不暴露 `__set_*` 等跨模块写降级产物。
 - [字段声明](src/SharpJs.Compiler/Emit/Output/JsEmitter.Declarations.cs)与 §4.2 一致。公开常量使用 `export const`，其余公开静态字段使用 `export let`，导入方读取实时绑定。
 - 对照 JS 导出检查名称与参数数量。类型映射另用实际边界值及声明断言验证。
@@ -404,7 +404,7 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 
 入口扫描排除整个已核实的生产程序集。即使模块只含内联、禁项或排除项，或所有实现均被替换，其公开方法也不会变成业务入口。默认值工厂只可由自举实现或运行时操作声明。隐式初始化使用与显式调用相同的声明范围和禁用规则，不能绕开适用的 `Reject`。
 
-**自举模块是适配的来源。** 以 [StringModule](src/SharpJs.BCL/module/StringModule.cs) 为例，静态类上的 `[ESModule("bcl/StringModule.js")]` 给出模块路径。方法上的 `[Jazor(Op.Import, "string System.String::Concat(string, string)")]` 把目标重载关联到该方法的 CIL 实现。导出名默认取声明的方法名，可由 `value` 显式指定。清单工具可提前生成稳定的签名哈希作为 C# 方法名。编译器不根据目标 API 重新计算导出名或拼出模块路径。
+**自举模块是适配的来源。** 以 [StringModule](src/SharpJs.BCL/module/StringModule.cs) 为例，静态类上的 `[Chunk("bcl/StringModule.js")]` 给出模块路径。方法上的 `[Jazor(Op.Import, "string System.String::Concat(string, string)")]` 把目标重载关联到该方法的 CIL 实现。导出名默认取声明的方法名，可由 `value` 显式指定。清单工具可提前生成稳定的签名哈希作为 C# 方法名。编译器不根据目标 API 重新计算导出名或拼出模块路径。
 
 1. 构建时从声明生成索引，保留目标签名、生产程序集及 MVID、实现 MethodDef、导出名和模块路径。成员的 `modulePath` 可显式提供路径。缺少路径的 Import 声明在生成索引时失败。
 2. 解析调用后携带实现引用。实现及其传递依赖与业务方法共用 CIL → ILAst → ESTree。仅在跨模块时产生具名导入，重名在使用方分配别名。多个目标重载可以复用同一实现。内部调用保留托管参数和返回值约定。
@@ -437,12 +437,12 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 
 | 诊断码 | 级别 | 触发条件 |
 | --- | --- | --- |
-| `SJS0001` | Error | `[ESModule]` 缺少有效相对路径或占用编译器保留产物 |
-| `SJS0002` | Error | 标注 `[ESModule]` 的类型不是静态类（`abstract + sealed`） |
+| `SJS0001` | Error | `[Chunk]` 缺少有效相对路径或占用编译器保留产物 |
+| `SJS0002` | Error | 标注 `[Chunk]` 的类型不是静态类（`abstract + sealed`） |
 | `SJS0003` | Error | 规范化后的模块、声明文件或所需目录存在输出冲突 |
 | `SJS0004` | Error | IL 方法体或签名无法解码，或存在无法解析的控制流目标或表达式 |
-| `SJS0005` | Error | 输入程序集中未发现任何 `[ESModule]` 模块类 |
-| `SJS0006` | Warning | 目标特性（如 `[ESModule]`）参数 blob 无法完整解码 |
+| `SJS0005` | Error | 输入程序集中未发现任何 `[Chunk]` 模块类 |
+| `SJS0006` | Warning | 目标特性（如 `[Chunk]`）参数 blob 无法完整解码 |
 | `SJS0007` | Warning | 公开泛型导出共享一个擦除类型参数的 JS 函数，方法体须与具体类型无关 |
 | `SJS0008` | Error | 模块公开导出面出现同名方法重载或转义冲突 |
 | `SJS0009` | Error | 编译器检查可达的 `Reject`、缺少实现的外部调用和缺少必要适配的操作。分析器预检显式禁项、继承原生载体、同步等待与 `[JSImport]` 等可确认的限制 |
@@ -450,7 +450,7 @@ LINQ 按实际重载决定比较语义。`Contains(value)` 可沿用源集合的
 | `SJS0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
 | `SJS0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
 | `SJS0013` | Error | TLA 模块进入依赖循环，拒绝发射可能死锁的产物（§7.4、§10.4） |
-| `SJS0014` | Error | 分析器检查契约参数为空或纯空白（枚举项 `[ESName("")]` 例外）。编译器拒绝无效或保留的模块别名 |
+| `SJS0014` | Error | 分析器检查契约参数为空或纯空白（枚举项 `[Wire("")]` 例外）。编译器拒绝无效或保留的模块别名 |
 | `SJS0015` | Error | 内联表达式语法错误、占位符越界，或在同步表达式中使用顶层 `await` |
 | `SJS0016` | Warning | 开启源码映射后读取调试符号时遇到格式或 I/O 错误。保留可用 IL 诊断，缺失或身份不匹配的 PDB 不提供源码位置 |
 | `SJS0017` | Error | 内部白名单生成器拒绝目标缺失或 `Note` 为空的 `Op.Reject` 声明 |
@@ -583,7 +583,7 @@ O1–O8 的设计选择已确定，具体支持范围和缺口见[交接记录](
 ```csharp
 using SharpJs.Web;
 
-[ESModule("features/greetings.js")]
+[Chunk("features/greetings.js")]
 public static class Greetings
 {
     public static string Create(string name) => $"Hello, {name}";
@@ -607,13 +607,13 @@ export function Create(name: string): string;
 ## 附录 B：跨模块写降级
 
 ```csharp
-[ESModule("a.js")]
+[Chunk("a.js")]
 public static class A
 {
     public static void Bump() => B.Counter++;
 }
 
-[ESModule("b.js")]
+[Chunk("b.js")]
 public static class B
 {
     public static int Counter;

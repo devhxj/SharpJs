@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private sealed class Residue : IEqualityComparer<int>

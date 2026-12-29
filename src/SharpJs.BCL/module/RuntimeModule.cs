@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>对象表示、装箱、托管地址和值复制。其他自举模块通过本模块访问相同的存储和身份。</summary>
-[SharpJs.Web.ESModule("bcl/RuntimeModule.js")]
+[SharpJs.Web.Chunk("bcl/RuntimeModule.js")]
 internal static partial class RuntimeModule
 {
     // The JS host has no managed stack reservation API. Recursive entry

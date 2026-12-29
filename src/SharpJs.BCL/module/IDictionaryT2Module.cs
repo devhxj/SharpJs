@@ -6,7 +6,7 @@ namespace SharpJs.BCL;
 /// <remarks>
 /// 键的查找、比较和异常由 <see cref="DictionaryT2Module"/> 的字典方法维护，这里只负责解开只读包装并拒绝写入。
 /// </remarks>
-[SharpJs.Web.ESModule("bcl/IDictionaryT2Module.js")]
+[SharpJs.Web.Chunk("bcl/IDictionaryT2Module.js")]
 internal static class IDictionaryT2Module
 {
     [Jazor(Op.Import, "instance void System.Collections.Generic.IDictionary<K, V>::Add(K, V)", PassKeyType = "K",

@@ -136,7 +136,7 @@ internal sealed class AdoptDisposable : IDisposable
     public void Dispose() => AdoptTrace.Mark(mark);
 }
 
-[ESModule("ilspy-adoption.js")]
+[Chunk("ilspy-adoption.js")]
 public static partial class ILSpyAdoption
 {
     private static int calls;

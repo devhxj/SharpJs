@@ -103,7 +103,7 @@ public sealed class AdoptionTests : TranslationTest
             var dll = Path.Combine(directory.FullName, "Custom.dll");
             EmitAssembly(dll, """
                 using SharpJs.Web;
-                [ESModule("custom.js")]
+                [Chunk("custom.js")]
                 public static class Custom
                 {
                     public static int Map(string key)
@@ -177,7 +177,7 @@ public sealed class AdoptionTests : TranslationTest
             class A { public int N; }
             sealed class B : A { }
             sealed class C : A { }
-            [ESModule("casts.js")]
+            [Chunk("casts.js")]
             public static class Cases
             {
                 private static int Read(A a, A b) =>
@@ -206,13 +206,13 @@ public sealed class AdoptionTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("order.mjs")]
+            [Chunk("order.mjs")]
             public static class Order
             {
                 private static int log;
                 private static int Next(int n) { log = log * 10 + n; return n; }
-                [ESInline("__arg2 * 10 + __arg1")] private static extern int Swap(int a, int b);
-                [ESInline("__arg1")] private static extern int Ignore(int a, int b);
+                [Snippet("__arg2 * 10 + __arg1")] private static extern int Swap(int a, int b);
+                [Snippet("__arg1")] private static extern int Ignore(int a, int b);
                 public static int Reverse() { log = 0; return Swap(Next(1), Next(2)) * 100 + log; }
                 public static int Drop(int n) { log = 0; return Ignore(Next(3), Next(4) / n); }
                 public static int Log() => log;
@@ -240,7 +240,7 @@ public sealed class AdoptionTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("nullable.js")]
+            [Chunk("nullable.js")]
             public static class NullableCases
             {
                 public static int Switch(bool has, int number)
@@ -294,7 +294,7 @@ public sealed class AdoptionTests : TranslationTest
     {
         var module = new Parser().ParseModule(CompileAndEmit("""
             using SharpJs.Web;
-            [ESModule("boxing.js")]
+            [Chunk("boxing.js")]
             public static class Boxing
             {
                 private static object AsObject<T>(T value) => value;

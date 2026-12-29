@@ -146,7 +146,7 @@ public static class JsNaming
         return builder.ToString();
     }
 
-    /// <summary>Validates and normalizes an <c>[ESModule]</c> relative output path.</summary>
+    /// <summary>Validates and normalizes an <c>[Chunk]</c> relative output path.</summary>
     public static bool TryValidateModulePath(string? rawPath, out string normalizedPath, out string? reason)
         => ModuleOutputPath.TryNormalize(rawPath, out normalizedPath, out reason);
 

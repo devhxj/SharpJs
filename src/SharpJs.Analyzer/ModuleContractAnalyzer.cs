@@ -47,7 +47,7 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                         type.Locations.FirstOrDefault(), parent.ToDisplayString(),
                         "native JS projections cannot serve as a managed base class"));
 
-                var moduleAttr = ContractMetadata.FindAttribute(type, ContractNames.ESModuleAttribute);
+                var moduleAttr = ContractMetadata.FindAttribute(type, ContractNames.ChunkAttribute);
                 if (moduleAttr is null)
                     return;
 

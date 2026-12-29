@@ -8,7 +8,7 @@ namespace LargeApp;
 /// standalone cross-platform program. The single string is intentionally compact
 /// while covering every algorithm family.
 /// </summary>
-[ESModule("large-app.js")]
+[Chunk("large-app.js")]
 public static class App
 {
     public static string Run()

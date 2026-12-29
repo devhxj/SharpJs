@@ -7,7 +7,7 @@ public readonly record struct Cell(int Value)
     public override int GetHashCode() => Value * 3;
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     public static int Run(int x)

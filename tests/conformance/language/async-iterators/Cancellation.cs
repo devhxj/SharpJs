@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     public static int Run(int x)

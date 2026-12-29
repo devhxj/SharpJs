@@ -1,7 +1,7 @@
 using System.Linq;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private sealed record Row(int A);

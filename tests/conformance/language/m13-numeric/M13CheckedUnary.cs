@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private static T Increase<T>(T value) where T : INumber<T> => checked(++value);

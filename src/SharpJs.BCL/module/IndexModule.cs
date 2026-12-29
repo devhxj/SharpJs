@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Index 绑定：用带 <c>$val</c>、<c>$fromEnd</c> 字段的对象表示从起点或终点计数的索引。</summary>
 [Jazor(Op.Allowed, "System.Index")]
-[SharpJs.Web.ESModule("bcl/IndexModule.js")]
+[SharpJs.Web.Chunk("bcl/IndexModule.js")]
 internal static class IndexModule
 {
     [Jazor(Op.Import, "System.Index System.Index::get_Start()",

@@ -39,7 +39,7 @@ public sealed partial class AnalyzerTests
             using System.Threading.Tasks;
             using SharpJs.Web;
 
-            [ESModule("features/greetings.js")]
+            [Chunk("features/greetings.js")]
             public static class Greetings
             {
                 public static string Create(string name) => $"Hello, {name}";
@@ -61,10 +61,10 @@ public sealed partial class AnalyzerTests
         const string source = """
             using SharpJs.Web;
 
-            [ESModule]
+            [Chunk]
             public static class MissingPath { }
 
-            [ESModule("   ")]
+            [Chunk("   ")]
             public static class BlankPath { }
             """;
 
@@ -78,7 +78,7 @@ public sealed partial class AnalyzerTests
         const string source = """
             using SharpJs.Web;
 
-            [ESModule("bad.js")]
+            [Chunk("bad.js")]
             public sealed class NotStatic { }
             """;
 
@@ -93,10 +93,10 @@ public sealed partial class AnalyzerTests
         const string source = """
             using SharpJs.Web;
 
-            [ESModule("dup.js")]
+            [Chunk("dup.js")]
             public static class First { }
 
-            [ESModule("dup.js")]
+            [Chunk("dup.js")]
             public static class Second { }
             """;
 
@@ -109,16 +109,16 @@ public sealed partial class AnalyzerTests
     {
         const string source = """
             using SharpJs.Web;
-            [ESModule(@"lib\a.js")] public static class First { }
-            [ESModule("./lib/a.js")] public static class Second { }
-            [ESModule("b.mjs")] public static class Third { }
-            [ESModule("b.d.mts")] public static class Fourth { }
-            [ESModule("c.js")] public static class Fifth { }
-            [ESModule("c.d.ts/sub.js")] public static class Sixth { }
-            [ESModule(".sharpjs.hash/sub.js")] public static class Reserved { }
-            [ESModule("runtime.mjs/sub.js")] public static class Ordinary { }
-            [ESModule("a\tb.js")] public static class Control { }
-            [ESModule("sub/runtime.mjs")] public static class Valid { }
+            [Chunk(@"lib\a.js")] public static class First { }
+            [Chunk("./lib/a.js")] public static class Second { }
+            [Chunk("b.mjs")] public static class Third { }
+            [Chunk("b.d.mts")] public static class Fourth { }
+            [Chunk("c.js")] public static class Fifth { }
+            [Chunk("c.d.ts/sub.js")] public static class Sixth { }
+            [Chunk(".sharpjs.hash/sub.js")] public static class Reserved { }
+            [Chunk("runtime.mjs/sub.js")] public static class Ordinary { }
+            [Chunk("a\tb.js")] public static class Control { }
+            [Chunk("sub/runtime.mjs")] public static class Valid { }
             """;
 
         var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
@@ -134,7 +134,7 @@ public sealed partial class AnalyzerTests
         const string source = """
             using SharpJs.Web;
 
-            [ESModule("mod.js")]
+            [Chunk("mod.js")]
             public static class Mod
             {
                 public static T Echo<T>(T value) => value;
@@ -153,7 +153,7 @@ public sealed partial class AnalyzerTests
     {
         const string source = """
             using SharpJs.Web;
-            [ESModule("conflict.js")]
+            [Chunk("conflict.js")]
             public static class Conflict
             {
                 public const int λ = 1;
@@ -171,7 +171,7 @@ public sealed partial class AnalyzerTests
         const string source = """
             using SharpJs.Web;
 
-            [ESModule("esc.js")]
+            [Chunk("esc.js")]
             public static class Escaped
             {
                 public static int @default() => 1;
@@ -191,7 +191,7 @@ public sealed partial class AnalyzerTests
     {
         var diagnostics = await RunAsync("""
             using SharpJs.Web;
-            [ESModule("math.js")]
+            [Chunk("math.js")]
             public static class Numbers
             {
                 public static double Allowed(double x) => System.Math.Acos(x);
@@ -239,7 +239,7 @@ public sealed partial class AnalyzerTests
                 }
             }
 
-            [ESModule("blocked.js")]
+            [Chunk("blocked.js")]
             public static class BlockedModule
             {
                 public static void CallJsImport() => Interop.Foo();
@@ -261,28 +261,28 @@ public sealed partial class AnalyzerTests
 
             public enum WireMode
             {
-                [ESName("")]
+                [Wire("")]
                 Empty,
-                [ESName("   ")]
+                [Wire("   ")]
                 Whitespace,
             }
 
             public static class Contracts
             {
-                [ESName("")]
+                [Wire("")]
                 public static void BadMethod() { }
 
-                [ESInline("  ")]
+                [Snippet("  ")]
                 public static extern void BadInline();
 
-                [ESName("")]
+                [Wire("")]
                 public static int BadNonEnumName { get; set; }
 
-                [ESInline(template: " ")]
+                [Snippet(template: " ")]
                 public static extern void BadNamedTemplate();
 
-                [ESName(name: "   ")]
-                public static int BadNamedESName { get; set; }
+                [Wire(name: "   ")]
+                public static int BadNamedWire { get; set; }
             }
             """;
 
@@ -297,14 +297,14 @@ public sealed partial class AnalyzerTests
     {
         const string source = """
             using SharpJs.Web;
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
-                [ESName("readNumber")] public static int Read(int a) => a;
-                [ESName("readText")] public static string Read(string a) => a;
-                [ESName("readText")] public static int Current;
-                [ESName("not-a-name")] public static void Invalid() { }
-                [ESInline("__arg1")] private static int Shadow(int a) => 0;
+                [Wire("readNumber")] public static int Read(int a) => a;
+                [Wire("readText")] public static string Read(string a) => a;
+                [Wire("readText")] public static int Current;
+                [Wire("not-a-name")] public static void Invalid() { }
+                [Snippet("__arg1")] private static int Shadow(int a) => 0;
             }
             """;
         var diagnostics = await AnalyzeAsync(assemblyName, source, BaseReferences, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
@@ -317,13 +317,13 @@ public sealed partial class AnalyzerTests
     [Fact]
     public void ConsumerContract_ExposesWebDeclarationsAndKeepsCompilerContractsInternal()
     {
-        var web = typeof(ESModuleAttribute).Assembly;
-        Assert.Equal(["ESInlineAttribute", "ESModuleAttribute", "ESNameAttribute",
-            "SpreadAttribute", "StringAttribute"],
-            web.GetExportedTypes().Where(t => typeof(Attribute).IsAssignableFrom(t))
-                .Select(t => t.Name).Order(StringComparer.Ordinal));
-        Assert.DoesNotContain(web.GetExportedTypes(), t => t.Name is "BindingOp" or "Op" or "JazorAttribute" or
-            "ESHostAttribute" or "PropsAttribute" or "EmitsAttribute");
+        var web = typeof(ChunkAttribute).Assembly;
+        var exported = web.GetExportedTypes();
+        Assert.Equal([typeof(ChunkAttribute), typeof(PackAttribute), typeof(RealmAttribute), typeof(SnippetAttribute),
+                typeof(SpreadAttribute), typeof(StringAttribute), typeof(WireAttribute)],
+            exported.Where(t => typeof(Attribute).IsAssignableFrom(t)).OrderBy(t => t.Name, StringComparer.Ordinal));
+        Assert.DoesNotContain(exported, t => t.Name is "BindingOp" or "Op" or "RuntimeOp" or "JazorAttribute" or
+            "PropsAttribute" or "EmitsAttribute");
         Assert.Null(web.GetType("SharpJs.Web.ESImportAttribute"));
     }
 
@@ -347,19 +347,19 @@ public sealed partial class AnalyzerTests
             using SharpJs.Web;
             public static class Binding
             {
-                [ESInline("__arg0 + __arg1")]
+                [Snippet("__arg0 + __arg1")]
                 public static extern int Invalid(int value);
 
-                [ESInline("(__arg1 + 1")]
+                [Snippet("(__arg1 + 1")]
                 public static extern int Malformed(int value);
 
-                [ESInline("'__arg1'")]
+                [Snippet("'__arg1'")]
                 public static extern string Literal(int value);
 
-                [ESInline("await __arg1")]
+                [Snippet("await __arg1")]
                 public static extern int AwaitInSync(int value);
 
-                [ESInline("async () => await __arg1")]
+                [Snippet("async () => await __arg1")]
                 public static extern object AsyncCallback(int value);
             }
             """;

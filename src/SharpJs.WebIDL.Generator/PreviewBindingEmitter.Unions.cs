@@ -8,7 +8,7 @@ internal sealed partial class PreviewBindingEmitter
     {
         var builder = new StringBuilder();
         AppendBridgeDocumentation(builder, $"WebIDL 联合值：{string.Join("、", union.Branches.Select(static branch => branch.Type))}。传给 JavaScript 时使用所选分支的原始值；As* 属性用于读取对应分支。");
-        builder.AppendLine("[ESHost]");
+        builder.AppendLine("[Realm]");
         if (union.SupportsSystemUnionContract)
         {
             builder.AppendLine("[System.Runtime.CompilerServices.Union]");
@@ -42,18 +42,18 @@ internal sealed partial class PreviewBindingEmitter
             if (union.SupportsSystemUnionContract)
             {
                 AppendUnionConversionDocumentation(builder, branch.Type, constructor: true);
-                builder.AppendLine("    [ESInline(\"__arg1\")]");
+                builder.AppendLine("    [Snippet(\"__arg1\")]");
                 builder.AppendLine($"    public extern {union.Name}({branch.Type} value);");
             }
             AppendUnionProjectionDocumentation(builder, branch);
             var template = UnionGuard(union, branch.Type) + " ? __arg1 : null";
-            builder.AppendLine($"    public extern {ToOptionalType(branch.Type)} {branch.AccessorName} {{ [ESInline({EscapeInlineTemplate(template)})] get; }}");
+            builder.AppendLine($"    public extern {ToOptionalType(branch.Type)} {branch.AccessorName} {{ [Snippet({EscapeInlineTemplate(template)})] get; }}");
             if (branch.SupportsImplicitConversion)
                 Conversion(branch.Type);
             else
             {
                 AppendUnionConversionDocumentation(builder, branch.Type);
-                builder.AppendLine("    [ESInline(\"__arg1\")]");
+                builder.AppendLine("    [Snippet(\"__arg1\")]");
                 builder.AppendLine($"    public static extern {union.Name} From{branch.AccessorName[2..]}({branch.Type} value);");
                 foreach (var concrete in GetForwardingImplicitConversionTypes(branch.Type)) Conversion(concrete);
             }
@@ -66,7 +66,7 @@ internal sealed partial class PreviewBindingEmitter
         if (union.SupportsSystemUnionContract)
         {
             AppendBridgeDocumentation(builder, "读取传给 JS 的原始值。", 1);
-            builder.AppendLine("    public extern object? Value { [ESInline(\"__arg1\")] get; }");
+            builder.AppendLine("    public extern object? Value { [Snippet(\"__arg1\")] get; }");
         }
         AppendUnionCollectionMembers(builder, union);
         builder.Append('}');
@@ -77,7 +77,7 @@ internal sealed partial class PreviewBindingEmitter
         {
             if (!conversions.Add(type)) return;
             AppendUnionConversionDocumentation(builder, type);
-            builder.AppendLine("    [ESInline(\"__arg1\")]");
+            builder.AppendLine("    [Snippet(\"__arg1\")]");
             builder.AppendLine($"    public static extern implicit operator {union.Name}({type} value);");
         }
     }

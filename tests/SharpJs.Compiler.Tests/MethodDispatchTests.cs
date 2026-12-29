@@ -16,7 +16,7 @@ public sealed class MethodDispatchTests : TranslationTest
                 public void Dispose() => Count += 1;
                 void IDisposable.Dispose() => Count += 10;
             }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 public static int Run()
@@ -44,7 +44,7 @@ public sealed class MethodDispatchTests : TranslationTest
                 public int value;
                 public int Bump() => ++value;
             }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int Read(IBase item) => item.Run();
@@ -83,7 +83,7 @@ public sealed class MethodDispatchTests : TranslationTest
             {
                 int IFirst.F(int x) => x + 5;
             }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int ViaFirst(IFirst a) => a.F(0);
@@ -111,7 +111,7 @@ public sealed class MethodDispatchTests : TranslationTest
             class B : A { public override int F() => 2; }
             class C : B { public new virtual int F() => 3; }
             sealed class D : C { public override int F() => base.F() + 1; }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int BaseCall(A a) => a.F();
@@ -135,7 +135,7 @@ public sealed class MethodDispatchTests : TranslationTest
                 int IKey<int>.Read() => 6;
                 int IKey<string>.Read() => 7;
             }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int Number(IKey<int> key) => key.Read();
@@ -159,7 +159,7 @@ public sealed class MethodDispatchTests : TranslationTest
                 int Score() => 10 + Number();
             }
             sealed class Score : IScore { public int Number() => 4; }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int Read(IScore score) => score.Score();
@@ -179,7 +179,7 @@ public sealed class MethodDispatchTests : TranslationTest
                 void IBump.Bump() => Value += 3;
                 public void Bump() => Value += 7;
             }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static void Increment<T>(ref T value) where T : IBump => value.Bump();
@@ -201,7 +201,7 @@ public sealed class MethodDispatchTests : TranslationTest
         await Check("""
             class A { public int Read(int value) => value; }
             class B : A { public new int Read(int value) => value + 10; }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 private static int trace;
@@ -229,7 +229,7 @@ public sealed class MethodDispatchTests : TranslationTest
             class Level0 : IReader<int> { public int Read(int value) => value + 1; }
             {{levels}}
             class Leaf : Level70 { public new int Read(int value) => value + 5; }
-            [ESModule("slots.js")]
+            [Chunk("slots.js")]
             public static class Slots
             {
                 static int ReadBase(Level0 value) => value.Read(1);

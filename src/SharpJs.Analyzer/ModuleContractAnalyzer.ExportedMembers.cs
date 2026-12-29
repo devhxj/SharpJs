@@ -35,7 +35,7 @@ public sealed partial class ModuleContractAnalyzer
             var jsName = JsIdentifier.ModuleMember(alias ?? member.Name);
             if (!string.IsNullOrWhiteSpace(alias) && alias != jsName)
                 context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EmptyContractArgument,
-                    location, ContractMetadata.ESNameLabel, ContractMetadata.ESNameParameter));
+                    location, ContractMetadata.WireLabel, ContractMetadata.WireParameter));
             if (!seenExportNames.Add(jsName))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -48,7 +48,7 @@ public sealed partial class ModuleContractAnalyzer
 
         static string? Alias(ISymbol symbol)
         {
-            var attribute = ContractMetadata.FindAttribute(symbol, ContractNames.ESNameAttribute);
+            var attribute = ContractMetadata.FindAttribute(symbol, ContractNames.WireAttribute);
             return ContractMetadata.ReadStringArgument(attribute);
         }
     }

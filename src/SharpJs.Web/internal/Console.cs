@@ -16,7 +16,7 @@ public static partial class Global
         /// </summary>
         /// <param name="assertion">一个布尔表达式。如果 assertion 为假，消息将会被输出到控制台之中。</param>
         /// <param name="obj">被用来输出的 Javascript 对象列表，最后输出的字符串是各个对象依次拼接的结果。</param>
-        [ESName("console.assert")]
+        [Wire("console.assert")]
         public extern static void Assert(bool assertion, params object?[] obj);
 
         /// <summary>
@@ -26,14 +26,14 @@ public static partial class Global
         /// <param name="assertion">一个布尔表达式。如果 assertion 为假，消息将会被输出到控制台之中。</param>
         /// <param name="msg">一个包含零个或多个子串的 Javascript 字符串。</param>
         /// <param name="subst">各个消息作为字串的 Javascript 对象。这个参数可以让你能够控制输出的格式。</param>
-        [ESName("console.assert")]
+        [Wire("console.assert")]
         public extern static void Assert(bool assertion, string msg, params object?[] subst);
 
         /// <summary>
         /// 清空控制台，但前提是该控制台允许清空。像浏览器运行的图形控制台就允许清空，而像 Node 运行的终端上显示的控制台则不支持它，调用该方法将不会产生任何效果（也不会报错）。
         /// Clears the console when the host supports it. Browser developer tools commonly clear; terminal-backed consoles may ignore this call without error.
         /// </summary>
-        [ESName("console.clear")]
+        [Wire("console.clear")]
         public extern static void Clear();
 
         /// <summary>
@@ -41,7 +41,7 @@ public static partial class Global
         /// Increments and prints the counter identified by <paramref name="label"/>; omitted labels use the JavaScript default counter.
         /// </summary>
         /// <param name="label">一个字符串。如果给定，count() 会输出带有该标签的调用次数。如果未提供，调用 count() 的行为就像是带有“default”标签一样。</param>
-        [ESName("console.count")]
+        [Wire("console.count")]
         public extern static void Count(string? label = null);
 
         /// <summary>
@@ -50,7 +50,7 @@ public static partial class Global
         /// </summary>
         /// <param name="label">一个字符串，若传入此参数 countReset() 重置此 label 的 count 为 0。 若忽略此参数 countReset() 重置 count() 默认的 default 字段的 count 为 0</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("console.countReset")]
+        [Wire("console.countReset")]
         public extern static void CountReset(string? label = null);
 
         /// <summary>
@@ -58,7 +58,7 @@ public static partial class Global
         /// Writes a debug-level console message. Visibility and formatting are controlled by the JavaScript host console implementation.
         /// </summary>
         /// <param name="obj">要输出的 JavaScript 对象列表。按传参的顺序把对象输出到控制台。</param>
-        [ESName("console.debug")]
+        [Wire("console.debug")]
         public extern static void Debug(params object?[] obj);
 
         /// <summary>
@@ -67,7 +67,7 @@ public static partial class Global
         /// </summary>
         /// <param name="msg">包含零个或多个替换字符串的 JavaScript 字符串，这些替换字符串会按照连续的顺序用 subst1 到 substN 进行替换。</param>
         /// <param name="subst">包含零个或多个替换字符串的 JavaScript 字符串，这些替换字符串会按照连续的顺序用 subst1 到 substN 进行替换。</param>
-        [ESName("console.debug")]
+        [Wire("console.debug")]
         public extern static void Debug(string msg, params object?[] subst);
 
         /// <summary>
@@ -76,7 +76,7 @@ public static partial class Global
         /// Displays an interactive property listing for the supplied runtime object when the host console supports inspection.
         /// </summary>
         /// <param name="obj">应输出其属性的 JavaScript 对象。</param>
-        [ESName("console.dir")]
+        [Wire("console.dir")]
         public extern static void Dir(object? obj);
 
         /// <summary>
@@ -84,7 +84,7 @@ public static partial class Global
         /// Writes an error-level console message; formatting is owned by the JavaScript host console.
         /// </summary>
         /// <param name="obj">要输出的 JavaScript 对象列表。这些对象的字符串形式按顺序加起来然后输出。</param>
-        [ESName("console.error")]
+        [Wire("console.error")]
         public extern static void Error(params object?[] obj);
 
         /// <summary>
@@ -93,7 +93,7 @@ public static partial class Global
         /// </summary>
         /// <param name="msg">一个字符串，它包含零个或多个替代字符串。</param>
         /// <param name="subst">要输出的 JavaScript 对象列表。这些对象的字符串形式按顺序加起来然后输出。</param>
-        [ESName("console.error")]
+        [Wire("console.error")]
         public extern static void Error(string msg, params object?[] subst);
 
         /// <summary>
@@ -102,7 +102,7 @@ public static partial class Global
         /// Starts a console output group. Arguments form the group label and are formatted by the JavaScript host console.
         /// </summary>
         /// <param name="label">分组标题或附加输出参数。</param>
-        [ESName("console.group")]
+        [Wire("console.group")]
         public extern static void Group(params object?[] label);
 
         /// <summary>
@@ -111,14 +111,14 @@ public static partial class Global
         /// Starts a collapsed console output group when the host console supports collapsed groups.
         /// </summary>
         /// <param name="label">分组标题或附加输出参数。</param>
-        [ESName("console.groupCollapsed")]
+        [Wire("console.groupCollapsed")]
         public extern static void GroupCollapsed(params object?[] label);
 
         /// <summary>
         /// 在 Web 控制台中退出一格缩进 (结束分组). 请参阅 console 中的Using groups in the console 来获取它的用法和示例。
         /// Ends the current console output group.
         /// </summary>
-        [ESName("console.groupEnd")]
+        [Wire("console.groupEnd")]
         public extern static void GroupEnd();
 
         /// <summary>
@@ -126,7 +126,7 @@ public static partial class Global
         /// Writes an informational console message. Presentation and severity labeling are host-console dependent.
         /// </summary>
         /// <param name="obj">要输出的 JavaScript 对象列表。对象 obj1,obj2,...列出顺序和输出顺序一致。</param>
-        [ESName("console.info")]
+        [Wire("console.info")]
         public extern static void Info(params object?[] obj);
 
         /// <summary>
@@ -135,7 +135,7 @@ public static partial class Global
         /// </summary>
         /// <param name="msg">JavaScript 字符串。可包含零个或多个替换字符串。</param>
         /// <param name="subst">用于替换 msg 内的替换字符串的 JavaScript 对象。可以对输出的格式进行额外的控制。</param>
-        [ESName("console.info")]
+        [Wire("console.info")]
         public extern static void Info(string msg, params object?[] subst);
 
         /// <summary>
@@ -143,7 +143,7 @@ public static partial class Global
         /// Writes a general console log message. Object rendering may be live/interactive rather than a serialized snapshot.
         /// </summary>
         /// <param name="obj">一个用于输出的 JavaScript 对象列表。其中每个对象会以字符串的形式按照顺序依次输出到控制台。请注意，如果你在最新版本的 Chrome 和 Firefox 中输出对象，你在控制台中得到的是对该对象的引用，这不一定是你调用 console.log() 时该对象的“值”，但它一定是该对象在你打开控制台时的值。</param>
-        [ESName("console.log")]
+        [Wire("console.log")]
         public extern static void Log(params object?[] obj);
 
         /// <summary>
@@ -152,7 +152,7 @@ public static partial class Global
         /// </summary>
         /// <param name="msg">一个 JavaScript 字符串，其中包含零个或多个替代字符串。</param>
         /// <param name="subst">JavaScript 对象，用来依次替换 msg 中的替代字符串。你可以在替代字符串中指定对象的输出格式。</param>
-        [ESName("console.log")]
+        [Wire("console.log")]
         public extern static void Log(string msg, params object?[] subst);
 
         /// <summary>
@@ -164,7 +164,7 @@ public static partial class Global
         /// </summary>
         /// <param name="data">要显示的数据。必须是数组或对象。</param>
         /// <param name="columns">列名列表。<see cref="IEnumerable{T}"/> 用作 JavaScript 列名数组的通用 C# 输入面。</param>
-        [ESName("console.table")]
+        [Wire("console.table")]
         public extern static void Table(object? data, IEnumerable<string>? columns = null);
 
         /// <summary>
@@ -172,7 +172,7 @@ public static partial class Global
         /// Starts a named console timer. Timer limits, resolution, and display output are controlled by the JavaScript host console.
         /// </summary>
         /// <param name="label">新计时器的名字。用来标记这个计时器，作为参数调用 console.timeEnd() 可以停止计时并将经过的时间在终端中打印出来。</param>
-        [ESName("console.time")]
+        [Wire("console.time")]
         public extern static void Time(string? label = null);
 
         /// <summary>
@@ -180,14 +180,14 @@ public static partial class Global
         /// Stops the named timer and writes its elapsed duration through the host console.
         /// </summary>
         /// <param name="label">计时器名称。未提供时使用默认计时器。</param>
-        [ESName("console.timeEnd")]
+        [Wire("console.timeEnd")]
         public extern static void TimeEnd(string? label = null);
 
         /// <summary>
         /// 在控制台输出计时器的值，该计时器必须已经通过 console.time() 启动。
         /// Logs the elapsed duration for the default timer without stopping it.
         /// </summary>
-        [ESName("console.timeLog")]
+        [Wire("console.timeLog")]
         public extern static void TimeLog();
 
         /// <summary>
@@ -196,7 +196,7 @@ public static partial class Global
         /// </summary>
         /// <param name="label">计时器索引。</param>
         /// <param name="val">传给该 JavaScript API 的参数值。</param>
-        [ESName("console.timeLog")]
+        [Wire("console.timeLog")]
         public extern static void TimeLog(string label, params object?[] val);
 
         /// <summary>
@@ -204,7 +204,7 @@ public static partial class Global
         /// Writes a stack trace and optional runtime values through the host console.
         /// </summary>
         /// <param name="obj">零个或多个要与追踪信息一起输出到控制台的对象。这些对象的组装与格式化方式与传递给 console.log() 方法时相同。</param>
-        [ESName("console.trace")]
+        [Wire("console.trace")]
         public extern static void Trace(params object?[] obj);
 
         /// <summary>
@@ -212,7 +212,7 @@ public static partial class Global
         /// Writes a warning-level console message.
         /// </summary>
         /// <param name="obj">要输出的 Javascript 对象列表。其中每个对象会以字符串的形式按照顺序依次输出到控制台。</param>
-        [ESName("console.warn")]
+        [Wire("console.warn")]
         public extern static void Warn(params object?[] obj);
 
         /// <summary>
@@ -221,7 +221,7 @@ public static partial class Global
         /// </summary>
         /// <param name="msg">一个 JavaScript 字符串，其中包含零个或多个替代字符串。</param>
         /// <param name="subst">零个或多个 Javascript 对象 依次替换 msg 中的替代字符串，你可以在替代字符串中指定对象的输出格式。</param>
-        [ESName("console.warn")]
+        [Wire("console.warn")]
         public extern static void Warn(string msg, params object?[] subst);
     }
 }

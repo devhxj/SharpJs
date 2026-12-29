@@ -10,21 +10,21 @@ namespace SharpJs.Web;
 /// JavaScript <c>Proxy.revocable()</c> 返回的对象形状；它同时包含代理和配对的 revoke 回调，因此保持显式模型。
 /// </summary>
 /// <typeparam name="TTarget">Static CLR view of the proxied target object. 被代理目标对象的静态 CLR 视图。</typeparam>
-[ESHost]
+[Realm]
 public sealed class RevocableProxy<TTarget> where TTarget : class
 {
     /// <summary>
     /// Gets the revocable JavaScript proxy instance.
     /// 获取可撤销的 JavaScript 代理实例。
     /// </summary>
-    [ESName("proxy")]
+    [Wire("proxy")]
     public extern Proxy<TTarget> Proxy { get; }
 
     /// <summary>
     /// Gets the action that revokes the proxy so future operations fail according to JavaScript proxy semantics.
     /// 获取撤销代理的操作；撤销后续操作会按 JavaScript 代理语义失败。
     /// </summary>
-    [ESName("revoke")]
+    [Wire("revoke")]
     public extern Action Revoke { get; }
 }
 
@@ -33,8 +33,8 @@ public sealed class RevocableProxy<TTarget> where TTarget : class
 /// This stays separate from <see cref="Proxy{TTarget}"/> so the runtime static API can be modeled without inventing a CLR-only wrapper type.
 /// JavaScript <c>Proxy</c> 静态宿主成员；与 <see cref="Proxy{TTarget}"/> 分离，可建模运行时静态 API 而不引入仅 CLR 的包装类型。
 /// </summary>
-[ESHost]
-[ESName("Proxy")]
+[Realm]
+[Wire("Proxy")]
 public static class Proxy
 {
     /// <summary>
@@ -42,7 +42,7 @@ public static class Proxy
     /// This models JavaScript <c>Proxy.revocable(target, handler)</c> directly on the <c>Proxy</c> host.
     /// 创建可撤销 JavaScript 代理及其配对 revoke 回调；直接在 <c>Proxy</c> 宿主上映射 <c>Proxy.revocable(target, handler)</c>。
     /// </summary>
-    [ESName("revocable")]
+    [Wire("revocable")]
     public extern static RevocableProxy<TTarget> Revocable<TTarget>(TTarget target, ProxyHandler<TTarget> handler) where TTarget : class;
 }
 
@@ -51,8 +51,8 @@ public static class Proxy
 /// JavaScript <c>Proxy</c> 构造器投影。
 /// </summary>
 /// <typeparam name="TTarget">Static CLR view of the proxied target object. 被代理目标对象的静态 CLR 视图。</typeparam>
-[ESHost]
-[ESName("Proxy")]
+[Realm]
+[Wire("Proxy")]
 public sealed class Proxy<TTarget> where TTarget : class
 {
     /// <summary>
@@ -76,26 +76,26 @@ public sealed class Proxy<TTarget> where TTarget : class
 /// 用于写入拦截的 JavaScript Proxy trap 强类型对象子集；适合只需要修改策略而不拦截读取或调用的宿主。
 /// </summary>
 /// <typeparam name="TTarget">Static CLR view of the proxied target object. 被代理目标对象的静态 CLR 视图。</typeparam>
-[ESHost]
+[Realm]
 public sealed class ProxyMutationHandler<TTarget> where TTarget : class
 {
     /// <summary>
     /// Gets the optional trap for property reads so mutation-only handlers remain compact.
     /// 获取可选的属性读取 trap，使仅修改的 handler 保持精简。
     /// </summary>
-    [ESName("get")]
+    [Wire("get")]
     public Func<TTarget, PropertyKeyRef, object, object?>? Get { get; init; }
 
     /// <summary>Gets the optional trap for property writes. 获取可选的属性写入 trap。</summary>
-    [ESName("set")]
+    [Wire("set")]
     public Func<TTarget, PropertyKeyRef, object?, object, bool>? Set { get; init; }
 
     /// <summary>Gets the optional trap for deleting an own property. 获取可选的删除自身属性 trap。</summary>
-    [ESName("deleteProperty")]
+    [Wire("deleteProperty")]
     public Func<TTarget, PropertyKeyRef, bool>? DeleteProperty { get; init; }
 
     /// <summary>Gets the optional trap for defining or reconfiguring an own property. 获取可选的定义或重新配置自身属性 trap。</summary>
-    [ESName("defineProperty")]
+    [Wire("defineProperty")]
     public Func<TTarget, PropertyKeyRef, PropertyDescriptorRef, bool>? DefineProperty { get; init; }
 }
 
@@ -105,74 +105,74 @@ public sealed class ProxyMutationHandler<TTarget> where TTarget : class
 /// 用于声明 JavaScript 代理 trap 的桥接类型；类型自身不是 JavaScript 运行时宿主。
 /// </summary>
 /// <typeparam name="TTarget">Static CLR view of the proxied target object. 被代理目标对象的静态 CLR 视图。</typeparam>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class ProxyHandler<TTarget> where TTarget : class
 {
     /// <summary>
     /// Trap for property reads. 属性读取 trap。
     /// </summary>
-    [ESName("get")]
+    [Wire("get")]
     public extern virtual object? Get(TTarget target, PropertyKeyRef property, object receiver);
 
     /// <summary>
     /// Trap for property writes. 属性写入 trap。
     /// </summary>
-    [ESName("set")]
+    [Wire("set")]
     public extern virtual bool Set(TTarget target, PropertyKeyRef property, object? value, object receiver);
 
     /// <summary>
     /// Trap for deleting an own property. 删除自身属性 trap。
     /// </summary>
-    [ESName("deleteProperty")]
+    [Wire("deleteProperty")]
     public extern virtual bool DeleteProperty(TTarget target, PropertyKeyRef property);
 
     /// <summary>
     /// Trap for defining or reconfiguring an own property. 定义或重新配置自身属性 trap。
     /// </summary>
-    [ESName("defineProperty")]
+    [Wire("defineProperty")]
     public extern virtual bool DefineProperty(TTarget target, PropertyKeyRef property, PropertyDescriptorRef attributes);
 
     /// <summary>
     /// Trap for reading an own property descriptor. 读取自身属性描述符 trap。
     /// </summary>
-    [ESName("getOwnPropertyDescriptor")]
+    [Wire("getOwnPropertyDescriptor")]
     public extern virtual PropertyDescriptorRef? GetOwnPropertyDescriptor(TTarget target, PropertyKeyRef property);
 
     /// <summary>
     /// Trap for enumerating own property keys, including symbols. 枚举自身属性键（包括 Symbol）的 trap。
     /// </summary>
-    [ESName("ownKeys")]
+    [Wire("ownKeys")]
     public extern virtual Array<PropertyKeyRef> OwnKeys(TTarget target);
 
     /// <summary>
     /// Trap for reading the proxy target prototype. 读取代理目标原型 trap。
     /// </summary>
-    [ESName("getPrototypeOf")]
+    [Wire("getPrototypeOf")]
     public extern virtual IObject? GetPrototypeOf(TTarget target);
 
     /// <summary>
     /// Trap for updating the proxy target prototype. 更新代理目标原型 trap。
     /// </summary>
-    [ESName("setPrototypeOf")]
+    [Wire("setPrototypeOf")]
     public extern virtual bool SetPrototypeOf(TTarget target, object? prototype);
 
     /// <summary>
     /// Trap for checking whether the target remains extensible. 检查目标是否仍可扩展的 trap。
     /// </summary>
-    [ESName("isExtensible")]
+    [Wire("isExtensible")]
     public extern virtual bool IsExtensible(TTarget target);
 
     /// <summary>
     /// Trap for preventing extensions on the target. 阻止目标扩展的 trap。
     /// </summary>
-    [ESName("preventExtensions")]
+    [Wire("preventExtensions")]
     public extern virtual bool PreventExtensions(TTarget target);
 
     /// <summary>
     /// Trap for the JavaScript <c>in</c> operator. JavaScript <c>in</c> 运算符的 trap。
     /// </summary>
-    [ESName("has")]
+    [Wire("has")]
     public extern virtual bool Has(TTarget target, PropertyKeyRef property);
 
     /// <summary>
@@ -180,7 +180,7 @@ public abstract class ProxyHandler<TTarget> where TTarget : class
     /// The receiver and argument list stay nullable because JavaScript call sites may supply any runtime values there.
     /// 函数调用 trap；receiver 和参数列表保持可空，因为 JavaScript 调用点可传入任意运行时值。
     /// </summary>
-    [ESName("apply")]
+    [Wire("apply")]
     public extern virtual object? Apply(TTarget target, object? thisArg, object?[] argumentsList);
 
     /// <summary>
@@ -188,6 +188,6 @@ public abstract class ProxyHandler<TTarget> where TTarget : class
     /// The argument list stays nullable because JavaScript constructor calls may supply any runtime values there.
     /// 通过 <c>new</c> 调用构造器的 trap；参数列表保持可空，因为 JavaScript 构造器调用可传入任意运行时值。
     /// </summary>
-    [ESName("construct")]
+    [Wire("construct")]
     public extern virtual object? Construct(TTarget target, object?[] argumentsList, object newTarget);
 }

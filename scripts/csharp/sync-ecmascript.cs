@@ -70,7 +70,7 @@ foreach (var (relativePath, expectedDigest) in pins)
     {
         var key = string.Join(".", declaration.AncestorsAndSelf().OfType<BaseTypeDeclarationSyntax>().Reverse().Select(t => t.Identifier.Text));
         enumTokens[key] = declaration.Members.Select(m => m.AttributeLists.SelectMany(l => l.Attributes)
-            .FirstOrDefault(a => a.Name.ToString() == "ESName")?.ArgumentList?.Arguments.Single().Expression.ToString()
+            .FirstOrDefault(a => a.Name.ToString() == "Wire")?.ArgumentList?.Arguments.Single().Expression.ToString()
             ?? JsonSerializer.Serialize(m.Identifier.Text)).ToArray();
     }
     var outputPath = Path.Combine("src/SharpJs.Web/internal", Path.GetFileName(relativePath));
@@ -108,9 +108,9 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
 {
     private static readonly Dictionary<string, string> AttributeNames = new(StringComparer.Ordinal)
     {
-        ["ECMAScript"] = "ESHost",
-        ["ECMAScriptInline"] = "ESInline",
-        ["Preserve"] = "ESPreserve",
+        ["ECMAScript"] = "Realm",
+        ["ECMAScriptInline"] = "Snippet",
+        ["Preserve"] = "Pack",
     };
 
     public override SyntaxNode? VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node)
@@ -132,7 +132,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                 var key = MethodKey(method);
                 if (!adaptations.MethodTemplates.TryGetValue(key, out var template))
                     throw new InvalidDataException($"Unreviewed Jazor method {key}.");
-                attributes.Add(Annotation("ESInline", template));
+                attributes.Add(Annotation("Snippet", template));
                 continue;
             }
             if (name == "Description" &&
@@ -144,7 +144,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                     wireName = ExtensionOwner(block, methodDeclaration.Modifiers) + "." + wireName;
                 attributes.Add(attribute
                     .ReplaceToken(literal.Token, SyntaxFactory.Literal(wireName))
-                    .WithName(SyntaxFactory.IdentifierName("ESName")));
+                    .WithName(SyntaxFactory.IdentifierName("Wire")));
                 continue;
             }
             // Jazor 的全局容器省略自身名称。SharpJs 的路径包含宿主根，直接声明它的 JS 接收者。
@@ -152,10 +152,10 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                 container.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                 container.AttributeLists.SelectMany(list => list.Attributes).Any(a => a.Name.ToString() == "ECMAScript"))
             {
-                attributes.Add(Annotation("ESName", "globalThis"));
+                attributes.Add(Annotation("Wire", "globalThis"));
                 continue;
             }
-            if (!AttributeNames.ContainsKey(name) && name is not ("String" or "Spread" or "ESInline" or "ESName" or "Category" or
+            if (!AttributeNames.ContainsKey(name) && name is not ("String" or "Spread" or "Snippet" or "Wire" or "Category" or
                 "EditorBrowsable" or "System.ComponentModel.EditorBrowsable" or "System.Diagnostics.CodeAnalysis.NotNullIfNotNull"))
                 throw new InvalidDataException($"Unreviewed annotation {attribute}.");
             attributes.Add((AttributeSyntax)VisitAttribute(attribute)!);
@@ -179,12 +179,12 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         {
             var property = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
             var getter = property.AccessorList!.Accessors.Single(a => a.IsKind(SyntaxKind.GetAccessorDeclaration));
-            return property.ReplaceNode(getter, getter.AddAttributeLists(List(Annotation("ESInline", template))));
+            return property.ReplaceNode(getter, getter.AddAttributeLists(List(Annotation("Snippet", template))));
         }
         if (node.Parent is ExtensionBlockDeclarationSyntax block)
         {
             var result = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
-            var name = result.AttributeLists.SelectMany(list => list.Attributes).Single(a => a.Name.ToString() == "ESName");
+            var name = result.AttributeLists.SelectMany(list => list.Attributes).Single(a => a.Name.ToString() == "Wire");
             var wire = ((LiteralExpressionSyntax)name.ArgumentList!.Arguments.Single().Expression).Token.ValueText;
             // CIL 只调用扩展块生成的静态方法。属性留在另一个标记类型上，方法没有 Property 行。
             // 在仍能区分读写时生成访问表达式，编译器不需要从 get_/set_ 猜测操作。
@@ -194,7 +194,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
             {
                 var expression = accessor.IsKind(SyntaxKind.GetAccessorDeclaration)
                     ? access : access + (owner == "this" ? " = __arg2" : " = __arg1");
-                return accessor.AddAttributeLists(List(Annotation("ESInline", expression)));
+                return accessor.AddAttributeLists(List(Annotation("Snippet", expression)));
             });
         }
         var inline = node.AttributeLists.SelectMany(static list => list.Attributes)
@@ -210,7 +210,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         var accessors = node.AccessorList.Accessors.ToArray();
         var getterIndex = Array.FindIndex(accessors, static accessor => accessor.IsKind(SyntaxKind.GetAccessorDeclaration));
         if (getterIndex < 0) throw new InvalidDataException($"Jazor inline property {node.Identifier} has no getter.");
-        var inlineList = List(Annotation("ESInline", ((LiteralExpressionSyntax)expression).Token.ValueText));
+        var inlineList = List(Annotation("Snippet", ((LiteralExpressionSyntax)expression).Token.ValueText));
         accessors[getterIndex] = accessors[getterIndex].WithAttributeLists(accessors[getterIndex].AttributeLists.Add(inlineList));
         return (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node
             .WithAttributeLists(SyntaxFactory.List(lists))
@@ -232,7 +232,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         var signature = $"{string.Join(".", node.Ancestors().OfType<TypeDeclarationSyntax>().Reverse().Select(t => t.Identifier.Text))}({string.Join(",", node.ParameterList.Parameters.Select(p => p.Type))})";
         return adaptations.ConstructorTemplates.TryGetValue(signature, out var template) ||
                adaptations.ConstructorTemplates.TryGetValue(key, out template)
-            ? result.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("ESInline", template)))
+            ? result.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("Snippet", template)))
                 .WithLeadingTrivia(result.GetLeadingTrivia())
             : result;
     }
@@ -269,7 +269,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         var result = (RecordDeclarationSyntax)base.VisitRecordDeclaration(node)!;
         if (!adaptations.RecordOptions.TryGetValue(node.Identifier.Text, out var names)) return result;
         return result.ReplaceNodes(result.ParameterList!.Parameters, (p, _) =>
-            p.AddAttributeLists(List(Annotation("ESName", names[p.Identifier.Text]))
+            p.AddAttributeLists(List(Annotation("Wire", names[p.Identifier.Text]))
                 .WithTarget(SyntaxFactory.AttributeTargetSpecifier(SyntaxFactory.Token(SyntaxKind.PropertyKeyword))
                     .WithTrailingTrivia(SyntaxFactory.Space)))).WithClassOrStructKeyword(default);
     }
@@ -280,15 +280,15 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
     {
         var name = node.Identifier.Text;
         var members = new System.Text.StringBuilder();
-        members.AppendLine("[ESHost, System.Runtime.CompilerServices.Union]");
+        members.AppendLine("[Realm, System.Runtime.CompilerServices.Union]");
         members.AppendLine($"public readonly struct {name} : System.Runtime.CompilerServices.IUnion");
         members.AppendLine("{");
-        members.AppendLine("    public extern object? Value { [ESInline(\"__arg1\")] get; }");
+        members.AppendLine("    public extern object? Value { [Snippet(\"__arg1\")] get; }");
         foreach (var branch in node.ParameterList!.Parameters)
         {
             var type = branch.Type!.ToString();
-            members.AppendLine($"    [ESInline(\"__arg1\")] public extern {name}({type} value);");
-            members.AppendLine($"    [ESInline(\"__arg1\")] public static extern implicit operator {name}({type} value);");
+            members.AppendLine($"    [Snippet(\"__arg1\")] public extern {name}({type} value);");
+            members.AppendLine($"    [Snippet(\"__arg1\")] public static extern implicit operator {name}({type} value);");
         }
         foreach (var property in node.Members.OfType<PropertyDeclarationSyntax>())
         {
@@ -297,7 +297,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                 ? $"[{string.Join(", ", tokens)}].includes(__arg1)" : adaptations.UnionGuards[type];
             var inline = SyntaxFactory.Literal($"{guard} ? __arg1 : null").Text;
             members.Append(property.GetLeadingTrivia().ToFullString());
-            members.AppendLine($"public extern {property.Type} {property.Identifier} {{ [ESInline({inline})] get; }}");
+            members.AppendLine($"public extern {property.Type} {property.Identifier} {{ [Snippet({inline})] get; }}");
         }
         foreach (var conversion in node.Members.OfType<ConversionOperatorDeclarationSyntax>())
             members.Append(VisitConversionOperatorDeclaration(conversion)!.ToFullString());
@@ -319,7 +319,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         if (node.Parent is not TypeDeclarationSyntax type || !adaptations.IndexerTemplates.TryGetValue(type.Identifier.Text, out var template))
             return result;
         return result.WithAccessorList(result.AccessorList!.WithAccessors(SyntaxFactory.List(result.AccessorList.Accessors.Select(
-            accessor => accessor.AddAttributeLists(List(Annotation("ESInline", accessor.IsKind(SyntaxKind.GetAccessorDeclaration)
+            accessor => accessor.AddAttributeLists(List(Annotation("Snippet", accessor.IsKind(SyntaxKind.GetAccessorDeclaration)
                 ? template.Get : template.Set)))))));
     }
 
@@ -334,9 +334,9 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                 .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(SyntaxFactory.ParseExpression(expression)
                     .WithLeadingTrivia(SyntaxFactory.Space)).WithLeadingTrivia(SyntaxFactory.Space));
         var key = MethodKey(node);
-        var annotation = adaptations.MethodNames.TryGetValue(key, out var name) ? Annotation("ESName", name)
+        var annotation = adaptations.MethodNames.TryGetValue(key, out var name) ? Annotation("Wire", name)
             : adaptations.MethodTemplates.TryGetValue(signature, out var template) ||
-              adaptations.MethodTemplates.TryGetValue(key, out template) ? Annotation("ESInline", template) : null;
+              adaptations.MethodTemplates.TryGetValue(key, out template) ? Annotation("Snippet", template) : null;
         if (annotation == null || result.AttributeLists.SelectMany(static list => list.Attributes)
             .Any(a => a.Name.ToString() == annotation.Name.ToString())) return result;
         var declaration = result.WithoutLeadingTrivia();
@@ -370,7 +370,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
             _ when node.ParameterList.Parameters.Count == 1 => op + "__arg1",
             _ => "__arg1 " + op + " __arg2"
         };
-        return node.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("ESInline", inline))).WithLeadingTrivia(node.GetLeadingTrivia());
+        return node.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("Snippet", inline))).WithLeadingTrivia(node.GetLeadingTrivia());
     }
 
     public override SyntaxNode? VisitConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node)
@@ -391,7 +391,7 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         if (!templates.TryGetValue($"{owner}|{target}|{source}", out var inline) &&
             !templates.TryGetValue($"{owner}|{target}|*", out inline))
             templates.TryGetValue($"{owner}|*|*", out inline);
-        return inline is null ? result : result.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("ESInline", inline)))
+        return inline is null ? result : result.WithoutLeadingTrivia().AddAttributeLists(List(Annotation("Snippet", inline)))
             .WithLeadingTrivia(result.GetLeadingTrivia());
     }
 }

@@ -18,7 +18,7 @@ namespace SharpJs.BCL;
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.YieldAwaitable")]
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter")]
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.IAsyncStateMachine")]
-[SharpJs.Web.ESModule("bcl/TaskModule.js")]
+[SharpJs.Web.Chunk("bcl/TaskModule.js")]
 internal static partial class TaskModule
 {
     internal static unsafe object CreateTask()

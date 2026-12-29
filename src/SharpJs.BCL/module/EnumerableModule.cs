@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Linq.Enumerable bindings composed over the ES2022 iterator protocol.</summary>
 [Jazor(Op.Allowed, "System.Linq.Enumerable")]
-[SharpJs.Web.ESModule("bcl/EnumerableModule.js")]
+[SharpJs.Web.Chunk("bcl/EnumerableModule.js")]
 internal static partial class EnumerableModule
 {
     private const string PositionCase = "language:linq/QueryPosition.cs";

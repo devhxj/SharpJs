@@ -3,7 +3,7 @@ using SharpJs.BCL.Contracts;
 namespace SharpJs.BCL;
 
 /// <summary>System.MemoryExtensions 扩展绑定。</summary>
-[SharpJs.Web.ESModule("bcl/MemoryExtensionsModule.js")]
+[SharpJs.Web.Chunk("bcl/MemoryExtensionsModule.js")]
 internal static class MemoryExtensionsModule
 {
     [Jazor(Op.Import, "generic<1> bool System.MemoryExtensions::Contains(System.Span<T>, T)", PassEqualityType = "T",

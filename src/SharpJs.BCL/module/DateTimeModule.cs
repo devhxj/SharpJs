@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.DateTime 绑定：用 UTC ticks (BigInt) 表示公历 1–9999 年时间点。</summary>
 [Jazor(Op.Allowed, "System.DateTime")]
-[SharpJs.Web.ESModule("bcl/DateTimeModule.js")]
+[SharpJs.Web.Chunk("bcl/DateTimeModule.js")]
 internal static class DateTimeModule
 {
     // 默认时间是零 ticks，不能用 null 占位，否则 DateTime? 无法区分无值和 MinValue。

@@ -8,7 +8,7 @@ using SharpJs.Web;
 // over read-only views, and over user implementations, including calls where both kinds reach
 // the same call site. Expected failures are caught in-method: matching the catch clause proves
 // the exception type, so no resource-string text is compared.
-[ESModule("interfaces.js")]
+[Chunk("interfaces.js")]
 public static class Interfaces
 {
     // ---- IEnumerable<T> / IEnumerable ----

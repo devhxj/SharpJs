@@ -1,7 +1,7 @@
 using SharpJs.Web;
 
 /// <summary>带可写静态字段的模块，另含一个泛型方法和一个 i64 方法，供根扫描与单态化键核对。</summary>
-[ESModule("b.js")]
+[Chunk("b.js")]
 public static class B
 {
     public const int Negative = -42;
@@ -46,26 +46,26 @@ public static class B
         }
     }
 
-    [ESName("balance")]
+    [Wire("balance")]
     public static int Account;
 
-    [ESName("snapshot")]
+    [Wire("snapshot")]
     public static int Snapshot
     {
         get => Account;
-        [ESName("restore")] set => Account = value;
+        [Wire("restore")] set => Account = value;
     }
 
-    [ESName("readText")]
+    [Wire("readText")]
     public static string Read(string text) => text;
 
-    [ESName("readNumber")]
+    [Wire("readNumber")]
     public static int Read(int value) => Account + value;
 
-    [ESName("readWide")]
+    [Wire("readWide")]
     public static long Read(long value) => value - Account;
 
-    [ESName("identity")]
+    [Wire("identity")]
     public static T Identity<T>(T value) => value;
     public static string? Cached;
 }

@@ -42,7 +42,7 @@ M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分
 ## M12 基线
 
 原有 111 个独立 C# 样本来自 M11 语言审查的 `data`、`more`、`check` 三组输入。
-每个 `.cs` 文件都是可单独编译的完整样本，保留 `[ESModule("probe.js")]`、`Entry`、`Run(int x)` 以及样本内的全部辅助类型，不按片段拆分。
+每个 `.cs` 文件都是可单独编译的完整样本，保留 `[Chunk("probe.js")]`、`Entry`、`Run(int x)` 以及样本内的全部辅助类型，不按片段拆分。
 目录名表示语义领域；`scripts/csharp/check-language.cs` 按领域汇总编译通过率、运行或链接失败、静默错译和诊断分类。
 
 执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language` 运行完整清单。脚本逐个编译程序集，按输入配置对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。早期验收范围见 [M12](../../../docs/M12-ILAST.md)。

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private enum Color : byte { Red = 1, Blue = 2 }

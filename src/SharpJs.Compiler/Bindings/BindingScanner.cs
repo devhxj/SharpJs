@@ -12,7 +12,7 @@ public static partial class BindingScanner
     // 声明对象对应唯一 MVID。跨编译只保留声明身份和与读取器无关的条目。
     private readonly record struct PreparedMember(BindingEntry Entry, ModuleExport? Export);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
-    public const string InlineAttributeFullName = ContractNames.ESInlineAttribute;
+    public const string InlineAttributeFullName = ContractNames.SnippetAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
     public const string BclAssemblyFileName = WhiteList.AssemblyName + ".dll";
 

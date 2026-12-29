@@ -30,7 +30,7 @@ internal struct Point
     public int X;
 }
 
-[ESModule("buffers.js")]
+[Chunk("buffers.js")]
 public static class InlineBuffers
 {
     public static int FirstAndLast()

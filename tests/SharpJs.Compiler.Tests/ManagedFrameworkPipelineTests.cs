@@ -14,7 +14,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
 {
     private const string Source = """
         using SharpJs.Web;
-        [ESModule("operations.mjs")]
+        [Chunk("operations.mjs")]
         public static class Operations
         {
             public static int Pick(int left, int right) => System.Math.Max(left, right);
@@ -102,7 +102,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Integer.dll");
             EmitAssembly(path, true, """
-                [SharpJs.Web.ESModule("integer.js")]
+                [SharpJs.Web.Chunk("integer.js")]
                 public static class Integer
                 {
                     public static int Abs(int x) => System.Math.Abs(x);
@@ -159,7 +159,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     public void OnlyTheRequestedIntegerResourcesAreEmitted()
     {
         var result = Compile("""
-            [SharpJs.Web.ESModule("abs.js")]
+            [SharpJs.Web.Chunk("abs.js")]
             public static class Absolute { public static int Run(short x) => System.Math.Abs(x); }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -177,7 +177,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var path = Path.Combine(dir.FullName, "Floating.dll");
             EmitAssembly(path, true, """
                 using System;
-                [SharpJs.Web.ESModule("floating.js")]
+                [SharpJs.Web.Chunk("floating.js")]
                 public static class Floating
                 {
                     private static int calls;
@@ -250,7 +250,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var path = Path.Combine(dir.FullName, "Bits.dll");
             EmitAssembly(path, true, """
                 using System.Runtime.CompilerServices;
-                [SharpJs.Web.ESModule("bits.js")]
+                [SharpJs.Web.Chunk("bits.js")]
                 public static class Bits
                 {
                     public static long Signed(double x) => Unsafe.BitCast<double, long>(x);
@@ -275,7 +275,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
 
             var other = Path.Combine(dir.FullName, "Different.dll");
             EmitAssembly(other, """
-                [SharpJs.Web.ESModule("other.js")]
+                [SharpJs.Web.Chunk("other.js")]
                 public static class Other
                 {
                     public static int Different(double x) =>
@@ -313,7 +313,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 }
                 """);
             EmitAssembly(app, true, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(library)], """
-                [SharpJs.Web.ESModule("read.mjs")]
+                [SharpJs.Web.Chunk("read.mjs")]
                 public static class Entry
                 {
                     public static int Other(int i) => Data.Read(i);
@@ -353,7 +353,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var path = Path.Combine(dir.FullName, "BitCounts.dll");
             EmitAssembly(path, true, """
                 using System.Numerics;
-                [SharpJs.Web.ESModule("counts.mjs")]
+                [SharpJs.Web.Chunk("counts.mjs")]
                 public static class Counts
                 {
                     public static int Count(uint n) => BitOperations.PopCount(n);
@@ -405,7 +405,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var path = Path.Combine(dir.FullName, "Hardware.dll");
             EmitAssembly(path, true, """
                 using System.Runtime.Intrinsics.X86;
-                [SharpJs.Web.ESModule("hardware.mjs")]
+                [SharpJs.Web.Chunk("hardware.mjs")]
                 public static class Hardware
                 {
                     static uint count;
@@ -448,7 +448,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture is not
             (System.Runtime.InteropServices.Architecture.X64 or System.Runtime.InteropServices.Architecture.X86)) return;
         var code = $$"""
-            [SharpJs.Web.ESModule("hardware.mjs")]
+            [SharpJs.Web.Chunk("hardware.mjs")]
             public static class Hardware { public static int Run() { {{body}} } }
             """;
         CompilationResult Run(bool enabled) =>
@@ -466,7 +466,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     public void CoreLibIntrinsicThrowStubIsNotAManagedFallback()
     {
         const string code = """
-            [SharpJs.Web.ESModule("unsafe.mjs")]
+            [SharpJs.Web.Chunk("unsafe.mjs")]
             public static class Reinterpret
             {
                 public static float Bits(int x) => System.Runtime.CompilerServices.Unsafe.As<int, float>(ref x);
@@ -497,7 +497,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     internal static uint PopCount(uint value) => value == 0 ? 10 : PopCount(value - 1) + 1;
                 }
             }
-            [SharpJs.Web.ESModule("local.mjs")]
+            [SharpJs.Web.Chunk("local.mjs")]
             public static class Local
             {
                 public static uint Run(uint n) => System.Runtime.Intrinsics.X86.Popcnt.IsSupported
@@ -524,7 +524,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("operations.mjs")]
+            [Chunk("operations.mjs")]
             public static class Operations
             {
                 public static int Rotate(int value, int bits) => int.RotateLeft(value, bits);
@@ -578,7 +578,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Minimal.dll");
             EmitAssembly(path, """
-                [SharpJs.Web.ESModule("minimal.mjs")]
+                [SharpJs.Web.Chunk("minimal.mjs")]
                 public static class Minimal { public static int Max(int x,int y) => System.Math.Max(x,y); }
                 """);
             CompilationResult Translate(bool enabled)
@@ -608,7 +608,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 using System.Linq;
                 using System.Collections.Generic;
                 delegate List<int> Create();
-                [SharpJs.Web.ESModule("groups.mjs")]
+                [SharpJs.Web.Chunk("groups.mjs")]
                 public static class Groups
                 {
                     public static int Max(int x, int y) => Math.Max(x, y);
@@ -674,7 +674,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         var result = Compile("""
             using System;
             using System.Linq.Expressions;
-            [SharpJs.Web.ESModule("factory.js")]
+            [SharpJs.Web.Chunk("factory.js")]
             public static class Factory
             {
                 public static bool Create() =>
@@ -697,10 +697,10 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             EmitAssembly(path, true, """
                 using System;
                 using System.Threading.Tasks;
-                [SharpJs.Web.ESModule("targets.mjs")]
+                [SharpJs.Web.Chunk("targets.mjs")]
                 public static class Targets
                 {
-                    [SharpJs.Web.ESInline("__arg2 * 10 + __arg1")]
+                    [SharpJs.Web.Snippet("__arg2 * 10 + __arg1")]
                     private static extern int Pair(int left, int right);
                     public static int Swap(int n) => new Func<int, int, int>(Pair)(n++, n);
                     public static double Root(double x) => new Func<double, double>(Math.Sqrt)(x);
@@ -762,7 +762,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             EmitAssembly(path, true, """
                 using System;
                 using SharpJs.Web;
-                [ESModule("output.mjs")]
+                [Chunk("output.mjs")]
                 public static class Output
                 {
                     public static void Write(int a) => Console.WriteLine($"{a}bbbb");
@@ -857,7 +857,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         var result = Compile("""
             using System;
             using SharpJs.Web;
-            [ESModule("platform.mjs")]
+            [Chunk("platform.mjs")]
             public static class Platform
             {
                 public static int Count(int n) => (int)Math.Clz32(n);
@@ -898,7 +898,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("timespan.mjs")]
+            [Chunk("timespan.mjs")]
             public static class TimeSpanOperations
             {
                 public static long Construct(long ticks) => new System.TimeSpan(ticks).Ticks;

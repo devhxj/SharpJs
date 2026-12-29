@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-char.js")]
+[Chunk("scenario-char.js")]
 public static class CharScenarios
 {
     public static int Code(char c) => c;

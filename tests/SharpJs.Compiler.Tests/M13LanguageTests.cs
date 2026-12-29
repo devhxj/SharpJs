@@ -31,7 +31,7 @@ public sealed class M13LanguageTests : TranslationTest
     public void DeferredStaticReadDoesNotReportAnEagerModuleCycle()
     {
         var result = Compile("""
-            [SharpJs.Web.ESModule("main.js")]
+            [SharpJs.Web.Chunk("main.js")]
             public static class Entry
             {
                 public static int Initial = 123;
@@ -55,7 +55,7 @@ public sealed class M13LanguageTests : TranslationTest
     {
         var result = Compile("""
             using System;
-            [SharpJs.Web.ESModule("main.js")]
+            [SharpJs.Web.Chunk("main.js")]
             public static class Entry
             {
                 public static int Trace;

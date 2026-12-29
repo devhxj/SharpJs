@@ -42,7 +42,7 @@ public sealed class ResourceAdoptionTests : TranslationTest
             public Cursor GetEnumerator() => new Cursor();
         }
 
-        [ESModule("resources.js")]
+        [Chunk("resources.js")]
         public static class Probe
         {
             public static int DisposeOrder;

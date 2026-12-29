@@ -13,7 +13,7 @@ public sealed class SessionReuseTests : TranslationTest
         using System.Threading.Tasks;
         using SharpJs.Web;
 
-        [ESModule("reuse.mjs")]
+        [Chunk("reuse.mjs")]
         public static class Cases
         {
             public static int Add(int left, int right) => left + right;

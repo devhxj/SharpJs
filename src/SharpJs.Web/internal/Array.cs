@@ -12,16 +12,16 @@ namespace SharpJs.Web;
 /// Array 是可变、可迭代且按 Number length 管理的 JavaScript 容器；接口只公开编译器可投影的成员，
 /// 不承诺 CLR Array 的固定长度、多维或运行时元素类型检查语义。
 /// </remarks>
-[ESHost]
+[Realm]
 public interface IArray : IEnumerable
 {
     /// <summary>Gets the JavaScript array length. 获取 JavaScript 数组的长度。</summary>
-    [ESName("length")]
+    [Wire("length")]
     Number Length { get; }
 
     /// <summary>Checks whether a runtime value is a JavaScript array. 检查运行时值是否为 JavaScript 数组。</summary>
-    [ESInline("Array.isArray(__arg1)")]
-    [ESName("isArray")]
+    [Snippet("Array.isArray(__arg1)")]
+    [Wire("isArray")]
     static extern bool IsArray(object? obj);
 }
 
@@ -29,7 +29,7 @@ public interface IArray : IEnumerable
 /// JavaScript <c>Array</c> binding with a compile-time element type annotation.
 /// 带编译期元素类型标注的 JavaScript <c>Array</c> 绑定。
 /// </summary>
-[ESHost]
+[Realm]
 public interface IArray<T> : IArray
 {
     /// <summary>
@@ -49,8 +49,8 @@ public interface IArray<T> : IArray
 /// 不改变 JavaScript 原生运行时形状。
 /// </summary>
 /// <typeparam name="T">Compile-time annotation for array elements. 数组元素的编译期类型标注。</typeparam>
-[ESHost]
-[ESName("Array")]
+[Realm]
+[Wire("Array")]
 public partial class Array<T> : object, IArray<T>
 {
     /// <summary>Creates an empty JavaScript array. 创建空的 JavaScript 数组。</summary>
@@ -69,13 +69,13 @@ public partial class Array<T> : object, IArray<T>
     public extern Array(T item1, T item2, params T[] items);
 
     /// <summary>Projects this JavaScript array as a CLR array for compile-time interop. 将此 JavaScript 数组投影为 CLR 数组，仅用于编译期互操作。</summary>
-    [ESInline("__arg1")] public extern static implicit operator T[](Array<T> x);
+    [Snippet("__arg1")] public extern static implicit operator T[](Array<T> x);
 
     /// <summary>Projects this JavaScript array as a CLR list for compile-time interop. 将此 JavaScript 数组投影为 CLR List，仅用于编译期互操作。</summary>
     public static implicit operator List<T>(Array<T> x) => CopyToList(x);
 
     /// <summary>Projects a CLR array to its JavaScript array runtime representation. 将 CLR 数组投影为 JavaScript 数组运行时表示。</summary>
-    [ESInline("__arg1")] public extern static implicit operator Array<T>(T[] array);
+    [Snippet("__arg1")] public extern static implicit operator Array<T>(T[] array);
 
     /// <summary>Projects a CLR list to its JavaScript array runtime representation. 将 CLR List 投影为 JavaScript 数组运行时表示。</summary>
     public static implicit operator Array<T>(List<T> array) => CopyFrom(array);
@@ -87,7 +87,7 @@ public partial class Array<T> : object, IArray<T>
     public static implicit operator Array<T>(ReadOnlySet<T> array) => CopyFrom(array);
 
     /// <summary>Projects a non-generic CLR array through the JavaScript array boundary. 将非泛型 CLR 数组投影穿过 JavaScript 数组边界。</summary>
-    [ESInline("__arg1")] public extern static implicit operator Array<T>(Array array);
+    [Snippet("__arg1")] public extern static implicit operator Array<T>(Array array);
 
     /// <summary>
     /// Direct JavaScript index access surface.
@@ -101,7 +101,7 @@ public partial class Array<T> : object, IArray<T>
     /// Gets or sets the length of the array. This is a number one higher than the highest index in the array.
     /// 获取或设置数组长度；设置该值可能截断数组或创建空槽，遵循 JavaScript <c>length</c> 语义。
     /// </summary>
-    [ESName("length")]
+    [Wire("length")]
     public extern Number Length { get; }
 
     /// <summary>
@@ -109,7 +109,7 @@ public partial class Array<T> : object, IArray<T>
     /// This is the direct projection of <c>Array.prototype.toString()</c>.
     /// 这是 <c>Array.prototype.toString()</c> 的直接投影，不等同于 CLR 集合格式化。
     /// </summary>
-    [ESName("toString")]
+    [Wire("toString")]
     public extern override string ToString();
 
     /// <summary>
@@ -117,7 +117,7 @@ public partial class Array<T> : object, IArray<T>
     /// This is the direct projection of <c>Array.prototype.toLocaleString()</c>.
     /// 直接投影 <c>Array.prototype.toLocaleString()</c>，格式由元素自身的本地化转换决定。
     /// </summary>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString();
 
     /// <summary>
@@ -125,7 +125,7 @@ public partial class Array<T> : object, IArray<T>
     /// JavaScript forwards <paramref name="locales" /> and <paramref name="options" /> to each element's own <c>toLocaleString</c> method.
     /// JavaScript 会将 <paramref name="locales"/> 与 <paramref name="options"/> 转交给每个元素自己的 <c>toLocaleString</c> 方法。
     /// </summary>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(string? locales, object? options = null);
 
     /// <summary>
@@ -133,7 +133,7 @@ public partial class Array<T> : object, IArray<T>
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// 这是 C# 便利重载，因为 C# 调用不能自然省略位于前面的 <c>locales</c> 参数。
     /// </summary>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(object? options);
 
     /// <summary>
@@ -142,7 +142,7 @@ public partial class Array<T> : object, IArray<T>
     /// JavaScript forwards <paramref name="locales" /> and <paramref name="options" /> to each element's own <c>toLocaleString</c> method.
     /// 使用 <see cref="IEnumerable{T}"/> 表达 JavaScript locale 列表，参数会转交给每个元素的 <c>toLocaleString</c>。
     /// </summary>
-    [ESName("toLocaleString")]
+    [Wire("toLocaleString")]
     public extern string ToLocaleString(IEnumerable<string>? locales, object? options = null);
 
     /// <summary>
@@ -152,7 +152,7 @@ public partial class Array<T> : object, IArray<T>
     /// 删除并返回末项。空数组时 JavaScript 返回 <c>undefined</c>，本投影以 <see langword="null"/> 表示且不修改数组。
     /// </summary>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("pop")]
+    [Wire("pop")]
     public extern T? Pop();
 
     /// <summary>
@@ -161,7 +161,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="items">New elements to add to the array.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("push")]
+    [Wire("push")]
     public extern Number Push(params T[] items);
 
     /// <summary>
@@ -171,7 +171,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="items">Additional arrays and/or items to add to the end of the array.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("concat")]
+    [Wire("concat")]
     public extern Array<T> Concat(params IEnumerable<T>[] items);
 
     /// <summary>
@@ -180,7 +180,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="items">Additional arrays and/or items to add to the end of the array.</param>
     /// <returns>This method returns a new array without modifying any existing arrays.</returns>
-    [ESName("concat")]
+    [Wire("concat")]
     public extern Array<T> Concat(params T[] items);
 
     /// <summary>
@@ -189,7 +189,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="separator">A string used to separate one element of the array from the next in the resulting string. If omitted, the array elements are separated with a comma.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("join")]
+    [Wire("join")]
     public extern string Join(string? separator = null);
 
     /// <summary>
@@ -197,7 +197,7 @@ public partial class Array<T> : object, IArray<T>
     /// 原地反转数组元素，并返回同一个数组实例。
     /// </summary>
     /// <returns>This method mutates the array and returns a reference to the same array.</returns>
-    [ESName("reverse")]
+    [Wire("reverse")]
     public extern Array<T> Reverse();
 
     /// <summary>
@@ -205,7 +205,7 @@ public partial class Array<T> : object, IArray<T>
     /// 删除并返回首项；空数组时 <c>undefined</c> 在此投影为 <see langword="null"/>。
     /// </summary>
     /// <returns>If the array is empty, JavaScript returns <c>undefined</c>; this C# projection surfaces that absence as <see langword="null" /> and does not modify the array.</returns>
-    [ESName("shift")]
+    [Wire("shift")]
     public extern T? Shift();
 
     /// <summary>
@@ -217,7 +217,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="start">The beginning index of the specified portion of the array.</param>
     /// <param name="end">The end index of the specified portion of the array. This is exclusive of the element at the index 'end'.</param>
     /// <returns>If <paramref name="start" /> is omitted, the slice begins at index 0. If <paramref name="end" /> is omitted, the slice extends to the end of the array.</returns>
-    [ESName("slice")]
+    [Wire("slice")]
     public extern Array<T> Slice(Number? start = null, Number? end = null);
 
     /// <summary>
@@ -227,12 +227,12 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="compareFn"><para><c>(a: T, b: T) =&gt; number</c></para>Function used to determine the order of the elements.It is expected to return</param>
     /// <returns>a negative value if the first argument is less than the second argument, zero if they're equal, and a positive value otherwise.If omitted, the elements are sorted in ascending, UTF-16 code unit order.</returns>
-    [ESName("sort")]
+    [Wire("sort")]
     public extern Array<T> Sort(Func<T, T, Number>? compareFn = null);
 
     /// <summary>CLR comparison delegate bridge for JavaScript <c>sort</c>. 面向 JavaScript <c>sort</c> 的 CLR 比较委托桥接重载。</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("sort")]
+    [Wire("sort")]
     public extern Array<T> Sort(Comparison<T> compareFn);
 
     /// <summary>
@@ -242,7 +242,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="start">The zero-based location in the array from which to start removing elements.</param>
     /// <param name="deleteCount">The number of elements to remove.</param>
     /// <returns>An array containing the elements that were deleted.</returns>
-    [ESName("splice")]
+    [Wire("splice")]
     public extern Array<T> Splice(Number start, Number? deleteCount = null);
 
     /// <summary>
@@ -253,7 +253,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="deleteCount">The number of elements to remove.</param>
     /// <param name="items">Elements to insert into the array in place of the deleted elements.</param>
     /// <returns>An array containing the elements that were deleted.</returns>
-    [ESName("splice")]
+    [Wire("splice")]
     public extern Array<T> Splice(Number start, Number deleteCount, params T[] items);
 
     /// <summary>
@@ -262,7 +262,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="items">Elements to insert at the start of the array.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("unshift")]
+    [Wire("unshift")]
     public extern Number Unshift(params T[] items);
 
     /// <summary>
@@ -272,7 +272,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="searchElement">The value to locate in the array.</param>
     /// <param name="fromIndex">The array index at which to begin the search.If fromIndex is omitted, the search starts at index 0.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("indexOf")]
+    [Wire("indexOf")]
     public extern Number IndexOf(T searchElement, Number? fromIndex = null);
 
     /// <summary>
@@ -280,7 +280,7 @@ public partial class Array<T> : object, IArray<T>
     /// This stays on the array host so user code can follow JavaScript runtime shape directly.
     /// 直接投影 JavaScript <c>Array.prototype.includes</c>，使用 SameValueZero 比较规则，因而与 <c>IndexOf</c> 对 <c>NaN</c> 的处理不同。
     /// </summary>
-    [ESName("includes")]
+    [Wire("includes")]
     public extern bool Includes(T searchElement, Number? fromIndex = null);
 
     /// <summary>
@@ -290,7 +290,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="searchElement">The value to locate in the array.</param>
     /// <param name="fromIndex">The array index at which to begin searching backward.If fromIndex is omitted, the search starts at the last index in the array.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("lastIndexOf")]
+    [Wire("lastIndexOf")]
     public extern Number LastIndexOf(T searchElement, Number? fromIndex = null);
 
     /// <summary>
@@ -300,15 +300,15 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="predicate"><para><c>(value: T, index: number, array: IEnumerable&lt;T&gt;) =&gt; unknown</c></para>A function that accepts up to three arguments. The every method calls the predicate function for each element in the array until the predicate returns a value which is coercible to the Boolean value false, or until the end of the array.</param>
     /// <param name="thisArg">An object to which the this keyword can refer in the predicate function. If omitted, JavaScript uses its default callback receiver; this projection does not expose <c>undefined</c> as a separate public value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("every")]
+    [Wire("every")]
     public extern bool Every(Func<T, Number, Array<T>, object?> predicate, object? thisArg = null);
 
     /// <summary>Index-aware overload of <c>every</c>. 带索引回调的 <c>every</c> 重载。</summary>
-    [ESName("every")]
+    [Wire("every")]
     public extern bool Every(Func<T, Number, object?> predicate, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>every</c>. 仅接收元素值的 <c>every</c> 重载。</summary>
-        [ESName("every")]
+        [Wire("every")]
         public extern bool Every(Func<T, object?> predicate, object? thisArg = null);
 
         /// <summary>
@@ -317,7 +317,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 数组谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("every")]
+        [Wire("every")]
         public extern bool Every(Predicate<T> predicate, object? thisArg = null);
 
     /// <summary>
@@ -327,15 +327,15 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="predicate"><para><c>(value: T, index: number, array: IEnumerable&lt;T&gt;) =&gt; unknown</c></para>A function that accepts up to three arguments.The some method calls the predicate function for each element in the array until the predicate returns a value which is coercible to the Boolean value true, or until the end of the array.</param>
     /// <param name="thisArg">An object to which the this keyword can refer in the predicate function. If omitted, JavaScript uses its default callback receiver; this projection does not expose <c>undefined</c> as a separate public value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("some")]
+    [Wire("some")]
     public extern bool Some(Func<T, Number, Array<T>, object?> predicate, object? thisArg = null);
 
     /// <summary>Index-aware overload of <c>some</c>. 带索引回调的 <c>some</c> 重载。</summary>
-    [ESName("some")]
+    [Wire("some")]
     public extern bool Some(Func<T, Number, object?> predicate, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>some</c>. 仅接收元素值的 <c>some</c> 重载。</summary>
-        [ESName("some")]
+        [Wire("some")]
         public extern bool Some(Func<T, object?> predicate, object? thisArg = null);
 
         /// <summary>
@@ -344,7 +344,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 数组谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("some")]
+        [Wire("some")]
         public extern bool Some(Predicate<T> predicate, object? thisArg = null);
 
     /// <summary>
@@ -353,13 +353,13 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="callbackfn"><para><c>(value: T, index: number, array: IEnumerable&lt;T&gt;) =&gt; void</c></para>A function that accepts up to three arguments. forEach calls the callbackfn function one time for each element in the array.</param>
     /// <param name="thisArg">An object to which the this keyword can refer in the callbackfn function. If omitted, JavaScript uses its default callback receiver; this projection does not expose <c>undefined</c> as a separate public value.</param>
-    [ESName("forEach")]
+    [Wire("forEach")]
     public extern void ForEach(Action<T, Number, Array<T>> callbackfn, object? thisArg = null);
     /// <summary>Runs an index-aware callback for each array element. 对每个数组元素执行带索引的回调。</summary>
-    [ESName("forEach")]
+    [Wire("forEach")]
     public extern void ForEach(Action<T, Number> callbackfn, object? thisArg = null);
     /// <summary>Runs a callback for each array element. 对每个数组元素执行回调。</summary>
-    [ESName("forEach")]
+    [Wire("forEach")]
     public extern void ForEach(Action<T> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -370,15 +370,15 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="callbackfn"><para><c>(value: T, index: number, array: IEnumerable&lt;T&gt;) =&gt; U</c></para>A function that accepts up to three arguments. The map method calls the callbackfn function one time for each element in the array.</param>
     /// <param name="thisArg">An object to which the this keyword can refer in the callbackfn function. If omitted, JavaScript uses its default callback receiver; this projection does not expose <c>undefined</c> as a separate public value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-    [ESName("map")]
+    [Wire("map")]
     public extern Array<U> Map<U>(Func<T, Number, Array<T>, U> callbackfn, object? thisArg = null);
 
     /// <summary>Index-aware mapping overload. 带索引的映射重载。</summary>
-    [ESName("map")]
+    [Wire("map")]
     public extern Array<U> Map<U>(Func<T, Number, U> callbackfn, object? thisArg = null);
 
     /// <summary>Value-only mapping overload. 仅接收元素值的映射重载。</summary>
-    [ESName("map")]
+    [Wire("map")]
     public extern Array<U> Map<U>(Func<T, U> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -389,7 +389,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="thisArg">An object to which the this keyword can refer in the predicate function. If omitted, JavaScript uses its default callback receiver; this projection does not expose <c>undefined</c> as a separate public value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
     /// <summary>Index-aware filtering overload. 带索引的筛选重载。</summary>
-    [ESName("filter")]
+    [Wire("filter")]
     public extern Array<T> Filter(Func<T, Number, Array<T>, object?> predicate, object? thisArg = null);
 
     /// <summary>
@@ -397,11 +397,11 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="predicate">传给该 API 的参数值。</param>
     /// <param name="thisArg">传给该 API 的参数值。</param>
-    [ESName("filter")]
+    [Wire("filter")]
     public extern Array<T> Filter(Func<T, Number, object?> predicate, object? thisArg = null);
 
         /// <summary>Value-only filtering overload. 仅接收元素值的筛选重载。</summary>
-        [ESName("filter")]
+        [Wire("filter")]
         public extern Array<T> Filter(Func<T, object?> predicate, object? thisArg = null);
 
         /// <summary>
@@ -410,7 +410,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("filter")]
+        [Wire("filter")]
         public extern Array<T> Filter(Predicate<T> predicate, object? thisArg = null);
 
     /// <summary>
@@ -420,15 +420,15 @@ public partial class Array<T> : object, IArray<T>
     /// 从后向前查找最后一个满足谓词的元素；未匹配时 JavaScript <c>undefined</c> 在 C# 中投影为 <see langword="null"/>。
     /// 返回第一个满足谓词的元素；没有匹配项时 JavaScript 的 <c>undefined</c> 在 C# 中投影为 <see langword="null"/>。
     /// </summary>
-    [ESName("find")]
+    [Wire("find")]
     public extern T? Find(Func<T, Number, Array<T>, object?> predicate, object? thisArg = null);
 
     /// <summary>Index-aware overload of <c>find</c>. 带索引回调的 <c>find</c> 重载。</summary>
-    [ESName("find")]
+    [Wire("find")]
     public extern T? Find(Func<T, Number, object?> predicate, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>find</c>. 仅接收元素值的 <c>find</c> 重载。</summary>
-        [ESName("find")]
+        [Wire("find")]
         public extern T? Find(Func<T, object?> predicate, object? thisArg = null);
 
         /// <summary>
@@ -437,7 +437,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("find")]
+        [Wire("find")]
         public extern T? Find(Predicate<T> predicate, object? thisArg = null);
 
     /// <summary>
@@ -445,7 +445,7 @@ public partial class Array<T> : object, IArray<T>
     /// The return type is widened to <see cref="Array{T}"/> of <see cref="object"/> because JavaScript flattening changes the element shape in ways C# generics cannot faithfully express here.
     /// 将嵌套数组递归展开到指定深度。返回元素类型放宽为 <see cref="object"/>，因为 JavaScript 展平后的元素形状无法由 C# 泛型精确表示。
     /// </summary>
-    [ESName("flat")]
+    [Wire("flat")]
     public extern Array<object?> Flat(Number? depth = null);
 
     /// <summary>
@@ -453,15 +453,15 @@ public partial class Array<T> : object, IArray<T>
     /// This overload covers the JavaScript case where the callback returns scalar values.
     /// 将每项映射后展开一层；此组重载覆盖回调返回标量的 JavaScript <c>flatMap</c> 情形。
     /// </summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, Number, Array<T>, U> callbackfn, object? thisArg = null);
 
     /// <summary>Index-aware scalar <c>flatMap</c> overload. 带索引、回调返回标量的 <c>flatMap</c> 重载。</summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, Number, U> callbackfn, object? thisArg = null);
 
     /// <summary>Value-only scalar <c>flatMap</c> overload. 仅接收元素值、回调返回标量的 <c>flatMap</c> 重载。</summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, U> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -469,15 +469,15 @@ public partial class Array<T> : object, IArray<T>
     /// This matches the most common JavaScript <c>flatMap</c> usage while keeping the C# generic result type explicit.
     /// 映射为数组后展开一层；该重载保留最常见的 JavaScript <c>flatMap</c> 用法，并显式保持 C# 泛型结果类型。
     /// </summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, Number, Array<T>, Array<U>> callbackfn, object? thisArg = null);
 
     /// <summary>Index-aware array-producing <c>flatMap</c> overload. 带索引、回调返回数组的 <c>flatMap</c> 重载。</summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, Number, Array<U>> callbackfn, object? thisArg = null);
 
     /// <summary>Value-only array-producing <c>flatMap</c> overload. 仅接收元素值、回调返回数组的 <c>flatMap</c> 重载。</summary>
-    [ESName("flatMap")]
+    [Wire("flatMap")]
     public extern Array<U> FlatMap<U>(Func<T, Array<U>> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -486,7 +486,7 @@ public partial class Array<T> : object, IArray<T>
     /// and the C# projection maps that absence to <see langword="null" />.
     /// </summary>
     /// <summary>Index-aware overload of <c>findLast</c>. 带索引回调的 <c>findLast</c> 重载。</summary>
-    [ESName("findLast")]
+    [Wire("findLast")]
     public extern T? FindLast(Func<T, Number, Array<T>, object?> predicate, object? thisArg = null);
 
     /// <summary>
@@ -494,11 +494,11 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="predicate">传给该 API 的参数值。</param>
     /// <param name="thisArg">传给该 API 的参数值。</param>
-    [ESName("findLast")]
+    [Wire("findLast")]
     public extern T? FindLast(Func<T, Number, object?> predicate, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>findLast</c>. 仅接收元素值的 <c>findLast</c> 重载。</summary>
-        [ESName("findLast")]
+        [Wire("findLast")]
         public extern T? FindLast(Func<T, object?> predicate, object? thisArg = null);
 
         /// <summary>
@@ -507,7 +507,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("findLast")]
+        [Wire("findLast")]
         public extern T? FindLast(Predicate<T> predicate, object? thisArg = null);
 
     /// <summary>
@@ -516,7 +516,7 @@ public partial class Array<T> : object, IArray<T>
     /// and the C# projection maps that absence to <see langword="null" />.
     /// JavaScript <c>Array.prototype.at</c> 的 C# 投影，支持负索引；越界的 <c>undefined</c> 投影为 <see langword="null"/>。
     /// </summary>
-    [ESName("at")]
+    [Wire("at")]
     public extern T? At(Number index);
 
     /// <summary>
@@ -526,14 +526,14 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="callbackfn"><para><c>(previousValue: T, currentValue: T, currentIndex: number, array: IEnumerable&lt;T&gt;) =&gt; T</c></para>A function that accepts up to four arguments. When no initial value is supplied, JavaScript uses the first array element as the initial accumulator.</param>
     /// <returns>The accumulated result.</returns>
     /// <summary>Value-only overload of <c>reduce</c>. 仅接收累加值和当前元素的 <c>reduce</c> 重载。</summary>
-    [ESName("reduce")]
+    [Wire("reduce")]
     public extern T Reduce(Func<T, T, Number, Array<T>, T> callbackfn);
 
     /// <summary>
     /// The reduce() method of Array instances executes a user-supplied &quot;reducer&quot; callback function on each element of the array, in order, passing in the return value from the calculation on the preceding element. The final result of running the reducer across all elements of the array is a single value. The first time that the callback is run there is no &quot;return value of the previous calculation&quot;. If supplied, an initial value may be used in its place. Otherwise the array element at index 0 is used as the initial value and iteration starts from the next element (index 1 instead of index 0).
     /// </summary>
     /// <param name="callbackfn">传给该 API 的参数值。</param>
-    [ESName("reduce")]
+    [Wire("reduce")]
     public extern T Reduce(Func<T, T, T> callbackfn);
 
     /// <summary>
@@ -545,7 +545,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="initialValue">If initialValue is specified, it is used as the initial value to start the accumulation.The first call to the callbackfn function provides this value as an argument instead of an array value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
     /// <summary>Value-only overload with an explicit initial accumulator. 带显式初始累加器的仅值 <c>reduce</c> 重载。</summary>
-    [ESName("reduce")]
+    [Wire("reduce")]
     public extern U Reduce<U>(Func<U, T, Number, Array<T>, U> callbackfn, U initialValue);
 
     /// <summary>
@@ -553,7 +553,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="callbackfn">传给该 API 的参数值。</param>
     /// <param name="initialValue">传给该 API 的参数值。</param>
-    [ESName("reduce")]
+    [Wire("reduce")]
     public extern U Reduce<U>(Func<U, T, U> callbackfn, U initialValue);
 
     /// <summary>
@@ -563,14 +563,14 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="callbackfn"><para><c>(previousValue: T, currentValue: T, currentIndex: number, array: IEnumerable&lt;T&gt;) =&gt; T</c></para>A function that accepts up to four arguments. When no initial value is supplied, JavaScript uses the last array element as the initial accumulator.</param>
     /// <returns>The accumulated result.</returns>
     /// <summary>Value-only overload of <c>reduceRight</c>. 仅接收累加值和当前元素的 <c>reduceRight</c> 重载。</summary>
-    [ESName("reduceRight")]
+    [Wire("reduceRight")]
     public extern T ReduceRight(Func<T, T, Number, Array<T>, T> callbackfn);
 
     /// <summary>
     /// The reduceRight() method of Array instances applies a function against an accumulator and each value of the array (from right-to-left) to reduce it to a single value. See also Array.prototype.reduce() for left-to-right.
     /// </summary>
     /// <param name="callbackfn">传给该 API 的参数值。</param>
-    [ESName("reduceRight")]
+    [Wire("reduceRight")]
     public extern T ReduceRight(Func<T, T, T> callbackfn);
 
     /// <summary>
@@ -582,7 +582,7 @@ public partial class Array<T> : object, IArray<T>
     /// <param name="initialValue">If initialValue is specified, it is used as the initial value to start the accumulation.The first call to the callbackfn function provides this value as an argument instead of an array value.</param>
     /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
     /// <summary>Value-only overload with an explicit initial accumulator. 带显式初始累加器的仅值 <c>reduceRight</c> 重载。</summary>
-    [ESName("reduceRight")]
+    [Wire("reduceRight")]
     public extern U ReduceRight<U>(Func<U, T, Number, Array<T>, U> callbackfn, U initialValue);
 
     /// <summary>
@@ -590,7 +590,7 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="callbackfn">传给该 API 的参数值。</param>
     /// <param name="initialValue">传给该 API 的参数值。</param>
-    [ESName("reduceRight")]
+    [Wire("reduceRight")]
     public extern U ReduceRight<U>(Func<U, T, U> callbackfn, U initialValue);
 
     /// <summary>
@@ -612,19 +612,19 @@ public partial class Array<T> : object, IArray<T>
     /// 如果经标准化后，end 的位置在 start 之前或之上，没有索引被填充。
     /// </param>
     /// <returns>经 value 填充修改后的数组。</returns>
-    [ESName("fill")]
+    [Wire("fill")]
     public extern Array<T> Fill(T value, Number? start = null, Number? end = null);
 
     /// <summary>Finds the first truthy predicate match and returns its index, or <c>-1</c>. 查找首个谓词为 truthy 的元素并返回索引；未找到时返回 <c>-1</c>。</summary>
-    [ESName("findIndex")]
+    [Wire("findIndex")]
     public extern Number FindIndex(Func<T, Number, Array<T>, object?> callbackfn, object? thisArg = null);
 
     /// <summary>Index-aware overload of <c>findIndex</c>. 带索引回调的 <c>findIndex</c> 重载。</summary>
-    [ESName("findIndex")]
+    [Wire("findIndex")]
     public extern Number FindIndex(Func<T, Number, object?> callbackfn, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>findIndex</c>. 仅接收元素值的 <c>findIndex</c> 重载。</summary>
-        [ESName("findIndex")]
+        [Wire("findIndex")]
         public extern Number FindIndex(Func<T, object?> callbackfn, object? thisArg = null);
 
         /// <summary>
@@ -633,7 +633,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("findIndex")]
+        [Wire("findIndex")]
         public extern Number FindIndex(Predicate<T> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -641,7 +641,7 @@ public partial class Array<T> : object, IArray<T>
     /// 从后向前查找最后一个谓词为 truthy 的元素；没有匹配项时返回 <c>-1</c>。
     /// </summary>
     /// <summary>Index-aware overload of <c>findLastIndex</c>. 带索引回调的 <c>findLastIndex</c> 重载。</summary>
-    [ESName("findLastIndex")]
+    [Wire("findLastIndex")]
     public extern Number FindLastIndex(Func<T, Number, Array<T>, object?> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -649,11 +649,11 @@ public partial class Array<T> : object, IArray<T>
     /// </summary>
     /// <param name="callbackfn">传给该 API 的参数值。</param>
     /// <param name="thisArg">传给该 API 的参数值。</param>
-    [ESName("findLastIndex")]
+    [Wire("findLastIndex")]
     public extern Number FindLastIndex(Func<T, Number, object?> callbackfn, object? thisArg = null);
 
         /// <summary>Value-only overload of <c>findLastIndex</c>. 仅接收元素值的 <c>findLastIndex</c> 重载。</summary>
-        [ESName("findLastIndex")]
+        [Wire("findLastIndex")]
         public extern Number FindLastIndex(Func<T, object?> callbackfn, object? thisArg = null);
 
         /// <summary>
@@ -662,7 +662,7 @@ public partial class Array<T> : object, IArray<T>
         /// 该 CLR 便利重载被隐藏；JavaScript 谓词采用 truthy/falsy 语义，上述 object 返回值重载才是主要运行时形状。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        [ESName("findLastIndex")]
+        [Wire("findLastIndex")]
         public extern Number FindLastIndex(Predicate<T> callbackfn, object? thisArg = null);
 
     /// <summary>
@@ -670,7 +670,7 @@ public partial class Array<T> : object, IArray<T>
     /// This stays distinct from <see cref="Reverse"/> because JavaScript exposes a non-mutating copy-producing variant.
     /// 返回反转后的数组副本，不修改源数组；它不同于会原地修改的 <see cref="Reverse"/>。
     /// </summary>
-    [ESName("toReversed")]
+    [Wire("toReversed")]
     public extern Array<T> ToReversed();
 
     /// <summary>
@@ -678,12 +678,12 @@ public partial class Array<T> : object, IArray<T>
     /// This stays distinct from <see cref="Sort(Func{T, T, Number}?)"/> because JavaScript exposes a non-mutating copy-producing variant.
     /// 返回排序后的数组副本，不修改源数组；它不同于会原地修改的 <see cref="Sort(Func{T, T, Number}?)"/>。
     /// </summary>
-    [ESName("toSorted")]
+    [Wire("toSorted")]
     public extern Array<T> ToSorted(Func<T, T, Number>? compareFn = null);
 
     /// <summary>CLR comparison delegate bridge for JavaScript <c>toSorted</c>. 面向 JavaScript <c>toSorted</c> 的 CLR 比较委托桥接重载。</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("toSorted")]
+    [Wire("toSorted")]
     public extern Array<T> ToSorted(Comparison<T> compareFn);
 
     /// <summary>
@@ -691,7 +691,7 @@ public partial class Array<T> : object, IArray<T>
     /// This mirrors JavaScript <c>Array.prototype.toSpliced</c>, which does not mutate the source array.
     /// 返回删除指定元素后的数组副本，不修改源数组；对应 JavaScript <c>Array.prototype.toSpliced</c>。
     /// </summary>
-    [ESName("toSpliced")]
+    [Wire("toSpliced")]
     public extern Array<T> ToSpliced(Number start, Number? deleteCount = null);
 
     /// <summary>
@@ -699,7 +699,7 @@ public partial class Array<T> : object, IArray<T>
     /// This mirrors JavaScript <c>Array.prototype.toSpliced</c>, which does not mutate the source array.
     /// 返回删除并插入元素后的数组副本，不修改源数组；对应 JavaScript <c>Array.prototype.toSpliced</c>。
     /// </summary>
-    [ESName("toSpliced")]
+    [Wire("toSpliced")]
     public extern Array<T> ToSpliced(Number start, Number deleteCount, params T[] items);
 
     /// <summary>
@@ -707,7 +707,7 @@ public partial class Array<T> : object, IArray<T>
     /// Negative indices follow JavaScript <c>Array.prototype.with</c> semantics and count from the end.
     /// 返回替换指定索引元素后的数组副本；负索引遵循 JavaScript <c>Array.prototype.with</c> 并从末尾计数。
     /// </summary>
-    [ESName("with")]
+    [Wire("with")]
     public extern Array<T> With(Number index, T value);
 
     /// <summary>
@@ -715,7 +715,7 @@ public partial class Array<T> : object, IArray<T>
     /// <see cref="IEnumerable{T}"/> is used as the common C# host surface for JavaScript iterables.
     /// 返回 <c>Array.prototype.keys()</c> 产生的 JavaScript 迭代器；以 <see cref="IEnumerable{T}"/> 作为 C# 中可枚举值的宿主表示。
     /// </summary>
-    [ESName("keys")]
+    [Wire("keys")]
     public extern IEnumerable<Number> Keys();
 
     /// <summary>
@@ -723,7 +723,7 @@ public partial class Array<T> : object, IArray<T>
     /// <see cref="IEnumerable{T}"/> is used as the common C# host surface for JavaScript iterables.
     /// 返回 <c>Array.prototype.values()</c> 产生的 JavaScript 迭代器；以 <see cref="IEnumerable{T}"/> 作为 C# 中可枚举值的宿主表示。
     /// </summary>
-    [ESName("values")]
+    [Wire("values")]
     public extern IEnumerable<T> Values();
 
     /// <summary>
@@ -731,7 +731,7 @@ public partial class Array<T> : object, IArray<T>
     /// Each yielded item is the JavaScript two-element pair <c>[index, value]</c>.
     /// 返回 <c>Array.prototype.entries()</c> 产生的 JavaScript 迭代器；每项是 <c>[index, value]</c> 二元数组。
     /// </summary>
-    [ESName("entries")]
+    [Wire("entries")]
     public extern IEnumerable<Array<object?>> Entries();
 
     /// <summary>
@@ -740,7 +740,7 @@ public partial class Array<T> : object, IArray<T>
     /// such as arrays, lists, and read-only list families that map to JavaScript arrays or iterables.
     /// 从 JavaScript 可迭代或类数组值创建数组；<see cref="IEnumerable{T}"/> 用于表达数组、列表等可映射为 JavaScript iterable 的 C# 输入。
     /// </summary>
-    [ESName("from")]
+    [Wire("from")]
     public extern static Array<T> From(IEnumerable<T> arrayLike);
 
     /// <summary>
@@ -749,7 +749,7 @@ public partial class Array<T> : object, IArray<T>
     /// such as arrays, lists, and read-only list families that map to JavaScript arrays or iterables.
     /// 从可迭代或类数组值创建数组，并对每项执行带索引映射；<see cref="IEnumerable{T}"/> 为 C# 输入侧的通用可迭代表达。
     /// </summary>
-    [ESName("from")]
+    [Wire("from")]
     public extern static Array<T> From<U>(IEnumerable<U> arrayLike, Func<U, Number, T> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -757,7 +757,7 @@ public partial class Array<T> : object, IArray<T>
     /// This overload mirrors JavaScript <c>Array.from</c> when the caller does not need the element index in the mapping callback.
     /// 对应 JavaScript <c>Array.from</c> 的仅值映射回调重载。
     /// </summary>
-    [ESName("from")]
+    [Wire("from")]
     public extern static Array<T> From<U>(IEnumerable<U> arrayLike, Func<U, T> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -766,7 +766,7 @@ public partial class Array<T> : object, IArray<T>
     /// such as arrays, lists, and read-only list families that map to JavaScript arrays or iterables.
     /// 从 JavaScript async iterable 或 iterable 创建数组；结果 Promise 在每个输入项被消费后兑现。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync(IEnumerable<T> arrayLike);
 
     /// <summary>
@@ -774,7 +774,7 @@ public partial class Array<T> : object, IArray<T>
     /// <see cref="IPromise{T}"/> is used as the host surface for JavaScript promise-like values.
     /// 从 Promise-like 项创建数组并等待每一项；<see cref="IPromise{T}"/> 是 JavaScript Promise-like 值的 C# 宿主表面。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync(IEnumerable<IPromise<T>> arrayLike);
 
     /// <summary>
@@ -783,7 +783,7 @@ public partial class Array<T> : object, IArray<T>
     /// such as arrays, lists, and read-only list families that map to JavaScript arrays or iterables.
     /// 从 async iterable 或 iterable 创建数组并使用带索引映射回调；映射与等待顺序遵循 JavaScript <c>Array.fromAsync</c>。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, Number, T> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -791,7 +791,7 @@ public partial class Array<T> : object, IArray<T>
     /// This matches the JavaScript case where <c>Array.fromAsync</c> receives an async mapping callback.
     /// 对应 JavaScript <c>Array.fromAsync</c> 接收异步映射回调的情形；每个映射结果会被等待后存入结果数组。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, Number, IPromise<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -800,21 +800,21 @@ public partial class Array<T> : object, IArray<T>
     /// 此桥接重载只服务编译器 lowering；JavaScript 仍看到普通异步映射行为，<c>PromiseResult&lt;T&gt;</c> 不引入新的运行时类型。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, Number, PromiseResult<T>> mapFn, object? thisArg = null);
 
     /// <summary>
     /// Creates an array from promise-like JavaScript items and applies a synchronous mapping callback to the awaited source values.
     /// 从 Promise-like 输入创建数组，并对已等待的源值执行同步映射。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, Number, T> mapFn, object? thisArg = null);
 
     /// <summary>
     /// Creates an array from promise-like JavaScript items and applies an async mapping callback to the awaited source values.
     /// 从 Promise-like 输入创建数组，并对已等待的源值执行异步映射。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, Number, IPromise<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -822,7 +822,7 @@ public partial class Array<T> : object, IArray<T>
     /// 面向 Promise-like 源项异步映射的编译器专用桥接重载。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, Number, PromiseResult<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -830,7 +830,7 @@ public partial class Array<T> : object, IArray<T>
     /// This overload mirrors JavaScript <c>Array.fromAsync</c> when the caller does not need the element index in the mapping callback.
     /// 对应无需元素索引的 JavaScript <c>Array.fromAsync</c> 同步映射回调。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, T> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -838,7 +838,7 @@ public partial class Array<T> : object, IArray<T>
     /// This overload mirrors JavaScript <c>Array.fromAsync</c> when the caller does not need the element index in the async mapping callback.
     /// 对应无需元素索引的 JavaScript <c>Array.fromAsync</c> 异步映射回调。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, IPromise<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -846,7 +846,7 @@ public partial class Array<T> : object, IArray<T>
     /// 不带索引参数的编译器专用异步映射桥接重载。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<U> arrayLike, Func<U, PromiseResult<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -854,7 +854,7 @@ public partial class Array<T> : object, IArray<T>
     /// This overload mirrors JavaScript <c>Array.fromAsync</c> when the caller does not need the element index in the mapping callback.
     /// 对 Promise-like 源项执行无需索引的同步映射，对应 JavaScript <c>Array.fromAsync</c>。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, T> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -862,7 +862,7 @@ public partial class Array<T> : object, IArray<T>
     /// This overload mirrors JavaScript <c>Array.fromAsync</c> when the caller does not need the element index in the mapping callback.
     /// 对 Promise-like 源项执行无需索引的异步映射，对应 JavaScript <c>Array.fromAsync</c>。
     /// </summary>
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, IPromise<T>> mapFn, object? thisArg = null);
 
     /// <summary>
@@ -870,15 +870,15 @@ public partial class Array<T> : object, IArray<T>
     /// 对 Promise-like 源项、不带索引参数的编译器专用异步映射桥接重载。
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [ESName("fromAsync")]
+    [Wire("fromAsync")]
     public extern static IPromise<Array<T>> FromAsync<U>(IEnumerable<IPromise<U>> arrayLike, Func<U, PromiseResult<T>> mapFn, object? thisArg = null);
 
     /// <summary>Checks whether a runtime value is a JavaScript array. 检查运行时值是否为 JavaScript 数组。</summary>
-    [ESName("isArray")]
+    [Wire("isArray")]
     public extern static bool IsArray(object? value);
 
     /// <summary>Creates a JavaScript array from the supplied values without flattening iterables. 从提供的值创建 JavaScript 数组，不展开其中的可迭代值。</summary>
-    [ESName("of")]
+    [Wire("of")]
     public extern static Array<T> Of(params T[] value);
 
     /// <summary>
@@ -887,17 +887,17 @@ public partial class Array<T> : object, IArray<T>
     /// 这些成员只为集合初始化器与集合式 CLR 互操作保留，不对应独立的 JavaScript <c>Array.prototype</c> 成员。
     /// </summary>
     /// <summary>Adds an item through the CLR collection-initializer bridge. 通过 CLR 集合初始化器桥接添加元素。</summary>
-    [ESInline("__arg1.push(__arg2)")]
+    [Snippet("__arg1.push(__arg2)")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern void Add(T item);
 
     /// <summary>Clears items through the CLR collection bridge. 通过 CLR 集合桥接清空元素。</summary>
-    [ESInline("__arg1.length = 0")]
+    [Snippet("__arg1.length = 0")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern virtual void Clear();
 
     /// <summary>Checks an item through the CLR collection bridge. 通过 CLR 集合桥接检查是否包含元素。</summary>
-    [ESInline("__arg1.includes(__arg2)")]
+    [Snippet("__arg1.includes(__arg2)")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern bool Contains(T item);
 
@@ -906,7 +906,7 @@ public partial class Array<T> : object, IArray<T>
     public void CopyTo(T[] array, int arrayIndex) => System.Array.Copy((T[])this, 0, array, arrayIndex, ((T[])this).Length);
 
     /// <summary>Removes an item through the CLR collection bridge. 通过 CLR 集合桥接删除元素。</summary>
-    [ESInline("(index => index >= 0 && __arg1.splice(index, 1).length === 1)(__arg1.indexOf(__arg2))")]
+    [Snippet("(index => index >= 0 && __arg1.splice(index, 1).length === 1)(__arg1.indexOf(__arg2))")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public extern bool Remove(T item);
 
@@ -923,7 +923,7 @@ public static partial class Global
         /// Mirrors JavaScript's <c>Array.isArray</c> static check on the global <c>Array</c> constructor host.
         /// 在全局 <c>Array</c> 构造器宿主上镜像 JavaScript 的静态 <c>Array.isArray</c> 检查。
         /// </summary>
-        [ESName("Array.isArray")]
+        [Wire("Array.isArray")]
         public extern static bool IsArray(object? obj);
     }
 }

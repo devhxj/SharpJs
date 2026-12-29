@@ -42,7 +42,7 @@
 
 ## 公开契约和可读转译测试
 
-参考 Jazor 的 `ECMAScript.Contract/attribute/JazorAttribute.cs`，映射规则只在绑定项目内部声明。SharpJs 对外保留 `ESModule`、`ESName`、`ESInline`。Jazor 还通过 `ECMAScriptAttribute` 表达外部模块来源，SharpJs 本轮只处理托管模块的类型化引用，未增加任意第三方包导入特性。
+参考 Jazor 的 `ECMAScript.Contract/attribute/JazorAttribute.cs`，映射规则只在绑定项目内部声明。SharpJs 对外保留 `Chunk`、`Wire`、`Snippet`。Jazor 还通过 `ECMAScriptAttribute` 表达外部模块来源，SharpJs 本轮只处理托管模块的类型化引用，未增加任意第三方包导入特性。
 
 运行时的 121 个公开方法和 1 个私有方法改用 C# 常规名称。例如 `CreateTask` 直接以方法名导出，隐式 CIL 操作通过运行时元数据定位。运行时导出资格由静态方法的可见性决定，最终只导出被请求的入口。LINQ、Span 拼接和字符串比较器直接调用运行时的 C# 实现。模块成员命名表供定义、调用、委托、字段读写与取址共用。
 

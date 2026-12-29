@@ -1,7 +1,7 @@
 using System;
 using System.Linq.Expressions;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     public static int Run(int x)

@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
 [Jazor(Op.Allowed, "System.Collections.Generic.Dictionary<K, V>")]
-[SharpJs.Web.ESModule("bcl/DictionaryT2Module.js")]
+[SharpJs.Web.Chunk("bcl/DictionaryT2Module.js")]
 internal static class DictionaryT2Module
 {
     private const string CapacityCase = "language:collections/KeyCapacity.cs";

@@ -111,7 +111,7 @@ public sealed class WhiteListLookupTests
         var producer = Path.Combine(Path.GetDirectoryName(app)!, "Producer.dll");
         ProducerFixture.Emit(producer, """
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("gate.js")]
+            [SharpJs.Web.Chunk("gate.js")]
             static class Gates
             {
                 [Jazor(Op.Compile, SharpJs.BCL.Contracts.RuntimeOp.MonitorAcquire, "void Gate::Start(object)",

@@ -6,7 +6,7 @@ namespace SharpJs.Web.TestUtils;
 /// <remarks>
 /// <see href="https://testutils.spec.whatwg.org/#namespacedef-testutils">Test Utils Standard: 4 The TestUtils Namespace</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class TestUtils
 {
     /// <summary>
@@ -15,6 +15,6 @@ public static class TestUtils
     /// <remarks>
     /// <see href="https://testutils.spec.whatwg.org/#dom-testutils-gc">Test Utils Standard: 4 The TestUtils Namespace</see>
     /// </remarks>
-    [ESInline("TestUtils.gc()")]
+    [Snippet("TestUtils.gc()")]
     public static extern PromiseResult Gc();
 }

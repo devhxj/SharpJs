@@ -14,7 +14,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var result = Compile("""
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESModule("pause.mjs")]
+            [Chunk("pause.mjs")]
             public static class Example
             {
                 public static async Task<int> Pause(int n) { await Task.Yield(); return n; }
@@ -34,7 +34,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var compiled = Compile("""
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESModule("native.mjs")]
+            [Chunk("native.mjs")]
             public static class Native
             {
                 public static async Task<int> Pause(int x) { await Task.Yield(); return x + 1; }
@@ -71,7 +71,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         EmitAssembly(dll, """
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESModule("pause.mjs")]
+            [Chunk("pause.mjs")]
             public static class Entry
             {
                 public static async Task<int> Pause(int x) { await Task.Yield(); return x + 1; }
@@ -92,7 +92,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var result = Compile("""
             using System.Collections.Generic;
             using SharpJs.Web;
-            [ESModule("cleanup.mjs")]
+            [Chunk("cleanup.mjs")]
             public static class Cleanup
             {
                 public static int Trace;
@@ -127,7 +127,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
             using System.Collections.Generic;
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESModule("loops.mjs")]
+            [Chunk("loops.mjs")]
             public static class Loops
             {
                 public static async Task<int> Sum(int n)
@@ -165,7 +165,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var result = Compile("""
             using System.Collections.Generic;
             using SharpJs.Web;
-            [ESModule("effects.mjs")]
+            [Chunk("effects.mjs")]
             public static class Effects
             {
                 public static int Trace;
@@ -175,7 +175,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
                     if (value < 0) throw new System.InvalidOperationException("cleanup");
                 }
             }
-            [ESModule("sequence.mjs")]
+            [Chunk("sequence.mjs")]
             public static class Sequence
             {
                 public static IEnumerator<int> Values(int value)
@@ -212,7 +212,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var result = Compile("""
             using System.Collections.Generic;
             using SharpJs.Web;
-            [ESModule("blocked.js")]
+            [Chunk("blocked.js")]
             public static class Entry
             {
                 public static IEnumerator<int> Values(int x)
@@ -233,7 +233,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var compiled = Compile("""
             using System.Collections.Generic;
             using SharpJs.Web;
-            [ESModule("native.mjs")]
+            [Chunk("native.mjs")]
             public static class Native
             {
                 public static IEnumerator<int> Values(int x) { yield return x; yield return x + 1; }
@@ -270,7 +270,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
             using System.Collections.Generic;
             using System.Threading.Tasks;
             using SharpJs.Web;
-            [ESModule("stream.mjs")]
+            [Chunk("stream.mjs")]
             public static class Stream
             {
                 public static int Closed;

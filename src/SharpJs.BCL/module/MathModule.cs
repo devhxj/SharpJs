@@ -6,7 +6,7 @@ namespace SharpJs.BCL;
 /// <summary>
 /// 有符号整数选择的可选改写和框架内部的整数异常适配。
 /// </summary>
-[SharpJs.Web.ESModule("bcl/MathModule.js")]
+[SharpJs.Web.Chunk("bcl/MathModule.js")]
 internal static partial class MathModule
 {
     // 保留 CoreLib 的比较与返回分支供 ILAst 核对。只有实参可安全复用时才内联。

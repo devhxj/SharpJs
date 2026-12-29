@@ -4,15 +4,15 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
-    [ESInline("__arg1.catch(__arg2)")]
+    [Snippet("__arg1.catch(__arg2)")]
     internal static extern void ObserveRejection(object? task, object observer);
 
-    [ESInline("Promise.allSettled(__arg1)")]
+    [Snippet("Promise.allSettled(__arg1)")]
     public static extern object? PromiseAllSettled(object? tasks);
 
-    [ESInline("setTimeout(__arg1, (__arg2) | 0)")]
+    [Snippet("setTimeout(__arg1, (__arg2) | 0)")]
     public static extern object? SetTimeoutId(object? callback, int milliseconds);
 
-    [ESInline("clearTimeout(__arg1)")]
+    [Snippet("clearTimeout(__arg1)")]
     public static extern void ClearTimeout(object? timerId);
 }

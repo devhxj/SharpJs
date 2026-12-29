@@ -32,7 +32,7 @@ internal struct Counter
     public void Increase(int amount) => Value += amount;
 }
 
-[ESModule("readable-structures.js")]
+[Chunk("readable-structures.js")]
 public static class ReadableStructures
 {
     private static int calls;

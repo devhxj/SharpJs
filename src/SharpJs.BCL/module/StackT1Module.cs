@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.Stack&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
 [Jazor(Op.Alias, "System.Collections.Generic.Stack<T>", "Array")]
-[SharpJs.Web.ESModule("bcl/StackT1Module.js")]
+[SharpJs.Web.Chunk("bcl/StackT1Module.js")]
 internal static class StackT1Module
 {
     /// <summary>instance void System.Collections.Generic.Stack&lt;T&gt;::.ctor()</summary>

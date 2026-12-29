@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.Queue&lt;T&gt; bindings built over <see cref="SharpJs.Web.Array{T}"/>.</summary>
 [Jazor(Op.Alias, "System.Collections.Generic.Queue<T>", "Array")]
-[SharpJs.Web.ESModule("bcl/QueueT1Module.js")]
+[SharpJs.Web.Chunk("bcl/QueueT1Module.js")]
 internal static class QueueT1Module
 {
     /// <summary>instance void System.Collections.Generic.Queue&lt;T&gt;::.ctor()</summary>

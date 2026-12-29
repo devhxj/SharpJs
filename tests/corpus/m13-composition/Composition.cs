@@ -6,7 +6,7 @@ using System.Numerics;
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("composition.js")]
+[Chunk("composition.js")]
 public static class Composition
 {
     private struct Pair

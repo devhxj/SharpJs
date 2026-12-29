@@ -26,7 +26,7 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
     {
         foreach (var handle in assembly.Metadata.TypeDefinitions)
             foreach (var attribute in AttributeDecoder.Decode(assembly,
-                assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes(), formatter, ContractNames.ESModuleAttribute))
+                assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes(), formatter, ContractNames.ChunkAttribute))
                 yield return (handle, attribute);
     }
 
@@ -38,7 +38,7 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
         {
             if (name.Length == 0 || JsIdentifier.ModuleMember(name) != name)
                 diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidContractArgument, DiagnosticSeverity.Error,
-                    $"{typeName} 的成员 0x{MetadataTokens.GetToken(member):X8} 的 [ESName] 需要有效且未保留的 JS 标识符。"));
+                    $"{typeName} 的成员 0x{MetadataTokens.GetToken(member):X8} 的 [Wire] 需要有效且未保留的 JS 标识符。"));
         }
         return new ModuleRecord(assembly, handle, declaration.TypeToken, typeName, declaration.Path)
             { Names = declaration.Names.Count == 0 ? null : declaration.Names };

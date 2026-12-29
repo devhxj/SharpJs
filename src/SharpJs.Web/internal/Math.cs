@@ -24,57 +24,57 @@ public static partial class Global
         /// This remains on the <c>Math</c> host so the runtime shape stays aligned with JavaScript rather than drifting into CLR helper APIs.
         /// JavaScript <c>Math.E</c> 的欧拉数常量；保留在 Math 宿主上以保持运行时形状，不转为 CLR 帮助 API。
         /// </summary>
-        [ESName("E")]
-        public extern static Number E { [ESInline("Math.E")] get; }
+        [Wire("E")]
+        public extern static Number E { [Snippet("Math.E")] get; }
 
         /// <summary>
         /// The natural logarithm of 10.
         /// 10 的自然对数，对应 JavaScript <c>Math.LN10</c>。
         /// </summary>
-        [ESName("LN10")]
-        public extern static Number LN10 { [ESInline("Math.LN10")] get; }
+        [Wire("LN10")]
+        public extern static Number LN10 { [Snippet("Math.LN10")] get; }
 
         /// <summary>
         /// The natural logarithm of 2.
         /// 2 的自然对数，对应 JavaScript <c>Math.LN2</c>。
         /// </summary>
-        [ESName("LN2")]
-        public extern static Number LN2 { [ESInline("Math.LN2")] get; }
+        [Wire("LN2")]
+        public extern static Number LN2 { [Snippet("Math.LN2")] get; }
 
         /// <summary>
         /// The base-2 logarithm of e.
         /// e 的以 2 为底对数，对应 JavaScript <c>Math.LOG2E</c>。
         /// </summary>
-        [ESName("LOG2E")]
-        public extern static Number LOG2E { [ESInline("Math.LOG2E")] get; }
+        [Wire("LOG2E")]
+        public extern static Number LOG2E { [Snippet("Math.LOG2E")] get; }
 
         /// <summary>
         /// The base-10 logarithm of e.
         /// e 的以 10 为底对数，对应 JavaScript <c>Math.LOG10E</c>。
         /// </summary>
-        [ESName("LOG10E")]
-        public extern static Number LOG10E { [ESInline("Math.LOG10E")] get; }
+        [Wire("LOG10E")]
+        public extern static Number LOG10E { [Snippet("Math.LOG10E")] get; }
 
         /// <summary>
         /// Pi. This is the ratio of the circumference of a circle to its diameter.
         /// 圆周率，对应 JavaScript <c>Math.PI</c>。
         /// </summary>
-        [ESName("PI")]
-        public extern static Number PI { [ESInline("Math.PI")] get; }
+        [Wire("PI")]
+        public extern static Number PI { [Snippet("Math.PI")] get; }
 
         /// <summary>
         /// The square root of 0.5, or, equivalently, one divided by the square root of 2.
         /// 0.5 的平方根（即 1/sqrt(2)），对应 JavaScript <c>Math.SQRT1_2</c>。
         /// </summary>
-        [ESName("SQRT1_2")]
-        public extern static Number SQRT1_2 { [ESInline("Math.SQRT1_2")] get; }
+        [Wire("SQRT1_2")]
+        public extern static Number SQRT1_2 { [Snippet("Math.SQRT1_2")] get; }
 
         /// <summary>
         /// The square root of 2.
         /// 2 的平方根，对应 JavaScript <c>Math.SQRT2</c>。
         /// </summary>
-        [ESName("SQRT2")]
-        public extern static Number SQRT2 { [ESInline("Math.SQRT2")] get; }
+        [Wire("SQRT2")]
+        public extern static Number SQRT2 { [Snippet("Math.SQRT2")] get; }
 
         /// <summary>
         /// Returns the absolute value of a number (the value without regard to whether it is positive or negative).
@@ -83,7 +83,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression for which the absolute value is needed.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.abs")]
+        [Wire("Math.abs")]
         public extern static Number Absolute(Number x);
 
         /// <summary>
@@ -92,7 +92,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.acos")]
+        [Wire("Math.acos")]
         public extern static Number Arccosine(Number x);
 
         /// <summary>
@@ -101,7 +101,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.acosh")]
+        [Wire("Math.acosh")]
         public extern static Number Arccosh(Number x);
 
         /// <summary>
@@ -110,7 +110,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.asin")]
+        [Wire("Math.asin")]
         public extern static Number Arcsin(Number x);
 
         /// <summary>
@@ -119,7 +119,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.asinh")]
+        [Wire("Math.asinh")]
         public extern static Number Arcsinh(Number x);
 
         /// <summary>
@@ -128,7 +128,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression for which the arctangent is needed.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.atan")]
+        [Wire("Math.atan")]
         public extern static Number Arctan(Number x);
 
         /// <summary>
@@ -138,7 +138,7 @@ public static partial class Global
         /// <param name="y">A numeric expression representing the cartesian y-coordinate.</param>
         /// <param name="x">A numeric expression representing the cartesian x-coordinate.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.atan2")]
+        [Wire("Math.atan2")]
         public extern static Number Arctan2(Number y, Number x);
 
         /// <summary>
@@ -147,7 +147,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.atanh")]
+        [Wire("Math.atanh")]
         public extern static Number Arctanh(Number x);
 
         /// <summary>
@@ -156,7 +156,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.cbrt")]
+        [Wire("Math.cbrt")]
         public extern static Number CubeRoot(Number x);
 
         /// <summary>
@@ -165,7 +165,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.ceil")]
+        [Wire("Math.ceil")]
         public extern static Number Ceil(Number x);
 
         /// <summary>
@@ -174,7 +174,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.clz32")]
+        [Wire("Math.clz32")]
         public extern static Number Clz32(Number x);
 
         /// <summary>
@@ -183,7 +183,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression that contains an angle measured in radians.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.cos")]
+        [Wire("Math.cos")]
         public extern static Number Cosine(Number x);
 
         /// <summary>
@@ -192,7 +192,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.cosh")]
+        [Wire("Math.cosh")]
         public extern static Number Cosh(Number x);
 
         /// <summary>
@@ -201,7 +201,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression representing the power of e.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.exp")]
+        [Wire("Math.exp")]
         public extern static Number Exp(Number x);
 
         /// <summary>
@@ -214,7 +214,7 @@ public static partial class Global
         /// <returns>The result of e^x - 1. Returns <see cref="double.NaN"/> if <paramref name="x"/> is <see cref="double.NaN"/>.
         /// Returns <see cref="double.PositiveInfinity"/> if <paramref name="x"/> is positive infinity. Returns -1 if <paramref
         /// name="x"/> is negative infinity.</returns>
-        [ESName("Math.expm1")]
+        [Wire("Math.expm1")]
         public extern static Number Exponential1(Number x);
 
         /// <summary>
@@ -223,7 +223,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.floor")]
+        [Wire("Math.floor")]
         public extern static Number FloorFunc(Number x);
 
         /// <summary>
@@ -232,7 +232,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.fround")]
+        [Wire("Math.fround")]
         public extern static Number Fround(Number x);
 
         /// <summary>
@@ -240,7 +240,7 @@ public static partial class Global
         /// This is the direct projection of JavaScript <c>Math.f16round</c>.
         /// 返回最接近的 IEEE-754 binary16 表示后再扩展为 JavaScript Number，直接映射 <c>Math.f16round</c>。
         /// </summary>
-        [ESName("Math.f16round")]
+        [Wire("Math.f16round")]
         public extern static Number F16round(Number x);
 
         /// <summary>
@@ -249,7 +249,7 @@ public static partial class Global
         /// </summary>
         /// <param name="values">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.hypot")]
+        [Wire("Math.hypot")]
         public extern static Number Hypot(params Number[] values);
 
         /// <summary>
@@ -258,7 +258,7 @@ public static partial class Global
         /// This is the direct projection of JavaScript <c>Math.sumPrecise</c>.
         /// 使用运行时的精确求和算法累加 JavaScript Number iterable；<see cref="IEnumerable{T}"/> 是输入 iterable 的 C# 宿主表面。
         /// </summary>
-        [ESName("Math.sumPrecise")]
+        [Wire("Math.sumPrecise")]
         public extern static Number SumPrecise(IEnumerable<Number> items);
 
         /// <summary>
@@ -268,7 +268,7 @@ public static partial class Global
         /// <param name="a">First number.</param>
         /// <param name="b">Second number.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.imul")]
+        [Wire("Math.imul")]
         public extern static Number Imul(Number a, Number b);
 
         /// <summary>
@@ -277,7 +277,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.log")]
+        [Wire("Math.log")]
         public extern static Number Logarithm(Number x);
 
         /// <summary>
@@ -286,7 +286,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.log10")]
+        [Wire("Math.log10")]
         public extern static Number Logarithm10(Number x);
 
         /// <summary>
@@ -295,7 +295,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.log1p")]
+        [Wire("Math.log1p")]
         public extern static Number Logarithm1p(Number x);
 
         /// <summary>
@@ -304,7 +304,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.log2")]
+        [Wire("Math.log2")]
         public extern static Number Logarithm2(Number x);
 
         /// <summary>
@@ -314,7 +314,7 @@ public static partial class Global
         /// <param name="val1">Numeric expressions to be evaluated.</param>
         /// <param name="val2">Numeric expressions to be evaluated.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.max")]
+        [Wire("Math.max")]
         public extern static Number Maximum(Number val1, Number val2);
 
         /// <summary>
@@ -323,7 +323,7 @@ public static partial class Global
         /// </summary>
         /// <param name="values">Numeric expressions to be evaluated.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.max")]
+        [Wire("Math.max")]
         public extern static Number Maximum(params Number[] values);
 
         /// <summary>
@@ -333,7 +333,7 @@ public static partial class Global
         /// <param name="val1">Numeric expressions to be evaluated.</param>
         /// <param name="val2">Numeric expressions to be evaluated.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.min")]
+        [Wire("Math.min")]
         public extern static Number Minimum(Number val1, Number val2);
 
         /// <summary>
@@ -342,7 +342,7 @@ public static partial class Global
         /// </summary>
         /// <param name="values">Numeric expressions to be evaluated.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.min")]
+        [Wire("Math.min")]
         public extern static Number Minimum(params Number[] values);
 
         /// <summary>
@@ -352,7 +352,7 @@ public static partial class Global
         /// <param name="x">The base value of the expression.</param>
         /// <param name="y">The exponent value of the expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.pow")]
+        [Wire("Math.pow")]
         public extern static Number Power(Number x, Number y);
 
         /// <summary>
@@ -360,7 +360,7 @@ public static partial class Global
         /// 返回区间 [0, 1) 的伪随机 Number；它不是密码学安全随机源。
         /// </summary>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.random")]
+        [Wire("Math.random")]
         public extern static Number Random();
 
         /// <summary>
@@ -369,7 +369,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">The value to be rounded to the nearest integer.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.round")]
+        [Wire("Math.round")]
         public extern static Number Round5(Number x);
 
         /// <summary>
@@ -378,7 +378,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.sign")]
+        [Wire("Math.sign")]
         public extern static Number Signum(Number x);
 
         /// <summary>
@@ -387,7 +387,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression that contains an angle measured in radians.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.sin")]
+        [Wire("Math.sin")]
         public extern static Number Sine(Number x);
 
         /// <summary>
@@ -396,7 +396,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.sinh")]
+        [Wire("Math.sinh")]
         public extern static Number Sineh(Number x);
 
         /// <summary>
@@ -405,7 +405,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.sqrt")]
+        [Wire("Math.sqrt")]
         public extern static Number SquareRoot(Number x);
 
         /// <summary>
@@ -414,7 +414,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">A numeric expression that contains an angle measured in radians.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.tan")]
+        [Wire("Math.tan")]
         public extern static Number Tangent(Number x);
 
         /// <summary>
@@ -423,7 +423,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.tanh")]
+        [Wire("Math.tanh")]
         public extern static Number Tangenth(Number x);
 
         /// <summary>
@@ -432,7 +432,7 @@ public static partial class Global
         /// </summary>
         /// <param name="x">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Math.trunc")]
+        [Wire("Math.trunc")]
         public extern static Number Trunc(Number x);
     }
 }

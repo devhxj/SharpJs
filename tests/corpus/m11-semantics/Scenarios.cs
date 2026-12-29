@@ -160,7 +160,7 @@ internal struct GenericPair<TFirst, TSecond>
     }
 }
 
-[ESModule("m11-semantics.js")]
+[Chunk("m11-semantics.js")]
 public static class Semantics
 {
     private static int Next(int value) => Trace.Record(value);

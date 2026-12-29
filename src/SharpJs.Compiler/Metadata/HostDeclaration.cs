@@ -16,7 +16,7 @@ internal readonly record struct HostDeclaration(LoadedAssembly Image, TypeDefini
         for (var current = type; !current.IsNil; current = reader.GetTypeDefinition(current).GetDeclaringType())
         {
             if (!reader.GetTypeDefinition(current).GetCustomAttributes().Any(a =>
-                    image.AttributeTypeName(reader.GetCustomAttribute(a).Constructor) == ContractNames.ESHostAttribute))
+                    image.AttributeTypeName(reader.GetCustomAttribute(a).Constructor) == ContractNames.RealmAttribute))
                 continue;
 
             // 根可以只是容器。嵌套的原生对象通过公开的原生成员声明其形状，
@@ -42,7 +42,7 @@ internal readonly record struct HostDeclaration(LoadedAssembly Image, TypeDefini
         string? path = null;
         for (var current = Type; ; current = Image.Metadata.GetTypeDefinition(current).GetDeclaringType())
         {
-            if (AttributeDecoder.ESName(Image, current, formatter) is not { Length: > 0 } part) return null;
+            if (AttributeDecoder.WireName(Image, current, formatter) is not { Length: > 0 } part) return null;
             path = path == null ? part : part + "." + path;
             if (current == Root) return path;
         }

@@ -6,7 +6,7 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#namespacedef-gpubufferusage">WebGPU: 5.1.2 Buffer Usages</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class GPUBufferUsage
 {
     /// <summary>
@@ -96,7 +96,7 @@ public static class GPUBufferUsage
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#namespacedef-gpucolorwrite">WebGPU: 10.3.5 Color Target State</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class GPUColorWrite
 {
     /// <summary>
@@ -146,7 +146,7 @@ public static class GPUColorWrite
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#namespacedef-gpumapmode">WebGPU: 5.2 Buffer Mapping</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class GPUMapMode
 {
     /// <summary>
@@ -172,7 +172,7 @@ public static class GPUMapMode
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#namespacedef-gpushaderstage">WebGPU: 8.1.1 Bind Group Layout Creation</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class GPUShaderStage
 {
     /// <summary>
@@ -206,7 +206,7 @@ public static class GPUShaderStage
 /// <remarks>
 /// <see href="https://gpuweb.github.io/gpuweb/#namespacedef-gputextureusage">WebGPU: 6.1.2 Texture Usages</see>
 /// </remarks>
-[ESHost]
+[Realm]
 public static class GPUTextureUsage
 {
     /// <summary>

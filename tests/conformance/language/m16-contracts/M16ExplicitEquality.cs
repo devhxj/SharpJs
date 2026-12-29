@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private readonly struct Key(int value) : IEquatable<Key>

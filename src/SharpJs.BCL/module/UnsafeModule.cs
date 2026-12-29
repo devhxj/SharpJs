@@ -9,7 +9,7 @@ namespace SharpJs.BCL;
 /// 因此每个方向只需一个实现。读写使用相同字节序，64 位整数全程保持 BigInt。
 /// JS 引擎可归一化 NaN 的载荷，不能用 Number 保存任意二进制数据。
 /// </remarks>
-[ESModule("bcl/UnsafeModule.js")]
+[Chunk("bcl/UnsafeModule.js")]
 internal static class UnsafeModule
 {
     // 实参在进入方法前已经求值。写入到读回之间没有回调或挂起点，可以复用模块私有的八字节缓冲区。

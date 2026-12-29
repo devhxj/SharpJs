@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static string Constrained<T>(T value) where T : struct => value.ToString();

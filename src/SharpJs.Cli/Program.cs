@@ -21,7 +21,7 @@ internal static class Program
             "      --framework resolves references into the shared framework's IL."),
         new("emit", EmitCommand.Run, "<dll>", [Option.Verbose, Option.Output, .. ApplicationReferences,
             Option.Incremental, Option.SourceMap, Option.NoWhitelistOptimizations],
-            "Compile [ESModule] classes to ES2022 modules, .d.ts declarations and their dependencies.\n" +
+            "Compile [Chunk] classes to ES2022 modules, .d.ts declarations and their dependencies.\n" +
             "      Use a separate --out directory per application. Each emit replaces the previous listed outputs.\n" +
             "      --no-whitelist-optimizations skips optional ILAst rewrites and keeps required adapters.", true),
         new("manifest", ManifestCommand.Run, "<typeName>...",

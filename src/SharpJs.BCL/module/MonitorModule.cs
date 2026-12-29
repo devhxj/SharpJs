@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>在单线程 JS 执行期间跟踪同一对象的可重入锁持有次数。</summary>
-[SharpJs.Web.ESModule("bcl/MonitorModule.js")]
+[SharpJs.Web.Chunk("bcl/MonitorModule.js")]
 internal static class MonitorModule
 {
     // JS executes a synchronous critical section without a thread switch.

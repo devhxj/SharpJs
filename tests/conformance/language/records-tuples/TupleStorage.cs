@@ -3,7 +3,7 @@ using SharpJs.Web;
 
 public record struct Count(int X);
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static void Assign(ref (Count? Item, int N) target, (Count? Item, int N) source)

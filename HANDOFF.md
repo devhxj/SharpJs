@@ -182,9 +182,9 @@ function ViaGeneric__G_System_2EDayOfWeek(value) {
 
 ## 宿主作用域
 
-2026-12-28，基于 `a8a7cf9`，参照 Jazor `10dc49ac`。平台清单生成器和编译器共用 [HostDeclaration](src/SharpJs.Compiler/Metadata/HostDeclaration.cs)。最外层的内部 `[ESHost]` 同时确定原生作用域和名称起点。`Global` 显式命名为 `globalThis`。`Intl` 和 `JSON` 分别移除 19 处和 2 处嵌套标记。[回归测试](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)区分具名构造器、仅由实例访问的结果对象、枚举、选项记录、委托和扩展辅助类型。
+2026-12-28，基于 `a8a7cf9`，参照 Jazor `10dc49ac`。平台清单生成器和编译器共用 [HostDeclaration](src/SharpJs.Compiler/Metadata/HostDeclaration.cs)。最外层的 `[Realm]` 同时确定原生作用域和名称起点。`Global` 显式命名为 `globalThis`。`Intl` 和 `JSON` 分别移除 19 处和 2 处嵌套标记。[回归测试](tests/SharpJs.Compiler.Tests/WebProjectionTests.cs)区分具名构造器、仅由实例访问的结果对象、枚举、选项记录、委托和扩展辅助类型。
 
-**调用方变更。** 删除公开的 `BoundaryAttribute`。使用过它的业务代码需移除标注并重新编译。业务程序集不能用 `ESName` 或同名特性获得宿主身份。
+**调用方变更。** 删除公开的 `BoundaryAttribute`。使用过它的业务代码需移除标注并重新编译。`[Realm]` 和 `[Pack]` 现已公开。编译器仍只在已核实的 `SharpJs.Web` 映像中解释宿主声明，见[业务程序集对照](tests/SharpJs.Compiler.Tests/Translation/ContractTests.cs)。
 
 **对照。** 用临时 C# 程序读取改动前后的 Release 程序集，按元数据全名对照旧版直接标记与新版作用域解析结果。新版有 1,742 个根。两版均识别 1,763 个宿主，63 条具名路径逐项相同。生成清单的 49 个全局名一致。公开类型、方法和字段的签名集合仅移除上述特性和它的构造函数。
 
@@ -206,7 +206,7 @@ function ViaGeneric__G_System_2EDayOfWeek(value) {
 
 **成员解析。** [WebProjection](src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台映像和内部宿主标记，按成员决定如何处理调用。`Global.TypeOf` 在调用处投影，`Global.GetAwaiter` 的实现进入 ILSpy。虚调用由接收者和虚槽共同解析。继承的静态方法从 `where TArray : TypedArray<T, TArray>` 取得具体构造器。传给 `BigInt64Array.Of` 的原生值在数组写入、切片和复制时保留原值，向 `BigInt[]` 写入日期仍抛出类型不匹配异常。
 
-**边界表示。** 枚举在 CIL 中保留整数，`[String]` 控制 JS 文本表示，成员的 `[ESName]` 可指定空串。验证了可空值、数组参数或返回值、异步返回、跨模块标量字段和原生调用。`Intl.RelativeTimeFormat` 的构造及 `day` 参数已与 JS 直接调用对照。[纯数据记录](src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs)支持对象字面量、按顺序展开和 `with` 浅复制。额外的构造逻辑或已使用的托管相等性需要保留托管布局。
+**边界表示。** 枚举在 CIL 中保留整数，`[String]` 控制 JS 文本表示，成员的 `[Wire]` 可指定空串。验证了可空值、数组参数或返回值、异步返回、跨模块标量字段和原生调用。`Intl.RelativeTimeFormat` 的构造及 `day` 参数已与 JS 直接调用对照。[纯数据记录](src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs)支持对象字面量、按顺序展开和 `with` 浅复制。额外的构造逻辑或已使用的托管相等性需要保留托管布局。
 
 **调用方变更。** 请重新编译依赖 Web 声明的程序集。`ArrayBufferOption` 从 record struct 改为 record class。`PromiseResult` 和泛型版本移除了 `IAsyncResult` 和同步等待占位成员，调用方直接使用 `await`。生成的联合类型使用 readonly struct，构造、转换和读取按实际 JS 值投影。字典的继承、必填性和形参顺序有调整，已有的位置参数调用应核对原义，优先采用命名参数。
 

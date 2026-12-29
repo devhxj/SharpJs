@@ -10,8 +10,8 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <param name="Entries">GPUBindGroupDescriptor 字典中的 entries 成员，WebIDL 类型为 sequence&lt;GPUBindGroupEntry&gt;。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgroupdescriptor-entries">WebGPU: 8.2.1 Bind Group Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUBindGroupDescriptor(
-    [property: ESName("layout")] GPUBindGroupLayout Layout,
-    [property: ESName("entries")] GPUBindGroupEntry[] Entries,
+    [property: Wire("layout")] GPUBindGroupLayout Layout,
+    [property: Wire("entries")] GPUBindGroupEntry[] Entries,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -23,8 +23,8 @@ public record GPUBindGroupDescriptor(
 /// <param name="Binding">GPUBindGroupEntry 字典中的 binding 成员，WebIDL 类型为 GPUIndex32。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgroupentry-binding">WebGPU: 8.2.1 Bind Group Creation</see></param>
 /// <param name="Resource">GPUBindGroupEntry 字典中的 resource 成员，WebIDL 类型为 GPUBindingResource。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgroupentry-resource">WebGPU: 8.2.1 Bind Group Creation</see></param>
 public record GPUBindGroupEntry(
-    [property: ESName("binding")] GPUIndex32 Binding,
-    [property: ESName("resource")] GPUBindingResource Resource);
+    [property: Wire("binding")] GPUIndex32 Binding,
+    [property: Wire("resource")] GPUBindingResource Resource);
 
 /// <summary>
 /// WebIDL dictionary GPUBindGroupLayoutDescriptor。定义于 WebGPU。
@@ -35,7 +35,7 @@ public record GPUBindGroupEntry(
 /// <param name="Entries">GPUBindGroupLayoutDescriptor 字典中的 entries 成员，WebIDL 类型为 sequence&lt;GPUBindGroupLayoutEntry&gt;。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgrouplayoutdescriptor-entries">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUBindGroupLayoutDescriptor(
-    [property: ESName("entries")] GPUBindGroupLayoutEntry[] Entries,
+    [property: Wire("entries")] GPUBindGroupLayoutEntry[] Entries,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -52,13 +52,13 @@ public record GPUBindGroupLayoutDescriptor(
 /// <param name="StorageTexture">GPUBindGroupLayoutEntry 字典中的 storageTexture 成员，WebIDL 类型为 GPUStorageTextureBindingLayout。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgrouplayoutentry-storagetexture">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 /// <param name="ExternalTexture">GPUBindGroupLayoutEntry 字典中的 externalTexture 成员，WebIDL 类型为 GPUExternalTextureBindingLayout。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubindgrouplayoutentry-externaltexture">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 public record GPUBindGroupLayoutEntry(
-    [property: ESName("binding")] GPUIndex32 Binding,
-    [property: ESName("visibility")] GPUShaderStageFlags Visibility,
-    [property: ESName("buffer")] GPUBufferBindingLayout? Buffer = default,
-    [property: ESName("sampler")] GPUSamplerBindingLayout? Sampler = default,
-    [property: ESName("texture")] GPUTextureBindingLayout? Texture = default,
-    [property: ESName("storageTexture")] GPUStorageTextureBindingLayout? StorageTexture = default,
-    [property: ESName("externalTexture")] GPUExternalTextureBindingLayout? ExternalTexture = default);
+    [property: Wire("binding")] GPUIndex32 Binding,
+    [property: Wire("visibility")] GPUShaderStageFlags Visibility,
+    [property: Wire("buffer")] GPUBufferBindingLayout? Buffer = default,
+    [property: Wire("sampler")] GPUSamplerBindingLayout? Sampler = default,
+    [property: Wire("texture")] GPUTextureBindingLayout? Texture = default,
+    [property: Wire("storageTexture")] GPUStorageTextureBindingLayout? StorageTexture = default,
+    [property: Wire("externalTexture")] GPUExternalTextureBindingLayout? ExternalTexture = default);
 
 /// <summary>
 /// WebIDL dictionary GPUBlendComponent。定义于 WebGPU。
@@ -70,9 +70,9 @@ public record GPUBindGroupLayoutEntry(
 /// <param name="SrcFactor">GPUBlendComponent 字典中的 srcFactor 成员，WebIDL 类型为 GPUBlendFactor。可省略。WebIDL 默认值：one。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendcomponent-srcfactor">WebGPU: 10.3.5.1 Blend State</see></param>
 /// <param name="DstFactor">GPUBlendComponent 字典中的 dstFactor 成员，WebIDL 类型为 GPUBlendFactor。可省略。WebIDL 默认值：zero。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendcomponent-dstfactor">WebGPU: 10.3.5.1 Blend State</see></param>
 public record GPUBlendComponent(
-    [property: ESName("operation")] GPUBlendOperation Operation = GPUBlendOperation.Add,
-    [property: ESName("srcFactor")] GPUBlendFactor SrcFactor = GPUBlendFactor.One,
-    [property: ESName("dstFactor")] GPUBlendFactor DstFactor = GPUBlendFactor.Zero);
+    [property: Wire("operation")] GPUBlendOperation Operation = GPUBlendOperation.Add,
+    [property: Wire("srcFactor")] GPUBlendFactor SrcFactor = GPUBlendFactor.One,
+    [property: Wire("dstFactor")] GPUBlendFactor DstFactor = GPUBlendFactor.Zero);
 
 /// <summary>
 /// WebIDL dictionary GPUBlendState。定义于 WebGPU。
@@ -83,8 +83,8 @@ public record GPUBlendComponent(
 /// <param name="Color">GPUBlendState 字典中的 color 成员，WebIDL 类型为 GPUBlendComponent。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendstate-color">WebGPU: 10.3.5 Color Target State</see></param>
 /// <param name="Alpha">GPUBlendState 字典中的 alpha 成员，WebIDL 类型为 GPUBlendComponent。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpublendstate-alpha">WebGPU: 10.3.5 Color Target State</see></param>
 public record GPUBlendState(
-    [property: ESName("color")] GPUBlendComponent Color,
-    [property: ESName("alpha")] GPUBlendComponent Alpha);
+    [property: Wire("color")] GPUBlendComponent Color,
+    [property: Wire("alpha")] GPUBlendComponent Alpha);
 
 /// <summary>
 /// WebIDL dictionary GPUBufferBinding。定义于 WebGPU。
@@ -96,9 +96,9 @@ public record GPUBlendState(
 /// <param name="Offset">GPUBufferBinding 字典中的 offset 成员，WebIDL 类型为 GPUSize64。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbinding-offset">WebGPU: 8.2.1 Bind Group Creation</see></param>
 /// <param name="Size">GPUBufferBinding 字典中的 size 成员，WebIDL 类型为 GPUSize64。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbinding-size">WebGPU: 8.2.1 Bind Group Creation</see></param>
 public record GPUBufferBinding(
-    [property: ESName("buffer")] GPUBuffer Buffer,
-    [property: ESName("offset")] GPUSize64? Offset = default,
-    [property: ESName("size")] GPUSize64? Size = default);
+    [property: Wire("buffer")] GPUBuffer Buffer,
+    [property: Wire("offset")] GPUSize64? Offset = default,
+    [property: Wire("size")] GPUSize64? Size = default);
 
 /// <summary>
 /// WebIDL dictionary GPUBufferBindingLayout。定义于 WebGPU。
@@ -110,9 +110,9 @@ public record GPUBufferBinding(
 /// <param name="HasDynamicOffset">GPUBufferBindingLayout 字典中的 hasDynamicOffset 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbindinglayout-hasdynamicoffset">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 /// <param name="MinBindingSize">GPUBufferBindingLayout 字典中的 minBindingSize 成员，WebIDL 类型为 GPUSize64。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferbindinglayout-minbindingsize">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 public record GPUBufferBindingLayout(
-    [property: ESName("type")] GPUBufferBindingType Type = GPUBufferBindingType.Uniform,
-    [property: ESName("hasDynamicOffset")] bool HasDynamicOffset = false,
-    [property: ESName("minBindingSize")] GPUSize64? MinBindingSize = default);
+    [property: Wire("type")] GPUBufferBindingType Type = GPUBufferBindingType.Uniform,
+    [property: Wire("hasDynamicOffset")] bool HasDynamicOffset = false,
+    [property: Wire("minBindingSize")] GPUSize64? MinBindingSize = default);
 
 /// <summary>
 /// WebIDL dictionary GPUBufferDescriptor。定义于 WebGPU。
@@ -125,9 +125,9 @@ public record GPUBufferBindingLayout(
 /// <param name="MappedAtCreation">GPUBufferDescriptor 字典中的 mappedAtCreation 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpubufferdescriptor-mappedatcreation">WebGPU: 5.1.1 GPUBufferDescriptor</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUBufferDescriptor(
-    [property: ESName("size")] GPUSize64 Size,
-    [property: ESName("usage")] GPUBufferUsageFlags Usage,
-    [property: ESName("mappedAtCreation")] bool MappedAtCreation = false,
+    [property: Wire("size")] GPUSize64 Size,
+    [property: Wire("usage")] GPUBufferUsageFlags Usage,
+    [property: Wire("mappedAtCreation")] bool MappedAtCreation = false,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -144,13 +144,13 @@ public record GPUBufferDescriptor(
 /// <param name="ToneMapping">GPUCanvasConfiguration 字典中的 toneMapping 成员，WebIDL 类型为 CanvasToneMapping。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasconfiguration-tonemapping">WebGPU: 21.4 GPUCanvasConfiguration</see></param>
 /// <param name="AlphaMode">GPUCanvasConfiguration 字典中的 alphaMode 成员，WebIDL 类型为 GPUCanvasAlphaMode。可省略。WebIDL 默认值：opaque。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucanvasconfiguration-alphamode">WebGPU: 21.4 GPUCanvasConfiguration</see></param>
 public record GPUCanvasConfiguration(
-    [property: ESName("device")] GPUDevice Device,
-    [property: ESName("format")] GPUTextureFormat Format,
-    [property: ESName("usage")] GPUTextureUsageFlags? Usage = default,
-    [property: ESName("viewFormats")] GPUTextureFormat[]? ViewFormats = default,
-    [property: ESName("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
-    [property: ESName("toneMapping")] CanvasToneMapping? ToneMapping = default,
-    [property: ESName("alphaMode")] GPUCanvasAlphaMode AlphaMode = GPUCanvasAlphaMode.Opaque);
+    [property: Wire("device")] GPUDevice Device,
+    [property: Wire("format")] GPUTextureFormat Format,
+    [property: Wire("usage")] GPUTextureUsageFlags? Usage = default,
+    [property: Wire("viewFormats")] GPUTextureFormat[]? ViewFormats = default,
+    [property: Wire("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
+    [property: Wire("toneMapping")] CanvasToneMapping? ToneMapping = default,
+    [property: Wire("alphaMode")] GPUCanvasAlphaMode AlphaMode = GPUCanvasAlphaMode.Opaque);
 
 /// <summary>
 /// WebIDL dictionary GPUColorDict。定义于 WebGPU。
@@ -163,10 +163,10 @@ public record GPUCanvasConfiguration(
 /// <param name="B">GPUColorDict 字典中的 b 成员，WebIDL 类型为 double。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucolordict-b">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 /// <param name="A">GPUColorDict 字典中的 a 成员，WebIDL 类型为 double。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucolordict-a">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 public record GPUColorDict(
-    [property: ESName("r")] double R,
-    [property: ESName("g")] double G,
-    [property: ESName("b")] double B,
-    [property: ESName("a")] double A);
+    [property: Wire("r")] double R,
+    [property: Wire("g")] double G,
+    [property: Wire("b")] double B,
+    [property: Wire("a")] double A);
 
 /// <summary>
 /// WebIDL dictionary GPUColorTargetState。定义于 WebGPU。
@@ -178,9 +178,9 @@ public record GPUColorDict(
 /// <param name="Blend">GPUColorTargetState 字典中的 blend 成员，WebIDL 类型为 GPUBlendState。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucolortargetstate-blend">WebGPU: 10.3.5 Color Target State</see></param>
 /// <param name="WriteMask">GPUColorTargetState 字典中的 writeMask 成员，WebIDL 类型为 GPUColorWriteFlags。可省略。WebIDL 默认值：0xF。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucolortargetstate-writemask">WebGPU: 10.3.5 Color Target State</see></param>
 public record GPUColorTargetState(
-    [property: ESName("format")] GPUTextureFormat Format,
-    [property: ESName("blend")] GPUBlendState? Blend = default,
-    [property: ESName("writeMask")] GPUColorWriteFlags? WriteMask = default);
+    [property: Wire("format")] GPUTextureFormat Format,
+    [property: Wire("blend")] GPUBlendState? Blend = default,
+    [property: Wire("writeMask")] GPUColorWriteFlags? WriteMask = default);
 
 /// <summary>
 /// WebIDL dictionary GPUCommandBufferDescriptor。定义于 WebGPU。
@@ -211,7 +211,7 @@ public record GPUCommandEncoderDescriptor(
 /// <param name="TimestampWrites">GPUComputePassDescriptor 字典中的 timestampWrites 成员，WebIDL 类型为 GPUComputePassTimestampWrites。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomputepassdescriptor-timestampwrites">WebGPU: 16.1.1 Compute Pass Encoder Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUComputePassDescriptor(
-    [property: ESName("timestampWrites")] GPUComputePassTimestampWrites? TimestampWrites = default,
+    [property: Wire("timestampWrites")] GPUComputePassTimestampWrites? TimestampWrites = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -224,9 +224,9 @@ public record GPUComputePassDescriptor(
 /// <param name="BeginningOfPassWriteIndex">GPUComputePassTimestampWrites 字典中的 beginningOfPassWriteIndex 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomputepasstimestampwrites-beginningofpasswriteindex">WebGPU: 16.1.1 Compute Pass Encoder Creation</see></param>
 /// <param name="EndOfPassWriteIndex">GPUComputePassTimestampWrites 字典中的 endOfPassWriteIndex 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucomputepasstimestampwrites-endofpasswriteindex">WebGPU: 16.1.1 Compute Pass Encoder Creation</see></param>
 public record GPUComputePassTimestampWrites(
-    [property: ESName("querySet")] GPUQuerySet QuerySet,
-    [property: ESName("beginningOfPassWriteIndex")] GPUSize32? BeginningOfPassWriteIndex = default,
-    [property: ESName("endOfPassWriteIndex")] GPUSize32? EndOfPassWriteIndex = default);
+    [property: Wire("querySet")] GPUQuerySet QuerySet,
+    [property: Wire("beginningOfPassWriteIndex")] GPUSize32? BeginningOfPassWriteIndex = default,
+    [property: Wire("endOfPassWriteIndex")] GPUSize32? EndOfPassWriteIndex = default);
 
 /// <summary>
 /// WebIDL dictionary GPUComputePipelineDescriptor。定义于 WebGPU。
@@ -238,7 +238,7 @@ public record GPUComputePassTimestampWrites(
 /// <param name="Layout">GPUPipelineDescriptorBase 字典中的 layout 成员，WebIDL 类型为 GPUPipelineLayout, GPUAutoLayoutMode。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinedescriptorbase-layout">WebGPU: 10.1 Base pipelines</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUComputePipelineDescriptor(
-    [property: ESName("compute")] GPUProgrammableStage Compute,
+    [property: Wire("compute")] GPUProgrammableStage Compute,
     GPUPipelineDescriptorBaseLayout Layout,
     string? Label = default) : GPUPipelineDescriptorBase(Layout, Label);
 
@@ -256,8 +256,8 @@ public record GPUComputePipelineDescriptor(
 /// <param name="Aspect">GPUTexelCopyTextureInfo 字典中的 aspect 成员，WebIDL 类型为 GPUTextureAspect。可省略。WebIDL 默认值：all。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopytextureinfo-aspect">WebGPU: 11.2.3 GPUTexelCopyTextureInfo</see></param>
 public record GPUCopyExternalImageDestInfo(
     GPUTexture Texture,
-    [property: ESName("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
-    [property: ESName("premultipliedAlpha")] bool PremultipliedAlpha = false,
+    [property: Wire("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
+    [property: Wire("premultipliedAlpha")] bool PremultipliedAlpha = false,
     GPUIntegerCoordinate? MipLevel = default,
     GPUOrigin3D? Origin = default,
     GPUTextureAspect Aspect = GPUTextureAspect.All) : GPUTexelCopyTextureInfo(Texture, MipLevel, Origin, Aspect);
@@ -272,9 +272,9 @@ public record GPUCopyExternalImageDestInfo(
 /// <param name="Origin">GPUCopyExternalImageSourceInfo 字典中的 origin 成员，WebIDL 类型为 GPUOrigin2D。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucopyexternalimagesourceinfo-origin">WebGPU: 11.2.5 GPUCopyExternalImageSourceInfo</see></param>
 /// <param name="FlipY">GPUCopyExternalImageSourceInfo 字典中的 flipY 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpucopyexternalimagesourceinfo-flipy">WebGPU: 11.2.5 GPUCopyExternalImageSourceInfo</see></param>
 public record GPUCopyExternalImageSourceInfo(
-    [property: ESName("source")] GPUCopyExternalImageSource Source,
-    [property: ESName("origin")] GPUOrigin2D? Origin = default,
-    [property: ESName("flipY")] bool FlipY = false);
+    [property: Wire("source")] GPUCopyExternalImageSource Source,
+    [property: Wire("origin")] GPUOrigin2D? Origin = default,
+    [property: Wire("flipY")] bool FlipY = false);
 
 /// <summary>
 /// WebIDL dictionary GPUDepthStencilState。定义于 WebGPU。
@@ -293,16 +293,16 @@ public record GPUCopyExternalImageSourceInfo(
 /// <param name="DepthBiasSlopeScale">GPUDepthStencilState 字典中的 depthBiasSlopeScale 成员，WebIDL 类型为 float。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpudepthstencilstate-depthbiasslopescale">WebGPU: 10.3.6 Depth/Stencil State</see></param>
 /// <param name="DepthBiasClamp">GPUDepthStencilState 字典中的 depthBiasClamp 成员，WebIDL 类型为 float。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpudepthstencilstate-depthbiasclamp">WebGPU: 10.3.6 Depth/Stencil State</see></param>
 public record GPUDepthStencilState(
-    [property: ESName("format")] GPUTextureFormat Format,
-    [property: ESName("depthWriteEnabled")] bool? DepthWriteEnabled = default,
-    [property: ESName("depthCompare")] GPUCompareFunction? DepthCompare = default,
-    [property: ESName("stencilFront")] GPUStencilFaceState? StencilFront = default,
-    [property: ESName("stencilBack")] GPUStencilFaceState? StencilBack = default,
-    [property: ESName("stencilReadMask")] GPUStencilValue? StencilReadMask = default,
-    [property: ESName("stencilWriteMask")] GPUStencilValue? StencilWriteMask = default,
-    [property: ESName("depthBias")] GPUDepthBias? DepthBias = default,
-    [property: ESName("depthBiasSlopeScale")] float DepthBiasSlopeScale = 0f,
-    [property: ESName("depthBiasClamp")] float DepthBiasClamp = 0f);
+    [property: Wire("format")] GPUTextureFormat Format,
+    [property: Wire("depthWriteEnabled")] bool? DepthWriteEnabled = default,
+    [property: Wire("depthCompare")] GPUCompareFunction? DepthCompare = default,
+    [property: Wire("stencilFront")] GPUStencilFaceState? StencilFront = default,
+    [property: Wire("stencilBack")] GPUStencilFaceState? StencilBack = default,
+    [property: Wire("stencilReadMask")] GPUStencilValue? StencilReadMask = default,
+    [property: Wire("stencilWriteMask")] GPUStencilValue? StencilWriteMask = default,
+    [property: Wire("depthBias")] GPUDepthBias? DepthBias = default,
+    [property: Wire("depthBiasSlopeScale")] float DepthBiasSlopeScale = 0f,
+    [property: Wire("depthBiasClamp")] float DepthBiasClamp = 0f);
 
 /// <summary>
 /// WebIDL dictionary GPUDeviceDescriptor。定义于 WebGPU。
@@ -315,9 +315,9 @@ public record GPUDepthStencilState(
 /// <param name="DefaultQueue">GPUDeviceDescriptor 字典中的 defaultQueue 成员，WebIDL 类型为 GPUQueueDescriptor。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpudevicedescriptor-defaultqueue">WebGPU: 4.3.1 GPUDeviceDescriptor</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUDeviceDescriptor(
-    [property: ESName("requiredFeatures")] GPUFeatureName[]? RequiredFeatures = default,
-    [property: ESName("requiredLimits")] Dictionary<string, GPUSize64?>? RequiredLimits = default,
-    [property: ESName("defaultQueue")] GPUQueueDescriptor? DefaultQueue = default,
+    [property: Wire("requiredFeatures")] GPUFeatureName[]? RequiredFeatures = default,
+    [property: Wire("requiredLimits")] Dictionary<string, GPUSize64?>? RequiredLimits = default,
+    [property: Wire("defaultQueue")] GPUQueueDescriptor? DefaultQueue = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -330,9 +330,9 @@ public record GPUDeviceDescriptor(
 /// <param name="Height">GPUExtent3DDict 字典中的 height 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：1。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuextent3ddict-height">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 /// <param name="DepthOrArrayLayers">GPUExtent3DDict 字典中的 depthOrArrayLayers 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：1。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuextent3ddict-depthorarraylayers">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 public record GPUExtent3DDict(
-    [property: ESName("width")] GPUIntegerCoordinate Width,
-    [property: ESName("height")] GPUIntegerCoordinate? Height = default,
-    [property: ESName("depthOrArrayLayers")] GPUIntegerCoordinate? DepthOrArrayLayers = default);
+    [property: Wire("width")] GPUIntegerCoordinate Width,
+    [property: Wire("height")] GPUIntegerCoordinate? Height = default,
+    [property: Wire("depthOrArrayLayers")] GPUIntegerCoordinate? DepthOrArrayLayers = default);
 
 /// <summary>
 /// WebIDL dictionary GPUExternalTextureBindingLayout。定义于 WebGPU。
@@ -353,8 +353,8 @@ public record GPUExternalTextureBindingLayout(
 /// <param name="ColorSpace">GPUExternalTextureDescriptor 字典中的 colorSpace 成员，WebIDL 类型为 PredefinedColorSpace。可省略。WebIDL 默认值：srgb。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuexternaltexturedescriptor-colorspace">WebGPU: 6.4.1 Importing External Textures</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUExternalTextureDescriptor(
-    [property: ESName("source")] GPUExternalTextureDescriptorSource Source,
-    [property: ESName("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
+    [property: Wire("source")] GPUExternalTextureDescriptorSource Source,
+    [property: Wire("colorSpace")] PredefinedColorSpace ColorSpace = PredefinedColorSpace.Srgb,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -368,7 +368,7 @@ public record GPUExternalTextureDescriptor(
 /// <param name="EntryPoint">GPUProgrammableStage 字典中的 entryPoint 成员，WebIDL 类型为 USVString。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprogrammablestage-entrypoint">WebGPU: 10.1.2 GPUProgrammableStage</see></param>
 /// <param name="Constants">GPUProgrammableStage 字典中的 constants 成员，WebIDL 类型为 record&lt;USVString, GPUPipelineConstantValue&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprogrammablestage-constants">WebGPU: 10.1.2 GPUProgrammableStage</see></param>
 public record GPUFragmentState(
-    [property: ESName("targets")] GPUColorTargetState?[] Targets,
+    [property: Wire("targets")] GPUColorTargetState?[] Targets,
     GPUShaderModule Module,
     string? EntryPoint = default,
     Dictionary<string, GPUPipelineConstantValue>? Constants = default) : GPUProgrammableStage(Module, EntryPoint, Constants);
@@ -383,9 +383,9 @@ public record GPUFragmentState(
 /// <param name="Mask">GPUMultisampleState 字典中的 mask 成员，WebIDL 类型为 GPUSampleMask。可省略。WebIDL 默认值：0xFFFFFFFF。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpumultisamplestate-mask">WebGPU: 10.3.3 Multisample State</see></param>
 /// <param name="AlphaToCoverageEnabled">GPUMultisampleState 字典中的 alphaToCoverageEnabled 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpumultisamplestate-alphatocoverageenabled">WebGPU: 10.3.3 Multisample State</see></param>
 public record GPUMultisampleState(
-    [property: ESName("count")] GPUSize32? Count = default,
-    [property: ESName("mask")] GPUSampleMask? Mask = default,
-    [property: ESName("alphaToCoverageEnabled")] bool AlphaToCoverageEnabled = false);
+    [property: Wire("count")] GPUSize32? Count = default,
+    [property: Wire("mask")] GPUSampleMask? Mask = default,
+    [property: Wire("alphaToCoverageEnabled")] bool AlphaToCoverageEnabled = false);
 
 /// <summary>
 /// WebIDL dictionary GPUObjectDescriptorBase。定义于 WebGPU。
@@ -395,7 +395,7 @@ public record GPUMultisampleState(
 /// </remarks>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUObjectDescriptorBase(
-    [property: ESName("label")] string? Label = default);
+    [property: Wire("label")] string? Label = default);
 
 /// <summary>
 /// WebIDL dictionary GPUOrigin2DDict。定义于 WebGPU。
@@ -406,8 +406,8 @@ public record GPUObjectDescriptorBase(
 /// <param name="X">GPUOrigin2DDict 字典中的 x 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuorigin2ddict-x">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 /// <param name="Y">GPUOrigin2DDict 字典中的 y 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuorigin2ddict-y">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 public record GPUOrigin2DDict(
-    [property: ESName("x")] GPUIntegerCoordinate? X = default,
-    [property: ESName("y")] GPUIntegerCoordinate? Y = default);
+    [property: Wire("x")] GPUIntegerCoordinate? X = default,
+    [property: Wire("y")] GPUIntegerCoordinate? Y = default);
 
 /// <summary>
 /// WebIDL dictionary GPUOrigin3DDict。定义于 WebGPU。
@@ -419,9 +419,9 @@ public record GPUOrigin2DDict(
 /// <param name="Y">GPUOrigin3DDict 字典中的 y 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuorigin3ddict-y">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 /// <param name="Z">GPUOrigin3DDict 字典中的 z 成员，WebIDL 类型为 GPUIntegerCoordinate。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuorigin3ddict-z">WebGPU: 24.1 Colors &amp; Vectors</see></param>
 public record GPUOrigin3DDict(
-    [property: ESName("x")] GPUIntegerCoordinate? X = default,
-    [property: ESName("y")] GPUIntegerCoordinate? Y = default,
-    [property: ESName("z")] GPUIntegerCoordinate? Z = default);
+    [property: Wire("x")] GPUIntegerCoordinate? X = default,
+    [property: Wire("y")] GPUIntegerCoordinate? Y = default,
+    [property: Wire("z")] GPUIntegerCoordinate? Z = default);
 
 /// <summary>
 /// WebIDL dictionary GPUPipelineDescriptorBase。定义于 WebGPU。
@@ -432,7 +432,7 @@ public record GPUOrigin3DDict(
 /// <param name="Layout">GPUPipelineDescriptorBase 字典中的 layout 成员，WebIDL 类型为 GPUPipelineLayout, GPUAutoLayoutMode。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinedescriptorbase-layout">WebGPU: 10.1 Base pipelines</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUPipelineDescriptorBase(
-    [property: ESName("layout")] GPUPipelineDescriptorBaseLayout Layout,
+    [property: Wire("layout")] GPUPipelineDescriptorBaseLayout Layout,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -443,7 +443,7 @@ public record GPUPipelineDescriptorBase(
 /// </remarks>
 /// <param name="Reason">GPUPipelineErrorInit 字典中的 reason 成员，WebIDL 类型为 GPUPipelineErrorReason。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelineerrorinit-reason">WebGPU: 10. Pipelines</see></param>
 public record GPUPipelineErrorInit(
-    [property: ESName("reason")] GPUPipelineErrorReason Reason);
+    [property: Wire("reason")] GPUPipelineErrorReason Reason);
 
 /// <summary>
 /// WebIDL dictionary GPUPipelineLayoutDescriptor。定义于 WebGPU。
@@ -455,8 +455,8 @@ public record GPUPipelineErrorInit(
 /// <param name="ImmediateSize">GPUPipelineLayoutDescriptor 字典中的 immediateSize 成员，WebIDL 类型为 GPUSize32。可省略。WebIDL 默认值：0。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpupipelinelayoutdescriptor-immediatesize">WebGPU: 8.3.1 Pipeline Layout Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUPipelineLayoutDescriptor(
-    [property: ESName("bindGroupLayouts")] GPUBindGroupLayout?[] BindGroupLayouts,
-    [property: ESName("immediateSize")] GPUSize32? ImmediateSize = default,
+    [property: Wire("bindGroupLayouts")] GPUBindGroupLayout?[] BindGroupLayouts,
+    [property: Wire("immediateSize")] GPUSize32? ImmediateSize = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -471,11 +471,11 @@ public record GPUPipelineLayoutDescriptor(
 /// <param name="CullMode">GPUPrimitiveState 字典中的 cullMode 成员，WebIDL 类型为 GPUCullMode。可省略。WebIDL 默认值：none。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivestate-cullmode">WebGPU: 10.3.2 Primitive State</see></param>
 /// <param name="UnclippedDepth">GPUPrimitiveState 字典中的 unclippedDepth 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprimitivestate-unclippeddepth">WebGPU: 10.3.2 Primitive State</see></param>
 public record GPUPrimitiveState(
-    [property: ESName("topology")] GPUPrimitiveTopology Topology = GPUPrimitiveTopology.TriangleList,
-    [property: ESName("stripIndexFormat")] GPUIndexFormat? StripIndexFormat = default,
-    [property: ESName("frontFace")] GPUFrontFace FrontFace = GPUFrontFace.Ccw,
-    [property: ESName("cullMode")] GPUCullMode CullMode = GPUCullMode.None,
-    [property: ESName("unclippedDepth")] bool UnclippedDepth = false);
+    [property: Wire("topology")] GPUPrimitiveTopology Topology = GPUPrimitiveTopology.TriangleList,
+    [property: Wire("stripIndexFormat")] GPUIndexFormat? StripIndexFormat = default,
+    [property: Wire("frontFace")] GPUFrontFace FrontFace = GPUFrontFace.Ccw,
+    [property: Wire("cullMode")] GPUCullMode CullMode = GPUCullMode.None,
+    [property: Wire("unclippedDepth")] bool UnclippedDepth = false);
 
 /// <summary>
 /// WebIDL dictionary GPUProgrammableStage。定义于 WebGPU。
@@ -487,9 +487,9 @@ public record GPUPrimitiveState(
 /// <param name="EntryPoint">GPUProgrammableStage 字典中的 entryPoint 成员，WebIDL 类型为 USVString。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprogrammablestage-entrypoint">WebGPU: 10.1.2 GPUProgrammableStage</see></param>
 /// <param name="Constants">GPUProgrammableStage 字典中的 constants 成员，WebIDL 类型为 record&lt;USVString, GPUPipelineConstantValue&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprogrammablestage-constants">WebGPU: 10.1.2 GPUProgrammableStage</see></param>
 public record GPUProgrammableStage(
-    [property: ESName("module")] GPUShaderModule Module,
-    [property: ESName("entryPoint")] string? EntryPoint = default,
-    [property: ESName("constants")] Dictionary<string, GPUPipelineConstantValue>? Constants = default);
+    [property: Wire("module")] GPUShaderModule Module,
+    [property: Wire("entryPoint")] string? EntryPoint = default,
+    [property: Wire("constants")] Dictionary<string, GPUPipelineConstantValue>? Constants = default);
 
 /// <summary>
 /// WebIDL dictionary GPUQuerySetDescriptor。定义于 WebGPU。
@@ -501,8 +501,8 @@ public record GPUProgrammableStage(
 /// <param name="Count">GPUQuerySetDescriptor 字典中的 count 成员，WebIDL 类型为 GPUSize32。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuquerysetdescriptor-count">WebGPU: 20.1.1 QuerySet Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUQuerySetDescriptor(
-    [property: ESName("type")] GPUQueryType Type,
-    [property: ESName("count")] GPUSize32 Count,
+    [property: Wire("type")] GPUQueryType Type,
+    [property: Wire("count")] GPUSize32 Count,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -539,8 +539,8 @@ public record GPURenderBundleDescriptor(
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPURenderBundleEncoderDescriptor(
     GPUTextureFormat?[] ColorFormats,
-    [property: ESName("depthReadOnly")] bool DepthReadOnly = false,
-    [property: ESName("stencilReadOnly")] bool StencilReadOnly = false,
+    [property: Wire("depthReadOnly")] bool DepthReadOnly = false,
+    [property: Wire("stencilReadOnly")] bool StencilReadOnly = false,
     GPUTextureFormat? DepthStencilFormat = default,
     GPUSize32? SampleCount = default,
     string? Label = default) : GPURenderPassLayout(ColorFormats, DepthStencilFormat, SampleCount, Label);
@@ -558,12 +558,12 @@ public record GPURenderBundleEncoderDescriptor(
 /// <param name="ResolveTarget">GPURenderPassColorAttachment 字典中的 resolveTarget 成员，WebIDL 类型为 GPUTexture, GPUTextureView。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpasscolorattachment-resolvetarget">WebGPU: 17.1.1.1 Color Attachments</see></param>
 /// <param name="ClearValue">GPURenderPassColorAttachment 字典中的 clearValue 成员，WebIDL 类型为 GPUColor。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpasscolorattachment-clearvalue">WebGPU: 17.1.1.1 Color Attachments</see></param>
 public record GPURenderPassColorAttachment(
-    [property: ESName("view")] GPURenderPassColorAttachmentView View,
-    [property: ESName("loadOp")] GPULoadOp LoadOp,
-    [property: ESName("storeOp")] GPUStoreOp StoreOp,
-    [property: ESName("depthSlice")] GPUIntegerCoordinate? DepthSlice = default,
-    [property: ESName("resolveTarget")] GPURenderPassColorAttachmentResolveTarget? ResolveTarget = default,
-    [property: ESName("clearValue")] GPUColor? ClearValue = default);
+    [property: Wire("view")] GPURenderPassColorAttachmentView View,
+    [property: Wire("loadOp")] GPULoadOp LoadOp,
+    [property: Wire("storeOp")] GPUStoreOp StoreOp,
+    [property: Wire("depthSlice")] GPUIntegerCoordinate? DepthSlice = default,
+    [property: Wire("resolveTarget")] GPURenderPassColorAttachmentResolveTarget? ResolveTarget = default,
+    [property: Wire("clearValue")] GPUColor? ClearValue = default);
 
 /// <summary>
 /// WebIDL dictionary GPURenderPassDepthStencilAttachment。定义于 WebGPU。
@@ -581,15 +581,15 @@ public record GPURenderPassColorAttachment(
 /// <param name="StencilStoreOp">GPURenderPassDepthStencilAttachment 字典中的 stencilStoreOp 成员，WebIDL 类型为 GPUStoreOp。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpassdepthstencilattachment-stencilstoreop">WebGPU: 17.1.1.2 Depth/Stencil Attachments</see></param>
 /// <param name="StencilReadOnly">GPURenderPassDepthStencilAttachment 字典中的 stencilReadOnly 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpassdepthstencilattachment-stencilreadonly">WebGPU: 17.1.1.2 Depth/Stencil Attachments</see></param>
 public record GPURenderPassDepthStencilAttachment(
-    [property: ESName("view")] GPURenderPassDepthStencilAttachmentView View,
-    [property: ESName("depthClearValue")] float? DepthClearValue = default,
-    [property: ESName("depthLoadOp")] GPULoadOp? DepthLoadOp = default,
-    [property: ESName("depthStoreOp")] GPUStoreOp? DepthStoreOp = default,
-    [property: ESName("depthReadOnly")] bool DepthReadOnly = false,
-    [property: ESName("stencilClearValue")] GPUStencilValue? StencilClearValue = default,
-    [property: ESName("stencilLoadOp")] GPULoadOp? StencilLoadOp = default,
-    [property: ESName("stencilStoreOp")] GPUStoreOp? StencilStoreOp = default,
-    [property: ESName("stencilReadOnly")] bool StencilReadOnly = false);
+    [property: Wire("view")] GPURenderPassDepthStencilAttachmentView View,
+    [property: Wire("depthClearValue")] float? DepthClearValue = default,
+    [property: Wire("depthLoadOp")] GPULoadOp? DepthLoadOp = default,
+    [property: Wire("depthStoreOp")] GPUStoreOp? DepthStoreOp = default,
+    [property: Wire("depthReadOnly")] bool DepthReadOnly = false,
+    [property: Wire("stencilClearValue")] GPUStencilValue? StencilClearValue = default,
+    [property: Wire("stencilLoadOp")] GPULoadOp? StencilLoadOp = default,
+    [property: Wire("stencilStoreOp")] GPUStoreOp? StencilStoreOp = default,
+    [property: Wire("stencilReadOnly")] bool StencilReadOnly = false);
 
 /// <summary>
 /// WebIDL dictionary GPURenderPassDescriptor。定义于 WebGPU。
@@ -604,11 +604,11 @@ public record GPURenderPassDepthStencilAttachment(
 /// <param name="MaxDrawCount">GPURenderPassDescriptor 字典中的 maxDrawCount 成员，WebIDL 类型为 GPUSize64。可省略。WebIDL 默认值：50000000。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpassdescriptor-maxdrawcount">WebGPU: 17.1.1 Render Pass Encoder Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPURenderPassDescriptor(
-    [property: ESName("colorAttachments")] GPURenderPassColorAttachment?[] ColorAttachments,
-    [property: ESName("depthStencilAttachment")] GPURenderPassDepthStencilAttachment? DepthStencilAttachment = default,
-    [property: ESName("occlusionQuerySet")] GPUQuerySet? OcclusionQuerySet = default,
-    [property: ESName("timestampWrites")] GPURenderPassTimestampWrites? TimestampWrites = default,
-    [property: ESName("maxDrawCount")] GPUSize64? MaxDrawCount = default,
+    [property: Wire("colorAttachments")] GPURenderPassColorAttachment?[] ColorAttachments,
+    [property: Wire("depthStencilAttachment")] GPURenderPassDepthStencilAttachment? DepthStencilAttachment = default,
+    [property: Wire("occlusionQuerySet")] GPUQuerySet? OcclusionQuerySet = default,
+    [property: Wire("timestampWrites")] GPURenderPassTimestampWrites? TimestampWrites = default,
+    [property: Wire("maxDrawCount")] GPUSize64? MaxDrawCount = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -622,9 +622,9 @@ public record GPURenderPassDescriptor(
 /// <param name="SampleCount">GPURenderPassLayout 字典中的 sampleCount 成员，WebIDL 类型为 GPUSize32。可省略。WebIDL 默认值：1。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpasslayout-samplecount">WebGPU: 17.1.1.4 Render Pass Layout</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPURenderPassLayout(
-    [property: ESName("colorFormats")] GPUTextureFormat?[] ColorFormats,
-    [property: ESName("depthStencilFormat")] GPUTextureFormat? DepthStencilFormat = default,
-    [property: ESName("sampleCount")] GPUSize32? SampleCount = default,
+    [property: Wire("colorFormats")] GPUTextureFormat?[] ColorFormats,
+    [property: Wire("depthStencilFormat")] GPUTextureFormat? DepthStencilFormat = default,
+    [property: Wire("sampleCount")] GPUSize32? SampleCount = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -637,9 +637,9 @@ public record GPURenderPassLayout(
 /// <param name="BeginningOfPassWriteIndex">GPURenderPassTimestampWrites 字典中的 beginningOfPassWriteIndex 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpasstimestampwrites-beginningofpasswriteindex">WebGPU: 17.1.1 Render Pass Encoder Creation</see></param>
 /// <param name="EndOfPassWriteIndex">GPURenderPassTimestampWrites 字典中的 endOfPassWriteIndex 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpasstimestampwrites-endofpasswriteindex">WebGPU: 17.1.1 Render Pass Encoder Creation</see></param>
 public record GPURenderPassTimestampWrites(
-    [property: ESName("querySet")] GPUQuerySet QuerySet,
-    [property: ESName("beginningOfPassWriteIndex")] GPUSize32? BeginningOfPassWriteIndex = default,
-    [property: ESName("endOfPassWriteIndex")] GPUSize32? EndOfPassWriteIndex = default);
+    [property: Wire("querySet")] GPUQuerySet QuerySet,
+    [property: Wire("beginningOfPassWriteIndex")] GPUSize32? BeginningOfPassWriteIndex = default,
+    [property: Wire("endOfPassWriteIndex")] GPUSize32? EndOfPassWriteIndex = default);
 
 /// <summary>
 /// WebIDL dictionary GPURenderPipelineDescriptor。定义于 WebGPU。
@@ -655,12 +655,12 @@ public record GPURenderPassTimestampWrites(
 /// <param name="Fragment">GPURenderPipelineDescriptor 字典中的 fragment 成员，WebIDL 类型为 GPUFragmentState。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurenderpipelinedescriptor-fragment">WebGPU: 10.3.1 Render Pipeline Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPURenderPipelineDescriptor(
-    [property: ESName("vertex")] GPUVertexState Vertex,
+    [property: Wire("vertex")] GPUVertexState Vertex,
     GPUPipelineDescriptorBaseLayout Layout,
-    [property: ESName("primitive")] GPUPrimitiveState? Primitive = default,
-    [property: ESName("depthStencil")] GPUDepthStencilState? DepthStencil = default,
-    [property: ESName("multisample")] GPUMultisampleState? Multisample = default,
-    [property: ESName("fragment")] GPUFragmentState? Fragment = default,
+    [property: Wire("primitive")] GPUPrimitiveState? Primitive = default,
+    [property: Wire("depthStencil")] GPUDepthStencilState? DepthStencil = default,
+    [property: Wire("multisample")] GPUMultisampleState? Multisample = default,
+    [property: Wire("fragment")] GPUFragmentState? Fragment = default,
     string? Label = default) : GPUPipelineDescriptorBase(Layout, Label);
 
 /// <summary>
@@ -674,10 +674,10 @@ public record GPURenderPipelineDescriptor(
 /// <param name="ForceFallbackAdapter">GPURequestAdapterOptions 字典中的 forceFallbackAdapter 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurequestadapteroptions-forcefallbackadapter">WebGPU: 4.2.2 Adapter Selection</see></param>
 /// <param name="XrCompatible">GPURequestAdapterOptions 字典中的 xrCompatible 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpurequestadapteroptions-xrcompatible">WebGPU: 4.2.2 Adapter Selection</see></param>
 public record GPURequestAdapterOptions(
-    [property: ESName("featureLevel")] string? FeatureLevel = default,
-    [property: ESName("powerPreference")] GPUPowerPreference? PowerPreference = default,
-    [property: ESName("forceFallbackAdapter")] bool ForceFallbackAdapter = false,
-    [property: ESName("xrCompatible")] bool XrCompatible = false);
+    [property: Wire("featureLevel")] string? FeatureLevel = default,
+    [property: Wire("powerPreference")] GPUPowerPreference? PowerPreference = default,
+    [property: Wire("forceFallbackAdapter")] bool ForceFallbackAdapter = false,
+    [property: Wire("xrCompatible")] bool XrCompatible = false);
 
 /// <summary>
 /// WebIDL dictionary GPUSamplerBindingLayout。定义于 WebGPU。
@@ -687,7 +687,7 @@ public record GPURequestAdapterOptions(
 /// </remarks>
 /// <param name="Type">GPUSamplerBindingLayout 字典中的 type 成员，WebIDL 类型为 GPUSamplerBindingType。可省略。WebIDL 默认值：filtering。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpusamplerbindinglayout-type">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 public record GPUSamplerBindingLayout(
-    [property: ESName("type")] GPUSamplerBindingType Type = GPUSamplerBindingType.Filtering);
+    [property: Wire("type")] GPUSamplerBindingType Type = GPUSamplerBindingType.Filtering);
 
 /// <summary>
 /// WebIDL dictionary GPUSamplerDescriptor。定义于 WebGPU。
@@ -707,16 +707,16 @@ public record GPUSamplerBindingLayout(
 /// <param name="MaxAnisotropy">GPUSamplerDescriptor 字典中的 maxAnisotropy 成员，WebIDL 类型为 unsigned short。可省略。WebIDL 默认值：1。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpusamplerdescriptor-maxanisotropy">WebGPU: 7.1.1 GPUSamplerDescriptor</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUSamplerDescriptor(
-    [property: ESName("addressModeU")] GPUAddressMode AddressModeU = GPUAddressMode.ClampToEdge,
-    [property: ESName("addressModeV")] GPUAddressMode AddressModeV = GPUAddressMode.ClampToEdge,
-    [property: ESName("addressModeW")] GPUAddressMode AddressModeW = GPUAddressMode.ClampToEdge,
-    [property: ESName("magFilter")] GPUFilterMode MagFilter = GPUFilterMode.Nearest,
-    [property: ESName("minFilter")] GPUFilterMode MinFilter = GPUFilterMode.Nearest,
-    [property: ESName("mipmapFilter")] GPUMipmapFilterMode MipmapFilter = GPUMipmapFilterMode.Nearest,
-    [property: ESName("lodMinClamp")] float LodMinClamp = 0f,
-    [property: ESName("lodMaxClamp")] float LodMaxClamp = 32f,
-    [property: ESName("compare")] GPUCompareFunction? Compare = default,
-    [property: ESName("maxAnisotropy")] ushort MaxAnisotropy = 1,
+    [property: Wire("addressModeU")] GPUAddressMode AddressModeU = GPUAddressMode.ClampToEdge,
+    [property: Wire("addressModeV")] GPUAddressMode AddressModeV = GPUAddressMode.ClampToEdge,
+    [property: Wire("addressModeW")] GPUAddressMode AddressModeW = GPUAddressMode.ClampToEdge,
+    [property: Wire("magFilter")] GPUFilterMode MagFilter = GPUFilterMode.Nearest,
+    [property: Wire("minFilter")] GPUFilterMode MinFilter = GPUFilterMode.Nearest,
+    [property: Wire("mipmapFilter")] GPUMipmapFilterMode MipmapFilter = GPUMipmapFilterMode.Nearest,
+    [property: Wire("lodMinClamp")] float LodMinClamp = 0f,
+    [property: Wire("lodMaxClamp")] float LodMaxClamp = 32f,
+    [property: Wire("compare")] GPUCompareFunction? Compare = default,
+    [property: Wire("maxAnisotropy")] ushort MaxAnisotropy = 1,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -728,8 +728,8 @@ public record GPUSamplerDescriptor(
 /// <param name="EntryPoint">GPUShaderModuleCompilationHint 字典中的 entryPoint 成员，WebIDL 类型为 USVString。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpushadermodulecompilationhint-entrypoint">WebGPU: 9.1.1.1 Shader Module Compilation Hints</see></param>
 /// <param name="Layout">GPUShaderModuleCompilationHint 字典中的 layout 成员，WebIDL 类型为 GPUPipelineLayout, GPUAutoLayoutMode。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpushadermodulecompilationhint-layout">WebGPU: 9.1.1.1 Shader Module Compilation Hints</see></param>
 public record GPUShaderModuleCompilationHint(
-    [property: ESName("entryPoint")] string EntryPoint,
-    [property: ESName("layout")] GPUShaderModuleCompilationHintLayout? Layout = default);
+    [property: Wire("entryPoint")] string EntryPoint,
+    [property: Wire("layout")] GPUShaderModuleCompilationHintLayout? Layout = default);
 
 /// <summary>
 /// WebIDL dictionary GPUShaderModuleDescriptor。定义于 WebGPU。
@@ -741,8 +741,8 @@ public record GPUShaderModuleCompilationHint(
 /// <param name="CompilationHints">GPUShaderModuleDescriptor 字典中的 compilationHints 成员，WebIDL 类型为 sequence&lt;GPUShaderModuleCompilationHint&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;sequence&quot;,&#10;                  &quot;value&quot;: []&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpushadermoduledescriptor-compilationhints">WebGPU: 9.1.1 Shader Module Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUShaderModuleDescriptor(
-    [property: ESName("code")] string Code,
-    [property: ESName("compilationHints")] GPUShaderModuleCompilationHint[]? CompilationHints = default,
+    [property: Wire("code")] string Code,
+    [property: Wire("compilationHints")] GPUShaderModuleCompilationHint[]? CompilationHints = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -756,10 +756,10 @@ public record GPUShaderModuleDescriptor(
 /// <param name="DepthFailOp">GPUStencilFaceState 字典中的 depthFailOp 成员，WebIDL 类型为 GPUStencilOperation。可省略。WebIDL 默认值：keep。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpustencilfacestate-depthfailop">WebGPU: 10.3.6 Depth/Stencil State</see></param>
 /// <param name="PassOp">GPUStencilFaceState 字典中的 passOp 成员，WebIDL 类型为 GPUStencilOperation。可省略。WebIDL 默认值：keep。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpustencilfacestate-passop">WebGPU: 10.3.6 Depth/Stencil State</see></param>
 public record GPUStencilFaceState(
-    [property: ESName("compare")] GPUCompareFunction Compare = GPUCompareFunction.Always,
-    [property: ESName("failOp")] GPUStencilOperation FailOp = GPUStencilOperation.Keep,
-    [property: ESName("depthFailOp")] GPUStencilOperation DepthFailOp = GPUStencilOperation.Keep,
-    [property: ESName("passOp")] GPUStencilOperation PassOp = GPUStencilOperation.Keep);
+    [property: Wire("compare")] GPUCompareFunction Compare = GPUCompareFunction.Always,
+    [property: Wire("failOp")] GPUStencilOperation FailOp = GPUStencilOperation.Keep,
+    [property: Wire("depthFailOp")] GPUStencilOperation DepthFailOp = GPUStencilOperation.Keep,
+    [property: Wire("passOp")] GPUStencilOperation PassOp = GPUStencilOperation.Keep);
 
 /// <summary>
 /// WebIDL dictionary GPUStorageTextureBindingLayout。定义于 WebGPU。
@@ -771,9 +771,9 @@ public record GPUStencilFaceState(
 /// <param name="Access">GPUStorageTextureBindingLayout 字典中的 access 成员，WebIDL 类型为 GPUStorageTextureAccess。可省略。WebIDL 默认值：write-only。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoragetexturebindinglayout-access">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 /// <param name="ViewDimension">GPUStorageTextureBindingLayout 字典中的 viewDimension 成员，WebIDL 类型为 GPUTextureViewDimension。可省略。WebIDL 默认值：2d。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpustoragetexturebindinglayout-viewdimension">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 public record GPUStorageTextureBindingLayout(
-    [property: ESName("format")] GPUTextureFormat Format,
-    [property: ESName("access")] GPUStorageTextureAccess Access = GPUStorageTextureAccess.WriteOnly,
-    [property: ESName("viewDimension")] GPUTextureViewDimension ViewDimension = GPUTextureViewDimension._2d);
+    [property: Wire("format")] GPUTextureFormat Format,
+    [property: Wire("access")] GPUStorageTextureAccess Access = GPUStorageTextureAccess.WriteOnly,
+    [property: Wire("viewDimension")] GPUTextureViewDimension ViewDimension = GPUTextureViewDimension._2d);
 
 /// <summary>
 /// WebIDL dictionary GPUTexelCopyBufferInfo。定义于 WebGPU。
@@ -786,7 +786,7 @@ public record GPUStorageTextureBindingLayout(
 /// <param name="BytesPerRow">GPUTexelCopyBufferLayout 字典中的 bytesPerRow 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopybufferlayout-bytesperrow">WebGPU: 11.2.1 GPUTexelCopyBufferLayout</see></param>
 /// <param name="RowsPerImage">GPUTexelCopyBufferLayout 字典中的 rowsPerImage 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopybufferlayout-rowsperimage">WebGPU: 11.2.1 GPUTexelCopyBufferLayout</see></param>
 public record GPUTexelCopyBufferInfo(
-    [property: ESName("buffer")] GPUBuffer Buffer,
+    [property: Wire("buffer")] GPUBuffer Buffer,
     GPUSize64? Offset = default,
     GPUSize32? BytesPerRow = default,
     GPUSize32? RowsPerImage = default) : GPUTexelCopyBufferLayout(Offset, BytesPerRow, RowsPerImage);
@@ -801,9 +801,9 @@ public record GPUTexelCopyBufferInfo(
 /// <param name="BytesPerRow">GPUTexelCopyBufferLayout 字典中的 bytesPerRow 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopybufferlayout-bytesperrow">WebGPU: 11.2.1 GPUTexelCopyBufferLayout</see></param>
 /// <param name="RowsPerImage">GPUTexelCopyBufferLayout 字典中的 rowsPerImage 成员，WebIDL 类型为 GPUSize32。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopybufferlayout-rowsperimage">WebGPU: 11.2.1 GPUTexelCopyBufferLayout</see></param>
 public record GPUTexelCopyBufferLayout(
-    [property: ESName("offset")] GPUSize64? Offset = default,
-    [property: ESName("bytesPerRow")] GPUSize32? BytesPerRow = default,
-    [property: ESName("rowsPerImage")] GPUSize32? RowsPerImage = default);
+    [property: Wire("offset")] GPUSize64? Offset = default,
+    [property: Wire("bytesPerRow")] GPUSize32? BytesPerRow = default,
+    [property: Wire("rowsPerImage")] GPUSize32? RowsPerImage = default);
 
 /// <summary>
 /// WebIDL dictionary GPUTexelCopyTextureInfo。定义于 WebGPU。
@@ -816,10 +816,10 @@ public record GPUTexelCopyBufferLayout(
 /// <param name="Origin">GPUTexelCopyTextureInfo 字典中的 origin 成员，WebIDL 类型为 GPUOrigin3D。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopytextureinfo-origin">WebGPU: 11.2.3 GPUTexelCopyTextureInfo</see></param>
 /// <param name="Aspect">GPUTexelCopyTextureInfo 字典中的 aspect 成员，WebIDL 类型为 GPUTextureAspect。可省略。WebIDL 默认值：all。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexelcopytextureinfo-aspect">WebGPU: 11.2.3 GPUTexelCopyTextureInfo</see></param>
 public record GPUTexelCopyTextureInfo(
-    [property: ESName("texture")] GPUTexture Texture,
-    [property: ESName("mipLevel")] GPUIntegerCoordinate? MipLevel = default,
-    [property: ESName("origin")] GPUOrigin3D? Origin = default,
-    [property: ESName("aspect")] GPUTextureAspect Aspect = GPUTextureAspect.All);
+    [property: Wire("texture")] GPUTexture Texture,
+    [property: Wire("mipLevel")] GPUIntegerCoordinate? MipLevel = default,
+    [property: Wire("origin")] GPUOrigin3D? Origin = default,
+    [property: Wire("aspect")] GPUTextureAspect Aspect = GPUTextureAspect.All);
 
 /// <summary>
 /// WebIDL dictionary GPUTextureBindingLayout。定义于 WebGPU。
@@ -831,9 +831,9 @@ public record GPUTexelCopyTextureInfo(
 /// <param name="ViewDimension">GPUTextureBindingLayout 字典中的 viewDimension 成员，WebIDL 类型为 GPUTextureViewDimension。可省略。WebIDL 默认值：2d。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturebindinglayout-viewdimension">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 /// <param name="Multisampled">GPUTextureBindingLayout 字典中的 multisampled 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturebindinglayout-multisampled">WebGPU: 8.1.1 Bind Group Layout Creation</see></param>
 public record GPUTextureBindingLayout(
-    [property: ESName("sampleType")] GPUTextureSampleType SampleType = GPUTextureSampleType.Float,
-    [property: ESName("viewDimension")] GPUTextureViewDimension ViewDimension = GPUTextureViewDimension._2d,
-    [property: ESName("multisampled")] bool Multisampled = false);
+    [property: Wire("sampleType")] GPUTextureSampleType SampleType = GPUTextureSampleType.Float,
+    [property: Wire("viewDimension")] GPUTextureViewDimension ViewDimension = GPUTextureViewDimension._2d,
+    [property: Wire("multisampled")] bool Multisampled = false);
 
 /// <summary>
 /// WebIDL dictionary GPUTextureDescriptor。定义于 WebGPU。
@@ -851,14 +851,14 @@ public record GPUTextureBindingLayout(
 /// <param name="TextureBindingViewDimension">GPUTextureDescriptor 字典中的 textureBindingViewDimension 成员，WebIDL 类型为 GPUTextureViewDimension。可省略。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-texturebindingviewdimension">WebGPU: 6.1.1 GPUTextureDescriptor</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUTextureDescriptor(
-    [property: ESName("size")] GPUExtent3D Size,
-    [property: ESName("format")] GPUTextureFormat Format,
-    [property: ESName("usage")] GPUTextureUsageFlags Usage,
-    [property: ESName("mipLevelCount")] GPUIntegerCoordinate? MipLevelCount = default,
-    [property: ESName("sampleCount")] GPUSize32? SampleCount = default,
-    [property: ESName("dimension")] GPUTextureDimension Dimension = GPUTextureDimension._2d,
-    [property: ESName("viewFormats")] GPUTextureFormat[]? ViewFormats = default,
-    [property: ESName("textureBindingViewDimension")] GPUTextureViewDimension? TextureBindingViewDimension = default,
+    [property: Wire("size")] GPUExtent3D Size,
+    [property: Wire("format")] GPUTextureFormat Format,
+    [property: Wire("usage")] GPUTextureUsageFlags Usage,
+    [property: Wire("mipLevelCount")] GPUIntegerCoordinate? MipLevelCount = default,
+    [property: Wire("sampleCount")] GPUSize32? SampleCount = default,
+    [property: Wire("dimension")] GPUTextureDimension Dimension = GPUTextureDimension._2d,
+    [property: Wire("viewFormats")] GPUTextureFormat[]? ViewFormats = default,
+    [property: Wire("textureBindingViewDimension")] GPUTextureViewDimension? TextureBindingViewDimension = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -878,15 +878,15 @@ public record GPUTextureDescriptor(
 /// <param name="Swizzle">GPUTextureViewDescriptor 字典中的 swizzle 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：rgba。 <see href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-swizzle">WebGPU: 6.2.1 Texture View Creation</see></param>
 /// <param name="Label">GPUObjectDescriptorBase 字典中的 label 成员，WebIDL 类型为 USVString。可省略。WebIDL 默认值：。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectdescriptorbase-label">WebGPU: 3.1.3 Object Descriptors</see></param>
 public record GPUTextureViewDescriptor(
-    [property: ESName("format")] GPUTextureFormat? Format = default,
-    [property: ESName("dimension")] GPUTextureViewDimension? Dimension = default,
-    [property: ESName("usage")] GPUTextureUsageFlags? Usage = default,
-    [property: ESName("aspect")] GPUTextureAspect Aspect = GPUTextureAspect.All,
-    [property: ESName("baseMipLevel")] GPUIntegerCoordinate? BaseMipLevel = default,
-    [property: ESName("mipLevelCount")] GPUIntegerCoordinate? MipLevelCount = default,
-    [property: ESName("baseArrayLayer")] GPUIntegerCoordinate? BaseArrayLayer = default,
-    [property: ESName("arrayLayerCount")] GPUIntegerCoordinate? ArrayLayerCount = default,
-    [property: ESName("swizzle")] string? Swizzle = default,
+    [property: Wire("format")] GPUTextureFormat? Format = default,
+    [property: Wire("dimension")] GPUTextureViewDimension? Dimension = default,
+    [property: Wire("usage")] GPUTextureUsageFlags? Usage = default,
+    [property: Wire("aspect")] GPUTextureAspect Aspect = GPUTextureAspect.All,
+    [property: Wire("baseMipLevel")] GPUIntegerCoordinate? BaseMipLevel = default,
+    [property: Wire("mipLevelCount")] GPUIntegerCoordinate? MipLevelCount = default,
+    [property: Wire("baseArrayLayer")] GPUIntegerCoordinate? BaseArrayLayer = default,
+    [property: Wire("arrayLayerCount")] GPUIntegerCoordinate? ArrayLayerCount = default,
+    [property: Wire("swizzle")] string? Swizzle = default,
     string? Label = default) : GPUObjectDescriptorBase(Label);
 
 /// <summary>
@@ -900,7 +900,7 @@ public record GPUTextureViewDescriptor(
 /// <param name="Cancelable">EventInit 字典中的 cancelable 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-cancelable">DOM Standard: 2.2 Interface Event</see></param>
 /// <param name="Composed">EventInit 字典中的 composed 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-composed">DOM Standard: 2.2 Interface Event</see></param>
 public record GPUUncapturedErrorEventInit(
-    [property: ESName("error")] GPUError Error,
+    [property: Wire("error")] GPUError Error,
     bool Bubbles = false,
     bool Cancelable = false,
     bool Composed = false) : EventInit(Bubbles, Cancelable, Composed);
@@ -915,9 +915,9 @@ public record GPUUncapturedErrorEventInit(
 /// <param name="Offset">GPUVertexAttribute 字典中的 offset 成员，WebIDL 类型为 GPUSize64。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexattribute-offset">WebGPU: 10.3.7.1 Vertex Formats</see></param>
 /// <param name="ShaderLocation">GPUVertexAttribute 字典中的 shaderLocation 成员，WebIDL 类型为 GPUIndex32。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexattribute-shaderlocation">WebGPU: 10.3.7.1 Vertex Formats</see></param>
 public record GPUVertexAttribute(
-    [property: ESName("format")] GPUVertexFormat Format,
-    [property: ESName("offset")] GPUSize64 Offset,
-    [property: ESName("shaderLocation")] GPUIndex32 ShaderLocation);
+    [property: Wire("format")] GPUVertexFormat Format,
+    [property: Wire("offset")] GPUSize64 Offset,
+    [property: Wire("shaderLocation")] GPUIndex32 ShaderLocation);
 
 /// <summary>
 /// WebIDL dictionary GPUVertexBufferLayout。定义于 WebGPU。
@@ -929,9 +929,9 @@ public record GPUVertexAttribute(
 /// <param name="Attributes">GPUVertexBufferLayout 字典中的 attributes 成员，WebIDL 类型为 sequence&lt;GPUVertexAttribute&gt;。必须提供该成员。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexbufferlayout-attributes">WebGPU: 10.3.7.1 Vertex Formats</see></param>
 /// <param name="StepMode">GPUVertexBufferLayout 字典中的 stepMode 成员，WebIDL 类型为 GPUVertexStepMode。可省略。WebIDL 默认值：vertex。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuvertexbufferlayout-stepmode">WebGPU: 10.3.7.1 Vertex Formats</see></param>
 public record GPUVertexBufferLayout(
-    [property: ESName("arrayStride")] GPUSize64 ArrayStride,
-    [property: ESName("attributes")] GPUVertexAttribute[] Attributes,
-    [property: ESName("stepMode")] GPUVertexStepMode StepMode = GPUVertexStepMode.Vertex);
+    [property: Wire("arrayStride")] GPUSize64 ArrayStride,
+    [property: Wire("attributes")] GPUVertexAttribute[] Attributes,
+    [property: Wire("stepMode")] GPUVertexStepMode StepMode = GPUVertexStepMode.Vertex);
 
 /// <summary>
 /// WebIDL dictionary GPUVertexState。定义于 WebGPU。
@@ -945,6 +945,6 @@ public record GPUVertexBufferLayout(
 /// <param name="Constants">GPUProgrammableStage 字典中的 constants 成员，WebIDL 类型为 record&lt;USVString, GPUPipelineConstantValue&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;dictionary&quot;&#10;                }。 <see href="https://gpuweb.github.io/gpuweb/#dom-gpuprogrammablestage-constants">WebGPU: 10.1.2 GPUProgrammableStage</see></param>
 public record GPUVertexState(
     GPUShaderModule Module,
-    [property: ESName("buffers")] GPUVertexBufferLayout?[]? Buffers = default,
+    [property: Wire("buffers")] GPUVertexBufferLayout?[]? Buffers = default,
     string? EntryPoint = default,
     Dictionary<string, GPUPipelineConstantValue>? Constants = default) : GPUProgrammableStage(Module, EntryPoint, Constants);

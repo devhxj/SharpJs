@@ -1,6 +1,6 @@
 using SharpJs.Web;
 
-[ESModule("scenario-slices.js")]
+[Chunk("scenario-slices.js")]
 public static class SliceCases
 {
     public static string Text(string value, int start, int count)

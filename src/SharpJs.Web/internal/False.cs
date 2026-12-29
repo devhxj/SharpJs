@@ -2,11 +2,11 @@
 namespace SharpJs.Web;
 
 /// <summary>The JavaScript literal <c>false</c> in closed host value domains.</summary>
-[ESHost]
+[Realm]
 public sealed class False
 {
     private False() { }
 
     /// <summary>Emits the JavaScript literal <c>false</c>.</summary>
-    public static extern False Value { [ESInline("false")] get; }
+    public static extern False Value { [Snippet("false")] get; }
 }

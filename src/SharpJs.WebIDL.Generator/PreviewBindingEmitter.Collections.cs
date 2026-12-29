@@ -22,7 +22,7 @@ internal sealed partial class PreviewBindingEmitter
         void Emit(IReadOnlyList<MethodParameterEmission> parameters)
         {
             var call = $"({{iterator: __arg1[Symbol.asyncIterator]({BuildInlineArguments(2, parameters)})}})";
-            builder.AppendLine($"[ESInline({EscapeInlineTemplate(call)})]");
+            builder.AppendLine($"[Snippet({EscapeInlineTemplate(call)})]");
             var signature = string.Join(", ", parameters.Select(p => $"{p.Type} {p.Name}"));
             builder.AppendLine($"public extern AsyncIterator<{element}> GetAsyncEnumerator({signature});");
         }

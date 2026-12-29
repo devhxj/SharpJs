@@ -9,18 +9,18 @@ namespace SharpJs.Web;
 /// </summary>
 /// <remarks>This interface is an authoring-time type constraint and does not automatically emit a CLR-style wrapper object.
 /// 该接口用于 authoring 类型约束，不会自动发射 CLR 风格包装对象。</remarks>
-[ESHost]
+[Realm]
 public interface IReadOnly<T>
 {
     /// <summary>Gets the projected value. 获取投影后的值。</summary>
-    T Value { [ESInline("__arg1")] get; }
+    T Value { [Snippet("__arg1")] get; }
 }
 
 /// <summary>Host binding contract for JavaScript <c>Object</c>. JavaScript <c>Object</c> 的宿主绑定契约。</summary>
 /// <remarks>Member mapping depends on ECMAScript descriptor metadata and whitelist rules; it is not the <c>System.Object</c> API.
 /// 成员映射依赖 ECMAScript 描述属性和白名单规则，不等同于 <c>System.Object</c> API。</remarks>
-[ESHost]
-[ESName("Object")]
+[Realm]
+[Wire("Object")]
 public interface IObject
 {
     /// <summary>
@@ -59,17 +59,17 @@ public static partial class Global
     extension(object obj)
     {
         /// <summary>Uses JavaScript equality lowering for arbitrary runtime values. 对任意运行时值使用 JavaScript 相等比较 lowering。</summary>
-        [ESInline("__arg1 === __arg2")] public extern static bool operator ==(object? a, object? b);
+        [Snippet("__arg1 === __arg2")] public extern static bool operator ==(object? a, object? b);
 
         /// <summary>Uses JavaScript inequality lowering for arbitrary runtime values. 对任意运行时值使用 JavaScript 不等比较 lowering。</summary>
-        [ESInline("__arg1 !== __arg2")] public extern static bool operator !=(object? a, object? b);
+        [Snippet("__arg1 !== __arg2")] public extern static bool operator !=(object? a, object? b);
 
         /// <summary>
         /// Calls the current object's base constructor; valid only inside a derived constructor.
         /// 仅能在派生构造函数中使用，用于调用当前对象的父类构造函数。
         /// </summary>
         /// <param name="values">传给该 JavaScript API 的参数值。</param>
-        [ESName("this.super")]
+        [Wire("this.super")]
         public extern void Super(params Array<object?> values);
 
         /// <summary>
@@ -81,7 +81,7 @@ public static partial class Global
         /// <param name="target">The target object to mutate.</param>
         /// <param name="source">One or more source objects whose properties will be copied.</param>
         /// <returns>The same <paramref name="target"/> instance after assignment.</returns>
-        [ESName("Object.assign")]
+        [Wire("Object.assign")]
         public extern static TTarget Assign<TTarget>(TTarget target, params object?[] source);
 
         /// <summary>
@@ -92,7 +92,7 @@ public static partial class Global
         /// </summary>
         /// <param name="proto">The object to use as the prototype. May be null.</param>
         /// <returns>A newly created JavaScript object.</returns>
-        [ESName("Object.create")]
+        [Wire("Object.create")]
         public extern static IObject Create(object? proto);
 
         /// <summary>
@@ -102,7 +102,7 @@ public static partial class Global
         /// <param name="proto">The object to use as the prototype. May be null.</param>
         /// <param name="propertiesObject">A JavaScript object containing property descriptors.</param>
         /// <returns>A newly created JavaScript object.</returns>
-        [ESName("Object.create")]
+        [Wire("Object.create")]
         public extern static IObject Create(object? proto, PropertyDescriptorMap propertiesObject);
 
         /// <summary>
@@ -113,7 +113,7 @@ public static partial class Global
         /// <param name="value1">传给该 JavaScript API 的参数值。</param>
         /// <param name="value2">传给该 JavaScript API 的参数值。</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.is")]
+        [Wire("Object.is")]
         public extern static bool Is(object? value1, object? value2);
 
         /// <summary>
@@ -126,7 +126,7 @@ public static partial class Global
         /// <param name="p">The property name.</param>
         /// <param name="attributes">Descriptor for the property. It can describe a data or accessor property.</param>
         /// <returns>The same <paramref name="o"/> instance.</returns>
-        [ESName("Object.defineProperty")]
+        [Wire("Object.defineProperty")]
         public extern static TTarget DefineProperty<TTarget>(TTarget o, PropertyKeyRef p, PropertyDescriptorRef attributes);
 
         /// <summary>
@@ -138,7 +138,7 @@ public static partial class Global
         /// <param name="o">Object on which to add or modify the properties. This can be a native JavaScript object or a DOM object.</param>
         /// <param name="properties">A JavaScript object containing one or more descriptor objects.</param>
         /// <returns>The same <paramref name="o"/> instance.</returns>
-        [ESName("Object.defineProperties")]
+        [Wire("Object.defineProperties")]
         public extern static TTarget DefineProperties<TTarget>(TTarget o, PropertyDescriptorMap properties);
 
         /// <summary>
@@ -149,7 +149,7 @@ public static partial class Global
         /// <typeparam name="TTarget">The static CLR type of the target object.</typeparam>
         /// <param name="o">Object on which to lock the attributes.</param>
         /// <returns>The same <paramref name="o"/> instance.</returns>
-        [ESName("Object.seal")]
+        [Wire("Object.seal")]
         public extern static TTarget Seal<TTarget>(TTarget o);
 
         /// <summary>
@@ -160,7 +160,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">The object that references the prototype.</param>
         /// <returns>The prototype object, or null when the JavaScript result is null.</returns>
-        [ESName("Object.getPrototypeOf")]
+        [Wire("Object.getPrototypeOf")]
         public extern static IObject? GetPrototypeOf(object o);
 
         /// <summary>
@@ -171,7 +171,7 @@ public static partial class Global
         /// <param name="o">Object that contains the property.</param>
         /// <param name="p">Name of the property.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.getOwnPropertyDescriptor")]
+        [Wire("Object.getOwnPropertyDescriptor")]
         public extern static PropertyDescriptorRef? GetOwnPropertyDescriptor(object o, PropertyKeyRef p);
 
         /// <summary>
@@ -180,7 +180,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the own properties.</param>
         /// <returns>A JavaScript object whose values are property descriptors.</returns>
-        [ESName("Object.getOwnPropertyDescriptors")]
+        [Wire("Object.getOwnPropertyDescriptors")]
         public extern static PropertyDescriptorMap GetOwnPropertyDescriptors(object o);
 
         /// <summary>
@@ -190,7 +190,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the own properties.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.getOwnPropertyNames")]
+        [Wire("Object.getOwnPropertyNames")]
         public extern static Array<string> GetOwnPropertyNames(object o);
 
         /// <summary>
@@ -199,7 +199,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the own symbol properties.</param>
         /// <returns>An array of symbol keys defined directly on <paramref name="o"/>.</returns>
-        [ESName("Object.getOwnPropertySymbols")]
+        [Wire("Object.getOwnPropertySymbols")]
         public extern static Array<Symbol> GetOwnPropertySymbols(object o);
 
         /// <summary>
@@ -207,7 +207,7 @@ public static partial class Global
         /// 返回对象的本地化字符串表示；普通对象会按 JavaScript <c>Object.prototype.toLocaleString</c> 委托行为处理。
         /// </summary>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("this.toLocaleString")]
+        [Wire("this.toLocaleString")]
         public extern string ToLocaleString();
 
         /// <summary>
@@ -215,7 +215,7 @@ public static partial class Global
         /// JavaScript keeps these parameters for historical compatibility and ECMA-402 forwarding, even though plain <c>Object.prototype.toLocaleString</c> delegates to <c>toString()</c>.
         /// 带保留参数的本地化字符串表示；JavaScript 为历史兼容和 ECMA-402 转发保留这些参数，普通 Object.prototype 实际委托到 <c>toString()</c>。
         /// </summary>
-        [ESName("this.toLocaleString")]
+        [Wire("this.toLocaleString")]
         public extern string ToLocaleString(object? reserved1, object? reserved2 = null);
 
         /// <summary>
@@ -223,7 +223,7 @@ public static partial class Global
         /// This is the direct projection of <c>Object.prototype.valueOf()</c>.
         /// 返回此宿主投影所承载的底层 JavaScript 对象值；直接映射 <c>Object.prototype.valueOf()</c>。
         /// </summary>
-        [ESName("this.valueOf")]
+        [Wire("this.valueOf")]
         public extern object ValueOf();
 
         /// <summary>
@@ -235,7 +235,7 @@ public static partial class Global
         /// must establish callability before invoking this member.
         /// 返回永久绑定指定 receiver 的 callable；这是 <c>Function.prototype.bind</c> 的准确宿主形状。receiver 使用 <see cref="object"/>，因为 JavaScript 函数可绑定任意值，调用方需自行保证当前对象可调用。
         /// </remarks>
-        [ESName("this.bind")]
+        [Wire("this.bind")]
         public extern object Bind(object? thisArg);
 
         /// <summary>
@@ -244,7 +244,7 @@ public static partial class Global
         /// </summary>
         /// <param name="v">A property name.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("this.hasOwnProperty")]
+        [Wire("this.hasOwnProperty")]
         public extern bool HasOwnProperty(PropertyKeyRef v);
 
         /// <summary>
@@ -253,7 +253,7 @@ public static partial class Global
         /// </summary>
         /// <param name="v">Another object whose prototype chain is to be checked.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("this.isPrototypeOf")]
+        [Wire("this.isPrototypeOf")]
         public extern bool IsPrototypeOf(object? v);
 
         /// <summary>
@@ -262,7 +262,7 @@ public static partial class Global
         /// </summary>
         /// <param name="v">A property name.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("this.propertyIsEnumerable")]
+        [Wire("this.propertyIsEnumerable")]
         public extern bool PropertyIsEnumerable(PropertyKeyRef v);
 
         /// <summary>
@@ -277,7 +277,7 @@ public static partial class Global
         /// </summary>
         /// <param name="name">The property key to read. 要读取的属性 key。</param>
         /// <returns>The property value; JavaScript <c>undefined</c> projects as <see langword="null"/>.</returns>
-        [ESInline("__arg1[__arg2]")]
+        [Snippet("__arg1[__arg2]")]
         public extern object? Get(PropertyKeyRef name);
 
         /// <summary>
@@ -289,7 +289,7 @@ public static partial class Global
         /// </summary>
         /// <param name="name">The property key to write. 要写入的属性 key。</param>
         /// <param name="value">The value to assign. 要赋的值。</param>
-        [ESInline("(__arg1[__arg2] = __arg3)")]
+        [Snippet("(__arg1[__arg2] = __arg3)")]
         public extern void Set(PropertyKeyRef name, object? value);
 
         /// <summary>
@@ -304,8 +304,8 @@ public static partial class Global
         /// <param name="name">The method name to invoke. 要调用的方法名。</param>
         /// <param name="args">The argument list passed through as a single spread. 作为单个 spread 传递的参数列表。</param>
         /// <returns>The method's return value; JavaScript <c>undefined</c> projects as <see langword="null"/>.</returns>
-        [ESInline("__arg1[__arg2](...__arg3)")]
-        public extern object? Invoke(PropertyKeyRef name, [ESPreserve] params object?[] args);
+        [Snippet("__arg1[__arg2](...__arg3)")]
+        public extern object? Invoke(PropertyKeyRef name, [Pack] params object?[] args);
 
         /// <summary>
         /// Legacy JavaScript accessor for the current prototype.
@@ -313,15 +313,15 @@ public static partial class Global
         /// which keeps the public surface closer to <c>Object.prototype</c> without an extra host alias.
         /// 当前 prototype 的遗留 JavaScript 访问器；保留精确 JavaScript 名称，因为 C# 可以直接表达，避免额外宿主别名。
         /// </summary>
-        [ESName("__proto__")]
-        public extern object? __proto__ { [ESInline("__arg1.__proto__")] get; [ESInline("__arg1.__proto__ = __arg2")] set; }
+        [Wire("__proto__")]
+        public extern object? __proto__ { [Snippet("__arg1.__proto__")] get; [Snippet("__arg1.__proto__ = __arg2")] set; }
 
         /// <summary>
         /// Legacy JavaScript helper that installs a getter for the supplied property key on the current object.
         /// The getter delegate matches the accessor shape carried by JavaScript property descriptors.
         /// 遗留 JavaScript 帮助器，在当前对象上安装指定 key 的 getter；委托形状匹配 JavaScript property descriptor 的 accessor。
         /// </summary>
-        [ESName("this.__defineGetter__")]
+        [Wire("this.__defineGetter__")]
         public extern void __defineGetter__(PropertyKeyRef property, Func<object?> getter);
 
         /// <summary>
@@ -329,7 +329,7 @@ public static partial class Global
         /// The setter delegate matches the accessor shape carried by JavaScript property descriptors.
         /// 遗留 JavaScript 帮助器，在当前对象上安装指定 key 的 setter；委托形状匹配 JavaScript property descriptor 的 accessor。
         /// </summary>
-        [ESName("this.__defineSetter__")]
+        [Wire("this.__defineSetter__")]
         public extern void __defineSetter__(PropertyKeyRef property, Action<object?> setter);
 
         /// <summary>
@@ -337,7 +337,7 @@ public static partial class Global
         /// JavaScript returns <c>undefined</c> when no getter exists, and this projection surfaces that absence as <see langword="null" />.
         /// 查找当前对象或 prototype chain 上指定 key 的 getter；不存在时 JavaScript <c>undefined</c> 投影为 <see langword="null"/>。
         /// </summary>
-        [ESName("this.__lookupGetter__")]
+        [Wire("this.__lookupGetter__")]
         public extern Func<object?>? __lookupGetter__(PropertyKeyRef property);
 
         /// <summary>
@@ -345,7 +345,7 @@ public static partial class Global
         /// JavaScript returns <c>undefined</c> when no setter exists, and this projection surfaces that absence as <see langword="null" />.
         /// 查找当前对象或 prototype chain 上指定 key 的 setter；不存在时 JavaScript <c>undefined</c> 投影为 <see langword="null"/>。
         /// </summary>
-        [ESName("this.__lookupSetter__")]
+        [Wire("this.__lookupSetter__")]
         public extern Action<object?>? __lookupSetter__(PropertyKeyRef property);
 
         /// <summary>
@@ -354,7 +354,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the properties and methods.This can be an object that you created or an existing Document Object Model(DOM) object.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.keys")]
+        [Wire("Object.keys")]
         public extern static Array<string> Keys(object o);
 
         /// <summary>
@@ -363,7 +363,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the properties.</param>
         /// <returns>An array of property values.</returns>
-        [ESName("Object.values")]
+        [Wire("Object.values")]
         public extern static Array<object?> Values(object o);
 
         /// <summary>
@@ -372,7 +372,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object that contains the properties.</param>
         /// <returns>An array of two-element key-value pairs.</returns>
-        [ESName("Object.entries")]
+        [Wire("Object.entries")]
         public extern static Array<Array<object?>> Entries(object o);
 
         /// <summary>
@@ -383,7 +383,7 @@ public static partial class Global
         /// </summary>
         /// <param name="entries">Pairs of property keys and values.</param>
         /// <returns>A newly created JavaScript object.</returns>
-        [ESName("Object.fromEntries")]
+        [Wire("Object.fromEntries")]
         public extern static IObject FromEntries(IEnumerable<Array<object?>> entries);
 
         /// <summary>
@@ -392,7 +392,7 @@ public static partial class Global
         /// Each inner sequence is consumed as one JavaScript entry, and the runtime uses its first two produced values as the property key and value.
         /// 从键值 entry iterable 创建对象；每个内部序列作为一个 JavaScript entry 消费，前两个产生值分别用作属性 key 与 value。
         /// </summary>
-        [ESName("Object.fromEntries")]
+        [Wire("Object.fromEntries")]
         public extern static IObject FromEntries(IEnumerable<IEnumerable<object?>> entries);
 
         /// <summary>
@@ -400,7 +400,7 @@ public static partial class Global
         /// The return type stays as <see cref="IObject"/> because JavaScript produces an object-like result whose keys are consumed through dynamic property access.
         /// 按 JavaScript property key 对 iterable 元素分组；结果为对象式值，key 通常通过动态属性访问消费，因此返回 <see cref="IObject"/>。
         /// </summary>
-        [ESName("Object.groupBy")]
+        [Wire("Object.groupBy")]
         public extern static IObject GroupBy<T>(IEnumerable<T> items, Func<T, Number, PropertyKeyRef> callbackfn);
 
         /// <summary>
@@ -408,7 +408,7 @@ public static partial class Global
         /// This overload mirrors the JavaScript callback shape when the caller does not need the index argument.
         /// 不需要索引参数时的 <c>Object.groupBy</c> 回调重载。
         /// </summary>
-        [ESName("Object.groupBy")]
+        [Wire("Object.groupBy")]
         public extern static IObject GroupBy<T>(IEnumerable<T> items, Func<T, PropertyKeyRef> callbackfn);
 
         /// <summary>
@@ -417,7 +417,7 @@ public static partial class Global
         /// <param name="o">Object that contains the property.</param>
         /// <param name="p">Property key to test.</param>
         /// <returns><see langword="true"/> when the property exists directly on the object.</returns>
-        [ESName("Object.hasOwn")]
+        [Wire("Object.hasOwn")]
         public extern static bool HasOwn(object o, PropertyKeyRef p);
 
         /// <summary>
@@ -425,7 +425,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object to test.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.isSealed")]
+        [Wire("Object.isSealed")]
         public extern static bool IsSealed(object o);
 
         /// <summary>
@@ -433,7 +433,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object to test.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.isFrozen")]
+        [Wire("Object.isFrozen")]
         public extern static bool IsFrozen(object o);
 
         /// <summary>
@@ -441,7 +441,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object to test.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.isExtensible")]
+        [Wire("Object.isExtensible")]
         public extern static bool IsExtensible(object o);
 
         /// <summary>
@@ -451,7 +451,7 @@ public static partial class Global
         /// <typeparam name="TTarget">The static CLR type of the target object.</typeparam>
         /// <param name="o">Object on which to prevent extensions.</param>
         /// <returns>The same <paramref name="o"/> instance.</returns>
-        [ESName("Object.preventExtensions")]
+        [Wire("Object.preventExtensions")]
         public extern static TTarget PreventExtensions<TTarget>(TTarget o);
 
         /// <summary>
@@ -462,7 +462,7 @@ public static partial class Global
         /// <param name="o">Object whose prototype will be updated.</param>
         /// <param name="proto">The new prototype object, or null.</param>
         /// <returns>The same <paramref name="o"/> instance.</returns>
-        [ESName("Object.setPrototypeOf")]
+        [Wire("Object.setPrototypeOf")]
         public extern static TTarget SetPrototypeOf<TTarget>(TTarget o, object? proto);
 
         /// <summary>
@@ -471,7 +471,7 @@ public static partial class Global
         /// </summary>
         /// <param name="o">Object on which to lock the attributes.</param>
         /// <returns>返回该 JavaScript API 的结果值；具体值遵循成员的运行时语义。</returns>
-        [ESName("Object.freeze")]
+        [Wire("Object.freeze")]
         public extern static TTarget Freeze<TTarget>(TTarget o);
     }
 }

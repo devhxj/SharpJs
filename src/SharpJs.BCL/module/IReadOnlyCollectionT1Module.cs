@@ -6,7 +6,7 @@ namespace SharpJs.BCL;
 /// <remarks>
 /// 只读接口没有写入，所有载体都复用可变接口的读取路径。语义全部由 <see cref="CollectionModule"/> 的载体方法维护。
 /// </remarks>
-[SharpJs.Web.ESModule("bcl/IReadOnlyCollectionT1Module.js")]
+[SharpJs.Web.Chunk("bcl/IReadOnlyCollectionT1Module.js")]
 internal static class IReadOnlyCollectionT1Module
 {
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.IReadOnlyCollection<T>::get_Count()",

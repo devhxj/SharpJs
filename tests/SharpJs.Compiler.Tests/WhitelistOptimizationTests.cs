@@ -20,7 +20,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     private const string Hash = "instance int32 " + Comparer + "::GetHashCode(T)";
     private const string Scalars = """
         using System.Collections.Generic;
-        [SharpJs.Web.ESModule("scalar.mjs")]
+        [SharpJs.Web.Chunk("scalar.mjs")]
         public static class Scalar
         {
             public static bool Same(int a, int b) => EqualityComparer<int>.Default.Equals(a, b);
@@ -133,7 +133,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
 
     private const string Selection = """
         using SharpJs.Web;
-        [ESModule("select.js")]
+        [Chunk("select.js")]
         public static class Selection
         {
             public static int Pick(int a, int b) => System.Math.Max(a, b);
@@ -183,7 +183,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             var producer = Path.Combine(directory.FullName, "Producer.dll");
             ProducerFixture.Emit(producer, """
                 using SharpJs.BCL.Contracts;
-                [SharpJs.Web.ESModule("ops/selection.js")]
+                [SharpJs.Web.Chunk("ops/selection.js")]
                 internal static class Mapping
                 {
                     [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)",
@@ -233,7 +233,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 """);
             var path = Path.Combine(directory.FullName, "Flags.dll");
             EmitAssembly(path, """
-                [SharpJs.Web.ESModule("flags.js")]
+                [SharpJs.Web.Chunk("flags.js")]
                 public static class Flags { public static bool Test(double x) => double.IsNaN(x); }
                 """);
             CompilationResult Translate(bool enabled)
@@ -340,7 +340,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("compare.js")]
+            [Chunk("compare.js")]
             public static class Compare
             {
                 public static int Smaller(int a, int b) => System.Math.Min(a, b);
@@ -382,7 +382,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             EmitAssembly(path, false, [local], """
                 extern alias local;
                 using SharpJs.Web;
-                [ESModule("identity.mjs")]
+                [Chunk("identity.mjs")]
                 public static class Entry
                 {
                     public static int Framework(int x) => System.Math.Abs(x);
@@ -432,7 +432,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             var path = Path.Combine(directory.FullName, "Scalar.dll");
             EmitAssembly(path, """
                 using SharpJs.Web;
-                [ESModule("scalar.js")]
+                [Chunk("scalar.js")]
                 public static class Scalar
                 {
                     public static short Max(short a, short b) => System.Math.Max(a, b);
@@ -476,7 +476,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("native.js")]
+            [Chunk("native.js")]
             public static class Native
             {
                 public static double Invoke(double x) => System.Math.Acosh(x);
@@ -494,7 +494,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("select.js")]
+            [Chunk("select.js")]
             public static class Selection
             {
                 private static int value;
@@ -578,7 +578,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             var path = Path.Combine(directory.FullName, "Custom.dll");
             ProducerFixture.Emit(path, $$"""
                 using SharpJs.BCL.Contracts;
-                [SharpJs.Web.ESModule("ops/selection.js")]
+                [SharpJs.Web.Chunk("ops/selection.js")]
                 public static class Mapping
                 {
                     [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", Optimize = "{{candidate}}",

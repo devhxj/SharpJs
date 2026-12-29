@@ -44,7 +44,7 @@ internal struct GenericPair<T1, T2>
     }
 }
 
-[ESModule("delegates.js")]
+[Chunk("delegates.js")]
 public static class Delegates
 {
     private static string _log = "";
@@ -276,7 +276,7 @@ public static class Delegates
     }
 }
 
-[ESModule("async-cases.js")]
+[Chunk("async-cases.js")]
 public static class AsyncCases
 {
     private static string _trace = "";

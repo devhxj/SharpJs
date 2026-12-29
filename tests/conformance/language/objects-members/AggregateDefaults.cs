@@ -54,7 +54,7 @@ public static class Origin
     public static (Point A, Point B) Pair;
 }
 
-[ESModule("probe.js")]
+[Chunk("probe.js")]
 public static class Entry
 {
     private static int Read(Aggregate item) => item.X;

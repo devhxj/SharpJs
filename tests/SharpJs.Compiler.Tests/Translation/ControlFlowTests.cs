@@ -11,7 +11,7 @@ public sealed class ControlFlowTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("choice.js")]
+            [Chunk("choice.js")]
             public static class Choice
             {
                 public static string Pick(bool first, string a, string b)
@@ -36,7 +36,7 @@ public sealed class ControlFlowTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("empty.js")]
+            [Chunk("empty.js")]
             public static class Entry
             {
                 public static void Run() { }
@@ -55,7 +55,7 @@ public sealed class ControlFlowTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("compare.js")]
+            [Chunk("compare.js")]
             public static class Compare
             {
                 public static bool Greater(double a, double b) => a > b;
@@ -76,7 +76,7 @@ public sealed class ControlFlowTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("features/greetings.js")]
+            [Chunk("features/greetings.js")]
             public static class Greetings
             {
                 public static string Create(string name) => "Hello, " + name;
@@ -101,7 +101,7 @@ public sealed class ControlFlowTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("numbers.js")]
+            [Chunk("numbers.js")]
             public static class Numbers
             {
                 public static long MinusOne() => -1L;

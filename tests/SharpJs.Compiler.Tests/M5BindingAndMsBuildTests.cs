@@ -342,7 +342,7 @@ public sealed class M5BindingAndMsBuildTests
             File.WriteAllText(Path.Combine(tempDir, "Sample.cs"), """
                 using SharpJs.Web;
 
-                [ESModule("sample.js")]
+                [Chunk("sample.js")]
                 public static class Sample
                 {
                     public static int Double(int x) => x * 2;
@@ -399,11 +399,11 @@ public sealed class M5BindingAndMsBuildTests
             // 禁用 Build 后的 CIL 编译，确保诊断来自 SDK 实际加载的分析器（含 Acornima 依赖）。
             File.WriteAllText(Path.Combine(tempDir, "Blocked.cs"), """
                 using SharpJs.Web;
-                [ESModule("blocked.js")]
+                [Chunk("blocked.js")]
                 public static class Blocked
                 {
                     public static void Wait(System.Threading.Tasks.Task task) => task.Wait();
-                    [ESInline("__arg2")] private static extern int Bad(int x);
+                    [Snippet("__arg2")] private static extern int Bad(int x);
                 }
                 """);
             var check = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo -p:SharpJsEnabled=false");

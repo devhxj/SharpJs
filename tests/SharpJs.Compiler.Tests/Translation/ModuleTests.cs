@@ -10,7 +10,7 @@ public sealed class ModuleTests : TranslationTest
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
-            [ESModule("collections.js")]
+            [Chunk("collections.js")]
             public static class Collections
             {
                 public static int Run()
@@ -37,7 +37,7 @@ public sealed class ModuleTests : TranslationTest
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
-            [ESModule("ledger.js")]
+            [Chunk("ledger.js")]
             public static class Ledger
             {
                 public static bool EqualsAmount(decimal amount, int other) => amount == other;
@@ -54,7 +54,7 @@ public sealed class ModuleTests : TranslationTest
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
-            [ESModule("ledger.js")]
+            [Chunk("ledger.js")]
             public static class Ledger
             {
                 public static readonly decimal Balance;
@@ -76,7 +76,7 @@ public sealed class ModuleTests : TranslationTest
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
-            [ESModule("ledger.js")]
+            [Chunk("ledger.js")]
             public static class Ledger
             {
                 public static decimal Add(decimal a, decimal b) => a + b;
@@ -98,7 +98,7 @@ public sealed class ModuleTests : TranslationTest
     {
         var files = CompileAndEmitAll("""
             using SharpJs.Web;
-            [ESModule("strings.js")]
+            [Chunk("strings.js")]
             public static class Strings
             {
                 public static string Empty() => string.Empty;
@@ -121,7 +121,7 @@ public sealed class ModuleTests : TranslationTest
             using System.Threading.Tasks;
             using SharpJs.Web;
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
                 public static Task Start() => Task.CompletedTask;
@@ -158,13 +158,13 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("counter.js")]
+            [Chunk("counter.js")]
             public static class Counter
             {
-                [ESName("current")] public static int Value;
+                [Wire("current")] public static int Value;
             }
 
-            [ESModule("view.js")]
+            [Chunk("view.js")]
             public static class View
             {
                 public static void Clear() => Counter.Value = 0;
@@ -187,14 +187,14 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("math.js")]
+            [Chunk("math.js")]
             public static class MathModule
             {
-                [ESName("square")]
-                public static double Square([ESName("x")] double value) => value * value;
+                [Wire("square")]
+                public static double Square([Wire("x")] double value) => value * value;
             }
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
                 public static double Area(double side) => MathModule.Square(side);
@@ -233,18 +233,18 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("shared.js")]
+            [Chunk("shared.js")]
             public static class Shared
             {
-                [ESName("read")]
+                [Wire("read")]
                 public static string Read(string key) => key;
             }
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
-                [ESName("read")] public static string Local() => "local";
-                [ESName("read$1")] public static string Other() => "other";
+                [Wire("read")] public static string Local() => "local";
+                [Wire("read$1")] public static string Other() => "other";
                 public static string Get(string key) => Shared.Read(key);
             }
             """;
@@ -271,11 +271,11 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("echo.js")]
+            [Chunk("echo.js")]
             public static class Echo
             {
-                [ESName("text")] public static string Read(string s) => s;
-                [ESName("number")] public static double Read(double n) => n;
+                [Wire("text")] public static string Read(string s) => s;
+                [Wire("number")] public static double Read(double n) => n;
                 public static string Forward(string s) => Read(s);
             }
             """;
@@ -300,13 +300,13 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("counter.js")]
+            [Chunk("counter.js")]
             public static class Counter
             {
-                [ESName("current")] public static int Value;
+                [Wire("current")] public static int Value;
             }
 
-            [ESModule("view.js")]
+            [Chunk("view.js")]
             public static class View
             {
                 public static int Read() => Counter.Value;
@@ -341,13 +341,13 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("strings.js")]
+            [Chunk("strings.js")]
             public static class Strings
             {
-                [ESName("label")] public static string Label => "OK";
+                [Wire("label")] public static string Label => "OK";
             }
 
-            [ESModule("ui.js")]
+            [Chunk("ui.js")]
             public static class Ui
             {
                 public static string Caption() => Strings.Label;
@@ -377,7 +377,7 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("generic.js")]
+            [Chunk("generic.js")]
             public static class Generic
             {
                 public static T Identity<T>(T value) => value;
@@ -403,15 +403,15 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("generic.js")]
+            [Chunk("generic.js")]
             public static class Generic
             {
-                [ESName("identity")]
+                [Wire("identity")]
                 public static T Identity<T>(T value) => value;
                 public static string Local(string value) => Identity(value);
             }
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
                 public static double Number(double x) => Generic.Identity(x);
@@ -453,10 +453,10 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
-                [ESName("copy")]
+                [Wire("copy")]
                 private static T Copy<T>(T value) => value;
                 public static double Numeric(double x) => Copy(x);
                 public static string Text(string s) => Copy(s);
@@ -486,18 +486,18 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("state.js")]
+            [Chunk("state.js")]
             public static class State
             {
-                [ESName("snapshot")]
+                [Wire("snapshot")]
                 public static string Value
                 {
                     get => "ready";
-                    [ESName("restore")] set { }
+                    [Wire("restore")] set { }
                 }
             }
 
-            [ESModule("app.js")]
+            [Chunk("app.js")]
             public static class App
             {
                 public static void Reset() => State.Value = "ready";
@@ -528,7 +528,7 @@ public sealed class ModuleTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("api.js")]
+            [Chunk("api.js")]
             public static class Api
             {
                 public static string Greeting() => Hello();

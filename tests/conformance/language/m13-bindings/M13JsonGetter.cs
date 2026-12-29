@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private sealed class Outer

@@ -17,7 +17,7 @@ public static partial class IrBuilder
         if (method.RelativeVirtualAddress != 0 && BindingScanner.TryReadInlineAttribute(ownerAssembly, handle, formatter, out _))
         {
             diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidInlineTemplate, DiagnosticSeverity.Error,
-                $"{display} 的 [ESInline] 只能标在 extern 成员上。"));
+                $"{display} 的 [Snippet] 只能标在 extern 成员上。"));
             return null;
         }
 

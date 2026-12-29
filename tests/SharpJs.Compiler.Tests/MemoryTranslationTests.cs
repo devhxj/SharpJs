@@ -77,7 +77,7 @@ public sealed class MemoryTranslationTests : TranslationTest
     {
         const string module = """
             using System.Runtime.InteropServices;
-            [SharpJs.Web.ESModule("pin.js")]
+            [SharpJs.Web.Chunk("pin.js")]
             public static class Pin
             {
                 [StructLayout(LayoutKind.Sequential, Pack = 2)]
@@ -123,7 +123,7 @@ public sealed class MemoryTranslationTests : TranslationTest
         // real vararg signature and exercise the actual JS arguments object.
         var result = Compile("""
             using System;
-            [SharpJs.Web.ESModule("args.js")]
+            [SharpJs.Web.Chunk("args.js")]
             public static class Arguments
             {
                 public static int Count(int first, __arglist)
@@ -158,7 +158,7 @@ public sealed class MemoryTranslationTests : TranslationTest
     public void MemoryNodesInErasedGenericBodiesRemainRejected()
     {
         var result = Compile("""
-            [SharpJs.Web.ESModule("generic.js")]
+            [SharpJs.Web.Chunk("generic.js")]
             public static class GenericMemory
             {
                 public static unsafe int Size<T>() where T : unmanaged => sizeof(T);

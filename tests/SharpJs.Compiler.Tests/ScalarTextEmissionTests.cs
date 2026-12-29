@@ -22,7 +22,7 @@ public sealed class ScalarTextEmissionTests : TranslationTest
             EmitAssembly(path, true, """
                 using System;
                 using SharpJs.Web;
-                [ESModule("integer.mjs")]
+                [Chunk("integer.mjs")]
                 public static class Integer
                 {
                     public static string Direct(int n) => n.ToString();
@@ -31,7 +31,7 @@ public sealed class ScalarTextEmissionTests : TranslationTest
                     public static string Generic(int n) => Text(n);
                     private static string Text<T>(T n) where T : struct => n.ToString();
                 }
-                [ESModule("storage.mjs")]
+                [Chunk("storage.mjs")]
                 public static class Storage
                 {
                     private sealed class Cell { public int Value; }
@@ -44,13 +44,13 @@ public sealed class ScalarTextEmissionTests : TranslationTest
                         return cell.Value.ToString();
                     }
                 }
-                [ESModule("alias.mjs")]
+                [Chunk("alias.mjs")]
                 public static class Alias
                 {
                     private static string Read(ref int value) { value++; return value.ToString(); }
                     public static string Update(int n) => Read(ref n) + "/" + n.ToString();
                 }
-                [ESModule("enum.mjs")]
+                [Chunk("enum.mjs")]
                 public static class Names
                 {
                     [Flags] private enum Bits : ulong { A = 1, B = 1UL << 63 }

@@ -6,11 +6,11 @@ internal static class ContractNames
 {
     public const string WebAssembly = "SharpJs.Web";
     private const string WebNamespace = "SharpJs.Web.";
-    public const string ESModuleAttribute = WebNamespace + nameof(ESModuleAttribute);
-    public const string ESNameAttribute = WebNamespace + nameof(ESNameAttribute);
+    public const string ChunkAttribute = WebNamespace + nameof(ChunkAttribute);
+    public const string WireAttribute = WebNamespace + nameof(WireAttribute);
     public const string StringAttribute = WebNamespace + nameof(StringAttribute);
     public const string SpreadAttribute = WebNamespace + nameof(SpreadAttribute);
-    public const string ESInlineAttribute = WebNamespace + nameof(ESInlineAttribute);
-    public const string ESHostAttribute = WebNamespace + nameof(ESHostAttribute);
-    public const string ESPreserveAttribute = WebNamespace + nameof(ESPreserveAttribute);
+    public const string SnippetAttribute = WebNamespace + nameof(SnippetAttribute);
+    public const string RealmAttribute = WebNamespace + nameof(RealmAttribute);
+    public const string PackAttribute = WebNamespace + nameof(PackAttribute);
 }

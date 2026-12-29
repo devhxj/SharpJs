@@ -175,7 +175,7 @@ internal sealed partial class PreviewBindingEmitter
             var lastToken = $"__arg{startIdx + priorParameters.Count}";
             overloadArgs.Add(_typeMapper.IsDictionaryType(typeKey) ? $"({lastToken} ?? undefined)" : lastToken);
             var callTarget = isStatic ? ownerName : "(__arg1)";
-            builder.AppendLine($"[ESInline({EscapeInlineTemplate($"{FormatMemberAccess(callTarget, originalOperationName)}({string.Join(", ", overloadArgs)})")})]");
+            builder.AppendLine($"[Snippet({EscapeInlineTemplate($"{FormatMemberAccess(callTarget, originalOperationName)}({string.Join(", ", overloadArgs)})")})]");
             builder.Append($"public {inheritanceModifier}{(isStatic ? "static " : string.Empty)}extern {returnType} {methodName}({string.Join(", ", signatureParts)});");
             overloads.Add(builder.ToString());
         }

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private static T Convert<T, U>(U x) where T : INumber<T> where U : INumber<U> => T.CreateChecked(x);

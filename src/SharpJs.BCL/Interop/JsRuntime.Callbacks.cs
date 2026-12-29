@@ -8,27 +8,27 @@ internal static unsafe partial class JsRuntime
     // 函数可能是共享的模块方法，调用方不得向其写入状态。需要独立身份时再显式 bind。
     private const string PointerFunction = "__arg1.fn";
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, object?> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, object?, object?> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, int, bool, object?> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function<T>(delegate* managed<T, object?> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, void> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, object?, void> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, object?, object?, void> address);
 
-    [ESInline(PointerFunction)]
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, int, bool, object?, void> address);
 }

@@ -27,7 +27,7 @@ public sealed class BoxedDispatchTests : TranslationTest
                     public override int GetHashCode() => ++Value;
                     public override bool Equals(object other) => other is Counter c && Value == c.Value;
                 }
-                [ESModule("box.mjs")]
+                [Chunk("box.mjs")]
                 public static class Entry
                 {
                     public static int Calls;
@@ -135,7 +135,7 @@ public sealed class BoxedDispatchTests : TranslationTest
             {
                 public override int GetHashCode() => n + 10;
             }
-            [ESModule("mixed.mjs")]
+            [Chunk("mixed.mjs")]
             public static class Entry
             {
                 public static int Mixed(bool cell)

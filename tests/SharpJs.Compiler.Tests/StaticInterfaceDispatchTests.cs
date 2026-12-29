@@ -12,7 +12,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
         var result = Compile("""
             using System;
             using SharpJs.Web;
-            [ESModule("probe.js")]
+            [Chunk("probe.js")]
             public static class Entry
             {
                 interface I { static abstract int F(int x); }
@@ -38,7 +38,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
         var result = Compile("""
             using System;
             using SharpJs.Web;
-            [ESModule("probe.js")]
+            [Chunk("probe.js")]
             public static class Entry
             {
                 interface I { static abstract int F(int x); }
@@ -72,7 +72,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
         var result = Compile("""
             using System;
             using SharpJs.Web;
-            [ESModule("probe.js")]
+            [Chunk("probe.js")]
             public static class Entry
             {
                 interface I { static virtual int F(int x) => x + 17; }
@@ -92,7 +92,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
         var result = Compile("""
             using System;
             using SharpJs.Web;
-            [ESModule("probe.js")]
+            [Chunk("probe.js")]
             public static class Entry
             {
                 interface I { static virtual int F(int x) => x + 17; }
@@ -115,7 +115,7 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
             using System;
             using System.Numerics;
             using SharpJs.Web;
-            [ESModule("probe.js")]
+            [Chunk("probe.js")]
             public static class Entry
             {
                 static T Add<T>(T x, T y) where T : INumber<T> => x + y;

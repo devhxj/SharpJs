@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SharpJs.Web;
 
-[ESModule("async-interfaces.js")]
+[Chunk("async-interfaces.js")]
 public static class AsyncInterfaces
 {
     private static int trace;

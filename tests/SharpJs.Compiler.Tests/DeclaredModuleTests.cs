@@ -41,7 +41,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         const string source = """
             using SharpJs.Web;
-            [ESModule("web.js")]
+            [Chunk("web.js")]
             public static class Entry { public static void Run() => Global.Clear(); }
             """;
         const string member = "void SharpJs.Web.Global::Clear()";
@@ -79,7 +79,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         const string application = """
             using System.Threading;
-            [SharpJs.Web.ESModule("guard.js")]
+            [SharpJs.Web.Chunk("guard.js")]
             public static class Guard
             {
                 public static void Protect(object key)
@@ -98,7 +98,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         Assert.Single(sites, p => p.Kind == "monitor.exit");
         var custom = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("trace.js")]
+            [SharpJs.Web.Chunk("trace.js")]
             static class Trace
             {
                 [Jazor(Op.Import, "void System.Threading.Monitor::Enter(object)")]
@@ -129,7 +129,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, """
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static object Words() => new Stack<string>();
@@ -152,7 +152,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("fallback.js")]
+            [SharpJs.Web.Chunk("fallback.js")]
             static class Factory
             {
                 [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>)",
@@ -161,7 +161,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, """
             using System.Linq;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static long Integer() => new long[0].FirstOrDefault();
@@ -191,7 +191,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("defaults.js")]
+            [SharpJs.Web.Chunk("defaults.js")]
             static class Defaults
             {
                 private static System.Index Make() => new System.Index(17);
@@ -200,7 +200,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, $$"""
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 // 调用实例属性会引入 Index 临时局部量，其独立的初始化可能掩盖隐式工厂缺失。
@@ -240,7 +240,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, $$"""
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("pairs.js")]
+            [SharpJs.Web.Chunk("pairs.js")]
             public static class App
             {
                 public static int Run() => {{expression}};
@@ -260,7 +260,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("inner/defaults.js")]
+            [SharpJs.Web.Chunk("inner/defaults.js")]
             static class Defaults
             {
                 private static int calls;
@@ -271,7 +271,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """, """
             using System;
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 private static int Read(Index value) => value.Value;
@@ -303,7 +303,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("compare.js")]
+            [SharpJs.Web.Chunk("compare.js")]
             static class Carrier
             {
                 [Jazor(Op.Import, "instance int32 System.Collections.Generic.IComparer<T>::Compare(T, T)")]
@@ -316,7 +316,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             {
                 int IComparer<int>.Compare(int a, int b) => a - b;
             }
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 private static Func<int, int, int> Bind(IComparer<int> comparer) => comparer.Compare;
@@ -345,7 +345,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """, """
             using System;
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static object Run() => new Func<Predicate<Index>, Index>(new List<Index>().Find);
@@ -361,7 +361,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/shared.js")]
+            [SharpJs.Web.Chunk("ops/shared.js")]
             static class Comparison
             {
                 [Jazor(Op.Import, "int32 System.Math::Sign(int32)", "$p1")]
@@ -370,7 +370,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, """
             using System;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Run()
@@ -396,7 +396,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops.js")]
+            [SharpJs.Web.Chunk("ops.js")]
             static class Comparison
             {
                 [Jazor(Op.Import, "int32 System.Math::Sign(int32)", "Pause")]
@@ -405,7 +405,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             """, """
             using System;
             using System.Threading.Tasks;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Read(int x) => new Func<int, int>(Math.Sign)(x);
@@ -439,7 +439,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, """
             using System.Collections.Generic;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Read() => new List<(System.Index, int)>().Find(_ => false).Item2;
@@ -455,7 +455,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class Rules
             {
                 [Jazor(Op.Discard, "int32 System.Math::Sign(int32)")]
@@ -463,14 +463,14 @@ public sealed class DeclaredModuleTests : TranslationTest
                 [Jazor(Op.Reject, "int32 System.Math::Sign(int16)", Note = "internal restriction")]
                 public static extern int Denied(short value);
             }
-            [SharpJs.Web.ESModule("ops/inlined.js")]
+            [SharpJs.Web.Chunk("ops/inlined.js")]
             public static class Implementation
             {
                 [Jazor(Op.Inline, "int32 System.Math::Abs(int32)", "Math.abs(__arg1)")]
                 public static extern int Abs(int value);
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Read(int value) => System.Math.Abs(value); }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -485,7 +485,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/order.js")]
+            [SharpJs.Web.Chunk("ops/order.js")]
             internal static class Comparison
             {
                 private const int Unused = 42;
@@ -495,7 +495,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             }
             """, """
             sealed class Box { public int select; }
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Pick(int a, int b) => new Box { select = System.Math.Max(a, b) }.select;
@@ -521,14 +521,14 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/number.js")]
+            [SharpJs.Web.Chunk("ops/number.js")]
             internal static class Implementation
             {
                 [Jazor(Op.Import, "int32 System.Math::Sign(int32)")]
                 public static int Sign(int x) => x == 0 ? 0 : x < 0 ? -1 : 1;
             }
             """, """
-            [SharpJs.Web.ESModule("ops/number.d.ts/app.js")]
+            [SharpJs.Web.Chunk("ops/number.d.ts/app.js")]
             public static class App { public static int Read(int x) => System.Math.Sign(x); }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -546,7 +546,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/shared.js")]
+            [SharpJs.Web.Chunk("ops/shared.js")]
             internal static class Comparison
             {
                 [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", "pick",
@@ -555,7 +555,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Choose(int a, int b) => a >= b ? a : b;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int First(int a, int b) => System.Math.Max(a, b);
@@ -586,7 +586,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/shared.js")]
+            [SharpJs.Web.Chunk("ops/shared.js")]
             internal static class Comparison
             {
                 [Jazor(Op.Import, "int32 System.Math::Sign(int16)", DifferentialCase = "unused")]
@@ -595,7 +595,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Sign(int x) => x == 0 ? 0 : x < 0 ? -1 : 1;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Direct(int x) => int.Sign(x) + int.Sign(x);
@@ -621,7 +621,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer($$"""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("factories.js")]
+            [SharpJs.Web.Chunk("factories.js")]
             internal static class Factories
             {
                 [Jazor(Op.Import, "ldsfld int32 Demo::Zero", DefaultValueFor = "Demo")]
@@ -631,7 +631,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 {{declaration}}
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Get() => 1; }
             """);
         Assert.False(result.Success);
@@ -647,7 +647,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         var result = CompileWithProducer($$"""
             using SharpJs.BCL.Contracts;
             using SharpJs.Web;
-            [ESModule("{{path}}")]
+            [Chunk("{{path}}")]
             public static class First
             {
                 private static int offset = 10;
@@ -663,7 +663,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Two(int x) => x * 3;
             }
             """, """
-            [SharpJs.Web.ESModule("app/main.js")]
+            [SharpJs.Web.Chunk("app/main.js")]
             public static class Main
             {
                 public static int Run(int pick) => System.Math.Abs(pick) + System.Math.Sign(pick);
@@ -694,13 +694,13 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/first.js")]
+            [SharpJs.Web.Chunk("ops/first.js")]
             internal static class First
             {
                 [Jazor(Op.Import, "int32 System.Math::Abs(int32)", "apply")]
                 public static int Run(int value) => Second.AddOffset(value);
             }
-            [SharpJs.Web.ESModule("shared/second.mjs")]
+            [SharpJs.Web.Chunk("shared/second.mjs")]
             internal static class Second
             {
                 private static int offset = 10;
@@ -708,7 +708,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int AddOffset(int value) => value + offset++;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int ThroughFirst(int x) => System.Math.Abs(x);
@@ -735,7 +735,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/compare.js")]
+            [SharpJs.Web.Chunk("ops/compare.js")]
             public static class Comparison
             {
                 static Comparison() => throw new System.InvalidOperationException("producer initialized");
@@ -745,7 +745,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Choose(int a, int b) => a >= b ? a : b;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App
             {
                 public static int Max(int a, int b) => System.Math.Max(a, b);
@@ -768,7 +768,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("factories.js")]
+            [SharpJs.Web.Chunk("factories.js")]
             public static class Factories
             {
                 [Jazor(Op.Import, "ldsfld int32 Demo::Zero", DefaultValueFor = "Demo", TargetAssembly = "Library")]
@@ -779,7 +779,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Third() => 2;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")] public static class App { }
+            [SharpJs.Web.Chunk("app.js")] public static class App { }
             """);
         Assert.Empty(result.Files);
         var error = Assert.Single(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi);
@@ -803,7 +803,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static extern string Empty();
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")] public static class App { public static System.Guid Id; }
+            [SharpJs.Web.Chunk("app.js")] public static class App { public static System.Guid Id; }
             """);
         if (rejected)
         {
@@ -822,7 +822,7 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("ops/defaults.js")]
+            [SharpJs.Web.Chunk("ops/defaults.js")]
             public static class Defaults
             {
                 private static string Make() => "from the producer";
@@ -830,7 +830,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static string Create() => Make();
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static System.Guid Value; }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -848,13 +848,13 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         const string app = """
             static class Local { public static int Twice(int choice) => choice + choice; }
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Run(int x) => Local.Twice(x); }
             """;
         var original = Compile(app);
         var extended = CompileWithProducer("""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("unused.js")]
+            [SharpJs.Web.Chunk("unused.js")]
             public static class Unused
             {
                 [Jazor(Op.Import, "int32 System.Math::Abs(int32)", "choice")]
@@ -873,15 +873,15 @@ public sealed class DeclaredModuleTests : TranslationTest
         var result = Compile("""
             static class Cache<T> { public static int Count = 7; }
             static class Middle { public static int Increment() => ++Cache<int>.Count; }
-            [SharpJs.Web.ESModule("users/a.js")]
+            [SharpJs.Web.Chunk("users/a.js")]
             public static class A
             {
                 public static int Next() => Middle.Increment();
                 public static int Local() => ++Cache<string>.Count;
             }
-            [SharpJs.Web.ESModule("b.js")]
+            [SharpJs.Web.Chunk("b.js")]
             public static class B { public static int Next() => ++Cache<int>.Count; }
-            [SharpJs.Web.ESModule("other.js")]
+            [SharpJs.Web.Chunk("other.js")]
             public static class Other { public static int Read() => 1; }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -911,7 +911,7 @@ public sealed class DeclaredModuleTests : TranslationTest
                 public static int Read(int x) => x;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Read(int x) => System.Math.Abs(x); }
             """);
         Assert.Empty(result.Files);
@@ -926,14 +926,14 @@ public sealed class DeclaredModuleTests : TranslationTest
     {
         var result = CompileWithProducer($$"""
             using SharpJs.BCL.Contracts;
-            [SharpJs.Web.ESModule("{{path}}")]
+            [SharpJs.Web.Chunk("{{path}}")]
             public static class Implementation
             {
                 [Jazor(Op.Import, "int32 System.Math::Abs(int32)")]
                 public static int Read(int x) => x;
             }
             """, """
-            [SharpJs.Web.ESModule("app.js")]
+            [SharpJs.Web.Chunk("app.js")]
             public static class App { public static int Read(int x) => System.Math.Abs(x); }
             """);
         Assert.Empty(result.Files);

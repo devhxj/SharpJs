@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Guid 绑定：使用规范化的小写 36 字符 UUID 文本表示。</summary>
 [Jazor(Op.Allowed, "System.Guid")]
-[SharpJs.Web.ESModule("bcl/GuidModule.js")]
+[SharpJs.Web.Chunk("bcl/GuidModule.js")]
 internal static class GuidModule
 {
     private const string ZeroGuid = "00000000-0000-0000-0000-000000000000";
@@ -87,25 +87,25 @@ internal static class GuidModule
         return IsDashed(text) ? text : null;
     }
 
-    [ESInline("(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/).test(__arg1)")]
+    [Snippet("(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/).test(__arg1)")]
     private static extern bool IsDashed(string text);
 
-    [ESInline("(/^[0-9a-f]+$/).test(__arg1)")]
+    [Snippet("(/^[0-9a-f]+$/).test(__arg1)")]
     private static extern bool HexDigits(string text);
 
-    [ESInline("(__arg1).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')")]
+    [Snippet("(__arg1).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')")]
     private static extern string Dashed(string digits);
 
-    [ESInline(@"(__arg1).replace(/(?<![^-])\+0x/g, '000').replace(/(?<![^-])0x/g, '00').replace(/(?<![^-])\+/g, '0')")]
+    [Snippet(@"(__arg1).replace(/(?<![^-])\+0x/g, '000').replace(/(?<![^-])0x/g, '00').replace(/(?<![^-])\+/g, '0')")]
     private static extern string NormalizePrefixes(string text);
 
-    [ESInline(@"(__arg1).replace(/\p{White_Space}/gu, '').split(',')")]
+    [Snippet(@"(__arg1).replace(/\p{White_Space}/gu, '').split(',')")]
     private static extern SharpJs.Web.Array<string> SplitHexFields(string value);
 
-    [ESInline("(__arg1).replace(/^0+(?=.)/, '')")]
+    [Snippet("(__arg1).replace(/^0+(?=.)/, '')")]
     private static extern string SignificantDigits(string text);
 
-    [ESInline("(__arg1).padStart(__arg2, '0').slice(-__arg2)")]
+    [Snippet("(__arg1).padStart(__arg2, '0').slice(-__arg2)")]
     private static extern string SizedDigits(string digits, int width);
 
     // X 由三个 UInt32 输入和八个字节组成，第二、第三个数保留低 16 位。
@@ -159,7 +159,7 @@ internal static class GuidModule
         return "";
     }
 
-    [ESInline("(__arg1).replace(/^(.{8})(.{4})(.{4})(..)(..)(..)(..)(..)(..)(..)(..)$/, '{0x$1,0x$2,0x$3,{0x$4,0x$5,0x$6,0x$7,0x$8,0x$9,0x$10,0x$11}}')")]
+    [Snippet("(__arg1).replace(/^(.{8})(.{4})(.{4})(..)(..)(..)(..)(..)(..)(..)(..)$/, '{0x$1,0x$2,0x$3,{0x$4,0x$5,0x$6,0x$7,0x$8,0x$9,0x$10,0x$11}}')")]
     private static extern string FormatHex(string digits);
 
     [Jazor(Op.Import, "bool System.Guid::op_Equality(System.Guid, System.Guid)", DifferentialCase = Probe)]

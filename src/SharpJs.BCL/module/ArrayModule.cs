@@ -3,7 +3,7 @@ using SharpJs.BCL.Contracts;
 namespace SharpJs.BCL;
 
 /// <summary>System.Array 常用静态操作绑定。</summary>
-[SharpJs.Web.ESModule("bcl/ArrayModule.js")]
+[SharpJs.Web.Chunk("bcl/ArrayModule.js")]
 internal static partial class ArrayModule
 {
     [Jazor(Op.Import, "void System.Array::Copy(System.Array, System.Array, int32)",

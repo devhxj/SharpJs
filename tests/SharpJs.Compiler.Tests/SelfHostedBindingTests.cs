@@ -73,7 +73,7 @@ public sealed class SelfHostedBindingTests
         Assert.Contains(" * bool System.String::IsNullOrEmpty(string)\n", strings, StringComparison.Ordinal);
         Assert.Contains($" * Source: `SharpJs.BCL::SharpJs.BCL.StringModule.{empty}`\n", strings, StringComparison.Ordinal);
         Assert.Contains(" * @returns {boolean}\n", strings, StringComparison.Ordinal);
-        // 字符串原语来自内部 JsRuntime 的 ESInline 声明，调用模块无需导入原语。
+        // 字符串原语来自内部 JsRuntime 的 Snippet 声明，调用模块无需导入原语。
         Assert.DoesNotContain("String_Length", strings, StringComparison.Ordinal);
         Assert.DoesNotContain("String_Eq", strings, StringComparison.Ordinal);
         Assert.Contains(".length | 0", strings, StringComparison.Ordinal);
@@ -142,7 +142,7 @@ public sealed class SelfHostedBindingTests
         ProducerFixture.Emit(bindingPath, """
             using SharpJs.BCL.Contracts;
             namespace Custom;
-            [SharpJs.Web.ESModule("ops/console.js")]
+            [SharpJs.Web.Chunk("ops/console.js")]
             [Jazor(Op.Allowed, "Custom.FakeRuntime")]
             internal static class ConsolePolyfill
             {
@@ -494,7 +494,7 @@ public sealed class SelfHostedBindingTests
         var result = Infrastructure.TranslationTest.CompileApplication("""
             using System;
             using SharpJs.Web;
-            [ESModule("web.js")]
+            [Chunk("web.js")]
             public static class WebMod
             {
                 public static int Run()

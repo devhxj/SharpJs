@@ -2,7 +2,7 @@ using SharpJs.BCL.Contracts;
 
 namespace SharpJs.BCL;
 
-[SharpJs.Web.ESModule("bcl/ExceptionModule.js")]
+[SharpJs.Web.Chunk("bcl/ExceptionModule.js")]
 internal static partial class ExceptionModule
 {
     // Adapted from Jazor.CLR/module/ExceptionModule.cs. See docs/Jazor-LICENSE.txt.

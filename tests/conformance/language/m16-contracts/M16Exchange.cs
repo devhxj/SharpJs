@@ -1,6 +1,6 @@
 using System.Threading;
 
-[SharpJs.Web.ESModule("probe.js")]
+[SharpJs.Web.Chunk("probe.js")]
 public static class Entry
 {
     private sealed class Box(int value) { public int Value = value; }

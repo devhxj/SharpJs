@@ -5,7 +5,7 @@ namespace SharpJs.Web;
 /// Protocol bridge for JavaScript <c>@@replace</c> pattern objects.
 /// JavaScript <c>@@replace</c> 模式对象的协议桥接；隐藏该接口是因为它表达协议能力，而不是独立运行时宿主。
 /// </summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IPattern
 {
@@ -14,12 +14,12 @@ public interface IPattern
     /// The replacement argument stays as <see cref="object"/> because JavaScript accepts either a string or a callback function here.
     /// JavaScript <c>@@replace</c> 的桥接；replacement 保持 <see cref="object"/>，因为 JavaScript 接受文本或回调函数。
     /// </summary>
-    [ESName("@@replace")]
+    [Wire("@@replace")]
     string SymbolReplace(string value, object? replacement);
 }
 
 /// <summary>Protocol bridge for JavaScript <c>@@match</c>. JavaScript <c>@@match</c> 的协议桥接。</summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IMatchPattern
 {
@@ -27,12 +27,12 @@ public interface IMatchPattern
     /// Bridge for JavaScript <c>@@match</c>.
     /// JavaScript <c>@@match</c> 的桥接；结果可为 <see langword="null"/>，对应没有匹配项。
     /// </summary>
-    [ESName("@@match")]
+    [Wire("@@match")]
     Array<string?>? SymbolMatch(string value);
 }
 
 /// <summary>Protocol bridge for JavaScript <c>@@matchAll</c>. JavaScript <c>@@matchAll</c> 的协议桥接。</summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IMatchAllPattern
 {
@@ -40,12 +40,12 @@ public interface IMatchAllPattern
     /// Bridge for JavaScript <c>@@matchAll</c>.
     /// JavaScript <c>@@matchAll</c> 的桥接，返回可枚举的匹配结果投影。
     /// </summary>
-    [ESName("@@matchAll")]
+    [Wire("@@matchAll")]
     IEnumerable<RegExpResult> SymbolMatchAll(string value);
 }
 
 /// <summary>Protocol bridge for JavaScript <c>@@search</c>. JavaScript <c>@@search</c> 的协议桥接。</summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface ISearchPattern
 {
@@ -53,12 +53,12 @@ public interface ISearchPattern
     /// Bridge for JavaScript <c>@@search</c>.
     /// JavaScript <c>@@search</c> 的桥接，未匹配时返回 JavaScript 约定的 <c>-1</c>。
     /// </summary>
-    [ESName("@@search")]
+    [Wire("@@search")]
     Number SymbolSearch(string value);
 }
 
 /// <summary>Protocol bridge for JavaScript <c>@@split</c>. JavaScript <c>@@split</c> 的协议桥接。</summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface ISplitPattern
 {
@@ -66,7 +66,7 @@ public interface ISplitPattern
     /// Bridge for JavaScript <c>@@split</c>.
     /// JavaScript <c>@@split</c> 的桥接，返回真正的 JavaScript 数组投影。
     /// </summary>
-    [ESName("@@split")]
+    [Wire("@@split")]
     Array<string> SymbolSplit(string value, Number? limit = null);
 }
 
@@ -75,7 +75,7 @@ public interface ISplitPattern
 /// This stays hidden because it is a protocol object, not a standalone JavaScript runtime host.
 /// 供 <c>String.raw</c> 等 JavaScript tagged template 帮助器使用的桥接形状；它是协议对象而不是独立运行时宿主，因此保持隐藏。
 /// </summary>
-[ESHost]
+[Realm]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface ITemplateStringsArray : IArray<string>
 {
@@ -83,7 +83,7 @@ public interface ITemplateStringsArray : IArray<string>
     /// Raw template segments as exposed by JavaScript template literal objects.
     /// JavaScript 模板字面量对象公开的原始文本分段，不包含转义序列解析后的替换结果。
     /// </summary>
-    [ESName("raw")]
+    [Wire("raw")]
     IArray<string> Raw { get; }
 }
 
@@ -104,36 +104,36 @@ public static partial class Global
         /// a separate CLR wrapper type for string hosts.
         /// 将 JavaScript <c>String.prototype.includes</c> 投影为 C# string 扩展成员，避免引入额外 CLR 包装类型。
         /// </summary>
-        [ESName("this.includes")]
+        [Wire("this.includes")]
         public extern bool Includes(string? searchString);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.includes</c> with an explicit start position.
         /// 带显式起始位置的 <c>String.prototype.includes</c> 投影；position 按 JavaScript UTF-16 代码单元索引解释。
         /// </summary>
-        [ESName("this.includes")]
+        [Wire("this.includes")]
         public extern bool Includes(string? searchString, Number position);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.startsWith</c> onto C# string extension members.
         /// JavaScript <c>String.prototype.startsWith</c> 的 C# 扩展投影；位置按 UTF-16 代码单元处理。
         /// </summary>
-        [ESName("this.startsWith")]
+        [Wire("this.startsWith")]
         public extern bool StartsWith(string searchString, Number? position = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.endsWith</c> onto C# string extension members.
         /// JavaScript <c>String.prototype.endsWith</c> 的 C# 扩展投影；可选 length 是 JavaScript 代码单元长度边界。
         /// </summary>
-        [ESName("this.endsWith")]
+        [Wire("this.endsWith")]
         public extern bool EndsWith(string searchString, Number? length = null);
 
         /// <summary>Creates text from one Unicode code point. 从一个 Unicode code point 创建文本。</summary>
-        [ESName("String.fromCodePoint")]
+        [Wire("String.fromCodePoint")]
         public extern static string FromCodePoint(Number num);
 
         /// <summary>Creates text from Unicode code points. 从多个 Unicode code point 创建文本。</summary>
-        [ESName("String.fromCodePoint")]
+        [Wire("String.fromCodePoint")]
         public extern static string FromCodePoint(params Number[] nums);
 
         /// <summary>
@@ -141,14 +141,14 @@ public static partial class Global
         /// The static member is kept on the string host instead of inventing a CLR helper type.
         /// JavaScript <c>String.fromCharCode</c> 的投影；静态成员保留在 string 宿主上，不另建 CLR 帮助器类型。参数为 UTF-16 代码单元，不一定是完整 Unicode code point。
         /// </summary>
-        [ESName("String.fromCharCode")]
+        [Wire("String.fromCharCode")]
         public extern static string FromCharCode(Number num);
 
         /// <summary>
         /// Projection of JavaScript <c>String.fromCharCode</c> for multiple code units.
         /// 从多个 UTF-16 代码单元创建文本；代理对处理遵循 JavaScript <c>String.fromCharCode</c>。
         /// </summary>
-        [ESName("String.fromCharCode")]
+        [Wire("String.fromCharCode")]
         public extern static string FromCharCode(params Number[] nums);
 
         /// <summary>
@@ -156,11 +156,11 @@ public static partial class Global
         /// The first argument uses a hidden bridge interface because JavaScript supplies a template-literal protocol object rather than a distinct runtime host type.
         /// JavaScript <c>String.raw</c> 投影；首个参数使用隐藏桥接接口，因为 JavaScript 提供的是模板字面量协议对象而非独立运行时类型。
         /// </summary>
-        [ESName("String.raw")]
+        [Wire("String.raw")]
         public extern static string Raw(ITemplateStringsArray template, params object?[] substitutions);
 
         /// <summary>Replaces the first string-pattern match. 替换第一个字符串模式匹配项。</summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(string pattern, string replacement);
 
         /// <summary>
@@ -169,11 +169,11 @@ public static partial class Global
         /// 使用回调替换首个字符串模式匹配项；该重载仅公开最常见的 matched substring，JavaScript 仍会传入更多回调参数。
         /// </summary>
         /// <summary>Replaces matches using a JavaScript regular expression. 使用 JavaScript 正则表达式替换匹配项。</summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(string pattern, Func<string, string> replacement);
 
         /// <summary>使用正则表达式替换匹配文本；global 标志决定是否替换全部匹配项。Replaces regular-expression matches.</summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(RegExp pattern, string replacement);
 
         /// <summary>
@@ -182,11 +182,11 @@ public static partial class Global
         /// 使用正则回调替换匹配项；此 C# 表面仅公开常见的匹配文本参数。
         /// </summary>
         /// <summary>Delegates replacement to a JavaScript <c>@@replace</c> protocol object. 将替换委托给 JavaScript <c>@@replace</c> 协议对象。</summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(RegExp pattern, Func<string, string> replacement);
 
         /// <summary>将替换委托给实现 JavaScript Symbol.replace 协议的模式对象。Delegates to the pattern's JavaScript Symbol.replace protocol.</summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(IPattern pattern, string replacement);
 
             /// <summary>
@@ -194,7 +194,7 @@ public static partial class Global
         /// The replacement callback remains available because JavaScript forwards it to the protocol method unchanged.
         /// 针对参与 JavaScript <c>@@replace</c> 协议的对象进行替换；回调会原样转交给协议方法。
         /// </summary>
-        [ESName("this.replace")]
+        [Wire("this.replace")]
         public extern string Replace(IPattern pattern, Func<string, string> replacement);
 
         /// <summary>
@@ -202,7 +202,7 @@ public static partial class Global
         /// This stays separate from <c>replace</c> because JavaScript treats them as distinct runtime members.
         /// JavaScript <c>String.prototype.replaceAll</c> 投影；它与 <c>replace</c> 是不同的运行时成员，替换所有匹配项。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(string pattern, string replacement);
 
         /// <summary>
@@ -210,14 +210,14 @@ public static partial class Global
         /// This overload models the common case where C# code only needs the matched substring even though JavaScript supplies additional callback arguments.
         /// 使用回调替换所有字符串模式匹配项；C# 仅公开常见的匹配文本参数。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(string pattern, Func<string, string> replacement);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.replaceAll</c> with a regular expression pattern.
         /// 使用正则表达式替换所有匹配项；是否要求 global flag 由 JavaScript 运行时规则决定。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(RegExp pattern, string replacement);
 
         /// <summary>
@@ -225,7 +225,7 @@ public static partial class Global
         /// This overload models the common case where C# code only needs the matched substring even though JavaScript supplies additional callback arguments.
         /// 使用正则回调替换所有匹配项；C# 仅公开常见的匹配文本参数。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(RegExp pattern, Func<string, string> replacement);
 
         /// <summary>
@@ -233,7 +233,7 @@ public static partial class Global
         /// This stays on the string host so protocol-shaped JavaScript patterns can be consumed without introducing a CLR-specific wrapper API.
         /// 使用参与 <c>@@replace</c> 协议的对象替换所有匹配项；保留在 string 宿主上，避免引入 CLR 专用包装 API。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(IPattern pattern, string replacement);
 
         /// <summary>
@@ -241,7 +241,7 @@ public static partial class Global
         /// The replacement callback remains available because JavaScript forwards it to the protocol method unchanged.
         /// 协议对象的回调替换形式；JavaScript 会将回调原样转交给 <c>@@replace</c> 实现。
         /// </summary>
-        [ESName("this.replaceAll")]
+        [Wire("this.replaceAll")]
         public extern string ReplaceAll(IPattern pattern, Func<string, string> replacement);
 
         /// <summary>
@@ -249,7 +249,7 @@ public static partial class Global
         /// <see cref="Array{T}"/> is used because JavaScript returns a real array rather than an iterator.
         /// JavaScript <c>String.prototype.split</c> 投影；返回真实数组而非迭代器，因此使用 <see cref="Array{T}"/>。
         /// </summary>
-        [ESName("this.split")]
+        [Wire("this.split")]
         public extern Array<string> Split(string? separator = null, Number? limit = null);
 
         /// <summary>
@@ -257,35 +257,35 @@ public static partial class Global
         /// <see cref="Array{T}"/> is used because JavaScript returns a real array rather than an iterator.
         /// 使用正则分隔文本；返回真实 JavaScript 数组而非迭代器。
         /// </summary>
-        [ESName("this.split")]
+        [Wire("this.split")]
         public extern Array<string> Split(RegExp separator, Number? limit = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.split</c> for objects that participate in the JavaScript <c>@@split</c> protocol.
         /// 将分割委托给 JavaScript <c>@@split</c> 协议对象。
         /// </summary>
-        [ESName("this.split")]
+        [Wire("this.split")]
         public extern Array<string> Split(ISplitPattern separator, Number? limit = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.substring</c>.
         /// JavaScript <c>String.prototype.substring</c> 投影；索引按 UTF-16 代码单元且负数按 JavaScript 规则归零。
         /// </summary>
-        [ESName("this.substring")]
+        [Wire("this.substring")]
         public extern string Substring(Number start);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.substring</c> with an explicit end index.
         /// 带结束索引的 <c>substring</c> 投影；若 start 大于 end，JavaScript 会交换二者。
         /// </summary>
-        [ESName("this.substring")]
+        [Wire("this.substring")]
         public extern string Substring(Number start, Number end);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.slice</c>.
         /// JavaScript <c>String.prototype.slice</c> 投影；负索引从字符串末尾计算。
         /// </summary>
-        [ESName("this.slice")]
+        [Wire("this.slice")]
         public extern string Slice(Number? start = null, Number? end = null);
 
         /// <summary>
@@ -293,35 +293,35 @@ public static partial class Global
         /// This remains exposed for runtime compatibility even though newer code should generally prefer <see cref="Slice" /> or <c>Substring</c>.
         /// 已废弃的 JavaScript <c>substr</c> 投影；为运行时兼容保留，新代码通常应使用 <see cref="Slice"/> 或 <c>Substring</c>。
         /// </summary>
-        [ESName("this.substr")]
+        [Wire("this.substr")]
         public extern string Substr(Number start, Number? length = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.indexOf</c>.
         /// JavaScript <c>String.prototype.indexOf</c> 投影；返回 UTF-16 代码单元索引，未找到时为 <c>-1</c>。
         /// </summary>
-        [ESName("this.indexOf")]
+        [Wire("this.indexOf")]
         public extern Number IndexOf(string searchString, Number? position = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.lastIndexOf</c>.
         /// JavaScript <c>String.prototype.lastIndexOf</c> 投影；从给定位置向前搜索，未找到时为 <c>-1</c>。
         /// </summary>
-        [ESName("this.lastIndexOf")]
+        [Wire("this.lastIndexOf")]
         public extern Number LastIndexOf(string searchString, Number? position = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.trim</c>.
         /// JavaScript <c>String.prototype.trim</c> 投影；返回新字符串，移除两端 JavaScript whitespace。
         /// </summary>
-        [ESName("this.trim")]
+        [Wire("this.trim")]
         public extern string Trim();
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.trimStart</c>.
         /// JavaScript <c>String.prototype.trimStart</c> 投影；返回移除起始 whitespace 的新字符串。
         /// </summary>
-        [ESName("this.trimStart")]
+        [Wire("this.trimStart")]
         public extern string TrimStart();
 
         /// <summary>
@@ -329,14 +329,14 @@ public static partial class Global
         /// This remains exposed because many runtimes still provide <c>String.prototype.trimLeft</c> for web compatibility.
         /// <see cref="TrimStart"/> 的遗留 JavaScript 别名；为 Web 兼容保留 <c>String.prototype.trimLeft</c>。
         /// </summary>
-        [ESName("this.trimLeft")]
+        [Wire("this.trimLeft")]
         public extern string TrimLeft();
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.trimEnd</c>.
         /// JavaScript <c>String.prototype.trimEnd</c> 投影；返回移除结尾 whitespace 的新字符串。
         /// </summary>
-        [ESName("this.trimEnd")]
+        [Wire("this.trimEnd")]
         public extern string TrimEnd();
 
         /// <summary>
@@ -344,42 +344,42 @@ public static partial class Global
         /// This remains exposed because many runtimes still provide <c>String.prototype.trimRight</c> for web compatibility.
         /// <see cref="TrimEnd"/> 的遗留 JavaScript 别名；为 Web 兼容保留 <c>String.prototype.trimRight</c>。
         /// </summary>
-        [ESName("this.trimRight")]
+        [Wire("this.trimRight")]
         public extern string TrimRight();
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.padStart</c>.
         /// JavaScript <c>String.prototype.padStart</c> 投影；目标长度按 UTF-16 代码单元计数。
         /// </summary>
-        [ESName("this.padStart")]
+        [Wire("this.padStart")]
         public extern string PadStart(Number targetLength, string? padString = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.padEnd</c>.
         /// JavaScript <c>String.prototype.padEnd</c> 投影；目标长度按 UTF-16 代码单元计数。
         /// </summary>
-        [ESName("this.padEnd")]
+        [Wire("this.padEnd")]
         public extern string PadEnd(Number targetLength, string? padString = null);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.repeat</c>.
         /// JavaScript <c>String.prototype.repeat</c> 投影；负数或无穷 count 的错误由 JavaScript 运行时处理。
         /// </summary>
-        [ESName("this.repeat")]
+        [Wire("this.repeat")]
         public extern string Repeat(Number count);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.charAt</c>.
         /// JavaScript <c>String.prototype.charAt</c> 投影；返回单个 UTF-16 代码单元，越界时返回空字符串。
         /// </summary>
-        [ESName("this.charAt")]
+        [Wire("this.charAt")]
         public extern string CharAt(Number index);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.charCodeAt</c>.
         /// JavaScript <c>String.prototype.charCodeAt</c> 投影；返回 UTF-16 代码单元数值，越界时为 <c>NaN</c>。
         /// </summary>
-        [ESName("this.charCodeAt")]
+        [Wire("this.charCodeAt")]
         public extern Number CharCodeAt(Number index);
 
         /// <summary>
@@ -388,7 +388,7 @@ public static partial class Global
         /// and the C# projection maps that absence to <see langword="null" />.
         /// JavaScript <c>String.prototype.codePointAt</c> 投影；可读取完整 Unicode code point，越界 <c>undefined</c> 投影为 <see langword="null"/>。
         /// </summary>
-        [ESName("this.codePointAt")]
+        [Wire("this.codePointAt")]
         public extern Number? CodePointAt(Number index);
 
         /// <summary>
@@ -397,7 +397,7 @@ public static partial class Global
         /// and the C# projection maps that absence to <see langword="null" />.
         /// JavaScript <c>String.prototype.at</c> 的 C# 投影，支持负索引；越界 <c>undefined</c> 投影为 <see langword="null"/>。
         /// </summary>
-        [ESName("this.at")]
+        [Wire("this.at")]
         public extern string? At(Number index);
 
         /// <summary>
@@ -407,7 +407,7 @@ public static partial class Global
         /// and this projection maps that absence to <see langword="null" />.
         /// JavaScript <c>String.prototype.match</c> 投影；无匹配时返回 <see langword="null"/>，未匹配捕获组的 <c>undefined</c> 也投影为 <see langword="null"/>。
         /// </summary>
-        [ESName("this.match")]
+        [Wire("this.match")]
         public extern Array<string?>? Match(RegExp regexp);
 
         /// <summary>
@@ -415,14 +415,14 @@ public static partial class Global
         /// JavaScript converts the string to a regular expression before matching.
         /// 使用字符串模式匹配时 JavaScript 会先构造正则表达式。
         /// </summary>
-        [ESName("this.match")]
+        [Wire("this.match")]
         public extern Array<string?>? Match(string pattern);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.match</c> for objects that participate in the JavaScript <c>@@match</c> protocol.
         /// 将匹配委托给参与 JavaScript <c>@@match</c> 协议的对象。
         /// </summary>
-        [ESName("this.match")]
+        [Wire("this.match")]
         public extern Array<string?>? Match(IMatchPattern pattern);
 
         /// <summary>
@@ -430,7 +430,7 @@ public static partial class Global
         /// <see cref="IEnumerable{T}"/> is used as the common C# host surface for JavaScript iterables.
         /// 返回 JavaScript <c>String.prototype.matchAll()</c> 产生的迭代器；<see cref="IEnumerable{T}"/> 仅是 C# 可迭代表面。
         /// </summary>
-        [ESName("this.matchAll")]
+        [Wire("this.matchAll")]
         public extern IEnumerable<RegExpResult> MatchAll(RegExp regexp);
 
         /// <summary>
@@ -438,21 +438,21 @@ public static partial class Global
         /// JavaScript converts the string to a regular expression before matching.
         /// 字符串模式会先按 JavaScript 规则转换为正则表达式，再返回 matchAll 迭代器。
         /// </summary>
-        [ESName("this.matchAll")]
+        [Wire("this.matchAll")]
         public extern IEnumerable<RegExpResult> MatchAll(string pattern);
 
         /// <summary>
         /// Returns the JavaScript iterator produced by <c>String.prototype.matchAll()</c> for objects that participate in the JavaScript <c>@@matchAll</c> protocol.
         /// 将 matchAll 委托给参与 JavaScript <c>@@matchAll</c> 协议的对象。
         /// </summary>
-        [ESName("this.matchAll")]
+        [Wire("this.matchAll")]
         public extern IEnumerable<RegExpResult> MatchAll(IMatchAllPattern pattern);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.search</c>.
         /// JavaScript <c>String.prototype.search</c> 投影；返回首个匹配 UTF-16 代码单元索引，未匹配时为 <c>-1</c>。
         /// </summary>
-        [ESName("this.search")]
+        [Wire("this.search")]
         public extern Number Search(RegExp regexp);
 
         /// <summary>
@@ -460,26 +460,26 @@ public static partial class Global
         /// JavaScript converts the string to a regular expression before searching.
         /// 字符串模式会先按 JavaScript 规则转换为正则表达式再搜索。
         /// </summary>
-        [ESName("this.search")]
+        [Wire("this.search")]
         public extern Number Search(string pattern);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.search</c> for objects that participate in the JavaScript <c>@@search</c> protocol.
         /// 将搜索委托给参与 JavaScript <c>@@search</c> 协议的对象。
         /// </summary>
-        [ESName("this.search")]
+        [Wire("this.search")]
         public extern Number Search(ISearchPattern pattern);
 
         /// <summary>Compares text using the JavaScript runtime's default locale collation. 使用 JavaScript 运行时默认 locale 排序规则比较文本。</summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString);
 
         /// <summary>Compares text using a requested JavaScript locale. 使用指定 JavaScript locale 比较文本。</summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, string? locales);
 
         /// <summary>Compares text using a requested locale and collation options. 使用指定 locale 与排序选项比较文本。</summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, string? locales, Intl.CollatorOptions options);
 
         /// <summary>
@@ -487,7 +487,7 @@ public static partial class Global
         /// This exists because C# cannot naturally skip the leading locale argument in method calls.
         /// C# 便利重载，用于仅传 Collator 选项并省略前置 locales 参数。
         /// </summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, Intl.CollatorOptions options);
 
         /// <summary>
@@ -495,11 +495,11 @@ public static partial class Global
         /// locale 列表使用 <see cref="IEnumerable{T}"/>，以便数组、列表等 C# 序列映射到单一 JavaScript locale-list 输入。
         /// </summary>
         /// <summary>Compares text using a locale list and collation options. 使用 locale 列表与排序选项比较文本。</summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, IEnumerable<string> locales);
 
         /// <summary>使用指定语言列表和排序选项比较字符串。Compares strings using the requested locales and collation options.</summary>
-        [ESName("this.localeCompare")]
+        [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, IEnumerable<string> locales, Intl.CollatorOptions options);
 
         /// <summary>
@@ -507,7 +507,7 @@ public static partial class Global
         /// This mirrors JavaScript <c>String.prototype.valueOf()</c> rather than a CLR conversion helper.
         /// 返回此宿主投影承载的原始字符串值，镜像 JavaScript <c>String.prototype.valueOf()</c>，不是 CLR 转换帮助器。
         /// </summary>
-        [ESName("this.valueOf")]
+        [Wire("this.valueOf")]
         public extern string ValueOf();
 
         /// <summary>
@@ -516,28 +516,28 @@ public static partial class Global
         /// Arguments are nullable because JavaScript applies string coercion to arbitrary runtime values, including <see langword="null" />.
         /// 连接参数到当前字符串末尾；它是 JavaScript <c>String.prototype.concat</c> 运行时成员。参数可空，因为 JavaScript 会对任意值（包括 <see langword="null"/>）做字符串转换。
         /// </summary>
-        [ESName("this.concat")]
+        [Wire("this.concat")]
         public extern string Concat(params object?[] strings);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.toUpperCase</c>.
         /// JavaScript <c>String.prototype.toUpperCase</c> 投影，使用默认 Unicode 大小写规则而非 CLR 当前文化规则。
         /// </summary>
-        [ESName("this.toUpperCase")]
+        [Wire("this.toUpperCase")]
         public extern string ToUpperCase();
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.toLowerCase</c>.
         /// JavaScript <c>String.prototype.toLowerCase</c> 投影，使用默认 Unicode 大小写规则而非 CLR 当前文化规则。
         /// </summary>
-        [ESName("this.toLowerCase")]
+        [Wire("this.toLowerCase")]
         public extern string ToLowerCase();
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.toLocaleUpperCase</c>.
         /// JavaScript <c>String.prototype.toLocaleUpperCase</c> 投影，使用当前或指定 JavaScript locale。
         /// </summary>
-        [ESName("this.toLocaleUpperCase")]
+        [Wire("this.toLocaleUpperCase")]
         public extern string ToLocaleUpperCase(string? locales = null);
 
         /// <summary>
@@ -545,14 +545,14 @@ public static partial class Global
         /// <see cref="IEnumerable{T}"/> is used as the common C# input surface for JavaScript locale lists.
         /// 使用 JavaScript locale 列表执行大写转换；<see cref="IEnumerable{T}"/> 是通用 C# 输入表面。
         /// </summary>
-        [ESName("this.toLocaleUpperCase")]
+        [Wire("this.toLocaleUpperCase")]
         public extern string ToLocaleUpperCase(IEnumerable<string> locales);
 
         /// <summary>
         /// Projection of JavaScript <c>String.prototype.toLocaleLowerCase</c>.
         /// JavaScript <c>String.prototype.toLocaleLowerCase</c> 投影，使用当前或指定 JavaScript locale。
         /// </summary>
-        [ESName("this.toLocaleLowerCase")]
+        [Wire("this.toLocaleLowerCase")]
         public extern string ToLocaleLowerCase(string? locales = null);
 
         /// <summary>
@@ -560,7 +560,7 @@ public static partial class Global
         /// <see cref="IEnumerable{T}"/> is used as the common C# input surface for JavaScript locale lists.
         /// 使用 JavaScript locale 列表执行小写转换；<see cref="IEnumerable{T}"/> 是通用 C# 输入表面。
         /// </summary>
-        [ESName("this.toLocaleLowerCase")]
+        [Wire("this.toLocaleLowerCase")]
         public extern string ToLocaleLowerCase(IEnumerable<string> locales);
 
         /// <summary>
@@ -568,7 +568,7 @@ public static partial class Global
         /// The normalization form is optional because JavaScript defaults it to NFC.
         /// JavaScript <c>String.prototype.normalize</c> 投影；form 可省略，因为 JavaScript 默认 NFC。
         /// </summary>
-        [ESName("this.normalize")]
+        [Wire("this.normalize")]
         public extern string Normalize(string? form = null);
 
         /// <summary>
@@ -576,7 +576,7 @@ public static partial class Global
         /// This mirrors JavaScript <c>String.prototype.isWellFormed</c>.
         /// 检查字符串是否为格式良好的 Unicode code point 序列，镜像 JavaScript <c>String.prototype.isWellFormed</c>。
         /// </summary>
-        [ESName("this.isWellFormed")]
+        [Wire("this.isWellFormed")]
         public extern bool IsWellFormed();
 
         /// <summary>
@@ -584,13 +584,13 @@ public static partial class Global
         /// This mirrors JavaScript <c>String.prototype.toWellFormed</c>.
         /// 返回将孤立 surrogate 替换为 replacement character 后的文本，镜像 JavaScript <c>String.prototype.toWellFormed</c>。
         /// </summary>
-        [ESName("this.toWellFormed")]
+        [Wire("this.toWellFormed")]
         public extern string ToWellFormed();
 
         /// <summary>Uses JavaScript relational comparison for two strings. 对两个字符串使用 JavaScript 关系比较。</summary>
-        [ESInline("__arg1 > __arg2")] public extern static bool operator >(string x, string y);
+        [Snippet("__arg1 > __arg2")] public extern static bool operator >(string x, string y);
 
         /// <summary>Uses JavaScript relational comparison for two strings. 对两个字符串使用 JavaScript 关系比较。</summary>
-        [ESInline("__arg1 < __arg2")] public extern static bool operator <(string x, string y);
+        [Snippet("__arg1 < __arg2")] public extern static bool operator <(string x, string y);
     }
 }

@@ -9,7 +9,7 @@ namespace SharpJs.BCL;
 /// 具体语义由 <see cref="CollectionModule"/> 的载体方法维护，接口模块对同一个载体走同一份实现。
 /// </remarks>
 [Jazor(Op.Alias, "System.Collections.Generic.List<T>", "Array")]
-[SharpJs.Web.ESModule("bcl/ListT1Module.js")]
+[SharpJs.Web.Chunk("bcl/ListT1Module.js")]
 internal static class ListT1Module
 {
     [Jazor(Op.Import, "instance T[] System.Collections.Generic.List<T>::ToArray()",

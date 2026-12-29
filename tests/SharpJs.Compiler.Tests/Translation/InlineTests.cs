@@ -11,16 +11,16 @@ public sealed class InlineTests : TranslationTest
     {
         var result = Compile("""
             using SharpJs.Web;
-            [ESModule("read.js")]
+            [Chunk("read.js")]
             public static class Entry
             {
-                [ESInline("globalThis.sample")] private static extern object Read();
-                [ESInline("(__arg1 ?? null) === null")] private static extern bool Missing(object input);
-                [ESInline("globalThis.allow && __arg1")] private static extern object Guarded(object input);
-                [ESInline("__arg1?.value")] private static extern object Optional(object input);
-                [ESInline("__arg1()")] private static extern object Call(object input);
-                [ESInline("__arg1 ?? __arg2")] private static extern object Choose(object left, object right);
-                [ESInline("__arg1")] private static extern object First(object left, object right);
+                [Snippet("globalThis.sample")] private static extern object Read();
+                [Snippet("(__arg1 ?? null) === null")] private static extern bool Missing(object input);
+                [Snippet("globalThis.allow && __arg1")] private static extern object Guarded(object input);
+                [Snippet("__arg1?.value")] private static extern object Optional(object input);
+                [Snippet("__arg1()")] private static extern object Call(object input);
+                [Snippet("__arg1 ?? __arg2")] private static extern object Choose(object left, object right);
+                [Snippet("__arg1")] private static extern object First(object left, object right);
                 public static bool Test() => Missing(Read());
                 public static bool Condition() => Read() is null;
                 public static object When() => Guarded(Read());
@@ -82,15 +82,15 @@ public sealed class InlineTests : TranslationTest
             using SharpJs.Web;
             public class Point
             {
-                [ESInline("({ x: __arg1, y: __arg2 })")]
+                [Snippet("({ x: __arg1, y: __arg2 })")]
                 public extern Point(int x, int y);
-                public extern int Y { [ESInline("__arg1.y")] get; }
+                public extern int Y { [Snippet("__arg1.y")] get; }
             }
-            [ESModule("point.js")]
+            [Chunk("point.js")]
             public static class Entry
             {
-                [ESInline("globalThis.mark(__arg1)")] private static extern int Mark(int x);
-                [ESInline("globalThis.save(__arg1)")] private static extern void Save(Point point);
+                [Snippet("globalThis.mark(__arg1)")] private static extern int Mark(int x);
+                [Snippet("globalThis.save(__arg1)")] private static extern void Save(Point point);
                 public static int Read(int value) => new Point(11, value).Y;
                 public static int WithEffects(int value) => new Point(Mark(11), Mark(value)).Y;
                 public static int Store(int value)
@@ -134,10 +134,10 @@ public sealed class InlineTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("area.js")]
+            [Chunk("area.js")]
             public static class Area
             {
-                [ESInline("Math.max(__arg2, __arg1)")]
+                [Snippet("Math.max(__arg2, __arg1)")]
                 private static extern double Max(double a, double b);
                 public static double Longer(double width, double height) => Max(width, height);
             }
@@ -157,10 +157,10 @@ public sealed class InlineTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("format.js")]
+            [Chunk("format.js")]
             public static class Format
             {
-                [ESInline("'__arg1:' + __arg1")]
+                [Snippet("'__arg1:' + __arg1")]
                 private static extern string Prefix(string text);
                 public static string Display(string text) => Prefix(text);
             }
@@ -182,10 +182,10 @@ public sealed class InlineTests : TranslationTest
 
             public class Element
             {
-                public extern double Width { [ESInline("__arg1.clientWidth")] get; }
+                public extern double Width { [Snippet("__arg1.clientWidth")] get; }
             }
 
-            [ESModule("layout.js")]
+            [Chunk("layout.js")]
             public static class Layout
             {
                 public static double Measure(Element element) => element.Width;
@@ -206,11 +206,11 @@ public sealed class InlineTests : TranslationTest
         var code = """
             using SharpJs.Web;
 
-            [ESModule("clock.js")]
+            [Chunk("clock.js")]
             public static class Clock
             {
-                [ESInline("Date.now()")] private static extern double Now();
-                [ESInline("__arg1 + __arg1")] private static extern double Double(double x);
+                [Snippet("Date.now()")] private static extern double Now();
+                [Snippet("__arg1 + __arg1")] private static extern double Double(double x);
                 public static double Sample() => Double(Now());
             }
             """;

@@ -8,7 +8,7 @@ using SharpJs.Compiler.Bindings;
 namespace SharpJs.Analyzer;
 
 /// <summary>
-/// Validates non-empty literal arguments on SharpJs contract attributes even in host libraries that declare no <c>[ESModule]</c> entry point.
+/// Validates non-empty literal arguments on SharpJs contract attributes even in host libraries that declare no <c>[Chunk]</c> entry point.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
@@ -33,22 +33,22 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
             return;
 
         var type = ctor.ContainingType;
-        if (ContractMetadata.Is(type, ContractNames.ESInlineAttribute))
+        if (ContractMetadata.Is(type, ContractNames.SnippetAttribute))
         {
-            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.ESInlineParameter);
+            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.SnippetParameter);
             if (index >= 0 &&
-                CheckStringArgument(context, list, index, ContractMetadata.ESInlineLabel,
-                    ContractMetadata.ESInlineParameter, allowEmpty: false) is { } inline)
+                CheckStringArgument(context, list, index, ContractMetadata.SnippetLabel,
+                    ContractMetadata.SnippetParameter, allowEmpty: false) is { } inline)
                 CheckInline(context, list, inline.Argument, inline.Value);
         }
-        else if (ContractMetadata.Is(type, ContractNames.ESNameAttribute))
+        else if (ContractMetadata.Is(type, ContractNames.WireAttribute))
         {
-            // WebIDL string enums may explicitly encode an empty wire value with [ESName("")].
-            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.ESNameParameter);
+            // WebIDL string enums may explicitly encode an empty wire value with [Wire("")].
+            var index = ContractMetadata.FindParameterIndex(ctor, ContractMetadata.WireParameter);
             if (index >= 0)
             {
-                CheckStringArgument(context, list, index, ContractMetadata.ESNameLabel,
-                    ContractMetadata.ESNameParameter, allowEmpty: ContractMetadata.IsEnumMember(attribute));
+                CheckStringArgument(context, list, index, ContractMetadata.WireLabel,
+                    ContractMetadata.WireParameter, allowEmpty: ContractMetadata.IsEnumMember(attribute));
             }
         }
     }
@@ -117,7 +117,7 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
         if (!method.IsExtern)
         {
             context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidInlineTemplate,
-                argument.GetLocation(), ContractMetadata.ESInlineLabel + " requires an extern member"));
+                argument.GetLocation(), ContractMetadata.SnippetLabel + " requires an extern member"));
             return;
         }
         ValidateExpression(context, argument, value, ParameterCount(method));

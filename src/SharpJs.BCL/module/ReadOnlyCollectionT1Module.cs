@@ -9,7 +9,7 @@ namespace SharpJs.BCL;
 /// 通过接口访问时由接口模块处理，本模块只声明包装类型自身的成员。
 /// </remarks>
 [Jazor(Op.Allowed, "System.Collections.ObjectModel.ReadOnlyCollection<T>")]
-[SharpJs.Web.ESModule("bcl/ReadOnlyCollectionT1Module.js")]
+[SharpJs.Web.Chunk("bcl/ReadOnlyCollectionT1Module.js")]
 internal static class ReadOnlyCollectionT1Module
 {
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyCollection<T>::.ctor(System.Collections.Generic.IList<T>)",

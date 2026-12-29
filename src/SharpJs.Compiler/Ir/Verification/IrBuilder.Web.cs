@@ -36,13 +36,13 @@ public static partial class IrBuilder
             MarshallingTable.Boundary(signature.ReturnType, formatter), offset, [.. conversions]);
     }
 
-    /// <summary>在调用方解释 Web 和业务 extern 上的 ESInline。newobj 的第一个占位符属于显式实参。</summary>
+    /// <summary>在调用方解释 Web 和业务 extern 上的 Snippet。newobj 的第一个占位符属于显式实参。</summary>
     private static bool? TryLowerInlineMember(ref LowerContext ctx, IlInstruction insn, ResolvedMethod method, bool create)
     {
         if (!BindingScanner.TryReadInlineAttribute(method.Assembly, method.Handle, ctx.Formatter, out var template))
             return null;
         if (method.Declaration.Definition.RelativeVirtualAddress != 0)
-            return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{method.FullSignature} 的 [ESInline] 只能标在 extern 成员上。");
+            return ctx.Error(DiagnosticIds.InvalidInlineTemplate, $"{method.FullSignature} 的 [Snippet] 只能标在 extern 成员上。");
         var count = create ? method.Signature.ParameterTypes.Length : ArgumentCount(method.Signature);
         // 自举模块的原语会直接读取 CLR 装箱身份，不能再次套用对外边界。
         var web = ctx.Bindings.IsProducer(method.Assembly) ? null : ProjectSignature(ref ctx, method, create);
